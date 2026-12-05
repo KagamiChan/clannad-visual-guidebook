@@ -1,0 +1,1873 @@
+{
+  "sectionId": "events/48",
+  "route": "events",
+  "title": "风子大师",
+  "subtitle": "Fuuko Master~Part 1",
+  "sourcePages": [
+    48,
+    49,
+    50
+  ],
+  "nodes": [
+    {
+      "id": "p48_box_0_0",
+      "kind": "title_badge",
+      "text": "风子大师（一）",
+      "anchors": [
+        "p48_KFMT1"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 13,
+          "toAnchor": "p13_retKFMT1",
+          "target": {
+            "sectionId": "public/13",
+            "nodeId": "p13_box_7_0",
+            "page": 13
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p48_box_0_1",
+      "page": 48
+    },
+    {
+      "id": "p48_box_0_1",
+      "kind": "selection",
+      "text": "风子陷入幻想（一）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "风子陷入幻想（一）",
+        "summary": "争论着海星的可爱，风子又陷入了幻想和陶醉中。朋也脑中闪过一个有趣的主意。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "第一次进入风子大师剧情时，只能完成"
+          },
+          {
+            "color": "red",
+            "text": "让风子用鼻子喝果汁一级"
+          },
+          {
+            "text": "。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_1_0",
+      "kind": "option",
+      "text": "太无聊了，让她用鼻子喝果汁玩玩",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_1_1",
+      "kind": "option",
+      "text": "一直等下去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_2_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁升级",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_3_0",
+      "kind": "title_badge",
+      "text": "风子大师（二）",
+      "anchors": [
+        "p48_KFMT2"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 17,
+          "toAnchor": "p17_retKFMT2",
+          "target": {
+            "sectionId": "public/15",
+            "nodeId": "p17_box_10_0",
+            "page": 17
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p48_box_3_1",
+      "page": 48
+    },
+    {
+      "id": "p48_box_3_1",
+      "kind": "selection",
+      "text": "风子陷入幻想（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_4_0",
+      "kind": "option",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_4_1",
+      "kind": "option",
+      "text": "耐心等下去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_5_0",
+      "kind": "selection",
+      "text": "风子恶作剧（一）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "2",
+        "title": "风子恶作剧（一）",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "风子大师一共有4项常规恶作剧："
+          },
+          {
+            "color": "red",
+            "text": "让风子用鼻子喝果汁"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "（22日开始出现）、"
+          },
+          {
+            "color": "red",
+            "text": "找别人来装扮自己"
+          },
+          {
+            "text": "（23日开始出现）、"
+          },
+          {
+            "color": "red",
+            "text": "偷换掉风子怀里的雕刻"
+          },
+          {
+            "text": "（24日开始出现），一项特殊恶作剧"
+          },
+          {
+            "color": "red",
+            "text": "给风子吃早苗的面包"
+          },
+          {
+            "text": "（29日出现）和一个隐藏恶作剧剧情。任意一个常规恶作剧完成两次后即可达到“登峰造极”（达成），恶作剧中如果再选择已经达成的项目，则会跳回重新作选择，完成的项目不会再有新的剧情。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_6_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "page": 48
+    },
+    {
+      "id": "p48_box_7_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“把风子带到别处去”升级"
+      ],
+      "page": 48
+    },
+    {
+      "id": "p48_box_8_0",
+      "kind": "title_badge",
+      "text": "风子大师（三）",
+      "anchors": [
+        "p48_KFMT3"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 19,
+          "toAnchor": "p19_retKFMT3",
+          "target": {
+            "sectionId": "public/18",
+            "nodeId": "p19_box_20_0",
+            "page": 19
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p48_box_8_1",
+      "page": 48
+    },
+    {
+      "id": "p48_box_8_1",
+      "kind": "condition",
+      "text": "22日，风子陷入幻想（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_9_0",
+      "kind": "selection",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_9_1",
+      "kind": "selection",
+      "text": "耐心等下去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_10_0",
+      "kind": "selection",
+      "text": "风子陷入幻想（三）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_11_0",
+      "kind": "option",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_11_1",
+      "kind": "option",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_12_0",
+      "kind": "selection",
+      "text": "风子恶作剧（二）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "3",
+        "title": "风子恶作剧（二）",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "23日至26日，二级的"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "剧情根据公共线路的选择有变化：若在18日的分支"
+          },
+          {
+            "color": "blue",
+            "text": "有纪宁离开后"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "睡觉"
+          },
+          {
+            "text": "，则"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "剧情发生在资料室，否则发生在校长室。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 48
+    },
+    {
+      "id": "p48_box_13_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "page": 48
+    },
+    {
+      "id": "p48_box_14_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ],
+      "page": 48
+    },
+    {
+      "id": "p48_box_15_0",
+      "kind": "option",
+      "text": "找人来装扮自己",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“找人来装扮自己”升级"
+      ],
+      "page": 48
+    },
+    {
+      "id": "p49_box_0_0",
+      "kind": "title_badge",
+      "text": "风子大师（四）",
+      "anchors": [
+        "p49_KFMT4"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 21,
+          "toAnchor": "p21_retKFMT4",
+          "target": {
+            "sectionId": "public/21",
+            "nodeId": "p21_box_24_0",
+            "page": 21
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p49_box_0_1",
+      "page": 49
+    },
+    {
+      "id": "p49_box_0_1",
+      "kind": "condition",
+      "text": "23日，风子陷入幻想（三）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_1_0",
+      "kind": "selection",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_1_1",
+      "kind": "selection",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_2_0",
+      "kind": "selection",
+      "text": "风子陷入幻想（四）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_3_0",
+      "kind": "option",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_3_1",
+      "kind": "option",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_4_0",
+      "kind": "selection",
+      "text": "风子恶作剧（三）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_5_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_6_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_7_0",
+      "kind": "option",
+      "text": "找人来装扮自己",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“找人来装扮自己”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_8_0",
+      "kind": "option",
+      "text": "偷换掉风子怀里的雕刻",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_9_0",
+      "kind": "title_badge",
+      "text": "风子大师（五）",
+      "anchors": [
+        "p49_KFMT5"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 23,
+          "toAnchor": "p23_retKFMT5",
+          "target": {
+            "sectionId": "public/23",
+            "nodeId": "p23_box_7_0",
+            "page": 23
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p49_box_9_1",
+      "page": 49
+    },
+    {
+      "id": "p49_box_9_1",
+      "kind": "condition",
+      "text": "23日，风子陷入幻想（四）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_10_0",
+      "kind": "selection",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_10_1",
+      "kind": "selection",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_11_0",
+      "kind": "selection",
+      "text": "风子恶作剧（四）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_12_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_13_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_14_0",
+      "kind": "option",
+      "text": "找人来装扮自己",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“找人来装扮自己”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_15_0",
+      "kind": "option",
+      "text": "偷换掉风子怀里的雕刻",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_16_0",
+      "kind": "title_badge",
+      "text": "风子大师（六）",
+      "anchors": [
+        "p49_KFMT6"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 43,
+          "toAnchor": "p43_retKFMT6",
+          "target": {
+            "sectionId": "fuuko/43",
+            "nodeId": "p43_box_9_1",
+            "page": 43
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p49_box_16_1",
+      "page": 49
+    },
+    {
+      "id": "p49_box_16_1",
+      "kind": "condition",
+      "text": "23日，风子陷入幻想（四）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_17_0",
+      "kind": "selection",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_17_1",
+      "kind": "selection",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_18_0",
+      "kind": "selection",
+      "text": "风子恶作剧（五）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "4",
+        "title": "风子恶作剧（五）",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "本日，若选择"
+          },
+          {
+            "color": "red",
+            "text": "找别人来装扮自己"
+          },
+          {
+            "text": "或"
+          },
+          {
+            "color": "red",
+            "text": "偷换掉风子怀里的雕刻"
+          },
+          {
+            "text": "，会跳回重新作选择，这两项恶作剧本日无法完成。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 49
+    },
+    {
+      "id": "p49_box_19_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_20_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_21_0",
+      "kind": "option",
+      "text": "找人来装扮自己",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“找人来装扮自己”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p49_box_22_0",
+      "kind": "option",
+      "text": "偷换掉风子怀里的雕刻",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级/达成"
+      ],
+      "page": 49
+    },
+    {
+      "id": "p50_box_0_0",
+      "kind": "title_badge",
+      "text": "风子大师（七）",
+      "anchors": [
+        "p50_KFMT7"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 44,
+          "toAnchor": "p44_retKFMT7",
+          "target": {
+            "sectionId": "fuuko/44",
+            "nodeId": "p44_box_5_0",
+            "page": 44
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p50_box_0_1",
+      "page": 50
+    },
+    {
+      "id": "p50_box_0_1",
+      "kind": "condition",
+      "text": "24日，风子陷入幻想（四）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_1_0",
+      "kind": "selection",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_1_1",
+      "kind": "selection",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_2_0",
+      "kind": "selection",
+      "text": "风子陷入幻想（五）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_3_0",
+      "kind": "option",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_3_1",
+      "kind": "option",
+      "text": "算了",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_4_0",
+      "kind": "selection",
+      "text": "风子恶作剧（六）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "5",
+        "title": "风子恶作剧（六）",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "本日，若选择"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "或"
+          },
+          {
+            "color": "red",
+            "text": "找别人装扮自己"
+          },
+          {
+            "text": "，会跳回重新作选择，这两项恶作剧本日无法完成。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_5_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_6_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "重新选择"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_7_0",
+      "kind": "option",
+      "text": "找人来装扮自己",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "重新选择"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_8_0",
+      "kind": "option",
+      "text": "偷换掉风子怀里的雕刻",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级/达成"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_9_0",
+      "kind": "option",
+      "text": "算了",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_10_0",
+      "kind": "title_badge",
+      "text": "风子大师（八）",
+      "anchors": [
+        "p50_KFMT8"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 44,
+          "toAnchor": "p44_retKFMT8",
+          "target": {
+            "sectionId": "fuuko/44",
+            "nodeId": "p44_box_10_0",
+            "page": 44
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p50_box_10_1",
+      "page": 50
+    },
+    {
+      "id": "p50_box_10_1",
+      "kind": "selection",
+      "text": "风子陷入幻想（六）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_11_0",
+      "kind": "option",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_11_1",
+      "kind": "option",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_12_0",
+      "kind": "condition",
+      "text": "24日，风子陷入幻想（四）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_13_0",
+      "kind": "selection",
+      "text": "恶作剧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_13_1",
+      "kind": "selection",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_14_0",
+      "kind": "selection",
+      "text": "风子恶作剧（七）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "6",
+        "title": "风子恶作剧（七）",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "本日，若选择"
+          },
+          {
+            "color": "red",
+            "text": "找别人来装扮自己"
+          },
+          {
+            "text": "，会跳回重新作选择，这项恶作剧本日无法完成。本日可选特殊恶作剧"
+          },
+          {
+            "color": "red",
+            "text": "给风子吃早苗的面包"
+          },
+          {
+            "text": "，完成一次即可达到“登峰造极”。若24日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "风子陷入幻想（四）"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "不去管她"
+          },
+          {
+            "text": "或者未触发这个分支，直接进入"
+          },
+          {
+            "color": "red",
+            "text": "给风子吃早苗的面包"
+          },
+          {
+            "text": "剧情。\n本日，"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "不论是否已经达成，选择后发生在秋生的房间的剧情。（即如果已完成，选择后不会跳回重新作选择）\n如果4项常规恶作剧全部达成，则成为“风子大师”。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_14_1",
+      "kind": "option",
+      "text": "“给她吃早苗的面包”达成",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_15_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_16_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_17_0",
+      "kind": "option",
+      "text": "找人来装扮自己",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "重新选择"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_18_0",
+      "kind": "option",
+      "text": "偷换掉风子怀里的雕刻",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级/达成"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_19_0",
+      "kind": "option",
+      "text": "给她吃早苗的面包",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“给她吃早苗的面包”达成"
+      ],
+      "page": 50
+    },
+    {
+      "id": "p50_box_20_0",
+      "kind": "title_badge",
+      "text": "风子大师（九）",
+      "anchors": [
+        "p50_KFMT9"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 44,
+          "toAnchor": "p44_retKFMT9",
+          "target": {
+            "sectionId": "fuuko/44",
+            "nodeId": "p44_box_17_0",
+            "page": 44
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p50_box_20_1",
+      "page": 50
+    },
+    {
+      "id": "p50_box_20_1",
+      "kind": "condition",
+      "text": "4项常规恶作剧全部达成",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "7",
+        "title": "4项常规恶作剧全部达成",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "4项常规恶作剧："
+          },
+          {
+            "color": "red",
+            "text": "让风子用鼻子喝果汁"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "找别人来装扮自己"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "偷换掉风子怀里的雕刻"
+          },
+          {
+            "text": "，全部达到“登峰造极”（MAX等级）后（即成为“风子大师”），30日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "累了的风子"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "揉鼻子"
+          },
+          {
+            "text": "，触发最后的隐藏恶作剧剧情，成为“风子召唤使”。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_21_0",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_21_1",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    },
+    {
+      "id": "p50_box_22_0",
+      "kind": "option",
+      "text": "“风子召唤使”达成",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 50
+    }
+  ],
+  "edges": [
+    {
+      "id": "p48_box_0_1-p48_box_1_0",
+      "from": "p48_box_0_1",
+      "to": "p48_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_0_1-p48_box_1_1",
+      "from": "p48_box_0_1",
+      "to": "p48_box_1_1",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_1_0-p48_box_2_0",
+      "from": "p48_box_1_0",
+      "to": "p48_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_3_1-p48_box_4_1",
+      "from": "p48_box_3_1",
+      "to": "p48_box_4_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_3_1-p48_box_4_0",
+      "from": "p48_box_3_1",
+      "to": "p48_box_4_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_4_0-p48_box_5_0",
+      "from": "p48_box_4_0",
+      "to": "p48_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_5_0-p48_box_6_0",
+      "from": "p48_box_5_0",
+      "to": "p48_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_6_0-p48_box_7_0",
+      "from": "p48_box_6_0",
+      "to": "p48_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_8_1-p48_box_9_1",
+      "from": "p48_box_8_1",
+      "to": "p48_box_9_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_8_1-p48_box_9_0",
+      "from": "p48_box_8_1",
+      "to": "p48_box_9_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_9_0-p48_box_10_0",
+      "from": "p48_box_9_0",
+      "to": "p48_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_10_0-p48_box_11_1",
+      "from": "p48_box_10_0",
+      "to": "p48_box_11_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_10_0-p48_box_11_0",
+      "from": "p48_box_10_0",
+      "to": "p48_box_11_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_11_0-p48_box_12_0",
+      "from": "p48_box_11_0",
+      "to": "p48_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_12_0-p48_box_13_0",
+      "from": "p48_box_12_0",
+      "to": "p48_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_13_0-p48_box_14_0",
+      "from": "p48_box_13_0",
+      "to": "p48_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p48_box_14_0-p48_box_15_0",
+      "from": "p48_box_14_0",
+      "to": "p48_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_0_1-p49_box_1_1",
+      "from": "p49_box_0_1",
+      "to": "p49_box_1_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_0_1-p49_box_1_0",
+      "from": "p49_box_0_1",
+      "to": "p49_box_1_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_1_0-p49_box_2_0",
+      "from": "p49_box_1_0",
+      "to": "p49_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_2_0-p49_box_3_1",
+      "from": "p49_box_2_0",
+      "to": "p49_box_3_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_2_0-p49_box_3_0",
+      "from": "p49_box_2_0",
+      "to": "p49_box_3_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_3_0-p49_box_4_0",
+      "from": "p49_box_3_0",
+      "to": "p49_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_4_0-p49_box_5_0",
+      "from": "p49_box_4_0",
+      "to": "p49_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_5_0-p49_box_6_0",
+      "from": "p49_box_5_0",
+      "to": "p49_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_6_0-p49_box_7_0",
+      "from": "p49_box_6_0",
+      "to": "p49_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_7_0-p49_box_8_0",
+      "from": "p49_box_7_0",
+      "to": "p49_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_9_1-p49_box_10_1",
+      "from": "p49_box_9_1",
+      "to": "p49_box_10_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_9_1-p49_box_10_0",
+      "from": "p49_box_9_1",
+      "to": "p49_box_10_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_10_0-p49_box_11_0",
+      "from": "p49_box_10_0",
+      "to": "p49_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_11_0-p49_box_12_0",
+      "from": "p49_box_11_0",
+      "to": "p49_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_12_0-p49_box_13_0",
+      "from": "p49_box_12_0",
+      "to": "p49_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_13_0-p49_box_14_0",
+      "from": "p49_box_13_0",
+      "to": "p49_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_14_0-p49_box_15_0",
+      "from": "p49_box_14_0",
+      "to": "p49_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_16_1-p49_box_17_1",
+      "from": "p49_box_16_1",
+      "to": "p49_box_17_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_16_1-p49_box_17_0",
+      "from": "p49_box_16_1",
+      "to": "p49_box_17_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_17_0-p49_box_18_0",
+      "from": "p49_box_17_0",
+      "to": "p49_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_18_0-p49_box_19_0",
+      "from": "p49_box_18_0",
+      "to": "p49_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_19_0-p49_box_20_0",
+      "from": "p49_box_19_0",
+      "to": "p49_box_20_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_20_0-p49_box_21_0",
+      "from": "p49_box_20_0",
+      "to": "p49_box_21_0",
+      "source": "direct"
+    },
+    {
+      "id": "p49_box_21_0-p49_box_22_0",
+      "from": "p49_box_21_0",
+      "to": "p49_box_22_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_0_1-p50_box_1_1",
+      "from": "p50_box_0_1",
+      "to": "p50_box_1_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_0_1-p50_box_1_0",
+      "from": "p50_box_0_1",
+      "to": "p50_box_1_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_1_0-p50_box_2_0",
+      "from": "p50_box_1_0",
+      "to": "p50_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_2_0-p50_box_3_1",
+      "from": "p50_box_2_0",
+      "to": "p50_box_3_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_2_0-p50_box_3_0",
+      "from": "p50_box_2_0",
+      "to": "p50_box_3_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_3_0-p50_box_4_0",
+      "from": "p50_box_3_0",
+      "to": "p50_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_4_0-p50_box_5_0",
+      "from": "p50_box_4_0",
+      "to": "p50_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_5_0-p50_box_6_0",
+      "from": "p50_box_5_0",
+      "to": "p50_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_6_0-p50_box_7_0",
+      "from": "p50_box_6_0",
+      "to": "p50_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_7_0-p50_box_8_0",
+      "from": "p50_box_7_0",
+      "to": "p50_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_8_0-p50_box_9_0",
+      "from": "p50_box_8_0",
+      "to": "p50_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_10_1-p50_box_11_1",
+      "from": "p50_box_10_1",
+      "to": "p50_box_11_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_10_1-p50_box_11_0",
+      "from": "p50_box_10_1",
+      "to": "p50_box_11_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_11_0-p50_box_12_0",
+      "from": "p50_box_11_0",
+      "to": "p50_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_12_0-p50_box_13_1",
+      "from": "p50_box_12_0",
+      "to": "p50_box_13_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_12_0-p50_box_13_0",
+      "from": "p50_box_12_0",
+      "to": "p50_box_13_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_13_0-p50_box_14_0",
+      "from": "p50_box_13_0",
+      "to": "p50_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_13_1-p50_box_14_1",
+      "from": "p50_box_13_1",
+      "to": "p50_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_14_0-p50_box_15_0",
+      "from": "p50_box_14_0",
+      "to": "p50_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_15_0-p50_box_16_0",
+      "from": "p50_box_15_0",
+      "to": "p50_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_16_0-p50_box_17_0",
+      "from": "p50_box_16_0",
+      "to": "p50_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_17_0-p50_box_18_0",
+      "from": "p50_box_17_0",
+      "to": "p50_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_18_0-p50_box_19_0",
+      "from": "p50_box_18_0",
+      "to": "p50_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_20_1-p50_box_21_0",
+      "from": "p50_box_20_1",
+      "to": "p50_box_21_0",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_20_1-p50_box_21_1",
+      "from": "p50_box_20_1",
+      "to": "p50_box_21_1",
+      "source": "direct"
+    },
+    {
+      "id": "p50_box_21_0-p50_box_22_0",
+      "from": "p50_box_21_0",
+      "to": "p50_box_22_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p48_box_0_0",
+      "kind": "gotopage",
+      "toPage": 13,
+      "toAnchor": "p13_retKFMT1",
+      "target": {
+        "sectionId": "public/13",
+        "nodeId": "p13_box_7_0",
+        "page": 13
+      },
+      "internal": false
+    },
+    {
+      "from": "p48_box_3_0",
+      "kind": "gotopage",
+      "toPage": 17,
+      "toAnchor": "p17_retKFMT2",
+      "target": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_10_0",
+        "page": 17
+      },
+      "internal": false
+    },
+    {
+      "from": "p48_box_8_0",
+      "kind": "gotopage",
+      "toPage": 19,
+      "toAnchor": "p19_retKFMT3",
+      "target": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_20_0",
+        "page": 19
+      },
+      "internal": false
+    },
+    {
+      "from": "p49_box_0_0",
+      "kind": "gotopage",
+      "toPage": 21,
+      "toAnchor": "p21_retKFMT4",
+      "target": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_24_0",
+        "page": 21
+      },
+      "internal": false
+    },
+    {
+      "from": "p49_box_9_0",
+      "kind": "gotopage",
+      "toPage": 23,
+      "toAnchor": "p23_retKFMT5",
+      "target": {
+        "sectionId": "public/23",
+        "nodeId": "p23_box_7_0",
+        "page": 23
+      },
+      "internal": false
+    },
+    {
+      "from": "p49_box_16_0",
+      "kind": "gotopage",
+      "toPage": 43,
+      "toAnchor": "p43_retKFMT6",
+      "target": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p43_box_9_1",
+        "page": 43
+      },
+      "internal": false
+    },
+    {
+      "from": "p50_box_0_0",
+      "kind": "gotopage",
+      "toPage": 44,
+      "toAnchor": "p44_retKFMT7",
+      "target": {
+        "sectionId": "fuuko/44",
+        "nodeId": "p44_box_5_0",
+        "page": 44
+      },
+      "internal": false
+    },
+    {
+      "from": "p50_box_10_0",
+      "kind": "gotopage",
+      "toPage": 44,
+      "toAnchor": "p44_retKFMT8",
+      "target": {
+        "sectionId": "fuuko/44",
+        "nodeId": "p44_box_10_0",
+        "page": 44
+      },
+      "internal": false
+    },
+    {
+      "from": "p50_box_20_0",
+      "kind": "gotopage",
+      "toPage": 44,
+      "toAnchor": "p44_retKFMT9",
+      "target": {
+        "sectionId": "fuuko/44",
+        "nodeId": "p44_box_17_0",
+        "page": 44
+      },
+      "internal": false
+    }
+  ]
+}

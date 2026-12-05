@@ -1,0 +1,2051 @@
+{
+  "page": 57,
+  "legendLines": [],
+  "header": {
+    "route": "nagisa",
+    "routeC": "古河 渚/幸村 俊夫",
+    "routeE": "Nagisa Furukawa / Toshio Yukimura",
+    "dateC": "3对3篮球赛(三)",
+    "dateE": "3 on 3 Basketball Match - Part3"
+  },
+  "headerAnchors": [],
+  "nodes": [
+    {
+      "id": "p57_box_0_0",
+      "kind": "block",
+      "text": "B",
+      "legacyRect": {
+        "x": 19,
+        "y": 184,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 200,
+          "y": 190
+        },
+        "lowercenter": {
+          "x": 200,
+          "y": 220
+        }
+      },
+      "anchors": [
+        "p57_B"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 56,
+          "toAnchor": "p56_retB"
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p57_board_0",
+      "attachedTo": "p57_box_0_1"
+    },
+    {
+      "id": "p57_box_0_1",
+      "kind": "condition",
+      "text": "已经来过新校舍三楼",
+      "legacyRect": {
+        "x": 719,
+        "y": 184,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 190
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 220
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_1_0",
+      "kind": "selection",
+      "text": "否",
+      "legacyRect": {
+        "x": 419,
+        "y": 274,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 280
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 310
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_1_1",
+      "kind": "selection",
+      "text": "是",
+      "legacyRect": {
+        "x": 1019,
+        "y": 274,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1200,
+          "y": 280
+        },
+        "lowercenter": {
+          "x": 1200,
+          "y": 310
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_2_0",
+      "kind": "selection",
+      "text": "解释事情的来由",
+      "legacyRect": {
+        "x": 419,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_3_0",
+      "kind": "option",
+      "text": "说明",
+      "legacyRect": {
+        "x": 219,
+        "y": 424,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 430
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 460
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_3_1",
+      "kind": "option",
+      "text": "但很麻烦啊…",
+      "legacyRect": {
+        "x": 619,
+        "y": 424,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 430
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 460
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_4_0",
+      "kind": "option",
+      "text": "杏成为参赛伙伴",
+      "legacyRect": {
+        "x": 219,
+        "y": 484,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 490
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 520
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_4_1",
+      "kind": "condition",
+      "text": "15日，面对泪水打转的椋",
+      "legacyRect": {
+        "x": 619,
+        "y": 484,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 490
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 520
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_5_0",
+      "kind": "selection",
+      "text": "无视",
+      "legacyRect": {
+        "x": 419,
+        "y": 574,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 580
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 610
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_5_1",
+      "kind": "selection",
+      "text": "道歉",
+      "legacyRect": {
+        "x": 819,
+        "y": 574,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 580
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 610
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_6_0",
+      "kind": "selection",
+      "text": "继续说服椋加入",
+      "legacyRect": {
+        "x": 419,
+        "y": 634,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 640
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 670
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_7_0",
+      "kind": "option",
+      "text": "拜托你了，请成为我们的一员吧",
+      "legacyRect": {
+        "x": 419,
+        "y": 724,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 730
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 760
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_7_1",
+      "kind": "option",
+      "text": "不能特别勉强自己",
+      "legacyRect": {
+        "x": 819,
+        "y": 724,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 730
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 760
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_8_0",
+      "kind": "option",
+      "text": "椋成为参赛伙伴",
+      "legacyRect": {
+        "x": 419,
+        "y": 784,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 790
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 820
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_9_0",
+      "kind": "option",
+      "text": "3对3篮球赛（一）",
+      "legacyRect": {
+        "x": 819,
+        "y": 814,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 820
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 850
+        }
+      },
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 56,
+          "toAnchor": "p56_33BB"
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p57_board_0"
+    },
+    {
+      "id": "p57_box_10_0",
+      "kind": "block",
+      "text": "C",
+      "legacyRect": {
+        "x": 19,
+        "y": 934,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 200,
+          "y": 940
+        },
+        "lowercenter": {
+          "x": 200,
+          "y": 970
+        }
+      },
+      "anchors": [
+        "p57_C"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 56,
+          "toAnchor": "p56_retC"
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p57_board_1",
+      "attachedTo": "p57_box_10_1"
+    },
+    {
+      "id": "p57_box_10_1",
+      "kind": "condition",
+      "text": "已经来过旧校舍空教室",
+      "legacyRect": {
+        "x": 819,
+        "y": 934,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 940
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 970
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_11_0",
+      "kind": "selection",
+      "text": "否",
+      "legacyRect": {
+        "x": 619,
+        "y": 1024,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 1030
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 1060
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_11_1",
+      "kind": "selection",
+      "text": "是",
+      "legacyRect": {
+        "x": 1019,
+        "y": 1024,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1200,
+          "y": 1030
+        },
+        "lowercenter": {
+          "x": 1200,
+          "y": 1060
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_12_0",
+      "kind": "condition",
+      "text": "18日，独自雕刻的风子",
+      "legacyRect": {
+        "x": 619,
+        "y": 1084,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 1090
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 1120
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_13_0",
+      "kind": "selection",
+      "text": "再看一会儿",
+      "legacyRect": {
+        "x": 419,
+        "y": 1174,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 1180
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 1210
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_13_1",
+      "kind": "selection",
+      "text": "离开",
+      "legacyRect": {
+        "x": 819,
+        "y": 1174,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 1180
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 1210
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "离开",
+          "effect": "untrigger"
+        }
+      ],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_14_0",
+      "kind": "selection",
+      "text": "考虑邀请风子",
+      "legacyRect": {
+        "x": 419,
+        "y": 1234,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 1240
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 1270
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_15_0",
+      "kind": "option",
+      "text": "可以",
+      "legacyRect": {
+        "x": 219,
+        "y": 1324,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 1330
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 1360
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_15_1",
+      "kind": "option",
+      "text": "再考虑一下",
+      "legacyRect": {
+        "x": 619,
+        "y": 1324,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 1330
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 1360
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_16_0",
+      "kind": "option",
+      "text": "风子成为参赛伙伴",
+      "legacyRect": {
+        "x": 219,
+        "y": 1384,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 1390
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 1420
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    },
+    {
+      "id": "p57_box_17_0",
+      "kind": "option",
+      "text": "3对3篮球赛（一）",
+      "legacyRect": {
+        "x": 819,
+        "y": 1444,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 1450
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 1480
+        }
+      },
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 56,
+          "toAnchor": "p56_33BB"
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p57_board_1"
+    }
+  ],
+  "metadataNodes": [],
+  "wires": [
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 175
+        },
+        {
+          "x": 900,
+          "y": 175
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 280
+        },
+        {
+          "x": 800,
+          "y": 250
+        }
+      ],
+      "to": "p57_box_1_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1200,
+          "y": 280
+        },
+        {
+          "x": 800,
+          "y": 250
+        }
+      ],
+      "to": "p57_box_1_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 900,
+          "y": 220
+        }
+      ],
+      "from": "p57_box_0_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 340
+        },
+        {
+          "x": 600,
+          "y": 310
+        }
+      ],
+      "from": "p57_box_1_0",
+      "to": "p57_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 430
+        },
+        {
+          "x": 600,
+          "y": 370
+        }
+      ],
+      "from": "p57_box_2_0",
+      "to": "p57_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 430
+        },
+        {
+          "x": 600,
+          "y": 370
+        }
+      ],
+      "from": "p57_box_2_0",
+      "to": "p57_box_3_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 490
+        },
+        {
+          "x": 400,
+          "y": 460
+        }
+      ],
+      "from": "p57_box_3_0",
+      "to": "p57_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 490
+        },
+        {
+          "x": 800,
+          "y": 460
+        }
+      ],
+      "from": "p57_box_3_1",
+      "to": "p57_box_4_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 580
+        },
+        {
+          "x": 400,
+          "y": 520
+        }
+      ],
+      "from": "p57_box_4_0",
+      "to": "p57_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 580
+        },
+        {
+          "x": 400,
+          "y": 520
+        }
+      ],
+      "from": "p57_box_4_0",
+      "to": "p57_box_5_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 640
+        },
+        {
+          "x": 600,
+          "y": 610
+        }
+      ],
+      "from": "p57_box_5_0",
+      "to": "p57_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 730
+        },
+        {
+          "x": 600,
+          "y": 670
+        }
+      ],
+      "from": "p57_box_6_0",
+      "to": "p57_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 730
+        },
+        {
+          "x": 600,
+          "y": 670
+        }
+      ],
+      "from": "p57_box_6_0",
+      "to": "p57_box_7_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 790
+        },
+        {
+          "x": 600,
+          "y": 760
+        }
+      ],
+      "from": "p57_box_7_0",
+      "to": "p57_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 850
+        },
+        {
+          "x": 600,
+          "y": 820
+        }
+      ],
+      "from": "p57_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 850
+        },
+        {
+          "x": 400,
+          "y": 850
+        },
+        {
+          "x": 400,
+          "y": 520
+        }
+      ],
+      "from": "p57_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 850
+        },
+        {
+          "x": 600,
+          "y": 850
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 820
+        },
+        {
+          "x": 1000,
+          "y": 760
+        }
+      ],
+      "from": "p57_box_7_1",
+      "to": "p57_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 820
+        },
+        {
+          "x": 1200,
+          "y": 670
+        },
+        {
+          "x": 1000,
+          "y": 610
+        }
+      ],
+      "from": "p57_box_5_1",
+      "to": "p57_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 820
+        },
+        {
+          "x": 1200,
+          "y": 310
+        }
+      ],
+      "from": "p57_box_1_1",
+      "to": "p57_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 850
+        },
+        {
+          "x": 1000,
+          "y": 850
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 925
+        },
+        {
+          "x": 1000,
+          "y": 925
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 1030
+        },
+        {
+          "x": 1000,
+          "y": 970
+        }
+      ],
+      "from": "p57_box_10_1",
+      "to": "p57_box_11_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1200,
+          "y": 1030
+        },
+        {
+          "x": 1000,
+          "y": 970
+        }
+      ],
+      "from": "p57_box_10_1",
+      "to": "p57_box_11_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 1090
+        },
+        {
+          "x": 800,
+          "y": 1060
+        }
+      ],
+      "from": "p57_box_11_0",
+      "to": "p57_box_12_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1180
+        },
+        {
+          "x": 800,
+          "y": 1120
+        }
+      ],
+      "from": "p57_box_12_0",
+      "to": "p57_box_13_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1180
+        },
+        {
+          "x": 800,
+          "y": 1120
+        }
+      ],
+      "from": "p57_box_12_0",
+      "to": "p57_box_13_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1240
+        },
+        {
+          "x": 600,
+          "y": 1210
+        }
+      ],
+      "from": "p57_box_13_0",
+      "to": "p57_box_14_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 1330
+        },
+        {
+          "x": 600,
+          "y": 1270
+        }
+      ],
+      "from": "p57_box_14_0",
+      "to": "p57_box_15_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 1330
+        },
+        {
+          "x": 600,
+          "y": 1270
+        }
+      ],
+      "from": "p57_box_14_0",
+      "to": "p57_box_15_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 1390
+        },
+        {
+          "x": 400,
+          "y": 1360
+        }
+      ],
+      "from": "p57_box_15_0",
+      "to": "p57_box_16_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 1420
+        },
+        {
+          "x": 400,
+          "y": 1420
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1450
+        },
+        {
+          "x": 800,
+          "y": 1360
+        }
+      ],
+      "from": "p57_box_15_1",
+      "to": "p57_box_17_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1450
+        },
+        {
+          "x": 800,
+          "y": 1420
+        },
+        {
+          "x": 1000,
+          "y": 1210
+        }
+      ],
+      "from": "p57_box_13_1",
+      "to": "p57_box_17_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1450
+        },
+        {
+          "x": 1200,
+          "y": 1060
+        }
+      ],
+      "from": "p57_box_11_1",
+      "to": "p57_box_17_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1480
+        },
+        {
+          "x": 1000,
+          "y": 1480
+        }
+      ],
+      "jumps": []
+    }
+  ],
+  "boards": [
+    {
+      "boardId": "p57_board_0",
+      "y1": 190,
+      "y2": 880
+    },
+    {
+      "boardId": "p57_board_1",
+      "y1": 940,
+      "y2": 1510
+    }
+  ],
+  "corrections": [
+    {
+      "from": "p57_box_4_0",
+      "to": "p57_box_5_0",
+      "correctedFrom": "p57_box_4_1",
+      "source": "page57.js:45"
+    },
+    {
+      "from": "p57_box_4_0",
+      "to": "p57_box_5_1",
+      "correctedFrom": "p57_box_4_1",
+      "source": "page57.js:47"
+    }
+  ],
+  "boundaries": [
+    {
+      "point": {
+        "x": 900,
+        "y": 175
+      },
+      "direction": "in",
+      "connections": [
+        {
+          "nodeId": "p57_box_0_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 175
+            },
+            {
+              "x": 900,
+              "y": 190
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 600,
+        "y": 850
+      },
+      "direction": "out",
+      "connections": [
+        {
+          "nodeId": "p57_box_8_0",
+          "path": [
+            {
+              "x": 600,
+              "y": 850
+            },
+            {
+              "x": 600,
+              "y": 820
+            }
+          ]
+        },
+        {
+          "nodeId": "p57_box_4_0",
+          "path": [
+            {
+              "x": 600,
+              "y": 850
+            },
+            {
+              "x": 400,
+              "y": 850
+            },
+            {
+              "x": 400,
+              "y": 520
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 1000,
+        "y": 850
+      },
+      "direction": "out",
+      "connections": [
+        {
+          "nodeId": "p57_box_9_0",
+          "path": [
+            {
+              "x": 1000,
+              "y": 850
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 1000,
+        "y": 925
+      },
+      "direction": "in",
+      "connections": [
+        {
+          "nodeId": "p57_box_10_1",
+          "path": [
+            {
+              "x": 1000,
+              "y": 925
+            },
+            {
+              "x": 1000,
+              "y": 940
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 400,
+        "y": 1420
+      },
+      "direction": "out",
+      "connections": [
+        {
+          "nodeId": "p57_box_16_0",
+          "path": [
+            {
+              "x": 400,
+              "y": 1420
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 1000,
+        "y": 1480
+      },
+      "direction": "out",
+      "connections": [
+        {
+          "nodeId": "p57_box_17_0",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1480
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "p57_box_0_1-p57_box_1_1",
+      "from": "p57_box_0_1",
+      "to": "p57_box_1_1",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 220
+        },
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 1200,
+          "y": 250
+        },
+        {
+          "x": 1200,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "id": "p57_box_0_1-p57_box_1_0",
+      "from": "p57_box_0_1",
+      "to": "p57_box_1_0",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 220
+        },
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 800,
+          "y": 250
+        },
+        {
+          "x": 600,
+          "y": 250
+        },
+        {
+          "x": 600,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "id": "p57_box_1_0-p57_box_2_0",
+      "from": "p57_box_1_0",
+      "to": "p57_box_2_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 310
+        },
+        {
+          "x": 600,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p57_box_1_1-p57_box_9_0",
+      "from": "p57_box_1_1",
+      "to": "p57_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1200,
+          "y": 310
+        },
+        {
+          "x": 1200,
+          "y": 640
+        },
+        {
+          "x": 1200,
+          "y": 670
+        },
+        {
+          "x": 1200,
+          "y": 790
+        },
+        {
+          "x": 1000,
+          "y": 790
+        },
+        {
+          "x": 1000,
+          "y": 820
+        }
+      ]
+    },
+    {
+      "id": "p57_box_2_0-p57_box_3_0",
+      "from": "p57_box_2_0",
+      "to": "p57_box_3_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 370
+        },
+        {
+          "x": 600,
+          "y": 400
+        },
+        {
+          "x": 400,
+          "y": 400
+        },
+        {
+          "x": 400,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p57_box_2_0-p57_box_3_1",
+      "from": "p57_box_2_0",
+      "to": "p57_box_3_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 370
+        },
+        {
+          "x": 600,
+          "y": 400
+        },
+        {
+          "x": 800,
+          "y": 400
+        },
+        {
+          "x": 800,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p57_box_3_0-p57_box_4_0",
+      "from": "p57_box_3_0",
+      "to": "p57_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 460
+        },
+        {
+          "x": 400,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "p57_box_3_1-p57_box_4_1",
+      "from": "p57_box_3_1",
+      "to": "p57_box_4_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 460
+        },
+        {
+          "x": 800,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "p57_box_4_1-p57_box_5_0",
+      "from": "p57_box_4_1",
+      "to": "p57_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 520
+        },
+        {
+          "x": 800,
+          "y": 550
+        },
+        {
+          "x": 600,
+          "y": 550
+        },
+        {
+          "x": 600,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "p57_box_4_1-p57_box_5_1",
+      "from": "p57_box_4_1",
+      "to": "p57_box_5_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 520
+        },
+        {
+          "x": 800,
+          "y": 550
+        },
+        {
+          "x": 1000,
+          "y": 550
+        },
+        {
+          "x": 1000,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "p57_box_5_0-p57_box_6_0",
+      "from": "p57_box_5_0",
+      "to": "p57_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 610
+        },
+        {
+          "x": 600,
+          "y": 640
+        }
+      ]
+    },
+    {
+      "id": "p57_box_5_1-p57_box_9_0",
+      "from": "p57_box_5_1",
+      "to": "p57_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 610
+        },
+        {
+          "x": 1000,
+          "y": 640
+        },
+        {
+          "x": 1200,
+          "y": 640
+        },
+        {
+          "x": 1200,
+          "y": 670
+        },
+        {
+          "x": 1200,
+          "y": 790
+        },
+        {
+          "x": 1000,
+          "y": 790
+        },
+        {
+          "x": 1000,
+          "y": 820
+        }
+      ]
+    },
+    {
+      "id": "p57_box_6_0-p57_box_7_0",
+      "from": "p57_box_6_0",
+      "to": "p57_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 670
+        },
+        {
+          "x": 600,
+          "y": 700
+        },
+        {
+          "x": 600,
+          "y": 730
+        }
+      ]
+    },
+    {
+      "id": "p57_box_6_0-p57_box_7_1",
+      "from": "p57_box_6_0",
+      "to": "p57_box_7_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 670
+        },
+        {
+          "x": 600,
+          "y": 700
+        },
+        {
+          "x": 1000,
+          "y": 700
+        },
+        {
+          "x": 1000,
+          "y": 730
+        }
+      ]
+    },
+    {
+      "id": "p57_box_7_0-p57_box_8_0",
+      "from": "p57_box_7_0",
+      "to": "p57_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 760
+        },
+        {
+          "x": 600,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "p57_box_7_1-p57_box_9_0",
+      "from": "p57_box_7_1",
+      "to": "p57_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 760
+        },
+        {
+          "x": 1000,
+          "y": 790
+        },
+        {
+          "x": 1000,
+          "y": 820
+        }
+      ]
+    },
+    {
+      "id": "p57_box_10_1-p57_box_11_0",
+      "from": "p57_box_10_1",
+      "to": "p57_box_11_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 970
+        },
+        {
+          "x": 1000,
+          "y": 1000
+        },
+        {
+          "x": 800,
+          "y": 1000
+        },
+        {
+          "x": 800,
+          "y": 1030
+        }
+      ]
+    },
+    {
+      "id": "p57_box_10_1-p57_box_11_1",
+      "from": "p57_box_10_1",
+      "to": "p57_box_11_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 970
+        },
+        {
+          "x": 1000,
+          "y": 1000
+        },
+        {
+          "x": 1200,
+          "y": 1000
+        },
+        {
+          "x": 1200,
+          "y": 1030
+        }
+      ]
+    },
+    {
+      "id": "p57_box_11_0-p57_box_12_0",
+      "from": "p57_box_11_0",
+      "to": "p57_box_12_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 1060
+        },
+        {
+          "x": 800,
+          "y": 1090
+        }
+      ]
+    },
+    {
+      "id": "p57_box_11_1-p57_box_17_0",
+      "from": "p57_box_11_1",
+      "to": "p57_box_17_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1200,
+          "y": 1060
+        },
+        {
+          "x": 1200,
+          "y": 1420
+        },
+        {
+          "x": 1000,
+          "y": 1420
+        },
+        {
+          "x": 1000,
+          "y": 1450
+        }
+      ]
+    },
+    {
+      "id": "p57_box_12_0-p57_box_13_0",
+      "from": "p57_box_12_0",
+      "to": "p57_box_13_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 1120
+        },
+        {
+          "x": 800,
+          "y": 1150
+        },
+        {
+          "x": 600,
+          "y": 1150
+        },
+        {
+          "x": 600,
+          "y": 1180
+        }
+      ]
+    },
+    {
+      "id": "p57_box_12_0-p57_box_13_1",
+      "from": "p57_box_12_0",
+      "to": "p57_box_13_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 1120
+        },
+        {
+          "x": 800,
+          "y": 1150
+        },
+        {
+          "x": 1000,
+          "y": 1150
+        },
+        {
+          "x": 1000,
+          "y": 1180
+        }
+      ]
+    },
+    {
+      "id": "p57_box_13_0-p57_box_14_0",
+      "from": "p57_box_13_0",
+      "to": "p57_box_14_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 1210
+        },
+        {
+          "x": 600,
+          "y": 1240
+        }
+      ]
+    },
+    {
+      "id": "p57_box_13_1-p57_box_17_0",
+      "from": "p57_box_13_1",
+      "to": "p57_box_17_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 1210
+        },
+        {
+          "x": 1000,
+          "y": 1390
+        },
+        {
+          "x": 800,
+          "y": 1390
+        },
+        {
+          "x": 800,
+          "y": 1420
+        },
+        {
+          "x": 1000,
+          "y": 1420
+        },
+        {
+          "x": 1000,
+          "y": 1450
+        }
+      ]
+    },
+    {
+      "id": "p57_box_14_0-p57_box_15_0",
+      "from": "p57_box_14_0",
+      "to": "p57_box_15_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 1270
+        },
+        {
+          "x": 600,
+          "y": 1300
+        },
+        {
+          "x": 400,
+          "y": 1300
+        },
+        {
+          "x": 400,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "p57_box_14_0-p57_box_15_1",
+      "from": "p57_box_14_0",
+      "to": "p57_box_15_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 1270
+        },
+        {
+          "x": 600,
+          "y": 1300
+        },
+        {
+          "x": 800,
+          "y": 1300
+        },
+        {
+          "x": 800,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "p57_box_15_0-p57_box_16_0",
+      "from": "p57_box_15_0",
+      "to": "p57_box_16_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 1360
+        },
+        {
+          "x": 400,
+          "y": 1390
+        }
+      ]
+    },
+    {
+      "id": "p57_box_15_1-p57_box_17_0",
+      "from": "p57_box_15_1",
+      "to": "p57_box_17_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 1360
+        },
+        {
+          "x": 800,
+          "y": 1390
+        },
+        {
+          "x": 800,
+          "y": 1420
+        },
+        {
+          "x": 1000,
+          "y": 1420
+        },
+        {
+          "x": 1000,
+          "y": 1450
+        }
+      ]
+    }
+  ],
+  "continuations": []
+}

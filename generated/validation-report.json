@@ -1,0 +1,1808 @@
+{
+  "totals": {
+    "pages": 69,
+    "storyNodes": 1988,
+    "links": 2420,
+    "comments": 126,
+    "storyComments": 125,
+    "badges": 440,
+    "badgeNodes": 311,
+    "anchors": 86,
+    "boards": 27,
+    "gotopage": 181,
+    "gotolink": 23,
+    "ports": 14
+  },
+  "unexplainedStops": [],
+  "sections": 51,
+  "edges": 2150,
+  "searchDocuments": 1995,
+  "corrections": [
+    {
+      "from": "p21_box_16_1",
+      "to": "p21_box_19_0",
+      "correctedFrom": "p21_box_16_1",
+      "added": true,
+      "source": "page21.js:145-173"
+    },
+    {
+      "from": "p22_box_1_1",
+      "to": "p22_box_5_0",
+      "correctedFrom": "p22_box_1_1",
+      "added": true,
+      "source": "page22.js:19-50"
+    },
+    {
+      "from": "p46_box_8_0",
+      "to": "p46_box_16_0",
+      "correctedFrom": "p46_box_9_0",
+      "source": "page46.js:128"
+    },
+    {
+      "from": "p57_box_4_0",
+      "to": "p57_box_5_0",
+      "correctedFrom": "p57_box_4_1",
+      "source": "page57.js:45"
+    },
+    {
+      "from": "p57_box_4_0",
+      "to": "p57_box_5_1",
+      "correctedFrom": "p57_box_4_1",
+      "source": "page57.js:47"
+    },
+    {
+      "from": "p59_box_4_0",
+      "to": "p59_box_4_1",
+      "correctedFrom": "p59_box_3_0",
+      "source": "page59.js:32"
+    },
+    {
+      "from": "p61_box_3_0",
+      "to": "p61_box_3_0",
+      "correctedFrom": "p61_box_2_0",
+      "source": "page61.js:25"
+    },
+    {
+      "from": "p64_box_14_0",
+      "to": "p64_box_16_0",
+      "correctedFrom": "p64_box_15_0",
+      "source": "page64.js:125"
+    },
+    {
+      "from": "p64_box_14_0",
+      "to": "p64_box_16_1",
+      "correctedFrom": "p64_box_15_0",
+      "source": "page64.js:127"
+    },
+    {
+      "from": "p67_box_0_0",
+      "to": "p67_box_0_0",
+      "correctedFrom": null,
+      "source": "page67.js:9"
+    }
+  ],
+  "pages": [
+    {
+      "page": 0,
+      "nodes": 0,
+      "edges": 0,
+      "continuations": []
+    },
+    {
+      "page": 1,
+      "nodes": 11,
+      "edges": 13,
+      "continuations": []
+    },
+    {
+      "page": 2,
+      "nodes": 33,
+      "edges": 42,
+      "continuations": []
+    },
+    {
+      "page": 3,
+      "nodes": 31,
+      "edges": 37,
+      "continuations": [
+        {
+          "direction": "out",
+          "targetPage": 4,
+          "connectedNodeIds": [
+            "p3_box_16_1",
+            "p3_box_18_1",
+            "p3_box_20_0",
+            "p3_box_20_1"
+          ],
+          "connections": [
+            {
+              "nodeId": "p3_box_16_1",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 2020
+                },
+                {
+                  "x": 1200,
+                  "y": 2020
+                },
+                {
+                  "x": 1200,
+                  "y": 1630
+                }
+              ]
+            },
+            {
+              "nodeId": "p3_box_18_1",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 2020
+                },
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 800,
+                  "y": 1990
+                },
+                {
+                  "x": 1000,
+                  "y": 1990
+                },
+                {
+                  "x": 1000,
+                  "y": 1780
+                }
+              ]
+            },
+            {
+              "nodeId": "p3_box_20_0",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 2020
+                },
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 800,
+                  "y": 1990
+                },
+                {
+                  "x": 600,
+                  "y": 1990
+                },
+                {
+                  "x": 600,
+                  "y": 1960
+                },
+                {
+                  "x": 400,
+                  "y": 1960
+                },
+                {
+                  "x": 400,
+                  "y": 1930
+                }
+              ]
+            },
+            {
+              "nodeId": "p3_box_20_1",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 2020
+                },
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 800,
+                  "y": 1990
+                },
+                {
+                  "x": 600,
+                  "y": 1990
+                },
+                {
+                  "x": 600,
+                  "y": 1960
+                },
+                {
+                  "x": 800,
+                  "y": 1960
+                },
+                {
+                  "x": 800,
+                  "y": 1930
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 1000,
+            "y": 2020
+          },
+          "title": "点击转到第4页"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "nodes": 16,
+      "edges": 20,
+      "continuations": [
+        {
+          "direction": "in",
+          "targetPage": 3,
+          "connectedNodeIds": [
+            "p4_box_0_0"
+          ],
+          "connections": [
+            {
+              "nodeId": "p4_box_0_0",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 175
+                },
+                {
+                  "x": 1000,
+                  "y": 190
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 1000,
+            "y": 175
+          },
+          "title": "点击转回第3页"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "nodes": 28,
+      "edges": 31,
+      "continuations": [
+        {
+          "direction": "out",
+          "targetPage": 6,
+          "connectedNodeIds": [
+            "p5_box_18_0",
+            "p5_box_18_1",
+            "p5_box_16_1",
+            "p5_box_14_1",
+            "p5_box_10_1",
+            "p5_box_12_1"
+          ],
+          "connections": [
+            {
+              "nodeId": "p5_box_18_0",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1750
+                },
+                {
+                  "x": 700,
+                  "y": 1750
+                },
+                {
+                  "x": 700,
+                  "y": 1720
+                },
+                {
+                  "x": 500,
+                  "y": 1720
+                },
+                {
+                  "x": 500,
+                  "y": 1690
+                }
+              ]
+            },
+            {
+              "nodeId": "p5_box_18_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1750
+                },
+                {
+                  "x": 700,
+                  "y": 1750
+                },
+                {
+                  "x": 700,
+                  "y": 1720
+                },
+                {
+                  "x": 900,
+                  "y": 1720
+                },
+                {
+                  "x": 900,
+                  "y": 1690
+                }
+              ]
+            },
+            {
+              "nodeId": "p5_box_16_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1750
+                },
+                {
+                  "x": 1100,
+                  "y": 1750
+                },
+                {
+                  "x": 1100,
+                  "y": 1600
+                },
+                {
+                  "x": 1100,
+                  "y": 1570
+                },
+                {
+                  "x": 900,
+                  "y": 1570
+                },
+                {
+                  "x": 900,
+                  "y": 1540
+                }
+              ]
+            },
+            {
+              "nodeId": "p5_box_14_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1750
+                },
+                {
+                  "x": 1100,
+                  "y": 1750
+                },
+                {
+                  "x": 1100,
+                  "y": 1600
+                },
+                {
+                  "x": 1100,
+                  "y": 1570
+                },
+                {
+                  "x": 1100,
+                  "y": 1450
+                },
+                {
+                  "x": 1100,
+                  "y": 1420
+                },
+                {
+                  "x": 900,
+                  "y": 1420
+                },
+                {
+                  "x": 900,
+                  "y": 1390
+                }
+              ]
+            },
+            {
+              "nodeId": "p5_box_10_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1750
+                },
+                {
+                  "x": 1100,
+                  "y": 1750
+                },
+                {
+                  "x": 1100,
+                  "y": 1600
+                },
+                {
+                  "x": 1100,
+                  "y": 1570
+                },
+                {
+                  "x": 1100,
+                  "y": 1450
+                },
+                {
+                  "x": 1100,
+                  "y": 1420
+                },
+                {
+                  "x": 1100,
+                  "y": 1300
+                },
+                {
+                  "x": 1100,
+                  "y": 1270
+                },
+                {
+                  "x": 1100,
+                  "y": 1090
+                }
+              ]
+            },
+            {
+              "nodeId": "p5_box_12_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1750
+                },
+                {
+                  "x": 1100,
+                  "y": 1750
+                },
+                {
+                  "x": 1100,
+                  "y": 1600
+                },
+                {
+                  "x": 1100,
+                  "y": 1570
+                },
+                {
+                  "x": 1100,
+                  "y": 1450
+                },
+                {
+                  "x": 1100,
+                  "y": 1420
+                },
+                {
+                  "x": 1100,
+                  "y": 1300
+                },
+                {
+                  "x": 1100,
+                  "y": 1270
+                },
+                {
+                  "x": 900,
+                  "y": 1270
+                },
+                {
+                  "x": 900,
+                  "y": 1240
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 900,
+            "y": 1750
+          },
+          "title": "点击转到第6页"
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "nodes": 34,
+      "edges": 33,
+      "continuations": [
+        {
+          "direction": "in",
+          "targetPage": 5,
+          "connectedNodeIds": [
+            "p6_box_0_0"
+          ],
+          "connections": [
+            {
+              "nodeId": "p6_box_0_0",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 175
+                },
+                {
+                  "x": 900,
+                  "y": 190
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 900,
+            "y": 175
+          },
+          "title": "点击转回第5页"
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "nodes": 37,
+      "edges": 47,
+      "continuations": [
+        {
+          "direction": "out",
+          "targetPage": 8,
+          "connectedNodeIds": [
+            "p7_box_21_0",
+            "p7_box_19_0"
+          ],
+          "connections": [
+            {
+              "nodeId": "p7_box_21_0",
+              "path": [
+                {
+                  "x": 800,
+                  "y": 2140
+                },
+                {
+                  "x": 800,
+                  "y": 2110
+                }
+              ]
+            },
+            {
+              "nodeId": "p7_box_19_0",
+              "path": [
+                {
+                  "x": 800,
+                  "y": 2140
+                },
+                {
+                  "x": 200,
+                  "y": 2140
+                },
+                {
+                  "x": 200,
+                  "y": 1870
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 800,
+            "y": 2140
+          },
+          "title": "点击转到第8页"
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "nodes": 26,
+      "edges": 34,
+      "continuations": [
+        {
+          "direction": "in",
+          "targetPage": 7,
+          "connectedNodeIds": [
+            "p8_box_0_0"
+          ],
+          "connections": [
+            {
+              "nodeId": "p8_box_0_0",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 175
+                },
+                {
+                  "x": 900,
+                  "y": 190
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 900,
+            "y": 175
+          },
+          "title": "点击转回第7页"
+        }
+      ]
+    },
+    {
+      "page": 9,
+      "nodes": 30,
+      "edges": 29,
+      "continuations": []
+    },
+    {
+      "page": 10,
+      "nodes": 30,
+      "edges": 38,
+      "continuations": []
+    },
+    {
+      "page": 11,
+      "nodes": 21,
+      "edges": 20,
+      "continuations": []
+    },
+    {
+      "page": 12,
+      "nodes": 39,
+      "edges": 42,
+      "continuations": []
+    },
+    {
+      "page": 13,
+      "nodes": 33,
+      "edges": 41,
+      "continuations": []
+    },
+    {
+      "page": 14,
+      "nodes": 32,
+      "edges": 29,
+      "continuations": []
+    },
+    {
+      "page": 15,
+      "nodes": 30,
+      "edges": 37,
+      "continuations": []
+    },
+    {
+      "page": 16,
+      "nodes": 26,
+      "edges": 31,
+      "continuations": []
+    },
+    {
+      "page": 17,
+      "nodes": 28,
+      "edges": 26,
+      "continuations": []
+    },
+    {
+      "page": 18,
+      "nodes": 27,
+      "edges": 33,
+      "continuations": [
+        {
+          "direction": "out",
+          "targetPage": 19,
+          "connectedNodeIds": [
+            "p18_box_16_0",
+            "p18_box_12_0",
+            "p18_box_12_1"
+          ],
+          "connections": [
+            {
+              "nodeId": "p18_box_16_0",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1630
+                },
+                {
+                  "x": 1200,
+                  "y": 1630
+                },
+                {
+                  "x": 1200,
+                  "y": 1600
+                }
+              ]
+            },
+            {
+              "nodeId": "p18_box_12_0",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1630
+                },
+                {
+                  "x": 800,
+                  "y": 1630
+                },
+                {
+                  "x": 600,
+                  "y": 1630
+                },
+                {
+                  "x": 600,
+                  "y": 1300
+                },
+                {
+                  "x": 600,
+                  "y": 1270
+                },
+                {
+                  "x": 400,
+                  "y": 1270
+                },
+                {
+                  "x": 400,
+                  "y": 1240
+                }
+              ]
+            },
+            {
+              "nodeId": "p18_box_12_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 1630
+                },
+                {
+                  "x": 800,
+                  "y": 1630
+                },
+                {
+                  "x": 600,
+                  "y": 1630
+                },
+                {
+                  "x": 600,
+                  "y": 1300
+                },
+                {
+                  "x": 600,
+                  "y": 1270
+                },
+                {
+                  "x": 800,
+                  "y": 1270
+                },
+                {
+                  "x": 800,
+                  "y": 1240
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 900,
+            "y": 1630
+          },
+          "title": "点击转到第19页"
+        }
+      ]
+    },
+    {
+      "page": 19,
+      "nodes": 30,
+      "edges": 34,
+      "continuations": [
+        {
+          "direction": "in",
+          "targetPage": 18,
+          "connectedNodeIds": [
+            "p19_box_0_0"
+          ],
+          "connections": [
+            {
+              "nodeId": "p19_box_0_0",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 175
+                },
+                {
+                  "x": 1000,
+                  "y": 190
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 1000,
+            "y": 175
+          },
+          "title": "点击转回第18页"
+        },
+        {
+          "direction": "out",
+          "targetPage": 20,
+          "connectedNodeIds": [
+            "p19_box_15_1",
+            "p19_box_17_1",
+            "p19_box_20_0",
+            "p19_box_19_1"
+          ],
+          "connections": [
+            {
+              "nodeId": "p19_box_15_1",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 1810
+                },
+                {
+                  "x": 1200,
+                  "y": 1810
+                },
+                {
+                  "x": 1200,
+                  "y": 1360
+                }
+              ]
+            },
+            {
+              "nodeId": "p19_box_17_1",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 1810
+                },
+                {
+                  "x": 800,
+                  "y": 1810
+                },
+                {
+                  "x": 800,
+                  "y": 1780
+                },
+                {
+                  "x": 1000,
+                  "y": 1780
+                },
+                {
+                  "x": 1000,
+                  "y": 1510
+                }
+              ]
+            },
+            {
+              "nodeId": "p19_box_20_0",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 1810
+                },
+                {
+                  "x": 800,
+                  "y": 1810
+                },
+                {
+                  "x": 800,
+                  "y": 1780
+                },
+                {
+                  "x": 600,
+                  "y": 1780
+                },
+                {
+                  "x": 600,
+                  "y": 1750
+                },
+                {
+                  "x": 400,
+                  "y": 1750
+                },
+                {
+                  "x": 400,
+                  "y": 1720
+                }
+              ]
+            },
+            {
+              "nodeId": "p19_box_19_1",
+              "path": [
+                {
+                  "x": 1000,
+                  "y": 1810
+                },
+                {
+                  "x": 800,
+                  "y": 1810
+                },
+                {
+                  "x": 800,
+                  "y": 1780
+                },
+                {
+                  "x": 600,
+                  "y": 1780
+                },
+                {
+                  "x": 600,
+                  "y": 1750
+                },
+                {
+                  "x": 800,
+                  "y": 1750
+                },
+                {
+                  "x": 800,
+                  "y": 1660
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 1000,
+            "y": 1810
+          },
+          "title": "点击转到第19页"
+        }
+      ]
+    },
+    {
+      "page": 20,
+      "nodes": 15,
+      "edges": 19,
+      "continuations": [
+        {
+          "direction": "in",
+          "targetPage": 19,
+          "connectedNodeIds": [
+            "p20_box_0_0"
+          ],
+          "connections": [
+            {
+              "nodeId": "p20_box_0_0",
+              "path": [
+                {
+                  "x": 700,
+                  "y": 175
+                },
+                {
+                  "x": 700,
+                  "y": 190
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 700,
+            "y": 175
+          },
+          "title": "点击转到第19页"
+        }
+      ]
+    },
+    {
+      "page": 21,
+      "nodes": 41,
+      "edges": 44,
+      "continuations": []
+    },
+    {
+      "page": 22,
+      "nodes": 29,
+      "edges": 30,
+      "continuations": []
+    },
+    {
+      "page": 23,
+      "nodes": 35,
+      "edges": 36,
+      "continuations": []
+    },
+    {
+      "page": 24,
+      "nodes": 43,
+      "edges": 42,
+      "continuations": []
+    },
+    {
+      "page": 25,
+      "nodes": 39,
+      "edges": 29,
+      "continuations": []
+    },
+    {
+      "page": 26,
+      "nodes": 17,
+      "edges": 19,
+      "continuations": []
+    },
+    {
+      "page": 27,
+      "nodes": 18,
+      "edges": 19,
+      "continuations": []
+    },
+    {
+      "page": 28,
+      "nodes": 24,
+      "edges": 27,
+      "continuations": []
+    },
+    {
+      "page": 29,
+      "nodes": 29,
+      "edges": 33,
+      "continuations": []
+    },
+    {
+      "page": 30,
+      "nodes": 32,
+      "edges": 37,
+      "continuations": []
+    },
+    {
+      "page": 31,
+      "nodes": 19,
+      "edges": 20,
+      "continuations": []
+    },
+    {
+      "page": 32,
+      "nodes": 21,
+      "edges": 21,
+      "continuations": []
+    },
+    {
+      "page": 33,
+      "nodes": 44,
+      "edges": 48,
+      "continuations": []
+    },
+    {
+      "page": 34,
+      "nodes": 30,
+      "edges": 32,
+      "continuations": []
+    },
+    {
+      "page": 35,
+      "nodes": 26,
+      "edges": 29,
+      "continuations": []
+    },
+    {
+      "page": 36,
+      "nodes": 19,
+      "edges": 22,
+      "continuations": []
+    },
+    {
+      "page": 37,
+      "nodes": 19,
+      "edges": 20,
+      "continuations": []
+    },
+    {
+      "page": 38,
+      "nodes": 12,
+      "edges": 12,
+      "continuations": []
+    },
+    {
+      "page": 39,
+      "nodes": 50,
+      "edges": 56,
+      "continuations": []
+    },
+    {
+      "page": 40,
+      "nodes": 34,
+      "edges": 41,
+      "continuations": []
+    },
+    {
+      "page": 41,
+      "nodes": 31,
+      "edges": 29,
+      "continuations": []
+    },
+    {
+      "page": 42,
+      "nodes": 33,
+      "edges": 36,
+      "continuations": []
+    },
+    {
+      "page": 43,
+      "nodes": 27,
+      "edges": 31,
+      "continuations": []
+    },
+    {
+      "page": 44,
+      "nodes": 26,
+      "edges": 30,
+      "continuations": []
+    },
+    {
+      "page": 45,
+      "nodes": 16,
+      "edges": 16,
+      "continuations": []
+    },
+    {
+      "page": 46,
+      "nodes": 54,
+      "edges": 57,
+      "continuations": []
+    },
+    {
+      "page": 47,
+      "nodes": 58,
+      "edges": 56,
+      "continuations": []
+    },
+    {
+      "page": 48,
+      "nodes": 28,
+      "edges": 17,
+      "continuations": []
+    },
+    {
+      "page": 49,
+      "nodes": 42,
+      "edges": 24,
+      "continuations": []
+    },
+    {
+      "page": 50,
+      "nodes": 41,
+      "edges": 26,
+      "continuations": []
+    },
+    {
+      "page": 51,
+      "nodes": 29,
+      "edges": 35,
+      "continuations": []
+    },
+    {
+      "page": 52,
+      "nodes": 24,
+      "edges": 30,
+      "continuations": []
+    },
+    {
+      "page": 53,
+      "nodes": 40,
+      "edges": 46,
+      "continuations": []
+    },
+    {
+      "page": 54,
+      "nodes": 22,
+      "edges": 23,
+      "continuations": []
+    },
+    {
+      "page": 55,
+      "nodes": 10,
+      "edges": 10,
+      "continuations": []
+    },
+    {
+      "page": 56,
+      "nodes": 30,
+      "edges": 30,
+      "continuations": []
+    },
+    {
+      "page": 57,
+      "nodes": 28,
+      "edges": 28,
+      "continuations": []
+    },
+    {
+      "page": 58,
+      "nodes": 35,
+      "edges": 35,
+      "continuations": []
+    },
+    {
+      "page": 59,
+      "nodes": 29,
+      "edges": 38,
+      "continuations": []
+    },
+    {
+      "page": 60,
+      "nodes": 18,
+      "edges": 19,
+      "continuations": []
+    },
+    {
+      "page": 61,
+      "nodes": 31,
+      "edges": 34,
+      "continuations": []
+    },
+    {
+      "page": 62,
+      "nodes": 24,
+      "edges": 25,
+      "continuations": []
+    },
+    {
+      "page": 63,
+      "nodes": 28,
+      "edges": 25,
+      "continuations": []
+    },
+    {
+      "page": 64,
+      "nodes": 37,
+      "edges": 41,
+      "continuations": [
+        {
+          "direction": "out",
+          "targetPage": 65,
+          "connectedNodeIds": [
+            "p64_box_22_0",
+            "p64_box_22_1",
+            "p64_box_20_1",
+            "p64_box_18_1",
+            "p64_box_14_1",
+            "p64_box_16_1"
+          ],
+          "connections": [
+            {
+              "nodeId": "p64_box_22_0",
+              "path": [
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 600,
+                  "y": 2020
+                },
+                {
+                  "x": 600,
+                  "y": 1990
+                },
+                {
+                  "x": 400,
+                  "y": 1990
+                },
+                {
+                  "x": 400,
+                  "y": 1960
+                }
+              ]
+            },
+            {
+              "nodeId": "p64_box_22_1",
+              "path": [
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 600,
+                  "y": 2020
+                },
+                {
+                  "x": 600,
+                  "y": 1990
+                },
+                {
+                  "x": 800,
+                  "y": 1990
+                },
+                {
+                  "x": 800,
+                  "y": 1960
+                }
+              ]
+            },
+            {
+              "nodeId": "p64_box_20_1",
+              "path": [
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 1000,
+                  "y": 2020
+                },
+                {
+                  "x": 1000,
+                  "y": 1870
+                },
+                {
+                  "x": 1000,
+                  "y": 1840
+                },
+                {
+                  "x": 800,
+                  "y": 1840
+                },
+                {
+                  "x": 800,
+                  "y": 1810
+                }
+              ]
+            },
+            {
+              "nodeId": "p64_box_18_1",
+              "path": [
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 1000,
+                  "y": 2020
+                },
+                {
+                  "x": 1000,
+                  "y": 1870
+                },
+                {
+                  "x": 1000,
+                  "y": 1840
+                },
+                {
+                  "x": 1000,
+                  "y": 1720
+                },
+                {
+                  "x": 1000,
+                  "y": 1690
+                },
+                {
+                  "x": 800,
+                  "y": 1690
+                },
+                {
+                  "x": 800,
+                  "y": 1660
+                }
+              ]
+            },
+            {
+              "nodeId": "p64_box_14_1",
+              "path": [
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 1000,
+                  "y": 2020
+                },
+                {
+                  "x": 1000,
+                  "y": 1870
+                },
+                {
+                  "x": 1000,
+                  "y": 1840
+                },
+                {
+                  "x": 1000,
+                  "y": 1720
+                },
+                {
+                  "x": 1000,
+                  "y": 1690
+                },
+                {
+                  "x": 1000,
+                  "y": 1570
+                },
+                {
+                  "x": 1000,
+                  "y": 1540
+                },
+                {
+                  "x": 1000,
+                  "y": 1360
+                }
+              ]
+            },
+            {
+              "nodeId": "p64_box_16_1",
+              "path": [
+                {
+                  "x": 800,
+                  "y": 2020
+                },
+                {
+                  "x": 1000,
+                  "y": 2020
+                },
+                {
+                  "x": 1000,
+                  "y": 1870
+                },
+                {
+                  "x": 1000,
+                  "y": 1840
+                },
+                {
+                  "x": 1000,
+                  "y": 1720
+                },
+                {
+                  "x": 1000,
+                  "y": 1690
+                },
+                {
+                  "x": 1000,
+                  "y": 1570
+                },
+                {
+                  "x": 1000,
+                  "y": 1540
+                },
+                {
+                  "x": 800,
+                  "y": 1540
+                },
+                {
+                  "x": 800,
+                  "y": 1510
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 800,
+            "y": 2020
+          },
+          "title": "点击转到六十五页"
+        }
+      ]
+    },
+    {
+      "page": 65,
+      "nodes": 35,
+      "edges": 40,
+      "continuations": [
+        {
+          "direction": "in",
+          "targetPage": 64,
+          "connectedNodeIds": [
+            "p65_box_0_0"
+          ],
+          "connections": [
+            {
+              "nodeId": "p65_box_0_0",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 175
+                },
+                {
+                  "x": 900,
+                  "y": 190
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 900,
+            "y": 175
+          },
+          "title": "点击转到六十四页"
+        },
+        {
+          "direction": "out",
+          "targetPage": 66,
+          "connectedNodeIds": [
+            "p65_box_22_0",
+            "p65_box_22_1",
+            "p65_box_20_1",
+            "p65_box_18_1",
+            "p65_box_16_1",
+            "p65_box_14_1",
+            "p65_box_14_2"
+          ],
+          "connections": [
+            {
+              "nodeId": "p65_box_22_0",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 2140
+                },
+                {
+                  "x": 500,
+                  "y": 2140
+                },
+                {
+                  "x": 500,
+                  "y": 2110
+                },
+                {
+                  "x": 300,
+                  "y": 2110
+                },
+                {
+                  "x": 300,
+                  "y": 2080
+                }
+              ]
+            },
+            {
+              "nodeId": "p65_box_22_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 2140
+                },
+                {
+                  "x": 500,
+                  "y": 2140
+                },
+                {
+                  "x": 500,
+                  "y": 2110
+                },
+                {
+                  "x": 700,
+                  "y": 2110
+                },
+                {
+                  "x": 700,
+                  "y": 2080
+                }
+              ]
+            },
+            {
+              "nodeId": "p65_box_20_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 2140
+                },
+                {
+                  "x": 900,
+                  "y": 1990
+                },
+                {
+                  "x": 900,
+                  "y": 1960
+                },
+                {
+                  "x": 700,
+                  "y": 1960
+                },
+                {
+                  "x": 700,
+                  "y": 1930
+                }
+              ]
+            },
+            {
+              "nodeId": "p65_box_18_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 2140
+                },
+                {
+                  "x": 900,
+                  "y": 1990
+                },
+                {
+                  "x": 900,
+                  "y": 1960
+                },
+                {
+                  "x": 900,
+                  "y": 1840
+                },
+                {
+                  "x": 900,
+                  "y": 1810
+                },
+                {
+                  "x": 700,
+                  "y": 1810
+                },
+                {
+                  "x": 700,
+                  "y": 1780
+                }
+              ]
+            },
+            {
+              "nodeId": "p65_box_16_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 2140
+                },
+                {
+                  "x": 900,
+                  "y": 1990
+                },
+                {
+                  "x": 900,
+                  "y": 1960
+                },
+                {
+                  "x": 900,
+                  "y": 1840
+                },
+                {
+                  "x": 900,
+                  "y": 1810
+                },
+                {
+                  "x": 900,
+                  "y": 1690
+                },
+                {
+                  "x": 900,
+                  "y": 1660
+                },
+                {
+                  "x": 700,
+                  "y": 1660
+                },
+                {
+                  "x": 700,
+                  "y": 1630
+                }
+              ]
+            },
+            {
+              "nodeId": "p65_box_14_1",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 2140
+                },
+                {
+                  "x": 900,
+                  "y": 1990
+                },
+                {
+                  "x": 900,
+                  "y": 1960
+                },
+                {
+                  "x": 900,
+                  "y": 1840
+                },
+                {
+                  "x": 900,
+                  "y": 1810
+                },
+                {
+                  "x": 900,
+                  "y": 1690
+                },
+                {
+                  "x": 900,
+                  "y": 1660
+                },
+                {
+                  "x": 900,
+                  "y": 1630
+                },
+                {
+                  "x": 900,
+                  "y": 1540
+                },
+                {
+                  "x": 900,
+                  "y": 1510
+                },
+                {
+                  "x": 900,
+                  "y": 1480
+                }
+              ]
+            },
+            {
+              "nodeId": "p65_box_14_2",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 2140
+                },
+                {
+                  "x": 900,
+                  "y": 1990
+                },
+                {
+                  "x": 900,
+                  "y": 1960
+                },
+                {
+                  "x": 900,
+                  "y": 1840
+                },
+                {
+                  "x": 900,
+                  "y": 1810
+                },
+                {
+                  "x": 900,
+                  "y": 1690
+                },
+                {
+                  "x": 900,
+                  "y": 1660
+                },
+                {
+                  "x": 900,
+                  "y": 1630
+                },
+                {
+                  "x": 900,
+                  "y": 1540
+                },
+                {
+                  "x": 900,
+                  "y": 1510
+                },
+                {
+                  "x": 1300,
+                  "y": 1510
+                },
+                {
+                  "x": 1300,
+                  "y": 1480
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 900,
+            "y": 2140
+          },
+          "title": "点击转到六十六页"
+        }
+      ]
+    },
+    {
+      "page": 66,
+      "nodes": 15,
+      "edges": 17,
+      "continuations": [
+        {
+          "direction": "in",
+          "targetPage": 65,
+          "connectedNodeIds": [
+            "p66_box_0_0"
+          ],
+          "connections": [
+            {
+              "nodeId": "p66_box_0_0",
+              "path": [
+                {
+                  "x": 900,
+                  "y": 175
+                },
+                {
+                  "x": 900,
+                  "y": 190
+                }
+              ]
+            }
+          ],
+          "point": {
+            "x": 900,
+            "y": 175
+          },
+          "title": "点击转回六十五页"
+        }
+      ]
+    },
+    {
+      "page": 67,
+      "nodes": 27,
+      "edges": 28,
+      "continuations": []
+    },
+    {
+      "page": 68,
+      "nodes": 32,
+      "edges": 39,
+      "continuations": []
+    }
+  ]
+}

@@ -1,0 +1,531 @@
+{
+  "sectionId": "gunfight/61",
+  "route": "gunfight",
+  "title": "4月28日～4月29日",
+  "subtitle": "April 28th~April 29th",
+  "sourcePages": [
+    61
+  ],
+  "nodes": [
+    {
+      "id": "p61_box_0_0",
+      "kind": "date",
+      "text": "4月28日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_1_0",
+      "kind": "condition",
+      "text": "18日，独自雕刻的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_2_0",
+      "kind": "selection",
+      "text": "再看一会儿",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_2_1",
+      "kind": "selection",
+      "text": "离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 61
+    },
+    {
+      "id": "p61_box_3_0",
+      "kind": "selection",
+      "text": "考虑邀请风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_4_0",
+      "kind": "option",
+      "text": "能行",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_4_1",
+      "kind": "option",
+      "text": "否决",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_5_0",
+      "kind": "selection",
+      "text": "春原强迫风子加入",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_6_0",
+      "kind": "option",
+      "text": "阻止",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_6_1",
+      "kind": "option",
+      "text": "看着不管",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_7_0",
+      "kind": "condition",
+      "text": "20日，芳野寻求帮手",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_8_0",
+      "kind": "selection",
+      "text": "帮忙",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_8_1",
+      "kind": "selection",
+      "text": "拒绝",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 61
+    },
+    {
+      "id": "p61_box_9_0",
+      "kind": "selection",
+      "text": "考虑邀请芳野",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_10_0",
+      "kind": "option",
+      "text": "骗他加入",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_10_1",
+      "kind": "option",
+      "text": "目送",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_11_0",
+      "kind": "date",
+      "text": "4月29日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_12_0",
+      "kind": "date",
+      "text": "4月29日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_13_0",
+      "kind": "condition",
+      "text": "28日，春园强迫风子加入",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_14_0",
+      "kind": "selection",
+      "text": "阻止",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_14_1",
+      "kind": "selection",
+      "text": "看着不管",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 61
+    },
+    {
+      "id": "p61_box_15_0",
+      "kind": "condition",
+      "text": "28日，考虑邀请芳野",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_15_1",
+      "kind": "condition",
+      "text": "28日，考虑邀请芳野",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_16_0",
+      "kind": "selection",
+      "text": "骗他加入",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_16_1",
+      "kind": "selection",
+      "text": "目送",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 61
+    },
+    {
+      "id": "p61_box_16_2",
+      "kind": "selection",
+      "text": "骗他加入",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_16_3",
+      "kind": "selection",
+      "text": "目送",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 61
+    },
+    {
+      "id": "p61_box_17_0",
+      "kind": "condition",
+      "text": "业余棒球 GOOD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_17_1",
+      "kind": "condition",
+      "text": "2分败北（业余棒球 BAD ENDING）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_17_2",
+      "kind": "condition",
+      "text": "1分败北（业余棒球 BAD ENDING）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    },
+    {
+      "id": "p61_box_17_3",
+      "kind": "condition",
+      "text": "比赛中断（业余棒球 BAD ENDING）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 61
+    }
+  ],
+  "edges": [
+    {
+      "id": "p61_box_0_0-p61_box_1_0",
+      "from": "p61_box_0_0",
+      "to": "p61_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_1_0-p61_box_2_0",
+      "from": "p61_box_1_0",
+      "to": "p61_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_1_0-p61_box_2_1",
+      "from": "p61_box_1_0",
+      "to": "p61_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_2_0-p61_box_3_0",
+      "from": "p61_box_2_0",
+      "to": "p61_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_2_1-p61_box_7_0",
+      "from": "p61_box_2_1",
+      "to": "p61_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_3_0-p61_box_4_0",
+      "from": "p61_box_3_0",
+      "to": "p61_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_3_0-p61_box_4_1",
+      "from": "p61_box_3_0",
+      "to": "p61_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_4_0-p61_box_5_0",
+      "from": "p61_box_4_0",
+      "to": "p61_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_4_1-p61_box_7_0",
+      "from": "p61_box_4_1",
+      "to": "p61_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_5_0-p61_box_6_0",
+      "from": "p61_box_5_0",
+      "to": "p61_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_5_0-p61_box_6_1",
+      "from": "p61_box_5_0",
+      "to": "p61_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_6_0-p61_box_7_0",
+      "from": "p61_box_6_0",
+      "to": "p61_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_6_1-p61_box_7_0",
+      "from": "p61_box_6_1",
+      "to": "p61_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_7_0-p61_box_8_0",
+      "from": "p61_box_7_0",
+      "to": "p61_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_7_0-p61_box_8_1",
+      "from": "p61_box_7_0",
+      "to": "p61_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_8_0-p61_box_9_0",
+      "from": "p61_box_8_0",
+      "to": "p61_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_8_1-p61_box_11_0",
+      "from": "p61_box_8_1",
+      "to": "p61_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_9_0-p61_box_10_0",
+      "from": "p61_box_9_0",
+      "to": "p61_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_9_0-p61_box_10_1",
+      "from": "p61_box_9_0",
+      "to": "p61_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_10_0-p61_box_11_0",
+      "from": "p61_box_10_0",
+      "to": "p61_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_10_1-p61_box_11_0",
+      "from": "p61_box_10_1",
+      "to": "p61_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_12_0-p61_box_13_0",
+      "from": "p61_box_12_0",
+      "to": "p61_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_13_0-p61_box_14_0",
+      "from": "p61_box_13_0",
+      "to": "p61_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_13_0-p61_box_14_1",
+      "from": "p61_box_13_0",
+      "to": "p61_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_14_0-p61_box_15_0",
+      "from": "p61_box_14_0",
+      "to": "p61_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_14_1-p61_box_15_1",
+      "from": "p61_box_14_1",
+      "to": "p61_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_15_0-p61_box_16_0",
+      "from": "p61_box_15_0",
+      "to": "p61_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_15_0-p61_box_16_1",
+      "from": "p61_box_15_0",
+      "to": "p61_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_15_1-p61_box_16_2",
+      "from": "p61_box_15_1",
+      "to": "p61_box_16_2",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_15_1-p61_box_16_3",
+      "from": "p61_box_15_1",
+      "to": "p61_box_16_3",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_16_0-p61_box_17_0",
+      "from": "p61_box_16_0",
+      "to": "p61_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_16_1-p61_box_17_1",
+      "from": "p61_box_16_1",
+      "to": "p61_box_17_1",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_16_2-p61_box_17_2",
+      "from": "p61_box_16_2",
+      "to": "p61_box_17_2",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_16_3-p61_box_17_3",
+      "from": "p61_box_16_3",
+      "to": "p61_box_17_3",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

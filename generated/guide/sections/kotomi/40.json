@@ -1,0 +1,681 @@
+{
+  "sectionId": "kotomi/40",
+  "route": "kotomi",
+  "title": "4月20日～4月23日",
+  "subtitle": "April 20th~April 23rd",
+  "sourcePages": [
+    40
+  ],
+  "nodes": [
+    {
+      "id": "p40_box_0_0",
+      "kind": "date",
+      "text": "4月20日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_1_0",
+      "kind": "selection",
+      "text": "读书的邀请",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "读书的邀请",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "eventNote": "琴美好感度上升1点",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "读书",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNote": "琴美好感度上升1点"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_2_0",
+      "kind": "option",
+      "text": "读书",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_2_1",
+      "kind": "option",
+      "text": "不读",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_3_0",
+      "kind": "date",
+      "text": "4月21日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_4_0",
+      "kind": "date",
+      "text": "4月21日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_5_0",
+      "kind": "selection",
+      "text": "难得早起的朋也决定该做的事",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_6_0",
+      "kind": "option",
+      "text": "迟点再去吧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_6_1",
+      "kind": "option",
+      "text": "认认真真起床上学",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_7_0",
+      "kind": "selection",
+      "text": "通学路上，身后传来引擎声",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_8_0",
+      "kind": "option",
+      "text": "向右跳",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_8_1",
+      "kind": "option",
+      "text": "站稳等着它",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_8_2",
+      "kind": "option",
+      "text": "向左跳",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_9_0",
+      "kind": "selection",
+      "text": "事发现场，某路人成为受害者",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_10_0",
+      "kind": "option",
+      "text": "离开这里",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_10_1",
+      "kind": "option",
+      "text": "摇一摇他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_11_0",
+      "kind": "selection",
+      "text": "受害者遗忘的简历",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_11_1",
+      "kind": "condition",
+      "text": "19日，春原准备威胁智代",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_12_0",
+      "kind": "option",
+      "text": "查清地址后送给他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_12_1",
+      "kind": "option",
+      "text": "撕了扔掉",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_12_2",
+      "kind": "selection",
+      "text": "劝他放弃",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_12_3",
+      "kind": "selection",
+      "text": "不去管他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 40
+    },
+    {
+      "id": "p40_box_13_0",
+      "kind": "selection",
+      "text": "坂道上遇到呆望樱花中的智代",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_14_0",
+      "kind": "option",
+      "text": "打招呼",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_14_1",
+      "kind": "option",
+      "text": "不理她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_15_0",
+      "kind": "selection",
+      "text": "介意的琴美",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "介意的琴美",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "eventNote": "琴美好感度上升1点",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "稍稍逗她玩一下",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNote": "琴美好感度上升1点"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_16_0",
+      "kind": "option",
+      "text": "回答说『不是』",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_16_1",
+      "kind": "option",
+      "text": "稍稍逗她玩一下",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_17_0",
+      "kind": "date",
+      "text": "4月23日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_18_0",
+      "kind": "date",
+      "text": "4月23日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_19_0",
+      "kind": "selection",
+      "text": "学校的广播",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_20_0",
+      "kind": "option",
+      "text": "去办公室看看",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_20_1",
+      "kind": "option",
+      "text": "再等一会儿",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 40
+    },
+    {
+      "id": "p40_box_21_0",
+      "kind": "date",
+      "text": "4月25日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 41,
+          "target": {
+            "sectionId": "kotomi/41",
+            "nodeId": "p41_box_0_0",
+            "page": 41
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第41页",
+      "routeBadges": [],
+      "page": 40
+    }
+  ],
+  "edges": [
+    {
+      "id": "p40_box_0_0-p40_box_1_0",
+      "from": "p40_box_0_0",
+      "to": "p40_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_1_0-p40_box_2_0",
+      "from": "p40_box_1_0",
+      "to": "p40_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_1_0-p40_box_2_1",
+      "from": "p40_box_1_0",
+      "to": "p40_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_2_0-p40_box_3_0",
+      "from": "p40_box_2_0",
+      "to": "p40_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_2_1-p40_box_3_0",
+      "from": "p40_box_2_1",
+      "to": "p40_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_4_0-p40_box_5_0",
+      "from": "p40_box_4_0",
+      "to": "p40_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_5_0-p40_box_6_1",
+      "from": "p40_box_5_0",
+      "to": "p40_box_6_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_5_0-p40_box_6_0",
+      "from": "p40_box_5_0",
+      "to": "p40_box_6_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_6_0-p40_box_7_0",
+      "from": "p40_box_6_0",
+      "to": "p40_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_6_1-p40_box_11_1",
+      "from": "p40_box_6_1",
+      "to": "p40_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_7_0-p40_box_8_1",
+      "from": "p40_box_7_0",
+      "to": "p40_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_7_0-p40_box_8_0",
+      "from": "p40_box_7_0",
+      "to": "p40_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_7_0-p40_box_8_2",
+      "from": "p40_box_7_0",
+      "to": "p40_box_8_2",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_8_0-p40_box_9_0",
+      "from": "p40_box_8_0",
+      "to": "p40_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_8_1-p40_box_15_0",
+      "from": "p40_box_8_1",
+      "to": "p40_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_8_2-p40_box_15_0",
+      "from": "p40_box_8_2",
+      "to": "p40_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_9_0-p40_box_10_0",
+      "from": "p40_box_9_0",
+      "to": "p40_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_9_0-p40_box_10_1",
+      "from": "p40_box_9_0",
+      "to": "p40_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_10_0-p40_box_11_0",
+      "from": "p40_box_10_0",
+      "to": "p40_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_10_1-p40_box_11_0",
+      "from": "p40_box_10_1",
+      "to": "p40_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_11_0-p40_box_12_0",
+      "from": "p40_box_11_0",
+      "to": "p40_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_11_0-p40_box_12_1",
+      "from": "p40_box_11_0",
+      "to": "p40_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_11_1-p40_box_12_2",
+      "from": "p40_box_11_1",
+      "to": "p40_box_12_2",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_11_1-p40_box_12_3",
+      "from": "p40_box_11_1",
+      "to": "p40_box_12_3",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_12_0-p40_box_15_0",
+      "from": "p40_box_12_0",
+      "to": "p40_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_12_1-p40_box_15_0",
+      "from": "p40_box_12_1",
+      "to": "p40_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_12_2-p40_box_13_0",
+      "from": "p40_box_12_2",
+      "to": "p40_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_12_3-p40_box_15_0",
+      "from": "p40_box_12_3",
+      "to": "p40_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_13_0-p40_box_14_0",
+      "from": "p40_box_13_0",
+      "to": "p40_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_13_0-p40_box_14_1",
+      "from": "p40_box_13_0",
+      "to": "p40_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_14_0-p40_box_15_0",
+      "from": "p40_box_14_0",
+      "to": "p40_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_14_1-p40_box_15_0",
+      "from": "p40_box_14_1",
+      "to": "p40_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p40_box_15_0-p40_box_16_0",
+      "from": "p40_box_15_0",
+      "to": "p40_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_15_0-p40_box_16_1",
+      "from": "p40_box_15_0",
+      "to": "p40_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_16_0-p40_box_17_0",
+      "from": "p40_box_16_0",
+      "to": "p40_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_16_1-p40_box_17_0",
+      "from": "p40_box_16_1",
+      "to": "p40_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_18_0-p40_box_19_0",
+      "from": "p40_box_18_0",
+      "to": "p40_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_19_0-p40_box_20_0",
+      "from": "p40_box_19_0",
+      "to": "p40_box_20_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_19_0-p40_box_20_1",
+      "from": "p40_box_19_0",
+      "to": "p40_box_20_1",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_20_0-p40_box_21_0",
+      "from": "p40_box_20_0",
+      "to": "p40_box_21_0",
+      "source": "direct"
+    },
+    {
+      "id": "p40_box_20_1-p40_box_21_0",
+      "from": "p40_box_20_1",
+      "to": "p40_box_21_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p40_box_21_0",
+      "kind": "gotopage",
+      "toPage": 41,
+      "target": {
+        "sectionId": "kotomi/41",
+        "nodeId": "p41_box_0_0",
+        "page": 41
+      },
+      "internal": false
+    }
+  ]
+}

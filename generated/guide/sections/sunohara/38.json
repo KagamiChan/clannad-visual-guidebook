@@ -1,0 +1,244 @@
+{
+  "sectionId": "sunohara/38",
+  "route": "sunohara",
+  "title": "4月24日～芽衣",
+  "subtitle": "April 24th~Mei",
+  "sourcePages": [
+    38
+  ],
+  "nodes": [
+    {
+      "id": "p38_box_0_0",
+      "kind": "date",
+      "text": "4月24日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_1_0",
+      "kind": "option",
+      "text": "伪女友事件",
+      "anchors": [
+        "p38_retFAKEGF"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 39,
+          "toAnchor": "p39_FAKEGF",
+          "target": {
+            "sectionId": "events/39",
+            "nodeId": "p39_box_0_0",
+            "page": 39
+          },
+          "internal": false
+        }
+      ],
+      "comment": {
+        "number": "1",
+        "title": "伪女友事件",
+        "summary": "",
+        "caution": "春原兄妹路线前期特殊剧情。发生在24日一天之内，内容及选择分支出现的变化与公共路线的走向和某些分支选择有关，同时也和有纪宁的骤雨中部分剧情内容有关，这些相关分支的伪女友事件图标都高亮显示。伪女友事件相关攻略请参见P39",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_2_0",
+      "kind": "date",
+      "text": "芽衣",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_3_0",
+      "kind": "date",
+      "text": "芽衣",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_4_0",
+      "kind": "condition",
+      "text": "20日，野芳寻求帮手",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_5_0",
+      "kind": "selection",
+      "text": "帮助",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_5_1",
+      "kind": "selection",
+      "text": "拒绝",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_6_0",
+      "kind": "selection",
+      "text": "憧憬野芳的芽衣",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_7_0",
+      "kind": "option",
+      "text": "从远处看看他会怎么样",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_7_1",
+      "kind": "option",
+      "text": "那就算了",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_8_0",
+      "kind": "option",
+      "text": "春原兄妹“光”获得",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    },
+    {
+      "id": "p38_box_9_0",
+      "kind": "quit",
+      "text": "春原兄妹 GOOD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 38
+    }
+  ],
+  "edges": [
+    {
+      "id": "p38_box_0_0-p38_box_1_0",
+      "from": "p38_box_0_0",
+      "to": "p38_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_1_0-p38_box_2_0",
+      "from": "p38_box_1_0",
+      "to": "p38_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_3_0-p38_box_4_0",
+      "from": "p38_box_3_0",
+      "to": "p38_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_4_0-p38_box_5_0",
+      "from": "p38_box_4_0",
+      "to": "p38_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_4_0-p38_box_5_1",
+      "from": "p38_box_4_0",
+      "to": "p38_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_5_0-p38_box_6_0",
+      "from": "p38_box_5_0",
+      "to": "p38_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_5_1-p38_box_8_0",
+      "from": "p38_box_5_1",
+      "to": "p38_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_6_0-p38_box_7_0",
+      "from": "p38_box_6_0",
+      "to": "p38_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_6_0-p38_box_7_1",
+      "from": "p38_box_6_0",
+      "to": "p38_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_7_0-p38_box_8_0",
+      "from": "p38_box_7_0",
+      "to": "p38_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_7_1-p38_box_8_0",
+      "from": "p38_box_7_1",
+      "to": "p38_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_8_0-p38_box_9_0",
+      "from": "p38_box_8_0",
+      "to": "p38_box_9_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p38_box_1_0",
+      "kind": "gotopage",
+      "toPage": 39,
+      "toAnchor": "p39_FAKEGF",
+      "target": {
+        "sectionId": "events/39",
+        "nodeId": "p39_box_0_0",
+        "page": 39
+      },
+      "internal": false
+    }
+  ]
+}

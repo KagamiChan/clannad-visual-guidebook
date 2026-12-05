@@ -1,0 +1,757 @@
+{
+  "sectionId": "events/25",
+  "route": "events",
+  "title": "春原的玩笑",
+  "subtitle": "Sunohara's Jokes",
+  "sourcePages": [
+    25
+  ],
+  "nodes": [
+    {
+      "id": "p25_box_0_0",
+      "kind": "title_badge",
+      "text": "春原的玩笑（一）",
+      "anchors": [
+        "p25_SNJK1"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 15,
+          "toAnchor": "p15_retSNJK1",
+          "target": {
+            "sectionId": "public/15",
+            "nodeId": "p15_box_5_1",
+            "page": 15
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p25_box_0_1",
+      "page": 25
+    },
+    {
+      "id": "p25_box_0_1",
+      "kind": "selection",
+      "text": "表演的情景（一）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_1_0",
+      "kind": "option",
+      "text": "先自我介绍",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_1_1",
+      "kind": "option",
+      "text": "问候说『你好』",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_1_2",
+      "kind": "option",
+      "text": "先摆出一副找到了我的样子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_2_0",
+      "kind": "title_badge",
+      "text": "春原的玩笑（二）",
+      "anchors": [
+        "p25_SNJK2"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 18,
+          "toAnchor": "p18_retSNJK2",
+          "target": {
+            "sectionId": "public/18",
+            "nodeId": "p18_box_16_0",
+            "page": 18
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p25_box_2_1",
+      "page": 25
+    },
+    {
+      "id": "p25_box_2_1",
+      "kind": "condition",
+      "text": "21日，有智代的陪同",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_3_0",
+      "kind": "selection",
+      "text": "的确不错",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_3_1",
+      "kind": "selection",
+      "text": "是这样吗",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 25
+    },
+    {
+      "id": "p25_box_4_0",
+      "kind": "selection",
+      "text": "表演的情景（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_5_0",
+      "kind": "option",
+      "text": "先自我介绍",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_5_1",
+      "kind": "option",
+      "text": "问候说『你好』",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_5_2",
+      "kind": "option",
+      "text": "先摆出一副找到了我的样子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_6_0",
+      "kind": "condition",
+      "text": "22日，表演的情景（一）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_7_0",
+      "kind": "selection",
+      "text": "先做自我介绍",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_7_1",
+      "kind": "selection",
+      "text": "问候说『你好』",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_7_2",
+      "kind": "selection",
+      "text": "先摆出一副找到了我的样子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_8_0",
+      "kind": "block",
+      "text": "B",
+      "anchors": [
+        "p25_retB"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p25_B",
+          "target": {
+            "sectionId": "events/25",
+            "nodeId": "p25_box_16_0",
+            "page": 25
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_8_1",
+      "kind": "block",
+      "text": "A",
+      "anchors": [
+        "p25_retA"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p25_A",
+          "target": {
+            "sectionId": "events/25",
+            "nodeId": "p25_box_14_0",
+            "page": 25
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_8_2",
+      "kind": "block",
+      "text": "B",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p25_B",
+          "target": {
+            "sectionId": "events/25",
+            "nodeId": "p25_box_16_0",
+            "page": 25
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_9_0",
+      "kind": "title_badge",
+      "text": "春原的玩笑（三）",
+      "anchors": [
+        "p25_SNJK3"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 21,
+          "toAnchor": "p21_retSNJK3",
+          "target": {
+            "sectionId": "public/21",
+            "nodeId": "p21_box_5_1",
+            "page": 21
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p25_box_9_1",
+      "page": 25
+    },
+    {
+      "id": "p25_box_9_1",
+      "kind": "condition",
+      "text": "24日，有智代的陪同",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_10_0",
+      "kind": "selection",
+      "text": "的确不错",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_10_1",
+      "kind": "selection",
+      "text": "是这样吗？",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 25
+    },
+    {
+      "id": "p25_box_11_0",
+      "kind": "condition",
+      "text": "23日，表演的情景（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_12_0",
+      "kind": "selection",
+      "text": "先作自我介绍",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_12_1",
+      "kind": "selection",
+      "text": "问候说『你好』",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_12_2",
+      "kind": "selection",
+      "text": "先摆出一副找到了我的样子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_13_0",
+      "kind": "block",
+      "text": "A",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p25_A",
+          "target": {
+            "sectionId": "events/25",
+            "nodeId": "p25_box_14_0",
+            "page": 25
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 25
+    },
+    {
+      "id": "p25_box_14_0",
+      "kind": "block",
+      "text": "A",
+      "anchors": [
+        "p25_A"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p25_retA",
+          "target": {
+            "sectionId": "events/25",
+            "nodeId": "p25_box_8_1",
+            "page": 25
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p25_board_0",
+      "attachedTo": "p25_box_14_1",
+      "page": 25
+    },
+    {
+      "id": "p25_box_14_1",
+      "kind": "selection",
+      "text": "问候的附加惩罚",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p25_board_0",
+      "page": 25
+    },
+    {
+      "id": "p25_box_15_0",
+      "kind": "option",
+      "text": "学嘴里先含上一口水再说",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p25_board_0",
+      "page": 25
+    },
+    {
+      "id": "p25_box_15_1",
+      "kind": "option",
+      "text": "每句话句尾都加上句『还有马桶盖』",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p25_board_0",
+      "page": 25
+    },
+    {
+      "id": "p25_box_15_2",
+      "kind": "option",
+      "text": "学一石堂那样说话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p25_board_0",
+      "page": 25
+    },
+    {
+      "id": "p25_box_16_0",
+      "kind": "block",
+      "text": "B",
+      "anchors": [
+        "p25_B"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p25_retB",
+          "target": {
+            "sectionId": "events/25",
+            "nodeId": "p25_box_8_0",
+            "page": 25
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p25_board_1",
+      "attachedTo": "p25_box_16_1",
+      "page": 25
+    },
+    {
+      "id": "p25_box_16_1",
+      "kind": "selection",
+      "text": "自我介绍时的状态",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p25_board_1",
+      "page": 25
+    },
+    {
+      "id": "p25_box_17_0",
+      "kind": "option",
+      "text": "就像被回想场面占掉了好几卷的漫画",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p25_board_1",
+      "page": 25
+    },
+    {
+      "id": "p25_box_17_1",
+      "kind": "option",
+      "text": "就像牺牲生命拯救了地球的宇航员",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p25_board_1",
+      "page": 25
+    },
+    {
+      "id": "p25_box_17_2",
+      "kind": "option",
+      "text": "就像在站台分别的恋人",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p25_board_1",
+      "page": 25
+    }
+  ],
+  "edges": [
+    {
+      "id": "p25_box_0_1-p25_box_1_1",
+      "from": "p25_box_0_1",
+      "to": "p25_box_1_1",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_0_1-p25_box_1_0",
+      "from": "p25_box_0_1",
+      "to": "p25_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_0_1-p25_box_1_2",
+      "from": "p25_box_0_1",
+      "to": "p25_box_1_2",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_2_1-p25_box_3_0",
+      "from": "p25_box_2_1",
+      "to": "p25_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_2_1-p25_box_3_1",
+      "from": "p25_box_2_1",
+      "to": "p25_box_3_1",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_3_0-p25_box_4_0",
+      "from": "p25_box_3_0",
+      "to": "p25_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_3_1-p25_box_6_0",
+      "from": "p25_box_3_1",
+      "to": "p25_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_4_0-p25_box_5_0",
+      "from": "p25_box_4_0",
+      "to": "p25_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_4_0-p25_box_5_1",
+      "from": "p25_box_4_0",
+      "to": "p25_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_4_0-p25_box_5_2",
+      "from": "p25_box_4_0",
+      "to": "p25_box_5_2",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_6_0-p25_box_7_2",
+      "from": "p25_box_6_0",
+      "to": "p25_box_7_2",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_6_0-p25_box_7_1",
+      "from": "p25_box_6_0",
+      "to": "p25_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_6_0-p25_box_7_0",
+      "from": "p25_box_6_0",
+      "to": "p25_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_7_0-p25_box_8_0",
+      "from": "p25_box_7_0",
+      "to": "p25_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_7_1-p25_box_8_1",
+      "from": "p25_box_7_1",
+      "to": "p25_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_7_2-p25_box_8_2",
+      "from": "p25_box_7_2",
+      "to": "p25_box_8_2",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_9_1-p25_box_10_0",
+      "from": "p25_box_9_1",
+      "to": "p25_box_10_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p25_box_9_1-p25_box_10_1",
+      "from": "p25_box_9_1",
+      "to": "p25_box_10_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p25_box_10_0-p25_box_11_0",
+      "from": "p25_box_10_0",
+      "to": "p25_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_11_0-p25_box_12_1",
+      "from": "p25_box_11_0",
+      "to": "p25_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_11_0-p25_box_12_0",
+      "from": "p25_box_11_0",
+      "to": "p25_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_11_0-p25_box_12_2",
+      "from": "p25_box_11_0",
+      "to": "p25_box_12_2",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_12_1-p25_box_13_0",
+      "from": "p25_box_12_1",
+      "to": "p25_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_14_1-p25_box_15_1",
+      "from": "p25_box_14_1",
+      "to": "p25_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_14_1-p25_box_15_0",
+      "from": "p25_box_14_1",
+      "to": "p25_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_14_1-p25_box_15_2",
+      "from": "p25_box_14_1",
+      "to": "p25_box_15_2",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_16_1-p25_box_17_1",
+      "from": "p25_box_16_1",
+      "to": "p25_box_17_1",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_16_1-p25_box_17_0",
+      "from": "p25_box_16_1",
+      "to": "p25_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p25_box_16_1-p25_box_17_2",
+      "from": "p25_box_16_1",
+      "to": "p25_box_17_2",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [
+    {
+      "boardId": "p25_board_0",
+      "y1": 1570,
+      "y2": 1750,
+      "label": "A",
+      "anchor": "p25_A",
+      "members": [
+        "p25_box_14_0",
+        "p25_box_14_1",
+        "p25_box_15_0",
+        "p25_box_15_1",
+        "p25_box_15_2"
+      ],
+      "entries": [
+        "p25_box_8_1",
+        "p25_box_13_0"
+      ]
+    },
+    {
+      "boardId": "p25_board_1",
+      "y1": 1810,
+      "y2": 1990,
+      "label": "B",
+      "anchor": "p25_B",
+      "members": [
+        "p25_box_16_0",
+        "p25_box_16_1",
+        "p25_box_17_0",
+        "p25_box_17_1",
+        "p25_box_17_2"
+      ],
+      "entries": [
+        "p25_box_8_0",
+        "p25_box_8_2"
+      ]
+    }
+  ],
+  "externalJumps": [
+    {
+      "from": "p25_box_0_0",
+      "kind": "gotopage",
+      "toPage": 15,
+      "toAnchor": "p15_retSNJK1",
+      "target": {
+        "sectionId": "public/15",
+        "nodeId": "p15_box_5_1",
+        "page": 15
+      },
+      "internal": false
+    },
+    {
+      "from": "p25_box_2_0",
+      "kind": "gotopage",
+      "toPage": 18,
+      "toAnchor": "p18_retSNJK2",
+      "target": {
+        "sectionId": "public/18",
+        "nodeId": "p18_box_16_0",
+        "page": 18
+      },
+      "internal": false
+    },
+    {
+      "from": "p25_box_9_0",
+      "kind": "gotopage",
+      "toPage": 21,
+      "toAnchor": "p21_retSNJK3",
+      "target": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_5_1",
+        "page": 21
+      },
+      "internal": false
+    }
+  ]
+}

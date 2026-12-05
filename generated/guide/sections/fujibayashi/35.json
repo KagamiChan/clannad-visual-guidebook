@@ -1,0 +1,485 @@
+{
+  "sectionId": "fujibayashi/35",
+  "route": "fujibayashi",
+  "title": "5月3日～5月5日",
+  "subtitle": "May 3rd~May 5th",
+  "sourcePages": [
+    35
+  ],
+  "nodes": [
+    {
+      "id": "p35_box_0_0",
+      "kind": "date",
+      "text": "5月3日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_1_0",
+      "kind": "selection",
+      "text": "杏的唐突提议",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_2_0",
+      "kind": "option",
+      "text": "练习试试看",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "杏",
+          "effect": "enter"
+        }
+      ],
+      "page": 35
+    },
+    {
+      "id": "p35_box_2_1",
+      "kind": "option",
+      "text": "默不作声地看着杏",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "杏",
+          "effect": "exit"
+        }
+      ],
+      "page": 35
+    },
+    {
+      "id": "p35_box_3_0",
+      "kind": "date",
+      "text": "5月4日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_4_0",
+      "kind": "date",
+      "text": "5月4日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_5_0",
+      "kind": "selection",
+      "text": "回忆当时椋的选择",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_6_0",
+      "kind": "option",
+      "text": "紫水晶",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "杏",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "椋",
+          "effect": "exit"
+        }
+      ],
+      "page": 35
+    },
+    {
+      "id": "p35_box_6_1",
+      "kind": "option",
+      "text": "坦桑蓝",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "椋",
+          "effect": "enter"
+        },
+        {
+          "side": "right",
+          "label": "杏",
+          "effect": "exit"
+        }
+      ],
+      "page": 35
+    },
+    {
+      "id": "p35_box_7_0",
+      "kind": "date",
+      "text": "5月5日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_8_0",
+      "kind": "date",
+      "text": "5月5日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_9_0",
+      "kind": "selection",
+      "text": "朋也和椋的关系（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_10_0",
+      "kind": "option",
+      "text": "朋友",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_10_1",
+      "kind": "option",
+      "text": "恋人",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_10_2",
+      "kind": "option",
+      "text": "夫妇",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_11_0",
+      "kind": "selection",
+      "text": "近距离面对着椋",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_12_0",
+      "kind": "option",
+      "text": "接吻",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "杏",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "椋",
+          "effect": "enter"
+        }
+      ],
+      "page": 35
+    },
+    {
+      "id": "p35_box_12_1",
+      "kind": "option",
+      "text": "不接吻",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "杏",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "椋",
+          "effect": "exit"
+        }
+      ],
+      "page": 35
+    },
+    {
+      "id": "p35_box_13_0",
+      "kind": "condition",
+      "text": "28日，喜欢女孩的类型",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_14_0",
+      "kind": "selection",
+      "text": "喜欢短头发",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_14_1",
+      "kind": "selection",
+      "text": "喜欢长头发",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_15_0",
+      "kind": "condition",
+      "text": "4日，回忆当时椋的选择",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_16_0",
+      "kind": "selection",
+      "text": "坦桑蓝",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_16_1",
+      "kind": "selection",
+      "text": "紫水晶",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_17_0",
+      "kind": "quit",
+      "text": "椋 GOOD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    },
+    {
+      "id": "p35_box_18_0",
+      "kind": "date",
+      "text": "5月7日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 35
+    }
+  ],
+  "edges": [
+    {
+      "id": "p35_box_0_0-p35_box_1_0",
+      "from": "p35_box_0_0",
+      "to": "p35_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_1_0-p35_box_2_0",
+      "from": "p35_box_1_0",
+      "to": "p35_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_1_0-p35_box_2_1",
+      "from": "p35_box_1_0",
+      "to": "p35_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_2_0-p35_box_3_0",
+      "from": "p35_box_2_0",
+      "to": "p35_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_2_1-p35_box_3_0",
+      "from": "p35_box_2_1",
+      "to": "p35_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_4_0-p35_box_5_0",
+      "from": "p35_box_4_0",
+      "to": "p35_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_5_0-p35_box_6_0",
+      "from": "p35_box_5_0",
+      "to": "p35_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_5_0-p35_box_6_1",
+      "from": "p35_box_5_0",
+      "to": "p35_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_6_0-p35_box_7_0",
+      "from": "p35_box_6_0",
+      "to": "p35_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_6_1-p35_box_7_0",
+      "from": "p35_box_6_1",
+      "to": "p35_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_8_0-p35_box_9_0",
+      "from": "p35_box_8_0",
+      "to": "p35_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_9_0-p35_box_10_1",
+      "from": "p35_box_9_0",
+      "to": "p35_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_9_0-p35_box_10_0",
+      "from": "p35_box_9_0",
+      "to": "p35_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_9_0-p35_box_10_2",
+      "from": "p35_box_9_0",
+      "to": "p35_box_10_2",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_10_0-p35_box_11_0",
+      "from": "p35_box_10_0",
+      "to": "p35_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_10_1-p35_box_11_0",
+      "from": "p35_box_10_1",
+      "to": "p35_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_10_2-p35_box_11_0",
+      "from": "p35_box_10_2",
+      "to": "p35_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_11_0-p35_box_12_0",
+      "from": "p35_box_11_0",
+      "to": "p35_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_11_0-p35_box_12_1",
+      "from": "p35_box_11_0",
+      "to": "p35_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_12_0-p35_box_13_0",
+      "from": "p35_box_12_0",
+      "to": "p35_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_12_1-p35_box_18_0",
+      "from": "p35_box_12_1",
+      "to": "p35_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_13_0-p35_box_14_0",
+      "from": "p35_box_13_0",
+      "to": "p35_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_13_0-p35_box_14_1",
+      "from": "p35_box_13_0",
+      "to": "p35_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_14_0-p35_box_15_0",
+      "from": "p35_box_14_0",
+      "to": "p35_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_14_1-p35_box_18_0",
+      "from": "p35_box_14_1",
+      "to": "p35_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_15_0-p35_box_16_0",
+      "from": "p35_box_15_0",
+      "to": "p35_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_15_0-p35_box_16_1",
+      "from": "p35_box_15_0",
+      "to": "p35_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_16_0-p35_box_17_0",
+      "from": "p35_box_16_0",
+      "to": "p35_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p35_box_16_1-p35_box_18_0",
+      "from": "p35_box_16_1",
+      "to": "p35_box_18_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

@@ -1,0 +1,546 @@
+{
+  "sectionId": "after-story/63",
+  "route": "after-story",
+  "title": "5月12日～5月16日",
+  "subtitle": "May 12th~May 16th",
+  "sourcePages": [
+    63
+  ],
+  "nodes": [
+    {
+      "id": "p63_box_0_0",
+      "kind": "date",
+      "text": "5月12日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_1_0",
+      "kind": "selection",
+      "text": "独自打发闲暇时间",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_2_0",
+      "kind": "option",
+      "text": "看电视",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_2_1",
+      "kind": "option",
+      "text": "翻柜子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_3_0",
+      "kind": "date",
+      "text": "5月13日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_4_0",
+      "kind": "date",
+      "text": "5月13日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_5_0",
+      "kind": "selection",
+      "text": "走神时的谈话内容（一）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_6_0",
+      "kind": "option",
+      "text": "校父纪念日",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_6_1",
+      "kind": "option",
+      "text": "追牛节",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_6_2",
+      "kind": "option",
+      "text": "裸体围裙日",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_7_0",
+      "kind": "block",
+      "text": "A",
+      "anchors": [
+        "p63_retA"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p63_A",
+          "target": {
+            "sectionId": "after-story/63",
+            "nodeId": "p63_box_9_0",
+            "page": 63
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_7_1",
+      "kind": "block",
+      "text": "B",
+      "anchors": [
+        "p63_retB"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p63_B",
+          "target": {
+            "sectionId": "after-story/63",
+            "nodeId": "p63_box_11_0",
+            "page": 63
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_8_0",
+      "kind": "date",
+      "text": "5月16日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_9_0",
+      "kind": "block",
+      "text": "A",
+      "anchors": [
+        "p63_A"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p63_retA",
+          "target": {
+            "sectionId": "after-story/63",
+            "nodeId": "p63_box_7_0",
+            "page": 63
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p63_board_0",
+      "attachedTo": "p63_box_9_1",
+      "page": 63
+    },
+    {
+      "id": "p63_box_9_1",
+      "kind": "selection",
+      "text": "走神时的谈话内容（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p63_board_0",
+      "page": 63
+    },
+    {
+      "id": "p63_box_10_0",
+      "kind": "option",
+      "text": "模拟考试",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p63_board_0",
+      "page": 63
+    },
+    {
+      "id": "p63_box_10_1",
+      "kind": "option",
+      "text": "追牛节",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p63_board_0",
+      "page": 63
+    },
+    {
+      "id": "p63_box_10_2",
+      "kind": "option",
+      "text": "裸体围裙日",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p63_board_0",
+      "page": 63
+    },
+    {
+      "id": "p63_box_11_0",
+      "kind": "block",
+      "text": "B",
+      "anchors": [
+        "p63_B"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p63_retB",
+          "target": {
+            "sectionId": "after-story/63",
+            "nodeId": "p63_box_7_1",
+            "page": 63
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p63_board_1",
+      "attachedTo": "p63_box_11_1",
+      "page": 63
+    },
+    {
+      "id": "p63_box_11_1",
+      "kind": "selection",
+      "text": "走神时的谈话内容（三）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p63_board_1",
+      "page": 63
+    },
+    {
+      "id": "p63_box_12_0",
+      "kind": "option",
+      "text": "模拟考试",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p63_board_1",
+      "page": 63
+    },
+    {
+      "id": "p63_box_12_1",
+      "kind": "option",
+      "text": "赶团子节",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p63_board_1",
+      "page": 63
+    },
+    {
+      "id": "p63_box_12_2",
+      "kind": "option",
+      "text": "裸体围裙日",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p63_board_1",
+      "page": 63
+    },
+    {
+      "id": "p63_box_13_0",
+      "kind": "date",
+      "text": "5月16日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_14_0",
+      "kind": "selection",
+      "text": "秋生的作战计划",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_15_0",
+      "kind": "option",
+      "text": "倒是没什么",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_15_1",
+      "kind": "option",
+      "text": "反对",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 63
+    },
+    {
+      "id": "p63_box_16_0",
+      "kind": "date",
+      "text": "同栖篇",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 64,
+          "target": {
+            "sectionId": "after-story/64",
+            "nodeId": "p64_box_0_0",
+            "page": 64
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第64页",
+      "routeBadges": [],
+      "page": 63
+    }
+  ],
+  "edges": [
+    {
+      "id": "p63_box_0_0-p63_box_1_0",
+      "from": "p63_box_0_0",
+      "to": "p63_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_1_0-p63_box_2_0",
+      "from": "p63_box_1_0",
+      "to": "p63_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_1_0-p63_box_2_1",
+      "from": "p63_box_1_0",
+      "to": "p63_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_2_0-p63_box_3_0",
+      "from": "p63_box_2_0",
+      "to": "p63_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_2_1-p63_box_3_0",
+      "from": "p63_box_2_1",
+      "to": "p63_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_4_0-p63_box_5_0",
+      "from": "p63_box_4_0",
+      "to": "p63_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_5_0-p63_box_6_1",
+      "from": "p63_box_5_0",
+      "to": "p63_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_5_0-p63_box_6_0",
+      "from": "p63_box_5_0",
+      "to": "p63_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_5_0-p63_box_6_2",
+      "from": "p63_box_5_0",
+      "to": "p63_box_6_2",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_6_0-p63_box_7_0",
+      "from": "p63_box_6_0",
+      "to": "p63_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_6_1-p63_box_7_1",
+      "from": "p63_box_6_1",
+      "to": "p63_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_6_2-p63_box_8_0",
+      "from": "p63_box_6_2",
+      "to": "p63_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_7_0-p63_box_8_0",
+      "from": "p63_box_7_0",
+      "to": "p63_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_7_1-p63_box_8_0",
+      "from": "p63_box_7_1",
+      "to": "p63_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_9_1-p63_box_10_1",
+      "from": "p63_box_9_1",
+      "to": "p63_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_9_1-p63_box_10_0",
+      "from": "p63_box_9_1",
+      "to": "p63_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_9_1-p63_box_10_2",
+      "from": "p63_box_9_1",
+      "to": "p63_box_10_2",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_11_1-p63_box_12_1",
+      "from": "p63_box_11_1",
+      "to": "p63_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_11_1-p63_box_12_0",
+      "from": "p63_box_11_1",
+      "to": "p63_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_11_1-p63_box_12_2",
+      "from": "p63_box_11_1",
+      "to": "p63_box_12_2",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_13_0-p63_box_14_0",
+      "from": "p63_box_13_0",
+      "to": "p63_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_14_0-p63_box_15_0",
+      "from": "p63_box_14_0",
+      "to": "p63_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_14_0-p63_box_15_1",
+      "from": "p63_box_14_0",
+      "to": "p63_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_15_0-p63_box_16_0",
+      "from": "p63_box_15_0",
+      "to": "p63_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p63_box_15_1-p63_box_16_0",
+      "from": "p63_box_15_1",
+      "to": "p63_box_16_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [
+    {
+      "boardId": "p63_board_0",
+      "y1": 1000,
+      "y2": 1180,
+      "label": "A",
+      "anchor": "p63_A",
+      "members": [
+        "p63_box_9_0",
+        "p63_box_9_1",
+        "p63_box_10_0",
+        "p63_box_10_1",
+        "p63_box_10_2"
+      ],
+      "entries": [
+        "p63_box_7_0"
+      ]
+    },
+    {
+      "boardId": "p63_board_1",
+      "y1": 1270,
+      "y2": 1450,
+      "label": "B",
+      "anchor": "p63_B",
+      "members": [
+        "p63_box_11_0",
+        "p63_box_11_1",
+        "p63_box_12_0",
+        "p63_box_12_1",
+        "p63_box_12_2"
+      ],
+      "entries": [
+        "p63_box_7_1"
+      ]
+    }
+  ],
+  "externalJumps": [
+    {
+      "from": "p63_box_16_0",
+      "kind": "gotopage",
+      "toPage": 64,
+      "target": {
+        "sectionId": "after-story/64",
+        "nodeId": "p64_box_0_0",
+        "page": 64
+      },
+      "internal": false
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { chromium } from 'playwright-chromium'
+
+const url = process.argv[2] || 'http://127.0.0.1:4179'
+const browser = await chromium.launch()
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(url)
+  await page.locator('.node').first().waitFor()
+  const input = page.getByRole('textbox', { name: '搜索攻略' })
+  await input.fill('杏抓朋也跟她出去谈话')
+  await page.locator('.results > button').first().click()
+  await page.getByRole('heading', { name: '杏抓朋也跟她出去谈话' }).waitFor()
+  assert.equal(await page.locator('.eventflags').count(), 2)
+  assert.deepEqual(
+    await page.evaluate(() =>
+      [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src),
+    ),
+    [],
+    'Icon images must all resolve',
+  )
+  await page.getByLabel('已走过这个节点').check()
+  await page.reload()
+  await page.getByLabel('已走过这个节点').waitFor()
+  assert.ok(await page.getByLabel('已走过这个节点').isChecked())
+  await page.getByLabel('关闭详情').click()
+  await page.getByRole('button', { name: '游玩记录' }).click()
+  await page.getByLabel('光玉 1', { exact: true }).check()
+  await page.getByLabel('关闭详情').click()
+  await page.goto(url + '/#section=public%2F12')
+  await page.getByLabel('跳转到区块').selectOption({ index: 1 })
+  await page.locator('.jump').first().click()
+  await page.getByRole('button', { name: '← 返回上一处' }).click()
+  await page.getByLabel('关闭详情').click()
+  await page.getByLabel('路线高亮').selectOption({ index: 1 })
+  assert.ok((await page.locator('.node.muted').count()) > 0)
+  await page.getByRole('button', { name: '全图', exact: true }).click()
+  await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-chart.png') })
+  // Original search was case-insensitive (new RegExp(str, "i")). Multi-term
+  // queries and a result cap keep the dropdown usable.
+  await input.fill('true ending')
+  await page.locator('.results > small').waitFor()
+  assert.ok((await page.locator('.results > button').count()) > 0, 'Case-insensitive search')
+  await input.fill('风子 升级')
+  assert.ok((await page.locator('.results > button').count()) > 0, 'Multi-term search')
+  await input.fill('风子')
+  assert.equal(await page.locator('.results > button').count(), 60, 'Result list cap')
+  assert.match(await page.locator('.results > small').innerText(), /显示前 60 条/)
+  await input.fill('zzzz-no-match')
+  await page.locator('.results .empty').waitFor()
+  await input.fill('琴美线完全进入')
+  await input.press('Enter')
+  await page.getByRole('heading', { name: /琴美线完全进入/ }).waitFor()
+  await page.getByLabel('关闭详情').click()
+  // Option-path arrows must keep the original direction (+ right, - left).
+  await input.fill('寻找范围的确定（一）')
+  await page.locator('.results > button').first().click()
+  await page.locator('.choice').first().waitFor()
+  assert.equal(await page.locator('.choice').count(), 4)
+  assert.equal(await page.locator('.choice b').first().innerText(), '→')
+  assert.equal(await page.locator('.choice b').nth(1).innerText(), '←')
+  await page.getByLabel('关闭详情').click()
+  // Original contents entries (P00) are the legacy entry points; every one
+  // must resolve to a real section or stay on the manual page.
+  await page.locator('.nav .manual-link').click()
+  await page.locator('.manual h1').waitFor()
+  const tocCount = await page.locator('.toc-entry').count()
+  assert.equal(tocCount, 24, 'Original contents entries')
+  for (let i = 0; i < tocCount; i++) {
+    const entry = page.locator('.toc-entry').nth(i)
+    const label = await entry.locator('span').innerText()
+    await entry.click()
+    const hash = await page.evaluate(() => location.hash)
+    assert.ok(hash.includes('section='), 'Contents entry has no target: ' + label)
+    assert.ok(!hash.includes('undefined'), 'Contents entry target is undefined: ' + label)
+    await page.goto(url + '/#section=manual')
+    await page.locator('.manual h1').waitFor()
+  }
+  // Manual search hits must be unique and scroll to a rendered element
+  // (guide heading, legend paragraph, contents button or credits).
+  for (const [query, id] of [
+    ['绿色角标', 'entry-p1_box_0_1'],
+    ['制作人员', 'entry-p0_box_25_0'],
+    ['原版目录', 'entry-manual'],
+  ]) {
+    await input.fill(query)
+    assert.equal(await page.locator('.results > button').count(), 1, query + ' must match once')
+    await page.locator('.results > button').first().click()
+    await page.locator('#' + id).waitFor({ state: 'visible' })
+    await page.goto(url + '/#section=manual')
+    await page.locator('.manual h1').waitFor()
+  }
+  await page.goto(url + '/#section=missing%2F1')
+  await page.getByRole('alert').waitFor()
+  assert.match(await page.getByRole('alert').innerText(), /找不到/)
+  // Retired public URLs: /day/:dayKey and ?anchor=... must still land on a
+  // route section (and the exact anchor node) instead of the prologue.
+  await page.goto(url + '/day/04-20')
+  await page.locator('h1').filter({ hasText: '4月20日' }).waitFor()
+  assert.equal(await page.evaluate(() => location.pathname + location.search), '/')
+  assert.match(await page.evaluate(() => location.hash), /section=public%2F12/)
+  assert.equal(await page.locator('.legacy').count(), 1)
+  await page.getByRole('button', { name: /一之濑 琴美/ }).click()
+  assert.match(await page.evaluate(() => location.hash), /section=kotomi%2F40/)
+  await page.goto(url + '/day/04-27')
+  await page.locator('.legacy').waitFor()
+  assert.equal(await page.locator('.legacy button').count(), 4)
+  await page.getByRole('button', { name: /古河 渚.*4月26日～4月27日/ }).click()
+  assert.match(await page.evaluate(() => location.hash), /section=nagisa%2F51/)
+  await page.goto(url + '/day/04-27?anchor=p43_retKFMT6')
+  await page.getByRole('heading', { name: '风子大师（六）' }).waitFor()
+  assert.match(await page.evaluate(() => location.hash), /section=fuuko%2F43&node=p43_box_9_1/)
+  await page.goto(url + '/day/04-14?anchor=p1_header')
+  await page.locator('#entry-p1_box_0_1').waitFor({ state: 'visible' })
+  assert.match(await page.evaluate(() => location.hash), /section=manual/)
+  await page.goto(url)
+  await page.locator('.node').first().waitFor()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: '目录', exact: true }).click()
+  await page.locator('.nav summary').filter({ hasText: '特殊事件' }).click()
+  await page.getByRole('button', { name: '心跳☆高中', exact: true }).click()
+  await page.locator('h1').filter({ hasText: '心跳☆高中' }).waitFor()
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-mobile.png') })
+  await page.setViewportSize({ width: 1600, height: 950 })
+  for (const number of [3, 4, 12, 18, 19, 20, 23, 48, 49, 50, 56, 57, 58, 64, 65, 66]) {
+    await page.goto(url + '/debug/page/' + number)
+    const frame = page.frameLocator('iframe')
+    await frame.locator('#divHd0Table').waitFor({ state: 'visible' })
+    const graph = JSON.parse(fs.readFileSync('generated/pages/' + number + '.json'))
+    const original = await frame.locator('body').evaluate(() => ({
+      nodes: window.box.flatMap((row, r) =>
+        row.map((o, c) => ({ r, c, x: (o.btn || o).leftx, y: (o.btn || o).topy, text: o.title })),
+      ),
+      wires: window.line
+        .filter((w) => w.Points)
+        .map((w) => w.Points.map((p) => ({ x: p.leftx, y: p.topy }))),
+    }))
+    assert.deepEqual(
+      original.wires,
+      graph.wires.map((w) => w.points),
+    )
+    for (const n of graph.nodes) {
+      const [, r, c] = n.id.match(/_box_(\d+)_(\d+)/)
+      const o = original.nodes.find((o) => o.r === +r && o.c === +c)
+      assert.equal(o.x, n.legacyRect.x)
+      assert.equal(o.y, n.legacyRect.y)
+      assert.ok((await page.locator('[data-node="' + n.id + '"]').count()) === 1)
+    }
+    assert.equal(await page.locator('polyline[data-source]').count(), graph.edges.length)
+    if ([3, 12, 18, 23, 48, 56, 64].includes(number))
+      await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-overlay-' + number + '.png') })
+    console.log(
+      'Overlay P' +
+        number +
+        ': ' +
+        graph.nodes.length +
+        ' positions, ' +
+        graph.wires.length +
+        ' source links',
+    )
+  }
+  assert.deepEqual(errors, [])
+  console.log(
+    'Search (case/multi-term/cap), comments, option arrows, progress, contents, legacy URLs, board navigation, history, highlight, mobile navigation and overlay checks passed.',
+  )
+} finally {
+  await browser.close()
+}

@@ -1,0 +1,1862 @@
+{
+  "page": 11,
+  "legendLines": [],
+  "header": {
+    "route": "public",
+    "routeC": "公共路线",
+    "routeE": "Public Route",
+    "dateC": "4月19日（二）",
+    "dateE": "April 19th~Part 2"
+  },
+  "headerAnchors": [],
+  "nodes": [
+    {
+      "id": "p11_box_0_0",
+      "kind": "block",
+      "text": "A",
+      "legacyRect": {
+        "x": 19,
+        "y": 184,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 200,
+          "y": 190
+        },
+        "lowercenter": {
+          "x": 200,
+          "y": 220
+        }
+      },
+      "anchors": [
+        "p11_A"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 10,
+          "toAnchor": "p10_retA"
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p11_board_0",
+      "attachedTo": "p11_box_0_1"
+    },
+    {
+      "id": "p11_box_0_1",
+      "kind": "condition",
+      "text": "18日，逃课选择睡觉的地方",
+      "legacyRect": {
+        "x": 819,
+        "y": 184,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 190
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 220
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_1_0",
+      "kind": "selection",
+      "text": "还是回教室吧",
+      "legacyRect": {
+        "x": 419,
+        "y": 274,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 280
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 310
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_1_1",
+      "kind": "selection",
+      "text": "去那里睡",
+      "legacyRect": {
+        "x": 819,
+        "y": 274,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 280
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 310
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_2_0",
+      "kind": "condition",
+      "text": "18日，下课后走进资料室的女孩",
+      "legacyRect": {
+        "x": 819,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_3_0",
+      "kind": "selection",
+      "text": "再说几句话",
+      "legacyRect": {
+        "x": 819,
+        "y": 424,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 430
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 460
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_3_1",
+      "kind": "selection",
+      "text": "离开",
+      "legacyRect": {
+        "x": 1219,
+        "y": 424,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1400,
+          "y": 430
+        },
+        "lowercenter": {
+          "x": 1400,
+          "y": 460
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_4_0",
+      "kind": "selection",
+      "text": "来到旧校舍后的去向（一）",
+      "legacyRect": {
+        "x": 419,
+        "y": 514,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 520
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 550
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "6",
+        "title": "来到旧校舍后的去向",
+        "summary": "放学后，无聊的朋也正在决定着之后的去处。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "18日遇见有纪宁后马上就离开了资料室，退出有纪宁线，出现的三个选择项为"
+          },
+          {
+            "color": "red",
+            "text": "去社团活动室"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "去图书室"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "回家"
+          },
+          {
+            "text": "，否则"
+          },
+          {
+            "color": "red",
+            "text": "回家"
+          },
+          {
+            "text": "选项将被替换成"
+          },
+          {
+            "color": "red",
+            "text": "去资料室"
+          },
+          {
+            "text": "。若18日未进入有纪宁线，选择"
+          },
+          {
+            "color": "red",
+            "text": "去资料室"
+          },
+          {
+            "text": "如果您要进入有纪宁线，这是最后的机会。"
+          }
+        ],
+        "events": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "有纪宁参与64HIT。如果18日在分支逃课选择睡觉的地方选择到那里去睡，则此处的选择没有影响",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "去资料室",
+                "style": "-"
+              }
+            ],
+            "events": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNote": "有纪宁参与64HIT。如果18日在分支逃课选择睡觉的地方选择到那里去睡，则此处的选择没有影响"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_5_0",
+      "kind": "option",
+      "text": "去社团活动室",
+      "legacyRect": {
+        "x": 19,
+        "y": 604,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 200,
+          "y": 610
+        },
+        "lowercenter": {
+          "x": 200,
+          "y": 640
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_5_1",
+      "kind": "option",
+      "text": "去图书馆",
+      "legacyRect": {
+        "x": 419,
+        "y": 604,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 610
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 640
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_5_2",
+      "kind": "option",
+      "text": "去资料室",
+      "legacyRect": {
+        "x": 819,
+        "y": 604,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 610
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 640
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_6_0",
+      "kind": "condition",
+      "text": "18日，逃课选择睡觉的地方",
+      "legacyRect": {
+        "x": 819,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_7_0",
+      "kind": "selection",
+      "text": "还是回教室吧",
+      "legacyRect": {
+        "x": 619,
+        "y": 754,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 760
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 790
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_7_1",
+      "kind": "selection",
+      "text": "去那里睡",
+      "legacyRect": {
+        "x": 1019,
+        "y": 754,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1200,
+          "y": 760
+        },
+        "lowercenter": {
+          "x": 1200,
+          "y": 790
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_8_0",
+      "kind": "selection",
+      "text": "下课后走进资料室的女孩",
+      "legacyRect": {
+        "x": 619,
+        "y": 814,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 820
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 850
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_9_0",
+      "kind": "option",
+      "text": "再说几句话",
+      "legacyRect": {
+        "x": 419,
+        "y": 904,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 910
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 940
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "有纪宁",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "胜平",
+          "effect": "exit"
+        }
+      ],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_9_1",
+      "kind": "option",
+      "text": "离开",
+      "legacyRect": {
+        "x": 819,
+        "y": 904,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 910
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 940
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "胜平",
+          "effect": "enter"
+        },
+        {
+          "side": "right",
+          "label": "有纪宁",
+          "effect": "exit"
+        }
+      ],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_10_0",
+      "kind": "selection",
+      "text": "来到校舍后的去向（二）",
+      "legacyRect": {
+        "x": 1219,
+        "y": 1054,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1400,
+          "y": 1060
+        },
+        "lowercenter": {
+          "x": 1400,
+          "y": 1090
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_11_0",
+      "kind": "option",
+      "text": "去社团活动室",
+      "legacyRect": {
+        "x": 419,
+        "y": 1144,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 1150
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 1180
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_11_1",
+      "kind": "option",
+      "text": "去图书馆",
+      "legacyRect": {
+        "x": 819,
+        "y": 1144,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 1150
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 1180
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    },
+    {
+      "id": "p11_box_11_2",
+      "kind": "option",
+      "text": "去资料室",
+      "legacyRect": {
+        "x": 1219,
+        "y": 1144,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1400,
+          "y": 1150
+        },
+        "lowercenter": {
+          "x": 1400,
+          "y": 1180
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p11_board_0"
+    }
+  ],
+  "metadataNodes": [],
+  "wires": [
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 175
+        },
+        {
+          "x": 1000,
+          "y": 175
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 280
+        },
+        {
+          "x": 1000,
+          "y": 220
+        }
+      ],
+      "from": "p11_box_0_1",
+      "to": "p11_box_1_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 280
+        },
+        {
+          "x": 1000,
+          "y": 220
+        }
+      ],
+      "from": "p11_box_0_1",
+      "to": "p11_box_1_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 340
+        },
+        {
+          "x": 1000,
+          "y": 310
+        }
+      ],
+      "from": "p11_box_1_1",
+      "to": "p11_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 430
+        },
+        {
+          "x": 1000,
+          "y": 370
+        }
+      ],
+      "from": "p11_box_2_0",
+      "to": "p11_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1400,
+          "y": 430
+        },
+        {
+          "x": 1000,
+          "y": 370
+        }
+      ],
+      "from": "p11_box_2_0",
+      "to": "p11_box_3_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 1000,
+          "y": 460
+        }
+      ],
+      "from": "p11_box_3_0",
+      "to": "p11_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 600,
+          "y": 310
+        }
+      ],
+      "from": "p11_box_1_0",
+      "to": "p11_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 200,
+          "y": 610
+        },
+        {
+          "x": 600,
+          "y": 550
+        }
+      ],
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 610
+        },
+        {
+          "x": 600,
+          "y": 550
+        }
+      ],
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 610
+        },
+        {
+          "x": 600,
+          "y": 550
+        }
+      ],
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_2",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 670
+        },
+        {
+          "x": 1000,
+          "y": 640
+        }
+      ],
+      "from": "p11_box_5_2",
+      "to": "p11_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 760
+        },
+        {
+          "x": 1000,
+          "y": 700
+        }
+      ],
+      "from": "p11_box_6_0",
+      "to": "p11_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1200,
+          "y": 760
+        },
+        {
+          "x": 1000,
+          "y": 700
+        }
+      ],
+      "from": "p11_box_6_0",
+      "to": "p11_box_7_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 820
+        },
+        {
+          "x": 800,
+          "y": 790
+        }
+      ],
+      "from": "p11_box_7_0",
+      "to": "p11_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 910
+        },
+        {
+          "x": 800,
+          "y": 850
+        }
+      ],
+      "from": "p11_box_8_0",
+      "to": "p11_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 910
+        },
+        {
+          "x": 800,
+          "y": 850
+        }
+      ],
+      "from": "p11_box_8_0",
+      "to": "p11_box_9_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1400,
+          "y": 1060
+        },
+        {
+          "x": 1400,
+          "y": 460
+        }
+      ],
+      "from": "p11_box_3_1",
+      "to": "p11_box_10_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1150
+        },
+        {
+          "x": 1400,
+          "y": 1090
+        }
+      ],
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1150
+        },
+        {
+          "x": 1400,
+          "y": 1090
+        }
+      ],
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1400,
+          "y": 1150
+        },
+        {
+          "x": 1400,
+          "y": 1090
+        }
+      ],
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_2",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 600,
+          "y": 1180
+        }
+      ],
+      "from": "p11_box_11_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 1000,
+          "y": 1180
+        }
+      ],
+      "from": "p11_box_11_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 1400,
+          "y": 1180
+        }
+      ],
+      "from": "p11_box_11_2",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 1060
+        },
+        {
+          "x": 1000,
+          "y": 1030
+        },
+        {
+          "x": 800,
+          "y": 1000
+        },
+        {
+          "x": 600,
+          "y": 940
+        }
+      ],
+      "from": "p11_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 1060
+        },
+        {
+          "x": 1000,
+          "y": 1030
+        },
+        {
+          "x": 800,
+          "y": 1000
+        },
+        {
+          "x": 1000,
+          "y": 940
+        }
+      ],
+      "from": "p11_box_9_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 1060
+        },
+        {
+          "x": 1000,
+          "y": 1030
+        },
+        {
+          "x": 1200,
+          "y": 790
+        }
+      ],
+      "from": "p11_box_7_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 700
+        },
+        {
+          "x": 200,
+          "y": 640
+        }
+      ],
+      "from": "p11_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 1240
+        },
+        {
+          "x": 400,
+          "y": 700
+        },
+        {
+          "x": 600,
+          "y": 640
+        }
+      ],
+      "from": "p11_box_5_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1240
+        },
+        {
+          "x": 1000,
+          "y": 1240
+        }
+      ],
+      "jumps": []
+    }
+  ],
+  "boards": [
+    {
+      "boardId": "p11_board_0",
+      "y1": 190,
+      "y2": 1270
+    }
+  ],
+  "corrections": [],
+  "boundaries": [
+    {
+      "point": {
+        "x": 1000,
+        "y": 175
+      },
+      "direction": "in",
+      "connections": [
+        {
+          "nodeId": "p11_box_0_1",
+          "path": [
+            {
+              "x": 1000,
+              "y": 175
+            },
+            {
+              "x": 1000,
+              "y": 190
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 1000,
+        "y": 1240
+      },
+      "direction": "out",
+      "connections": [
+        {
+          "nodeId": "p11_box_11_1",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1240
+            },
+            {
+              "x": 1000,
+              "y": 1210
+            },
+            {
+              "x": 1000,
+              "y": 1180
+            }
+          ]
+        },
+        {
+          "nodeId": "p11_box_11_0",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1240
+            },
+            {
+              "x": 1000,
+              "y": 1210
+            },
+            {
+              "x": 600,
+              "y": 1210
+            },
+            {
+              "x": 600,
+              "y": 1180
+            }
+          ]
+        },
+        {
+          "nodeId": "p11_box_11_2",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1240
+            },
+            {
+              "x": 1000,
+              "y": 1210
+            },
+            {
+              "x": 1400,
+              "y": 1210
+            },
+            {
+              "x": 1400,
+              "y": 1180
+            }
+          ]
+        },
+        {
+          "nodeId": "p11_box_7_1",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1060
+            },
+            {
+              "x": 400,
+              "y": 1030
+            },
+            {
+              "x": 1000,
+              "y": 1030
+            },
+            {
+              "x": 1000,
+              "y": 1000
+            },
+            {
+              "x": 1200,
+              "y": 1000
+            },
+            {
+              "x": 1200,
+              "y": 790
+            }
+          ]
+        },
+        {
+          "nodeId": "p11_box_5_0",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1060
+            },
+            {
+              "x": 400,
+              "y": 1030
+            },
+            {
+              "x": 400,
+              "y": 700
+            },
+            {
+              "x": 400,
+              "y": 670
+            },
+            {
+              "x": 200,
+              "y": 670
+            },
+            {
+              "x": 200,
+              "y": 640
+            }
+          ]
+        },
+        {
+          "nodeId": "p11_box_5_1",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1060
+            },
+            {
+              "x": 400,
+              "y": 1030
+            },
+            {
+              "x": 400,
+              "y": 700
+            },
+            {
+              "x": 400,
+              "y": 670
+            },
+            {
+              "x": 600,
+              "y": 670
+            },
+            {
+              "x": 600,
+              "y": 640
+            }
+          ]
+        },
+        {
+          "nodeId": "p11_box_9_0",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1060
+            },
+            {
+              "x": 400,
+              "y": 1030
+            },
+            {
+              "x": 1000,
+              "y": 1030
+            },
+            {
+              "x": 1000,
+              "y": 1000
+            },
+            {
+              "x": 800,
+              "y": 1000
+            },
+            {
+              "x": 800,
+              "y": 970
+            },
+            {
+              "x": 600,
+              "y": 970
+            },
+            {
+              "x": 600,
+              "y": 940
+            }
+          ]
+        },
+        {
+          "nodeId": "p11_box_9_1",
+          "path": [
+            {
+              "x": 1000,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1240
+            },
+            {
+              "x": 400,
+              "y": 1060
+            },
+            {
+              "x": 400,
+              "y": 1030
+            },
+            {
+              "x": 1000,
+              "y": 1030
+            },
+            {
+              "x": 1000,
+              "y": 1000
+            },
+            {
+              "x": 800,
+              "y": 1000
+            },
+            {
+              "x": 800,
+              "y": 970
+            },
+            {
+              "x": 1000,
+              "y": 970
+            },
+            {
+              "x": 1000,
+              "y": 940
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "p11_box_0_1-p11_box_1_1",
+      "from": "p11_box_0_1",
+      "to": "p11_box_1_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 220
+        },
+        {
+          "x": 1000,
+          "y": 250
+        },
+        {
+          "x": 1000,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "id": "p11_box_0_1-p11_box_1_0",
+      "from": "p11_box_0_1",
+      "to": "p11_box_1_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 220
+        },
+        {
+          "x": 1000,
+          "y": 250
+        },
+        {
+          "x": 600,
+          "y": 250
+        },
+        {
+          "x": 600,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "id": "p11_box_1_0-p11_box_4_0",
+      "from": "p11_box_1_0",
+      "to": "p11_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 310
+        },
+        {
+          "x": 600,
+          "y": 490
+        },
+        {
+          "x": 600,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "p11_box_1_1-p11_box_2_0",
+      "from": "p11_box_1_1",
+      "to": "p11_box_2_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 310
+        },
+        {
+          "x": 1000,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p11_box_2_0-p11_box_3_0",
+      "from": "p11_box_2_0",
+      "to": "p11_box_3_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 370
+        },
+        {
+          "x": 1000,
+          "y": 400
+        },
+        {
+          "x": 1000,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p11_box_2_0-p11_box_3_1",
+      "from": "p11_box_2_0",
+      "to": "p11_box_3_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 370
+        },
+        {
+          "x": 1000,
+          "y": 400
+        },
+        {
+          "x": 1400,
+          "y": 400
+        },
+        {
+          "x": 1400,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p11_box_3_0-p11_box_4_0",
+      "from": "p11_box_3_0",
+      "to": "p11_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 460
+        },
+        {
+          "x": 1000,
+          "y": 490
+        },
+        {
+          "x": 600,
+          "y": 490
+        },
+        {
+          "x": 600,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "p11_box_3_1-p11_box_10_0",
+      "from": "p11_box_3_1",
+      "to": "p11_box_10_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1400,
+          "y": 460
+        },
+        {
+          "x": 1400,
+          "y": 1060
+        }
+      ]
+    },
+    {
+      "id": "p11_box_4_0-p11_box_5_1",
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 550
+        },
+        {
+          "x": 600,
+          "y": 580
+        },
+        {
+          "x": 600,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "p11_box_4_0-p11_box_5_0",
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 550
+        },
+        {
+          "x": 600,
+          "y": 580
+        },
+        {
+          "x": 200,
+          "y": 580
+        },
+        {
+          "x": 200,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "p11_box_4_0-p11_box_5_2",
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_2",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 550
+        },
+        {
+          "x": 600,
+          "y": 580
+        },
+        {
+          "x": 1000,
+          "y": 580
+        },
+        {
+          "x": 1000,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "p11_box_5_2-p11_box_6_0",
+      "from": "p11_box_5_2",
+      "to": "p11_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 640
+        },
+        {
+          "x": 1000,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "p11_box_6_0-p11_box_7_0",
+      "from": "p11_box_6_0",
+      "to": "p11_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 700
+        },
+        {
+          "x": 1000,
+          "y": 730
+        },
+        {
+          "x": 800,
+          "y": 730
+        },
+        {
+          "x": 800,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p11_box_6_0-p11_box_7_1",
+      "from": "p11_box_6_0",
+      "to": "p11_box_7_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1000,
+          "y": 700
+        },
+        {
+          "x": 1000,
+          "y": 730
+        },
+        {
+          "x": 1200,
+          "y": 730
+        },
+        {
+          "x": 1200,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p11_box_7_0-p11_box_8_0",
+      "from": "p11_box_7_0",
+      "to": "p11_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 790
+        },
+        {
+          "x": 800,
+          "y": 820
+        }
+      ]
+    },
+    {
+      "id": "p11_box_8_0-p11_box_9_0",
+      "from": "p11_box_8_0",
+      "to": "p11_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 850
+        },
+        {
+          "x": 800,
+          "y": 880
+        },
+        {
+          "x": 600,
+          "y": 880
+        },
+        {
+          "x": 600,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "p11_box_8_0-p11_box_9_1",
+      "from": "p11_box_8_0",
+      "to": "p11_box_9_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 850
+        },
+        {
+          "x": 800,
+          "y": 880
+        },
+        {
+          "x": 1000,
+          "y": 880
+        },
+        {
+          "x": 1000,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "p11_box_10_0-p11_box_11_2",
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_2",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1400,
+          "y": 1090
+        },
+        {
+          "x": 1400,
+          "y": 1120
+        },
+        {
+          "x": 1400,
+          "y": 1150
+        }
+      ]
+    },
+    {
+      "id": "p11_box_10_0-p11_box_11_1",
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1400,
+          "y": 1090
+        },
+        {
+          "x": 1400,
+          "y": 1120
+        },
+        {
+          "x": 1000,
+          "y": 1120
+        },
+        {
+          "x": 1000,
+          "y": 1150
+        }
+      ]
+    },
+    {
+      "id": "p11_box_10_0-p11_box_11_0",
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1400,
+          "y": 1090
+        },
+        {
+          "x": 1400,
+          "y": 1120
+        },
+        {
+          "x": 1000,
+          "y": 1120
+        },
+        {
+          "x": 600,
+          "y": 1120
+        },
+        {
+          "x": 600,
+          "y": 1150
+        }
+      ]
+    }
+  ],
+  "continuations": []
+}

@@ -1,0 +1,946 @@
+{
+  "sectionId": "events/24",
+  "route": "events",
+  "title": "心跳☆高中",
+  "subtitle": "Heartbeat☆High School",
+  "sourcePages": [
+    24
+  ],
+  "nodes": [
+    {
+      "id": "p24_box_0_0",
+      "kind": "title_badge",
+      "text": "心跳☆高中",
+      "anchors": [
+        "p24_XTGZ"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p24_box_0_1",
+      "page": 24
+    },
+    {
+      "id": "p24_box_0_1",
+      "kind": "selection",
+      "text": "校门前相遇",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_1_0",
+      "kind": "option",
+      "text": "目送她离去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_1_1",
+      "kind": "option",
+      "text": "向她表白",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_2_0",
+      "kind": "selection",
+      "text": "食堂里相遇",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_2_1",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_3_0",
+      "kind": "option",
+      "text": "偷偷注视着她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_3_1",
+      "kind": "option",
+      "text": "向她表白",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_4_0",
+      "kind": "selection",
+      "text": "放学时相遇",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_4_1",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_5_0",
+      "kind": "option",
+      "text": "向她表白",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_5_1",
+      "kind": "option",
+      "text": "目送她离去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_6_0",
+      "kind": "selection",
+      "text": "雪野的攻击",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_6_1",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_7_0",
+      "kind": "option",
+      "text": "挣脱她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_7_1",
+      "kind": "option",
+      "text": "拥抱她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_8_0",
+      "kind": "selection",
+      "text": "史蒂夫登场",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_8_1",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_9_0",
+      "kind": "option",
+      "text": "跟史蒂夫一起走",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_9_1",
+      "kind": "option",
+      "text": "自己一个人走",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_10_0",
+      "kind": "selection",
+      "text": "狗破窗而入",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_10_1",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_11_0",
+      "kind": "option",
+      "text": "自己亲自战斗",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_11_1",
+      "kind": "option",
+      "text": "这里交给史蒂夫",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_12_0",
+      "kind": "selection",
+      "text": "寻找血清",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_12_1",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_13_0",
+      "kind": "option",
+      "text": "打开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_13_1",
+      "kind": "option",
+      "text": "不打开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_14_0",
+      "kind": "selection",
+      "text": "三叉口",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_15_0",
+      "kind": "option",
+      "text": "向左走",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_15_1",
+      "kind": "option",
+      "text": "向前走",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_15_2",
+      "kind": "option",
+      "text": "向右走",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_16_0",
+      "kind": "selection",
+      "text": "史蒂夫拥抱",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_16_1",
+      "kind": "quit",
+      "text": "The End",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_17_0",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_18_0",
+      "kind": "option",
+      "text": "挣脱他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_18_1",
+      "kind": "option",
+      "text": "拥抱他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_19_0",
+      "kind": "selection",
+      "text": "露丝登场",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_19_1",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_20_0",
+      "kind": "option",
+      "text": "挣脱她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_20_1",
+      "kind": "option",
+      "text": "一起行动",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_21_0",
+      "kind": "quit",
+      "text": "放弃阅读，强制Escape",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    },
+    {
+      "id": "p24_box_21_1",
+      "kind": "quit",
+      "text": "Game Over",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "toAnchor": "p12_retXTGZ",
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_22_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 24
+    }
+  ],
+  "edges": [
+    {
+      "id": "p24_box_0_1-p24_box_1_0",
+      "from": "p24_box_0_1",
+      "to": "p24_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_0_1-p24_box_1_1",
+      "from": "p24_box_0_1",
+      "to": "p24_box_1_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_1_0-p24_box_2_0",
+      "from": "p24_box_1_0",
+      "to": "p24_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_1_1-p24_box_2_1",
+      "from": "p24_box_1_1",
+      "to": "p24_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_2_0-p24_box_3_0",
+      "from": "p24_box_2_0",
+      "to": "p24_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_2_0-p24_box_3_1",
+      "from": "p24_box_2_0",
+      "to": "p24_box_3_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_3_0-p24_box_4_0",
+      "from": "p24_box_3_0",
+      "to": "p24_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_3_1-p24_box_4_1",
+      "from": "p24_box_3_1",
+      "to": "p24_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_4_0-p24_box_5_0",
+      "from": "p24_box_4_0",
+      "to": "p24_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_4_0-p24_box_5_1",
+      "from": "p24_box_4_0",
+      "to": "p24_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_5_0-p24_box_6_0",
+      "from": "p24_box_5_0",
+      "to": "p24_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_5_1-p24_box_6_1",
+      "from": "p24_box_5_1",
+      "to": "p24_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_6_0-p24_box_7_0",
+      "from": "p24_box_6_0",
+      "to": "p24_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_6_0-p24_box_7_1",
+      "from": "p24_box_6_0",
+      "to": "p24_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_7_0-p24_box_8_0",
+      "from": "p24_box_7_0",
+      "to": "p24_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_7_1-p24_box_8_1",
+      "from": "p24_box_7_1",
+      "to": "p24_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_8_0-p24_box_9_0",
+      "from": "p24_box_8_0",
+      "to": "p24_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_8_0-p24_box_9_1",
+      "from": "p24_box_8_0",
+      "to": "p24_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_9_0-p24_box_10_0",
+      "from": "p24_box_9_0",
+      "to": "p24_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_9_1-p24_box_10_1",
+      "from": "p24_box_9_1",
+      "to": "p24_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_10_0-p24_box_11_0",
+      "from": "p24_box_10_0",
+      "to": "p24_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_10_0-p24_box_11_1",
+      "from": "p24_box_10_0",
+      "to": "p24_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_11_0-p24_box_12_0",
+      "from": "p24_box_11_0",
+      "to": "p24_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_11_1-p24_box_12_1",
+      "from": "p24_box_11_1",
+      "to": "p24_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_12_0-p24_box_13_0",
+      "from": "p24_box_12_0",
+      "to": "p24_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_12_0-p24_box_13_1",
+      "from": "p24_box_12_0",
+      "to": "p24_box_13_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_13_0-p24_box_16_0",
+      "from": "p24_box_13_0",
+      "to": "p24_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_13_1-p24_box_14_0",
+      "from": "p24_box_13_1",
+      "to": "p24_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_14_0-p24_box_15_1",
+      "from": "p24_box_14_0",
+      "to": "p24_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_14_0-p24_box_15_0",
+      "from": "p24_box_14_0",
+      "to": "p24_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_14_0-p24_box_15_2",
+      "from": "p24_box_14_0",
+      "to": "p24_box_15_2",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_15_0-p24_box_16_1",
+      "from": "p24_box_15_0",
+      "to": "p24_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_15_1-p24_box_17_0",
+      "from": "p24_box_15_1",
+      "to": "p24_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_15_2-p24_box_17_0",
+      "from": "p24_box_15_2",
+      "to": "p24_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_16_0-p24_box_18_0",
+      "from": "p24_box_16_0",
+      "to": "p24_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_16_0-p24_box_18_1",
+      "from": "p24_box_16_0",
+      "to": "p24_box_18_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_18_0-p24_box_19_0",
+      "from": "p24_box_18_0",
+      "to": "p24_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_18_1-p24_box_19_1",
+      "from": "p24_box_18_1",
+      "to": "p24_box_19_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_19_0-p24_box_20_0",
+      "from": "p24_box_19_0",
+      "to": "p24_box_20_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_19_0-p24_box_20_1",
+      "from": "p24_box_19_0",
+      "to": "p24_box_20_1",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_20_0-p24_box_21_0",
+      "from": "p24_box_20_0",
+      "to": "p24_box_21_0",
+      "source": "direct"
+    },
+    {
+      "id": "p24_box_20_1-p24_box_21_1",
+      "from": "p24_box_20_1",
+      "to": "p24_box_21_1",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p24_box_0_0",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_2_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_4_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_6_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_8_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_10_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_12_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_16_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_17_0",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_19_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_21_0",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    },
+    {
+      "from": "p24_box_21_1",
+      "kind": "gotopage",
+      "toPage": 12,
+      "toAnchor": "p12_retXTGZ",
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_22_0",
+        "page": 12
+      },
+      "internal": false
+    }
+  ]
+}
