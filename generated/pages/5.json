@@ -293,7 +293,7 @@
     {
       "id": "p5_box_7_0",
       "kind": "selection",
-      "text": "春园挑战智代（四回目）",
+      "text": "春原挑战智代（四回目）",
       "legacyRect": {
         "x": 519,
         "y": 754,
@@ -312,7 +312,7 @@
       "jumps": [],
       "comment": {
         "number": "1",
-        "title": "春园挑战智代",
+        "title": "春原挑战智代",
         "summary": "遭受到沉重打击春原仍然坚信：智代之所以强大是因为她是个男的。为了验证自己想法，下课后，他第三次叫上朋也，向智代发起挑战……",
         "caution": "",
         "selectTokens": [
@@ -3572,5 +3572,25 @@
       ]
     }
   ],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B05",
+      "page": 5,
+      "path": "nodes[10].text",
+      "original": "春园",
+      "corrected": "春原",
+      "count": 1,
+      "evidence": "page5.js:12,24,36,49,55"
+    },
+    {
+      "id": "B05",
+      "page": 5,
+      "path": "nodes[10].comment.title",
+      "original": "春园",
+      "corrected": "春原",
+      "count": 1,
+      "evidence": "page5.js:12,24,36,49,55"
+    }
+  ]
 }

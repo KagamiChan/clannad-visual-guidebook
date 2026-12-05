@@ -8,8 +8,8 @@
         "route": "nagisa",
         "routeC": "古河 渚/幸村 俊夫",
         "routeE": "Nagisa Furukawa / Toshio Yukimura",
-        "dateC": "5月1日～5月10日",
-        "dateE": "May 1st~May 10th"
+        "dateC": "4月29日～4月30日",
+        "dateE": "April 29th~April 30th"
       },
       "anchors": []
     }
@@ -18,8 +18,8 @@
     "route": "nagisa",
     "routeC": "古河 渚/幸村 俊夫",
     "routeE": "Nagisa Furukawa / Toshio Yukimura",
-    "dateC": "5月1日～5月10日",
-    "dateE": "May 1st~May 10th"
+    "dateC": "4月29日～4月30日",
+    "dateE": "April 29th~April 30th"
   },
   "headerAnchors": [],
   "nodes": [
@@ -1176,7 +1176,7 @@
             "text": "可以"
           },
           {
-            "text": "以及在29日的分支"
+            "text": "以及在28日的分支"
           },
           {
             "color": "blue",
@@ -4419,5 +4419,35 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B30",
+      "page": 53,
+      "path": "headers[0].header.dateC",
+      "original": "5月1日～5月10日",
+      "corrected": "4月29日～4月30日",
+      "count": 1,
+      "evidence": "page53.js:2; page54.js:2"
+    },
+    {
+      "id": "B30",
+      "page": 53,
+      "path": "headers[0].header.dateE",
+      "original": "May 1st~May 10th",
+      "corrected": "April 29th~April 30th",
+      "count": 1,
+      "evidence": "page53.js:2"
+    },
+    {
+      "id": "B31",
+      "page": 53,
+      "nodeId": "p53_box_20_0",
+      "path": "comment.selectTokens[9].text",
+      "original": "在29日的分支",
+      "corrected": "在28日的分支",
+      "count": 1,
+      "evidence": "page53.js:174; page52.js:2,62"
+    }
+  ]
 }

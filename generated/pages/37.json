@@ -395,7 +395,7 @@
     {
       "id": "p37_box_10_0",
       "kind": "condition",
-      "text": "20日，野芳寻求帮手",
+      "text": "20日，芳野寻求帮手",
       "legacyRect": {
         "x": 519,
         "y": 1024,
@@ -1862,5 +1862,16 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B21",
+      "page": 37,
+      "path": "nodes[13].text",
+      "original": "野芳",
+      "corrected": "芳野",
+      "count": 1,
+      "evidence": "page37.js:66"
+    }
+  ]
 }

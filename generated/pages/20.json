@@ -9,7 +9,7 @@
         "routeC": "公共路线",
         "routeE": "Public Route",
         "dateC": "4月23日（三）",
-        "dateE": "April 23th~Part 3"
+        "dateE": "April 23rd~Part 3"
       },
       "anchors": []
     }
@@ -19,7 +19,7 @@
     "routeC": "公共路线",
     "routeE": "Public Route",
     "dateC": "4月23日（三）",
-    "dateE": "April 23th~Part 3"
+    "dateE": "April 23rd~Part 3"
   },
   "headerAnchors": [],
   "nodes": [
@@ -316,7 +316,7 @@
     {
       "id": "p20_box_5_1",
       "kind": "selection",
-      "text": "在继续谈话",
+      "text": "再继续谈话",
       "legacyRect": {
         "x": 819,
         "y": 604,
@@ -1885,5 +1885,26 @@
       ]
     }
   ],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B15",
+      "page": 20,
+      "nodeId": "p20_box_5_1",
+      "path": "text",
+      "original": "在继续谈话",
+      "corrected": "再继续谈话",
+      "count": 1,
+      "evidence": "page20.js:49"
+    },
+    {
+      "id": "B16",
+      "page": 20,
+      "path": "headers[0].header.dateE",
+      "original": "April 23th",
+      "corrected": "April 23rd",
+      "count": 1,
+      "evidence": "page20.js:2"
+    }
+  ]
 }

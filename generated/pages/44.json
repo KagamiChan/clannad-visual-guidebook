@@ -271,7 +271,7 @@
     {
       "id": "p44_box_6_0",
       "kind": "date",
-      "text": "4月27日",
+      "text": "4月29日",
       "dateRole": "exit",
       "legacyRect": {
         "x": 744,
@@ -2672,5 +2672,17 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B27",
+      "page": 44,
+      "nodeId": "p44_box_6_0",
+      "path": "text",
+      "original": "4月27日",
+      "corrected": "4月29日",
+      "count": 1,
+      "evidence": "page44.js:48 vs :53"
+    }
+  ]
 }

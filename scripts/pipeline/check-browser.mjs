@@ -166,6 +166,32 @@ try {
     await nagisaEntry.locator('.node-actions .node-jump').getAttribute('aria-label'),
     /第51页/,
   )
+  // Visible errata regressions: corrected headings, names, dates and the
+  // positional P6 option arrows.
+  await page.goto(url + '/#section=public%2F5&node=p6_box_14_1')
+  await page.getByRole('heading', { name: '与风子相遇（风子线未进入版）' }).waitFor()
+  const errataChoices = page.locator('.drawer .choice')
+  assert.deepEqual(await errataChoices.locator('b').allInnerTexts(), ['→', '→', '↓'])
+  assert.deepEqual(
+    (await errataChoices.allInnerTexts()).map((text) => text.replace(/[→↓]\s*/, '')),
+    ['在校内闲逛', '睡一觉', '向她搭话'],
+  )
+  await page.getByLabel('关闭详情').click()
+  await page.goto(url + '/#section=nagisa%2F53')
+  await page.locator('.chapter h1').filter({ hasText: '4月29日～4月30日' }).waitFor()
+  await page.goto(url + '/#section=public%2F18')
+  await page.locator('.chapter p[lang="en"]').filter({ hasText: 'April 23rd~Part 1' }).waitFor()
+  await page.locator('.nav .manual-link').click()
+  await page.locator('.manual h1').waitFor()
+  await page.locator('.manual span[lang="en"]').filter({ hasText: 'Legend' }).waitFor()
+  await input.fill('28日，春原强迫风子加入')
+  await page.locator('.results > button').filter({ hasText: '28日，春原强迫风子加入' }).first().click()
+  await page.getByRole('heading', { name: '28日，春原强迫风子加入' }).waitFor()
+  await page.getByLabel('关闭详情').click()
+  await input.fill('同栖篇,对父亲反应的不解')
+  await page.locator('.results > button').filter({ hasText: '同栖篇,对父亲反应的不解' }).first().click()
+  await page.getByRole('heading', { name: /对父亲反应的不解/ }).waitFor()
+  await page.getByLabel('关闭详情').click()
   await page.goto(url + '/#section=missing%2F1')
   await page.getByRole('alert').waitFor()
   assert.match(await page.getByRole('alert').innerText(), /找不到/)
@@ -185,7 +211,7 @@ try {
   assert.match(await page.evaluate(() => location.hash), /section=nagisa%2F51/)
   await page.goto(url + '/day/04-29')
   await page.locator('.legacy').waitFor()
-  assert.match(await page.evaluate(() => location.hash), /section=gunfight%2F61/)
+  assert.match(await page.evaluate(() => location.hash), /section=nagisa%2F53/)
   await page.getByRole('button', { name: /一之濑 琴美.*4月25日～5月4日/ }).waitFor()
   await page.getByRole('button', { name: /伊吹 风子.*4月28日～4月30日/ }).click()
   assert.match(await page.evaluate(() => location.hash), /section=fuuko%2F44/)
@@ -271,6 +297,14 @@ try {
   await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
   await page.getByText('图例 / 4月14日序章').waitFor()
   await page.getByText('P1：图例').waitFor()
+  for (const [pageNumber, title] of [
+    [50, '风子大师（三）'],
+    [57, '3对3篮球赛(二)'],
+  ]) {
+    await page.goto(url + '/debug/page/' + pageNumber)
+    await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
+    await page.locator('.debug h2').filter({ hasText: title }).waitFor()
+  }
   // Dual-viewport check: the overlay uses the live iframe box coordinates, so
   // the event key must land where the original DOM renders it, not at y=204.
   for (const viewport of [

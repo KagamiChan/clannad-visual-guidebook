@@ -945,7 +945,7 @@
             "text": "古河重新创立话剧社"
           },
           {
-            "text": "中选择让她一个人做或者未触发这个选项（即没有进入进入风子线和渚线），则17日午后，在以下连续的三个分支中，选择"
+            "text": "中选择让她一个人做或者未触发这个选项（即没有进入风子线和渚线），则17日午后，在以下连续的三个分支中，选择"
           },
           {
             "color": "red",
@@ -988,11 +988,11 @@
                 "style": "+"
               },
               {
-                "text": "向她搭话",
+                "text": "睡一觉",
                 "style": "+"
               },
               {
-                "text": "睡一觉",
+                "text": "向她搭话",
                 "style": "-"
               }
             ],
@@ -4348,5 +4348,26 @@
       ]
     }
   ],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B06",
+      "page": 6,
+      "nodeId": "p6_box_14_1",
+      "path": "comment.optionGroups[0].choices",
+      "original": "+在校内闲逛 | +向她搭话 | -睡一觉",
+      "corrected": "+在校内闲逛 | +睡一觉 | -向她搭话",
+      "evidence": "page6.js:136,138,147,159,171"
+    },
+    {
+      "id": "B07",
+      "page": 6,
+      "nodeId": "p6_box_14_1",
+      "path": "comment.selectTokens[2].text",
+      "original": "进入进入",
+      "corrected": "进入",
+      "count": 1,
+      "evidence": "page6.js:136"
+    }
+  ]
 }

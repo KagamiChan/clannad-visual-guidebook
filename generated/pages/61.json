@@ -509,7 +509,7 @@
     {
       "id": "p61_box_13_0",
       "kind": "condition",
-      "text": "28日，春园强迫风子加入",
+      "text": "28日，春原强迫风子加入",
       "legacyRect": {
         "x": 619,
         "y": 1354,
@@ -3255,5 +3255,16 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B33",
+      "page": 61,
+      "path": "nodes[18].text",
+      "original": "春园",
+      "corrected": "春原",
+      "count": 1,
+      "evidence": "page61.js:36,86"
+    }
+  ]
 }

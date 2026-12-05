@@ -250,8 +250,8 @@
         "events": [
           false,
           false,
-          true,
           false,
+          true,
           false,
           false,
           false,
@@ -269,8 +269,8 @@
             "events": [
               false,
               false,
-              true,
               false,
+              true,
               false,
               false,
               false,
@@ -4180,5 +4180,25 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B10",
+      "page": 13,
+      "nodeId": "p13_box_3_0",
+      "path": "comment.events",
+      "original": "00100000",
+      "corrected": "00010000",
+      "evidence": "page13.js:34-35; page39.js:68,78-104"
+    },
+    {
+      "id": "B10",
+      "page": 13,
+      "nodeId": "p13_box_3_0",
+      "path": "comment.optionGroups[0].events",
+      "original": "00100000",
+      "corrected": "00010000",
+      "evidence": "page13.js:34-35; page39.js:68,78-104"
+    }
+  ]
 }

@@ -170,7 +170,7 @@
     {
       "id": "p29_box_3_0",
       "kind": "condition",
-      "text": "6日，希望和智代的快乐能持续下去",
+      "text": "5日，希望和智代的快乐能持续下去",
       "legacyRect": {
         "x": 719,
         "y": 424,
@@ -3242,5 +3242,17 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B20",
+      "page": 29,
+      "nodeId": "p29_box_3_0",
+      "path": "text",
+      "original": "6日，希望和智代的快乐能持续下去",
+      "corrected": "5日，希望和智代的快乐能持续下去",
+      "count": 1,
+      "evidence": "page29.js:30; page28.js:91,95"
+    }
+  ]
 }

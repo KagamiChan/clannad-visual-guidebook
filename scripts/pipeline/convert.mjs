@@ -4,6 +4,7 @@ import path from 'node:path'
 import { extract } from './extract.mjs'
 import { buildNetwork } from './wireNetwork.mjs'
 import { applyNodeOverrides, restoreMissingExit } from './corrections.mjs'
+import { applyErrata } from './errata.mjs'
 import { assemble } from './routeCatalog.mjs'
 import { assertNoEmptyComments, assertNoEntityLeaks, checkTerminalOutcomes, unexplainedStops } from './validate.mjs'
 import { assertStats, buildStats } from './stats.mjs'
@@ -12,6 +13,7 @@ import { validateJumpTargets } from './jumps.mjs'
 
 const pages = Array.from({ length: 69 }, (_, i) => buildNetwork(extract(i)))
 for (const page of pages) applyNodeOverrides(page)
+for (const page of pages) applyErrata(page)
 for (const page of pages) restoreMissingExit(page)
 const jumpAudit = validateJumpTargets(pages)
 const { manifest, sections } = assemble(pages)
@@ -133,6 +135,104 @@ assert.equal(
   'The real Nagisa entry p23_box_17_1 must keep its jump',
 )
 
+const errata = pages.flatMap((page) => page.errata)
+const errataIds = [...new Set(errata.map((item) => item.id))].sort()
+assert.deepEqual(errataIds, [
+  'B01', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09', 'B10', 'B11',
+  'B12', 'B13', 'B14', 'B15', 'B16', 'B17', 'B19', 'B20', 'B21', 'B22',
+  'B23', 'B24', 'B25', 'B26', 'B27', 'B28', 'B29', 'B30', 'B31', 'B32',
+  'B33', 'B34',
+])
+const bits = (values) => values.map((flag) => (flag ? 1 : 0)).join('')
+const p3Events = pages[3].nodes.find((node) => node.id === 'p3_box_19_0').comment
+assert.equal(bits(p3Events.optionGroups[0].events), '00000100')
+assert.equal(bits(p3Events.events), '00000100')
+const p13Events = pages[13].nodes.find((node) => node.id === 'p13_box_3_0').comment
+assert.equal(bits(p13Events.optionGroups[0].events), '00010000')
+assert.equal(bits(p13Events.events), '00010000')
+const p18Events = pages[18].nodes.find((node) => node.id === 'p18_box_14_0').comment
+assert.equal(bits(p18Events.optionGroups[0].events), '01010000')
+assert.equal(
+  bits(p18Events.optionGroups[1].events),
+  '01010000',
+  'P18 second injection row must stay unchanged',
+)
+assert.equal(bits(p18Events.events), '01010000')
+assert.equal(
+  bits(pages[2].nodes.find((node) => node.id === 'p2_box_17_0').comment.events),
+  '01100001',
+  'B02 is retained',
+)
+const p6Comment = pages[6].nodes.find((node) => node.id === 'p6_box_14_1').comment
+assert.deepEqual(
+  p6Comment.optionGroups[0].choices.map((choice) => choice.style + choice.text),
+  ['+在校内闲逛', '+睡一觉', '-向她搭话'],
+)
+assert.equal(pages[1].legendHeader.dateE, 'Legend')
+assert.equal(pages[18].header.dateE, 'April 23rd~Part 1')
+assert.equal(pages[19].header.dateE, 'April 23rd~Part 2')
+assert.equal(pages[20].header.dateE, 'April 23rd~Part 3')
+assert.equal(pages[27].header.dateE, 'April 25th~May 2nd')
+assert.match(
+  pages[2].nodes.find((node) => node.id === 'p2_box_11_0').comment.selectTokens.map((token) => token.text).join(''),
+  /我对此也颇感兴趣/,
+)
+assert.doesNotMatch(
+  JSON.stringify(pages[6].nodes.find((node) => node.id === 'p6_box_14_1').comment),
+  /进入进入/,
+)
+assert.match(
+  pages[11].nodes.find((node) => node.id === 'p11_box_4_0').comment.selectTokens.map((token) => token.text).join(''),
+  /去资料室，如果您要进入有纪宁线/,
+)
+assert.match(
+  pages[53].nodes.find((node) => node.id === 'p53_box_20_0').comment.selectTokens.map((token) => token.text).join(''),
+  /在28日的分支/,
+)
+assert.equal(pages[53].header.dateC, '4月29日～4月30日')
+assert.equal(pages[53].header.dateE, 'April 29th~April 30th')
+assert.equal(sections.find((item) => item.sectionId === 'nagisa/53').title, '4月29日～4月30日')
+assert.equal(pages[50].header.dateC, '风子大师（三）')
+assert.equal(pages[50].header.dateE, 'Fuuko Master~Part 3')
+assert.equal(pages[57].header.dateC, '3对3篮球赛(二)')
+assert.equal(pages[57].header.dateE, '3 on 3 Basketball Match - Part2')
+assert.equal(pages[61].nodes.find((node) => node.id === 'p61_box_13_0').text, '28日，春原强迫风子加入')
+assert.equal(pages[66].nodes.find((node) => node.id === 'p66_box_0_0').text, '同栖篇,对父亲反应的不解')
+assert.equal(pages[44].nodes.find((node) => node.id === 'p44_box_6_0').text, '4月29日')
+const correctedTexts = [
+  [5, 'p5_box_7_0', '春原挑战智代（四回目）'],
+  [5, 'p5_box_7_0', null, '春原挑战智代'],
+  [7, 'p7_box_1_0', '17日，春原挑战智代（四回目）'],
+  [19, 'p19_box_15_0', '再看一会儿'],
+  [20, 'p20_box_5_1', '再继续谈话'],
+  [23, 'p23_box_4_0', '再看一会儿'],
+  [29, 'p29_box_3_0', '5日，希望和智代的快乐能持续下去'],
+  [37, 'p37_box_10_0', '20日，芳野寻求帮手'],
+  [38, 'p38_box_4_0', '20日，芳野寻求帮手'],
+  [38, 'p38_box_6_0', '憧憬芳野的芽衣'],
+  [39, 'p39_box_13_1', '17日，春原挑战智代（四回目）'],
+  [41, 'p41_box_11_1', '琴美 BAD ENDING'],
+  [41, 'p41_box_15_1', '琴美 BAD ENDING'],
+  [41, 'p41_box_21_0', '琴美 BAD ENDING'],
+  [42, 'p42_box_7_0', '琴美 BAD ENDING'],
+  [42, 'p42_box_23_0', '琴美 BAD ENDING'],
+  [42, 'p42_box_24_0', '琴美 GOOD ENDING'],
+  [43, 'p43_box_9_0', '公共 BAD ENDING'],
+  [49, 'p49_box_9_1', '24日，风子陷入幻想（四）'],
+  [49, 'p49_box_16_1', '24日，风子陷入幻想（四）'],
+]
+for (const [page, id, text, commentTitle] of correctedTexts) {
+  const node = pages[page].nodes.find((item) => item.id === id)
+  if (text) assert.equal(node.text, text, 'Errata text ' + id)
+  if (commentTitle) assert.equal(node.comment.title, commentTitle, 'Errata comment ' + id)
+}
+assert.ok(
+  manifest.searchIndex.some((row) => row.nodeId === 'p61_box_13_0' && row.text.includes('春原')),
+)
+assert.ok(
+  manifest.searchIndex.some((row) => row.nodeId === 'p66_box_0_0' && row.text.includes('反应')),
+)
+
 // Rebuild the manuscript's visible edge set from Linkline.Lines and compare
 // the complete set, not just the edges we happened to keep. The only accepted
 // differences are the reviewed P21/P22/P57/P61 corrections: two manuscript-only
@@ -220,7 +320,7 @@ assert.ok(
 assert.equal(manifest.legacyDays['04-14'].candidates[0], 'public/1')
 assert.equal(manifest.legacyDays['04-20'].candidates[0], 'public/12')
 const day0429 = manifest.legacyDays['04-29'].candidates
-assert.equal(day0429[0], 'gunfight/61', '04-29 should open the date-matching range first')
+assert.equal(day0429[0], 'nagisa/53', '04-29 should open the corrected 4/29–4/30 title first')
 assert.ok(day0429.includes('fuuko/44'), '04-29 must keep Fuuko route 44 from the old index')
 assert.ok(day0429.includes('kotomi/41'), '04-29 must keep Kotomi route 41 from the old index')
 assert.deepEqual(

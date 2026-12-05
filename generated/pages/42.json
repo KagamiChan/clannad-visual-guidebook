@@ -459,7 +459,7 @@
     {
       "id": "p42_box_7_0",
       "kind": "quit",
-      "text": "琴美 BAD ENDDING",
+      "text": "琴美 BAD ENDING",
       "legacyRect": {
         "x": 219,
         "y": 694,
@@ -1045,7 +1045,7 @@
     {
       "id": "p42_box_23_0",
       "kind": "quit",
-      "text": "琴美 BAD ENDDING",
+      "text": "琴美 BAD ENDING",
       "legacyRect": {
         "x": 819,
         "y": 1984,
@@ -1071,7 +1071,7 @@
     {
       "id": "p42_box_24_0",
       "kind": "quit",
-      "text": "琴美 GOOD ENDDING",
+      "text": "琴美 GOOD ENDING",
       "legacyRect": {
         "x": 219,
         "y": 2014,
@@ -3574,5 +3574,34 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B25",
+      "page": 42,
+      "path": "nodes[10].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page42.js:60,153,160"
+    },
+    {
+      "id": "B25",
+      "page": 42,
+      "path": "nodes[31].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page42.js:60,153,160"
+    },
+    {
+      "id": "B25",
+      "page": 42,
+      "path": "nodes[32].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page42.js:60,153,160"
+    }
+  ]
 }

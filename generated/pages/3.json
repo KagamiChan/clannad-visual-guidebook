@@ -881,8 +881,8 @@
           false,
           false,
           false,
-          false,
           true,
+          false,
           false
         ],
         "eventNote": "琴美好感度上升1点",
@@ -900,8 +900,8 @@
               false,
               false,
               false,
-              false,
               true,
+              false,
               false
             ],
             "eventNote": "琴美好感度上升1点"
@@ -4089,5 +4089,25 @@
       ]
     }
   ],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B04",
+      "page": 3,
+      "nodeId": "p3_box_19_0",
+      "path": "comment.events",
+      "original": "00000010",
+      "corrected": "00000100",
+      "evidence": "page3.js:137-138; page2.js:54-55"
+    },
+    {
+      "id": "B04",
+      "page": 3,
+      "nodeId": "p3_box_19_0",
+      "path": "comment.optionGroups[0].events",
+      "original": "00000010",
+      "corrected": "00000100",
+      "evidence": "page3.js:137-138; page2.js:54-55"
+    }
+  ]
 }

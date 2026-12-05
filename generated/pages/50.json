@@ -8,8 +8,8 @@
         "route": "fuuko",
         "routeC": "伊吹 风子",
         "routeE": "Fuuko Ibuki",
-        "dateC": "风子大师（二）",
-        "dateE": "Fuuko Master~Part 2"
+        "dateC": "风子大师（三）",
+        "dateE": "Fuuko Master~Part 3"
       },
       "anchors": []
     }
@@ -18,8 +18,8 @@
     "route": "fuuko",
     "routeC": "伊吹 风子",
     "routeE": "Fuuko Ibuki",
-    "dateC": "风子大师（二）",
-    "dateE": "Fuuko Master~Part 2"
+    "dateC": "风子大师（三）",
+    "dateE": "Fuuko Master~Part 3"
   },
   "headerAnchors": [],
   "nodes": [
@@ -3640,5 +3640,25 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B29",
+      "page": 50,
+      "path": "headers[0].header.dateC",
+      "original": "风子大师（二）",
+      "corrected": "风子大师（三）",
+      "count": 1,
+      "evidence": "page49.js:2; page50.js:2,16,95,176"
+    },
+    {
+      "id": "B29",
+      "page": 50,
+      "path": "headers[0].header.dateE",
+      "original": "Fuuko Master~Part 2",
+      "corrected": "Fuuko Master~Part 3",
+      "count": 1,
+      "evidence": "page49.js:2; page50.js:2"
+    }
+  ]
 }

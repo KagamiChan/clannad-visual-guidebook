@@ -8,8 +8,8 @@
         "route": "nagisa",
         "routeC": "古河 渚/幸村 俊夫",
         "routeE": "Nagisa Furukawa / Toshio Yukimura",
-        "dateC": "3对3篮球赛(三)",
-        "dateE": "3 on 3 Basketball Match - Part3"
+        "dateC": "3对3篮球赛(二)",
+        "dateE": "3 on 3 Basketball Match - Part2"
       },
       "anchors": []
     }
@@ -18,8 +18,8 @@
     "route": "nagisa",
     "routeC": "古河 渚/幸村 俊夫",
     "routeE": "Nagisa Furukawa / Toshio Yukimura",
-    "dateC": "3对3篮球赛(三)",
-    "dateE": "3 on 3 Basketball Match - Part3"
+    "dateC": "3对3篮球赛(二)",
+    "dateE": "3 on 3 Basketball Match - Part2"
   },
   "headerAnchors": [],
   "nodes": [
@@ -3102,5 +3102,25 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B32",
+      "page": 57,
+      "path": "headers[0].header.dateC",
+      "original": "3对3篮球赛(三)",
+      "corrected": "3对3篮球赛(二)",
+      "count": 1,
+      "evidence": "page57.js:2; page58.js:2"
+    },
+    {
+      "id": "B32",
+      "page": 57,
+      "path": "headers[0].header.dateE",
+      "original": "Part3",
+      "corrected": "Part2",
+      "count": 1,
+      "evidence": "page57.js:2"
+    }
+  ]
 }
