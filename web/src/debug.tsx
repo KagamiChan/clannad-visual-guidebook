@@ -68,7 +68,9 @@ export default function DebugPage({ page }: { page: number }) {
         page: j.toPage!,
         anchor: j.toAnchor,
         node:
-          (j.toAnchor && manifest.anchorIndex[j.toAnchor]?.nodeId) || undefined,
+          (j.toAnchor && manifest.anchorIndex[j.toAnchor]?.nodeId) ||
+          manifest.pageEntry[j.toPage!] ||
+          undefined,
       })),
   )
   const boundary =
@@ -261,7 +263,10 @@ export default function DebugPage({ page }: { page: number }) {
                   ))}
                   {b.targetPage !== undefined ? (
                     <a
-                      href={debugHref(b.targetPage, b.targetNodeIds?.[0])}
+                      href={debugHref(
+                        b.targetPage,
+                        b.targetNodeIds?.[0] ?? manifest.pageEntry[b.targetPage] ?? undefined,
+                      )}
                       aria-label={'转到第' + b.targetPage + '页'}
                     >
                       <rect
@@ -289,27 +294,6 @@ export default function DebugPage({ page }: { page: number }) {
                   )}
                 </g>
               ))}
-              {gotopage.map(({ from, page: target, anchor, node }) => {
-                const source = byId.get(from)
-                if (!source) return null
-                const x = source.legacyRect.x + source.legacyRect.width + 8,
-                  y = source.legacyRect.y + 8
-                return (
-                  <a
-                    key={from + '-' + target + '-' + (anchor ?? '')}
-                    href={debugHref(target, node, anchor)}
-                  >
-                    <rect x={x} y={y} width={90} height={24} rx="4" fill="#efe3f5" />
-                    <text x={x + 6} y={y + 17} fontSize="15" fill="#6b3d8a">
-                      → P{target}
-                    </text>
-                    <title>
-                      跳转到 P{target}
-                      {anchor ? ' · ' + anchor : ''}
-                    </title>
-                  </a>
-                )
-              })}
               {nodes.map((n) => {
                 const r = n.legacyRect
                 return (
@@ -337,6 +321,27 @@ export default function DebugPage({ page }: { page: number }) {
                       {n.text} {n.jumps.map((j) => j.toAnchor || j.toPage).join(' ')}
                     </title>
                   </g>
+                )
+              })}
+              {gotopage.map(({ from, page: target, anchor, node }) => {
+                const source = byId.get(from)
+                if (!source) return null
+                const x = source.legacyRect.x + source.legacyRect.width + 8,
+                  y = source.legacyRect.y + 8
+                return (
+                  <a
+                    key={from + '-' + target + '-' + (anchor ?? '')}
+                    href={debugHref(target, node, anchor)}
+                  >
+                    <rect x={x} y={y} width={90} height={24} rx="4" fill="#efe3f5" />
+                    <text x={x + 6} y={y + 17} fontSize="15" fill="#6b3d8a">
+                      → P{target}
+                    </text>
+                    <title>
+                      跳转到 P{target}
+                      {anchor ? ' · ' + anchor : ''}
+                    </title>
+                  </a>
                 )
               })}
               <defs>

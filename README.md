@@ -55,11 +55,18 @@ geometry overlay for the complex pages. Run it against the Vite **dev** server
   links (P57 originals) and five converted-only links (P21, P22, P57×2, P61)
   are allowed; P46/P59/P64 corrections already match the drawing.
 - The development overlay draws in-page `gotolink` dashed targets, links every
-  cross-page target/port with its target node, supports `?node=` / `?anchor=`
-  focus, separates direct, reconstructed, corrected and adjudicated edges, and
-  sizes its SVG to include every node, port, path and label (the sheet scrolls).
+  cross-page target/port in both directions with its target node, resolves an
+  anchorless `gotopage` to that page's entry node (P00→P01 legend, while
+  `p1_header2` reaches the P01 prologue), supports `?node=` / `?anchor=` focus,
+  separates direct, reconstructed, corrected and adjudicated edges, and sizes
+  its SVG to include every node, port, path and label (the sheet scrolls).
+- Option arrows reproduce the manuscript's `+` / `-` direction only; both
+  directions are valid choices (P2's `-吃` and `-再继续谈话` are not "rejected"
+  markers).
 - Nodes that carry both a comment and a jump show two separate actions on the
   card (注释 / → Pn), so either can be opened without entering the other.
+- The crossing statistic is summed from the wire network's existing crossing
+  gate, not maintained as a second hard-coded algorithm.
 
 ## Data and corrections
 

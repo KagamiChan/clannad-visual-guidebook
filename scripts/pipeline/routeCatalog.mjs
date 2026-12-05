@@ -269,6 +269,11 @@ export function assemble(pages) {
   ]
   const routeOrder = new Map(routes.map((route, index) => [route.id, index]))
   const sectionById = new Map(sections.map((section) => [section.sectionId, section]))
+  const pageEntry = {}
+  for (let index = 0; index < pages.length; index++) {
+    const page = pages[index]
+    pageEntry[index] = (page.metadataNodes[0] ?? page.nodes[0])?.id ?? null
+  }
   const legacyDays = {}
   for (const [key, pageList] of Object.entries(legacyDayPages)) {
     const [month, day] = key.split('-').map(Number)
@@ -307,6 +312,7 @@ export function assemble(pages) {
     manifest: {
       routes,
       pageIndex,
+      pageEntry,
       anchorIndex,
       searchIndex: [...searchIndex, ...manualIndex],
       legacyDays,

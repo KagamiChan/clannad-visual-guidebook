@@ -31,6 +31,7 @@ export function buildNetwork(page) {
       } else segment(a, b)
     }
   }
+  let crossings = 0
   for (const [a, b] of segments.filter(([a, b]) => a.y === b.y)) {
     for (const [c, d] of segments.filter(([c, d]) => c.x === d.x)) {
       if (
@@ -39,9 +40,11 @@ export function buildNetwork(page) {
         a.y > Math.min(c.y, d.y) &&
         a.y < Math.max(c.y, d.y)
       )
-        throw Error('Ambiguous wire crossing on page ' + page.page)
+        crossings++
     }
   }
+  if (crossings) throw Error('Ambiguous wire crossing on page ' + page.page + ': ' + crossings)
+  page.crossings = crossings
   const inputs = new Map(),
     outputs = new Map()
   for (const n of nodes) {

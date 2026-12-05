@@ -2694,6 +2694,7 @@
   ],
   "boards": [],
   "corrections": [],
+  "crossings": 0,
   "boundaries": [],
   "edges": [
     {
@@ -3603,7 +3604,11 @@
         "x": 900,
         "y": 175
       },
-      "title": "点击转回第7页"
+      "title": "点击转回第7页",
+      "targetNodeIds": [
+        "p7_box_21_0",
+        "p7_box_19_0"
+      ]
     }
   ]
 }

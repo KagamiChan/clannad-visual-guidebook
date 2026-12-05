@@ -88,6 +88,7 @@ for (const p of pages) {
       1,
       'Port P' + p.page + '<-P' + c.targetPage + ' reverse count ' + partners.length,
     )
+    c.targetNodeIds = partners[0].connectedNodeIds
     assert.deepEqual(
       partners[0].targetNodeIds,
       c.connectedNodeIds,
@@ -247,6 +248,7 @@ if (fs.existsSync(sectionsDir))
 const report = {
   totals,
   stats: stats.byName,
+  statsLabels: Object.fromEntries(stats.rows.map((row) => [row.name, row.label])),
   unexplainedStops: stops,
   sections: sections.length,
   edges: sections.flatMap((s) => s.edges).length,

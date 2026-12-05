@@ -1243,6 +1243,7 @@
   ],
   "boards": [],
   "corrections": [],
+  "crossings": 0,
   "boundaries": [],
   "edges": [
     {
@@ -1660,7 +1661,16 @@
         "x": 900,
         "y": 175
       },
-      "title": "点击转回六十五页"
+      "title": "点击转回六十五页",
+      "targetNodeIds": [
+        "p65_box_22_0",
+        "p65_box_22_1",
+        "p65_box_20_1",
+        "p65_box_18_1",
+        "p65_box_16_1",
+        "p65_box_14_1",
+        "p65_box_14_2"
+      ]
     }
   ]
 }

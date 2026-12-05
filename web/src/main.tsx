@@ -308,7 +308,7 @@ function Guide() {
                 <b className="badge untrigger">未触发</b> 未触发该路线
               </span>
               <span>
-                选项 <b>→</b> 取此项 / <b>←</b> 不取
+                选项箭头按原稿方向显示：<b>→</b> / <b>←</b>（两者均为有效选项）
               </span>
               <span>紫色虚线：事件标题/旁注关联</span>
             </div>

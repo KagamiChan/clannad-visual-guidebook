@@ -144,7 +144,7 @@ const expected = {
 
 const sum = (items, pick) => items.reduce((total, item) => total + pick(item), 0)
 
-function scope(name, label, nodes, wires, boards, headers, directLines, padding) {
+function scope(name, label, nodes, wires, boards, headers, directLines, padding, crossings) {
   const jumps = [...nodes.flatMap((n) => n.jumps), ...wires.flatMap((w) => w.jumps)]
   return {
     name,
@@ -156,7 +156,7 @@ function scope(name, label, nodes, wires, boards, headers, directLines, padding)
     single: wires.filter((w) => !!w.from !== !!w.to).length,
     none: wires.filter((w) => !w.from && !w.to).length,
     directLines: directLines.length,
-    crossings: 0,
+    crossings,
     comments: nodes.filter((n) => n.comment).length,
     injections: nodes.filter((n) => n.comment && n.comment.optionGroups.length > 1).length,
     badgeNodes: nodes.filter((n) => n.routeBadges.length).length,
@@ -184,6 +184,7 @@ export function buildStats(pages) {
   const headersOf = (list) => list.flatMap((p) => p.headers)
   const linesOf = (list) => list.flatMap((p) => p.legendLines)
   const paddingOf = (list) => list.flatMap((p) => p.paddingNodes)
+  const crossingsOf = (list) => sum(list, (page) => page.crossings ?? 0)
   const legendHeader = p1.headers[0] ? [p1.headers[0]] : []
   const prologueHeader = p1.headers[1] ? [p1.headers[1]] : []
   const rows = [
@@ -196,9 +197,10 @@ export function buildStats(pages) {
       headersOf([p00]),
       linesOf([p00]),
       paddingOf([p00]),
+      crossingsOf([p00]),
     ),
-    scope('legend', 'P01 图例', p1.metadataNodes, [], [], legendHeader, p1.legendLines, []),
-    scope('prologue', 'P01 序章', p1.nodes, p1.wires, [], prologueHeader, [], []),
+    scope('legend', 'P01 图例', p1.metadataNodes, [], [], legendHeader, p1.legendLines, [], 0),
+    scope('prologue', 'P01 序章', p1.nodes, p1.wires, [], prologueHeader, [], [], crossingsOf([p1])),
     scope(
       'p02_68',
       'P02–68',
@@ -208,6 +210,7 @@ export function buildStats(pages) {
       headersOf(rest),
       linesOf(rest),
       paddingOf(rest),
+      crossingsOf(rest),
     ),
   ]
   rows.push(
@@ -220,6 +223,7 @@ export function buildStats(pages) {
       [...prologueHeader, ...headersOf(rest)],
       [],
       paddingOf(rest),
+      crossingsOf([p1, ...rest]),
     ),
   )
   rows.push(
@@ -232,6 +236,7 @@ export function buildStats(pages) {
       [...headersOf([p00]), ...headersOf([p1]), ...headersOf(rest)],
       p1.legendLines,
       paddingOf(rest),
+      crossingsOf(pages),
     ),
   )
   const byName = Object.fromEntries(rows.map(({ name, label, ...values }) => [name, values]))

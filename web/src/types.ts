@@ -61,6 +61,7 @@ export type Manifest = {
   }[]
   anchorIndex: Record<string, { nodeId: string; sectionId: string; page: number }>
   pageIndex: Record<number, string>
+  pageEntry: Record<number, string | null>
   legacyDays: Record<string, { label: string; candidates: string[] }>
   searchIndex: { sectionId: string; nodeId: string; text: string; keywords: string }[]
 }
