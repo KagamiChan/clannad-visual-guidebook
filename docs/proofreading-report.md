@@ -532,6 +532,11 @@ These are modern-layer corrections established by the independent script audit, 
 | S40 | P42 `p42_box_3_0` | “告白不计点，只有6次” | 告白+1后判定>5；告白计入7次，无“不计点”例外 | seen4505.ss:300,753 |
 | S41 | P13 `p13_box_7_0` comment.title | 风子大师 / 风子召唤使 | 风子大师 | seen1430.ss:1722–1819 |
 | S42 | P19 `p19_box_2_0` | 空教室替代线与戏剧部承诺并列 | 句首明确“另有一条与本路线互斥的分支”；不再在句尾重复 | seen0417.ss:1793–1932 |
+| S43/S44 | P49 `p49_box_19_0/19_1` | 无条件升级/达成 | 未达MAX时升级/达成；已达MAX时重新选择 | seen1006.ss:60–220 |
+| S45/S46 | P49 `p49_box_20_0/20_1` | 无条件升级/达成 | 未满两次时升级/达成；已满两次时重新选择 | seen1006.ss:226–548 |
+| S47/S48 | P50 `p50_box_15_0/15_1` | 无条件升级/达成 | 未达MAX时升级/达成；已达MAX时重新选择 | seen1009.ss:62–171 |
+| S49/S50 | P50 `p50_box_18_0/18_1` | 无条件升级/达成 | 未达MAX时升级/达成；已达MAX时重新选择 | seen1009.ss:333–431 |
+| S51/S52 | P50 `p50_box_16_0/16_1` | 升级/达成 | 前进/升级（4/29 带走为推进） | seen1009.ss:173–324 |
 
 The guide also retains two separate witness sets that must not be collapsed:
 

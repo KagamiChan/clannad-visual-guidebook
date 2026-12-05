@@ -348,7 +348,7 @@
       "menuRefs": null,
       "scriptNote": null,
       "asideNotes": [
-        "“让风子用鼻子喝果汁”升级/达成"
+        "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择"
       ],
       "i18n": {
         "text": {
@@ -359,7 +359,7 @@
       }
     },
     "p50_box_15_1": {
-      "guide": "“让风子用鼻子喝果汁”升级/达成",
+      "guide": "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择",
       "status": "author-only",
       "role": "author-only",
       "page": 50,
@@ -375,8 +375,8 @@
       "asideNotes": null,
       "i18n": {
         "text": {
-          "en": "“Make her drink juice with her nose” level up / complete",
-          "ja": "「鼻からジュースを飲ませる」レベルアップ／達成"
+          "en": "“Make her drink juice with her nose”: advances / levels up unless already MAX; at MAX, returns to this menu",
+          "ja": "「鼻からジュースを飲ませる」はMAXでなければ進行／達成、MAXならこのメニューに戻る"
         },
         "comment": null
       }
@@ -399,7 +399,7 @@
       "menuRefs": null,
       "scriptNote": null,
       "asideNotes": [
-        "“把风子带到别处去”升级/达成"
+        "“把风子带到别处去”前进/升级"
       ],
       "i18n": {
         "text": {
@@ -410,7 +410,7 @@
       }
     },
     "p50_box_16_1": {
-      "guide": "“把风子带到别处去”升级/达成",
+      "guide": "“把风子带到别处去”前进/升级",
       "status": "author-only",
       "role": "author-only",
       "page": 50,
@@ -426,8 +426,8 @@
       "asideNotes": null,
       "i18n": {
         "text": {
-          "en": "“Put her around somewhere” level up / complete",
-          "ja": "「どこかに置いてくる」レベルアップ／達成"
+          "en": "“Put her around somewhere”: advance / level up",
+          "ja": "「どこかに置いてくる」は進行／レベルアップ"
         },
         "comment": null
       }
@@ -501,7 +501,7 @@
       "menuRefs": null,
       "scriptNote": null,
       "asideNotes": [
-        "“偷换掉风子怀里的雕刻”升级/达成"
+        "“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择"
       ],
       "i18n": {
         "text": {
@@ -512,7 +512,7 @@
       }
     },
     "p50_box_18_1": {
-      "guide": "“偷换掉风子怀里的雕刻”升级/达成",
+      "guide": "“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择",
       "status": "author-only",
       "role": "author-only",
       "page": 50,
@@ -528,8 +528,8 @@
       "asideNotes": null,
       "i18n": {
         "text": {
-          "en": "“Switch the carving she's holding” level up / complete",
-          "ja": "「抱いている彫刻をすり替える」レベルアップ／達成"
+          "en": "“Switch the carving she's holding”: advances / levels up unless already MAX; at MAX, returns to this menu",
+          "ja": "「抱いている彫刻をすり替える」はMAXでなければ進行／達成、MAXならこのメニューに戻る"
         },
         "comment": null
       }

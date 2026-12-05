@@ -242,7 +242,7 @@ assert.deepEqual(scriptIds, [
   'S01', 'S02', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14',
   'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26', 'S27',
   'S28', 'S29', 'S30', 'S31', 'S32', 'S33', 'S34', 'S35', 'S36', 'S37', 'S38', 'S39', 'S40',
-  'S41', 'S42',
+  'S41', 'S42', 'S43', 'S44', 'S45', 'S46', 'S47', 'S48', 'S49', 'S50', 'S51', 'S52',
 ])
 for (const [page, id, text] of [
   [11, 'p11_box_11_2', '回家'],
@@ -349,6 +349,24 @@ assert.deepEqual(
 assert.deepEqual(pages[50].nodes.find((node) => node.id === 'p50_box_6_0').asideNotes, ['重新选择'])
 assert.match(pages[50].nodes.find((node) => node.id === 'p50_box_5_0').asideNotes[0], /MAX/)
 assert.match(pages[50].nodes.find((node) => node.id === 'p50_box_8_0').asideNotes[0], /MAX/)
+for (const [page, id, pattern] of [
+  [49, 'p49_box_19_0', /MAX/],
+  [49, 'p49_box_20_0', /两次/],
+  [50, 'p50_box_15_0', /MAX/],
+  [50, 'p50_box_18_0', /MAX/],
+  [50, 'p50_box_16_0', /前进\/升级/],
+]) {
+  assert.match(pages[page].nodes.find((node) => node.id === id).asideNotes[0], pattern, id)
+}
+for (const [page, id, pattern] of [
+  [49, 'p49_box_19_1', /MAX/],
+  [49, 'p49_box_20_1', /两次/],
+  [50, 'p50_box_15_1', /MAX/],
+  [50, 'p50_box_18_1', /MAX/],
+  [50, 'p50_box_16_1', /前进\/升级/],
+]) {
+  assert.match(pages[page].nodes.find((node) => node.id === id).text, pattern, id)
+}
 assert.match(
   pages[42].nodes.find((node) => node.id === 'p42_box_3_0').comment.selectTokens.map((t) => t.text).join(''),
   /不存在“告白不计点”的例外/,

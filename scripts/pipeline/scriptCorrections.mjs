@@ -552,6 +552,122 @@ const rules = [
     reason:
       'The empty-classroom alternative is incompatible with the required April 16 drama-club promise; introduce it explicitly as an exclusive branch instead of listing it as a compatible path.',
   },
+  {
+    id: 'S43',
+    page: 49,
+    node: 'p49_box_19_1',
+    expect: '“让风子用鼻子喝果汁”升级/达成',
+    setText: '“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择',
+    evidence: 'seen1006.ss:60–68,154–220',
+    reason: 'The April 26 nose prank returns to the menu at MAX; the card note must be conditional.',
+  },
+  {
+    id: 'S44',
+    page: 49,
+    node: 'p49_box_19_0',
+    edits: [
+      {
+        path: 'asideNotes[0]',
+        from: '“让风子用鼻子喝果汁”升级/达成',
+        to: '“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择',
+      },
+    ],
+    evidence: 'seen1006.ss:60–68,154–220',
+    reason: 'Sync the parent option’s copied aside note with the conditional script behaviour.',
+  },
+  {
+    id: 'S45',
+    page: 49,
+    node: 'p49_box_20_1',
+    expect: '“把风子带到别处去”升级/达成',
+    setText: '“把风子带到别处去”未满两次时升级/达成；已满两次时重新选择',
+    evidence: 'seen1006.ss:226–548',
+    reason:
+      'The April 26 “take her elsewhere” branch returns to the menu after the second occurrence, not at a MAX level; the note must name the two-time condition.',
+  },
+  {
+    id: 'S46',
+    page: 49,
+    node: 'p49_box_20_0',
+    edits: [
+      {
+        path: 'asideNotes[0]',
+        from: '“把风子带到别处去”升级/达成',
+        to: '“把风子带到别处去”未满两次时升级/达成；已满两次时重新选择',
+      },
+    ],
+    evidence: 'seen1006.ss:226–548',
+    reason: 'Sync the parent option’s copied aside note with the two-time retry condition.',
+  },
+  {
+    id: 'S47',
+    page: 50,
+    node: 'p50_box_15_1',
+    expect: '“让风子用鼻子喝果汁”升级/达成',
+    setText: '“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择',
+    evidence: 'seen1009.ss:62–171',
+    reason: 'The April 29 nose prank returns to the menu at MAX; the card note must be conditional.',
+  },
+  {
+    id: 'S48',
+    page: 50,
+    node: 'p50_box_15_0',
+    edits: [
+      {
+        path: 'asideNotes[0]',
+        from: '“让风子用鼻子喝果汁”升级/达成',
+        to: '“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择',
+      },
+    ],
+    evidence: 'seen1009.ss:62–171',
+    reason: 'Sync the parent option’s copied aside note with the conditional script behaviour.',
+  },
+  {
+    id: 'S49',
+    page: 50,
+    node: 'p50_box_18_1',
+    expect: '“偷换掉风子怀里的雕刻”升级/达成',
+    setText: '“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择',
+    evidence: 'seen1009.ss:333–431',
+    reason: 'The April 29 carving swap returns to the menu at MAX; the card note must be conditional.',
+  },
+  {
+    id: 'S50',
+    page: 50,
+    node: 'p50_box_18_0',
+    edits: [
+      {
+        path: 'asideNotes[0]',
+        from: '“偷换掉风子怀里的雕刻”升级/达成',
+        to: '“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择',
+      },
+    ],
+    evidence: 'seen1009.ss:333–431',
+    reason: 'Sync the parent option’s copied aside note with the conditional script behaviour.',
+  },
+  {
+    id: 'S51',
+    page: 50,
+    node: 'p50_box_16_1',
+    expect: '“把风子带到别处去”升级/达成',
+    setText: '“把风子带到别处去”前进/升级',
+    evidence: 'seen1009.ss:173–324',
+    reason: 'On April 29 the “take her elsewhere” branch advances; unlike April 26 it is not a retry.',
+  },
+  {
+    id: 'S52',
+    page: 50,
+    node: 'p50_box_16_0',
+    edits: [
+      {
+        path: 'asideNotes[0]',
+        from: '“把风子带到别处去”升级/达成',
+        to: '“把风子带到别处去”前进/升级',
+      },
+    ],
+    evidence: 'seen1009.ss:173–324',
+    reason: 'Sync the parent option’s copied aside note with the April 29 advance behaviour.',
+  },
 ]
 
 const edgeRules = [

@@ -27,6 +27,14 @@
     "en": "“Switch the carving she's holding”: advances / levels up unless already MAX; at MAX, returns to this menu",
     "ja": "「抱いている彫刻をすり替える」はMAXでなければ進行／達成、MAXならこのメニューに戻る"
   },
+  "“把风子带到别处去”未满两次时升级/达成；已满两次时重新选择": {
+    "en": "“Put her around somewhere”: advances / levels up until it has been done twice; after two times, returns to this menu",
+    "ja": "「どこかに置いてくる」は二回未満なら進行／達成、二回済みならこのメニューに戻る"
+  },
+  "“把风子带到别处去”前进/升级": {
+    "en": "“Put her around somewhere”: advance / level up",
+    "ja": "「どこかに置いてくる」は進行／レベルアップ"
+  },
   "琴美线中一共有7次提升好感度的机会：15日或16日，在分支图书馆，被奇怪的女孩邀请吃便当选择吃（两次只能触发一次）；19日，分支发现琴美进入书店选择跟在她后面进入书店，分支和琴美离开书店选择提出送她回家；20日，分支读书的邀请选择读书；21日，分支介意的琴美选择稍稍逗她玩一下；29日，分支假日中的安排选择外出；今日，分支两个人的假日选择告白。\n此处判定的是告白使好感度+1后的当前数值；告白本身也计入这7次机会，不存在“告白不计点”的例外。": {
     "en": "Kotomi’s route has seven chances to raise affection: on April 15 or 16, accept the lunch invitation at the library (only one of the two can trigger); on the 19th, follow Kotomi into the bookstore, then offer to walk her home; on the 20th, accept the reading invitation; on the 21st, tease Kotomi a little; on the 29th, choose to go out; and today, confess at the holiday branch. The check uses the affection value after the confession’s +1; the confession itself counts among the seven, so there is no “confession does not count” exception.",
     "ja": "琴美ルートでは好感度を上げる機会が七回あります。4月15日か16日に図書館の昼食に誘われて「食べる」を選ぶ（どちらか一方のみ）、19日に琴美を追って書店に入り、家まで送ると申し出る、20日に読書の誘いを受ける、21日に琴美を少しからかう、29日に外出を選ぶ、そして今日、休日の分岐で告白する。判定は告白の+1後の好感度で行われ、告白自体もこの七回に含まれます。「告白は加点なし」という例外はありません。"

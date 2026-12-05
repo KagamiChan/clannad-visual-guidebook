@@ -121,10 +121,23 @@ assert.equal(kindOf('1008:21', '17001050'), 'conditional-retry')
 assert.equal(kindOf('1009:54', '17001030'), 'advance')
 assert.equal(kindOf('1009:54', '04016300'), 'advance')
 for (const menu of p50retry) {
-  const nose = menu.choices.find((choice) => choice.serial === '17001020')
-  const carving = menu.choices.find((choice) => choice.serial === '17001050')
-  assert.match(nose.outcome.en, /MAX/)
-  if (menu.scriptMenuId !== '1006:52') assert.match(carving.outcome.en, /MAX/)
+  const page = pageById.get(menu.page)
+  for (const choice of menu.choices) {
+    if (!choice.nodeId) continue
+    const node = [...page.metadataNodes, ...page.nodes].find((item) => item.id === choice.nodeId)
+    const aside = node?.asideNotes?.[0] || ''
+    if (choice.outcome.kind === 'conditional-retry') {
+      const condition = menu.scriptMenuId === '1006:52' && choice.serial === '17001030' ? /两次/ : /MAX/
+      assert.match(aside, condition, 'Conditional card ' + choice.nodeId)
+      const hiddenId = choice.nodeId.replace(/_0$/, '_1')
+      const hidden = [...page.metadataNodes, ...page.nodes].find((item) => item.id === hiddenId)
+      if (hidden) assert.match(hidden.text, condition, 'Conditional aside ' + hiddenId)
+    } else if (choice.outcome.kind === 'retry') {
+      assert.match(aside, /重新选择|返回本菜单|未完成/, 'Retry card ' + choice.nodeId)
+    } else if (choice.outcome.kind === 'advance') {
+      assert.match(aside, /前进|升级|达成/, 'Advance card ' + choice.nodeId)
+    }
+  }
 }
 const p50bring = bindings.menus
   .find((menu) => menu.scriptMenuId === '1008:21')
