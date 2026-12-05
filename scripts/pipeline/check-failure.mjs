@@ -94,4 +94,26 @@ assert.throws(
   'Cross-page anchors must be rejected',
 )
 
+// Reproduce the reviewed P03 bad port with the real extracted manuscript:
+// the error must carry page 3, line 156, the line object and page 99.
+const realPages = Array.from({ length: 69 }, (_, index) => ({
+  page: index,
+  metadataNodes: [],
+  nodes: [],
+  headerAnchors: [],
+  continuations: [],
+  wires: [],
+}))
+const real3 = buildNetwork(extract(3))
+real3.wires.find((wire) => wire.jumps.length).jumps[0].toPage = 99
+realPages[3] = real3
+assert.throws(
+  () => validateJumpTargets(realPages),
+  (error) =>
+    /"page": 3/.test(error.message) &&
+    /"line": 156/.test(error.message) &&
+    /"toPage": 99/.test(error.message),
+  'Real P03 bad port must report source line 156',
+)
+
 console.log('Validation gates reject broken input as expected.')
