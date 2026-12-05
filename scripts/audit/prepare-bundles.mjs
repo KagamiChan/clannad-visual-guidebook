@@ -107,18 +107,17 @@ function sourceIndex(page) {
 
 function countsOf(pageNumber) {
   const page = pageData[pageNumber]
-  const section = sectionOfPage(pageNumber)
-  const nodes = section ? section.nodes.filter((n) => n.page === pageNumber) : []
-  const ids = new Set(nodes.map((n) => n.id))
+  const nodes = [...page.metadataNodes, ...page.nodes]
   return {
     nodes: nodes.length,
-    edges: section ? section.edges.filter((e) => ids.has(e.from) || ids.has(e.to)).length : 0,
-    comments: nodes.filter((n) => n.comment).length,
-    badgeNodes: nodes.filter((n) => n.routeBadges.length).length,
-    badges: nodes.reduce((total, n) => total + n.routeBadges.length, 0),
+    edges: page.edges.length,
+    comments: nodes.filter((node) => node.comment).length,
+    badgeNodes: nodes.filter((node) => node.routeBadges.length).length,
+    badges: nodes.reduce((total, node) => total + node.routeBadges.length, 0),
     jumps:
-      nodes.reduce((total, n) => total + n.jumps.length, 0) +
-      page.wires.reduce((total, w) => total + w.jumps.length, 0),
+      nodes.reduce((total, node) => total + node.jumps.length, 0) +
+      page.wires.reduce((total, wire) => total + wire.jumps.length, 0),
+    asides: nodes.filter((node) => node.kind === 'aside').length,
     continuations: page.continuations.length,
     boards: page.boards.length,
     padding: page.paddingNodes.length,
