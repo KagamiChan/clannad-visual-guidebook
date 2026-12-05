@@ -4996,8 +4996,8 @@
     {
       "sectionId": "public/23",
       "nodeId": "p23_box_17_3",
-      "text": "渚线完全进入",
-      "keywords": "公共路线 4月25日～4月26日 April 25th~April 26th 条件 渚线完全进入 点击转到第51页"
+      "text": "渚 BAD ENDING",
+      "keywords": "公共路线 4月25日～4月26日 April 25th~April 26th 终点 渚 BAD ENDING 渚线完全进入 Judge override: this branch is a Nagisa BAD ENDING, not the P51 Nagisa route entry; keep p23_box_17_1 as the route entry. page23.js:151-153"
     },
     {
       "sectionId": "misae/26",
@@ -8021,7 +8021,7 @@
       "sectionId": "nagisa/53",
       "nodeId": "p53_box_7_0",
       "text": "符合风子“光”消失事件触发条件",
-      "keywords": "古河 渚/幸村 俊夫 5月1日～5月10日 May 1st~May 10th 条件 符合风子“光”消失事件触发条件 1"
+      "keywords": "古河 渚/幸村 俊夫 5月1日～5月10日 May 1st~May 10th 条件 符合风子“光”消失事件触发条件 1 符合风子“光”消失事件触发条件 blue 风子“光”消失事件触发条件 包括完成过风子线（达成风子TRUE ENDING或者风子GOOD ENDING）并且至少获得一颗“光”，以及之前没有触发过风子“光”消失事件（即该事件只能触发一次）。 p53_box_5_1"
     },
     {
       "sectionId": "nagisa/53",
@@ -8045,7 +8045,7 @@
       "sectionId": "nagisa/53",
       "nodeId": "p53_box_9_0",
       "text": "风子“光”消失事件",
-      "keywords": "古河 渚/幸村 俊夫 5月1日～5月10日 May 1st~May 10th 选项 风子“光”消失事件 2"
+      "keywords": "古河 渚/幸村 俊夫 5月1日～5月10日 May 1st~May 10th 选项 风子“光”消失事件 2 风子“光”消失事件 古河渚线中期特殊事件。发生于29日下午，对AFTER STORY产生重大影响。用得到的一颗“光”为沉睡中风子许愿，“光”的数量会减少1，并且是AFTER STORY中获得风子和公子的“光”，从而达成TRUE ENDING的必要条件。 p53_box_7_1"
     },
     {
       "sectionId": "nagisa/53",
@@ -12993,9 +12993,15 @@
     },
     {
       "sectionId": "manual",
+      "nodeId": "p1_box_1_0",
+      "text": "图例示例注释 0",
+      "keywords": "图例示例注释 0 标题 0 标题 剧情描述。对注释所在分支前的剧情的简要概括。 说明。一般为对特殊事件的介绍，以及线路或游戏特点的说明。 注释内容。包括选项的一些特殊影响，条件选择分支的具体定义，以及一些线路的走向指导。 blue 蓝色 字为条件选择分支、一般选择分支或事件的引用， red 红色 字为一般选择项的引用。 特殊事件注释。简要说明特殊事件影响。 特殊选项触发选项路径 + 特殊选项触发选项路径 - 特殊事件注释。简要说明特殊事件影响。 文字"
+    },
+    {
+      "sectionId": "manual",
       "nodeId": "p0_box_25_0",
       "text": "制作人员与版权",
-      "keywords": "制作人员 版权 初版发行 初版发行2008年4月14日\t  \t  策　　划欢·翔焰(Kamikey)\t  \t  原　　稿Roc-Dark(KeyFC/Kamikey)\t  \t  建　　构Nagao Kagetora(Kamikey)\t  \t  首席测试Roc-Dark(KeyFC/Kamikey)\t  \t  测　　试goodbest(KeyFC/Kamikey)zero4(KeyFC/Kamikey)观铃の使魔(Kamikey)青空下の伝説(Kamikey)灼眼的卡羅特(Kamikey)\t  \t  校　　对Ligueston(Kamikey)Nagao Kagetora(Kamikey)\t  \t  平面设计Nagao Kagetora(Kamikey)Roc-Dark(KeyFC/Kamikey)欢·翔焰(Kamikey)灼眼的卡羅特(Kamikey)\t  \t  网页设计Ligueston(Kamikey)制　　作神创工程组 / 神创主题馆http://www.kamikey.comKey Fans Club(KFC)http://www.keyfc.net/bbs\t  \t  翻译供稿Clannad中文化 / Key Fans Club(KFC)http://www.keyfc.net/project/cclannad光坂高校中文部 / 百度贴吧CLANNAD吧http://tieba.baidu.com/clannad\t  \t  版权申明本作品适用的CLANNAD -クラナド-是日本Visual Art's / Key公司的作品。\nCLANNAD -クラナド-\nCopyright &copy; 2004~2007 Visual Art's / Key. All Rights Reserved.\nhttp://key.visualarts.gr.jp/本作品制作开发过程中使用软件RLdev是H&aelig;leth的作品。\nRLdev\nCopyright &copy; 2006 H&aelig;leth.\nhttp://www.haeleth.net/本作品制作者及版权所有者为神创工程组(Researching Center of KamiKey)。\nCLANNAD Visual Guidebook -クラナド- ビジュアル ガイドブック\nCopyright &copy; 2008 Researching Center of KamiKey.\nhttp://www.KamiKey.com/本作品受著作权法保护。未经神创工作组允许，不得随意复制、转载，不得以生产工作组或者其他个人以及团体的名义修改、发布或者谋取商业利益。\n神创工作组保留对本作品的最终解释权。\t  \t  \t  联系我们本作品相关疑问解答，意见及建议的受理，请访问以下网页：\nhttp://www.kamikey.com/viewthread.php?tid=604\nhttp://www.keyfc.net/bbs/showtopic-24990.aspx或者发送电子邮件至：\nmoerurd@gmail.com\nmoerurd@hotmail.com神创工作组感谢您的关注与支持！"
+      "keywords": "制作人员 版权 初版发行 初版发行\t\t2008年4月14日\n\n\t  策　　划\t\t欢·翔焰(Kamikey)\n\n\t  原　　稿\t\tRoc-Dark(KeyFC/Kamikey)\n\n\t  建　　构\t\tNagao Kagetora(Kamikey)\n\n\t  首席测试\t\tRoc-Dark(KeyFC/Kamikey)\n\n\t  测　　试\t\tgoodbest(KeyFC/Kamikey)\n\t\tzero4(KeyFC/Kamikey)\n\t\t观铃の使魔(Kamikey)\n\t\t青空下の伝説(Kamikey)\n\t\t灼眼的卡羅特(Kamikey)\n\n\t  校　　对\t\tLigueston(Kamikey)\n\t\tNagao Kagetora(Kamikey)\n\n\t  平面设计\t\tNagao Kagetora(Kamikey)\n\t\tRoc-Dark(KeyFC/Kamikey)\n\t\t欢·翔焰(Kamikey)\n\t\t灼眼的卡羅特(Kamikey)\n\n\t  网页设计\t\tLigueston(Kamikey)\n\n制　　作\n\n\t\t神创工程组 / 神创主题馆\n\t\thttp://www.kamikey.com\n\n\t\tKey Fans Club(KFC)\n\t\thttp://www.keyfc.net/bbs\n\n\t  翻译供稿\n\n\t\tClannad中文化 / Key Fans Club(KFC)\n\t\thttp://www.keyfc.net/project/cclannad\n\n\t\t光坂高校中文部 / 百度贴吧CLANNAD吧\n\t\thttp://tieba.baidu.com/clannad\n\n\t  版权申明\n\n本作品适用的CLANNAD -クラナド-是日本Visual Art's / Key公司的作品。\nCLANNAD -クラナド-\nCopyright © 2004~2007 Visual Art's / Key. All Rights Reserved.\nhttp://key.visualarts.gr.jp/\n本作品制作开发过程中使用软件RLdev是Hæleth的作品。\nRLdev\nCopyright © 2006 Hæleth.\nhttp://www.haeleth.net/\n本作品制作者及版权所有者为神创工程组(Researching Center of KamiKey)。\nCLANNAD Visual Guidebook -クラナド- ビジュアル ガイドブック\nCopyright © 2008 Researching Center of KamiKey.\nhttp://www.KamiKey.com/\n本作品受著作权法保护。未经神创工作组允许，不得随意复制、转载，不得以生产工作组或者其他个人以及团体的名义修改、发布或者谋取商业利益。\n神创工作组保留对本作品的最终解释权。\n\n\t  联系我们\n\n本作品相关疑问解答，意见及建议的受理，请访问以下网页：\nhttp://www.kamikey.com/viewthread.php?tid=604\nhttp://www.keyfc.net/bbs/showtopic-24990.aspx\n或者发送电子邮件至：\nmoerurd@gmail.com\nmoerurd@hotmail.com\n神创工作组感谢您的关注与支持！"
     }
   ],
   "legacyDays": {
@@ -13260,6 +13266,7 @@
       "id": "p0_box_0_0",
       "kind": "text",
       "text": "使用指南",
+      "credits": "使用指南",
       "labelC": "使用指南",
       "labelE": "",
       "pageNumber": "",
@@ -13298,6 +13305,7 @@
       "id": "p0_box_1_0",
       "kind": "text",
       "text": "公共线路",
+      "credits": "公共线路",
       "labelC": "公共线路",
       "labelE": "",
       "pageNumber": "",
@@ -13337,6 +13345,7 @@
       "id": "p0_box_2_0",
       "kind": "text",
       "text": "心跳☆高中Heartbeat ☆ High School24",
+      "credits": "心跳☆高中Heartbeat ☆ High School\t24",
       "labelC": "心跳☆高中",
       "labelE": "Heartbeat ☆ High School",
       "pageNumber": "24",
@@ -13375,6 +13384,7 @@
       "id": "p0_box_3_0",
       "kind": "text",
       "text": "春原的玩笑Sunohara's Joke25",
+      "credits": "春原的玩笑Sunohara's Joke\t25",
       "labelC": "春原的玩笑",
       "labelE": "Sunohara's Joke",
       "pageNumber": "25",
@@ -13413,6 +13423,7 @@
       "id": "p0_box_4_0",
       "kind": "text",
       "text": "角色线路",
+      "credits": "角色线路",
       "labelC": "角色线路",
       "labelE": "",
       "pageNumber": "",
@@ -13451,6 +13462,7 @@
       "id": "p0_box_5_0",
       "kind": "text",
       "text": "相乐 美佐枝Misae Sagara26",
+      "credits": "相乐 美佐枝Misae Sagara\t26",
       "labelC": "相乐 美佐枝",
       "labelE": "Misae Sagara",
       "pageNumber": "26",
@@ -13489,6 +13501,7 @@
       "id": "p0_box_6_0",
       "kind": "text",
       "text": "坂上 智代Tomoyo Sakagami27",
+      "credits": "坂上 智代Tomoyo Sakagami\t27",
       "labelC": "坂上 智代",
       "labelE": "Tomoyo Sakagami",
       "pageNumber": "27",
@@ -13527,6 +13540,7 @@
       "id": "p0_box_7_0",
       "kind": "text",
       "text": "智代64HITTomoyo's 64Hit30",
+      "credits": "智代64HITTomoyo's 64Hit\t30",
       "labelC": "智代64HIT",
       "labelE": "Tomoyo's 64Hit",
       "pageNumber": "30",
@@ -13565,6 +13579,7 @@
       "id": "p0_box_8_0",
       "kind": "text",
       "text": "宫泽 有纪宁Yukine Miyazawa31",
+      "credits": "宫泽 有纪宁Yukine Miyazawa\t31",
       "labelC": "宫泽 有纪宁",
       "labelE": "Yukine Miyazawa",
       "pageNumber": "31",
@@ -13603,6 +13618,7 @@
       "id": "p0_box_9_0",
       "kind": "text",
       "text": "有纪宁的咒语Yukine's Spells32",
+      "credits": "有纪宁的咒语Yukine's Spells\t32",
       "labelC": "有纪宁的咒语",
       "labelE": "Yukine's Spells",
       "pageNumber": "32",
@@ -13641,6 +13657,7 @@
       "id": "p0_box_10_0",
       "kind": "text",
       "text": "体育仓库事件Gym Warehouse Event33",
+      "credits": "体育仓库事件Gym Warehouse Event\t33",
       "labelC": "体育仓库事件",
       "labelE": "Gym Warehouse Event",
       "pageNumber": "33",
@@ -13679,6 +13696,7 @@
       "id": "p0_box_11_0",
       "kind": "text",
       "text": "藤林 杏/藤林 椋Kyou Fujibayashi / Ryou Fujibayashi34",
+      "credits": "藤林 杏/藤林 椋Kyou Fujibayashi / Ryou Fujibayashi\t34",
       "labelC": "藤林 杏/藤林 椋",
       "labelE": "Kyou Fujibayashi / Ryou Fujibayashi",
       "pageNumber": "34",
@@ -13717,6 +13735,7 @@
       "id": "p0_box_12_0",
       "kind": "text",
       "text": "柊 胜平Kappei Hiiragi37",
+      "credits": "柊 胜平Kappei Hiiragi\t37",
       "labelC": "柊 胜平",
       "labelE": "Kappei Hiiragi",
       "pageNumber": "37",
@@ -13755,6 +13774,7 @@
       "id": "p0_box_13_0",
       "kind": "text",
       "text": "春原 阳平/春原 芽衣Youhei Sunohara / Mei Sunohara38",
+      "credits": "春原 阳平/春原 芽衣Youhei Sunohara / Mei Sunohara\t38",
       "labelC": "春原 阳平/春原 芽衣",
       "labelE": "Youhei Sunohara / Mei Sunohara",
       "pageNumber": "38",
@@ -13793,6 +13813,7 @@
       "id": "p0_box_14_0",
       "kind": "text",
       "text": "伪女友事件Fake Girlfriend Event39",
+      "credits": "伪女友事件Fake Girlfriend Event\t39",
       "labelC": "伪女友事件",
       "labelE": "Fake Girlfriend Event",
       "pageNumber": "39",
@@ -13831,6 +13852,7 @@
       "id": "p0_box_15_0",
       "kind": "text",
       "text": "一之濑 琴美Kotomi Ichinose40",
+      "credits": "一之濑 琴美Kotomi Ichinose\t40",
       "labelC": "一之濑 琴美",
       "labelE": "Kotomi Ichinose",
       "pageNumber": "40",
@@ -13869,6 +13891,7 @@
       "id": "p0_box_16_0",
       "kind": "text",
       "text": "伊吹 风子Fuuko Ibuki43",
+      "credits": "伊吹 风子Fuuko Ibuki\t43",
       "labelC": "伊吹 风子",
       "labelE": "Fuuko Ibuki",
       "pageNumber": "43",
@@ -13907,6 +13930,7 @@
       "id": "p0_box_17_0",
       "kind": "text",
       "text": "特别授课教师推选Election for Teacher of Special Class47",
+      "credits": "特别授课教师推选Election for Teacher of Special Class\t47",
       "labelC": "特别授课教师推选",
       "labelE": "Election for Teacher of Special Class",
       "pageNumber": "47",
@@ -13945,6 +13969,7 @@
       "id": "p0_box_18_0",
       "kind": "text",
       "text": "风子大师Fukko Master48",
+      "credits": "风子大师Fukko Master\t48",
       "labelC": "风子大师",
       "labelE": "Fukko Master",
       "pageNumber": "48",
@@ -13983,6 +14008,7 @@
       "id": "p0_box_19_0",
       "kind": "text",
       "text": "古河 渚/幸村 俊夫Nagisa Furukawa / Toshio Yukimura51",
+      "credits": "古河 渚/幸村 俊夫Nagisa Furukawa / Toshio Yukimura\t51",
       "labelC": "古河 渚/幸村 俊夫",
       "labelE": "Nagisa Furukawa / Toshio Yukimura",
       "pageNumber": "51",
@@ -14021,6 +14047,7 @@
       "id": "p0_box_20_0",
       "kind": "text",
       "text": "3对3篮球赛3 on 3 Basketball Match56",
+      "credits": "3对3篮球赛3 on 3 Basketball Match\t56",
       "labelC": "3对3篮球赛",
       "labelE": "3 on 3 Basketball Match",
       "pageNumber": "56",
@@ -14059,6 +14086,7 @@
       "id": "p0_box_21_0",
       "kind": "text",
       "text": "枪战游戏/业余棒球Gunfight Game / Amateur Baseball59",
+      "credits": "枪战游戏/业余棒球Gunfight Game / Amateur Baseball\t59",
       "labelC": "枪战游戏/业余棒球",
       "labelE": "Gunfight Game / Amateur Baseball",
       "pageNumber": "59",
@@ -14097,6 +14125,7 @@
       "id": "p0_box_22_0",
       "kind": "text",
       "text": "AFTER STORY",
+      "credits": "AFTER STORY",
       "labelC": "AFTER STORY",
       "labelE": "",
       "pageNumber": "",
@@ -14135,6 +14164,7 @@
       "id": "p0_box_23_0",
       "kind": "text",
       "text": "毕业典礼Graduation Ceremony68",
+      "credits": "毕业典礼Graduation Ceremony\t68",
       "labelC": "毕业典礼",
       "labelE": "Graduation Ceremony",
       "pageNumber": "68",
@@ -14173,6 +14203,7 @@
       "id": "p0_box_24_0",
       "kind": "text",
       "text": "",
+      "credits": "",
       "legacyRect": {
         "x": 19,
         "y": 1924,
@@ -14198,7 +14229,8 @@
     {
       "id": "p0_box_25_0",
       "kind": "text",
-      "text": "初版发行2008年4月14日\t  \t  策　　划欢·翔焰(Kamikey)\t  \t  原　　稿Roc-Dark(KeyFC/Kamikey)\t  \t  建　　构Nagao Kagetora(Kamikey)\t  \t  首席测试Roc-Dark(KeyFC/Kamikey)\t  \t  测　　试goodbest(KeyFC/Kamikey)zero4(KeyFC/Kamikey)观铃の使魔(Kamikey)青空下の伝説(Kamikey)灼眼的卡羅特(Kamikey)\t  \t  校　　对Ligueston(Kamikey)Nagao Kagetora(Kamikey)\t  \t  平面设计Nagao Kagetora(Kamikey)Roc-Dark(KeyFC/Kamikey)欢·翔焰(Kamikey)灼眼的卡羅特(Kamikey)\t  \t  网页设计Ligueston(Kamikey)制　　作神创工程组 / 神创主题馆http://www.kamikey.comKey Fans Club(KFC)http://www.keyfc.net/bbs\t  \t  翻译供稿Clannad中文化 / Key Fans Club(KFC)http://www.keyfc.net/project/cclannad光坂高校中文部 / 百度贴吧CLANNAD吧http://tieba.baidu.com/clannad\t  \t  版权申明本作品适用的CLANNAD -クラナド-是日本Visual Art's / Key公司的作品。\nCLANNAD -クラナド-\nCopyright &copy; 2004~2007 Visual Art's / Key. All Rights Reserved.\nhttp://key.visualarts.gr.jp/本作品制作开发过程中使用软件RLdev是H&aelig;leth的作品。\nRLdev\nCopyright &copy; 2006 H&aelig;leth.\nhttp://www.haeleth.net/本作品制作者及版权所有者为神创工程组(Researching Center of KamiKey)。\nCLANNAD Visual Guidebook -クラナド- ビジュアル ガイドブック\nCopyright &copy; 2008 Researching Center of KamiKey.\nhttp://www.KamiKey.com/本作品受著作权法保护。未经神创工作组允许，不得随意复制、转载，不得以生产工作组或者其他个人以及团体的名义修改、发布或者谋取商业利益。\n神创工作组保留对本作品的最终解释权。\t  \t  \t  联系我们本作品相关疑问解答，意见及建议的受理，请访问以下网页：\nhttp://www.kamikey.com/viewthread.php?tid=604\nhttp://www.keyfc.net/bbs/showtopic-24990.aspx或者发送电子邮件至：\nmoerurd@gmail.com\nmoerurd@hotmail.com神创工作组感谢您的关注与支持！",
+      "text": "初版发行2008年4月14日\t  \t  策　　划欢·翔焰(Kamikey)\t  \t  原　　稿Roc-Dark(KeyFC/Kamikey)\t  \t  建　　构Nagao Kagetora(Kamikey)\t  \t  首席测试Roc-Dark(KeyFC/Kamikey)\t  \t  测　　试goodbest(KeyFC/Kamikey)zero4(KeyFC/Kamikey)观铃の使魔(Kamikey)青空下の伝説(Kamikey)灼眼的卡羅特(Kamikey)\t  \t  校　　对Ligueston(Kamikey)Nagao Kagetora(Kamikey)\t  \t  平面设计Nagao Kagetora(Kamikey)Roc-Dark(KeyFC/Kamikey)欢·翔焰(Kamikey)灼眼的卡羅特(Kamikey)\t  \t  网页设计Ligueston(Kamikey)制　　作神创工程组 / 神创主题馆http://www.kamikey.comKey Fans Club(KFC)http://www.keyfc.net/bbs\t  \t  翻译供稿Clannad中文化 / Key Fans Club(KFC)http://www.keyfc.net/project/cclannad光坂高校中文部 / 百度贴吧CLANNAD吧http://tieba.baidu.com/clannad\t  \t  版权申明本作品适用的CLANNAD -クラナド-是日本Visual Art's / Key公司的作品。\nCLANNAD -クラナド-\nCopyright © 2004~2007 Visual Art's / Key. All Rights Reserved.\nhttp://key.visualarts.gr.jp/本作品制作开发过程中使用软件RLdev是Hæleth的作品。\nRLdev\nCopyright © 2006 Hæleth.\nhttp://www.haeleth.net/本作品制作者及版权所有者为神创工程组(Researching Center of KamiKey)。\nCLANNAD Visual Guidebook -クラナド- ビジュアル ガイドブック\nCopyright © 2008 Researching Center of KamiKey.\nhttp://www.KamiKey.com/本作品受著作权法保护。未经神创工作组允许，不得随意复制、转载，不得以生产工作组或者其他个人以及团体的名义修改、发布或者谋取商业利益。\n神创工作组保留对本作品的最终解释权。\t  \t  \t  联系我们本作品相关疑问解答，意见及建议的受理，请访问以下网页：\nhttp://www.kamikey.com/viewthread.php?tid=604\nhttp://www.keyfc.net/bbs/showtopic-24990.aspx或者发送电子邮件至：\nmoerurd@gmail.com\nmoerurd@hotmail.com神创工作组感谢您的关注与支持！",
+      "credits": "初版发行\t\t2008年4月14日\n\n\t  策　　划\t\t欢·翔焰(Kamikey)\n\n\t  原　　稿\t\tRoc-Dark(KeyFC/Kamikey)\n\n\t  建　　构\t\tNagao Kagetora(Kamikey)\n\n\t  首席测试\t\tRoc-Dark(KeyFC/Kamikey)\n\n\t  测　　试\t\tgoodbest(KeyFC/Kamikey)\n\t\tzero4(KeyFC/Kamikey)\n\t\t观铃の使魔(Kamikey)\n\t\t青空下の伝説(Kamikey)\n\t\t灼眼的卡羅特(Kamikey)\n\n\t  校　　对\t\tLigueston(Kamikey)\n\t\tNagao Kagetora(Kamikey)\n\n\t  平面设计\t\tNagao Kagetora(Kamikey)\n\t\tRoc-Dark(KeyFC/Kamikey)\n\t\t欢·翔焰(Kamikey)\n\t\t灼眼的卡羅特(Kamikey)\n\n\t  网页设计\t\tLigueston(Kamikey)\n\n制　　作\n\n\t\t神创工程组 / 神创主题馆\n\t\thttp://www.kamikey.com\n\n\t\tKey Fans Club(KFC)\n\t\thttp://www.keyfc.net/bbs\n\n\t  翻译供稿\n\n\t\tClannad中文化 / Key Fans Club(KFC)\n\t\thttp://www.keyfc.net/project/cclannad\n\n\t\t光坂高校中文部 / 百度贴吧CLANNAD吧\n\t\thttp://tieba.baidu.com/clannad\n\n\t  版权申明\n\n本作品适用的CLANNAD -クラナド-是日本Visual Art's / Key公司的作品。\nCLANNAD -クラナド-\nCopyright © 2004~2007 Visual Art's / Key. All Rights Reserved.\nhttp://key.visualarts.gr.jp/\n本作品制作开发过程中使用软件RLdev是Hæleth的作品。\nRLdev\nCopyright © 2006 Hæleth.\nhttp://www.haeleth.net/\n本作品制作者及版权所有者为神创工程组(Researching Center of KamiKey)。\nCLANNAD Visual Guidebook -クラナド- ビジュアル ガイドブック\nCopyright © 2008 Researching Center of KamiKey.\nhttp://www.KamiKey.com/\n本作品受著作权法保护。未经神创工作组允许，不得随意复制、转载，不得以生产工作组或者其他个人以及团体的名义修改、发布或者谋取商业利益。\n神创工作组保留对本作品的最终解释权。\n\n\t  联系我们\n\n本作品相关疑问解答，意见及建议的受理，请访问以下网页：\nhttp://www.kamikey.com/viewthread.php?tid=604\nhttp://www.keyfc.net/bbs/showtopic-24990.aspx\n或者发送电子邮件至：\nmoerurd@gmail.com\nmoerurd@hotmail.com\n神创工作组感谢您的关注与支持！",
       "legacyRect": {
         "x": 1619,
         "y": 244,
@@ -14363,7 +14395,7 @@
               true,
               true
             ],
-            "eventNote": ""
+            "eventNote": "特殊事件注释。简要说明特殊事件影响。"
           }
         ]
       },

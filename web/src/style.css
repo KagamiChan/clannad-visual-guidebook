@@ -583,6 +583,50 @@ a:focus-visible {
   background: #e2ebfa;
   color: #325f9b;
 }
+.event-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.35rem 1.2rem;
+  margin: 0 0 1.2rem;
+  font-size: 0.85rem;
+}
+.event-legend div {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.event-legend img {
+  width: 24px;
+  height: 24px;
+}
+.legend-comment {
+  border: 1px solid #d4dac9;
+  border-radius: 7px;
+  background: #fffdf5;
+  padding: 0.6rem 1rem;
+  margin: 0.8rem 0 1.4rem;
+}
+.legend-comment h3 {
+  margin: 0.2rem 0 0.6rem;
+}
+.credits p {
+  margin: 0.28rem 0;
+  white-space: pre-wrap;
+}
+.credits a {
+  color: #2d6a86;
+  overflow-wrap: anywhere;
+}
+.credit-logos {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-left: 0.6rem;
+  vertical-align: middle;
+}
+.credit-logos img {
+  height: 28px;
+  width: auto;
+}
 .toc-entry {
   display: inline-flex;
   align-items: baseline;
@@ -638,10 +682,10 @@ a:focus-visible {
 .choice b {
   color: #4c6a50;
 }
-.choice.right {
+.choice.a {
   border-color: #a9c0a4;
 }
-.choice.left {
+.choice.b {
   border-color: #cbb9a4;
 }
 .nav .manual-link {

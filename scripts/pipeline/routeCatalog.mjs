@@ -143,7 +143,11 @@ export function assemble(pages) {
             anchorIndex[name] = { sectionId, nodeId: n.id, page: i }
           }
           if (n.kind === 'aside') continue
-          section.nodes.push({ ...n, page: i, jumps: n.jumps.map((j) => ({ ...j })) })
+          section.nodes.push({
+            ...n,
+            page: i,
+            jumps: n.jumps.filter((jump) => !jump.disabled).map((j) => ({ ...j })),
+          })
           searchIndex.push({
             sectionId,
             nodeId: n.id,
@@ -154,6 +158,9 @@ export function assemble(pages) {
               ...group.map((page) => pages[page].header.dateE),
               kindLabels[n.kind],
               n.text,
+              n.originalText,
+              n.override?.reason,
+              n.override?.source,
               n.tooltip,
               indexText(n.comment),
               ...(n.asideNotes || []),
@@ -226,6 +233,7 @@ export function assemble(pages) {
   }
   const contentsEntries = pages[0].metadataNodes.filter((n) => n.jumps.length)
   const legendText = pages[1].metadataNodes.filter((n) => n.kind === 'text')
+  const legendComments = pages[1].metadataNodes.filter((n) => n.comment)
   const credits = pages[0].metadataNodes.at(-1)
   // One search document per element the manual actually renders, so every hit
   // can be scrolled into view (no blank or unreachable results).
@@ -256,13 +264,27 @@ export function assemble(pages) {
       text: n.text,
       keywords: n.text,
     })),
+    ...legendComments.map((n) => ({
+      sectionId: 'manual',
+      nodeId: n.id,
+      text: '图例示例注释 ' + n.comment.number,
+      keywords: [
+        '图例示例注释',
+        n.comment.number,
+        n.comment.title,
+        indexText(n.comment),
+        n.text,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    })),
     ...(credits
       ? [
           {
             sectionId: 'manual',
             nodeId: credits.id,
             text: '制作人员与版权',
-            keywords: '制作人员 版权 初版发行 ' + credits.text,
+            keywords: '制作人员 版权 初版发行 ' + (credits.credits ?? credits.text),
           },
         ]
       : []),

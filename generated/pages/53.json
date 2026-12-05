@@ -507,10 +507,18 @@
       "jumps": [],
       "comment": {
         "number": "1",
-        "title": "",
+        "title": "符合风子“光”消失事件触发条件",
         "summary": "",
         "caution": "",
-        "selectTokens": [],
+        "selectTokens": [
+          {
+            "color": "blue",
+            "text": "风子“光”消失事件触发条件"
+          },
+          {
+            "text": "包括完成过风子线（达成风子TRUE ENDING或者风子GOOD ENDING）并且至少获得一颗“光”，以及之前没有触发过风子“光”消失事件（即该事件只能触发一次）。"
+          }
+        ],
         "events": [
           false,
           false,
@@ -522,7 +530,8 @@
           false
         ],
         "eventNote": "",
-        "optionGroups": []
+        "optionGroups": [],
+        "sharedFrom": "p53_box_5_1"
       },
       "clicks": {
         "box": 0,
@@ -649,9 +658,9 @@
       "jumps": [],
       "comment": {
         "number": "2",
-        "title": "",
+        "title": "风子“光”消失事件",
         "summary": "",
-        "caution": "",
+        "caution": "古河渚线中期特殊事件。发生于29日下午，对AFTER STORY产生重大影响。用得到的一颗“光”为沉睡中风子许愿，“光”的数量会减少1，并且是AFTER STORY中获得风子和公子的“光”，从而达成TRUE ENDING的必要条件。",
         "selectTokens": [],
         "events": [
           false,
@@ -664,7 +673,8 @@
           false
         ],
         "eventNote": "",
-        "optionGroups": []
+        "optionGroups": [],
+        "sharedFrom": "p53_box_7_1"
       },
       "clicks": {
         "box": 0,
@@ -4408,5 +4418,6 @@
       ]
     }
   ],
-  "continuations": []
+  "continuations": [],
+  "nodeOverrides": []
 }

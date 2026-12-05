@@ -62,3 +62,38 @@ export function assertPageGraphs(pages) {
   const stops = unexplainedStops(pages)
   assert.deepEqual(stops, [], 'Unexplained branch exits: ' + JSON.stringify(stops))
 }
+
+// Permanent regressions from the proofreading acceptance:
+// no comment object may render as an empty drawer, and no raw HTML entity may
+// leak into the generated P00/comment text.
+export function assertNoEmptyComments(pages) {
+  const blank = []
+  for (const page of pages) {
+    for (const node of [...page.metadataNodes, ...page.nodes]) {
+      const comment = node.comment
+      if (!comment) continue
+      const empty =
+        !comment.title &&
+        !comment.summary &&
+        !comment.caution &&
+        !comment.eventNote &&
+        comment.optionGroups.length === 0 &&
+        comment.selectTokens.every((token) => !token.text) &&
+        comment.events.every((flag) => !flag)
+      if (empty) blank.push({ page: page.page, id: node.id })
+    }
+  }
+  assert.deepEqual(blank, [], 'Empty comment objects: ' + JSON.stringify(blank))
+}
+
+export function assertNoEntityLeaks(pages) {
+  const leaks = []
+  for (const page of pages) {
+    for (const node of [...page.metadataNodes, ...page.nodes]) {
+      const text = JSON.stringify([node.text, node.tooltip, node.comment, node.credits])
+      const match = text.match(/&(?:copy|aelig|amp|lt|gt|quot|#\d+);/)
+      if (match) leaks.push({ page: page.page, id: node.id, entity: match[0] })
+    }
+  }
+  assert.deepEqual(leaks, [], 'Raw HTML entities leaked: ' + JSON.stringify(leaks))
+}

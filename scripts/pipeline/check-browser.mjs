@@ -48,10 +48,19 @@ try {
   await page.getByLabel('光玉 1', { exact: true }).check()
   await page.getByLabel('关闭详情').click()
   await page.goto(url + '/#section=public%2F12')
+  await page.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
+  const labelEdges = page.locator('path[data-kind="label"]')
+  await labelEdges.first().waitFor({ state: 'attached' })
+  assert.ok((await labelEdges.count()) > 0, 'Board entry labels must be linked')
+  assert.equal(await labelEdges.first().getAttribute('stroke'), '#a07a4a')
   await page.getByLabel('跳转到区块').selectOption({ index: 1 })
   await page.locator('.jump').first().click()
   await page.getByRole('button', { name: '← 返回上一处' }).click()
   await page.getByLabel('关闭详情').click()
+  await page.goto(url + '/#section=events%2F48')
+  await page.locator('.node').first().waitFor()
+  assert.ok((await page.locator('.node em').count()) > 0, 'P48 aside notes must stay inline')
+  await page.goto(url + '/#section=public%2F12')
   await page.getByLabel('路线高亮').selectOption({ index: 1 })
   assert.ok((await page.locator('.node.muted').count()) > 0)
   await page.getByRole('button', { name: '全图', exact: true }).click()
@@ -78,7 +87,7 @@ try {
   await page.locator('.choice').first().waitFor()
   assert.equal(await page.locator('.choice').count(), 4)
   assert.equal(await page.locator('.choice b').first().innerText(), '→')
-  assert.equal(await page.locator('.choice b').nth(1).innerText(), '←')
+  assert.equal(await page.locator('.choice b').nth(1).innerText(), '↓')
   await page.getByLabel('关闭详情').click()
   // Original contents entries (P00) are the legacy entry points; every one
   // must resolve to a real section or stay on the manual page.
@@ -110,6 +119,53 @@ try {
     await page.goto(url + '/#section=manual')
     await page.locator('.manual h1').waitFor()
   }
+  // The P01 example comment must be readable in the manual, including the
+  // nested-span event note and the 8 bright/gray event icon pairs.
+  assert.equal(await page.locator('.legend-comment').count(), 1)
+  const example = page.locator('.legend-comment').first()
+  assert.match(await example.locator('h3').first().innerText(), /图例示例注释 0 · 标题/)
+  await example.getByText('特殊事件注释', { exact: false }).first().waitFor()
+  assert.equal(await example.locator('.eventflags img').count(), 8)
+  assert.equal(await page.locator('.event-legend img').count(), 16)
+  assert.equal(await example.locator('.choice b').first().innerText(), '→')
+  assert.equal(await example.locator('.choice b').nth(1).innerText(), '↓')
+  const creditsText = await page.locator('.credits').innerText()
+  assert.match(creditsText, /©/)
+  assert.match(creditsText, /Hæleth/)
+  assert.ok(!creditsText.includes('&copy;') && !creditsText.includes('&aelig;'))
+  assert.ok((await page.locator('.credits a[href="http://www.kamikey.com"]').count()) > 0)
+  assert.ok((await page.locator('.credits img').count()) === 3, 'Exactly three credit logos')
+  const creditAlts = await page.locator('.credits img').evaluateAll((images) =>
+    images.map((image) => image.getAttribute('alt')),
+  )
+  assert.deepEqual(creditAlts, ['神创工程组标志', 'Key Fans Club 标志', 'CLANNAD 中文化标志'])
+  await input.fill('图例示例注释')
+  assert.equal(await page.locator('.results > button').count(), 1)
+  await page.locator('.results > button').first().click()
+  await page.locator('#entry-p1_box_1_0').waitFor({ state: 'visible' })
+  // P53 cross-reference comments open the shared body comment, not an empty card.
+  await page.goto(url + '/#section=nagisa%2F53&node=p53_box_7_0')
+  await page.getByRole('heading', { name: '符合风子“光”消失事件触发条件' }).waitFor()
+  await page.getByLabel('关闭详情').click()
+  await page.goto(url + '/#section=nagisa%2F53&node=p53_box_9_0')
+  await page.getByRole('heading', { name: '风子“光”消失事件' }).waitFor()
+  await page.getByLabel('关闭详情').click()
+  // P23 judge override: box[17][3] is a Nagisa BAD ENDING, not a P51 jump.
+  await page.goto(url + '/#section=public%2F23')
+  await page.locator('.node').first().waitFor()
+  const badEnding = page.locator('[data-node="p23_box_17_3"]')
+  assert.match(await badEnding.locator('.node-main strong').innerText(), /渚 BAD ENDING/)
+  assert.equal(await badEnding.locator('.node-actions .node-jump').count(), 0)
+  await badEnding.locator('.node-main').click()
+  await page.getByRole('heading', { name: '渚 BAD ENDING' }).waitFor()
+  assert.equal(await page.locator('.drawer .jump').count(), 0)
+  await page.getByLabel('关闭详情').click()
+  const nagisaEntry = page.locator('[data-node="p23_box_17_1"]')
+  assert.equal(await nagisaEntry.locator('.node-actions .node-jump').count(), 1)
+  assert.match(
+    await nagisaEntry.locator('.node-actions .node-jump').getAttribute('aria-label'),
+    /第51页/,
+  )
   await page.goto(url + '/#section=missing%2F1')
   await page.getByRole('alert').waitFor()
   assert.match(await page.getByRole('alert').innerText(), /找不到/)
@@ -215,6 +271,33 @@ try {
   await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
   await page.getByText('图例 / 4月14日序章').waitFor()
   await page.getByText('P1：图例').waitFor()
+  // Dual-viewport check: the overlay uses the live iframe box coordinates, so
+  // the event key must land where the original DOM renders it, not at y=204.
+  for (const viewport of [
+    { width: 1200, height: 800 },
+    { width: 2000, height: 1200 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto(url + '/debug/page/1')
+    await page.waitForFunction(
+      () => Number(document.querySelector('main.debug')?.getAttribute('data-live')) > 0,
+      null,
+      { timeout: 20000 },
+    )
+    const frame = page.frames().find((candidate) => candidate.url().includes('cvg.html'))
+    assert.ok(frame, 'original iframe must be available')
+    const live = await frame.evaluate(() => {
+      const box = window.box[5][3]
+      const button = box.btn || box
+      return { x: button.leftx, y: button.topy }
+    })
+    const rendered = await page.locator('[data-node="p1_box_5_3"] rect').evaluate((element) => ({
+      x: Number(element.getAttribute('x')),
+      y: Number(element.getAttribute('y')),
+    }))
+    assert.deepEqual(rendered, live, 'P1 event key must follow live iframe coordinates')
+  }
+  await page.setViewportSize({ width: 1600, height: 950 })
   await page.goto(url + '/debug/page/0')
   await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
   await page.getByText('P0 目录页').waitFor()

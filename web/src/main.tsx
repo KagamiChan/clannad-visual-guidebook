@@ -22,9 +22,31 @@ const events = [
   '枪战游戏/业余棒球',
   '毕业典礼',
 ]
+const legendEvents = [
+  '智代64HIT',
+  '有纪宁的咒语/体育仓库事件',
+  '3对3篮球赛',
+  '伪女友事件',
+  '风子大师',
+  '琴美好感度',
+  '枪战游戏/业余棒球',
+  '毕业典礼（AFTER STORY）',
+]
+function linkify(line: string) {
+  return line.split(/(https?:\/\/[^\s]+)/g).map((part, index) =>
+    /^https?:\/\//.test(part) ? (
+      <a key={index} href={part} target="_blank" rel="noreferrer">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  )
+}
 type TocEntry = {
   id: string
   text: string
+  credits?: string
   labelC?: string
   labelE?: string
   pageNumber?: string
@@ -52,10 +74,38 @@ const routeIcons = import.meta.glob('../../guidebook/Ori/Title/Title_Mark_*.png'
   import: 'default',
   eager: true,
 }) as Record<string, string>
+const miscLogos = import.meta.glob('../../guidebook/Ori/Misc/Misc_Logo_*.png', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+const creditLogos = [
+  {
+    key: 'kami',
+    src: miscLogos['../../guidebook/Ori/Misc/Misc_Logo_01.png'],
+    alt: '神创工程组标志',
+    match: /神创|kamikey\.com/i,
+  },
+  {
+    key: 'keyfc',
+    src: miscLogos['../../guidebook/Ori/Misc/Misc_Logo_02.png'],
+    alt: 'Key Fans Club 标志',
+    match: /Key Fans Club|keyfc\.net/i,
+  },
+  {
+    key: 'clannad',
+    src: miscLogos['../../guidebook/Ori/Misc/Misc_Logo_03.png'],
+    alt: 'CLANNAD 中文化标志',
+    match: /中文化|光坂高校中文部/,
+  },
+]
 function routeIcon(id: string) {
   const name =
     id === 'after-story' ? 'Nagisa' : id === 'events' ? 'Public' : id[0].toUpperCase() + id.slice(1)
   return routeIcons['../../guidebook/Ori/Title/Title_Mark_' + name + '.png']
+}
+function eventIcon(mark: string, active: boolean) {
+  return icons['../../guidebook/Ori/Comment/Comment_Mark_' + mark + '[' + (active ? 'A' : 'B') + '].png']
 }
 function locationState() {
   const p = new URLSearchParams(location.hash.slice(1))
@@ -121,6 +171,53 @@ function EventFlags({ flags, note }: { flags: boolean[]; note: string }) {
       ))}
       {note && <p>{note}</p>}
     </div>
+  )
+}
+function CommentBody({ comment }: { comment: NonNullable<GraphNode['comment']> }) {
+  return (
+    <>
+      {comment.summary && <p>{comment.summary}</p>}
+      {comment.selectTokens.length > 0 && (
+        <section>
+          <h3>选择提示</h3>
+          <p>
+            {comment.selectTokens.map((t, i) => (
+              <span key={i} className={t.color}>
+                {t.text}
+              </span>
+            ))}
+          </p>
+        </section>
+      )}
+      {comment.caution && (
+        <section>
+          <h3>注意事项</h3>
+          <p>{comment.caution}</p>
+        </section>
+      )}
+      {comment.optionGroups.map((g, i) => (
+        <section key={i}>
+          <h3>选项路径</h3>
+          <p className="choices">
+            {g.choices.map((t, j) => (
+              <span
+                key={j}
+                className={'choice ' + (t.style === '+' ? 'a' : t.style === '-' ? 'b' : '')}
+                title={t.style === '+' ? '原版箭头向右' : t.style === '-' ? '原版箭头向下' : ''}
+              >
+                <b aria-hidden="true">{t.style === '+' ? '→' : t.style === '-' ? '↓' : '·'}</b>
+                {t.text}
+              </span>
+            ))}
+          </p>
+          {g.events.length > 0 && <EventFlags flags={g.events} note={g.eventNote} />}
+        </section>
+      ))}
+      {!comment.optionGroups.length &&
+        (comment.events.some(Boolean) || comment.eventNote) && (
+          <EventFlags flags={comment.events} note={comment.eventNote} />
+        )}
+    </>
   )
 }
 function Guide() {
@@ -214,6 +311,10 @@ function Guide() {
     : []
   const results = matched.slice(0, resultLimit)
   const credits = contents.at(-1)
+  const creditLines = credits
+    ? (credits.credits || credits.text).split('\n').filter((line) => line.trim())
+    : []
+  const placedCreditLogos = new Set<string>()
   return (
     <div className="app">
       <header className="mast">
@@ -308,10 +409,34 @@ function Guide() {
                 <b className="badge untrigger">未触发</b> 未触发该路线
               </span>
               <span>
-                选项箭头按原稿方向显示：<b>→</b> / <b>←</b>（两者均为有效选项）
+                选项箭头按原稿位图显示：<b>→</b> / <b>↓</b>（两者均为有效选项）
               </span>
-              <span>紫色虚线：事件标题/旁注关联</span>
+              <span>褐色虚线：Board 入口 / 事件标题关联；旁注直接显示在卡片内</span>
             </div>
+            <div className="event-legend" aria-label="特殊事件亮灰图标图例">
+              {legendEvents.map((name, index) => (
+                <div key={name}>
+                  <img src={eventIcon(marks[index], true)} alt="" />
+                  <img src={eventIcon(marks[index], false)} alt="" />
+                  <span>{name}</span>
+                </div>
+              ))}
+            </div>
+            {manifestData.legend
+              .filter((n) => n.comment)
+              .map((n) => {
+                const comment = n.comment
+                if (!comment) return null
+                return (
+                  <section className="legend-comment" id={'entry-' + n.id} key={n.id}>
+                    <h3>
+                      图例示例注释 {comment.number}
+                      {comment.title ? ' · ' + comment.title : ''}
+                    </h3>
+                    <CommentBody comment={comment} />
+                  </section>
+                )
+              })}
             <h2>原版目录</h2>
             {contents
               .filter((n) => n.jumps.length)
@@ -339,7 +464,28 @@ function Guide() {
                 )
               })}
             <h2>制作人员与版权</h2>
-            {credits && <p id={'entry-' + credits.id}>{credits.text}</p>}
+            {credits && (
+              <div className="credits" id={'entry-' + credits.id}>
+                {creditLines.map((line, index) => {
+                  const logos = creditLogos.filter(
+                    (logo) => !placedCreditLogos.has(logo.key) && logo.match.test(line),
+                  )
+                  for (const logo of logos) placedCreditLogos.add(logo.key)
+                  return (
+                    <p key={index}>
+                      {linkify(line)}
+                      {logos.length > 0 && (
+                        <span className="credit-logos">
+                          {logos.map((logo) => (
+                            <img key={logo.key} src={logo.src} alt={logo.alt} />
+                          ))}
+                        </span>
+                      )}
+                    </p>
+                  )
+                })}
+              </div>
+            )}
           </article>
         ) : error ? (
           <p role="alert">
@@ -485,52 +631,7 @@ function Guide() {
                   />
                   已走过这个节点
                 </label>
-                {c && (
-                  <>
-                    {c.summary && <p>{c.summary}</p>}
-                    {c.selectTokens.length > 0 && (
-                      <section>
-                        <h3>选择提示</h3>
-                        <p>
-                          {c.selectTokens.map((t, i) => (
-                            <span key={i} className={t.color}>
-                              {t.text}
-                            </span>
-                          ))}
-                        </p>
-                      </section>
-                    )}
-                    {c.caution && (
-                      <section>
-                        <h3>注意事项</h3>
-                        <p>{c.caution}</p>
-                      </section>
-                    )}
-                    {c.optionGroups.map((g, i) => (
-                      <section key={i}>
-                        <h3>选项路径</h3>
-                        <p className="choices">
-                          {g.choices.map((t, j) => (
-                            <span
-                              key={j}
-                              className={'choice ' + (t.style === '+' ? 'right' : t.style === '-' ? 'left' : '')}
-                              title={t.style === '+' ? '原版箭头向右' : t.style === '-' ? '原版箭头向左' : ''}
-                            >
-                              <b aria-hidden="true">
-                                {t.style === '+' ? '→' : t.style === '-' ? '←' : '·'}
-                              </b>
-                              {t.text}
-                            </span>
-                          ))}
-                        </p>
-                        {g.events.length > 0 && <EventFlags flags={g.events} note={g.eventNote} />}
-                      </section>
-                    ))}
-                    {!c.optionGroups.length && (c.events.some(Boolean) || c.eventNote) && (
-                      <EventFlags flags={c.events} note={c.eventNote} />
-                    )}
-                  </>
-                )}
+                {c && <CommentBody comment={c} />}
                 {n.asideNotes?.map((t) => (
                   <p key={t}>{t}</p>
                 ))}

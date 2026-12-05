@@ -37,6 +37,71 @@ export function correctedWires(page) {
   return wires
 }
 
+// Judge-approved modern-layer node overrides. The manuscript/source, original
+// text and original jump stay in the generated page for audit evidence; only
+// the modern section graph and UI use the override.
+const nodeOverrides = {
+  23: [
+    {
+      id: 'p23_box_17_3',
+      text: '渚 BAD ENDING',
+      kind: 'quit',
+      source: 'page23.js:151-153',
+      edition: 'PC original first-press edition',
+      sources: [
+        'https://clannad247.cloudfree.jp/guide/badend.html',
+        'https://clannad247.cloudfree.jp/guide/common.html',
+      ],
+      evidence:
+        'Nishinado walkthrough (PC original first-press edition, April 26th): https://clannad247.cloudfree.jp/guide/badend.html and https://clannad247.cloudfree.jp/guide/common.html',
+      boundary:
+        'Corroborated case: the 4/24 Nagisa scene was entered and watched without embracing, the Fuuko flag was active, and "不感兴趣" was chosen on 4/26. The manuscript also groups the scene-never-triggered (+未触发) case; whether both resolve to the same Nagisa BAD ENDING in PC Full Voice / PS2 / PSP / Steam is not independently verified.',
+      reason:
+        'Judge override: this branch is a Nagisa BAD ENDING, not the P51 Nagisa route entry; keep p23_box_17_1 as the route entry.',
+    },
+  ],
+}
+
+export function applyNodeOverrides(page) {
+  page.nodeOverrides = []
+  for (const rule of nodeOverrides[page.page] ?? []) {
+    const matches = [...page.metadataNodes, ...page.nodes].filter((node) => node.id === rule.id)
+    if (matches.length !== 1) throw Error('Node override target changed: ' + rule.id)
+    const node = matches[0]
+    node.originalText = node.text
+    node.originalKind = node.kind
+    node.originalTooltip = node.tooltip
+    node.originalJumps = node.jumps.map((jump) => ({ ...jump }))
+    node.text = rule.text
+    node.kind = rule.kind
+    node.terminal = true
+    // The misleading "点击转到第51页" tooltip is evidence only; it must not
+    // reach modern search or the node card.
+    node.tooltip = undefined
+    node.jumps = node.jumps.map((jump) => ({
+      ...jump,
+      disabled: true,
+      disabledBy: rule.source,
+      disabledReason: rule.reason,
+    }))
+    node.override = {
+      ...rule,
+      originalText: node.originalText,
+      originalKind: node.originalKind,
+      originalTooltip: node.originalTooltip,
+      originalJumps: node.originalJumps,
+    }
+    page.nodeOverrides.push({
+      page: page.page,
+      id: node.id,
+      ...rule,
+      originalText: node.originalText,
+      originalTooltip: node.originalTooltip,
+      originalJumps: node.originalJumps,
+    })
+  }
+}
+
 // These exits are absent from the manuscript. Add them after tracing the
 // drawn wires so a reconstructed edge cannot accidentally join another bus.
 const missingExits = {
