@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 // Confirmed manuscript errata applied to the modern logical layer only. The
 // original guidebook files stay untouched; every replacement is recorded under
 // page.errata with its B identifier, source line and original/corrected text.
-// B02/B04/B10/B11 are event-bit adjudications and are intentionally absent.
+// B02 is retained; B04/B10/B11 carry the arbitrated event-bit corrections.
 
 const rules = [
   { id: 'B01', page: 1, find: 'Lenged', replace: 'Legend', count: 1, evidence: 'page1.js:5' },

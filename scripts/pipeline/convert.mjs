@@ -461,6 +461,7 @@ const report = {
   corrections: pages.flatMap((p) => p.corrections),
   sharedComments,
   nodeOverrides,
+  errata,
   ports: portChecks,
   jumps: {
     total: jumpAudit.total,
