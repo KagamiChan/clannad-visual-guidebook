@@ -1,0 +1,2305 @@
+{
+  "page": 5,
+  "legendLines": [],
+  "header": {
+    "route": "public",
+    "routeC": "公共路线",
+    "routeE": "Public Route",
+    "dateC": "4月17日（一）",
+    "dateE": "April 17th~Part 1"
+  },
+  "headerAnchors": [],
+  "nodes": [
+    {
+      "id": "p5_box_0_0",
+      "kind": "date",
+      "text": "4月17日",
+      "dateRole": "entry",
+      "legacyRect": {
+        "x": 844,
+        "y": 169,
+        "width": 112,
+        "height": 57,
+        "upcenter": {
+          "x": 900,
+          "y": 175
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 220
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_1_0",
+      "kind": "condition",
+      "text": "16日，春原挑战智代（一回目）",
+      "legacyRect": {
+        "x": 719,
+        "y": 244,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 250
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 280
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_2_0",
+      "kind": "selection",
+      "text": "去",
+      "legacyRect": {
+        "x": 519,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_2_1",
+      "kind": "selection",
+      "text": "不去",
+      "legacyRect": {
+        "x": 919,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ]
+    },
+    {
+      "id": "p5_box_3_0",
+      "kind": "selection",
+      "text": "春原挑战智代（二回目）",
+      "legacyRect": {
+        "x": 519,
+        "y": 394,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 400
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 430
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_4_0",
+      "kind": "option",
+      "text": "跟去看看",
+      "legacyRect": {
+        "x": 319,
+        "y": 484,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 490
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 520
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_4_1",
+      "kind": "option",
+      "text": "留在教室里",
+      "legacyRect": {
+        "x": 719,
+        "y": 484,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 490
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 520
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_5_0",
+      "kind": "selection",
+      "text": "春原挑战智代（三回目）",
+      "legacyRect": {
+        "x": 519,
+        "y": 574,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 580
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 610
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_6_0",
+      "kind": "selection",
+      "text": "跟着他去",
+      "legacyRect": {
+        "x": 319,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_6_1",
+      "kind": "selection",
+      "text": "不去管他",
+      "legacyRect": {
+        "x": 719,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_7_0",
+      "kind": "selection",
+      "text": "春园挑战智代（四回目）",
+      "legacyRect": {
+        "x": 519,
+        "y": 754,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 760
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 790
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "春园挑战智代",
+        "summary": "遭受到沉重打击春原仍然坚信：智代之所以强大是因为她是个男的。为了验证自己想法，下课后，他第三次叫上朋也，向智代发起挑战……",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "17日上午春原三次挑战智代只有第三次的选择是关键。若选择"
+          },
+          {
+            "color": "red",
+            "text": "不去管他"
+          },
+          {
+            "text": "，则跳出智代线。"
+          }
+        ],
+        "events": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "eventNote": "智代成为3对3篮球赛成员候选，参与伪女友事件，有条件参与有纪宁的咒语、体育仓库事件和毕业典礼；业余棒球进入必选",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "跟着他去",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              true
+            ],
+            "eventNote": "智代成为3对3篮球赛成员候选，参与伪女友事件，有条件参与有纪宁的咒语、体育仓库事件和毕业典礼；业余棒球进入必选"
+          }
+        ]
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_8_0",
+      "kind": "option",
+      "text": "跟着他去",
+      "legacyRect": {
+        "x": 319,
+        "y": 844,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 850
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 880
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p5_box_8_1",
+      "kind": "option",
+      "text": "不去管他",
+      "legacyRect": {
+        "x": 719,
+        "y": 844,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 850
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 880
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p5_box_9_0",
+      "kind": "condition",
+      "text": "15日或16日，逃课遇见琴美",
+      "legacyRect": {
+        "x": 719,
+        "y": 964,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 970
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1000
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "2",
+        "title": "15日或16日，逃课遇见琴美",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "color": "blue",
+            "text": "15或16日，逃课遇见琴美"
+          },
+          {
+            "text": "包括15日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "上午、英语语法课"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "逃课"
+          },
+          {
+            "text": "以及在16日的分支"
+          },
+          {
+            "color": "blue",
+            "text": "上午、课上"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "逃课"
+          },
+          {
+            "text": "，触发其一（只可能触发其一）就满足逃课遇见琴美的条件。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_10_0",
+      "kind": "selection",
+      "text": "是",
+      "legacyRect": {
+        "x": 519,
+        "y": 1054,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 1060
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 1090
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_10_1",
+      "kind": "selection",
+      "text": "否",
+      "legacyRect": {
+        "x": 919,
+        "y": 1054,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 1060
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 1090
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_11_0",
+      "kind": "selection",
+      "text": "英语课前的休息",
+      "legacyRect": {
+        "x": 519,
+        "y": 1114,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 1120
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 1150
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_12_0",
+      "kind": "option",
+      "text": "逃课",
+      "legacyRect": {
+        "x": 319,
+        "y": 1204,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1210
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1240
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p5_box_12_1",
+      "kind": "option",
+      "text": "还是算了吧",
+      "legacyRect": {
+        "x": 719,
+        "y": 1204,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1210
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1240
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p5_box_13_0",
+      "kind": "condition",
+      "text": "15日，面对泪水打转的椋",
+      "legacyRect": {
+        "x": 319,
+        "y": 1264,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1270
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1300
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_14_0",
+      "kind": "selection",
+      "text": "无视",
+      "legacyRect": {
+        "x": 319,
+        "y": 1354,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1360
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1390
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_14_1",
+      "kind": "selection",
+      "text": "道歉",
+      "legacyRect": {
+        "x": 719,
+        "y": 1354,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1360
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1390
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_15_0",
+      "kind": "selection",
+      "text": "走廊上遇到琴美",
+      "legacyRect": {
+        "x": 319,
+        "y": 1414,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1420
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1450
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_16_0",
+      "kind": "option",
+      "text": "跟着她去",
+      "legacyRect": {
+        "x": 319,
+        "y": 1504,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1510
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1540
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p5_box_16_1",
+      "kind": "option",
+      "text": "一个人走",
+      "legacyRect": {
+        "x": 719,
+        "y": 1504,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1510
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1540
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p5_box_17_0",
+      "kind": "selection",
+      "text": "发现琴美拿起剪刀",
+      "legacyRect": {
+        "x": 319,
+        "y": 1564,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1570
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1600
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_18_0",
+      "kind": "selection",
+      "text": "看她剪过这本书没有",
+      "legacyRect": {
+        "x": 319,
+        "y": 1654,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1660
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1690
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p5_box_18_1",
+      "kind": "selection",
+      "text": "还是不要管好了",
+      "legacyRect": {
+        "x": 719,
+        "y": 1654,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1660
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1690
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    }
+  ],
+  "metadataNodes": [],
+  "wires": [
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 900,
+          "y": 220
+        }
+      ],
+      "from": "p5_box_0_0",
+      "to": "p5_box_1_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 340
+        },
+        {
+          "x": 900,
+          "y": 280
+        }
+      ],
+      "from": "p5_box_1_0",
+      "to": "p5_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 340
+        },
+        {
+          "x": 900,
+          "y": 280
+        }
+      ],
+      "from": "p5_box_1_0",
+      "to": "p5_box_2_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 400
+        },
+        {
+          "x": 700,
+          "y": 370
+        }
+      ],
+      "from": "p5_box_2_0",
+      "to": "p5_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 490
+        },
+        {
+          "x": 700,
+          "y": 430
+        }
+      ],
+      "from": "p5_box_3_0",
+      "to": "p5_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 490
+        },
+        {
+          "x": 700,
+          "y": 430
+        }
+      ],
+      "from": "p5_box_3_0",
+      "to": "p5_box_4_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 580
+        },
+        {
+          "x": 500,
+          "y": 520
+        }
+      ],
+      "from": "p5_box_4_0",
+      "to": "p5_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 580
+        },
+        {
+          "x": 900,
+          "y": 520
+        }
+      ],
+      "from": "p5_box_4_1",
+      "to": "p5_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 670
+        },
+        {
+          "x": 700,
+          "y": 610
+        }
+      ],
+      "from": "p5_box_5_0",
+      "to": "p5_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 670
+        },
+        {
+          "x": 700,
+          "y": 610
+        }
+      ],
+      "from": "p5_box_5_0",
+      "to": "p5_box_6_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 760
+        },
+        {
+          "x": 500,
+          "y": 700
+        }
+      ],
+      "from": "p5_box_6_0",
+      "to": "p5_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 760
+        },
+        {
+          "x": 900,
+          "y": 700
+        }
+      ],
+      "from": "p5_box_6_1",
+      "to": "p5_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 850
+        },
+        {
+          "x": 700,
+          "y": 790
+        }
+      ],
+      "from": "p5_box_7_0",
+      "to": "p5_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 850
+        },
+        {
+          "x": 700,
+          "y": 790
+        }
+      ],
+      "from": "p5_box_7_0",
+      "to": "p5_box_8_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 970
+        },
+        {
+          "x": 700,
+          "y": 940
+        },
+        {
+          "x": 500,
+          "y": 880
+        }
+      ],
+      "from": "p5_box_8_0",
+      "to": "p5_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 970
+        },
+        {
+          "x": 700,
+          "y": 940
+        },
+        {
+          "x": 900,
+          "y": 880
+        }
+      ],
+      "from": "p5_box_8_1",
+      "to": "p5_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 970
+        },
+        {
+          "x": 1100,
+          "y": 370
+        }
+      ],
+      "from": "p5_box_2_1",
+      "to": "p5_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 1060
+        },
+        {
+          "x": 900,
+          "y": 1000
+        }
+      ],
+      "from": "p5_box_9_0",
+      "to": "p5_box_10_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1060
+        },
+        {
+          "x": 900,
+          "y": 1000
+        }
+      ],
+      "from": "p5_box_9_0",
+      "to": "p5_box_10_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 1120
+        },
+        {
+          "x": 700,
+          "y": 1090
+        }
+      ],
+      "from": "p5_box_10_0",
+      "to": "p5_box_11_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1210
+        },
+        {
+          "x": 700,
+          "y": 1150
+        }
+      ],
+      "from": "p5_box_11_0",
+      "to": "p5_box_12_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1210
+        },
+        {
+          "x": 700,
+          "y": 1150
+        }
+      ],
+      "from": "p5_box_11_0",
+      "to": "p5_box_12_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1270
+        },
+        {
+          "x": 500,
+          "y": 1240
+        }
+      ],
+      "from": "p5_box_12_0",
+      "to": "p5_box_13_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1360
+        },
+        {
+          "x": 500,
+          "y": 1300
+        }
+      ],
+      "from": "p5_box_13_0",
+      "to": "p5_box_14_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1360
+        },
+        {
+          "x": 500,
+          "y": 1300
+        }
+      ],
+      "from": "p5_box_13_0",
+      "to": "p5_box_14_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1420
+        },
+        {
+          "x": 500,
+          "y": 1390
+        }
+      ],
+      "from": "p5_box_14_0",
+      "to": "p5_box_15_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1510
+        },
+        {
+          "x": 500,
+          "y": 1450
+        }
+      ],
+      "from": "p5_box_15_0",
+      "to": "p5_box_16_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1510
+        },
+        {
+          "x": 500,
+          "y": 1450
+        }
+      ],
+      "from": "p5_box_15_0",
+      "to": "p5_box_16_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1570
+        },
+        {
+          "x": 500,
+          "y": 1540
+        }
+      ],
+      "from": "p5_box_16_0",
+      "to": "p5_box_17_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1660
+        },
+        {
+          "x": 500,
+          "y": 1600
+        }
+      ],
+      "from": "p5_box_17_0",
+      "to": "p5_box_18_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1660
+        },
+        {
+          "x": 500,
+          "y": 1600
+        }
+      ],
+      "from": "p5_box_17_0",
+      "to": "p5_box_18_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1750
+        },
+        {
+          "x": 700,
+          "y": 1750
+        },
+        {
+          "x": 500,
+          "y": 1690
+        }
+      ],
+      "from": "p5_box_18_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1750
+        },
+        {
+          "x": 700,
+          "y": 1750
+        },
+        {
+          "x": 900,
+          "y": 1690
+        }
+      ],
+      "from": "p5_box_18_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1750
+        },
+        {
+          "x": 1100,
+          "y": 1600
+        },
+        {
+          "x": 900,
+          "y": 1540
+        }
+      ],
+      "from": "p5_box_16_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1750
+        },
+        {
+          "x": 1100,
+          "y": 1450
+        },
+        {
+          "x": 900,
+          "y": 1390
+        }
+      ],
+      "from": "p5_box_14_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1750
+        },
+        {
+          "x": 1100,
+          "y": 1300
+        },
+        {
+          "x": 900,
+          "y": 1240
+        }
+      ],
+      "from": "p5_box_12_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1750
+        },
+        {
+          "x": 1100,
+          "y": 1090
+        }
+      ],
+      "from": "p5_box_10_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1750
+        },
+        {
+          "x": 900,
+          "y": 1750
+        }
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 6
+        }
+      ],
+      "title": "点击转到第6页"
+    }
+  ],
+  "boards": [],
+  "corrections": [],
+  "boundaries": [],
+  "edges": [
+    {
+      "id": "p5_box_0_0-p5_box_1_0",
+      "from": "p5_box_0_0",
+      "to": "p5_box_1_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 220
+        },
+        {
+          "x": 900,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "p5_box_1_0-p5_box_2_0",
+      "from": "p5_box_1_0",
+      "to": "p5_box_2_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 280
+        },
+        {
+          "x": 900,
+          "y": 310
+        },
+        {
+          "x": 700,
+          "y": 310
+        },
+        {
+          "x": 700,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p5_box_1_0-p5_box_2_1",
+      "from": "p5_box_1_0",
+      "to": "p5_box_2_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 280
+        },
+        {
+          "x": 900,
+          "y": 310
+        },
+        {
+          "x": 1100,
+          "y": 310
+        },
+        {
+          "x": 1100,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p5_box_2_0-p5_box_3_0",
+      "from": "p5_box_2_0",
+      "to": "p5_box_3_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 370
+        },
+        {
+          "x": 700,
+          "y": 400
+        }
+      ]
+    },
+    {
+      "id": "p5_box_2_1-p5_box_9_0",
+      "from": "p5_box_2_1",
+      "to": "p5_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 370
+        },
+        {
+          "x": 1100,
+          "y": 940
+        },
+        {
+          "x": 900,
+          "y": 940
+        },
+        {
+          "x": 900,
+          "y": 970
+        }
+      ]
+    },
+    {
+      "id": "p5_box_3_0-p5_box_4_0",
+      "from": "p5_box_3_0",
+      "to": "p5_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 430
+        },
+        {
+          "x": 700,
+          "y": 460
+        },
+        {
+          "x": 500,
+          "y": 460
+        },
+        {
+          "x": 500,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "p5_box_3_0-p5_box_4_1",
+      "from": "p5_box_3_0",
+      "to": "p5_box_4_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 430
+        },
+        {
+          "x": 700,
+          "y": 460
+        },
+        {
+          "x": 900,
+          "y": 460
+        },
+        {
+          "x": 900,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "p5_box_4_0-p5_box_5_0",
+      "from": "p5_box_4_0",
+      "to": "p5_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 520
+        },
+        {
+          "x": 500,
+          "y": 550
+        },
+        {
+          "x": 700,
+          "y": 550
+        },
+        {
+          "x": 700,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "p5_box_4_1-p5_box_5_0",
+      "from": "p5_box_4_1",
+      "to": "p5_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 520
+        },
+        {
+          "x": 900,
+          "y": 550
+        },
+        {
+          "x": 700,
+          "y": 550
+        },
+        {
+          "x": 700,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "p5_box_5_0-p5_box_6_0",
+      "from": "p5_box_5_0",
+      "to": "p5_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 610
+        },
+        {
+          "x": 700,
+          "y": 640
+        },
+        {
+          "x": 500,
+          "y": 640
+        },
+        {
+          "x": 500,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "p5_box_5_0-p5_box_6_1",
+      "from": "p5_box_5_0",
+      "to": "p5_box_6_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 610
+        },
+        {
+          "x": 700,
+          "y": 640
+        },
+        {
+          "x": 900,
+          "y": 640
+        },
+        {
+          "x": 900,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "p5_box_6_0-p5_box_7_0",
+      "from": "p5_box_6_0",
+      "to": "p5_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 700
+        },
+        {
+          "x": 500,
+          "y": 730
+        },
+        {
+          "x": 700,
+          "y": 730
+        },
+        {
+          "x": 700,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p5_box_6_1-p5_box_7_0",
+      "from": "p5_box_6_1",
+      "to": "p5_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 700
+        },
+        {
+          "x": 900,
+          "y": 730
+        },
+        {
+          "x": 700,
+          "y": 730
+        },
+        {
+          "x": 700,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p5_box_7_0-p5_box_8_0",
+      "from": "p5_box_7_0",
+      "to": "p5_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 790
+        },
+        {
+          "x": 700,
+          "y": 820
+        },
+        {
+          "x": 500,
+          "y": 820
+        },
+        {
+          "x": 500,
+          "y": 850
+        }
+      ]
+    },
+    {
+      "id": "p5_box_7_0-p5_box_8_1",
+      "from": "p5_box_7_0",
+      "to": "p5_box_8_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 790
+        },
+        {
+          "x": 700,
+          "y": 820
+        },
+        {
+          "x": 900,
+          "y": 820
+        },
+        {
+          "x": 900,
+          "y": 850
+        }
+      ]
+    },
+    {
+      "id": "p5_box_8_0-p5_box_9_0",
+      "from": "p5_box_8_0",
+      "to": "p5_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 880
+        },
+        {
+          "x": 500,
+          "y": 910
+        },
+        {
+          "x": 700,
+          "y": 910
+        },
+        {
+          "x": 700,
+          "y": 940
+        },
+        {
+          "x": 900,
+          "y": 940
+        },
+        {
+          "x": 900,
+          "y": 970
+        }
+      ]
+    },
+    {
+      "id": "p5_box_8_1-p5_box_9_0",
+      "from": "p5_box_8_1",
+      "to": "p5_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 880
+        },
+        {
+          "x": 900,
+          "y": 910
+        },
+        {
+          "x": 700,
+          "y": 910
+        },
+        {
+          "x": 700,
+          "y": 940
+        },
+        {
+          "x": 900,
+          "y": 940
+        },
+        {
+          "x": 900,
+          "y": 970
+        }
+      ]
+    },
+    {
+      "id": "p5_box_9_0-p5_box_10_0",
+      "from": "p5_box_9_0",
+      "to": "p5_box_10_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1000
+        },
+        {
+          "x": 900,
+          "y": 1030
+        },
+        {
+          "x": 700,
+          "y": 1030
+        },
+        {
+          "x": 700,
+          "y": 1060
+        }
+      ]
+    },
+    {
+      "id": "p5_box_9_0-p5_box_10_1",
+      "from": "p5_box_9_0",
+      "to": "p5_box_10_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1000
+        },
+        {
+          "x": 900,
+          "y": 1030
+        },
+        {
+          "x": 1100,
+          "y": 1030
+        },
+        {
+          "x": 1100,
+          "y": 1060
+        }
+      ]
+    },
+    {
+      "id": "p5_box_10_0-p5_box_11_0",
+      "from": "p5_box_10_0",
+      "to": "p5_box_11_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1090
+        },
+        {
+          "x": 700,
+          "y": 1120
+        }
+      ]
+    },
+    {
+      "id": "p5_box_11_0-p5_box_12_0",
+      "from": "p5_box_11_0",
+      "to": "p5_box_12_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1150
+        },
+        {
+          "x": 700,
+          "y": 1180
+        },
+        {
+          "x": 500,
+          "y": 1180
+        },
+        {
+          "x": 500,
+          "y": 1210
+        }
+      ]
+    },
+    {
+      "id": "p5_box_11_0-p5_box_12_1",
+      "from": "p5_box_11_0",
+      "to": "p5_box_12_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1150
+        },
+        {
+          "x": 700,
+          "y": 1180
+        },
+        {
+          "x": 900,
+          "y": 1180
+        },
+        {
+          "x": 900,
+          "y": 1210
+        }
+      ]
+    },
+    {
+      "id": "p5_box_12_0-p5_box_13_0",
+      "from": "p5_box_12_0",
+      "to": "p5_box_13_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1240
+        },
+        {
+          "x": 500,
+          "y": 1270
+        }
+      ]
+    },
+    {
+      "id": "p5_box_13_0-p5_box_14_0",
+      "from": "p5_box_13_0",
+      "to": "p5_box_14_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1300
+        },
+        {
+          "x": 500,
+          "y": 1330
+        },
+        {
+          "x": 500,
+          "y": 1360
+        }
+      ]
+    },
+    {
+      "id": "p5_box_13_0-p5_box_14_1",
+      "from": "p5_box_13_0",
+      "to": "p5_box_14_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1300
+        },
+        {
+          "x": 500,
+          "y": 1330
+        },
+        {
+          "x": 900,
+          "y": 1330
+        },
+        {
+          "x": 900,
+          "y": 1360
+        }
+      ]
+    },
+    {
+      "id": "p5_box_14_0-p5_box_15_0",
+      "from": "p5_box_14_0",
+      "to": "p5_box_15_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1390
+        },
+        {
+          "x": 500,
+          "y": 1420
+        }
+      ]
+    },
+    {
+      "id": "p5_box_15_0-p5_box_16_0",
+      "from": "p5_box_15_0",
+      "to": "p5_box_16_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1450
+        },
+        {
+          "x": 500,
+          "y": 1480
+        },
+        {
+          "x": 500,
+          "y": 1510
+        }
+      ]
+    },
+    {
+      "id": "p5_box_15_0-p5_box_16_1",
+      "from": "p5_box_15_0",
+      "to": "p5_box_16_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1450
+        },
+        {
+          "x": 500,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1510
+        }
+      ]
+    },
+    {
+      "id": "p5_box_16_0-p5_box_17_0",
+      "from": "p5_box_16_0",
+      "to": "p5_box_17_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1540
+        },
+        {
+          "x": 500,
+          "y": 1570
+        }
+      ]
+    },
+    {
+      "id": "p5_box_17_0-p5_box_18_0",
+      "from": "p5_box_17_0",
+      "to": "p5_box_18_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1600
+        },
+        {
+          "x": 500,
+          "y": 1630
+        },
+        {
+          "x": 500,
+          "y": 1660
+        }
+      ]
+    },
+    {
+      "id": "p5_box_17_0-p5_box_18_1",
+      "from": "p5_box_17_0",
+      "to": "p5_box_18_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1600
+        },
+        {
+          "x": 500,
+          "y": 1630
+        },
+        {
+          "x": 900,
+          "y": 1630
+        },
+        {
+          "x": 900,
+          "y": 1660
+        }
+      ]
+    }
+  ],
+  "continuations": [
+    {
+      "direction": "out",
+      "targetPage": 6,
+      "connectedNodeIds": [
+        "p5_box_18_0",
+        "p5_box_18_1",
+        "p5_box_16_1",
+        "p5_box_14_1",
+        "p5_box_10_1",
+        "p5_box_12_1"
+      ],
+      "connections": [
+        {
+          "nodeId": "p5_box_18_0",
+          "path": [
+            {
+              "x": 900,
+              "y": 1750
+            },
+            {
+              "x": 700,
+              "y": 1750
+            },
+            {
+              "x": 700,
+              "y": 1720
+            },
+            {
+              "x": 500,
+              "y": 1720
+            },
+            {
+              "x": 500,
+              "y": 1690
+            }
+          ]
+        },
+        {
+          "nodeId": "p5_box_18_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 1750
+            },
+            {
+              "x": 700,
+              "y": 1750
+            },
+            {
+              "x": 700,
+              "y": 1720
+            },
+            {
+              "x": 900,
+              "y": 1720
+            },
+            {
+              "x": 900,
+              "y": 1690
+            }
+          ]
+        },
+        {
+          "nodeId": "p5_box_16_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 1750
+            },
+            {
+              "x": 1100,
+              "y": 1750
+            },
+            {
+              "x": 1100,
+              "y": 1600
+            },
+            {
+              "x": 1100,
+              "y": 1570
+            },
+            {
+              "x": 900,
+              "y": 1570
+            },
+            {
+              "x": 900,
+              "y": 1540
+            }
+          ]
+        },
+        {
+          "nodeId": "p5_box_14_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 1750
+            },
+            {
+              "x": 1100,
+              "y": 1750
+            },
+            {
+              "x": 1100,
+              "y": 1600
+            },
+            {
+              "x": 1100,
+              "y": 1570
+            },
+            {
+              "x": 1100,
+              "y": 1450
+            },
+            {
+              "x": 1100,
+              "y": 1420
+            },
+            {
+              "x": 900,
+              "y": 1420
+            },
+            {
+              "x": 900,
+              "y": 1390
+            }
+          ]
+        },
+        {
+          "nodeId": "p5_box_10_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 1750
+            },
+            {
+              "x": 1100,
+              "y": 1750
+            },
+            {
+              "x": 1100,
+              "y": 1600
+            },
+            {
+              "x": 1100,
+              "y": 1570
+            },
+            {
+              "x": 1100,
+              "y": 1450
+            },
+            {
+              "x": 1100,
+              "y": 1420
+            },
+            {
+              "x": 1100,
+              "y": 1300
+            },
+            {
+              "x": 1100,
+              "y": 1270
+            },
+            {
+              "x": 1100,
+              "y": 1090
+            }
+          ]
+        },
+        {
+          "nodeId": "p5_box_12_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 1750
+            },
+            {
+              "x": 1100,
+              "y": 1750
+            },
+            {
+              "x": 1100,
+              "y": 1600
+            },
+            {
+              "x": 1100,
+              "y": 1570
+            },
+            {
+              "x": 1100,
+              "y": 1450
+            },
+            {
+              "x": 1100,
+              "y": 1420
+            },
+            {
+              "x": 1100,
+              "y": 1300
+            },
+            {
+              "x": 1100,
+              "y": 1270
+            },
+            {
+              "x": 900,
+              "y": 1270
+            },
+            {
+              "x": 900,
+              "y": 1240
+            }
+          ]
+        }
+      ],
+      "point": {
+        "x": 900,
+        "y": 1750
+      },
+      "title": "点击转到第6页"
+    }
+  ]
+}

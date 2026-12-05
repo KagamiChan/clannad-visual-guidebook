@@ -1,0 +1,1544 @@
+{
+  "sectionId": "public/5",
+  "route": "public",
+  "title": "4月17日",
+  "subtitle": "April 17th~Part 1",
+  "sourcePages": [
+    5,
+    6
+  ],
+  "nodes": [
+    {
+      "id": "p5_box_0_0",
+      "kind": "date",
+      "text": "4月17日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_1_0",
+      "kind": "condition",
+      "text": "16日，春原挑战智代（一回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_2_0",
+      "kind": "selection",
+      "text": "去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_2_1",
+      "kind": "selection",
+      "text": "不去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 5
+    },
+    {
+      "id": "p5_box_3_0",
+      "kind": "selection",
+      "text": "春原挑战智代（二回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_4_0",
+      "kind": "option",
+      "text": "跟去看看",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_4_1",
+      "kind": "option",
+      "text": "留在教室里",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_5_0",
+      "kind": "selection",
+      "text": "春原挑战智代（三回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_6_0",
+      "kind": "selection",
+      "text": "跟着他去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_6_1",
+      "kind": "selection",
+      "text": "不去管他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_7_0",
+      "kind": "selection",
+      "text": "春园挑战智代（四回目）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "春园挑战智代",
+        "summary": "遭受到沉重打击春原仍然坚信：智代之所以强大是因为她是个男的。为了验证自己想法，下课后，他第三次叫上朋也，向智代发起挑战……",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "17日上午春原三次挑战智代只有第三次的选择是关键。若选择"
+          },
+          {
+            "color": "red",
+            "text": "不去管他"
+          },
+          {
+            "text": "，则跳出智代线。"
+          }
+        ],
+        "events": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "eventNote": "智代成为3对3篮球赛成员候选，参与伪女友事件，有条件参与有纪宁的咒语、体育仓库事件和毕业典礼；业余棒球进入必选",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "跟着他去",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              true
+            ],
+            "eventNote": "智代成为3对3篮球赛成员候选，参与伪女友事件，有条件参与有纪宁的咒语、体育仓库事件和毕业典礼；业余棒球进入必选"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_8_0",
+      "kind": "option",
+      "text": "跟着他去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ],
+      "page": 5
+    },
+    {
+      "id": "p5_box_8_1",
+      "kind": "option",
+      "text": "不去管他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        }
+      ],
+      "page": 5
+    },
+    {
+      "id": "p5_box_9_0",
+      "kind": "condition",
+      "text": "15日或16日，逃课遇见琴美",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "2",
+        "title": "15日或16日，逃课遇见琴美",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "color": "blue",
+            "text": "15或16日，逃课遇见琴美"
+          },
+          {
+            "text": "包括15日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "上午、英语语法课"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "逃课"
+          },
+          {
+            "text": "以及在16日的分支"
+          },
+          {
+            "color": "blue",
+            "text": "上午、课上"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "逃课"
+          },
+          {
+            "text": "，触发其一（只可能触发其一）就满足逃课遇见琴美的条件。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_10_0",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_10_1",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_11_0",
+      "kind": "selection",
+      "text": "英语课前的休息",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_12_0",
+      "kind": "option",
+      "text": "逃课",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        }
+      ],
+      "page": 5
+    },
+    {
+      "id": "p5_box_12_1",
+      "kind": "option",
+      "text": "还是算了吧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ],
+      "page": 5
+    },
+    {
+      "id": "p5_box_13_0",
+      "kind": "condition",
+      "text": "15日，面对泪水打转的椋",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_14_0",
+      "kind": "selection",
+      "text": "无视",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_14_1",
+      "kind": "selection",
+      "text": "道歉",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_15_0",
+      "kind": "selection",
+      "text": "走廊上遇到琴美",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_16_0",
+      "kind": "option",
+      "text": "跟着她去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        }
+      ],
+      "page": 5
+    },
+    {
+      "id": "p5_box_16_1",
+      "kind": "option",
+      "text": "一个人走",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ],
+      "page": 5
+    },
+    {
+      "id": "p5_box_17_0",
+      "kind": "selection",
+      "text": "发现琴美拿起剪刀",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_18_0",
+      "kind": "selection",
+      "text": "看她剪过这本书没有",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p5_box_18_1",
+      "kind": "selection",
+      "text": "还是不要管好了",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 5
+    },
+    {
+      "id": "p6_box_0_0",
+      "kind": "condition",
+      "text": "16日，古河重新创立话剧社",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_1_0",
+      "kind": "selection",
+      "text": "帮忙",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_1_1",
+      "kind": "selection",
+      "text": "让她一个人做",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 6
+    },
+    {
+      "id": "p6_box_2_0",
+      "kind": "selection",
+      "text": "宣传海报缺少的东西",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_2_1",
+      "kind": "block",
+      "text": "B",
+      "anchors": [
+        "p6_retB"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p6_B",
+          "target": {
+            "sectionId": "public/5",
+            "nodeId": "p6_box_14_0",
+            "page": 6
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_3_0",
+      "kind": "option",
+      "text": "诱惑力",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_3_1",
+      "kind": "option",
+      "text": "插图",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_3_2",
+      "kind": "option",
+      "text": "合作伙伴",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_4_0",
+      "kind": "block",
+      "text": "A",
+      "anchors": [
+        "p6_retA"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p6_A",
+          "target": {
+            "sectionId": "public/5",
+            "nodeId": "p6_box_8_0",
+            "page": 6
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_4_1",
+      "kind": "selection",
+      "text": "宿舍走廊遇见美佐枝",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "3",
+        "title": "宿舍走廊遇见美佐枝",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [],
+        "events": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "美佐枝参与64HIT",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "向她搭话",
+                "style": "-"
+              }
+            ],
+            "events": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNote": "美佐枝参与64HIT"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_5_0",
+      "kind": "option",
+      "text": "向她搭话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ],
+      "page": 6
+    },
+    {
+      "id": "p6_box_5_1",
+      "kind": "option",
+      "text": "目送她离去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ],
+      "page": 6
+    },
+    {
+      "id": "p6_box_6_0",
+      "kind": "option",
+      "text": "幻想世界（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_7_0",
+      "kind": "date",
+      "text": "4月18日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 7,
+          "target": {
+            "sectionId": "public/7",
+            "nodeId": "p7_box_0_0",
+            "page": 7
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第7页",
+      "routeBadges": [],
+      "page": 6
+    },
+    {
+      "id": "p6_box_8_0",
+      "kind": "block",
+      "text": "A",
+      "anchors": [
+        "p6_A"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p6_retA",
+          "target": {
+            "sectionId": "public/5",
+            "nodeId": "p6_box_4_0",
+            "page": 6
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p6_board_0",
+      "attachedTo": "p6_box_8_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_8_1",
+      "kind": "selection",
+      "text": "等候做值日生的古河",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "4",
+        "title": "与风子相遇（风子线已进入版）",
+        "summary": "等候做值日生的古河许久，朋也决定出去找她。走过隔壁教室，朋也推开门，发现窗边独自坐着一个陌生的女生，正在认真地用手中的木片雕刻着什么。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "若在16日的分支"
+          },
+          {
+            "color": "blue",
+            "text": "古河重新创立话剧社"
+          },
+          {
+            "text": "中选择"
+          },
+          {
+            "color": "red",
+            "text": "帮助"
+          },
+          {
+            "text": "，就会以这样的剧情安排与风子相遇。在以下连续的三个分支中，选择出去"
+          },
+          {
+            "color": "red",
+            "text": "找找她"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "去隔壁的教室看一下"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "向她搭话"
+          },
+          {
+            "text": "（即不跳出风子线），则18日您才可能认识风子（同样，即使进入风子线，朋也仍不知道风子的姓名）。"
+          }
+        ],
+        "events": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "eventNote": "风子有条件参与64HIT、有纪宁的咒语、体育仓库事件、3对3篮球赛、伪女友事件和业余棒球；风子大师进入必选",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "出去找找她",
+                "style": "+"
+              },
+              {
+                "text": "去隔壁的教室看一下",
+                "style": "+"
+              },
+              {
+                "text": "向她搭话",
+                "style": "-"
+              }
+            ],
+            "events": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              false
+            ],
+            "eventNote": "风子有条件参与64HIT、有纪宁的咒语、体育仓库事件、3对3篮球赛、伪女友事件和业余棒球；风子大师进入必选"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_9_0",
+      "kind": "option",
+      "text": "出去找找她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        }
+      ],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_9_1",
+      "kind": "option",
+      "text": "继续等下去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_10_0",
+      "kind": "selection",
+      "text": "出去寻找古河",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_11_0",
+      "kind": "option",
+      "text": "去隔壁的教室看一下",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        }
+      ],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_11_1",
+      "kind": "option",
+      "text": "到其他的地方找找看",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_12_0",
+      "kind": "selection",
+      "text": "隔壁教室里的陌生女孩",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_13_0",
+      "kind": "option",
+      "text": "向她搭话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        }
+      ],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_13_1",
+      "kind": "option",
+      "text": "离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ],
+      "boardId": "p6_board_0",
+      "page": 6
+    },
+    {
+      "id": "p6_box_14_0",
+      "kind": "block",
+      "text": "B",
+      "anchors": [
+        "p6_B"
+      ],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p6_retB",
+          "target": {
+            "sectionId": "public/5",
+            "nodeId": "p6_box_2_1",
+            "page": 6
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "attachedTo": "p6_box_14_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_14_1",
+      "kind": "selection",
+      "text": "放学后，一个人的朋也",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "5",
+        "title": "与风子相遇（风子线未进入版）",
+        "summary": "春原仍然没有从打击中恢复，朋也决定独自打发放学后的时光。来到旧校舍，走进本以为没人的空教室，朋也发现原来窗边独自坐着一个女生，正在认真地用手中的木片雕刻着什么。",
+        "caution": "风子是CLANNAD中最为活跃的角色。除琴美好感度以外，所有的特殊事件都有风子参与，而18日认识风子是风子参与这些事件的关键节点，因此“认识风子”很重要。",
+        "selectTokens": [
+          {
+            "text": "16日无论是否帮助了渚重建话剧社，您都可能在17日遇到风子。\n如果在16日分支"
+          },
+          {
+            "color": "blue",
+            "text": "古河重新创立话剧社"
+          },
+          {
+            "text": "中选择让她一个人做或者未触发这个选项（即没有进入进入风子线和渚线），则17日午后，在以下连续的三个分支中，选择"
+          },
+          {
+            "color": "red",
+            "text": "在校内闲逛"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "睡一觉"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "向她搭话"
+          },
+          {
+            "text": "，则18日您仍有机会认识风子。和风子线进入版不同的是，这之后即使认识了风子也不能进入风子角色剧情。"
+          }
+        ],
+        "events": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "eventNote": "风子有条件参与64HIT、有纪宁的咒语、体育仓库事件、3对3篮球赛、伪女友事件和业余棒球；风子大师进入必选",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "在校内闲逛",
+                "style": "+"
+              },
+              {
+                "text": "向她搭话",
+                "style": "+"
+              },
+              {
+                "text": "睡一觉",
+                "style": "-"
+              }
+            ],
+            "events": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              false
+            ],
+            "eventNote": "风子有条件参与64HIT、有纪宁的咒语、体育仓库事件、3对3篮球赛、伪女友事件和业余棒球；风子大师进入必选"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_15_0",
+      "kind": "option",
+      "text": "在校内闲逛",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_15_1",
+      "kind": "option",
+      "text": "在校外闲逛",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_16_0",
+      "kind": "selection",
+      "text": "经过旧校舍的空教室",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_17_0",
+      "kind": "option",
+      "text": "睡一觉",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_17_1",
+      "kind": "option",
+      "text": "在校外闲逛",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_18_0",
+      "kind": "selection",
+      "text": "空教室里的陌生女孩",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_19_0",
+      "kind": "option",
+      "text": "向她搭话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    },
+    {
+      "id": "p6_box_19_1",
+      "kind": "option",
+      "text": "离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "boardId": "p6_board_1",
+      "page": 6
+    }
+  ],
+  "edges": [
+    {
+      "id": "p5_box_0_0-p5_box_1_0",
+      "from": "p5_box_0_0",
+      "to": "p5_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_1_0-p5_box_2_0",
+      "from": "p5_box_1_0",
+      "to": "p5_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_1_0-p5_box_2_1",
+      "from": "p5_box_1_0",
+      "to": "p5_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_2_0-p5_box_3_0",
+      "from": "p5_box_2_0",
+      "to": "p5_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_2_1-p5_box_9_0",
+      "from": "p5_box_2_1",
+      "to": "p5_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_3_0-p5_box_4_0",
+      "from": "p5_box_3_0",
+      "to": "p5_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_3_0-p5_box_4_1",
+      "from": "p5_box_3_0",
+      "to": "p5_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_4_0-p5_box_5_0",
+      "from": "p5_box_4_0",
+      "to": "p5_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_4_1-p5_box_5_0",
+      "from": "p5_box_4_1",
+      "to": "p5_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_5_0-p5_box_6_0",
+      "from": "p5_box_5_0",
+      "to": "p5_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_5_0-p5_box_6_1",
+      "from": "p5_box_5_0",
+      "to": "p5_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_6_0-p5_box_7_0",
+      "from": "p5_box_6_0",
+      "to": "p5_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_6_1-p5_box_7_0",
+      "from": "p5_box_6_1",
+      "to": "p5_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_7_0-p5_box_8_0",
+      "from": "p5_box_7_0",
+      "to": "p5_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_7_0-p5_box_8_1",
+      "from": "p5_box_7_0",
+      "to": "p5_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_8_0-p5_box_9_0",
+      "from": "p5_box_8_0",
+      "to": "p5_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_8_1-p5_box_9_0",
+      "from": "p5_box_8_1",
+      "to": "p5_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_9_0-p5_box_10_0",
+      "from": "p5_box_9_0",
+      "to": "p5_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_9_0-p5_box_10_1",
+      "from": "p5_box_9_0",
+      "to": "p5_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_10_0-p5_box_11_0",
+      "from": "p5_box_10_0",
+      "to": "p5_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_11_0-p5_box_12_0",
+      "from": "p5_box_11_0",
+      "to": "p5_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_11_0-p5_box_12_1",
+      "from": "p5_box_11_0",
+      "to": "p5_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_12_0-p5_box_13_0",
+      "from": "p5_box_12_0",
+      "to": "p5_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_13_0-p5_box_14_0",
+      "from": "p5_box_13_0",
+      "to": "p5_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_13_0-p5_box_14_1",
+      "from": "p5_box_13_0",
+      "to": "p5_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_14_0-p5_box_15_0",
+      "from": "p5_box_14_0",
+      "to": "p5_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_15_0-p5_box_16_0",
+      "from": "p5_box_15_0",
+      "to": "p5_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_15_0-p5_box_16_1",
+      "from": "p5_box_15_0",
+      "to": "p5_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_16_0-p5_box_17_0",
+      "from": "p5_box_16_0",
+      "to": "p5_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_17_0-p5_box_18_0",
+      "from": "p5_box_17_0",
+      "to": "p5_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_17_0-p5_box_18_1",
+      "from": "p5_box_17_0",
+      "to": "p5_box_18_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_0_0-p6_box_1_1",
+      "from": "p6_box_0_0",
+      "to": "p6_box_1_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p6_box_0_0-p6_box_1_0",
+      "from": "p6_box_0_0",
+      "to": "p6_box_1_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p6_box_1_0-p6_box_2_0",
+      "from": "p6_box_1_0",
+      "to": "p6_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_1_1-p6_box_2_1",
+      "from": "p6_box_1_1",
+      "to": "p6_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_2_0-p6_box_3_1",
+      "from": "p6_box_2_0",
+      "to": "p6_box_3_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_2_0-p6_box_3_0",
+      "from": "p6_box_2_0",
+      "to": "p6_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_2_0-p6_box_3_2",
+      "from": "p6_box_2_0",
+      "to": "p6_box_3_2",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_2_1-p6_box_4_1",
+      "from": "p6_box_2_1",
+      "to": "p6_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_3_0-p6_box_4_0",
+      "from": "p6_box_3_0",
+      "to": "p6_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_3_1-p6_box_4_0",
+      "from": "p6_box_3_1",
+      "to": "p6_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_3_2-p6_box_4_0",
+      "from": "p6_box_3_2",
+      "to": "p6_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_4_0-p6_box_6_0",
+      "from": "p6_box_4_0",
+      "to": "p6_box_6_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p6_box_4_1-p6_box_5_0",
+      "from": "p6_box_4_1",
+      "to": "p6_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_4_1-p6_box_5_1",
+      "from": "p6_box_4_1",
+      "to": "p6_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_5_0-p6_box_6_0",
+      "from": "p6_box_5_0",
+      "to": "p6_box_6_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p6_box_5_1-p6_box_6_0",
+      "from": "p6_box_5_1",
+      "to": "p6_box_6_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p6_box_6_0-p6_box_7_0",
+      "from": "p6_box_6_0",
+      "to": "p6_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_8_1-p6_box_9_0",
+      "from": "p6_box_8_1",
+      "to": "p6_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_8_1-p6_box_9_1",
+      "from": "p6_box_8_1",
+      "to": "p6_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_9_0-p6_box_10_0",
+      "from": "p6_box_9_0",
+      "to": "p6_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_10_0-p6_box_11_0",
+      "from": "p6_box_10_0",
+      "to": "p6_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_10_0-p6_box_11_1",
+      "from": "p6_box_10_0",
+      "to": "p6_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_11_0-p6_box_12_0",
+      "from": "p6_box_11_0",
+      "to": "p6_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_12_0-p6_box_13_0",
+      "from": "p6_box_12_0",
+      "to": "p6_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_12_0-p6_box_13_1",
+      "from": "p6_box_12_0",
+      "to": "p6_box_13_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_14_1-p6_box_15_0",
+      "from": "p6_box_14_1",
+      "to": "p6_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_14_1-p6_box_15_1",
+      "from": "p6_box_14_1",
+      "to": "p6_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_15_0-p6_box_16_0",
+      "from": "p6_box_15_0",
+      "to": "p6_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_16_0-p6_box_17_0",
+      "from": "p6_box_16_0",
+      "to": "p6_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_16_0-p6_box_17_1",
+      "from": "p6_box_16_0",
+      "to": "p6_box_17_1",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_17_0-p6_box_18_0",
+      "from": "p6_box_17_0",
+      "to": "p6_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_18_0-p6_box_19_0",
+      "from": "p6_box_18_0",
+      "to": "p6_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p6_box_18_0-p6_box_19_1",
+      "from": "p6_box_18_0",
+      "to": "p6_box_19_1",
+      "source": "direct"
+    },
+    {
+      "id": "p5_box_18_0-p6_box_0_0",
+      "from": "p5_box_18_0",
+      "to": "p6_box_0_0",
+      "source": "continuation"
+    },
+    {
+      "id": "p5_box_18_1-p6_box_0_0",
+      "from": "p5_box_18_1",
+      "to": "p6_box_0_0",
+      "source": "continuation"
+    },
+    {
+      "id": "p5_box_16_1-p6_box_0_0",
+      "from": "p5_box_16_1",
+      "to": "p6_box_0_0",
+      "source": "continuation"
+    },
+    {
+      "id": "p5_box_14_1-p6_box_0_0",
+      "from": "p5_box_14_1",
+      "to": "p6_box_0_0",
+      "source": "continuation"
+    },
+    {
+      "id": "p5_box_10_1-p6_box_0_0",
+      "from": "p5_box_10_1",
+      "to": "p6_box_0_0",
+      "source": "continuation"
+    },
+    {
+      "id": "p5_box_12_1-p6_box_0_0",
+      "from": "p5_box_12_1",
+      "to": "p6_box_0_0",
+      "source": "continuation"
+    }
+  ],
+  "subgraphs": [
+    {
+      "boardId": "p6_board_0",
+      "y1": 910,
+      "y2": 1450,
+      "label": "A",
+      "anchor": "p6_A",
+      "members": [
+        "p6_box_8_0",
+        "p6_box_8_1",
+        "p6_box_9_0",
+        "p6_box_9_1",
+        "p6_box_10_0",
+        "p6_box_11_0",
+        "p6_box_11_1",
+        "p6_box_12_0",
+        "p6_box_13_0",
+        "p6_box_13_1"
+      ],
+      "entries": [
+        "p6_box_4_0"
+      ]
+    },
+    {
+      "boardId": "p6_board_1",
+      "y1": 1510,
+      "y2": 2050,
+      "label": "B",
+      "anchor": "p6_B",
+      "members": [
+        "p6_box_14_0",
+        "p6_box_14_1",
+        "p6_box_15_0",
+        "p6_box_15_1",
+        "p6_box_16_0",
+        "p6_box_17_0",
+        "p6_box_17_1",
+        "p6_box_18_0",
+        "p6_box_19_0",
+        "p6_box_19_1"
+      ],
+      "entries": [
+        "p6_box_2_1"
+      ]
+    }
+  ],
+  "externalJumps": [
+    {
+      "from": "p6_box_7_0",
+      "kind": "gotopage",
+      "toPage": 7,
+      "target": {
+        "sectionId": "public/7",
+        "nodeId": "p7_box_0_0",
+        "page": 7
+      },
+      "internal": false
+    }
+  ]
+}

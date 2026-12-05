@@ -1,0 +1,483 @@
+{
+  "sectionId": "after-story/67",
+  "route": "after-story",
+  "title": "诞生篇～汐",
+  "subtitle": "Chapter of the Birth ～ Ushio",
+  "sourcePages": [
+    67
+  ],
+  "nodes": [
+    {
+      "id": "p67_box_0_0",
+      "kind": "date",
+      "text": "诞生篇",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_1_0",
+      "kind": "condition",
+      "text": "“光”获得数等于13颗",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_2_0",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_2_1",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_3_0",
+      "kind": "condition",
+      "text": "完成过渚 TRUE ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_4_0",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_4_1",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_5_0",
+      "kind": "selection",
+      "text": "坂道上的抉择",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_6_0",
+      "kind": "option",
+      "text": "呼喊",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "汐",
+          "effect": "exit"
+        },
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "exit"
+        },
+        {
+          "side": "left",
+          "label": "公子",
+          "effect": "exit"
+        }
+      ],
+      "page": 67
+    },
+    {
+      "id": "p67_box_6_1",
+      "kind": "option",
+      "text": "不呼喊",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "汐",
+          "effect": "enter"
+        },
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "enter"
+        },
+        {
+          "side": "right",
+          "label": "公子",
+          "effect": "enter"
+        }
+      ],
+      "page": 67
+    },
+    {
+      "id": "p67_box_7_0",
+      "kind": "option",
+      "text": "结束动画",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_7_1",
+      "kind": "option",
+      "text": "坂道下的离别",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_8_0",
+      "kind": "option",
+      "text": "小镇的奇迹",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_8_1",
+      "kind": "date",
+      "text": "汐",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_9_0",
+      "kind": "quit",
+      "text": "渚 TRUE ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_10_0",
+      "kind": "date",
+      "text": "汐",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_11_0",
+      "kind": "option",
+      "text": "直幸“光”获得",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_12_0",
+      "kind": "condition",
+      "text": "学院篇，触发风子“光”消失事件",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_13_0",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_13_1",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_14_0",
+      "kind": "selection",
+      "text": "早苗的拜访",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_15_0",
+      "kind": "option",
+      "text": "去看看",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "公子",
+          "effect": "enter"
+        }
+      ],
+      "page": 67
+    },
+    {
+      "id": "p67_box_15_1",
+      "kind": "option",
+      "text": "在这等着",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "公子",
+          "effect": "exit"
+        }
+      ],
+      "page": 67
+    },
+    {
+      "id": "p67_box_16_0",
+      "kind": "option",
+      "text": "风子“光”获得",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_17_0",
+      "kind": "option",
+      "text": "公子“光”获得",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_18_0",
+      "kind": "option",
+      "text": "幻想世界(十二)",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    },
+    {
+      "id": "p67_box_19_0",
+      "kind": "condition",
+      "text": "汐 ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 67
+    }
+  ],
+  "edges": [
+    {
+      "id": "p67_box_0_0-p67_box_1_0",
+      "from": "p67_box_0_0",
+      "to": "p67_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_1_0-p67_box_2_1",
+      "from": "p67_box_1_0",
+      "to": "p67_box_2_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p67_box_2_0-p67_box_3_0",
+      "from": "p67_box_2_0",
+      "to": "p67_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_2_1-p67_box_7_1",
+      "from": "p67_box_2_1",
+      "to": "p67_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_3_0-p67_box_4_0",
+      "from": "p67_box_3_0",
+      "to": "p67_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_3_0-p67_box_4_1",
+      "from": "p67_box_3_0",
+      "to": "p67_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_4_0-p67_box_7_0",
+      "from": "p67_box_4_0",
+      "to": "p67_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_4_1-p67_box_5_0",
+      "from": "p67_box_4_1",
+      "to": "p67_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_5_0-p67_box_6_0",
+      "from": "p67_box_5_0",
+      "to": "p67_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_5_0-p67_box_6_1",
+      "from": "p67_box_5_0",
+      "to": "p67_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_6_0-p67_box_7_0",
+      "from": "p67_box_6_0",
+      "to": "p67_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_6_1-p67_box_7_1",
+      "from": "p67_box_6_1",
+      "to": "p67_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_7_0-p67_box_8_0",
+      "from": "p67_box_7_0",
+      "to": "p67_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_7_1-p67_box_8_1",
+      "from": "p67_box_7_1",
+      "to": "p67_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_8_0-p67_box_9_0",
+      "from": "p67_box_8_0",
+      "to": "p67_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_10_0-p67_box_11_0",
+      "from": "p67_box_10_0",
+      "to": "p67_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_11_0-p67_box_12_0",
+      "from": "p67_box_11_0",
+      "to": "p67_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_12_0-p67_box_13_0",
+      "from": "p67_box_12_0",
+      "to": "p67_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_12_0-p67_box_13_1",
+      "from": "p67_box_12_0",
+      "to": "p67_box_13_1",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_13_0-p67_box_14_0",
+      "from": "p67_box_13_0",
+      "to": "p67_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_13_1-p67_box_18_0",
+      "from": "p67_box_13_1",
+      "to": "p67_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_14_0-p67_box_15_0",
+      "from": "p67_box_14_0",
+      "to": "p67_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_14_0-p67_box_15_1",
+      "from": "p67_box_14_0",
+      "to": "p67_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_15_0-p67_box_16_0",
+      "from": "p67_box_15_0",
+      "to": "p67_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_15_1-p67_box_18_0",
+      "from": "p67_box_15_1",
+      "to": "p67_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_16_0-p67_box_17_0",
+      "from": "p67_box_16_0",
+      "to": "p67_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_17_0-p67_box_18_0",
+      "from": "p67_box_17_0",
+      "to": "p67_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p67_box_18_0-p67_box_19_0",
+      "from": "p67_box_18_0",
+      "to": "p67_box_19_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

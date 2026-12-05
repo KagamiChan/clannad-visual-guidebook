@@ -1,0 +1,769 @@
+{
+  "page": 38,
+  "legendLines": [],
+  "header": {
+    "route": "sunohara",
+    "routeC": "春原  阳平/春原 芽衣",
+    "routeE": "Youhei Sunohara / Mei Sunohara",
+    "dateC": "4月24日～芽衣",
+    "dateE": "April 24th~Mei"
+  },
+  "headerAnchors": [],
+  "nodes": [
+    {
+      "id": "p38_box_0_0",
+      "kind": "date",
+      "text": "4月24日",
+      "dateRole": "entry",
+      "legacyRect": {
+        "x": 744,
+        "y": 169,
+        "width": 112,
+        "height": 57,
+        "upcenter": {
+          "x": 800,
+          "y": 175
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 220
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_1_0",
+      "kind": "option",
+      "text": "伪女友事件",
+      "legacyRect": {
+        "x": 619,
+        "y": 244,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 250
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 280
+        }
+      },
+      "anchors": [
+        "p38_retFAKEGF"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 39,
+          "toAnchor": "p39_FAKEGF"
+        }
+      ],
+      "comment": {
+        "number": "1",
+        "title": "伪女友事件",
+        "summary": "",
+        "caution": "春原兄妹路线前期特殊剧情。发生在24日一天之内，内容及选择分支出现的变化与公共路线的走向和某些分支选择有关，同时也和有纪宁的骤雨中部分剧情内容有关，这些相关分支的伪女友事件图标都高亮显示。伪女友事件相关攻略请参见P39",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_2_0",
+      "kind": "date",
+      "text": "芽衣",
+      "dateRole": "exit",
+      "legacyRect": {
+        "x": 744,
+        "y": 304,
+        "width": 112,
+        "height": 57,
+        "upcenter": {
+          "x": 800,
+          "y": 310
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 355
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_3_0",
+      "kind": "date",
+      "text": "芽衣",
+      "dateRole": "entry",
+      "legacyRect": {
+        "x": 844,
+        "y": 439,
+        "width": 112,
+        "height": 57,
+        "upcenter": {
+          "x": 900,
+          "y": 445
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 490
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_4_0",
+      "kind": "condition",
+      "text": "20日，野芳寻求帮手",
+      "legacyRect": {
+        "x": 719,
+        "y": 514,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 520
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 550
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_5_0",
+      "kind": "selection",
+      "text": "帮助",
+      "legacyRect": {
+        "x": 519,
+        "y": 604,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 610
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 640
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_5_1",
+      "kind": "selection",
+      "text": "拒绝",
+      "legacyRect": {
+        "x": 919,
+        "y": 604,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 610
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 640
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_6_0",
+      "kind": "selection",
+      "text": "憧憬野芳的芽衣",
+      "legacyRect": {
+        "x": 519,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_7_0",
+      "kind": "option",
+      "text": "从远处看看他会怎么样",
+      "legacyRect": {
+        "x": 319,
+        "y": 754,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 760
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 790
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_7_1",
+      "kind": "option",
+      "text": "那就算了",
+      "legacyRect": {
+        "x": 719,
+        "y": 754,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 760
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 790
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_8_0",
+      "kind": "option",
+      "text": "春原兄妹“光”获得",
+      "legacyRect": {
+        "x": 719,
+        "y": 874,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 880
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 910
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p38_box_9_0",
+      "kind": "quit",
+      "text": "春原兄妹 GOOD ENDING",
+      "legacyRect": {
+        "x": 719,
+        "y": 934,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 940
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 970
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    }
+  ],
+  "metadataNodes": [],
+  "wires": [
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 250
+        },
+        {
+          "x": 800,
+          "y": 220
+        }
+      ],
+      "from": "p38_box_0_0",
+      "to": "p38_box_1_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 310
+        },
+        {
+          "x": 800,
+          "y": 280
+        }
+      ],
+      "from": "p38_box_1_0",
+      "to": "p38_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 520
+        },
+        {
+          "x": 900,
+          "y": 490
+        }
+      ],
+      "from": "p38_box_3_0",
+      "to": "p38_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 610
+        },
+        {
+          "x": 900,
+          "y": 550
+        }
+      ],
+      "from": "p38_box_4_0",
+      "to": "p38_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 610
+        },
+        {
+          "x": 900,
+          "y": 550
+        }
+      ],
+      "from": "p38_box_4_0",
+      "to": "p38_box_5_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 670
+        },
+        {
+          "x": 700,
+          "y": 640
+        }
+      ],
+      "from": "p38_box_5_0",
+      "to": "p38_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 760
+        },
+        {
+          "x": 700,
+          "y": 700
+        }
+      ],
+      "from": "p38_box_6_0",
+      "to": "p38_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 760
+        },
+        {
+          "x": 700,
+          "y": 700
+        }
+      ],
+      "from": "p38_box_6_0",
+      "to": "p38_box_7_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 880
+        },
+        {
+          "x": 700,
+          "y": 850
+        },
+        {
+          "x": 500,
+          "y": 790
+        }
+      ],
+      "from": "p38_box_7_0",
+      "to": "p38_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 880
+        },
+        {
+          "x": 700,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 790
+        }
+      ],
+      "from": "p38_box_7_1",
+      "to": "p38_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 880
+        },
+        {
+          "x": 1100,
+          "y": 640
+        }
+      ],
+      "from": "p38_box_5_1",
+      "to": "p38_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 940
+        },
+        {
+          "x": 900,
+          "y": 910
+        }
+      ],
+      "from": "p38_box_8_0",
+      "to": "p38_box_9_0",
+      "jumps": []
+    }
+  ],
+  "boards": [],
+  "corrections": [],
+  "boundaries": [],
+  "edges": [
+    {
+      "id": "p38_box_0_0-p38_box_1_0",
+      "from": "p38_box_0_0",
+      "to": "p38_box_1_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 220
+        },
+        {
+          "x": 800,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "p38_box_1_0-p38_box_2_0",
+      "from": "p38_box_1_0",
+      "to": "p38_box_2_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 280
+        },
+        {
+          "x": 800,
+          "y": 310
+        }
+      ]
+    },
+    {
+      "id": "p38_box_3_0-p38_box_4_0",
+      "from": "p38_box_3_0",
+      "to": "p38_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 490
+        },
+        {
+          "x": 900,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "p38_box_4_0-p38_box_5_0",
+      "from": "p38_box_4_0",
+      "to": "p38_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 550
+        },
+        {
+          "x": 900,
+          "y": 580
+        },
+        {
+          "x": 700,
+          "y": 580
+        },
+        {
+          "x": 700,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "p38_box_4_0-p38_box_5_1",
+      "from": "p38_box_4_0",
+      "to": "p38_box_5_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 550
+        },
+        {
+          "x": 900,
+          "y": 580
+        },
+        {
+          "x": 1100,
+          "y": 580
+        },
+        {
+          "x": 1100,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "p38_box_5_0-p38_box_6_0",
+      "from": "p38_box_5_0",
+      "to": "p38_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 640
+        },
+        {
+          "x": 700,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "p38_box_5_1-p38_box_8_0",
+      "from": "p38_box_5_1",
+      "to": "p38_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 640
+        },
+        {
+          "x": 1100,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 880
+        }
+      ]
+    },
+    {
+      "id": "p38_box_6_0-p38_box_7_0",
+      "from": "p38_box_6_0",
+      "to": "p38_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 700
+        },
+        {
+          "x": 700,
+          "y": 730
+        },
+        {
+          "x": 500,
+          "y": 730
+        },
+        {
+          "x": 500,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p38_box_6_0-p38_box_7_1",
+      "from": "p38_box_6_0",
+      "to": "p38_box_7_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 700
+        },
+        {
+          "x": 700,
+          "y": 730
+        },
+        {
+          "x": 900,
+          "y": 730
+        },
+        {
+          "x": 900,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p38_box_7_0-p38_box_8_0",
+      "from": "p38_box_7_0",
+      "to": "p38_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 790
+        },
+        {
+          "x": 500,
+          "y": 820
+        },
+        {
+          "x": 700,
+          "y": 820
+        },
+        {
+          "x": 700,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 880
+        }
+      ]
+    },
+    {
+      "id": "p38_box_7_1-p38_box_8_0",
+      "from": "p38_box_7_1",
+      "to": "p38_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 790
+        },
+        {
+          "x": 900,
+          "y": 820
+        },
+        {
+          "x": 700,
+          "y": 820
+        },
+        {
+          "x": 700,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 880
+        }
+      ]
+    },
+    {
+      "id": "p38_box_8_0-p38_box_9_0",
+      "from": "p38_box_8_0",
+      "to": "p38_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 910
+        },
+        {
+          "x": 900,
+          "y": 940
+        }
+      ]
+    }
+  ],
+  "continuations": []
+}

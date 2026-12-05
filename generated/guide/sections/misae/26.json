@@ -1,0 +1,458 @@
+{
+  "sectionId": "misae/26",
+  "route": "misae",
+  "title": "4月21日",
+  "subtitle": "April 21st",
+  "sourcePages": [
+    26
+  ],
+  "nodes": [
+    {
+      "id": "p26_box_0_0",
+      "kind": "date",
+      "text": "4月21日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 26
+    },
+    {
+      "id": "p26_box_1_0",
+      "kind": "selection",
+      "text": "喜欢美佐枝的理由（一）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "喜欢美佐枝的理由（一）～（三）",
+        "summary": "朋也再次造访美佐枝的房间，他决定正视自己的感情。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "此处连续三个分支，一共有五个不同的选择项："
+          },
+          {
+            "color": "red",
+            "text": "严厉"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "战斗力很高"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "温柔"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "为我操心"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "被窝中的味道很香"
+          },
+          {
+            "text": "。与图中流程的表达不同的是，在"
+          },
+          {
+            "color": "blue",
+            "text": "喜欢美佐枝的理由（一）"
+          },
+          {
+            "text": "和"
+          },
+          {
+            "color": "blue",
+            "text": "喜欢美佐枝的理由（一）"
+          },
+          {
+            "text": "选择了"
+          },
+          {
+            "color": "red",
+            "text": "战斗力很高"
+          },
+          {
+            "text": "或"
+          },
+          {
+            "color": "red",
+            "text": "温柔"
+          },
+          {
+            "text": "，接下来的分支都会出现而不是直接Bad Ending。在下一个分支中，上一次选择了的选项将被"
+          },
+          {
+            "color": "red",
+            "text": "为我操心"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "被窝中的味道很香"
+          },
+          {
+            "text": "依次替代。三个分支只有按顺序选择"
+          },
+          {
+            "color": "red",
+            "text": "严厉"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "为我操心"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "被窝中的味道很香"
+          },
+          {
+            "text": "才能达成美佐枝Good Ending，否则，将在三个分支结束后，进入Bad Ending。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 26
+    },
+    {
+      "id": "p26_box_2_0",
+      "kind": "option",
+      "text": "严厉",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_2_1",
+      "kind": "option",
+      "text": "战斗力很高",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_2_2",
+      "kind": "option",
+      "text": "温柔",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_3_0",
+      "kind": "quit",
+      "text": "公共 Bad Ending",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 26
+    },
+    {
+      "id": "p26_box_4_0",
+      "kind": "selection",
+      "text": "喜欢美佐枝的理由（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 26
+    },
+    {
+      "id": "p26_box_5_0",
+      "kind": "option",
+      "text": "为我操心",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_5_1",
+      "kind": "option",
+      "text": "战斗力很高",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_5_2",
+      "kind": "option",
+      "text": "温柔",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_6_0",
+      "kind": "quit",
+      "text": "公共 Bad Ending",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 26
+    },
+    {
+      "id": "p26_box_7_0",
+      "kind": "selection",
+      "text": "喜欢美佐枝的理由（三）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 26
+    },
+    {
+      "id": "p26_box_8_0",
+      "kind": "option",
+      "text": "被窝中的味道很香",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_8_1",
+      "kind": "option",
+      "text": "战斗力很高",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_8_2",
+      "kind": "option",
+      "text": "温柔",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ],
+      "page": 26
+    },
+    {
+      "id": "p26_box_9_0",
+      "kind": "quit",
+      "text": "美佐枝 Good Ending",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 26
+    },
+    {
+      "id": "p26_box_10_0",
+      "kind": "quit",
+      "text": "公共 Bad Ending",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 26
+    }
+  ],
+  "edges": [
+    {
+      "id": "p26_box_0_0-p26_box_1_0",
+      "from": "p26_box_0_0",
+      "to": "p26_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_1_0-p26_box_2_1",
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_1_0-p26_box_2_0",
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_1_0-p26_box_2_2",
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_2",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_2_0-p26_box_4_0",
+      "from": "p26_box_2_0",
+      "to": "p26_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_2_1-p26_box_3_0",
+      "from": "p26_box_2_1",
+      "to": "p26_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_2_2-p26_box_3_0",
+      "from": "p26_box_2_2",
+      "to": "p26_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_4_0-p26_box_5_0",
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_4_0-p26_box_5_1",
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_4_0-p26_box_5_2",
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_2",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_5_0-p26_box_7_0",
+      "from": "p26_box_5_0",
+      "to": "p26_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_5_1-p26_box_6_0",
+      "from": "p26_box_5_1",
+      "to": "p26_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_5_2-p26_box_6_0",
+      "from": "p26_box_5_2",
+      "to": "p26_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_7_0-p26_box_8_0",
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_7_0-p26_box_8_1",
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_7_0-p26_box_8_2",
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_2",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_8_0-p26_box_9_0",
+      "from": "p26_box_8_0",
+      "to": "p26_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_8_1-p26_box_10_0",
+      "from": "p26_box_8_1",
+      "to": "p26_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_box_8_2-p26_box_10_0",
+      "from": "p26_box_8_2",
+      "to": "p26_box_10_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

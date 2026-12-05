@@ -1,0 +1,190 @@
+{
+  "sectionId": "nagisa/55",
+  "route": "nagisa",
+  "title": "5月11日",
+  "subtitle": "May 11th",
+  "sourcePages": [
+    55
+  ],
+  "nodes": [
+    {
+      "id": "p55_box_0_0",
+      "kind": "date",
+      "text": "5月11日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 55
+    },
+    {
+      "id": "p55_box_1_0",
+      "kind": "selection",
+      "text": "事发后秋生的动摇",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 55
+    },
+    {
+      "id": "p55_box_2_0",
+      "kind": "option",
+      "text": "你是个很棒的父亲",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        }
+      ],
+      "page": 55
+    },
+    {
+      "id": "p55_box_2_1",
+      "kind": "option",
+      "text": "你作为父亲真是失职",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        }
+      ],
+      "page": 55
+    },
+    {
+      "id": "p55_box_3_0",
+      "kind": "selection",
+      "text": "在舞台上止不住哭泣的渚",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 55
+    },
+    {
+      "id": "p55_box_4_0",
+      "kind": "option",
+      "text": "呼喊",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        }
+      ],
+      "page": 55
+    },
+    {
+      "id": "p55_box_4_1",
+      "kind": "option",
+      "text": "沉默地旁观",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        }
+      ],
+      "page": 55
+    },
+    {
+      "id": "p55_box_5_0",
+      "kind": "option",
+      "text": "幻想世界（十）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 55
+    },
+    {
+      "id": "p55_box_6_0",
+      "kind": "quit",
+      "text": "渚 BAD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 55
+    },
+    {
+      "id": "p55_box_7_0",
+      "kind": "quit",
+      "text": "渚 GOOD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 55
+    }
+  ],
+  "edges": [
+    {
+      "id": "p55_box_0_0-p55_box_1_0",
+      "from": "p55_box_0_0",
+      "to": "p55_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_1_0-p55_box_2_0",
+      "from": "p55_box_1_0",
+      "to": "p55_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_1_0-p55_box_2_1",
+      "from": "p55_box_1_0",
+      "to": "p55_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_2_0-p55_box_3_0",
+      "from": "p55_box_2_0",
+      "to": "p55_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_2_1-p55_box_6_0",
+      "from": "p55_box_2_1",
+      "to": "p55_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_3_0-p55_box_4_0",
+      "from": "p55_box_3_0",
+      "to": "p55_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_3_0-p55_box_4_1",
+      "from": "p55_box_3_0",
+      "to": "p55_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_4_0-p55_box_5_0",
+      "from": "p55_box_4_0",
+      "to": "p55_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_4_1-p55_box_6_0",
+      "from": "p55_box_4_1",
+      "to": "p55_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p55_box_5_0-p55_box_7_0",
+      "from": "p55_box_5_0",
+      "to": "p55_box_7_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

@@ -1,0 +1,1139 @@
+{
+  "sectionId": "events/39",
+  "route": "events",
+  "title": "伪女友事件",
+  "subtitle": "Fake Girlfriend Event",
+  "sourcePages": [
+    39
+  ],
+  "nodes": [
+    {
+      "id": "p39_box_0_0",
+      "kind": "title_badge",
+      "text": "伪女友事件",
+      "anchors": [
+        "p39_FAKEGF"
+      ],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p39_box_0_1",
+      "page": 39
+    },
+    {
+      "id": "p39_box_0_1",
+      "kind": "selection",
+      "text": "考虑藤林姐妹",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_1_0",
+      "kind": "option",
+      "text": "藤林姐妹",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_1_1",
+      "kind": "option",
+      "text": "除此之外",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_2_0",
+      "kind": "selection",
+      "text": "选择姐姐还是妹妹",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_2_1",
+      "kind": "condition",
+      "text": "15日,回想起中午庭院中的女生",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_3_0",
+      "kind": "option",
+      "text": "妹妹",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_3_1",
+      "kind": "option",
+      "text": "姐姐",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_3_2",
+      "kind": "selection",
+      "text": "在意",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_3_3",
+      "kind": "selection",
+      "text": "不在意",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 39
+    },
+    {
+      "id": "p39_box_4_0",
+      "kind": "condition",
+      "text": "23日,杏抓朋也出去跟她谈话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_4_1",
+      "kind": "quit",
+      "text": "杏伪女友剧情",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 38,
+          "toAnchor": "p38_retFAKEGF",
+          "target": {
+            "sectionId": "sunohara/38",
+            "nodeId": "p38_box_1_0",
+            "page": 38
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_5_0",
+      "kind": "selection",
+      "text": "跟着去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_5_1",
+      "kind": "selection",
+      "text": "逃跑",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 39
+    },
+    {
+      "id": "p39_box_6_0",
+      "kind": "option",
+      "text": "伪女友事件",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p39_FAKEGF",
+          "target": {
+            "sectionId": "events/39",
+            "nodeId": "p39_box_0_0",
+            "page": 39
+          },
+          "internal": true
+        }
+      ],
+      "comment": {
+        "number": "1",
+        "title": "伪女友事件",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "再次进入伪女友事件，即跳回到24日分支"
+          },
+          {
+            "color": "blue",
+            "text": "考虑藤林姐妹"
+          },
+          {
+            "text": "。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_6_1",
+      "kind": "quit",
+      "text": "椋伪女友剧情",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 38,
+          "toAnchor": "p38_retFAKEGF",
+          "target": {
+            "sectionId": "sunohara/38",
+            "nodeId": "p38_box_1_0",
+            "page": 38
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_6_2",
+      "kind": "condition",
+      "text": "21日,迟到后的午间",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "2",
+        "title": "21日,迟到后的午间",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "事实上，如果21日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "迟到后的午间"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "看看窗外"
+          },
+          {
+            "text": "，则24日会先一步进入渚、风子的剧情，因而无法进入春原兄妹的线路，而无法触发整个伪女友事件。因此，只有不触发21日的"
+          },
+          {
+            "color": "blue",
+            "text": "分支迟到后的午间"
+          },
+          {
+            "text": "（在上一条件（15日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "回想起中午庭院中的女生"
+          },
+          {
+            "text": "中选择"
+          },
+          {
+            "color": "red",
+            "text": "在意"
+          },
+          {
+            "text": "）的约束下，有两种方法可以避免触发这个分支：16日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "古河重新创立话剧社"
+          },
+          {
+            "text": "中选择"
+          },
+          {
+            "color": "red",
+            "text": "让她一个人做"
+          },
+          {
+            "text": "，或者"
+          },
+          {
+            "color": "blue",
+            "text": "18日，和琴美一起吃午饭"
+          },
+          {
+            "text": "（具体参见公共线路19日注释2）。即要求21日之前离开渚、风子线），才会出现接下来的分支"
+          },
+          {
+            "color": "blue",
+            "text": "考虑古河"
+          },
+          {
+            "text": "。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_7_0",
+      "kind": "selection",
+      "text": "赶去学生食堂",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_7_1",
+      "kind": "selection",
+      "text": "看看窗外",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 39
+    },
+    {
+      "id": "p39_box_8_0",
+      "kind": "condition",
+      "text": "23日，咒语游戏中遇到渚",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "3",
+        "title": "23日，咒语游戏中遇到渚",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "color": "blue",
+            "text": "23日，咒语游戏中遇到渚"
+          },
+          {
+            "text": "即在23日有纪宁的咒语中触发"
+          },
+          {
+            "color": "blue",
+            "text": "咒语游戏中遇到渚"
+          },
+          {
+            "text": "的剧情。有纪宁的咒语相关攻略请参见P32。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_9_0",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_9_1",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_10_0",
+      "kind": "selection",
+      "text": "考虑古河",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_11_0",
+      "kind": "option",
+      "text": "除此之外",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_11_1",
+      "kind": "option",
+      "text": "拜托古河",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_12_0",
+      "kind": "quit",
+      "text": "渚伪女友剧情",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 38,
+          "toAnchor": "p38_retFAKEGF",
+          "target": {
+            "sectionId": "sunohara/38",
+            "nodeId": "p38_box_1_0",
+            "page": 38
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_13_0",
+      "kind": "condition",
+      "text": "17日，春原挑战智代（四回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_13_1",
+      "kind": "condition",
+      "text": "17日，春原挑战智代（四回目",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_14_0",
+      "kind": "selection",
+      "text": "不去管他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 39
+    },
+    {
+      "id": "p39_box_14_1",
+      "kind": "selection",
+      "text": "跟着他去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_14_2",
+      "kind": "selection",
+      "text": "跟着他去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_14_3",
+      "kind": "selection",
+      "text": "不去管他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 39
+    },
+    {
+      "id": "p39_box_15_0",
+      "kind": "selection",
+      "text": "考虑智代",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_16_0",
+      "kind": "option",
+      "text": "除此之外",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_16_1",
+      "kind": "option",
+      "text": "拜托智代",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_17_0",
+      "kind": "quit",
+      "text": "智代伪女友剧情",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 38,
+          "toAnchor": "p38_retFAKEGF",
+          "target": {
+            "sectionId": "sunohara/38",
+            "nodeId": "p38_box_1_0",
+            "page": 38
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_18_0",
+      "kind": "condition",
+      "text": "18日，独自雕刻的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_18_1",
+      "kind": "condition",
+      "text": "18日，独自雕刻的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_19_0",
+      "kind": "selection",
+      "text": "离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 39
+    },
+    {
+      "id": "p39_box_19_1",
+      "kind": "selection",
+      "text": "再看一会儿",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_19_2",
+      "kind": "selection",
+      "text": "再看一会儿",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_19_3",
+      "kind": "selection",
+      "text": "离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 39
+    },
+    {
+      "id": "p39_box_20_0",
+      "kind": "selection",
+      "text": "考虑风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_21_0",
+      "kind": "option",
+      "text": "拜托风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_21_1",
+      "kind": "option",
+      "text": "除此之外",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_22_0",
+      "kind": "quit",
+      "text": "风子伪女友剧情",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 38,
+          "toAnchor": "p38_retFAKEGF",
+          "target": {
+            "sectionId": "sunohara/38",
+            "nodeId": "p38_box_1_0",
+            "page": 38
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_23_0",
+      "kind": "selection",
+      "text": "恶搞春原",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_24_0",
+      "kind": "option",
+      "text": "我来假扮",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_24_1",
+      "kind": "option",
+      "text": "除此之外",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 39
+    },
+    {
+      "id": "p39_box_25_0",
+      "kind": "option",
+      "text": "伪女友事件",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "toAnchor": "p39_FAKEGF",
+          "target": {
+            "sectionId": "events/39",
+            "nodeId": "p39_box_0_0",
+            "page": 39
+          },
+          "internal": true
+        }
+      ],
+      "routeBadges": [],
+      "page": 39
+    }
+  ],
+  "edges": [
+    {
+      "id": "p39_box_0_1-p39_box_1_1",
+      "from": "p39_box_0_1",
+      "to": "p39_box_1_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_0_1-p39_box_1_0",
+      "from": "p39_box_0_1",
+      "to": "p39_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_1_0-p39_box_2_0",
+      "from": "p39_box_1_0",
+      "to": "p39_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_1_1-p39_box_2_1",
+      "from": "p39_box_1_1",
+      "to": "p39_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_2_0-p39_box_3_1",
+      "from": "p39_box_2_0",
+      "to": "p39_box_3_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_2_0-p39_box_3_0",
+      "from": "p39_box_2_0",
+      "to": "p39_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_2_1-p39_box_3_2",
+      "from": "p39_box_2_1",
+      "to": "p39_box_3_2",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_2_1-p39_box_3_3",
+      "from": "p39_box_2_1",
+      "to": "p39_box_3_3",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_3_0-p39_box_4_0",
+      "from": "p39_box_3_0",
+      "to": "p39_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_3_1-p39_box_4_1",
+      "from": "p39_box_3_1",
+      "to": "p39_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_3_2-p39_box_6_2",
+      "from": "p39_box_3_2",
+      "to": "p39_box_6_2",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_3_3-p39_box_13_1",
+      "from": "p39_box_3_3",
+      "to": "p39_box_13_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_4_0-p39_box_5_0",
+      "from": "p39_box_4_0",
+      "to": "p39_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_4_0-p39_box_5_1",
+      "from": "p39_box_4_0",
+      "to": "p39_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_5_0-p39_box_6_0",
+      "from": "p39_box_5_0",
+      "to": "p39_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_5_1-p39_box_6_1",
+      "from": "p39_box_5_1",
+      "to": "p39_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_6_2-p39_box_7_1",
+      "from": "p39_box_6_2",
+      "to": "p39_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_6_2-p39_box_7_0",
+      "from": "p39_box_6_2",
+      "to": "p39_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_7_0-p39_box_8_0",
+      "from": "p39_box_7_0",
+      "to": "p39_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_7_1-p39_box_10_0",
+      "from": "p39_box_7_1",
+      "to": "p39_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_8_0-p39_box_9_1",
+      "from": "p39_box_8_0",
+      "to": "p39_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_8_0-p39_box_9_0",
+      "from": "p39_box_8_0",
+      "to": "p39_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_9_0-p39_box_13_0",
+      "from": "p39_box_9_0",
+      "to": "p39_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_9_1-p39_box_10_0",
+      "from": "p39_box_9_1",
+      "to": "p39_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_10_0-p39_box_11_0",
+      "from": "p39_box_10_0",
+      "to": "p39_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_10_0-p39_box_11_1",
+      "from": "p39_box_10_0",
+      "to": "p39_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_11_0-p39_box_13_0",
+      "from": "p39_box_11_0",
+      "to": "p39_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_11_1-p39_box_12_0",
+      "from": "p39_box_11_1",
+      "to": "p39_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_13_0-p39_box_14_0",
+      "from": "p39_box_13_0",
+      "to": "p39_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_13_0-p39_box_14_1",
+      "from": "p39_box_13_0",
+      "to": "p39_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_13_1-p39_box_14_3",
+      "from": "p39_box_13_1",
+      "to": "p39_box_14_3",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_13_1-p39_box_14_2",
+      "from": "p39_box_13_1",
+      "to": "p39_box_14_2",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_14_0-p39_box_18_0",
+      "from": "p39_box_14_0",
+      "to": "p39_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_14_1-p39_box_15_0",
+      "from": "p39_box_14_1",
+      "to": "p39_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_14_2-p39_box_15_0",
+      "from": "p39_box_14_2",
+      "to": "p39_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_14_3-p39_box_18_1",
+      "from": "p39_box_14_3",
+      "to": "p39_box_18_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_15_0-p39_box_16_0",
+      "from": "p39_box_15_0",
+      "to": "p39_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_15_0-p39_box_16_1",
+      "from": "p39_box_15_0",
+      "to": "p39_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_16_0-p39_box_18_0",
+      "from": "p39_box_16_0",
+      "to": "p39_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_16_1-p39_box_17_0",
+      "from": "p39_box_16_1",
+      "to": "p39_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_18_0-p39_box_19_0",
+      "from": "p39_box_18_0",
+      "to": "p39_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_18_0-p39_box_19_1",
+      "from": "p39_box_18_0",
+      "to": "p39_box_19_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_18_1-p39_box_19_3",
+      "from": "p39_box_18_1",
+      "to": "p39_box_19_3",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_18_1-p39_box_19_2",
+      "from": "p39_box_18_1",
+      "to": "p39_box_19_2",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_19_0-p39_box_25_0",
+      "from": "p39_box_19_0",
+      "to": "p39_box_25_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_19_1-p39_box_20_0",
+      "from": "p39_box_19_1",
+      "to": "p39_box_20_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_19_2-p39_box_20_0",
+      "from": "p39_box_19_2",
+      "to": "p39_box_20_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_19_3-p39_box_23_0",
+      "from": "p39_box_19_3",
+      "to": "p39_box_23_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_20_0-p39_box_21_0",
+      "from": "p39_box_20_0",
+      "to": "p39_box_21_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_20_0-p39_box_21_1",
+      "from": "p39_box_20_0",
+      "to": "p39_box_21_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_21_0-p39_box_22_0",
+      "from": "p39_box_21_0",
+      "to": "p39_box_22_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_21_1-p39_box_23_0",
+      "from": "p39_box_21_1",
+      "to": "p39_box_23_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_23_0-p39_box_24_1",
+      "from": "p39_box_23_0",
+      "to": "p39_box_24_1",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_23_0-p39_box_24_0",
+      "from": "p39_box_23_0",
+      "to": "p39_box_24_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_24_0-p39_box_25_0",
+      "from": "p39_box_24_0",
+      "to": "p39_box_25_0",
+      "source": "direct"
+    },
+    {
+      "id": "p39_box_24_1-p39_box_25_0",
+      "from": "p39_box_24_1",
+      "to": "p39_box_25_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p39_box_4_1",
+      "kind": "gotopage",
+      "toPage": 38,
+      "toAnchor": "p38_retFAKEGF",
+      "target": {
+        "sectionId": "sunohara/38",
+        "nodeId": "p38_box_1_0",
+        "page": 38
+      },
+      "internal": false
+    },
+    {
+      "from": "p39_box_6_1",
+      "kind": "gotopage",
+      "toPage": 38,
+      "toAnchor": "p38_retFAKEGF",
+      "target": {
+        "sectionId": "sunohara/38",
+        "nodeId": "p38_box_1_0",
+        "page": 38
+      },
+      "internal": false
+    },
+    {
+      "from": "p39_box_12_0",
+      "kind": "gotopage",
+      "toPage": 38,
+      "toAnchor": "p38_retFAKEGF",
+      "target": {
+        "sectionId": "sunohara/38",
+        "nodeId": "p38_box_1_0",
+        "page": 38
+      },
+      "internal": false
+    },
+    {
+      "from": "p39_box_17_0",
+      "kind": "gotopage",
+      "toPage": 38,
+      "toAnchor": "p38_retFAKEGF",
+      "target": {
+        "sectionId": "sunohara/38",
+        "nodeId": "p38_box_1_0",
+        "page": 38
+      },
+      "internal": false
+    },
+    {
+      "from": "p39_box_22_0",
+      "kind": "gotopage",
+      "toPage": 38,
+      "toAnchor": "p38_retFAKEGF",
+      "target": {
+        "sectionId": "sunohara/38",
+        "nodeId": "p38_box_1_0",
+        "page": 38
+      },
+      "internal": false
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "sectionId": "gunfight/60",
+  "route": "gunfight",
+  "title": "4月26日～4月27日",
+  "subtitle": "April 26th~April 27th",
+  "sourcePages": [
+    60
+  ],
+  "nodes": [
+    {
+      "id": "p60_box_0_0",
+      "kind": "date",
+      "text": "4月26日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_1_0",
+      "kind": "selection",
+      "text": "关于幽灵的话题",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_2_0",
+      "kind": "option",
+      "text": "问问看",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_2_1",
+      "kind": "option",
+      "text": "没兴趣",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_3_0",
+      "kind": "condition",
+      "text": "23日，春原的妹妹打来电话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_4_0",
+      "kind": "selection",
+      "text": "不代他接听",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_4_1",
+      "kind": "selection",
+      "text": "代春原接听",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_5_0",
+      "kind": "condition",
+      "text": "25日，智代攻击的对策",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_6_0",
+      "kind": "selection",
+      "text": "提出了忠告",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_6_1",
+      "kind": "selection",
+      "text": "扣下了扳机",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 60
+    },
+    {
+      "id": "p60_box_7_0",
+      "kind": "condition",
+      "text": "枪战平手",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_8_0",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_8_1",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_9_0",
+      "kind": "date",
+      "text": "4月27日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_10_0",
+      "kind": "condition",
+      "text": "公共 BAD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_11_0",
+      "kind": "date",
+      "text": "4月27日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_12_0",
+      "kind": "option",
+      "text": "幻想世界（七）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 60
+    },
+    {
+      "id": "p60_box_13_0",
+      "kind": "date",
+      "text": "4月28日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 61,
+          "target": {
+            "sectionId": "gunfight/61",
+            "nodeId": "p61_box_0_0",
+            "page": 61
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第61页",
+      "routeBadges": [],
+      "page": 60
+    }
+  ],
+  "edges": [
+    {
+      "id": "p60_box_0_0-p60_box_1_0",
+      "from": "p60_box_0_0",
+      "to": "p60_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_1_0-p60_box_2_0",
+      "from": "p60_box_1_0",
+      "to": "p60_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_1_0-p60_box_2_1",
+      "from": "p60_box_1_0",
+      "to": "p60_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_2_0-p60_box_3_0",
+      "from": "p60_box_2_0",
+      "to": "p60_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_2_1-p60_box_3_0",
+      "from": "p60_box_2_1",
+      "to": "p60_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_3_0-p60_box_4_0",
+      "from": "p60_box_3_0",
+      "to": "p60_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_3_0-p60_box_4_1",
+      "from": "p60_box_3_0",
+      "to": "p60_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_4_0-p60_box_5_0",
+      "from": "p60_box_4_0",
+      "to": "p60_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_4_1-p60_box_10_0",
+      "from": "p60_box_4_1",
+      "to": "p60_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_5_0-p60_box_6_0",
+      "from": "p60_box_5_0",
+      "to": "p60_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_5_0-p60_box_6_1",
+      "from": "p60_box_5_0",
+      "to": "p60_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_6_0-p60_box_7_0",
+      "from": "p60_box_6_0",
+      "to": "p60_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_6_1-p60_box_10_0",
+      "from": "p60_box_6_1",
+      "to": "p60_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_7_0-p60_box_8_0",
+      "from": "p60_box_7_0",
+      "to": "p60_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_7_0-p60_box_8_1",
+      "from": "p60_box_7_0",
+      "to": "p60_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_8_0-p60_box_9_0",
+      "from": "p60_box_8_0",
+      "to": "p60_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_8_1-p60_box_10_0",
+      "from": "p60_box_8_1",
+      "to": "p60_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_11_0-p60_box_12_0",
+      "from": "p60_box_11_0",
+      "to": "p60_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_12_0-p60_box_13_0",
+      "from": "p60_box_12_0",
+      "to": "p60_box_13_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p60_box_13_0",
+      "kind": "gotopage",
+      "toPage": 61,
+      "target": {
+        "sectionId": "gunfight/61",
+        "nodeId": "p61_box_0_0",
+        "page": 61
+      },
+      "internal": false
+    }
+  ]
+}

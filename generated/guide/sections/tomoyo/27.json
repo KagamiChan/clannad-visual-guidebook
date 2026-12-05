@@ -1,0 +1,360 @@
+{
+  "sectionId": "tomoyo/27",
+  "route": "tomoyo",
+  "title": "4月25日～5月2日",
+  "subtitle": "April 25st~May 2nd",
+  "sourcePages": [
+    27
+  ],
+  "nodes": [
+    {
+      "id": "p27_box_0_0",
+      "kind": "date",
+      "text": "4月25日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_1_0",
+      "kind": "selection",
+      "text": "早晨朋也被智代唤醒",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_2_0",
+      "kind": "option",
+      "text": "开始准备",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_2_1",
+      "kind": "option",
+      "text": "坚持要求接吻",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_3_0",
+      "kind": "date",
+      "text": "4月26日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_4_0",
+      "kind": "date",
+      "text": "4月26日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_5_0",
+      "kind": "selection",
+      "text": "选择约会吃饭的地方",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "选择约会吃饭的地方",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [],
+        "events": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "幸村参与64HIT（前提为已完成过幸村线）",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "在食堂里吃",
+                "style": "-"
+              }
+            ],
+            "events": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNote": "幸村参与64HIT（前提为已完成过幸村线）"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_6_0",
+      "kind": "option",
+      "text": "去外面吃",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_6_1",
+      "kind": "option",
+      "text": "在食堂里吃",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_7_0",
+      "kind": "date",
+      "text": "5月2日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_8_0",
+      "kind": "date",
+      "text": "5月2日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_9_0",
+      "kind": "selection",
+      "text": "朋也对智代的幻想（一）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_10_0",
+      "kind": "option",
+      "text": "那么，不如现在…",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_10_1",
+      "kind": "option",
+      "text": "那你也想象一下吧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_11_0",
+      "kind": "selection",
+      "text": "奇怪的要求",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_12_0",
+      "kind": "option",
+      "text": "做色色的事情",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_12_1",
+      "kind": "option",
+      "text": "做柔软体操",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 27
+    },
+    {
+      "id": "p27_box_13_0",
+      "kind": "date",
+      "text": "5月3日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 28,
+          "target": {
+            "sectionId": "tomoyo/28",
+            "nodeId": "p28_box_0_0",
+            "page": 28
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第28页",
+      "routeBadges": [],
+      "page": 27
+    }
+  ],
+  "edges": [
+    {
+      "id": "p27_box_0_0-p27_box_1_0",
+      "from": "p27_box_0_0",
+      "to": "p27_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_1_0-p27_box_2_0",
+      "from": "p27_box_1_0",
+      "to": "p27_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_1_0-p27_box_2_1",
+      "from": "p27_box_1_0",
+      "to": "p27_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_2_0-p27_box_3_0",
+      "from": "p27_box_2_0",
+      "to": "p27_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_2_1-p27_box_3_0",
+      "from": "p27_box_2_1",
+      "to": "p27_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_4_0-p27_box_5_0",
+      "from": "p27_box_4_0",
+      "to": "p27_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_5_0-p27_box_6_0",
+      "from": "p27_box_5_0",
+      "to": "p27_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_5_0-p27_box_6_1",
+      "from": "p27_box_5_0",
+      "to": "p27_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_6_0-p27_box_7_0",
+      "from": "p27_box_6_0",
+      "to": "p27_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_6_1-p27_box_7_0",
+      "from": "p27_box_6_1",
+      "to": "p27_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_8_0-p27_box_9_0",
+      "from": "p27_box_8_0",
+      "to": "p27_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_9_0-p27_box_10_0",
+      "from": "p27_box_9_0",
+      "to": "p27_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_9_0-p27_box_10_1",
+      "from": "p27_box_9_0",
+      "to": "p27_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_10_0-p27_box_11_0",
+      "from": "p27_box_10_0",
+      "to": "p27_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_10_1-p27_box_13_0",
+      "from": "p27_box_10_1",
+      "to": "p27_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_11_0-p27_box_12_0",
+      "from": "p27_box_11_0",
+      "to": "p27_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_11_0-p27_box_12_1",
+      "from": "p27_box_11_0",
+      "to": "p27_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_12_0-p27_box_13_0",
+      "from": "p27_box_12_0",
+      "to": "p27_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p27_box_12_1-p27_box_13_0",
+      "from": "p27_box_12_1",
+      "to": "p27_box_13_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p27_box_13_0",
+      "kind": "gotopage",
+      "toPage": 28,
+      "target": {
+        "sectionId": "tomoyo/28",
+        "nodeId": "p28_box_0_0",
+        "page": 28
+      },
+      "internal": false
+    }
+  ]
+}

@@ -1,0 +1,1357 @@
+{
+  "sectionId": "events/47",
+  "route": "events",
+  "title": "特别授课教师推选",
+  "subtitle": "Election for Teacher of Special Class",
+  "sourcePages": [
+    47
+  ],
+  "nodes": [
+    {
+      "id": "p47_box_0_0",
+      "kind": "title_badge",
+      "text": "教师推选",
+      "anchors": [
+        "p47_STCHR"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p47_box_0_1",
+      "page": 47
+    },
+    {
+      "id": "p47_box_0_1",
+      "kind": "selection",
+      "text": "猜拳胜负（一回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_1_0",
+      "kind": "option",
+      "text": "剪子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_1_1",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_1_2",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_2_0",
+      "kind": "selection",
+      "text": "朋也 VS 渚（一回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_2_1",
+      "kind": "quit",
+      "text": "渚充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_3_0",
+      "kind": "option",
+      "text": "剪子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_3_1",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_3_2",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_4_0",
+      "kind": "quit",
+      "text": "渚充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_4_1",
+      "kind": "selection",
+      "text": "朋也 VS 渚（二回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_4_2",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_5_0",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_5_1",
+      "kind": "option",
+      "text": "剪子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_5_2",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_6_0",
+      "kind": "quit",
+      "text": "渚充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_6_1",
+      "kind": "selection",
+      "text": "朋也 VS 渚（三回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_6_2",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_7_0",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_7_1",
+      "kind": "option",
+      "text": "剪子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_7_2",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_8_0",
+      "kind": "quit",
+      "text": "渚充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_8_1",
+      "kind": "selection",
+      "text": "朋也 VS 渚（四回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_8_2",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_9_0",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_9_1",
+      "kind": "option",
+      "text": "剪子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_9_2",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_10_0",
+      "kind": "quit",
+      "text": "渚充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_10_1",
+      "kind": "selection",
+      "text": "朋也 VS 渚（五回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_10_2",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_11_0",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_11_1",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_12_0",
+      "kind": "quit",
+      "text": "渚充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_12_1",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_12_2",
+      "kind": "selection",
+      "text": "猜拳胜负（二回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_13_0",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_13_1",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_13_2",
+      "kind": "option",
+      "text": "剪子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_14_0",
+      "kind": "quit",
+      "text": "春原充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_14_1",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_14_2",
+      "kind": "selection",
+      "text": "猜拳胜负（三回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_15_0",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_15_1",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_15_2",
+      "kind": "option",
+      "text": "剪子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_16_0",
+      "kind": "quit",
+      "text": "春原充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_16_1",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_16_2",
+      "kind": "selection",
+      "text": "猜拳胜负（四回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_17_0",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_17_1",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_17_2",
+      "kind": "option",
+      "text": "剪子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_18_0",
+      "kind": "quit",
+      "text": "春原充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_18_1",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_18_2",
+      "kind": "selection",
+      "text": "猜拳胜负（五回目）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_19_0",
+      "kind": "option",
+      "text": "石头",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_19_1",
+      "kind": "option",
+      "text": "布",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_20_0",
+      "kind": "quit",
+      "text": "春原充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    },
+    {
+      "id": "p47_box_20_1",
+      "kind": "quit",
+      "text": "朋也充当教师",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "toAnchor": "p45_retSTCHR",
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_7_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 47
+    }
+  ],
+  "edges": [
+    {
+      "id": "p47_box_0_1-p47_box_1_1",
+      "from": "p47_box_0_1",
+      "to": "p47_box_1_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_0_1-p47_box_1_0",
+      "from": "p47_box_0_1",
+      "to": "p47_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_0_1-p47_box_1_2",
+      "from": "p47_box_0_1",
+      "to": "p47_box_1_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_1_0-p47_box_2_0",
+      "from": "p47_box_1_0",
+      "to": "p47_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_1_1-p47_box_2_1",
+      "from": "p47_box_1_1",
+      "to": "p47_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_1_2-p47_box_12_2",
+      "from": "p47_box_1_2",
+      "to": "p47_box_12_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_2_0-p47_box_3_1",
+      "from": "p47_box_2_0",
+      "to": "p47_box_3_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_2_0-p47_box_3_0",
+      "from": "p47_box_2_0",
+      "to": "p47_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_2_0-p47_box_3_2",
+      "from": "p47_box_2_0",
+      "to": "p47_box_3_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_3_0-p47_box_4_0",
+      "from": "p47_box_3_0",
+      "to": "p47_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_3_1-p47_box_4_1",
+      "from": "p47_box_3_1",
+      "to": "p47_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_3_2-p47_box_4_2",
+      "from": "p47_box_3_2",
+      "to": "p47_box_4_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_4_1-p47_box_5_1",
+      "from": "p47_box_4_1",
+      "to": "p47_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_4_1-p47_box_5_0",
+      "from": "p47_box_4_1",
+      "to": "p47_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_4_1-p47_box_5_2",
+      "from": "p47_box_4_1",
+      "to": "p47_box_5_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_5_0-p47_box_6_0",
+      "from": "p47_box_5_0",
+      "to": "p47_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_5_1-p47_box_6_1",
+      "from": "p47_box_5_1",
+      "to": "p47_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_5_2-p47_box_6_2",
+      "from": "p47_box_5_2",
+      "to": "p47_box_6_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_6_1-p47_box_7_1",
+      "from": "p47_box_6_1",
+      "to": "p47_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_6_1-p47_box_7_0",
+      "from": "p47_box_6_1",
+      "to": "p47_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_6_1-p47_box_7_2",
+      "from": "p47_box_6_1",
+      "to": "p47_box_7_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_7_0-p47_box_8_0",
+      "from": "p47_box_7_0",
+      "to": "p47_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_7_1-p47_box_8_1",
+      "from": "p47_box_7_1",
+      "to": "p47_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_7_2-p47_box_8_2",
+      "from": "p47_box_7_2",
+      "to": "p47_box_8_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_8_1-p47_box_9_1",
+      "from": "p47_box_8_1",
+      "to": "p47_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_8_1-p47_box_9_0",
+      "from": "p47_box_8_1",
+      "to": "p47_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_8_1-p47_box_9_2",
+      "from": "p47_box_8_1",
+      "to": "p47_box_9_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_9_0-p47_box_10_0",
+      "from": "p47_box_9_0",
+      "to": "p47_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_9_1-p47_box_10_1",
+      "from": "p47_box_9_1",
+      "to": "p47_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_9_2-p47_box_10_2",
+      "from": "p47_box_9_2",
+      "to": "p47_box_10_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_10_1-p47_box_11_0",
+      "from": "p47_box_10_1",
+      "to": "p47_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_10_1-p47_box_11_1",
+      "from": "p47_box_10_1",
+      "to": "p47_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_11_0-p47_box_12_0",
+      "from": "p47_box_11_0",
+      "to": "p47_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_11_1-p47_box_12_1",
+      "from": "p47_box_11_1",
+      "to": "p47_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_12_2-p47_box_13_2",
+      "from": "p47_box_12_2",
+      "to": "p47_box_13_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_12_2-p47_box_13_1",
+      "from": "p47_box_12_2",
+      "to": "p47_box_13_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_12_2-p47_box_13_0",
+      "from": "p47_box_12_2",
+      "to": "p47_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_13_0-p47_box_14_0",
+      "from": "p47_box_13_0",
+      "to": "p47_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_13_1-p47_box_14_1",
+      "from": "p47_box_13_1",
+      "to": "p47_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_13_2-p47_box_14_2",
+      "from": "p47_box_13_2",
+      "to": "p47_box_14_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_14_2-p47_box_15_2",
+      "from": "p47_box_14_2",
+      "to": "p47_box_15_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_14_2-p47_box_15_1",
+      "from": "p47_box_14_2",
+      "to": "p47_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_14_2-p47_box_15_0",
+      "from": "p47_box_14_2",
+      "to": "p47_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_15_0-p47_box_16_0",
+      "from": "p47_box_15_0",
+      "to": "p47_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_15_1-p47_box_16_1",
+      "from": "p47_box_15_1",
+      "to": "p47_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_15_2-p47_box_16_2",
+      "from": "p47_box_15_2",
+      "to": "p47_box_16_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_16_2-p47_box_17_2",
+      "from": "p47_box_16_2",
+      "to": "p47_box_17_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_16_2-p47_box_17_1",
+      "from": "p47_box_16_2",
+      "to": "p47_box_17_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_16_2-p47_box_17_0",
+      "from": "p47_box_16_2",
+      "to": "p47_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_17_0-p47_box_18_0",
+      "from": "p47_box_17_0",
+      "to": "p47_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_17_1-p47_box_18_1",
+      "from": "p47_box_17_1",
+      "to": "p47_box_18_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_17_2-p47_box_18_2",
+      "from": "p47_box_17_2",
+      "to": "p47_box_18_2",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_18_2-p47_box_19_1",
+      "from": "p47_box_18_2",
+      "to": "p47_box_19_1",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_18_2-p47_box_19_0",
+      "from": "p47_box_18_2",
+      "to": "p47_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_19_0-p47_box_20_0",
+      "from": "p47_box_19_0",
+      "to": "p47_box_20_0",
+      "source": "direct"
+    },
+    {
+      "id": "p47_box_19_1-p47_box_20_1",
+      "from": "p47_box_19_1",
+      "to": "p47_box_20_1",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p47_box_0_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_2_1",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_4_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_4_2",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_6_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_6_2",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_8_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_8_2",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_10_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_10_2",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_12_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_12_1",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_14_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_14_1",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_16_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_16_1",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_18_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_18_1",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_20_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    },
+    {
+      "from": "p47_box_20_1",
+      "kind": "gotopage",
+      "toPage": 45,
+      "toAnchor": "p45_retSTCHR",
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_7_0",
+        "page": 45
+      },
+      "internal": false
+    }
+  ]
+}

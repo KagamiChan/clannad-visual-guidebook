@@ -1,0 +1,1180 @@
+{
+  "sectionId": "public/2",
+  "route": "public",
+  "title": "4月15日",
+  "subtitle": "April 15th",
+  "sourcePages": [
+    2
+  ],
+  "nodes": [
+    {
+      "id": "p2_box_0_0",
+      "kind": "date",
+      "text": "4月15日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_1_0",
+      "kind": "selection",
+      "text": "面对泪水打转的椋",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "面对泪水打转的椋",
+        "summary": "早晨，心情不爽的朋也对前来发通知并作善意提醒的班长藤林椋说了过分的话……",
+        "caution": "在CLANNAD中，选择分支每个选项都会对日后剧情的内容产生不同的影响，但不一定都改变剧情的走向。",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "道歉"
+          },
+          {
+            "text": "，则进入藤林姐妹的线路，但17日逃课后不会触发一之濑琴美的剧情而无法继续琴美线。因此，攻略琴美线时须选择"
+          },
+          {
+            "color": "red",
+            "text": "无视"
+          },
+          {
+            "text": "。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "椋成为3对3篮球赛候选",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "无视",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNote": "椋成为3对3篮球赛候选"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_2_0",
+      "kind": "option",
+      "text": "道歉",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "杏",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "椋",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_2_1",
+      "kind": "option",
+      "text": "无视",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "杏",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "椋",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "enter"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_3_0",
+      "kind": "selection",
+      "text": "上午、英语语法课",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "2",
+        "title": "上午、英语语法课",
+        "summary": "无聊的学习生活仍在继续，下一节英语语法课，朋也决定是否逃课来打发时间。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "逃课"
+          },
+          {
+            "text": "，则15日顺利进入一之濑琴美的剧情；若选择"
+          },
+          {
+            "color": "red",
+            "text": "认认真真上课"
+          },
+          {
+            "text": "，则16日还有最后一次认识琴美的机会。15日逃课后，16日的机会就会消失，简而言之，两次机会您只能把握一次。若在之前的分支"
+          },
+          {
+            "color": "blue",
+            "text": "面对泪水打转的椋"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "道歉"
+          },
+          {
+            "text": "，17日即强制退出琴美线。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_4_0",
+      "kind": "option",
+      "text": "逃课",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_4_1",
+      "kind": "option",
+      "text": "认认真真上课",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_5_0",
+      "kind": "selection",
+      "text": "被奇怪的女孩邀请吃便当",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "3",
+        "title": "图书馆，被奇怪的女孩邀请吃便当",
+        "summary": "",
+        "caution": "琴美线是CLANNAD中唯一有好感度系统的线路。请注意不要让好感度过低，否则后续剧情会增加一些可能导致BAD ENDING的选择分支。每次选择了正确的选项之后都能使好感度上升1点。",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "eventNote": "琴美好感度上升1点",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "吃",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNote": "琴美好感度上升1点"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_6_0",
+      "kind": "option",
+      "text": "吃",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_6_1",
+      "kind": "option",
+      "text": "不吃",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_7_0",
+      "kind": "selection",
+      "text": "中午，庭院中的少女",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "4",
+        "title": "庭院中孤单的少女",
+        "summary": "午休时间，朋也在走廊上，看到庭院中独自一人坐着的少女。没错，就是连续两天在坡道上遇见的那个女孩。孤单的她好像并没有朋友的陪伴……",
+        "caution": "CLANNAD中，渚线和风子线在公共剧情中重叠部分相对各自与其它线路之间要多很多。它们是关系比较紧密的两条线。除此之外，还有藤林姐妹线和柊胜平线；坂上智代线和相乐美佐枝线。",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "到庭院去"
+          },
+          {
+            "text": "并且接下来的分支选择"
+          },
+          {
+            "color": "red",
+            "text": "再继续谈话"
+          },
+          {
+            "text": "，则进入古河渚和伊吹风子的线路，同时这又是琴美线的必选项和能够达成智代线GOOD ENDING的必要前提。"
+          }
+        ],
+        "events": [
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "渚有条件参与64HIT、有纪宁的咒语、体育仓库事件和伪女友事件；秋生有条件参与体育仓库事件。",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "到庭院去",
+                "style": "+"
+              },
+              {
+                "text": "再继续谈话",
+                "style": "-"
+              }
+            ],
+            "events": [
+              true,
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNote": "渚有条件参与64HIT、有纪宁的咒语、体育仓库事件和伪女友事件；秋生有条件参与体育仓库事件。"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_8_0",
+      "kind": "option",
+      "text": "到庭院去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_8_1",
+      "kind": "option",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_9_0",
+      "kind": "selection",
+      "text": "庭院中与少女的谈话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_10_0",
+      "kind": "option",
+      "text": "再继续谈话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_10_1",
+      "kind": "option",
+      "text": "是时候离开了",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_11_0",
+      "kind": "selection",
+      "text": "校门附近的骚动",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "5",
+        "title": "校门前的骚动，平息骚动的神秘女生",
+        "summary": "下午，校门口传来嘈杂声，是工业学校的学生的上门挑衅。此时，一位银发女生在众人的注视下出场了，并在片刻间平息了骚动。好事的春原决定会她一会……",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "继续看下去"
+          },
+          {
+            "text": "并在接下来的分支选择"
+          },
+          {
+            "color": "red",
+            "text": "我也对此颇感兴趣"
+          },
+          {
+            "text": "，则进入坂上智代线。若在之前的分支"
+          },
+          {
+            "color": "blue",
+            "text": "中午、庭院中的少女"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "不去管她"
+          },
+          {
+            "text": "，之后将无法达成智代线GOOD ENDING。"
+          }
+        ],
+        "events": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "eventNote": "智代有条件参与有纪宁的咒语、体育仓库事件、3对3篮球赛、伪女友事件和毕业典礼；业余棒球进入必选",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "继续看下去",
+                "style": "+"
+              },
+              {
+                "text": "我对此也颇感兴趣",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              true
+            ],
+            "eventNote": "智代有条件参与有纪宁的咒语、体育仓库事件、3对3篮球赛、伪女友事件和毕业典礼；业余棒球进入必选"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_12_0",
+      "kind": "option",
+      "text": "继续看下去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_12_1",
+      "kind": "option",
+      "text": "出去避难",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_13_0",
+      "kind": "selection",
+      "text": "平息骚动的神秘女生",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_14_0",
+      "kind": "option",
+      "text": "我对此也颇感兴趣",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_14_1",
+      "kind": "option",
+      "text": "我对此毫无兴趣",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_15_0",
+      "kind": "condition",
+      "text": "中午，庭院中与少女的谈话",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "6",
+        "title": "条件选择分支",
+        "summary": "",
+        "caution": "这是游戏中第一次遇到条件选择分支的地方。大多数情况下，我们以是否进入某条线路作为判断条件。CLANNAD中，这种情况是很普遍的。但在某些情况下，只能用特定日期的特定选择来表述。您在攻略时，应当注意每个选择项旁所给出的角标提示，并作适当记录，来确定目前处于哪些角色的线路之中以防止出错。",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_16_0",
+      "kind": "selection",
+      "text": "再继续谈话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_16_1",
+      "kind": "selection",
+      "text": "是时候离开了",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_17_0",
+      "kind": "selection",
+      "text": "回想起中午庭院中的女生",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "7",
+        "title": "回想起中午庭院中的女生",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [],
+        "events": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "eventNote": "渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "在意",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true
+            ],
+            "eventNote": "渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_18_0",
+      "kind": "option",
+      "text": "在意",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_18_1",
+      "kind": "option",
+      "text": "不在意",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_19_0",
+      "kind": "selection",
+      "text": "宿舍走廊遇见美佐枝",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "8",
+        "title": "宿舍走廊遇见美佐枝",
+        "summary": "放学后照例来到春原宿舍楼的朋也，在走廊上遇到了正追赶捣乱学生的宿舍管理员——相乐美佐枝。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "向她搭话"
+          },
+          {
+            "text": "，则进入相乐美佐枝线。"
+          }
+        ],
+        "events": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "eventNote": "美佐枝有条件参与有纪宁的咒语、3对3篮球赛和毕业典礼。",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "向她搭话",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true
+            ],
+            "eventNote": "美佐枝有条件参与有纪宁的咒语、3对3篮球赛和毕业典礼。"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_20_0",
+      "kind": "option",
+      "text": "向她搭话",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_20_1",
+      "kind": "option",
+      "text": "不去管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "id": "p2_box_21_0",
+      "kind": "option",
+      "text": "幻想世界（一）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "9",
+        "title": "幻想世界",
+        "summary": "",
+        "caution": "在CLANNAD中，幻想世界是一部分特殊的剧情。幻想世界体现了CLANNAD的背景世界观，是有别于游戏中现实世界的另一个世界，且与渚线路有紧密的联系。幻想世界全篇共十二章，其中在学园篇最多出现十章，后两章将在AFTER STORY中，其作用将在AFTER STORY时得到体现。只有在攻略渚线时，您才能看到完整的幻想世界学园篇部分。幻想世界中没有选择分支。",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 2
+    },
+    {
+      "id": "p2_box_22_0",
+      "kind": "date",
+      "text": "4月16日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 3,
+          "target": {
+            "sectionId": "public/3",
+            "nodeId": "p3_box_0_0",
+            "page": 3
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第3页",
+      "routeBadges": [],
+      "page": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "p2_box_0_0-p2_box_1_0",
+      "from": "p2_box_0_0",
+      "to": "p2_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_1_0-p2_box_2_0",
+      "from": "p2_box_1_0",
+      "to": "p2_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_1_0-p2_box_2_1",
+      "from": "p2_box_1_0",
+      "to": "p2_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_2_0-p2_box_3_0",
+      "from": "p2_box_2_0",
+      "to": "p2_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_2_1-p2_box_3_0",
+      "from": "p2_box_2_1",
+      "to": "p2_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_3_0-p2_box_4_0",
+      "from": "p2_box_3_0",
+      "to": "p2_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_3_0-p2_box_4_1",
+      "from": "p2_box_3_0",
+      "to": "p2_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_4_0-p2_box_5_0",
+      "from": "p2_box_4_0",
+      "to": "p2_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_4_1-p2_box_7_0",
+      "from": "p2_box_4_1",
+      "to": "p2_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_5_0-p2_box_6_0",
+      "from": "p2_box_5_0",
+      "to": "p2_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_5_0-p2_box_6_1",
+      "from": "p2_box_5_0",
+      "to": "p2_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_6_0-p2_box_7_0",
+      "from": "p2_box_6_0",
+      "to": "p2_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_6_1-p2_box_7_0",
+      "from": "p2_box_6_1",
+      "to": "p2_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_7_0-p2_box_8_0",
+      "from": "p2_box_7_0",
+      "to": "p2_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_7_0-p2_box_8_1",
+      "from": "p2_box_7_0",
+      "to": "p2_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_8_0-p2_box_9_0",
+      "from": "p2_box_8_0",
+      "to": "p2_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_8_1-p2_box_11_0",
+      "from": "p2_box_8_1",
+      "to": "p2_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_9_0-p2_box_10_0",
+      "from": "p2_box_9_0",
+      "to": "p2_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_9_0-p2_box_10_1",
+      "from": "p2_box_9_0",
+      "to": "p2_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_10_0-p2_box_11_0",
+      "from": "p2_box_10_0",
+      "to": "p2_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_10_1-p2_box_11_0",
+      "from": "p2_box_10_1",
+      "to": "p2_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_11_0-p2_box_12_0",
+      "from": "p2_box_11_0",
+      "to": "p2_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_11_0-p2_box_12_1",
+      "from": "p2_box_11_0",
+      "to": "p2_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_12_0-p2_box_13_0",
+      "from": "p2_box_12_0",
+      "to": "p2_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_12_1-p2_box_15_0",
+      "from": "p2_box_12_1",
+      "to": "p2_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_13_0-p2_box_14_0",
+      "from": "p2_box_13_0",
+      "to": "p2_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_13_0-p2_box_14_1",
+      "from": "p2_box_13_0",
+      "to": "p2_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_14_0-p2_box_15_0",
+      "from": "p2_box_14_0",
+      "to": "p2_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_14_1-p2_box_15_0",
+      "from": "p2_box_14_1",
+      "to": "p2_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_15_0-p2_box_16_0",
+      "from": "p2_box_15_0",
+      "to": "p2_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_15_0-p2_box_16_1",
+      "from": "p2_box_15_0",
+      "to": "p2_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_16_0-p2_box_17_0",
+      "from": "p2_box_16_0",
+      "to": "p2_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_16_1-p2_box_19_0",
+      "from": "p2_box_16_1",
+      "to": "p2_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_17_0-p2_box_18_0",
+      "from": "p2_box_17_0",
+      "to": "p2_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_17_0-p2_box_18_1",
+      "from": "p2_box_17_0",
+      "to": "p2_box_18_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_18_0-p2_box_19_0",
+      "from": "p2_box_18_0",
+      "to": "p2_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_18_1-p2_box_19_0",
+      "from": "p2_box_18_1",
+      "to": "p2_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_19_0-p2_box_20_0",
+      "from": "p2_box_19_0",
+      "to": "p2_box_20_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_19_0-p2_box_20_1",
+      "from": "p2_box_19_0",
+      "to": "p2_box_20_1",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_20_0-p2_box_21_0",
+      "from": "p2_box_20_0",
+      "to": "p2_box_21_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_20_1-p2_box_21_0",
+      "from": "p2_box_20_1",
+      "to": "p2_box_21_0",
+      "source": "direct"
+    },
+    {
+      "id": "p2_box_21_0-p2_box_22_0",
+      "from": "p2_box_21_0",
+      "to": "p2_box_22_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p2_box_22_0",
+      "kind": "gotopage",
+      "toPage": 3,
+      "target": {
+        "sectionId": "public/3",
+        "nodeId": "p3_box_0_0",
+        "page": 3
+      },
+      "internal": false
+    }
+  ]
+}

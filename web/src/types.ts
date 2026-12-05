@@ -1,0 +1,81 @@
+export type Pt = { x: number; y: number }
+export type GraphNode = {
+  id: string
+  kind: string
+  text: string
+  page: number
+  dateRole?: string
+  boardId?: string
+  attachedTo?: string
+  asideNotes?: string[]
+  anchors: string[]
+  routeBadges: { side: string; label: string; effect: string }[]
+  jumps: {
+    toPage?: number
+    toAnchor?: string
+    target: { sectionId: string; nodeId: string; page: number }
+  }[]
+  comment?: {
+    number: string
+    title: string
+    summary: string
+    caution: string
+    selectTokens: { text: string; color?: string }[]
+    events: boolean[]
+    eventNote: string
+    optionGroups: {
+      choices: { text: string; style: string }[]
+      events: boolean[]
+      eventNote: string
+    }[]
+  }
+}
+export type Edge = { id: string; from: string; to: string; source: string; legacySegments?: Pt[] }
+export type Section = {
+  sectionId: string
+  route: string
+  title: string
+  subtitle: string
+  sourcePages: number[]
+  nodes: GraphNode[]
+  edges: Edge[]
+  subgraphs: { boardId: string; label?: string; anchor?: string; members: string[] }[]
+}
+export type Manifest = {
+  routes: {
+    id: string
+    label: string
+    sections: { sectionId: string; title: string; sourcePages: number[] }[]
+  }[]
+  anchorIndex: Record<string, { nodeId: string; sectionId: string }>
+  pageIndex: Record<number, string>
+  legacyDays: Record<string, { label: string; candidates: string[] }>
+  searchIndex: { sectionId: string; nodeId: string; text: string; keywords: string }[]
+}
+export type LegacyNode = GraphNode & {
+  legacyRect: { x: number; y: number; width: number; height: number }
+}
+export type LegacyPage = {
+  page: number
+  header: { dateC: string }
+  nodes: LegacyNode[]
+  metadataNodes: LegacyNode[]
+  edges: Edge[]
+  boundaries: { direction: string; point: Pt; connections: { nodeId: string; path: Pt[] }[] }[]
+  continuations: {
+    connections: { nodeId: string; path: Pt[] }[]
+    direction: string
+    point: Pt
+    targetPage: number
+    connectedNodeIds: string[]
+  }[]
+  boards: { y1: number; y2: number; boardId: string }[]
+  corrections: {
+    from: string
+    to: string
+    added?: boolean
+    correctedFrom: string | null
+    source?: string
+  }[]
+}
+

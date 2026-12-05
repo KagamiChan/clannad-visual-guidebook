@@ -1,0 +1,622 @@
+{
+  "page": 55,
+  "legendLines": [],
+  "header": {
+    "route": "nagisa",
+    "routeC": "古河 渚/幸村 俊夫",
+    "routeE": "Nagisa Furukawa / Toshio Yukimura",
+    "dateC": "5月11日",
+    "dateE": "May 11th"
+  },
+  "headerAnchors": [],
+  "nodes": [
+    {
+      "id": "p55_box_0_0",
+      "kind": "date",
+      "text": "5月11日",
+      "dateRole": "entry",
+      "legacyRect": {
+        "x": 844,
+        "y": 169,
+        "width": 112,
+        "height": 57,
+        "upcenter": {
+          "x": 900,
+          "y": 175
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 220
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p55_box_1_0",
+      "kind": "selection",
+      "text": "事发后秋生的动摇",
+      "legacyRect": {
+        "x": 719,
+        "y": 244,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 250
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 280
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p55_box_2_0",
+      "kind": "option",
+      "text": "你是个很棒的父亲",
+      "legacyRect": {
+        "x": 519,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p55_box_2_1",
+      "kind": "option",
+      "text": "你作为父亲真是失职",
+      "legacyRect": {
+        "x": 919,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p55_box_3_0",
+      "kind": "selection",
+      "text": "在舞台上止不住哭泣的渚",
+      "legacyRect": {
+        "x": 519,
+        "y": 394,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 400
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 430
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p55_box_4_0",
+      "kind": "option",
+      "text": "呼喊",
+      "legacyRect": {
+        "x": 319,
+        "y": 484,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 490
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 520
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p55_box_4_1",
+      "kind": "option",
+      "text": "沉默地旁观",
+      "legacyRect": {
+        "x": 719,
+        "y": 484,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 490
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 520
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p55_box_5_0",
+      "kind": "option",
+      "text": "幻想世界（十）",
+      "legacyRect": {
+        "x": 319,
+        "y": 544,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 550
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 580
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p55_box_6_0",
+      "kind": "quit",
+      "text": "渚 BAD ENDING",
+      "legacyRect": {
+        "x": 719,
+        "y": 574,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 580
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 610
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p55_box_7_0",
+      "kind": "quit",
+      "text": "渚 GOOD ENDING",
+      "legacyRect": {
+        "x": 319,
+        "y": 604,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 610
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 640
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    }
+  ],
+  "metadataNodes": [],
+  "wires": [
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 900,
+          "y": 220
+        }
+      ],
+      "from": "p55_box_0_0",
+      "to": "p55_box_1_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 340
+        },
+        {
+          "x": 900,
+          "y": 280
+        }
+      ],
+      "from": "p55_box_1_0",
+      "to": "p55_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 340
+        },
+        {
+          "x": 900,
+          "y": 280
+        }
+      ],
+      "from": "p55_box_1_0",
+      "to": "p55_box_2_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 400
+        },
+        {
+          "x": 700,
+          "y": 370
+        }
+      ],
+      "from": "p55_box_2_0",
+      "to": "p55_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 490
+        },
+        {
+          "x": 700,
+          "y": 430
+        }
+      ],
+      "from": "p55_box_3_0",
+      "to": "p55_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 490
+        },
+        {
+          "x": 700,
+          "y": 430
+        }
+      ],
+      "from": "p55_box_3_0",
+      "to": "p55_box_4_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 550
+        },
+        {
+          "x": 500,
+          "y": 520
+        }
+      ],
+      "from": "p55_box_4_0",
+      "to": "p55_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 580
+        },
+        {
+          "x": 900,
+          "y": 520
+        }
+      ],
+      "from": "p55_box_4_1",
+      "to": "p55_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 580
+        },
+        {
+          "x": 1100,
+          "y": 370
+        }
+      ],
+      "from": "p55_box_2_1",
+      "to": "p55_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 610
+        },
+        {
+          "x": 500,
+          "y": 580
+        }
+      ],
+      "from": "p55_box_5_0",
+      "to": "p55_box_7_0",
+      "jumps": []
+    }
+  ],
+  "boards": [],
+  "corrections": [],
+  "boundaries": [],
+  "edges": [
+    {
+      "id": "p55_box_0_0-p55_box_1_0",
+      "from": "p55_box_0_0",
+      "to": "p55_box_1_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 220
+        },
+        {
+          "x": 900,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "p55_box_1_0-p55_box_2_0",
+      "from": "p55_box_1_0",
+      "to": "p55_box_2_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 280
+        },
+        {
+          "x": 900,
+          "y": 310
+        },
+        {
+          "x": 700,
+          "y": 310
+        },
+        {
+          "x": 700,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p55_box_1_0-p55_box_2_1",
+      "from": "p55_box_1_0",
+      "to": "p55_box_2_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 280
+        },
+        {
+          "x": 900,
+          "y": 310
+        },
+        {
+          "x": 1100,
+          "y": 310
+        },
+        {
+          "x": 1100,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p55_box_2_0-p55_box_3_0",
+      "from": "p55_box_2_0",
+      "to": "p55_box_3_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 370
+        },
+        {
+          "x": 700,
+          "y": 400
+        }
+      ]
+    },
+    {
+      "id": "p55_box_2_1-p55_box_6_0",
+      "from": "p55_box_2_1",
+      "to": "p55_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 370
+        },
+        {
+          "x": 1100,
+          "y": 550
+        },
+        {
+          "x": 900,
+          "y": 550
+        },
+        {
+          "x": 900,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "p55_box_3_0-p55_box_4_0",
+      "from": "p55_box_3_0",
+      "to": "p55_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 430
+        },
+        {
+          "x": 700,
+          "y": 460
+        },
+        {
+          "x": 500,
+          "y": 460
+        },
+        {
+          "x": 500,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "p55_box_3_0-p55_box_4_1",
+      "from": "p55_box_3_0",
+      "to": "p55_box_4_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 430
+        },
+        {
+          "x": 700,
+          "y": 460
+        },
+        {
+          "x": 900,
+          "y": 460
+        },
+        {
+          "x": 900,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "p55_box_4_0-p55_box_5_0",
+      "from": "p55_box_4_0",
+      "to": "p55_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 520
+        },
+        {
+          "x": 500,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "id": "p55_box_4_1-p55_box_6_0",
+      "from": "p55_box_4_1",
+      "to": "p55_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 520
+        },
+        {
+          "x": 900,
+          "y": 550
+        },
+        {
+          "x": 900,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "p55_box_5_0-p55_box_7_0",
+      "from": "p55_box_5_0",
+      "to": "p55_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 580
+        },
+        {
+          "x": 500,
+          "y": 610
+        }
+      ]
+    }
+  ],
+  "continuations": []
+}

@@ -1,0 +1,2615 @@
+{
+  "page": 50,
+  "legendLines": [],
+  "header": {
+    "route": "fuuko",
+    "routeC": "伊吹 风子",
+    "routeE": "Fuuko Ibuki",
+    "dateC": "风子大师（二）",
+    "dateE": "Fuuko Master~Part 2"
+  },
+  "headerAnchors": [],
+  "nodes": [
+    {
+      "id": "p50_box_0_0",
+      "kind": "title_badge",
+      "text": "风子大师（七）",
+      "legacyRect": {
+        "x": 19,
+        "y": 184,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 200,
+          "y": 190
+        },
+        "lowercenter": {
+          "x": 200,
+          "y": 220
+        }
+      },
+      "anchors": [
+        "p50_KFMT7"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 44,
+          "toAnchor": "p44_retKFMT7"
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p50_box_0_1"
+    },
+    {
+      "id": "p50_box_0_1",
+      "kind": "condition",
+      "text": "24日，风子陷入幻想（四）",
+      "legacyRect": {
+        "x": 719,
+        "y": 184,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 190
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 220
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_1_0",
+      "kind": "selection",
+      "text": "恶作剧",
+      "legacyRect": {
+        "x": 419,
+        "y": 274,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 280
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 310
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_1_1",
+      "kind": "selection",
+      "text": "不去管她",
+      "legacyRect": {
+        "x": 1019,
+        "y": 274,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1200,
+          "y": 280
+        },
+        "lowercenter": {
+          "x": 1200,
+          "y": 310
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ]
+    },
+    {
+      "id": "p50_box_2_0",
+      "kind": "selection",
+      "text": "风子陷入幻想（五）",
+      "legacyRect": {
+        "x": 419,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_3_0",
+      "kind": "option",
+      "text": "恶作剧",
+      "legacyRect": {
+        "x": 119,
+        "y": 424,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 430
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 460
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_3_1",
+      "kind": "option",
+      "text": "算了",
+      "legacyRect": {
+        "x": 719,
+        "y": 424,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 430
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 460
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_4_0",
+      "kind": "selection",
+      "text": "风子恶作剧（六）",
+      "legacyRect": {
+        "x": 119,
+        "y": 484,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 490
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 520
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "5",
+        "title": "风子恶作剧（六）",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "本日，若选择"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "或"
+          },
+          {
+            "color": "red",
+            "text": "找别人装扮自己"
+          },
+          {
+            "text": "，会跳回重新作选择，这两项恶作剧本日无法完成。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_5_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "legacyRect": {
+        "x": 119,
+        "y": 544,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 550
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 580
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ]
+    },
+    {
+      "id": "p50_box_5_1",
+      "kind": "aside",
+      "text": "“让风子用鼻子喝果汁”升级/达成",
+      "legacyRect": {
+        "x": 469,
+        "y": 544,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 550
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 580
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_5_0"
+    },
+    {
+      "id": "p50_box_6_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "legacyRect": {
+        "x": 119,
+        "y": 604,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 610
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 640
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "重新选择"
+      ]
+    },
+    {
+      "id": "p50_box_6_1",
+      "kind": "aside",
+      "text": "重新选择",
+      "legacyRect": {
+        "x": 469,
+        "y": 604,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 610
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 640
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_6_0"
+    },
+    {
+      "id": "p50_box_7_0",
+      "kind": "option",
+      "text": "找人来装扮自己",
+      "legacyRect": {
+        "x": 119,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "重新选择"
+      ]
+    },
+    {
+      "id": "p50_box_7_1",
+      "kind": "aside",
+      "text": "重新选择",
+      "legacyRect": {
+        "x": 469,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_7_0"
+    },
+    {
+      "id": "p50_box_8_0",
+      "kind": "option",
+      "text": "偷换掉风子怀里的雕刻",
+      "legacyRect": {
+        "x": 119,
+        "y": 724,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 730
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 760
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级/达成"
+      ]
+    },
+    {
+      "id": "p50_box_8_1",
+      "kind": "aside",
+      "text": "“偷换掉风子怀里的雕刻”升级/达成",
+      "legacyRect": {
+        "x": 469,
+        "y": 724,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 730
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 760
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_8_0"
+    },
+    {
+      "id": "p50_box_9_0",
+      "kind": "option",
+      "text": "算了",
+      "legacyRect": {
+        "x": 119,
+        "y": 784,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 790
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 820
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_10_0",
+      "kind": "title_badge",
+      "text": "风子大师（八）",
+      "legacyRect": {
+        "x": 19,
+        "y": 994,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 200,
+          "y": 1000
+        },
+        "lowercenter": {
+          "x": 200,
+          "y": 1030
+        }
+      },
+      "anchors": [
+        "p50_KFMT8"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 44,
+          "toAnchor": "p44_retKFMT8"
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p50_box_10_1"
+    },
+    {
+      "id": "p50_box_10_1",
+      "kind": "selection",
+      "text": "风子陷入幻想（六）",
+      "legacyRect": {
+        "x": 719,
+        "y": 994,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1000
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1030
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_11_0",
+      "kind": "option",
+      "text": "恶作剧",
+      "legacyRect": {
+        "x": 419,
+        "y": 1084,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 1090
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 1120
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_11_1",
+      "kind": "option",
+      "text": "不去管她",
+      "legacyRect": {
+        "x": 1019,
+        "y": 1084,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1200,
+          "y": 1090
+        },
+        "lowercenter": {
+          "x": 1200,
+          "y": 1120
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_12_0",
+      "kind": "condition",
+      "text": "24日，风子陷入幻想（四）",
+      "legacyRect": {
+        "x": 419,
+        "y": 1144,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 1150
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 1180
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_13_0",
+      "kind": "selection",
+      "text": "恶作剧",
+      "legacyRect": {
+        "x": 119,
+        "y": 1234,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 1240
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 1270
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_13_1",
+      "kind": "selection",
+      "text": "不去管她",
+      "legacyRect": {
+        "x": 719,
+        "y": 1234,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1240
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1270
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ]
+    },
+    {
+      "id": "p50_box_14_0",
+      "kind": "selection",
+      "text": "风子恶作剧（七）",
+      "legacyRect": {
+        "x": 119,
+        "y": 1294,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 1300
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 1330
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "6",
+        "title": "风子恶作剧（七）",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "本日，若选择"
+          },
+          {
+            "color": "red",
+            "text": "找别人来装扮自己"
+          },
+          {
+            "text": "，会跳回重新作选择，这项恶作剧本日无法完成。本日可选特殊恶作剧"
+          },
+          {
+            "color": "red",
+            "text": "给风子吃早苗的面包"
+          },
+          {
+            "text": "，完成一次即可达到“登峰造极”。若24日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "风子陷入幻想（四）"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "不去管她"
+          },
+          {
+            "text": "或者未触发这个分支，直接进入"
+          },
+          {
+            "color": "red",
+            "text": "给风子吃早苗的面包"
+          },
+          {
+            "text": "剧情。\n本日，"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "不论是否已经达成，选择后发生在秋生的房间的剧情。（即如果已完成，选择后不会跳回重新作选择）\n如果4项常规恶作剧全部达成，则成为“风子大师”。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_14_1",
+      "kind": "option",
+      "text": "“给她吃早苗的面包”达成",
+      "legacyRect": {
+        "x": 719,
+        "y": 1294,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1300
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1330
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_15_0",
+      "kind": "option",
+      "text": "让风子用鼻子喝果汁",
+      "legacyRect": {
+        "x": 119,
+        "y": 1354,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 1360
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 1390
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ]
+    },
+    {
+      "id": "p50_box_15_1",
+      "kind": "aside",
+      "text": "“让风子用鼻子喝果汁”升级/达成",
+      "legacyRect": {
+        "x": 469,
+        "y": 1354,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 1360
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 1390
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_15_0"
+    },
+    {
+      "id": "p50_box_16_0",
+      "kind": "option",
+      "text": "把风子带到别处去",
+      "legacyRect": {
+        "x": 119,
+        "y": 1414,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 1420
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 1450
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ]
+    },
+    {
+      "id": "p50_box_16_1",
+      "kind": "aside",
+      "text": "“把风子带到别处去”升级/达成",
+      "legacyRect": {
+        "x": 469,
+        "y": 1414,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 1420
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 1450
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_16_0"
+    },
+    {
+      "id": "p50_box_17_0",
+      "kind": "option",
+      "text": "找人来装扮自己",
+      "legacyRect": {
+        "x": 119,
+        "y": 1474,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 1480
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 1510
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "重新选择"
+      ]
+    },
+    {
+      "id": "p50_box_17_1",
+      "kind": "aside",
+      "text": "重新选择",
+      "legacyRect": {
+        "x": 469,
+        "y": 1474,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 1480
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 1510
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_17_0"
+    },
+    {
+      "id": "p50_box_18_0",
+      "kind": "option",
+      "text": "偷换掉风子怀里的雕刻",
+      "legacyRect": {
+        "x": 119,
+        "y": 1534,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 1540
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 1570
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级/达成"
+      ]
+    },
+    {
+      "id": "p50_box_18_1",
+      "kind": "aside",
+      "text": "“偷换掉风子怀里的雕刻”升级/达成",
+      "legacyRect": {
+        "x": 469,
+        "y": 1534,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 1540
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 1570
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_18_0"
+    },
+    {
+      "id": "p50_box_19_0",
+      "kind": "option",
+      "text": "给她吃早苗的面包",
+      "legacyRect": {
+        "x": 119,
+        "y": 1594,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 300,
+          "y": 1600
+        },
+        "lowercenter": {
+          "x": 300,
+          "y": 1630
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "asideNotes": [
+        "“给她吃早苗的面包”达成"
+      ]
+    },
+    {
+      "id": "p50_box_19_1",
+      "kind": "aside",
+      "text": "“给她吃早苗的面包”达成",
+      "legacyRect": {
+        "x": 469,
+        "y": 1594,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 650,
+          "y": 1600
+        },
+        "lowercenter": {
+          "x": 650,
+          "y": 1630
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "attachedTo": "p50_box_19_0"
+    },
+    {
+      "id": "p50_box_20_0",
+      "kind": "title_badge",
+      "text": "风子大师（九）",
+      "legacyRect": {
+        "x": 19,
+        "y": 1804,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 200,
+          "y": 1810
+        },
+        "lowercenter": {
+          "x": 200,
+          "y": 1840
+        }
+      },
+      "anchors": [
+        "p50_KFMT9"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 44,
+          "toAnchor": "p44_retKFMT9"
+        }
+      ],
+      "routeBadges": [],
+      "attachedTo": "p50_box_20_1"
+    },
+    {
+      "id": "p50_box_20_1",
+      "kind": "condition",
+      "text": "4项常规恶作剧全部达成",
+      "legacyRect": {
+        "x": 619,
+        "y": 1804,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 1810
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 1840
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "7",
+        "title": "4项常规恶作剧全部达成",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "4项常规恶作剧："
+          },
+          {
+            "color": "red",
+            "text": "让风子用鼻子喝果汁"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "把风子带到别处去"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "找别人来装扮自己"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "偷换掉风子怀里的雕刻"
+          },
+          {
+            "text": "，全部达到“登峰造极”（MAX等级）后（即成为“风子大师”），30日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "累了的风子"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "揉鼻子"
+          },
+          {
+            "text": "，触发最后的隐藏恶作剧剧情，成为“风子召唤使”。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_21_0",
+      "kind": "selection",
+      "text": "是",
+      "legacyRect": {
+        "x": 419,
+        "y": 1894,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 1900
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 1930
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_21_1",
+      "kind": "selection",
+      "text": "否",
+      "legacyRect": {
+        "x": 819,
+        "y": 1894,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 1900
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 1930
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p50_box_22_0",
+      "kind": "option",
+      "text": "“风子召唤使”达成",
+      "legacyRect": {
+        "x": 419,
+        "y": 1954,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 600,
+          "y": 1960
+        },
+        "lowercenter": {
+          "x": 600,
+          "y": 1990
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    }
+  ],
+  "metadataNodes": [],
+  "wires": [
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 175
+        },
+        {
+          "x": 900,
+          "y": 175
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 280
+        },
+        {
+          "x": 800,
+          "y": 250
+        }
+      ],
+      "to": "p50_box_1_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1200,
+          "y": 280
+        },
+        {
+          "x": 800,
+          "y": 250
+        }
+      ],
+      "to": "p50_box_1_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 900,
+          "y": 220
+        }
+      ],
+      "from": "p50_box_0_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 340
+        },
+        {
+          "x": 600,
+          "y": 310
+        }
+      ],
+      "from": "p50_box_1_0",
+      "to": "p50_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 430
+        },
+        {
+          "x": 500,
+          "y": 400
+        }
+      ],
+      "to": "p50_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 430
+        },
+        {
+          "x": 500,
+          "y": 400
+        }
+      ],
+      "to": "p50_box_3_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 400
+        },
+        {
+          "x": 600,
+          "y": 370
+        }
+      ],
+      "from": "p50_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 490
+        },
+        {
+          "x": 300,
+          "y": 460
+        }
+      ],
+      "from": "p50_box_3_0",
+      "to": "p50_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 550
+        },
+        {
+          "x": 300,
+          "y": 520
+        }
+      ],
+      "from": "p50_box_4_0",
+      "to": "p50_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 610
+        },
+        {
+          "x": 300,
+          "y": 580
+        }
+      ],
+      "from": "p50_box_5_0",
+      "to": "p50_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 670
+        },
+        {
+          "x": 300,
+          "y": 640
+        }
+      ],
+      "from": "p50_box_6_0",
+      "to": "p50_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 730
+        },
+        {
+          "x": 300,
+          "y": 700
+        }
+      ],
+      "from": "p50_box_7_0",
+      "to": "p50_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 790
+        },
+        {
+          "x": 300,
+          "y": 760
+        }
+      ],
+      "from": "p50_box_8_0",
+      "to": "p50_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 850
+        },
+        {
+          "x": 300,
+          "y": 760
+        }
+      ],
+      "from": "p50_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 850
+        },
+        {
+          "x": 900,
+          "y": 460
+        }
+      ],
+      "from": "p50_box_3_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 880
+        },
+        {
+          "x": 600,
+          "y": 850
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 880
+        },
+        {
+          "x": 1200,
+          "y": 880
+        },
+        {
+          "x": 1200,
+          "y": 310
+        }
+      ],
+      "from": "p50_box_1_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 880
+        },
+        {
+          "x": 900,
+          "y": 880
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 985
+        },
+        {
+          "x": 900,
+          "y": 985
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1090
+        },
+        {
+          "x": 800,
+          "y": 1060
+        }
+      ],
+      "to": "p50_box_11_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1200,
+          "y": 1090
+        },
+        {
+          "x": 800,
+          "y": 1060
+        }
+      ],
+      "to": "p50_box_11_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1060
+        },
+        {
+          "x": 900,
+          "y": 1030
+        }
+      ],
+      "from": "p50_box_10_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1150
+        },
+        {
+          "x": 600,
+          "y": 1120
+        }
+      ],
+      "from": "p50_box_11_0",
+      "to": "p50_box_12_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1240
+        },
+        {
+          "x": 500,
+          "y": 1210
+        }
+      ],
+      "to": "p50_box_13_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1240
+        },
+        {
+          "x": 500,
+          "y": 1210
+        }
+      ],
+      "to": "p50_box_13_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1210
+        },
+        {
+          "x": 600,
+          "y": 1180
+        }
+      ],
+      "from": "p50_box_12_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1300
+        },
+        {
+          "x": 300,
+          "y": 1270
+        }
+      ],
+      "from": "p50_box_13_0",
+      "to": "p50_box_14_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1300
+        },
+        {
+          "x": 900,
+          "y": 1270
+        }
+      ],
+      "from": "p50_box_13_1",
+      "to": "p50_box_14_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1360
+        },
+        {
+          "x": 300,
+          "y": 1330
+        }
+      ],
+      "from": "p50_box_14_0",
+      "to": "p50_box_15_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1420
+        },
+        {
+          "x": 300,
+          "y": 1390
+        }
+      ],
+      "from": "p50_box_15_0",
+      "to": "p50_box_16_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1480
+        },
+        {
+          "x": 300,
+          "y": 1450
+        }
+      ],
+      "from": "p50_box_16_0",
+      "to": "p50_box_17_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1540
+        },
+        {
+          "x": 300,
+          "y": 1510
+        }
+      ],
+      "from": "p50_box_17_0",
+      "to": "p50_box_18_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1600
+        },
+        {
+          "x": 300,
+          "y": 1570
+        }
+      ],
+      "from": "p50_box_18_0",
+      "to": "p50_box_19_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1660
+        },
+        {
+          "x": 300,
+          "y": 1570
+        }
+      ],
+      "from": "p50_box_18_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 300,
+          "y": 1660
+        },
+        {
+          "x": 900,
+          "y": 1660
+        },
+        {
+          "x": 900,
+          "y": 1270
+        }
+      ],
+      "from": "p50_box_13_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1690
+        },
+        {
+          "x": 600,
+          "y": 1660
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1690
+        },
+        {
+          "x": 1200,
+          "y": 1690
+        },
+        {
+          "x": 1200,
+          "y": 1120
+        }
+      ],
+      "from": "p50_box_11_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1690
+        },
+        {
+          "x": 900,
+          "y": 1690
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 1795
+        },
+        {
+          "x": 800,
+          "y": 1795
+        }
+      ],
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1900
+        },
+        {
+          "x": 800,
+          "y": 1840
+        }
+      ],
+      "from": "p50_box_20_1",
+      "to": "p50_box_21_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 1900
+        },
+        {
+          "x": 800,
+          "y": 1840
+        }
+      ],
+      "from": "p50_box_20_1",
+      "to": "p50_box_21_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 1960
+        },
+        {
+          "x": 600,
+          "y": 1930
+        }
+      ],
+      "from": "p50_box_21_0",
+      "to": "p50_box_22_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 2020
+        },
+        {
+          "x": 600,
+          "y": 1990
+        }
+      ],
+      "from": "p50_box_22_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 600,
+          "y": 2020
+        },
+        {
+          "x": 1000,
+          "y": 2020
+        },
+        {
+          "x": 1000,
+          "y": 1930
+        }
+      ],
+      "from": "p50_box_21_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 2020
+        },
+        {
+          "x": 800,
+          "y": 2020
+        }
+      ],
+      "jumps": []
+    }
+  ],
+  "boards": [],
+  "corrections": [],
+  "boundaries": [
+    {
+      "point": {
+        "x": 900,
+        "y": 175
+      },
+      "direction": "in",
+      "connections": [
+        {
+          "nodeId": "p50_box_0_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 175
+            },
+            {
+              "x": 900,
+              "y": 190
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 900,
+        "y": 880
+      },
+      "direction": "out",
+      "connections": [
+        {
+          "nodeId": "p50_box_1_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 880
+            },
+            {
+              "x": 1200,
+              "y": 880
+            },
+            {
+              "x": 1200,
+              "y": 310
+            }
+          ]
+        },
+        {
+          "nodeId": "p50_box_9_0",
+          "path": [
+            {
+              "x": 900,
+              "y": 880
+            },
+            {
+              "x": 600,
+              "y": 880
+            },
+            {
+              "x": 600,
+              "y": 850
+            },
+            {
+              "x": 300,
+              "y": 850
+            },
+            {
+              "x": 300,
+              "y": 820
+            }
+          ]
+        },
+        {
+          "nodeId": "p50_box_3_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 880
+            },
+            {
+              "x": 600,
+              "y": 880
+            },
+            {
+              "x": 600,
+              "y": 850
+            },
+            {
+              "x": 900,
+              "y": 850
+            },
+            {
+              "x": 900,
+              "y": 460
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 900,
+        "y": 985
+      },
+      "direction": "in",
+      "connections": [
+        {
+          "nodeId": "p50_box_10_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 985
+            },
+            {
+              "x": 900,
+              "y": 1000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 900,
+        "y": 1690
+      },
+      "direction": "out",
+      "connections": [
+        {
+          "nodeId": "p50_box_11_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 1690
+            },
+            {
+              "x": 1200,
+              "y": 1690
+            },
+            {
+              "x": 1200,
+              "y": 1120
+            }
+          ]
+        },
+        {
+          "nodeId": "p50_box_19_0",
+          "path": [
+            {
+              "x": 900,
+              "y": 1690
+            },
+            {
+              "x": 600,
+              "y": 1690
+            },
+            {
+              "x": 600,
+              "y": 1660
+            },
+            {
+              "x": 300,
+              "y": 1660
+            },
+            {
+              "x": 300,
+              "y": 1630
+            }
+          ]
+        },
+        {
+          "nodeId": "p50_box_14_1",
+          "path": [
+            {
+              "x": 900,
+              "y": 1690
+            },
+            {
+              "x": 600,
+              "y": 1690
+            },
+            {
+              "x": 600,
+              "y": 1660
+            },
+            {
+              "x": 900,
+              "y": 1660
+            },
+            {
+              "x": 900,
+              "y": 1330
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 800,
+        "y": 1795
+      },
+      "direction": "in",
+      "connections": [
+        {
+          "nodeId": "p50_box_20_1",
+          "path": [
+            {
+              "x": 800,
+              "y": 1795
+            },
+            {
+              "x": 800,
+              "y": 1810
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "point": {
+        "x": 800,
+        "y": 2020
+      },
+      "direction": "out",
+      "connections": [
+        {
+          "nodeId": "p50_box_22_0",
+          "path": [
+            {
+              "x": 800,
+              "y": 2020
+            },
+            {
+              "x": 600,
+              "y": 2020
+            },
+            {
+              "x": 600,
+              "y": 1990
+            }
+          ]
+        },
+        {
+          "nodeId": "p50_box_21_1",
+          "path": [
+            {
+              "x": 800,
+              "y": 2020
+            },
+            {
+              "x": 1000,
+              "y": 2020
+            },
+            {
+              "x": 1000,
+              "y": 1930
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "p50_box_0_1-p50_box_1_1",
+      "from": "p50_box_0_1",
+      "to": "p50_box_1_1",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 220
+        },
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 1200,
+          "y": 250
+        },
+        {
+          "x": 1200,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "id": "p50_box_0_1-p50_box_1_0",
+      "from": "p50_box_0_1",
+      "to": "p50_box_1_0",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 220
+        },
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 800,
+          "y": 250
+        },
+        {
+          "x": 600,
+          "y": 250
+        },
+        {
+          "x": 600,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "id": "p50_box_1_0-p50_box_2_0",
+      "from": "p50_box_1_0",
+      "to": "p50_box_2_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 310
+        },
+        {
+          "x": 600,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p50_box_2_0-p50_box_3_1",
+      "from": "p50_box_2_0",
+      "to": "p50_box_3_1",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 370
+        },
+        {
+          "x": 600,
+          "y": 400
+        },
+        {
+          "x": 900,
+          "y": 400
+        },
+        {
+          "x": 900,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p50_box_2_0-p50_box_3_0",
+      "from": "p50_box_2_0",
+      "to": "p50_box_3_0",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 370
+        },
+        {
+          "x": 600,
+          "y": 400
+        },
+        {
+          "x": 500,
+          "y": 400
+        },
+        {
+          "x": 300,
+          "y": 400
+        },
+        {
+          "x": 300,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p50_box_3_0-p50_box_4_0",
+      "from": "p50_box_3_0",
+      "to": "p50_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 460
+        },
+        {
+          "x": 300,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "p50_box_4_0-p50_box_5_0",
+      "from": "p50_box_4_0",
+      "to": "p50_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 520
+        },
+        {
+          "x": 300,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "id": "p50_box_5_0-p50_box_6_0",
+      "from": "p50_box_5_0",
+      "to": "p50_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 580
+        },
+        {
+          "x": 300,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "p50_box_6_0-p50_box_7_0",
+      "from": "p50_box_6_0",
+      "to": "p50_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 640
+        },
+        {
+          "x": 300,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "p50_box_7_0-p50_box_8_0",
+      "from": "p50_box_7_0",
+      "to": "p50_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 700
+        },
+        {
+          "x": 300,
+          "y": 730
+        }
+      ]
+    },
+    {
+      "id": "p50_box_8_0-p50_box_9_0",
+      "from": "p50_box_8_0",
+      "to": "p50_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 760
+        },
+        {
+          "x": 300,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "p50_box_10_1-p50_box_11_1",
+      "from": "p50_box_10_1",
+      "to": "p50_box_11_1",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1030
+        },
+        {
+          "x": 900,
+          "y": 1060
+        },
+        {
+          "x": 1200,
+          "y": 1060
+        },
+        {
+          "x": 1200,
+          "y": 1090
+        }
+      ]
+    },
+    {
+      "id": "p50_box_10_1-p50_box_11_0",
+      "from": "p50_box_10_1",
+      "to": "p50_box_11_0",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1030
+        },
+        {
+          "x": 900,
+          "y": 1060
+        },
+        {
+          "x": 800,
+          "y": 1060
+        },
+        {
+          "x": 600,
+          "y": 1060
+        },
+        {
+          "x": 600,
+          "y": 1090
+        }
+      ]
+    },
+    {
+      "id": "p50_box_11_0-p50_box_12_0",
+      "from": "p50_box_11_0",
+      "to": "p50_box_12_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 1120
+        },
+        {
+          "x": 600,
+          "y": 1150
+        }
+      ]
+    },
+    {
+      "id": "p50_box_12_0-p50_box_13_1",
+      "from": "p50_box_12_0",
+      "to": "p50_box_13_1",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 1180
+        },
+        {
+          "x": 600,
+          "y": 1210
+        },
+        {
+          "x": 900,
+          "y": 1210
+        },
+        {
+          "x": 900,
+          "y": 1240
+        }
+      ]
+    },
+    {
+      "id": "p50_box_12_0-p50_box_13_0",
+      "from": "p50_box_12_0",
+      "to": "p50_box_13_0",
+      "source": "wire_network",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 1180
+        },
+        {
+          "x": 600,
+          "y": 1210
+        },
+        {
+          "x": 500,
+          "y": 1210
+        },
+        {
+          "x": 300,
+          "y": 1210
+        },
+        {
+          "x": 300,
+          "y": 1240
+        }
+      ]
+    },
+    {
+      "id": "p50_box_13_0-p50_box_14_0",
+      "from": "p50_box_13_0",
+      "to": "p50_box_14_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 1270
+        },
+        {
+          "x": 300,
+          "y": 1300
+        }
+      ]
+    },
+    {
+      "id": "p50_box_13_1-p50_box_14_1",
+      "from": "p50_box_13_1",
+      "to": "p50_box_14_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1270
+        },
+        {
+          "x": 900,
+          "y": 1300
+        }
+      ]
+    },
+    {
+      "id": "p50_box_14_0-p50_box_15_0",
+      "from": "p50_box_14_0",
+      "to": "p50_box_15_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 1330
+        },
+        {
+          "x": 300,
+          "y": 1360
+        }
+      ]
+    },
+    {
+      "id": "p50_box_15_0-p50_box_16_0",
+      "from": "p50_box_15_0",
+      "to": "p50_box_16_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 1390
+        },
+        {
+          "x": 300,
+          "y": 1420
+        }
+      ]
+    },
+    {
+      "id": "p50_box_16_0-p50_box_17_0",
+      "from": "p50_box_16_0",
+      "to": "p50_box_17_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 1450
+        },
+        {
+          "x": 300,
+          "y": 1480
+        }
+      ]
+    },
+    {
+      "id": "p50_box_17_0-p50_box_18_0",
+      "from": "p50_box_17_0",
+      "to": "p50_box_18_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 1510
+        },
+        {
+          "x": 300,
+          "y": 1540
+        }
+      ]
+    },
+    {
+      "id": "p50_box_18_0-p50_box_19_0",
+      "from": "p50_box_18_0",
+      "to": "p50_box_19_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 300,
+          "y": 1570
+        },
+        {
+          "x": 300,
+          "y": 1600
+        }
+      ]
+    },
+    {
+      "id": "p50_box_20_1-p50_box_21_0",
+      "from": "p50_box_20_1",
+      "to": "p50_box_21_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 1840
+        },
+        {
+          "x": 800,
+          "y": 1870
+        },
+        {
+          "x": 600,
+          "y": 1870
+        },
+        {
+          "x": 600,
+          "y": 1900
+        }
+      ]
+    },
+    {
+      "id": "p50_box_20_1-p50_box_21_1",
+      "from": "p50_box_20_1",
+      "to": "p50_box_21_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 1840
+        },
+        {
+          "x": 800,
+          "y": 1870
+        },
+        {
+          "x": 1000,
+          "y": 1870
+        },
+        {
+          "x": 1000,
+          "y": 1900
+        }
+      ]
+    },
+    {
+      "id": "p50_box_21_0-p50_box_22_0",
+      "from": "p50_box_21_0",
+      "to": "p50_box_22_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 600,
+          "y": 1930
+        },
+        {
+          "x": 600,
+          "y": 1960
+        }
+      ]
+    }
+  ],
+  "continuations": []
+}

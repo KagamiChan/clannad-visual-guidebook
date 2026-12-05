@@ -1,0 +1,537 @@
+{
+  "sectionId": "fuuko/44",
+  "route": "fuuko",
+  "title": "4月28日～4月30日",
+  "subtitle": "April 28th~April 30th",
+  "sourcePages": [
+    44
+  ],
+  "nodes": [
+    {
+      "id": "p44_box_0_0",
+      "kind": "date",
+      "text": "4月28日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_1_0",
+      "kind": "selection",
+      "text": "赠礼的选择",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_2_0",
+      "kind": "option",
+      "text": "不求人",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_2_1",
+      "kind": "option",
+      "text": "长寿筷",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_2_2",
+      "kind": "option",
+      "text": "叼着鱼的熊",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_3_0",
+      "kind": "selection",
+      "text": "讨论的参与",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_4_0",
+      "kind": "option",
+      "text": "让她也来参加讨论",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_4_1",
+      "kind": "option",
+      "text": "休息一会儿",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_5_0",
+      "kind": "option",
+      "text": "风子大师（七）",
+      "anchors": [
+        "p44_retKFMT7"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 50,
+          "toAnchor": "p50_KFMT7",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_0_0",
+            "page": 50
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_6_0",
+      "kind": "date",
+      "text": "4月27日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_7_0",
+      "kind": "date",
+      "text": "4月29日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_8_0",
+      "kind": "selection",
+      "text": "面包店的打理",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_9_0",
+      "kind": "option",
+      "text": "跟着渚一起去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_9_1",
+      "kind": "option",
+      "text": "留在这里",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_10_0",
+      "kind": "option",
+      "text": "风子大师（八）",
+      "anchors": [
+        "p44_retKFMT8"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 50,
+          "toAnchor": "p50_KFMT8",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_10_0",
+            "page": 50
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_11_0",
+      "kind": "date",
+      "text": "4月30日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_12_0",
+      "kind": "date",
+      "text": "4月30日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_13_0",
+      "kind": "selection",
+      "text": "他人的意见",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_14_0",
+      "kind": "option",
+      "text": "新校舍的一楼走廊",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_14_1",
+      "kind": "option",
+      "text": "新校舍的三楼走廊",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_14_2",
+      "kind": "option",
+      "text": "资料室",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_15_0",
+      "kind": "selection",
+      "text": "累了的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_16_0",
+      "kind": "option",
+      "text": "揉肩膀",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_16_1",
+      "kind": "option",
+      "text": "揉鼻子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_17_0",
+      "kind": "option",
+      "text": "风子大师（九）",
+      "anchors": [
+        "p44_retKFMT9"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 50,
+          "toAnchor": "p50_KFMT9",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_20_0",
+            "page": 50
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 44
+    },
+    {
+      "id": "p44_box_18_0",
+      "kind": "date",
+      "text": "5月2日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 45,
+          "target": {
+            "sectionId": "fuuko/45",
+            "nodeId": "p45_box_0_0",
+            "page": 45
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到45页",
+      "routeBadges": [],
+      "page": 44
+    }
+  ],
+  "edges": [
+    {
+      "id": "p44_box_0_0-p44_box_1_0",
+      "from": "p44_box_0_0",
+      "to": "p44_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_1_0-p44_box_2_1",
+      "from": "p44_box_1_0",
+      "to": "p44_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_1_0-p44_box_2_0",
+      "from": "p44_box_1_0",
+      "to": "p44_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_1_0-p44_box_2_2",
+      "from": "p44_box_1_0",
+      "to": "p44_box_2_2",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_2_0-p44_box_3_0",
+      "from": "p44_box_2_0",
+      "to": "p44_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_2_1-p44_box_3_0",
+      "from": "p44_box_2_1",
+      "to": "p44_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_2_2-p44_box_3_0",
+      "from": "p44_box_2_2",
+      "to": "p44_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_3_0-p44_box_4_0",
+      "from": "p44_box_3_0",
+      "to": "p44_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_3_0-p44_box_4_1",
+      "from": "p44_box_3_0",
+      "to": "p44_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_4_0-p44_box_5_0",
+      "from": "p44_box_4_0",
+      "to": "p44_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_4_1-p44_box_5_0",
+      "from": "p44_box_4_1",
+      "to": "p44_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_5_0-p44_box_6_0",
+      "from": "p44_box_5_0",
+      "to": "p44_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_7_0-p44_box_8_0",
+      "from": "p44_box_7_0",
+      "to": "p44_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_8_0-p44_box_9_0",
+      "from": "p44_box_8_0",
+      "to": "p44_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_8_0-p44_box_9_1",
+      "from": "p44_box_8_0",
+      "to": "p44_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_9_0-p44_box_10_0",
+      "from": "p44_box_9_0",
+      "to": "p44_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_9_1-p44_box_10_0",
+      "from": "p44_box_9_1",
+      "to": "p44_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_10_0-p44_box_11_0",
+      "from": "p44_box_10_0",
+      "to": "p44_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_12_0-p44_box_13_0",
+      "from": "p44_box_12_0",
+      "to": "p44_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_13_0-p44_box_14_1",
+      "from": "p44_box_13_0",
+      "to": "p44_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_13_0-p44_box_14_0",
+      "from": "p44_box_13_0",
+      "to": "p44_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_13_0-p44_box_14_2",
+      "from": "p44_box_13_0",
+      "to": "p44_box_14_2",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_14_0-p44_box_15_0",
+      "from": "p44_box_14_0",
+      "to": "p44_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_14_1-p44_box_15_0",
+      "from": "p44_box_14_1",
+      "to": "p44_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_14_2-p44_box_15_0",
+      "from": "p44_box_14_2",
+      "to": "p44_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_15_0-p44_box_16_0",
+      "from": "p44_box_15_0",
+      "to": "p44_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_15_0-p44_box_16_1",
+      "from": "p44_box_15_0",
+      "to": "p44_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_16_0-p44_box_18_0",
+      "from": "p44_box_16_0",
+      "to": "p44_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_16_1-p44_box_17_0",
+      "from": "p44_box_16_1",
+      "to": "p44_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p44_box_17_0-p44_box_18_0",
+      "from": "p44_box_17_0",
+      "to": "p44_box_18_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p44_box_5_0",
+      "kind": "gotopage",
+      "toPage": 50,
+      "toAnchor": "p50_KFMT7",
+      "target": {
+        "sectionId": "events/48",
+        "nodeId": "p50_box_0_0",
+        "page": 50
+      },
+      "internal": false
+    },
+    {
+      "from": "p44_box_10_0",
+      "kind": "gotopage",
+      "toPage": 50,
+      "toAnchor": "p50_KFMT8",
+      "target": {
+        "sectionId": "events/48",
+        "nodeId": "p50_box_10_0",
+        "page": 50
+      },
+      "internal": false
+    },
+    {
+      "from": "p44_box_17_0",
+      "kind": "gotopage",
+      "toPage": 50,
+      "toAnchor": "p50_KFMT9",
+      "target": {
+        "sectionId": "events/48",
+        "nodeId": "p50_box_20_0",
+        "page": 50
+      },
+      "internal": false
+    },
+    {
+      "from": "p44_box_18_0",
+      "kind": "gotopage",
+      "toPage": 45,
+      "target": {
+        "sectionId": "fuuko/45",
+        "nodeId": "p45_box_0_0",
+        "page": 45
+      },
+      "internal": false
+    }
+  ]
+}

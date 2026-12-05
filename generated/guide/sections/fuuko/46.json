@@ -1,0 +1,998 @@
+{
+  "sectionId": "fuuko/46",
+  "route": "fuuko",
+  "title": "风子",
+  "subtitle": "Fuuko",
+  "sourcePages": [
+    46
+  ],
+  "nodes": [
+    {
+      "id": "p46_box_0_0",
+      "kind": "date",
+      "text": "风子",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_1_0",
+      "kind": "condition",
+      "text": "24日，朋也面对哭泣的渚",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_2_0",
+      "kind": "selection",
+      "text": "就这样注视着她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_2_1",
+      "kind": "selection",
+      "text": "紧紧抱住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_3_0",
+      "kind": "selection",
+      "text": "夜晚的宿舍（一）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_3_1",
+      "kind": "selection",
+      "text": "夜晚的宿舍（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_4_0",
+      "kind": "option",
+      "text": "可以接吻吗？",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_4_1",
+      "kind": "option",
+      "text": "可以继续这么待着吗？",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_4_2",
+      "kind": "option",
+      "text": "快点给我闪开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_4_3",
+      "kind": "option",
+      "text": "可以继续这么待着吗？",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "enter"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_5_0",
+      "kind": "quit",
+      "text": "风子 BAD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_6_0",
+      "kind": "condition",
+      "text": "11日，熟睡的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_6_1",
+      "kind": "condition",
+      "text": "11日，熟睡的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_7_0",
+      "kind": "selection",
+      "text": "代替他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_7_1",
+      "kind": "selection",
+      "text": "交给大叔",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_7_2",
+      "kind": "selection",
+      "text": "交给大叔",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_7_3",
+      "kind": "selection",
+      "text": "代替他",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_8_0",
+      "kind": "condition",
+      "text": "风子，夜晚的宿舍（一）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_8_1",
+      "kind": "quit",
+      "text": "风子 BAD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_9_0",
+      "kind": "selection",
+      "text": "可以继续这么待着吗？",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_9_1",
+      "kind": "selection",
+      "text": "可以接吻吗？",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_10_0",
+      "kind": "condition",
+      "text": "23日，走廊中看到风子",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "23日，走廊中看到风子",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "如果在24日的分支"
+          },
+          {
+            "color": "blue",
+            "text": "朋也面对哭泣得渚"
+          },
+          {
+            "text": "中选择"
+          },
+          {
+            "color": "red",
+            "text": "紧紧抱住她"
+          },
+          {
+            "text": "（和渚成为恋人），就只能达成风子GOOD ENDING（参考公共线路24日注释4）。这种情况下，23日至25日最多可能3次在校舍走廊遇见风子（23日，"
+          },
+          {
+            "color": "blue",
+            "text": "走廊中看到风子"
+          },
+          {
+            "text": "；24日，"
+          },
+          {
+            "color": "blue",
+            "text": "午后，走廊上又碰见风子"
+          },
+          {
+            "text": "；25日，"
+          },
+          {
+            "color": "blue",
+            "text": "走廊上第N次遇见风子"
+          },
+          {
+            "text": "），3次中至少有一次选择"
+          },
+          {
+            "color": "red",
+            "text": "叫住她"
+          },
+          {
+            "text": "，是达成风子GOOD ENDING的必要条件，如果一次也没有叫住她，则进入风子BAD ENDING。\n如果在24日的分支"
+          },
+          {
+            "color": "blue",
+            "text": "朋也面对哭泣得渚"
+          },
+          {
+            "text": "中选择"
+          },
+          {
+            "color": "red",
+            "text": "就这样注视着她"
+          },
+          {
+            "text": "（没有和渚成为恋人），则可以达成风子TRUE ENDING（在风子一章的分支"
+          },
+          {
+            "color": "blue",
+            "text": "夜晚的校舍（一）"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "可以接吻吗？"
+          },
+          {
+            "text": "）。这种情况下23日至25日就只有2次在校舍走廊遇见风子的可能（25日的机会消失）。同样，两次至少有一次选择"
+          },
+          {
+            "color": "red",
+            "text": "叫住她"
+          },
+          {
+            "text": "，才能达成风子TRUE ENDING/GOOD ENDING。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_11_0",
+      "kind": "selection",
+      "text": "不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_11_1",
+      "kind": "selection",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_12_0",
+      "kind": "condition",
+      "text": "24日，午后，走廊上又碰见风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_12_1",
+      "kind": "quit",
+      "text": "风子 TRUE ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_13_0",
+      "kind": "selection",
+      "text": "不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_13_1",
+      "kind": "selection",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_14_0",
+      "kind": "condition",
+      "text": "25日，走廊中第N次遇到风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_14_1",
+      "kind": "quit",
+      "text": "风子 TRUE ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_15_0",
+      "kind": "selection",
+      "text": "暂时不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_15_1",
+      "kind": "selection",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_16_0",
+      "kind": "condition",
+      "text": "23日，走廊中看到风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_16_1",
+      "kind": "quit",
+      "text": "风子 BAD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_16_2",
+      "kind": "quit",
+      "text": "风子 TRUE ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_16_3",
+      "kind": "condition",
+      "text": "23日，走廊中看到风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_17_0",
+      "kind": "selection",
+      "text": "不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_17_1",
+      "kind": "selection",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_17_2",
+      "kind": "selection",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_17_3",
+      "kind": "selection",
+      "text": "不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_18_0",
+      "kind": "condition",
+      "text": "24日，午后，走廊上又碰见风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_18_1",
+      "kind": "quit",
+      "text": "风子 GOOD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_18_2",
+      "kind": "condition",
+      "text": "24日，午后，走廊上又碰见风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_19_0",
+      "kind": "selection",
+      "text": "不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_19_1",
+      "kind": "selection",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_19_2",
+      "kind": "selection",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_19_3",
+      "kind": "selection",
+      "text": "不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 46
+    },
+    {
+      "id": "p46_box_20_0",
+      "kind": "quit",
+      "text": "风子 BAD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_21_0",
+      "kind": "condition",
+      "text": "25日，走廊中第N次遇到风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_21_1",
+      "kind": "quit",
+      "text": "风子 GOOD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_22_0",
+      "kind": "selection",
+      "text": "暂时不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_22_1",
+      "kind": "selection",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_23_0",
+      "kind": "quit",
+      "text": "风子 BAD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    },
+    {
+      "id": "p46_box_23_1",
+      "kind": "quit",
+      "text": "风子 GOOD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 46
+    }
+  ],
+  "edges": [
+    {
+      "id": "p46_box_0_0-p46_box_1_0",
+      "from": "p46_box_0_0",
+      "to": "p46_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_1_0-p46_box_2_0",
+      "from": "p46_box_1_0",
+      "to": "p46_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_1_0-p46_box_2_1",
+      "from": "p46_box_1_0",
+      "to": "p46_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_2_0-p46_box_3_0",
+      "from": "p46_box_2_0",
+      "to": "p46_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_2_1-p46_box_3_1",
+      "from": "p46_box_2_1",
+      "to": "p46_box_3_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_3_0-p46_box_4_0",
+      "from": "p46_box_3_0",
+      "to": "p46_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_3_0-p46_box_4_1",
+      "from": "p46_box_3_0",
+      "to": "p46_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_3_1-p46_box_4_2",
+      "from": "p46_box_3_1",
+      "to": "p46_box_4_2",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_3_1-p46_box_4_3",
+      "from": "p46_box_3_1",
+      "to": "p46_box_4_3",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_4_0-p46_box_6_0",
+      "from": "p46_box_4_0",
+      "to": "p46_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_4_1-p46_box_6_0",
+      "from": "p46_box_4_1",
+      "to": "p46_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_4_2-p46_box_5_0",
+      "from": "p46_box_4_2",
+      "to": "p46_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_4_3-p46_box_6_1",
+      "from": "p46_box_4_3",
+      "to": "p46_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_6_0-p46_box_7_0",
+      "from": "p46_box_6_0",
+      "to": "p46_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_6_0-p46_box_7_1",
+      "from": "p46_box_6_0",
+      "to": "p46_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_6_1-p46_box_7_3",
+      "from": "p46_box_6_1",
+      "to": "p46_box_7_3",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_6_1-p46_box_7_2",
+      "from": "p46_box_6_1",
+      "to": "p46_box_7_2",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_7_0-p46_box_8_0",
+      "from": "p46_box_7_0",
+      "to": "p46_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_7_1-p46_box_8_1",
+      "from": "p46_box_7_1",
+      "to": "p46_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_7_2-p46_box_8_1",
+      "from": "p46_box_7_2",
+      "to": "p46_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_7_3-p46_box_16_3",
+      "from": "p46_box_7_3",
+      "to": "p46_box_16_3",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_8_0-p46_box_9_0",
+      "from": "p46_box_8_0",
+      "to": "p46_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_8_0-p46_box_9_1",
+      "from": "p46_box_8_0",
+      "to": "p46_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_9_0-p46_box_16_0",
+      "from": "p46_box_9_0",
+      "to": "p46_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_9_1-p46_box_10_0",
+      "from": "p46_box_9_1",
+      "to": "p46_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_10_0-p46_box_11_0",
+      "from": "p46_box_10_0",
+      "to": "p46_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_10_0-p46_box_11_1",
+      "from": "p46_box_10_0",
+      "to": "p46_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_11_0-p46_box_12_0",
+      "from": "p46_box_11_0",
+      "to": "p46_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_11_1-p46_box_12_1",
+      "from": "p46_box_11_1",
+      "to": "p46_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_12_0-p46_box_13_0",
+      "from": "p46_box_12_0",
+      "to": "p46_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_12_0-p46_box_13_1",
+      "from": "p46_box_12_0",
+      "to": "p46_box_13_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_13_0-p46_box_14_0",
+      "from": "p46_box_13_0",
+      "to": "p46_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_13_1-p46_box_14_1",
+      "from": "p46_box_13_1",
+      "to": "p46_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_14_0-p46_box_15_0",
+      "from": "p46_box_14_0",
+      "to": "p46_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_14_0-p46_box_15_1",
+      "from": "p46_box_14_0",
+      "to": "p46_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_15_0-p46_box_16_1",
+      "from": "p46_box_15_0",
+      "to": "p46_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_15_1-p46_box_16_2",
+      "from": "p46_box_15_1",
+      "to": "p46_box_16_2",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_16_0-p46_box_17_0",
+      "from": "p46_box_16_0",
+      "to": "p46_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_16_0-p46_box_17_1",
+      "from": "p46_box_16_0",
+      "to": "p46_box_17_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_16_3-p46_box_17_3",
+      "from": "p46_box_16_3",
+      "to": "p46_box_17_3",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_16_3-p46_box_17_2",
+      "from": "p46_box_16_3",
+      "to": "p46_box_17_2",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_17_0-p46_box_18_0",
+      "from": "p46_box_17_0",
+      "to": "p46_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_17_1-p46_box_18_1",
+      "from": "p46_box_17_1",
+      "to": "p46_box_18_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_17_2-p46_box_18_1",
+      "from": "p46_box_17_2",
+      "to": "p46_box_18_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_17_3-p46_box_18_2",
+      "from": "p46_box_17_3",
+      "to": "p46_box_18_2",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_18_0-p46_box_19_0",
+      "from": "p46_box_18_0",
+      "to": "p46_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_18_0-p46_box_19_1",
+      "from": "p46_box_18_0",
+      "to": "p46_box_19_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_18_2-p46_box_19_3",
+      "from": "p46_box_18_2",
+      "to": "p46_box_19_3",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_18_2-p46_box_19_2",
+      "from": "p46_box_18_2",
+      "to": "p46_box_19_2",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_19_0-p46_box_21_0",
+      "from": "p46_box_19_0",
+      "to": "p46_box_21_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_19_1-p46_box_21_1",
+      "from": "p46_box_19_1",
+      "to": "p46_box_21_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_19_2-p46_box_21_1",
+      "from": "p46_box_19_2",
+      "to": "p46_box_21_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_19_3-p46_box_20_0",
+      "from": "p46_box_19_3",
+      "to": "p46_box_20_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_21_0-p46_box_22_0",
+      "from": "p46_box_21_0",
+      "to": "p46_box_22_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_21_0-p46_box_22_1",
+      "from": "p46_box_21_0",
+      "to": "p46_box_22_1",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_22_0-p46_box_23_0",
+      "from": "p46_box_22_0",
+      "to": "p46_box_23_0",
+      "source": "direct"
+    },
+    {
+      "id": "p46_box_22_1-p46_box_23_1",
+      "from": "p46_box_22_1",
+      "to": "p46_box_23_1",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

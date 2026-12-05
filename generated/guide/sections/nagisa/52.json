@@ -1,0 +1,593 @@
+{
+  "sectionId": "nagisa/52",
+  "route": "nagisa",
+  "title": "4月28日",
+  "subtitle": "April 28th",
+  "sourcePages": [
+    52
+  ],
+  "nodes": [
+    {
+      "id": "p52_box_0_0",
+      "kind": "date",
+      "text": "4月28日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_1_0",
+      "kind": "option",
+      "text": "3对3篮球赛（一）",
+      "anchors": [
+        "p52_ret33BB"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 56,
+          "toAnchor": "p56_33BB",
+          "target": {
+            "sectionId": "events/56",
+            "nodeId": "p56_box_0_0",
+            "page": 56
+          },
+          "internal": false
+        }
+      ],
+      "comment": {
+        "number": "1",
+        "title": "3对3篮球赛",
+        "summary": "",
+        "caution": "古河渚线路前期特殊剧情。发生在28日和30日，分成两部分，28日的内容及选择分支出现的变化与公共线路和渚线的走向和某些分支选择有关，30日的内容没有分支，剧情仍然受之前某些分支选择的影响，这些相关分支的3对3篮球赛图标都高亮显示。3对3篮球赛中的表现影响之后渚线的走向（参考古河渚线路30日注释1）以及AFTER STORY中的一些剧情，相关攻略请参见P56～P58。",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_2_0",
+      "kind": "condition",
+      "text": "26日，前来探亲的芽衣",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_3_0",
+      "kind": "selection",
+      "text": "好的",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_3_1",
+      "kind": "selection",
+      "text": "自己一个人去吧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 52
+    },
+    {
+      "id": "p52_box_4_0",
+      "kind": "condition",
+      "text": "上午，没有找到参赛伙伴",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "2",
+        "title": "上午，没有找到参赛伙伴",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [
+          {
+            "color": "blue",
+            "text": "上午，没有找到参赛伙伴"
+          },
+          {
+            "text": "即在3对3篮球赛（一）中没有邀请到杏、椋、智代、风子、美佐枝、有纪宁中的任何一位成为参赛伙伴。3对3篮球赛相关攻略请参见P56～P58。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_5_0",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_5_1",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_6_0",
+      "kind": "selection",
+      "text": "明天的计划安排",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "3",
+        "title": "明天的计划安排",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "让她练习",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "让她练习",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNote": "让她练习"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_7_0",
+      "kind": "option",
+      "text": "让她练习",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_7_1",
+      "kind": "option",
+      "text": "让她和芽衣玩",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_8_0",
+      "kind": "condition",
+      "text": "27日，帮忙打理店铺",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_9_0",
+      "kind": "selection",
+      "text": "不好",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_9_1",
+      "kind": "selection",
+      "text": "可以",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_10_0",
+      "kind": "selection",
+      "text": "芽衣莫名的主意",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_11_0",
+      "kind": "option",
+      "text": "随便她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_11_1",
+      "kind": "option",
+      "text": "阻止她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_11_2",
+      "kind": "condition",
+      "text": "上午，没有找到参赛伙伴",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_12_0",
+      "kind": "selection",
+      "text": "否",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_12_1",
+      "kind": "selection",
+      "text": "是",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_13_0",
+      "kind": "selection",
+      "text": "面对练习的想法",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "4",
+        "title": "面对练习的想法",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "eventNote": "公子参与毕业典礼（此为公子参与毕业典礼的另一种途径）",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "想对策",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true
+            ],
+            "eventNote": "公子参与毕业典礼（此为公子参与毕业典礼的另一种途径）"
+          }
+        ]
+      },
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_14_0",
+      "kind": "option",
+      "text": "想对策",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_14_1",
+      "kind": "option",
+      "text": "练习",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 52
+    },
+    {
+      "id": "p52_box_15_0",
+      "kind": "date",
+      "text": "4月29日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 53,
+          "target": {
+            "sectionId": "nagisa/53",
+            "nodeId": "p53_box_0_0",
+            "page": 53
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到53页",
+      "routeBadges": [],
+      "page": 52
+    }
+  ],
+  "edges": [
+    {
+      "id": "p52_box_0_0-p52_box_1_0",
+      "from": "p52_box_0_0",
+      "to": "p52_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_1_0-p52_box_2_0",
+      "from": "p52_box_1_0",
+      "to": "p52_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_2_0-p52_box_3_1",
+      "from": "p52_box_2_0",
+      "to": "p52_box_3_1",
+      "source": "wire_network"
+    },
+    {
+      "id": "p52_box_2_0-p52_box_3_0",
+      "from": "p52_box_2_0",
+      "to": "p52_box_3_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p52_box_3_0-p52_box_4_0",
+      "from": "p52_box_3_0",
+      "to": "p52_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_3_1-p52_box_11_2",
+      "from": "p52_box_3_1",
+      "to": "p52_box_11_2",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_4_0-p52_box_5_0",
+      "from": "p52_box_4_0",
+      "to": "p52_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_4_0-p52_box_5_1",
+      "from": "p52_box_4_0",
+      "to": "p52_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_5_0-p52_box_6_0",
+      "from": "p52_box_5_0",
+      "to": "p52_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_5_1-p52_box_8_0",
+      "from": "p52_box_5_1",
+      "to": "p52_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_6_0-p52_box_7_0",
+      "from": "p52_box_6_0",
+      "to": "p52_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_6_0-p52_box_7_1",
+      "from": "p52_box_6_0",
+      "to": "p52_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_7_0-p52_box_15_0",
+      "from": "p52_box_7_0",
+      "to": "p52_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p52_box_7_1-p52_box_8_0",
+      "from": "p52_box_7_1",
+      "to": "p52_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_8_0-p52_box_9_1",
+      "from": "p52_box_8_0",
+      "to": "p52_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_8_0-p52_box_9_0",
+      "from": "p52_box_8_0",
+      "to": "p52_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_9_0-p52_box_15_0",
+      "from": "p52_box_9_0",
+      "to": "p52_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p52_box_9_1-p52_box_10_0",
+      "from": "p52_box_9_1",
+      "to": "p52_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_10_0-p52_box_11_1",
+      "from": "p52_box_10_0",
+      "to": "p52_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_10_0-p52_box_11_0",
+      "from": "p52_box_10_0",
+      "to": "p52_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_11_0-p52_box_15_0",
+      "from": "p52_box_11_0",
+      "to": "p52_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p52_box_11_1-p52_box_15_0",
+      "from": "p52_box_11_1",
+      "to": "p52_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p52_box_11_2-p52_box_12_0",
+      "from": "p52_box_11_2",
+      "to": "p52_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_11_2-p52_box_12_1",
+      "from": "p52_box_11_2",
+      "to": "p52_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_12_0-p52_box_13_0",
+      "from": "p52_box_12_0",
+      "to": "p52_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_12_1-p52_box_15_0",
+      "from": "p52_box_12_1",
+      "to": "p52_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p52_box_13_0-p52_box_14_0",
+      "from": "p52_box_13_0",
+      "to": "p52_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_13_0-p52_box_14_1",
+      "from": "p52_box_13_0",
+      "to": "p52_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p52_box_14_0-p52_box_15_0",
+      "from": "p52_box_14_0",
+      "to": "p52_box_15_0",
+      "source": "wire_network"
+    },
+    {
+      "id": "p52_box_14_1-p52_box_15_0",
+      "from": "p52_box_14_1",
+      "to": "p52_box_15_0",
+      "source": "wire_network"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p52_box_1_0",
+      "kind": "gotopage",
+      "toPage": 56,
+      "toAnchor": "p56_33BB",
+      "target": {
+        "sectionId": "events/56",
+        "nodeId": "p56_box_0_0",
+        "page": 56
+      },
+      "internal": false
+    },
+    {
+      "from": "p52_box_15_0",
+      "kind": "gotopage",
+      "toPage": 53,
+      "target": {
+        "sectionId": "nagisa/53",
+        "nodeId": "p53_box_0_0",
+        "page": 53
+      },
+      "internal": false
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+  "sectionId": "tomoyo/28",
+  "route": "tomoyo",
+  "title": "5月3日～5月5日",
+  "subtitle": "May 3rd~May 5th",
+  "sourcePages": [
+    28
+  ],
+  "nodes": [
+    {
+      "id": "p28_box_0_0",
+      "kind": "date",
+      "text": "5月3日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_1_0",
+      "kind": "selection",
+      "text": "朋也对智代的幻想（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_2_0",
+      "kind": "option",
+      "text": "幻想一下",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_2_1",
+      "kind": "option",
+      "text": "算了吧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_3_0",
+      "kind": "selection",
+      "text": "朋也对智代的幻想（三）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_4_0",
+      "kind": "option",
+      "text": "幻想一下",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_4_1",
+      "kind": "option",
+      "text": "算了吧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_5_0",
+      "kind": "selection",
+      "text": "模仿电视中的场景",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_6_0",
+      "kind": "option",
+      "text": "恩…差不多吧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_6_1",
+      "kind": "option",
+      "text": "不…不是这样",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_7_0",
+      "kind": "date",
+      "text": "5月4日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_8_0",
+      "kind": "date",
+      "text": "5月4日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_9_0",
+      "kind": "condition",
+      "text": "3日，朋也对智代的幻想（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_10_0",
+      "kind": "selection",
+      "text": "幻想一下",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_10_1",
+      "kind": "selection",
+      "text": "算了吧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_11_0",
+      "kind": "selection",
+      "text": "朋也对智代的幻想（四）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_12_0",
+      "kind": "option",
+      "text": "开始过分的幻想",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_12_1",
+      "kind": "option",
+      "text": "说再见然后离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_13_0",
+      "kind": "date",
+      "text": "5月5日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_14_0",
+      "kind": "date",
+      "text": "5月5日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_15_0",
+      "kind": "selection",
+      "text": "希望和智代的快乐能持续下去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 28
+    },
+    {
+      "id": "p28_box_16_0",
+      "kind": "option",
+      "text": "这样下去是不行的",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ],
+      "page": 28
+    },
+    {
+      "id": "p28_box_16_1",
+      "kind": "option",
+      "text": "就这样下去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        }
+      ],
+      "page": 28
+    },
+    {
+      "id": "p28_box_17_0",
+      "kind": "date",
+      "text": "5月6日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 29,
+          "target": {
+            "sectionId": "tomoyo/29",
+            "nodeId": "p29_box_0_0",
+            "page": 29
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第29页",
+      "routeBadges": [],
+      "page": 28
+    }
+  ],
+  "edges": [
+    {
+      "id": "p28_box_0_0-p28_box_1_0",
+      "from": "p28_box_0_0",
+      "to": "p28_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_1_0-p28_box_2_0",
+      "from": "p28_box_1_0",
+      "to": "p28_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_1_0-p28_box_2_1",
+      "from": "p28_box_1_0",
+      "to": "p28_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_2_0-p28_box_3_0",
+      "from": "p28_box_2_0",
+      "to": "p28_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_2_1-p28_box_5_0",
+      "from": "p28_box_2_1",
+      "to": "p28_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_3_0-p28_box_4_0",
+      "from": "p28_box_3_0",
+      "to": "p28_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_3_0-p28_box_4_1",
+      "from": "p28_box_3_0",
+      "to": "p28_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_4_0-p28_box_5_0",
+      "from": "p28_box_4_0",
+      "to": "p28_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_4_1-p28_box_5_0",
+      "from": "p28_box_4_1",
+      "to": "p28_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_5_0-p28_box_6_0",
+      "from": "p28_box_5_0",
+      "to": "p28_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_5_0-p28_box_6_1",
+      "from": "p28_box_5_0",
+      "to": "p28_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_6_0-p28_box_7_0",
+      "from": "p28_box_6_0",
+      "to": "p28_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_6_1-p28_box_7_0",
+      "from": "p28_box_6_1",
+      "to": "p28_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_8_0-p28_box_9_0",
+      "from": "p28_box_8_0",
+      "to": "p28_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_9_0-p28_box_10_0",
+      "from": "p28_box_9_0",
+      "to": "p28_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_9_0-p28_box_10_1",
+      "from": "p28_box_9_0",
+      "to": "p28_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_10_0-p28_box_11_0",
+      "from": "p28_box_10_0",
+      "to": "p28_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_10_1-p28_box_13_0",
+      "from": "p28_box_10_1",
+      "to": "p28_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_11_0-p28_box_12_0",
+      "from": "p28_box_11_0",
+      "to": "p28_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_11_0-p28_box_12_1",
+      "from": "p28_box_11_0",
+      "to": "p28_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_12_0-p28_box_13_0",
+      "from": "p28_box_12_0",
+      "to": "p28_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_12_1-p28_box_13_0",
+      "from": "p28_box_12_1",
+      "to": "p28_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_14_0-p28_box_15_0",
+      "from": "p28_box_14_0",
+      "to": "p28_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_15_0-p28_box_16_0",
+      "from": "p28_box_15_0",
+      "to": "p28_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_15_0-p28_box_16_1",
+      "from": "p28_box_15_0",
+      "to": "p28_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_16_0-p28_box_17_0",
+      "from": "p28_box_16_0",
+      "to": "p28_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p28_box_16_1-p28_box_17_0",
+      "from": "p28_box_16_1",
+      "to": "p28_box_17_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p28_box_17_0",
+      "kind": "gotopage",
+      "toPage": 29,
+      "target": {
+        "sectionId": "tomoyo/29",
+        "nodeId": "p29_box_0_0",
+        "page": 29
+      },
+      "internal": false
+    }
+  ]
+}

@@ -1,0 +1,516 @@
+{
+  "sectionId": "fuuko/43",
+  "route": "fuuko",
+  "title": "4月26日～4月27日",
+  "subtitle": "April 26th~April 27th",
+  "sourcePages": [
+    43
+  ],
+  "nodes": [
+    {
+      "id": "p43_box_0_0",
+      "kind": "date",
+      "text": "4月26日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_1_0",
+      "kind": "selection",
+      "text": "前去看望老师",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_2_0",
+      "kind": "option",
+      "text": "把她硬拉去",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_2_1",
+      "kind": "option",
+      "text": "把她留在这里",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_3_0",
+      "kind": "condition",
+      "text": "24日，朋也面对哭泣的渚",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_4_0",
+      "kind": "selection",
+      "text": "就这样注视着她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 43
+    },
+    {
+      "id": "p43_box_4_1",
+      "kind": "selection",
+      "text": "紧紧抱住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_5_0",
+      "kind": "selection",
+      "text": "决定帮助风子（二）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_6_0",
+      "kind": "option",
+      "text": "好吧、我陪着你",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_6_1",
+      "kind": "option",
+      "text": "你也为我考虑一下嘛",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_7_0",
+      "kind": "selection",
+      "text": "决定帮助风子（一）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_8_0",
+      "kind": "option",
+      "text": "决定全身而退",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ],
+      "page": 43
+    },
+    {
+      "id": "p43_box_8_1",
+      "kind": "option",
+      "text": "决定帮助她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "enter"
+        }
+      ],
+      "page": 43
+    },
+    {
+      "id": "p43_box_9_0",
+      "kind": "quit",
+      "text": "公共 BAD ENDDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_9_1",
+      "kind": "option",
+      "text": "风子大师（六）",
+      "anchors": [
+        "p43_retKFMT6"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 49,
+          "toAnchor": "p49_KFMT6",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_16_0",
+            "page": 49
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_10_0",
+      "kind": "date",
+      "text": "4月27日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_11_0",
+      "kind": "date",
+      "text": "4月27日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_12_0",
+      "kind": "selection",
+      "text": "海星的处理",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_13_0",
+      "kind": "option",
+      "text": "老老实实地告诉她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_13_1",
+      "kind": "option",
+      "text": "保持沉默",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_14_0",
+      "kind": "selection",
+      "text": "生气的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_15_0",
+      "kind": "option",
+      "text": "慢慢捏住她的鼻子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_15_1",
+      "kind": "option",
+      "text": "老老实实待着",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_16_0",
+      "kind": "selection",
+      "text": "相见的想法",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_17_0",
+      "kind": "option",
+      "text": "是啊…",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_17_1",
+      "kind": "option",
+      "text": "不…",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 43
+    },
+    {
+      "id": "p43_box_18_0",
+      "kind": "date",
+      "text": "4月28日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 44,
+          "target": {
+            "sectionId": "fuuko/44",
+            "nodeId": "p44_box_0_0",
+            "page": 44
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第44页",
+      "routeBadges": [],
+      "page": 43
+    }
+  ],
+  "edges": [
+    {
+      "id": "p43_box_0_0-p43_box_1_0",
+      "from": "p43_box_0_0",
+      "to": "p43_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_1_0-p43_box_2_0",
+      "from": "p43_box_1_0",
+      "to": "p43_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_1_0-p43_box_2_1",
+      "from": "p43_box_1_0",
+      "to": "p43_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_2_0-p43_box_3_0",
+      "from": "p43_box_2_0",
+      "to": "p43_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_2_1-p43_box_3_0",
+      "from": "p43_box_2_1",
+      "to": "p43_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_3_0-p43_box_4_0",
+      "from": "p43_box_3_0",
+      "to": "p43_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_3_0-p43_box_4_1",
+      "from": "p43_box_3_0",
+      "to": "p43_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_4_0-p43_box_7_0",
+      "from": "p43_box_4_0",
+      "to": "p43_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_4_1-p43_box_5_0",
+      "from": "p43_box_4_1",
+      "to": "p43_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_5_0-p43_box_6_0",
+      "from": "p43_box_5_0",
+      "to": "p43_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_5_0-p43_box_6_1",
+      "from": "p43_box_5_0",
+      "to": "p43_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_6_0-p43_box_10_0",
+      "from": "p43_box_6_0",
+      "to": "p43_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_6_1-p43_box_10_0",
+      "from": "p43_box_6_1",
+      "to": "p43_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_7_0-p43_box_8_0",
+      "from": "p43_box_7_0",
+      "to": "p43_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_7_0-p43_box_8_1",
+      "from": "p43_box_7_0",
+      "to": "p43_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_8_0-p43_box_9_0",
+      "from": "p43_box_8_0",
+      "to": "p43_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_8_1-p43_box_9_1",
+      "from": "p43_box_8_1",
+      "to": "p43_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_9_1-p43_box_10_0",
+      "from": "p43_box_9_1",
+      "to": "p43_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_11_0-p43_box_12_0",
+      "from": "p43_box_11_0",
+      "to": "p43_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_12_0-p43_box_13_0",
+      "from": "p43_box_12_0",
+      "to": "p43_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_12_0-p43_box_13_1",
+      "from": "p43_box_12_0",
+      "to": "p43_box_13_1",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_13_0-p43_box_14_0",
+      "from": "p43_box_13_0",
+      "to": "p43_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_13_1-p43_box_14_0",
+      "from": "p43_box_13_1",
+      "to": "p43_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_14_0-p43_box_15_0",
+      "from": "p43_box_14_0",
+      "to": "p43_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_14_0-p43_box_15_1",
+      "from": "p43_box_14_0",
+      "to": "p43_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_15_0-p43_box_16_0",
+      "from": "p43_box_15_0",
+      "to": "p43_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_15_1-p43_box_16_0",
+      "from": "p43_box_15_1",
+      "to": "p43_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_16_0-p43_box_17_0",
+      "from": "p43_box_16_0",
+      "to": "p43_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_16_0-p43_box_17_1",
+      "from": "p43_box_16_0",
+      "to": "p43_box_17_1",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_17_0-p43_box_18_0",
+      "from": "p43_box_17_0",
+      "to": "p43_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p43_box_17_1-p43_box_18_0",
+      "from": "p43_box_17_1",
+      "to": "p43_box_18_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p43_box_9_1",
+      "kind": "gotopage",
+      "toPage": 49,
+      "toAnchor": "p49_KFMT6",
+      "target": {
+        "sectionId": "events/48",
+        "nodeId": "p49_box_16_0",
+        "page": 49
+      },
+      "internal": false
+    },
+    {
+      "from": "p43_box_18_0",
+      "kind": "gotopage",
+      "toPage": 44,
+      "target": {
+        "sectionId": "fuuko/44",
+        "nodeId": "p44_box_0_0",
+        "page": 44
+      },
+      "internal": false
+    }
+  ]
+}

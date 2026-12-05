@@ -1,0 +1,1278 @@
+{
+  "page": 26,
+  "legendLines": [],
+  "header": {
+    "route": "misae",
+    "routeC": "相乐 美佐枝",
+    "routeE": "Misae Sagara",
+    "dateC": "4月21日",
+    "dateE": "April 21st"
+  },
+  "headerAnchors": [],
+  "nodes": [
+    {
+      "id": "p26_box_0_0",
+      "kind": "date",
+      "text": "4月21日",
+      "dateRole": "entry",
+      "legacyRect": {
+        "x": 744,
+        "y": 169,
+        "width": 112,
+        "height": 57,
+        "upcenter": {
+          "x": 800,
+          "y": 175
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 220
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p26_box_1_0",
+      "kind": "selection",
+      "text": "喜欢美佐枝的理由（一）",
+      "legacyRect": {
+        "x": 619,
+        "y": 244,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 250
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 280
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "喜欢美佐枝的理由（一）～（三）",
+        "summary": "朋也再次造访美佐枝的房间，他决定正视自己的感情。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "此处连续三个分支，一共有五个不同的选择项："
+          },
+          {
+            "color": "red",
+            "text": "严厉"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "战斗力很高"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "温柔"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "为我操心"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "被窝中的味道很香"
+          },
+          {
+            "text": "。与图中流程的表达不同的是，在"
+          },
+          {
+            "color": "blue",
+            "text": "喜欢美佐枝的理由（一）"
+          },
+          {
+            "text": "和"
+          },
+          {
+            "color": "blue",
+            "text": "喜欢美佐枝的理由（一）"
+          },
+          {
+            "text": "选择了"
+          },
+          {
+            "color": "red",
+            "text": "战斗力很高"
+          },
+          {
+            "text": "或"
+          },
+          {
+            "color": "red",
+            "text": "温柔"
+          },
+          {
+            "text": "，接下来的分支都会出现而不是直接Bad Ending。在下一个分支中，上一次选择了的选项将被"
+          },
+          {
+            "color": "red",
+            "text": "为我操心"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "被窝中的味道很香"
+          },
+          {
+            "text": "依次替代。三个分支只有按顺序选择"
+          },
+          {
+            "color": "red",
+            "text": "严厉"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "为我操心"
+          },
+          {
+            "text": "、"
+          },
+          {
+            "color": "red",
+            "text": "被窝中的味道很香"
+          },
+          {
+            "text": "才能达成美佐枝Good Ending，否则，将在三个分支结束后，进入Bad Ending。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p26_box_2_0",
+      "kind": "option",
+      "text": "严厉",
+      "legacyRect": {
+        "x": 219,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_2_1",
+      "kind": "option",
+      "text": "战斗力很高",
+      "legacyRect": {
+        "x": 619,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_2_2",
+      "kind": "option",
+      "text": "温柔",
+      "legacyRect": {
+        "x": 1019,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1200,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 1200,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_3_0",
+      "kind": "quit",
+      "text": "公共 Bad Ending",
+      "legacyRect": {
+        "x": 819,
+        "y": 424,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 430
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 460
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p26_box_4_0",
+      "kind": "selection",
+      "text": "喜欢美佐枝的理由（二）",
+      "legacyRect": {
+        "x": 219,
+        "y": 454,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 460
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 490
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p26_box_5_0",
+      "kind": "option",
+      "text": "为我操心",
+      "legacyRect": {
+        "x": 219,
+        "y": 544,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 550
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 580
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_5_1",
+      "kind": "option",
+      "text": "战斗力很高",
+      "legacyRect": {
+        "x": 619,
+        "y": 544,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 550
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 580
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_5_2",
+      "kind": "option",
+      "text": "温柔",
+      "legacyRect": {
+        "x": 1019,
+        "y": 544,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1200,
+          "y": 550
+        },
+        "lowercenter": {
+          "x": 1200,
+          "y": 580
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_6_0",
+      "kind": "quit",
+      "text": "公共 Bad Ending",
+      "legacyRect": {
+        "x": 819,
+        "y": 634,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 640
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 670
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p26_box_7_0",
+      "kind": "selection",
+      "text": "喜欢美佐枝的理由（三）",
+      "legacyRect": {
+        "x": 219,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p26_box_8_0",
+      "kind": "option",
+      "text": "被窝中的味道很香",
+      "legacyRect": {
+        "x": 219,
+        "y": 754,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 760
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 790
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_8_1",
+      "kind": "option",
+      "text": "战斗力很高",
+      "legacyRect": {
+        "x": 619,
+        "y": 754,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 800,
+          "y": 760
+        },
+        "lowercenter": {
+          "x": 800,
+          "y": 790
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_8_2",
+      "kind": "option",
+      "text": "温柔",
+      "legacyRect": {
+        "x": 1019,
+        "y": 754,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1200,
+          "y": 760
+        },
+        "lowercenter": {
+          "x": 1200,
+          "y": 790
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p26_box_9_0",
+      "kind": "quit",
+      "text": "美佐枝 Good Ending",
+      "legacyRect": {
+        "x": 219,
+        "y": 814,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 400,
+          "y": 820
+        },
+        "lowercenter": {
+          "x": 400,
+          "y": 850
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p26_box_10_0",
+      "kind": "quit",
+      "text": "公共 Bad Ending",
+      "legacyRect": {
+        "x": 819,
+        "y": 844,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1000,
+          "y": 850
+        },
+        "lowercenter": {
+          "x": 1000,
+          "y": 880
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    }
+  ],
+  "metadataNodes": [],
+  "wires": [
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 250
+        },
+        {
+          "x": 800,
+          "y": 220
+        }
+      ],
+      "from": "p26_box_0_0",
+      "to": "p26_box_1_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 340
+        },
+        {
+          "x": 800,
+          "y": 280
+        }
+      ],
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 340
+        },
+        {
+          "x": 800,
+          "y": 280
+        }
+      ],
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1200,
+          "y": 340
+        },
+        {
+          "x": 800,
+          "y": 280
+        }
+      ],
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_2",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 430
+        },
+        {
+          "x": 800,
+          "y": 370
+        }
+      ],
+      "from": "p26_box_2_1",
+      "to": "p26_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 430
+        },
+        {
+          "x": 1200,
+          "y": 370
+        }
+      ],
+      "from": "p26_box_2_2",
+      "to": "p26_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 460
+        },
+        {
+          "x": 400,
+          "y": 370
+        }
+      ],
+      "from": "p26_box_2_0",
+      "to": "p26_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 550
+        },
+        {
+          "x": 400,
+          "y": 490
+        }
+      ],
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 550
+        },
+        {
+          "x": 400,
+          "y": 490
+        }
+      ],
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1200,
+          "y": 550
+        },
+        {
+          "x": 400,
+          "y": 490
+        }
+      ],
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_2",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 640
+        },
+        {
+          "x": 800,
+          "y": 580
+        }
+      ],
+      "from": "p26_box_5_1",
+      "to": "p26_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 640
+        },
+        {
+          "x": 1200,
+          "y": 580
+        }
+      ],
+      "from": "p26_box_5_2",
+      "to": "p26_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 670
+        },
+        {
+          "x": 400,
+          "y": 580
+        }
+      ],
+      "from": "p26_box_5_0",
+      "to": "p26_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 760
+        },
+        {
+          "x": 400,
+          "y": 700
+        }
+      ],
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 800,
+          "y": 760
+        },
+        {
+          "x": 400,
+          "y": 700
+        }
+      ],
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1200,
+          "y": 760
+        },
+        {
+          "x": 400,
+          "y": 700
+        }
+      ],
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_2",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 400,
+          "y": 820
+        },
+        {
+          "x": 400,
+          "y": 790
+        }
+      ],
+      "from": "p26_box_8_0",
+      "to": "p26_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 850
+        },
+        {
+          "x": 800,
+          "y": 790
+        }
+      ],
+      "from": "p26_box_8_1",
+      "to": "p26_box_10_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1000,
+          "y": 850
+        },
+        {
+          "x": 1200,
+          "y": 790
+        }
+      ],
+      "from": "p26_box_8_2",
+      "to": "p26_box_10_0",
+      "jumps": []
+    }
+  ],
+  "boards": [],
+  "corrections": [],
+  "boundaries": [],
+  "edges": [
+    {
+      "id": "p26_box_0_0-p26_box_1_0",
+      "from": "p26_box_0_0",
+      "to": "p26_box_1_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 220
+        },
+        {
+          "x": 800,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "p26_box_1_0-p26_box_2_1",
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 280
+        },
+        {
+          "x": 800,
+          "y": 310
+        },
+        {
+          "x": 800,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p26_box_1_0-p26_box_2_0",
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 280
+        },
+        {
+          "x": 800,
+          "y": 310
+        },
+        {
+          "x": 400,
+          "y": 310
+        },
+        {
+          "x": 400,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p26_box_1_0-p26_box_2_2",
+      "from": "p26_box_1_0",
+      "to": "p26_box_2_2",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 280
+        },
+        {
+          "x": 800,
+          "y": 310
+        },
+        {
+          "x": 1200,
+          "y": 310
+        },
+        {
+          "x": 1200,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p26_box_2_0-p26_box_4_0",
+      "from": "p26_box_2_0",
+      "to": "p26_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 370
+        },
+        {
+          "x": 400,
+          "y": 460
+        }
+      ]
+    },
+    {
+      "id": "p26_box_2_1-p26_box_3_0",
+      "from": "p26_box_2_1",
+      "to": "p26_box_3_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 370
+        },
+        {
+          "x": 800,
+          "y": 400
+        },
+        {
+          "x": 1000,
+          "y": 400
+        },
+        {
+          "x": 1000,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p26_box_2_2-p26_box_3_0",
+      "from": "p26_box_2_2",
+      "to": "p26_box_3_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1200,
+          "y": 370
+        },
+        {
+          "x": 1200,
+          "y": 400
+        },
+        {
+          "x": 1000,
+          "y": 400
+        },
+        {
+          "x": 1000,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p26_box_4_0-p26_box_5_0",
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 490
+        },
+        {
+          "x": 400,
+          "y": 520
+        },
+        {
+          "x": 400,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "id": "p26_box_4_0-p26_box_5_1",
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 490
+        },
+        {
+          "x": 400,
+          "y": 520
+        },
+        {
+          "x": 800,
+          "y": 520
+        },
+        {
+          "x": 800,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "id": "p26_box_4_0-p26_box_5_2",
+      "from": "p26_box_4_0",
+      "to": "p26_box_5_2",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 490
+        },
+        {
+          "x": 400,
+          "y": 520
+        },
+        {
+          "x": 800,
+          "y": 520
+        },
+        {
+          "x": 1200,
+          "y": 520
+        },
+        {
+          "x": 1200,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "id": "p26_box_5_0-p26_box_7_0",
+      "from": "p26_box_5_0",
+      "to": "p26_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 580
+        },
+        {
+          "x": 400,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "p26_box_5_1-p26_box_6_0",
+      "from": "p26_box_5_1",
+      "to": "p26_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 580
+        },
+        {
+          "x": 800,
+          "y": 610
+        },
+        {
+          "x": 1000,
+          "y": 610
+        },
+        {
+          "x": 1000,
+          "y": 640
+        }
+      ]
+    },
+    {
+      "id": "p26_box_5_2-p26_box_6_0",
+      "from": "p26_box_5_2",
+      "to": "p26_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1200,
+          "y": 580
+        },
+        {
+          "x": 1200,
+          "y": 610
+        },
+        {
+          "x": 1000,
+          "y": 610
+        },
+        {
+          "x": 1000,
+          "y": 640
+        }
+      ]
+    },
+    {
+      "id": "p26_box_7_0-p26_box_8_0",
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 700
+        },
+        {
+          "x": 400,
+          "y": 730
+        },
+        {
+          "x": 400,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p26_box_7_0-p26_box_8_1",
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 700
+        },
+        {
+          "x": 400,
+          "y": 730
+        },
+        {
+          "x": 800,
+          "y": 730
+        },
+        {
+          "x": 800,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p26_box_7_0-p26_box_8_2",
+      "from": "p26_box_7_0",
+      "to": "p26_box_8_2",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 700
+        },
+        {
+          "x": 400,
+          "y": 730
+        },
+        {
+          "x": 800,
+          "y": 730
+        },
+        {
+          "x": 1200,
+          "y": 730
+        },
+        {
+          "x": 1200,
+          "y": 760
+        }
+      ]
+    },
+    {
+      "id": "p26_box_8_0-p26_box_9_0",
+      "from": "p26_box_8_0",
+      "to": "p26_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 400,
+          "y": 790
+        },
+        {
+          "x": 400,
+          "y": 820
+        }
+      ]
+    },
+    {
+      "id": "p26_box_8_1-p26_box_10_0",
+      "from": "p26_box_8_1",
+      "to": "p26_box_10_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 790
+        },
+        {
+          "x": 800,
+          "y": 820
+        },
+        {
+          "x": 1000,
+          "y": 820
+        },
+        {
+          "x": 1000,
+          "y": 850
+        }
+      ]
+    },
+    {
+      "id": "p26_box_8_2-p26_box_10_0",
+      "from": "p26_box_8_2",
+      "to": "p26_box_10_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1200,
+          "y": 790
+        },
+        {
+          "x": 1200,
+          "y": 820
+        },
+        {
+          "x": 1000,
+          "y": 820
+        },
+        {
+          "x": 1000,
+          "y": 850
+        }
+      ]
+    }
+  ],
+  "continuations": []
+}

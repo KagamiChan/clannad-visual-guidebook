@@ -1,0 +1,850 @@
+{
+  "sectionId": "public/23",
+  "route": "public",
+  "title": "4月25日～4月26日",
+  "subtitle": "April 25th~April 26th",
+  "sourcePages": [
+    23
+  ],
+  "nodes": [
+    {
+      "id": "p23_box_0_0",
+      "kind": "date",
+      "text": "4月25日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_1_0",
+      "kind": "condition",
+      "text": "24日，朋也面对哭泣的渚",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_2_0",
+      "kind": "selection",
+      "text": "就这样注视着她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_2_1",
+      "kind": "selection",
+      "text": "紧紧抱住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_3_0",
+      "kind": "condition",
+      "text": "18日，独自雕刻的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_4_0",
+      "kind": "selection",
+      "text": "在看一会儿",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_4_1",
+      "kind": "selection",
+      "text": "离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_5_0",
+      "kind": "selection",
+      "text": "走廊中第N次遇到风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_6_0",
+      "kind": "option",
+      "text": "叫住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_6_1",
+      "kind": "option",
+      "text": "暂时不管她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_7_0",
+      "kind": "option",
+      "text": "风子大师（五）",
+      "anchors": [
+        "p23_retKFMT5"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 49,
+          "toAnchor": "p49_KFMT5",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_9_0",
+            "page": 49
+          },
+          "internal": false
+        }
+      ],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_8_0",
+      "kind": "selection",
+      "text": "幻想世界（六）",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_9_0",
+      "kind": "date",
+      "text": "4月26日",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_10_0",
+      "kind": "date",
+      "text": "4月26日",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_11_0",
+      "kind": "condition",
+      "text": "24日，朋也面对哭泣的渚",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_12_0",
+      "kind": "selection",
+      "text": "紧紧抱住她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_12_1",
+      "kind": "selection",
+      "text": "就这样注视着她",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_13_0",
+      "kind": "condition",
+      "text": "18日，独自雕刻的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_13_1",
+      "kind": "condition",
+      "text": "18日，独自雕刻的风子",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_14_0",
+      "kind": "selection",
+      "text": "再看一会儿",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_14_1",
+      "kind": "selection",
+      "text": "离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_14_2",
+      "kind": "selection",
+      "text": "再看一会儿",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_14_3",
+      "kind": "selection",
+      "text": "离开",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "未触发",
+          "effect": "untrigger"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_15_0",
+      "kind": "selection",
+      "text": "男生们关于幽灵的话题（一）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "男生们关于幽灵的话题（一）",
+        "summary": "朋也带着渚想要逃脱春原的纠缠，这时他在走廊里发现几个男生在远处看着他们这里。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "赶路要紧"
+          },
+          {
+            "text": "，则完全进入渚线；选择"
+          },
+          {
+            "color": "red",
+            "text": "问问看他们"
+          },
+          {
+            "text": "，则完全进入风子线，但不能达成风子TRUE ENDING。进入渚线后，可以选择攻略古河渚或者幸村俊夫。古河渚/幸村俊夫角色剧情攻略请参见P51～P55；伊吹风子角色剧情攻略请参见P43～P45。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_15_1",
+      "kind": "condition",
+      "text": "渚线完全进入",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 51,
+          "target": {
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_0_0",
+            "page": 51
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第51页",
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_15_2",
+      "kind": "selection",
+      "text": "男生们关于幽灵的话题（二）",
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "2",
+        "title": "男生们关于幽灵的话题（二）",
+        "summary": "放学后，朋也回家的途中，发现在走廊里有几个男生在远处看着这里。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "若24日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "朋也面对哭泣的渚"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "就这样注视着她"
+          },
+          {
+            "text": "，满足18日在分支"
+          },
+          {
+            "color": "blue",
+            "text": "独自雕刻的风子"
+          },
+          {
+            "text": "选择了"
+          },
+          {
+            "color": "red",
+            "text": "再看一会儿"
+          },
+          {
+            "text": "的条件，同样会出现这个场景，但剧情和选项均有变化。选择"
+          },
+          {
+            "color": "red",
+            "text": "问问看他们"
+          },
+          {
+            "text": "，则可完全进入风子线，并有机会达成风子TRUE ENDING或者风子GOOD ENDING，否则进入渚BAD ENDING。伊吹风子角色剧情攻略请参见P43～P45。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_15_3",
+      "kind": "condition",
+      "text": "渚 BAD ENDING",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_16_0",
+      "kind": "option",
+      "text": "问问看他们",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "exit"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_16_1",
+      "kind": "option",
+      "text": "赶路要紧",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "enter"
+        },
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_16_2",
+      "kind": "option",
+      "text": "问问看他们",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_16_3",
+      "kind": "option",
+      "text": "不感兴趣",
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ],
+      "page": 23
+    },
+    {
+      "id": "p23_box_17_0",
+      "kind": "condition",
+      "text": "风子线完全进入",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 43,
+          "target": {
+            "sectionId": "fuuko/43",
+            "nodeId": "p43_box_0_0",
+            "page": 43
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第43页",
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_17_1",
+      "kind": "condition",
+      "text": "渚线完全进入",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 51,
+          "target": {
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_0_0",
+            "page": 51
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第51页",
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_17_2",
+      "kind": "condition",
+      "text": "风子线完全进入",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 43,
+          "target": {
+            "sectionId": "fuuko/43",
+            "nodeId": "p43_box_0_0",
+            "page": 43
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第43页",
+      "routeBadges": [],
+      "page": 23
+    },
+    {
+      "id": "p23_box_17_3",
+      "kind": "condition",
+      "text": "渚线完全进入",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 51,
+          "target": {
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_0_0",
+            "page": 51
+          },
+          "internal": false
+        }
+      ],
+      "tooltip": "点击转到第51页",
+      "routeBadges": [],
+      "page": 23
+    }
+  ],
+  "edges": [
+    {
+      "id": "p23_box_0_0-p23_box_1_0",
+      "from": "p23_box_0_0",
+      "to": "p23_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_1_0-p23_box_2_0",
+      "from": "p23_box_1_0",
+      "to": "p23_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_1_0-p23_box_2_1",
+      "from": "p23_box_1_0",
+      "to": "p23_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_2_0-p23_box_3_0",
+      "from": "p23_box_2_0",
+      "to": "p23_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_2_1-p23_box_8_0",
+      "from": "p23_box_2_1",
+      "to": "p23_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_3_0-p23_box_4_0",
+      "from": "p23_box_3_0",
+      "to": "p23_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_3_0-p23_box_4_1",
+      "from": "p23_box_3_0",
+      "to": "p23_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_4_0-p23_box_5_0",
+      "from": "p23_box_4_0",
+      "to": "p23_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_4_1-p23_box_8_0",
+      "from": "p23_box_4_1",
+      "to": "p23_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_5_0-p23_box_6_0",
+      "from": "p23_box_5_0",
+      "to": "p23_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_5_0-p23_box_6_1",
+      "from": "p23_box_5_0",
+      "to": "p23_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_6_0-p23_box_7_0",
+      "from": "p23_box_6_0",
+      "to": "p23_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_6_1-p23_box_8_0",
+      "from": "p23_box_6_1",
+      "to": "p23_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_7_0-p23_box_8_0",
+      "from": "p23_box_7_0",
+      "to": "p23_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_8_0-p23_box_9_0",
+      "from": "p23_box_8_0",
+      "to": "p23_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_10_0-p23_box_11_0",
+      "from": "p23_box_10_0",
+      "to": "p23_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_11_0-p23_box_12_0",
+      "from": "p23_box_11_0",
+      "to": "p23_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_11_0-p23_box_12_1",
+      "from": "p23_box_11_0",
+      "to": "p23_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_12_0-p23_box_13_0",
+      "from": "p23_box_12_0",
+      "to": "p23_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_12_1-p23_box_13_1",
+      "from": "p23_box_12_1",
+      "to": "p23_box_13_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_13_0-p23_box_14_0",
+      "from": "p23_box_13_0",
+      "to": "p23_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_13_0-p23_box_14_1",
+      "from": "p23_box_13_0",
+      "to": "p23_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_13_1-p23_box_14_2",
+      "from": "p23_box_13_1",
+      "to": "p23_box_14_2",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_13_1-p23_box_14_3",
+      "from": "p23_box_13_1",
+      "to": "p23_box_14_3",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_14_0-p23_box_15_0",
+      "from": "p23_box_14_0",
+      "to": "p23_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_14_1-p23_box_15_1",
+      "from": "p23_box_14_1",
+      "to": "p23_box_15_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_14_2-p23_box_15_2",
+      "from": "p23_box_14_2",
+      "to": "p23_box_15_2",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_14_3-p23_box_15_3",
+      "from": "p23_box_14_3",
+      "to": "p23_box_15_3",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_15_0-p23_box_16_0",
+      "from": "p23_box_15_0",
+      "to": "p23_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_15_0-p23_box_16_1",
+      "from": "p23_box_15_0",
+      "to": "p23_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_15_2-p23_box_16_2",
+      "from": "p23_box_15_2",
+      "to": "p23_box_16_2",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_15_2-p23_box_16_3",
+      "from": "p23_box_15_2",
+      "to": "p23_box_16_3",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_16_0-p23_box_17_0",
+      "from": "p23_box_16_0",
+      "to": "p23_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_16_1-p23_box_17_1",
+      "from": "p23_box_16_1",
+      "to": "p23_box_17_1",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_16_2-p23_box_17_2",
+      "from": "p23_box_16_2",
+      "to": "p23_box_17_2",
+      "source": "direct"
+    },
+    {
+      "id": "p23_box_16_3-p23_box_17_3",
+      "from": "p23_box_16_3",
+      "to": "p23_box_17_3",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p23_box_7_0",
+      "kind": "gotopage",
+      "toPage": 49,
+      "toAnchor": "p49_KFMT5",
+      "target": {
+        "sectionId": "events/48",
+        "nodeId": "p49_box_9_0",
+        "page": 49
+      },
+      "internal": false
+    },
+    {
+      "from": "p23_box_15_1",
+      "kind": "gotopage",
+      "toPage": 51,
+      "target": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p51_box_0_0",
+        "page": 51
+      },
+      "internal": false
+    },
+    {
+      "from": "p23_box_17_0",
+      "kind": "gotopage",
+      "toPage": 43,
+      "target": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p43_box_0_0",
+        "page": 43
+      },
+      "internal": false
+    },
+    {
+      "from": "p23_box_17_1",
+      "kind": "gotopage",
+      "toPage": 51,
+      "target": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p51_box_0_0",
+        "page": 51
+      },
+      "internal": false
+    },
+    {
+      "from": "p23_box_17_2",
+      "kind": "gotopage",
+      "toPage": 43,
+      "target": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p43_box_0_0",
+        "page": 43
+      },
+      "internal": false
+    },
+    {
+      "from": "p23_box_17_3",
+      "kind": "gotopage",
+      "toPage": 51,
+      "target": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p51_box_0_0",
+        "page": 51
+      },
+      "internal": false
+    }
+  ]
+}

@@ -1,0 +1,3033 @@
+{
+  "page": 2,
+  "legendLines": [],
+  "header": {
+    "route": "public",
+    "routeC": "公共路线",
+    "routeE": "Public Route",
+    "dateC": "4月15日",
+    "dateE": "April 15th"
+  },
+  "headerAnchors": [],
+  "nodes": [
+    {
+      "id": "p2_box_0_0",
+      "kind": "date",
+      "text": "4月15日",
+      "dateRole": "entry",
+      "legacyRect": {
+        "x": 844,
+        "y": 169,
+        "width": 112,
+        "height": 57,
+        "upcenter": {
+          "x": 900,
+          "y": 175
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 220
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_1_0",
+      "kind": "selection",
+      "text": "面对泪水打转的椋",
+      "legacyRect": {
+        "x": 719,
+        "y": 244,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 250
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 280
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "1",
+        "title": "面对泪水打转的椋",
+        "summary": "早晨，心情不爽的朋也对前来发通知并作善意提醒的班长藤林椋说了过分的话……",
+        "caution": "在CLANNAD中，选择分支每个选项都会对日后剧情的内容产生不同的影响，但不一定都改变剧情的走向。",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "道歉"
+          },
+          {
+            "text": "，则进入藤林姐妹的线路，但17日逃课后不会触发一之濑琴美的剧情而无法继续琴美线。因此，攻略琴美线时须选择"
+          },
+          {
+            "color": "red",
+            "text": "无视"
+          },
+          {
+            "text": "。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "椋成为3对3篮球赛候选",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "无视",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNote": "椋成为3对3篮球赛候选"
+          }
+        ]
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_2_0",
+      "kind": "option",
+      "text": "道歉",
+      "legacyRect": {
+        "x": 519,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "杏",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "椋",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_2_1",
+      "kind": "option",
+      "text": "无视",
+      "legacyRect": {
+        "x": 919,
+        "y": 334,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 340
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 370
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "杏",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "椋",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_3_0",
+      "kind": "selection",
+      "text": "上午、英语语法课",
+      "legacyRect": {
+        "x": 719,
+        "y": 424,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 430
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 460
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "2",
+        "title": "上午、英语语法课",
+        "summary": "无聊的学习生活仍在继续，下一节英语语法课，朋也决定是否逃课来打发时间。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "逃课"
+          },
+          {
+            "text": "，则15日顺利进入一之濑琴美的剧情；若选择"
+          },
+          {
+            "color": "red",
+            "text": "认认真真上课"
+          },
+          {
+            "text": "，则16日还有最后一次认识琴美的机会。15日逃课后，16日的机会就会消失，简而言之，两次机会您只能把握一次。若在之前的分支"
+          },
+          {
+            "color": "blue",
+            "text": "面对泪水打转的椋"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "道歉"
+          },
+          {
+            "text": "，17日即强制退出琴美线。"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_4_0",
+      "kind": "option",
+      "text": "逃课",
+      "legacyRect": {
+        "x": 519,
+        "y": 514,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 520
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 550
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_4_1",
+      "kind": "option",
+      "text": "认认真真上课",
+      "legacyRect": {
+        "x": 919,
+        "y": 514,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 520
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 550
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_5_0",
+      "kind": "selection",
+      "text": "被奇怪的女孩邀请吃便当",
+      "legacyRect": {
+        "x": 519,
+        "y": 574,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 580
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 610
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "3",
+        "title": "图书馆，被奇怪的女孩邀请吃便当",
+        "summary": "",
+        "caution": "琴美线是CLANNAD中唯一有好感度系统的线路。请注意不要让好感度过低，否则后续剧情会增加一些可能导致BAD ENDING的选择分支。每次选择了正确的选项之后都能使好感度上升1点。",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "eventNote": "琴美好感度上升1点",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "吃",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNote": "琴美好感度上升1点"
+          }
+        ]
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_6_0",
+      "kind": "option",
+      "text": "吃",
+      "legacyRect": {
+        "x": 319,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_6_1",
+      "kind": "option",
+      "text": "不吃",
+      "legacyRect": {
+        "x": 719,
+        "y": 664,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 670
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 700
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_7_0",
+      "kind": "selection",
+      "text": "中午，庭院中的少女",
+      "legacyRect": {
+        "x": 719,
+        "y": 784,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 790
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 820
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "4",
+        "title": "庭院中孤单的少女",
+        "summary": "午休时间，朋也在走廊上，看到庭院中独自一人坐着的少女。没错，就是连续两天在坡道上遇见的那个女孩。孤单的她好像并没有朋友的陪伴……",
+        "caution": "CLANNAD中，渚线和风子线在公共剧情中重叠部分相对各自与其它线路之间要多很多。它们是关系比较紧密的两条线。除此之外，还有藤林姐妹线和柊胜平线；坂上智代线和相乐美佐枝线。",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "到庭院去"
+          },
+          {
+            "text": "并且接下来的分支选择"
+          },
+          {
+            "color": "red",
+            "text": "再继续谈话"
+          },
+          {
+            "text": "，则进入古河渚和伊吹风子的线路，同时这又是琴美线的必选项和能够达成智代线GOOD ENDING的必要前提。"
+          }
+        ],
+        "events": [
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "渚有条件参与64HIT、有纪宁的咒语、体育仓库事件和伪女友事件；秋生有条件参与体育仓库事件。",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "到庭院去",
+                "style": "+"
+              },
+              {
+                "text": "再继续谈话",
+                "style": "-"
+              }
+            ],
+            "events": [
+              true,
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNote": "渚有条件参与64HIT、有纪宁的咒语、体育仓库事件和伪女友事件；秋生有条件参与体育仓库事件。"
+          }
+        ]
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_8_0",
+      "kind": "option",
+      "text": "到庭院去",
+      "legacyRect": {
+        "x": 519,
+        "y": 874,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 880
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 910
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_8_1",
+      "kind": "option",
+      "text": "不去管她",
+      "legacyRect": {
+        "x": 919,
+        "y": 874,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 880
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 910
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_9_0",
+      "kind": "selection",
+      "text": "庭院中与少女的谈话",
+      "legacyRect": {
+        "x": 519,
+        "y": 934,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 940
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 970
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_10_0",
+      "kind": "option",
+      "text": "再继续谈话",
+      "legacyRect": {
+        "x": 319,
+        "y": 1024,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1030
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1060
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "琴美",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_10_1",
+      "kind": "option",
+      "text": "是时候离开了",
+      "legacyRect": {
+        "x": 719,
+        "y": 1024,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1030
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1060
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "琴美",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_11_0",
+      "kind": "selection",
+      "text": "校门附近的骚动",
+      "legacyRect": {
+        "x": 719,
+        "y": 1144,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1150
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1180
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "5",
+        "title": "校门前的骚动，平息骚动的神秘女生",
+        "summary": "下午，校门口传来嘈杂声，是工业学校的学生的上门挑衅。此时，一位银发女生在众人的注视下出场了，并在片刻间平息了骚动。好事的春原决定会她一会……",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "继续看下去"
+          },
+          {
+            "text": "并在接下来的分支选择"
+          },
+          {
+            "color": "red",
+            "text": "我也对此颇感兴趣"
+          },
+          {
+            "text": "，则进入坂上智代线。若在之前的分支"
+          },
+          {
+            "color": "blue",
+            "text": "中午、庭院中的少女"
+          },
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "不去管她"
+          },
+          {
+            "text": "，之后将无法达成智代线GOOD ENDING。"
+          }
+        ],
+        "events": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "eventNote": "智代有条件参与有纪宁的咒语、体育仓库事件、3对3篮球赛、伪女友事件和毕业典礼；业余棒球进入必选",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "继续看下去",
+                "style": "+"
+              },
+              {
+                "text": "我对此也颇感兴趣",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              true
+            ],
+            "eventNote": "智代有条件参与有纪宁的咒语、体育仓库事件、3对3篮球赛、伪女友事件和毕业典礼；业余棒球进入必选"
+          }
+        ]
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_12_0",
+      "kind": "option",
+      "text": "继续看下去",
+      "legacyRect": {
+        "x": 519,
+        "y": 1234,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 1240
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 1270
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_12_1",
+      "kind": "option",
+      "text": "出去避难",
+      "legacyRect": {
+        "x": 919,
+        "y": 1234,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 1240
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 1270
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_13_0",
+      "kind": "selection",
+      "text": "平息骚动的神秘女生",
+      "legacyRect": {
+        "x": 519,
+        "y": 1294,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 1300
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 1330
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_14_0",
+      "kind": "option",
+      "text": "我对此也颇感兴趣",
+      "legacyRect": {
+        "x": 319,
+        "y": 1384,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1390
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1420
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "智代",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_14_1",
+      "kind": "option",
+      "text": "我对此毫无兴趣",
+      "legacyRect": {
+        "x": 719,
+        "y": 1384,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1390
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1420
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "智代",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_15_0",
+      "kind": "condition",
+      "text": "中午，庭院中与少女的谈话",
+      "legacyRect": {
+        "x": 719,
+        "y": 1504,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1510
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1540
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "6",
+        "title": "条件选择分支",
+        "summary": "",
+        "caution": "这是游戏中第一次遇到条件选择分支的地方。大多数情况下，我们以是否进入某条线路作为判断条件。CLANNAD中，这种情况是很普遍的。但在某些情况下，只能用特定日期的特定选择来表述。您在攻略时，应当注意每个选择项旁所给出的角标提示，并作适当记录，来确定目前处于哪些角色的线路之中以防止出错。",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_16_0",
+      "kind": "selection",
+      "text": "再继续谈话",
+      "legacyRect": {
+        "x": 519,
+        "y": 1594,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 1600
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 1630
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_16_1",
+      "kind": "selection",
+      "text": "是时候离开了",
+      "legacyRect": {
+        "x": 919,
+        "y": 1594,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 1600
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 1630
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_17_0",
+      "kind": "selection",
+      "text": "回想起中午庭院中的女生",
+      "legacyRect": {
+        "x": 519,
+        "y": 1654,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 1660
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 1690
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "7",
+        "title": "回想起中午庭院中的女生",
+        "summary": "",
+        "caution": "",
+        "selectTokens": [],
+        "events": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "eventNote": "渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "在意",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true
+            ],
+            "eventNote": "渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件"
+          }
+        ]
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_18_0",
+      "kind": "option",
+      "text": "在意",
+      "legacyRect": {
+        "x": 319,
+        "y": 1744,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 500,
+          "y": 1750
+        },
+        "lowercenter": {
+          "x": 500,
+          "y": 1780
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "渚",
+          "effect": "enter"
+        },
+        {
+          "side": "left",
+          "label": "风子",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_18_1",
+      "kind": "option",
+      "text": "不在意",
+      "legacyRect": {
+        "x": 719,
+        "y": 1744,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1750
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1780
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "渚",
+          "effect": "exit"
+        },
+        {
+          "side": "right",
+          "label": "风子",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_19_0",
+      "kind": "selection",
+      "text": "宿舍走廊遇见美佐枝",
+      "legacyRect": {
+        "x": 719,
+        "y": 1864,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 1870
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 1900
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "8",
+        "title": "宿舍走廊遇见美佐枝",
+        "summary": "放学后照例来到春原宿舍楼的朋也，在走廊上遇到了正追赶捣乱学生的宿舍管理员——相乐美佐枝。",
+        "caution": "",
+        "selectTokens": [
+          {
+            "text": "选择"
+          },
+          {
+            "color": "red",
+            "text": "向她搭话"
+          },
+          {
+            "text": "，则进入相乐美佐枝线。"
+          }
+        ],
+        "events": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "eventNote": "美佐枝有条件参与有纪宁的咒语、3对3篮球赛和毕业典礼。",
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "text": "向她搭话",
+                "style": "-"
+              }
+            ],
+            "events": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true
+            ],
+            "eventNote": "美佐枝有条件参与有纪宁的咒语、3对3篮球赛和毕业典礼。"
+          }
+        ]
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_20_0",
+      "kind": "option",
+      "text": "向她搭话",
+      "legacyRect": {
+        "x": 519,
+        "y": 1954,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 700,
+          "y": 1960
+        },
+        "lowercenter": {
+          "x": 700,
+          "y": 1990
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "left",
+          "label": "美佐枝",
+          "effect": "enter"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_20_1",
+      "kind": "option",
+      "text": "不去管她",
+      "legacyRect": {
+        "x": 919,
+        "y": 1954,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 1100,
+          "y": 1960
+        },
+        "lowercenter": {
+          "x": 1100,
+          "y": 1990
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "routeBadges": [
+        {
+          "side": "right",
+          "label": "美佐枝",
+          "effect": "exit"
+        }
+      ]
+    },
+    {
+      "id": "p2_box_21_0",
+      "kind": "option",
+      "text": "幻想世界（一）",
+      "legacyRect": {
+        "x": 719,
+        "y": 2044,
+        "width": 362,
+        "height": 42,
+        "upcenter": {
+          "x": 900,
+          "y": 2050
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 2080
+        }
+      },
+      "anchors": [],
+      "jumps": [],
+      "comment": {
+        "number": "9",
+        "title": "幻想世界",
+        "summary": "",
+        "caution": "在CLANNAD中，幻想世界是一部分特殊的剧情。幻想世界体现了CLANNAD的背景世界观，是有别于游戏中现实世界的另一个世界，且与渚线路有紧密的联系。幻想世界全篇共十二章，其中在学园篇最多出现十章，后两章将在AFTER STORY中，其作用将在AFTER STORY时得到体现。只有在攻略渚线时，您才能看到完整的幻想世界学园篇部分。幻想世界中没有选择分支。",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "eventNote": "",
+        "optionGroups": []
+      },
+      "routeBadges": []
+    },
+    {
+      "id": "p2_box_22_0",
+      "kind": "date",
+      "text": "4月16日",
+      "dateRole": "exit",
+      "legacyRect": {
+        "x": 844,
+        "y": 2104,
+        "width": 112,
+        "height": 57,
+        "upcenter": {
+          "x": 900,
+          "y": 2110
+        },
+        "lowercenter": {
+          "x": 900,
+          "y": 2155
+        }
+      },
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 3
+        }
+      ],
+      "tooltip": "点击转到第3页",
+      "routeBadges": []
+    }
+  ],
+  "metadataNodes": [],
+  "wires": [
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 250
+        },
+        {
+          "x": 900,
+          "y": 220
+        }
+      ],
+      "from": "p2_box_0_0",
+      "to": "p2_box_1_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 340
+        },
+        {
+          "x": 900,
+          "y": 280
+        }
+      ],
+      "from": "p2_box_1_0",
+      "to": "p2_box_2_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 340
+        },
+        {
+          "x": 900,
+          "y": 280
+        }
+      ],
+      "from": "p2_box_1_0",
+      "to": "p2_box_2_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 430
+        },
+        {
+          "x": 700,
+          "y": 370
+        }
+      ],
+      "from": "p2_box_2_0",
+      "to": "p2_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 430
+        },
+        {
+          "x": 1100,
+          "y": 370
+        }
+      ],
+      "from": "p2_box_2_1",
+      "to": "p2_box_3_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 520
+        },
+        {
+          "x": 900,
+          "y": 460
+        }
+      ],
+      "from": "p2_box_3_0",
+      "to": "p2_box_4_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 520
+        },
+        {
+          "x": 900,
+          "y": 460
+        }
+      ],
+      "from": "p2_box_3_0",
+      "to": "p2_box_4_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 580
+        },
+        {
+          "x": 700,
+          "y": 550
+        }
+      ],
+      "from": "p2_box_4_0",
+      "to": "p2_box_5_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 670
+        },
+        {
+          "x": 700,
+          "y": 610
+        }
+      ],
+      "from": "p2_box_5_0",
+      "to": "p2_box_6_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 670
+        },
+        {
+          "x": 700,
+          "y": 610
+        }
+      ],
+      "from": "p2_box_5_0",
+      "to": "p2_box_6_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 790
+        },
+        {
+          "x": 700,
+          "y": 760
+        },
+        {
+          "x": 500,
+          "y": 700
+        }
+      ],
+      "from": "p2_box_6_0",
+      "to": "p2_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 790
+        },
+        {
+          "x": 700,
+          "y": 760
+        },
+        {
+          "x": 900,
+          "y": 700
+        }
+      ],
+      "from": "p2_box_6_1",
+      "to": "p2_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 790
+        },
+        {
+          "x": 1100,
+          "y": 550
+        }
+      ],
+      "from": "p2_box_4_1",
+      "to": "p2_box_7_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 880
+        },
+        {
+          "x": 900,
+          "y": 820
+        }
+      ],
+      "from": "p2_box_7_0",
+      "to": "p2_box_8_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 880
+        },
+        {
+          "x": 900,
+          "y": 820
+        }
+      ],
+      "from": "p2_box_7_0",
+      "to": "p2_box_8_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 940
+        },
+        {
+          "x": 700,
+          "y": 910
+        }
+      ],
+      "from": "p2_box_8_0",
+      "to": "p2_box_9_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1030
+        },
+        {
+          "x": 700,
+          "y": 970
+        }
+      ],
+      "from": "p2_box_9_0",
+      "to": "p2_box_10_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1030
+        },
+        {
+          "x": 700,
+          "y": 970
+        }
+      ],
+      "from": "p2_box_9_0",
+      "to": "p2_box_10_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1150
+        },
+        {
+          "x": 700,
+          "y": 1120
+        },
+        {
+          "x": 500,
+          "y": 1060
+        }
+      ],
+      "from": "p2_box_10_0",
+      "to": "p2_box_11_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1150
+        },
+        {
+          "x": 700,
+          "y": 1120
+        },
+        {
+          "x": 900,
+          "y": 1060
+        }
+      ],
+      "from": "p2_box_10_1",
+      "to": "p2_box_11_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1150
+        },
+        {
+          "x": 1100,
+          "y": 910
+        }
+      ],
+      "from": "p2_box_8_1",
+      "to": "p2_box_11_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 1240
+        },
+        {
+          "x": 900,
+          "y": 1180
+        }
+      ],
+      "from": "p2_box_11_0",
+      "to": "p2_box_12_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1240
+        },
+        {
+          "x": 900,
+          "y": 1180
+        }
+      ],
+      "from": "p2_box_11_0",
+      "to": "p2_box_12_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 1300
+        },
+        {
+          "x": 700,
+          "y": 1270
+        }
+      ],
+      "from": "p2_box_12_0",
+      "to": "p2_box_13_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1390
+        },
+        {
+          "x": 700,
+          "y": 1330
+        }
+      ],
+      "from": "p2_box_13_0",
+      "to": "p2_box_14_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1390
+        },
+        {
+          "x": 700,
+          "y": 1330
+        }
+      ],
+      "from": "p2_box_13_0",
+      "to": "p2_box_14_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1510
+        },
+        {
+          "x": 700,
+          "y": 1480
+        },
+        {
+          "x": 500,
+          "y": 1420
+        }
+      ],
+      "from": "p2_box_14_0",
+      "to": "p2_box_15_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1510
+        },
+        {
+          "x": 700,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1420
+        }
+      ],
+      "from": "p2_box_14_1",
+      "to": "p2_box_15_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1510
+        },
+        {
+          "x": 1100,
+          "y": 1270
+        }
+      ],
+      "from": "p2_box_12_1",
+      "to": "p2_box_15_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 1600
+        },
+        {
+          "x": 900,
+          "y": 1540
+        }
+      ],
+      "from": "p2_box_15_0",
+      "to": "p2_box_16_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1600
+        },
+        {
+          "x": 900,
+          "y": 1540
+        }
+      ],
+      "from": "p2_box_15_0",
+      "to": "p2_box_16_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 1660
+        },
+        {
+          "x": 700,
+          "y": 1630
+        }
+      ],
+      "from": "p2_box_16_0",
+      "to": "p2_box_17_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 500,
+          "y": 1750
+        },
+        {
+          "x": 700,
+          "y": 1690
+        }
+      ],
+      "from": "p2_box_17_0",
+      "to": "p2_box_18_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1750
+        },
+        {
+          "x": 700,
+          "y": 1690
+        }
+      ],
+      "from": "p2_box_17_0",
+      "to": "p2_box_18_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1870
+        },
+        {
+          "x": 700,
+          "y": 1840
+        },
+        {
+          "x": 500,
+          "y": 1780
+        }
+      ],
+      "from": "p2_box_18_0",
+      "to": "p2_box_19_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1870
+        },
+        {
+          "x": 700,
+          "y": 1840
+        },
+        {
+          "x": 900,
+          "y": 1780
+        }
+      ],
+      "from": "p2_box_18_1",
+      "to": "p2_box_19_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 1870
+        },
+        {
+          "x": 1100,
+          "y": 1630
+        }
+      ],
+      "from": "p2_box_16_1",
+      "to": "p2_box_19_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 700,
+          "y": 1960
+        },
+        {
+          "x": 900,
+          "y": 1900
+        }
+      ],
+      "from": "p2_box_19_0",
+      "to": "p2_box_20_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 1100,
+          "y": 1960
+        },
+        {
+          "x": 900,
+          "y": 1900
+        }
+      ],
+      "from": "p2_box_19_0",
+      "to": "p2_box_20_1",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 2050
+        },
+        {
+          "x": 700,
+          "y": 1990
+        }
+      ],
+      "from": "p2_box_20_0",
+      "to": "p2_box_21_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 2050
+        },
+        {
+          "x": 1100,
+          "y": 1990
+        }
+      ],
+      "from": "p2_box_20_1",
+      "to": "p2_box_21_0",
+      "jumps": []
+    },
+    {
+      "points": [
+        {
+          "x": 900,
+          "y": 2110
+        },
+        {
+          "x": 900,
+          "y": 2080
+        }
+      ],
+      "from": "p2_box_21_0",
+      "to": "p2_box_22_0",
+      "jumps": []
+    }
+  ],
+  "boards": [],
+  "corrections": [],
+  "boundaries": [],
+  "edges": [
+    {
+      "id": "p2_box_0_0-p2_box_1_0",
+      "from": "p2_box_0_0",
+      "to": "p2_box_1_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 220
+        },
+        {
+          "x": 900,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "p2_box_1_0-p2_box_2_0",
+      "from": "p2_box_1_0",
+      "to": "p2_box_2_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 280
+        },
+        {
+          "x": 900,
+          "y": 310
+        },
+        {
+          "x": 700,
+          "y": 310
+        },
+        {
+          "x": 700,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p2_box_1_0-p2_box_2_1",
+      "from": "p2_box_1_0",
+      "to": "p2_box_2_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 280
+        },
+        {
+          "x": 900,
+          "y": 310
+        },
+        {
+          "x": 1100,
+          "y": 310
+        },
+        {
+          "x": 1100,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "p2_box_2_0-p2_box_3_0",
+      "from": "p2_box_2_0",
+      "to": "p2_box_3_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 370
+        },
+        {
+          "x": 700,
+          "y": 400
+        },
+        {
+          "x": 900,
+          "y": 400
+        },
+        {
+          "x": 900,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p2_box_2_1-p2_box_3_0",
+      "from": "p2_box_2_1",
+      "to": "p2_box_3_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 370
+        },
+        {
+          "x": 1100,
+          "y": 400
+        },
+        {
+          "x": 900,
+          "y": 400
+        },
+        {
+          "x": 900,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "p2_box_3_0-p2_box_4_0",
+      "from": "p2_box_3_0",
+      "to": "p2_box_4_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 460
+        },
+        {
+          "x": 900,
+          "y": 490
+        },
+        {
+          "x": 700,
+          "y": 490
+        },
+        {
+          "x": 700,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "p2_box_3_0-p2_box_4_1",
+      "from": "p2_box_3_0",
+      "to": "p2_box_4_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 460
+        },
+        {
+          "x": 900,
+          "y": 490
+        },
+        {
+          "x": 1100,
+          "y": 490
+        },
+        {
+          "x": 1100,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "p2_box_4_0-p2_box_5_0",
+      "from": "p2_box_4_0",
+      "to": "p2_box_5_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 550
+        },
+        {
+          "x": 700,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "p2_box_4_1-p2_box_7_0",
+      "from": "p2_box_4_1",
+      "to": "p2_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 550
+        },
+        {
+          "x": 1100,
+          "y": 760
+        },
+        {
+          "x": 900,
+          "y": 760
+        },
+        {
+          "x": 900,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "p2_box_5_0-p2_box_6_0",
+      "from": "p2_box_5_0",
+      "to": "p2_box_6_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 610
+        },
+        {
+          "x": 700,
+          "y": 640
+        },
+        {
+          "x": 500,
+          "y": 640
+        },
+        {
+          "x": 500,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "p2_box_5_0-p2_box_6_1",
+      "from": "p2_box_5_0",
+      "to": "p2_box_6_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 610
+        },
+        {
+          "x": 700,
+          "y": 640
+        },
+        {
+          "x": 900,
+          "y": 640
+        },
+        {
+          "x": 900,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "p2_box_6_0-p2_box_7_0",
+      "from": "p2_box_6_0",
+      "to": "p2_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 700
+        },
+        {
+          "x": 500,
+          "y": 730
+        },
+        {
+          "x": 700,
+          "y": 730
+        },
+        {
+          "x": 700,
+          "y": 760
+        },
+        {
+          "x": 900,
+          "y": 760
+        },
+        {
+          "x": 900,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "p2_box_6_1-p2_box_7_0",
+      "from": "p2_box_6_1",
+      "to": "p2_box_7_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 700
+        },
+        {
+          "x": 900,
+          "y": 730
+        },
+        {
+          "x": 700,
+          "y": 730
+        },
+        {
+          "x": 700,
+          "y": 760
+        },
+        {
+          "x": 900,
+          "y": 760
+        },
+        {
+          "x": 900,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "p2_box_7_0-p2_box_8_0",
+      "from": "p2_box_7_0",
+      "to": "p2_box_8_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 820
+        },
+        {
+          "x": 900,
+          "y": 850
+        },
+        {
+          "x": 700,
+          "y": 850
+        },
+        {
+          "x": 700,
+          "y": 880
+        }
+      ]
+    },
+    {
+      "id": "p2_box_7_0-p2_box_8_1",
+      "from": "p2_box_7_0",
+      "to": "p2_box_8_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 820
+        },
+        {
+          "x": 900,
+          "y": 850
+        },
+        {
+          "x": 1100,
+          "y": 850
+        },
+        {
+          "x": 1100,
+          "y": 880
+        }
+      ]
+    },
+    {
+      "id": "p2_box_8_0-p2_box_9_0",
+      "from": "p2_box_8_0",
+      "to": "p2_box_9_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 910
+        },
+        {
+          "x": 700,
+          "y": 940
+        }
+      ]
+    },
+    {
+      "id": "p2_box_8_1-p2_box_11_0",
+      "from": "p2_box_8_1",
+      "to": "p2_box_11_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 910
+        },
+        {
+          "x": 1100,
+          "y": 1120
+        },
+        {
+          "x": 900,
+          "y": 1120
+        },
+        {
+          "x": 900,
+          "y": 1150
+        }
+      ]
+    },
+    {
+      "id": "p2_box_9_0-p2_box_10_0",
+      "from": "p2_box_9_0",
+      "to": "p2_box_10_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 970
+        },
+        {
+          "x": 700,
+          "y": 1000
+        },
+        {
+          "x": 500,
+          "y": 1000
+        },
+        {
+          "x": 500,
+          "y": 1030
+        }
+      ]
+    },
+    {
+      "id": "p2_box_9_0-p2_box_10_1",
+      "from": "p2_box_9_0",
+      "to": "p2_box_10_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 970
+        },
+        {
+          "x": 700,
+          "y": 1000
+        },
+        {
+          "x": 900,
+          "y": 1000
+        },
+        {
+          "x": 900,
+          "y": 1030
+        }
+      ]
+    },
+    {
+      "id": "p2_box_10_0-p2_box_11_0",
+      "from": "p2_box_10_0",
+      "to": "p2_box_11_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1060
+        },
+        {
+          "x": 500,
+          "y": 1090
+        },
+        {
+          "x": 700,
+          "y": 1090
+        },
+        {
+          "x": 700,
+          "y": 1120
+        },
+        {
+          "x": 900,
+          "y": 1120
+        },
+        {
+          "x": 900,
+          "y": 1150
+        }
+      ]
+    },
+    {
+      "id": "p2_box_10_1-p2_box_11_0",
+      "from": "p2_box_10_1",
+      "to": "p2_box_11_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1060
+        },
+        {
+          "x": 900,
+          "y": 1090
+        },
+        {
+          "x": 700,
+          "y": 1090
+        },
+        {
+          "x": 700,
+          "y": 1120
+        },
+        {
+          "x": 900,
+          "y": 1120
+        },
+        {
+          "x": 900,
+          "y": 1150
+        }
+      ]
+    },
+    {
+      "id": "p2_box_11_0-p2_box_12_0",
+      "from": "p2_box_11_0",
+      "to": "p2_box_12_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1180
+        },
+        {
+          "x": 900,
+          "y": 1210
+        },
+        {
+          "x": 700,
+          "y": 1210
+        },
+        {
+          "x": 700,
+          "y": 1240
+        }
+      ]
+    },
+    {
+      "id": "p2_box_11_0-p2_box_12_1",
+      "from": "p2_box_11_0",
+      "to": "p2_box_12_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1180
+        },
+        {
+          "x": 900,
+          "y": 1210
+        },
+        {
+          "x": 1100,
+          "y": 1210
+        },
+        {
+          "x": 1100,
+          "y": 1240
+        }
+      ]
+    },
+    {
+      "id": "p2_box_12_0-p2_box_13_0",
+      "from": "p2_box_12_0",
+      "to": "p2_box_13_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1270
+        },
+        {
+          "x": 700,
+          "y": 1300
+        }
+      ]
+    },
+    {
+      "id": "p2_box_12_1-p2_box_15_0",
+      "from": "p2_box_12_1",
+      "to": "p2_box_15_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 1270
+        },
+        {
+          "x": 1100,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1510
+        }
+      ]
+    },
+    {
+      "id": "p2_box_13_0-p2_box_14_0",
+      "from": "p2_box_13_0",
+      "to": "p2_box_14_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1330
+        },
+        {
+          "x": 700,
+          "y": 1360
+        },
+        {
+          "x": 500,
+          "y": 1360
+        },
+        {
+          "x": 500,
+          "y": 1390
+        }
+      ]
+    },
+    {
+      "id": "p2_box_13_0-p2_box_14_1",
+      "from": "p2_box_13_0",
+      "to": "p2_box_14_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1330
+        },
+        {
+          "x": 700,
+          "y": 1360
+        },
+        {
+          "x": 900,
+          "y": 1360
+        },
+        {
+          "x": 900,
+          "y": 1390
+        }
+      ]
+    },
+    {
+      "id": "p2_box_14_0-p2_box_15_0",
+      "from": "p2_box_14_0",
+      "to": "p2_box_15_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1420
+        },
+        {
+          "x": 500,
+          "y": 1450
+        },
+        {
+          "x": 700,
+          "y": 1450
+        },
+        {
+          "x": 700,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1510
+        }
+      ]
+    },
+    {
+      "id": "p2_box_14_1-p2_box_15_0",
+      "from": "p2_box_14_1",
+      "to": "p2_box_15_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1420
+        },
+        {
+          "x": 900,
+          "y": 1450
+        },
+        {
+          "x": 700,
+          "y": 1450
+        },
+        {
+          "x": 700,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1480
+        },
+        {
+          "x": 900,
+          "y": 1510
+        }
+      ]
+    },
+    {
+      "id": "p2_box_15_0-p2_box_16_0",
+      "from": "p2_box_15_0",
+      "to": "p2_box_16_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1540
+        },
+        {
+          "x": 900,
+          "y": 1570
+        },
+        {
+          "x": 700,
+          "y": 1570
+        },
+        {
+          "x": 700,
+          "y": 1600
+        }
+      ]
+    },
+    {
+      "id": "p2_box_15_0-p2_box_16_1",
+      "from": "p2_box_15_0",
+      "to": "p2_box_16_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1540
+        },
+        {
+          "x": 900,
+          "y": 1570
+        },
+        {
+          "x": 1100,
+          "y": 1570
+        },
+        {
+          "x": 1100,
+          "y": 1600
+        }
+      ]
+    },
+    {
+      "id": "p2_box_16_0-p2_box_17_0",
+      "from": "p2_box_16_0",
+      "to": "p2_box_17_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1630
+        },
+        {
+          "x": 700,
+          "y": 1660
+        }
+      ]
+    },
+    {
+      "id": "p2_box_16_1-p2_box_19_0",
+      "from": "p2_box_16_1",
+      "to": "p2_box_19_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 1630
+        },
+        {
+          "x": 1100,
+          "y": 1840
+        },
+        {
+          "x": 900,
+          "y": 1840
+        },
+        {
+          "x": 900,
+          "y": 1870
+        }
+      ]
+    },
+    {
+      "id": "p2_box_17_0-p2_box_18_0",
+      "from": "p2_box_17_0",
+      "to": "p2_box_18_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1690
+        },
+        {
+          "x": 700,
+          "y": 1720
+        },
+        {
+          "x": 500,
+          "y": 1720
+        },
+        {
+          "x": 500,
+          "y": 1750
+        }
+      ]
+    },
+    {
+      "id": "p2_box_17_0-p2_box_18_1",
+      "from": "p2_box_17_0",
+      "to": "p2_box_18_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1690
+        },
+        {
+          "x": 700,
+          "y": 1720
+        },
+        {
+          "x": 900,
+          "y": 1720
+        },
+        {
+          "x": 900,
+          "y": 1750
+        }
+      ]
+    },
+    {
+      "id": "p2_box_18_0-p2_box_19_0",
+      "from": "p2_box_18_0",
+      "to": "p2_box_19_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 500,
+          "y": 1780
+        },
+        {
+          "x": 500,
+          "y": 1810
+        },
+        {
+          "x": 700,
+          "y": 1810
+        },
+        {
+          "x": 700,
+          "y": 1840
+        },
+        {
+          "x": 900,
+          "y": 1840
+        },
+        {
+          "x": 900,
+          "y": 1870
+        }
+      ]
+    },
+    {
+      "id": "p2_box_18_1-p2_box_19_0",
+      "from": "p2_box_18_1",
+      "to": "p2_box_19_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1780
+        },
+        {
+          "x": 900,
+          "y": 1810
+        },
+        {
+          "x": 700,
+          "y": 1810
+        },
+        {
+          "x": 700,
+          "y": 1840
+        },
+        {
+          "x": 900,
+          "y": 1840
+        },
+        {
+          "x": 900,
+          "y": 1870
+        }
+      ]
+    },
+    {
+      "id": "p2_box_19_0-p2_box_20_0",
+      "from": "p2_box_19_0",
+      "to": "p2_box_20_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1900
+        },
+        {
+          "x": 900,
+          "y": 1930
+        },
+        {
+          "x": 700,
+          "y": 1930
+        },
+        {
+          "x": 700,
+          "y": 1960
+        }
+      ]
+    },
+    {
+      "id": "p2_box_19_0-p2_box_20_1",
+      "from": "p2_box_19_0",
+      "to": "p2_box_20_1",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 1900
+        },
+        {
+          "x": 900,
+          "y": 1930
+        },
+        {
+          "x": 1100,
+          "y": 1930
+        },
+        {
+          "x": 1100,
+          "y": 1960
+        }
+      ]
+    },
+    {
+      "id": "p2_box_20_0-p2_box_21_0",
+      "from": "p2_box_20_0",
+      "to": "p2_box_21_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 700,
+          "y": 1990
+        },
+        {
+          "x": 700,
+          "y": 2020
+        },
+        {
+          "x": 900,
+          "y": 2020
+        },
+        {
+          "x": 900,
+          "y": 2050
+        }
+      ]
+    },
+    {
+      "id": "p2_box_20_1-p2_box_21_0",
+      "from": "p2_box_20_1",
+      "to": "p2_box_21_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 1100,
+          "y": 1990
+        },
+        {
+          "x": 1100,
+          "y": 2020
+        },
+        {
+          "x": 900,
+          "y": 2020
+        },
+        {
+          "x": 900,
+          "y": 2050
+        }
+      ]
+    },
+    {
+      "id": "p2_box_21_0-p2_box_22_0",
+      "from": "p2_box_21_0",
+      "to": "p2_box_22_0",
+      "source": "direct",
+      "legacySegments": [
+        {
+          "x": 900,
+          "y": 2080
+        },
+        {
+          "x": 900,
+          "y": 2110
+        }
+      ]
+    }
+  ],
+  "continuations": []
+}
