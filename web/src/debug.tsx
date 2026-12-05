@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import manifestData from '../../generated/guide/manifest.json'
 import type { LegacyPage, Manifest } from './types'
 
@@ -17,7 +17,14 @@ export default function DebugPage({ page }: { page: number }) {
   const [data, setData] = useState<LegacyPage>(),
     [error, setError] = useState(''),
     [scale, setScale] = useState(0.46),
-    [focus, setFocus] = useState('')
+    [focus, setFocus] = useState(''),
+    [liveRects, setLiveRects] = useState<
+      Record<
+        string,
+        { x: number; y: number; width: number; height: number; upcenter?: unknown; lowercenter?: unknown }
+      >
+    >({})
+  const iframeRef = useRef<HTMLIFrameElement>(null)
   const params = useMemo(() => new URLSearchParams(location.search), [])
   const requestedAnchor = params.get('anchor') ?? ''
   const anchorTarget = requestedAnchor ? manifest.anchorIndex[requestedAnchor] : undefined
@@ -44,12 +51,16 @@ export default function DebugPage({ page }: { page: number }) {
     }
   }, [page, requestedNode, anchorTarget])
   useEffect(() => {
+    setLiveRects({})
+  }, [page])
+  useEffect(() => {
     if (!data || !focus) return
     document.getElementById('dbg-' + focus)?.scrollIntoView({ block: 'center' })
   }, [data, focus])
   if (error || !data) return <p>{error || '正在载入页面…'}</p>
   const nodes = [...data.metadataNodes, ...data.nodes]
   const byId = new Map(nodes.map((n) => [n.id, n]))
+  const rectOf = (id: string) => liveRects[id] ?? byId.get(id)?.legacyRect
   const anchorNodes = new Map<string, string>()
   for (const n of nodes) for (const anchor of n.anchors) anchorNodes.set(anchor, n.id)
   for (const anchor of data.headerAnchors) {
@@ -67,6 +78,8 @@ export default function DebugPage({ page }: { page: number }) {
         from: n.id,
         page: j.toPage!,
         anchor: j.toAnchor,
+        disabled: j.disabled,
+        reason: j.disabledReason,
         node:
           (j.toAnchor && manifest.anchorIndex[j.toAnchor]?.nodeId) ||
           manifest.pageEntry[j.toPage!] ||
@@ -75,7 +88,7 @@ export default function DebugPage({ page }: { page: number }) {
   )
   const boundary =
     data.page === 1 && data.metadataNodes.length && data.nodes.length
-      ? Math.min(...data.nodes.map((n) => n.legacyRect.y)) - 18
+      ? Math.min(...data.nodes.map((n) => (rectOf(n.id)?.y ?? 0))) - 18
       : undefined
   const ports = [
     ...data.boundaries.map((port) => ({
@@ -93,15 +106,18 @@ export default function DebugPage({ page }: { page: number }) {
   // the last node; the drawing surface and scroll area must include all of them.
   const height = Math.max(
     300,
-    ...nodes.map((n) => n.legacyRect.y + (n.legacyRect.height || 0) + 80),
+    ...nodes.map((n) => {
+      const rect = rectOf(n.id)
+      return (rect?.y ?? 0) + (rect?.height || 0) + 80
+    }),
     ...ports.map((port) => port.point.y + 80),
     ...data.edges.flatMap((edge) =>
       (edge.legacySegments ?? []).map((point) => point.y + 80),
     ),
-    ...gotopage.map(({ from }) => (byId.get(from)?.legacyRect.y ?? 0) + 80),
+    ...gotopage.map(({ from }) => (rectOf(from)?.y ?? 0) + 80),
   )
   return (
-    <main className="debug">
+    <main className="debug" data-live={Object.keys(liveRects).length}>
       <header>
         <a href="/">攻略手册</a>
         <label>
@@ -124,6 +140,9 @@ export default function DebugPage({ page }: { page: number }) {
           />
         </label>
         <span>绿色 · 直接连线　橙色 · 导线还原　紫色虚线 · 跳转</span>
+        {Object.keys(liveRects).length > 0 && (
+          <span>实时坐标 · {Object.keys(liveRects).length} 个节点（原版 iframe）</span>
+        )}
         {focus && (
           <button onClick={() => setFocus('')} aria-label="清除定位">
             清除定位：{focus}
@@ -140,6 +159,8 @@ export default function DebugPage({ page }: { page: number }) {
       {data.page === 1 && (
         <p className="debug-note">
           P1：图例 {data.metadataNodes.length} 个节点；4月14日序章 {data.nodes.length} 个节点。
+          节点位置取自同源原版 iframe 的实时 box 坐标（size=0）；边路径仍使用 VM 线段。
+          原版注释展开后的实际高度由布局决定，不使用固定值。
         </p>
       )}
       <div className="comparison">
@@ -185,10 +206,13 @@ export default function DebugPage({ page }: { page: number }) {
                 const source = byId.get(from),
                   target = to && byId.get(to)
                 if (!source || !target) return null
-                const x1 = source.legacyRect.x + source.legacyRect.width / 2,
-                  y1 = source.legacyRect.y + source.legacyRect.height,
-                  x2 = target.legacyRect.x + target.legacyRect.width / 2,
-                  y2 = target.legacyRect.y
+                const sourceRect = rectOf(source.id)
+                const targetRect = rectOf(target.id)
+                if (!sourceRect || !targetRect) return null
+                const x1 = sourceRect.x + sourceRect.width / 2,
+                  y1 = sourceRect.y + sourceRect.height,
+                  x2 = targetRect.x + targetRect.width / 2,
+                  y2 = targetRect.y
                 return (
                   <g
                     key={from + '-' + anchor}
@@ -295,7 +319,7 @@ export default function DebugPage({ page }: { page: number }) {
                 </g>
               ))}
               {nodes.map((n) => {
-                const r = n.legacyRect
+                const r = rectOf(n.id) ?? n.legacyRect
                 return (
                   <g
                     key={n.id}
@@ -318,16 +342,28 @@ export default function DebugPage({ page }: { page: number }) {
                       {n.text.slice(0, 30)}
                     </text>
                     <title>
-                      {n.text} {n.jumps.map((j) => j.toAnchor || j.toPage).join(' ')}
+                      {n.text}
+                      {n.originalText ? '（原稿：' + n.originalText + '）' : ''}{' '}
+                      {n.jumps.map((j) => j.toAnchor || j.toPage).join(' ')}
                     </title>
                   </g>
                 )
               })}
-              {gotopage.map(({ from, page: target, anchor, node }) => {
-                const source = byId.get(from)
-                if (!source) return null
-                const x = source.legacyRect.x + source.legacyRect.width + 8,
-                  y = source.legacyRect.y + 8
+              {gotopage.map(({ from, page: target, anchor, node, disabled, reason }) => {
+                const sourceRect = rectOf(from)
+                if (!sourceRect) return null
+                const x = sourceRect.x + sourceRect.width + 8,
+                  y = sourceRect.y + 8
+                if (disabled)
+                  return (
+                    <g key={from + '-disabled-' + target}>
+                      <rect x={x} y={y} width={150} height={24} rx="4" fill="#e5e5e5" />
+                      <text x={x + 6} y={y + 17} fontSize="15" fill="#777">
+                        原稿 P{target}（已禁用）
+                      </text>
+                      <title>{reason || '现代层已裁定禁用此跳转'}</title>
+                    </g>
+                  )
                 return (
                   <a
                     key={from + '-' + target + '-' + (anchor ?? '')}
@@ -363,6 +399,7 @@ export default function DebugPage({ page }: { page: number }) {
           <h2>原版 · P{page}</h2>
           <div className="sheet">
             <iframe
+              ref={iframeRef}
               title="原版攻略"
               style={{
                 width: 2450,
@@ -370,7 +407,39 @@ export default function DebugPage({ page }: { page: number }) {
                 transform: 'scale(' + scale + ')',
                 transformOrigin: '0 0',
               }}
-              src={'/guidebook/cvg.html?page=' + page}
+              src={'/guidebook/cvg.html?page=' + page + '&size=0'}
+              onLoad={() => {
+                const grab = (attempt: number) => {
+                  const win = iframeRef.current?.contentWindow as
+                    | (Window & {
+                        box?: Array<Array<{ btn?: Record<string, unknown> }>>
+                      })
+                    | null
+                  if (!win?.box) {
+                    if (attempt < 20) setTimeout(() => grab(attempt + 1), 100)
+                    return
+                  }
+                  const rects: typeof liveRects = {}
+                  win.box.forEach((row, r) =>
+                    row.forEach((item, c) => {
+                      const btn = (item.btn ?? item) as Record<string, any>
+                      if (typeof btn.leftx !== 'number' || typeof btn.topy !== 'number') return
+                      const center = (value: any) =>
+                        value ? { x: value.leftx, y: value.topy } : undefined
+                      rects['p' + page + '_box_' + r + '_' + c] = {
+                        x: btn.leftx,
+                        y: btn.topy,
+                        width: btn.width,
+                        height: btn.height,
+                        upcenter: center(btn.upcenter),
+                        lowercenter: center(btn.lowercenter),
+                      }
+                    }),
+                  )
+                  setLiveRects(rects)
+                }
+                grab(0)
+              }}
             />
           </div>
         </div>
@@ -383,6 +452,19 @@ export default function DebugPage({ page }: { page: number }) {
               {c.from} → {c.to}　
               {c.added ? '补回原稿缺失出口' : c.correctedFrom ? '父节点修正为 ' + c.correctedFrom : '忽略入口自连'}
               {c.source && <small>（{c.source}）</small>}
+            </p>
+          ))}
+        </details>
+      )}
+      {(data.nodeOverrides?.length ?? 0) > 0 && (
+        <details open>
+          <summary>已裁定的节点覆盖（{data.nodeOverrides!.length}）</summary>
+          {data.nodeOverrides!.map((o) => (
+            <p key={o.id}>
+              {o.id}：{o.originalText} → {o.text}（{o.kind}）
+              <small>
+                （{o.source} · {o.evidence}）
+              </small>
             </p>
           ))}
         </details>

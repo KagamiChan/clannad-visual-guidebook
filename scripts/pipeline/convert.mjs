@@ -3,14 +3,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { extract } from './extract.mjs'
 import { buildNetwork } from './wireNetwork.mjs'
-import { restoreMissingExit } from './corrections.mjs'
+import { applyNodeOverrides, restoreMissingExit } from './corrections.mjs'
 import { assemble } from './routeCatalog.mjs'
-import { checkTerminalOutcomes, unexplainedStops } from './validate.mjs'
+import { assertNoEmptyComments, assertNoEntityLeaks, checkTerminalOutcomes, unexplainedStops } from './validate.mjs'
 import { assertStats, buildStats } from './stats.mjs'
 import { assertEdgeSets } from './geometry.mjs'
 import { validateJumpTargets } from './jumps.mjs'
 
 const pages = Array.from({ length: 69 }, (_, i) => buildNetwork(extract(i)))
+for (const page of pages) applyNodeOverrides(page)
 for (const page of pages) restoreMissingExit(page)
 const jumpAudit = validateJumpTargets(pages)
 const { manifest, sections } = assemble(pages)
@@ -48,6 +49,89 @@ assert.deepEqual(totals, {
 })
 const stats = buildStats(pages)
 assertStats(stats)
+
+const sharedComments = pages.flatMap((page) =>
+  [...page.metadataNodes, ...page.nodes]
+    .filter((node) => node.comment?.sharedFrom)
+    .map((node) => ({
+      page: page.page,
+      id: node.id,
+      sharedFrom: node.comment.sharedFrom,
+      title: node.comment.title,
+    })),
+)
+assert.deepEqual(
+  sharedComments.map(({ page, id, sharedFrom }) => [page, id, sharedFrom]),
+  [
+    [53, 'p53_box_7_0', 'p53_box_5_1'],
+    [53, 'p53_box_9_0', 'p53_box_7_1'],
+  ],
+  'Cross-reference comments must borrow the same-page body comment',
+)
+const exampleComment = pages[1].metadataNodes.find((node) => node.id === 'p1_box_1_0').comment
+assert.ok(
+  exampleComment.optionGroups.every((group) => group.eventNote.includes('特殊事件注释')),
+  'P01 example event note must survive nested spans',
+)
+assert.doesNotMatch(
+  JSON.stringify(all),
+  /&(?:copy|aelig|amp|lt|gt|quot|#\d+);/,
+  'HTML entities must be decoded in generated text',
+)
+const credits = pages[0].metadataNodes.at(-1)
+assert.ok(credits.credits.includes('©') && credits.credits.includes('Hæleth'))
+assert.match(credits.credits, /https?:\/\//)
+assert.ok(credits.credits.split('\n').length > 5)
+
+const nodeOverrides = pages.flatMap((page) =>
+  page.nodeOverrides.map((override) => {
+    const node = [...page.metadataNodes, ...page.nodes].find((item) => item.id === override.id)
+    return {
+      ...override,
+      originalText: node.originalText,
+      originalTooltip: node.originalTooltip,
+      originalJumps: node.originalJumps,
+    }
+  }),
+)
+assert.deepEqual(
+  nodeOverrides.map(({ page, id, source }) => [page, id, source]),
+  [[23, 'p23_box_17_3', 'page23.js:151-153']],
+  'Approved node overrides changed',
+)
+assert.equal(nodeOverrides[0].edition, 'PC original first-press edition')
+assert.deepEqual(nodeOverrides[0].sources, [
+  'https://clannad247.cloudfree.jp/guide/badend.html',
+  'https://clannad247.cloudfree.jp/guide/common.html',
+])
+assert.match(nodeOverrides[0].boundary, /entered and watched without embracing/)
+assert.match(nodeOverrides[0].boundary, /\+未触发/)
+assert.match(nodeOverrides[0].boundary, /not independently verified/)
+assert.equal(nodeOverrides[0].originalText, '渚线完全进入')
+assert.equal(nodeOverrides[0].originalTooltip, '点击转到第51页')
+assert.equal(nodeOverrides[0].originalJumps[0].toPage, 51)
+assert.doesNotMatch(JSON.stringify(nodeOverrides), /永久版/)
+const p23PageNode = pages[23].nodes.find((node) => node.id === 'p23_box_17_3')
+assert.equal(p23PageNode.text, '渚 BAD ENDING')
+assert.equal(p23PageNode.originalText, '渚线完全进入')
+assert.equal(p23PageNode.originalTooltip, '点击转到第51页')
+assert.equal(p23PageNode.tooltip, undefined)
+assert.equal(p23PageNode.jumps.length, 1)
+assert.equal(p23PageNode.jumps[0].toPage, 51)
+assert.equal(p23PageNode.jumps[0].disabled, true)
+const p23Search = manifest.searchIndex.find((row) => row.nodeId === 'p23_box_17_3')
+assert.ok(p23Search && !p23Search.keywords.includes('点击转到第51页'))
+const p23Section = sections.find((section) => section.sectionId === 'public/23')
+const p23Override = p23Section.nodes.find((node) => node.id === 'p23_box_17_3')
+assert.equal(p23Override.kind, 'quit')
+assert.equal(p23Override.text, '渚 BAD ENDING')
+assert.equal(p23Override.jumps.length, 0, 'The P51 jump must be disabled in the modern graph')
+const p23Entry = p23Section.nodes.find((node) => node.id === 'p23_box_17_1')
+assert.equal(
+  p23Entry.jumps[0].target.sectionId,
+  'nagisa/51',
+  'The real Nagisa entry p23_box_17_1 must keep its jump',
+)
 
 // Rebuild the manuscript's visible edge set from Linkline.Lines and compare
 // the complete set, not just the edges we happened to keep. The only accepted
@@ -155,6 +239,7 @@ assert.equal(
   1 +
     pages[0].metadataNodes.filter((n) => n.jumps.length).length +
     pages[1].metadataNodes.filter((n) => n.kind === 'text').length +
+    pages[1].metadataNodes.filter((n) => n.comment).length +
     1,
   'Every manual search hit must map to a rendered element',
 )
@@ -202,6 +287,8 @@ assert.deepEqual(
 // P33 (体育仓库事件) records each branch's outcome as a terminal label with
 // no drawn exit. validate.mjs owns that verified exception list.
 checkTerminalOutcomes(pages)
+assertNoEmptyComments(pages)
+assertNoEntityLeaks(pages)
 const stops = unexplainedStops(pages)
 assert.deepEqual(stops, [], 'Unexplained branch exits: ' + JSON.stringify(stops))
 
@@ -272,6 +359,8 @@ const report = {
   geometry: edgeAudit,
   searchDocuments: manifest.searchIndex.length,
   corrections: pages.flatMap((p) => p.corrections),
+  sharedComments,
+  nodeOverrides,
   ports: portChecks,
   jumps: {
     total: jumpAudit.total,

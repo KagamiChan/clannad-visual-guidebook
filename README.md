@@ -60,11 +60,14 @@ geometry overlay for the complex pages. Run it against the Vite **dev** server
   `p1_header2` reaches the P01 prologue), supports `?node=` / `?anchor=` focus,
   separates direct, reconstructed, corrected and adjudicated edges, and sizes
   its SVG to include every node, port, path and label (the sheet scrolls).
-- Option arrows reproduce the manuscript's `+` / `-` direction only; both
-  directions are valid choices (P2's `-吃` and `-再继续谈话` are not "rejected"
-  markers).
+- Option arrows reproduce the verified legacy bitmaps `Comment_Option[A]` (→)
+  and `Comment_Option[B]` (↓); both directions are valid choices (P2's `-吃`
+  and `-再继续谈话` are not "rejected" markers).
 - Nodes that carry both a comment and a jump show two separate actions on the
   card (注释 / → Pn), so either can be opened without entering the other.
+- The main chart uses solid flow edges and brown dashed links only for `Board`
+  entries and event title badges; P48–P50 aside notes are rendered inside the
+  card, not as separate linked nodes.
 - The crossing statistic is summed from the wire network's existing crossing
   gate, not maintained as a second hard-coded algorithm.
 
@@ -76,7 +79,7 @@ geometry overlay for the complex pages. Run it against the Vite **dev** server
   `corrections.mjs` together with `pageNN.js:line`. A changed source fails the
   build instead of silently reusing an override.
 - Accepted overrides: P46, P57 (×2), P59, P61, P64 (×2), P67, plus restored
-  missing exits on P21/P22. Each appears in `generated/validation-report.json`.
+  missing exits on P21/P22. The P23 outcome correction is recorded separately under `nodeOverrides` in `generated/validation-report.json`.
 - The only accepted dead ends are the seven verified "仓库剧情" outcomes on P33;
   they are listed explicitly in `validate.mjs`.
 - `yarn convert:graph` validates before writing, so a validation failure writes
@@ -95,7 +98,7 @@ geometry overlay for the complex pages. Run it against the Vite **dev** server
 
 ## Notes
 
-- `docs/*.md` are historical design notes from earlier iterations; this README
+- The [proofreading report](docs/proofreading-report.md) contains the 69-page audit, manuscript discrepancies and external walkthrough evidence. Other files in `docs/` are historical design notes. This README
   describes the shipped architecture.
 - The `/debug/page/:page` overlay is development-only and loads the original
   guide from `guidebook/` through the Vite dev server.

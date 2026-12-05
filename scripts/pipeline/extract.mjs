@@ -2,11 +2,55 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 
 const runtime = new vm.Script(fs.readFileSync('guidebook/cvg.js', 'utf8'), { filename: 'cvg.js' })
+const entities = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  copy: '©',
+  aelig: 'æ',
+  AElig: 'Æ',
+  nbsp: ' ',
+  hellip: '…',
+  mdash: '—',
+  ndash: '–',
+  reg: '®',
+  trade: '™',
+}
+function decodeEntities(text) {
+  return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, body) => {
+    if (body[0] === '#') {
+      const code =
+        body[1].toLowerCase() === 'x' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10)
+      return Number.isFinite(code) ? String.fromCodePoint(code) : match
+    }
+    return entities[body] ?? entities[body.toLowerCase()] ?? match
+  })
+}
 const plain = (s = '') =>
-  s
-    .replace(/<br\s*\/?\s*>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
+  decodeEntities(
+    s
+      .replace(/<br\s*\/?\s*>/gi, '\n')
+      .replace(/<[^>]*>/g, '')
+      .trim(),
+  )
+
+// The P00 credits cell is a nested table: keep row/paragraph boundaries and
+// drop images so the manual can render readable lines and link URLs.
+function blockText(html) {
+  return decodeEntities(
+    html
+      .replace(/<img\b[^>]*>/gi, '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:p|tr|table|div)>/gi, '\n')
+      .replace(/<\/td>/gi, '\t')
+      .replace(/<[^>]*>/g, ''),
+  )
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim()
+}
 const point = (p) => ({ x: p.leftx, y: p.topy })
 const flags = (s) => Array.from({ length: 8 }, (_, i) => s[i] === '1')
 const pageFrame = /page(\d+)\.js:(\d+):(\d+)/
@@ -55,7 +99,7 @@ function readComment(args, html = '') {
   let events = [],
     style
   for (const match of html.matchAll(
-    /background="([^"]*Comment_Option_[AB][^"]*)"|background:url\(([^)]*Comment_Option_[AB][^)]*)\)|<div class="cmtopt\w*">([^<]*)|<img[^>]+src="([^"]*Comment_Mark_[^"]*\[[AB]\][^"]*)"|class="cmtEvnt\w*"[^>]*>([^<]*)/g,
+    /background="([^"]*Comment_Option_[AB][^"]*)"|background:url\(([^)]*Comment_Option_[AB][^)]*)\)|<div class="cmtopt\w*">([^<]*)|<img[^>]+src="([^"]*Comment_Mark_[^"]*\[[AB]\][^"]*)"|class="cmtEvnt\w*"[^>]*>([\s\S]*?)<\/td>/g,
   )) {
     if (match[3] !== undefined) choices.push({ text: plain(match[3]), style: style })
     else if (match[4]) events.push(match[4].includes('[A]'))
@@ -205,6 +249,7 @@ export function extract(page) {
         id,
         kind: info.kind || obj.type,
         text: plain(String(obj.title ?? '')),
+        credits: page === 0 ? blockText(String(obj.title ?? '')) : undefined,
         ...readMenu(String(obj.title ?? '')),
         dateRole: info.dateRole,
         legacyRect: rect,
@@ -257,6 +302,31 @@ export function extract(page) {
       bgsrc: l.bgsrc,
       times: l.times,
     }))
+  // Some nodes (e.g. P53 box[7][0]/box[9][0]) only display a comment number and
+  // borrow the body comment from the same page. Match by both text and number,
+  // never by number alone: P53 reuses 1/2 later for different branches.
+  const pageNodes = [...metadataNodes, ...nodes]
+  const blankComment = (comment) =>
+    !comment ||
+    (!comment.title &&
+      !comment.summary &&
+      !comment.caution &&
+      !comment.eventNote &&
+      comment.optionGroups.length === 0 &&
+      comment.selectTokens.every((token) => !token.text) &&
+      comment.events.every((flag) => !flag))
+  for (const node of pageNodes) {
+    if (!node.comment || !blankComment(node.comment)) continue
+    const donor = pageNodes.find(
+      (candidate) =>
+        candidate !== node &&
+        candidate.text === node.text &&
+        candidate.comment &&
+        !blankComment(candidate.comment) &&
+        candidate.comment.number === node.comment.number,
+    )
+    if (donor) node.comment = { ...donor.comment, sharedFrom: donor.id }
+  }
   const boards = boardCalls.map((b, i) => ({ boardId: 'p' + page + '_board_' + i, ...b }))
   return {
     page,

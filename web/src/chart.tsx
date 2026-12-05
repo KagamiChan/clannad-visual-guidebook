@@ -155,17 +155,22 @@ export function Chart({
                   <path d="M0 0 L6 3 L0 6" fill="#7f9384" />
                 </marker>
               </defs>
-              {layout.paths.map((e) => (
-                <path
-                  key={e.id}
-                  d={e.d}
-                  stroke="#7f9384"
-                  strokeDasharray={e.id.startsWith('label-') ? '3 5' : undefined}
-                  strokeWidth="1.6"
-                  fill="none"
-                  markerEnd="url(#arrow)"
-                />
-              ))}
+              {layout.paths.map((e) => {
+                const labelEdge = e.id.startsWith('label-')
+                return (
+                  <path
+                    key={e.id}
+                    data-edge={e.id}
+                    data-kind={labelEdge ? 'label' : 'flow'}
+                    d={e.d}
+                    stroke={labelEdge ? '#a07a4a' : '#7f9384'}
+                    strokeDasharray={labelEdge ? '4 4' : undefined}
+                    strokeWidth="1.6"
+                    fill="none"
+                    markerEnd="url(#arrow)"
+                  />
+                )
+              })}
             </svg>
             {data.nodes.map((n) => {
               const p = layout.nodes[n.id]

@@ -652,7 +652,7 @@
               true,
               true
             ],
-            "eventNote": ""
+            "eventNote": "特殊事件注释。简要说明特殊事件影响。"
           }
         ]
       },
@@ -1974,5 +1974,6 @@
       ]
     }
   ],
-  "continuations": []
+  "continuations": [],
+  "nodeOverrides": []
 }

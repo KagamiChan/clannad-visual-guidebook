@@ -689,30 +689,54 @@
     },
     {
       "id": "p23_box_17_3",
-      "kind": "condition",
-      "text": "渚线完全进入",
+      "kind": "quit",
+      "text": "渚 BAD ENDING",
       "anchors": [],
-      "jumps": [
-        {
-          "kind": "gotopage",
-          "toPage": 51,
-          "line": 153,
-          "clickLine": 153,
-          "title": "点击转到第51页",
-          "target": {
-            "sectionId": "nagisa/51",
-            "nodeId": "p51_box_0_0",
-            "page": 51
-          },
-          "internal": false
-        }
-      ],
-      "tooltip": "点击转到第51页",
+      "jumps": [],
       "clicks": {
         "box": 1,
         "line": 0
       },
       "routeBadges": [],
+      "originalText": "渚线完全进入",
+      "originalKind": "condition",
+      "originalTooltip": "点击转到第51页",
+      "originalJumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 51,
+          "line": 153,
+          "clickLine": 153,
+          "title": "点击转到第51页"
+        }
+      ],
+      "terminal": true,
+      "override": {
+        "id": "p23_box_17_3",
+        "text": "渚 BAD ENDING",
+        "kind": "quit",
+        "source": "page23.js:151-153",
+        "edition": "PC original first-press edition",
+        "sources": [
+          "https://clannad247.cloudfree.jp/guide/badend.html",
+          "https://clannad247.cloudfree.jp/guide/common.html"
+        ],
+        "evidence": "Nishinado walkthrough (PC original first-press edition, April 26th): https://clannad247.cloudfree.jp/guide/badend.html and https://clannad247.cloudfree.jp/guide/common.html",
+        "boundary": "Corroborated case: the 4/24 Nagisa scene was entered and watched without embracing, the Fuuko flag was active, and \"不感兴趣\" was chosen on 4/26. The manuscript also groups the scene-never-triggered (+未触发) case; whether both resolve to the same Nagisa BAD ENDING in PC Full Voice / PS2 / PSP / Steam is not independently verified.",
+        "reason": "Judge override: this branch is a Nagisa BAD ENDING, not the P51 Nagisa route entry; keep p23_box_17_1 as the route entry.",
+        "originalText": "渚线完全进入",
+        "originalKind": "condition",
+        "originalTooltip": "点击转到第51页",
+        "originalJumps": [
+          {
+            "kind": "gotopage",
+            "toPage": 51,
+            "line": 153,
+            "clickLine": 153,
+            "title": "点击转到第51页"
+          }
+        ]
+      },
       "page": 23
     }
   ],
@@ -1003,20 +1027,6 @@
         "sectionId": "fuuko/43",
         "nodeId": "p43_box_0_0",
         "page": 43
-      },
-      "internal": false
-    },
-    {
-      "from": "p23_box_17_3",
-      "kind": "gotopage",
-      "toPage": 51,
-      "line": 153,
-      "clickLine": 153,
-      "title": "点击转到第51页",
-      "target": {
-        "sectionId": "nagisa/51",
-        "nodeId": "p51_box_0_0",
-        "page": 51
       },
       "internal": false
     }

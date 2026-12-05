@@ -6,6 +6,9 @@ export type PageJump = {
   line?: number
   clickLine?: number
   title?: string
+  disabled?: boolean
+  disabledBy?: string
+  disabledReason?: string
 }
 export type GraphNode = {
   id: string
@@ -19,6 +22,23 @@ export type GraphNode = {
   anchors: string[]
   routeBadges: { side: string; label: string; effect: string }[]
   jumps: (PageJump & { target: { sectionId: string; nodeId: string; page: number } })[]
+  terminal?: boolean
+  originalText?: string
+  originalTooltip?: string
+  override?: {
+    id: string
+    text: string
+    kind: string
+    source: string
+    evidence: string
+    edition?: string
+    sources?: string[]
+    boundary?: string
+    reason: string
+    originalText: string
+    originalKind: string
+    originalTooltip?: string
+  }
   comment?: {
     number: string
     title: string
@@ -27,6 +47,7 @@ export type GraphNode = {
     selectTokens: { text: string; color?: string }[]
     events: boolean[]
     eventNote: string
+    sharedFrom?: string
     optionGroups: {
       choices: { text: string; style: string }[]
       events: boolean[]
@@ -93,6 +114,22 @@ export type LegacyPage = {
     added?: boolean
     correctedFrom: string | null
     source?: string
+  }[]
+  nodeOverrides?: {
+    page: number
+    id: string
+    text: string
+    kind: string
+    source: string
+    evidence: string
+    edition?: string
+    sources?: string[]
+    boundary?: string
+    reason: string
+    originalText: string
+    originalKind: string
+    originalTooltip?: string
+    originalJumps: PageJump[]
   }[]
 }
 
