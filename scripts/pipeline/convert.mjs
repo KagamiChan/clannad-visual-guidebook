@@ -56,6 +56,15 @@ assert.ok(
 )
 assert.equal(manifest.legacyDays['04-14'].candidates[0], 'public/1')
 assert.equal(manifest.legacyDays['04-20'].candidates[0], 'public/12')
+const day0429 = manifest.legacyDays['04-29'].candidates
+assert.equal(day0429[0], 'gunfight/61', '04-29 should open the date-matching range first')
+assert.ok(day0429.includes('fuuko/44'), '04-29 must keep Fuuko route 44 from the old index')
+assert.ok(day0429.includes('kotomi/41'), '04-29 must keep Kotomi route 41 from the old index')
+assert.deepEqual(
+  manifest.legacyDays['04-21'].candidates,
+  ['public/13', 'misae/26', 'kotomi/40', 'public/12'],
+  '04-21: explicit dates first, then the 4/20–4/23 range, then unrelated 4/20',
+)
 for (const [key, entry] of Object.entries(manifest.legacyDays)) {
   assert.ok(entry.candidates.length, 'Legacy day has no section: ' + key)
   for (const id of entry.candidates)
@@ -133,10 +142,10 @@ for (const s of sections) {
   for (const id of children.keys()) visit(id)
 }
 
-// Nothing is written until every gate above has passed. Existing output is
-// overwritten file by file (never wiped up front) so an interrupted build
-// cannot destroy the last good result; only files left over from a previous
-// section set are removed, after the new set has been written.
+// Nothing is written until every gate above has passed. Writes then overwrite
+// files in place; there is no transactional commit, so an interruption during
+// the write phase can leave a mixed tree (a rerun repairs it). Stale section
+// files are removed only after the new set has been written.
 function write(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n')

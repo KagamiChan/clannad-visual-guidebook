@@ -79,6 +79,32 @@ const kindLabels = {
   aside: '旁注',
 }
 
+// Section titles are either a single date ("4月21日"), a closed range
+// ("4月20日～4月23日", "4月25日～5月2日") or a range with an open side
+// ("序章～4月14日", "4月24日～有纪宁"). Compare as MMDD so ranges work across
+// months.
+function titleRange(title) {
+  const dates = [...title.matchAll(/(\d{1,2})月(\d{1,2})日/g)].map((m) => ({
+    value: Number(m[1]) * 100 + Number(m[2]),
+    index: m.index,
+  }))
+  if (!dates.length) return null
+  if (dates.length >= 2)
+    return {
+      start: Math.min(dates[0].value, dates[1].value),
+      end: Math.max(dates[0].value, dates[1].value),
+    }
+  const separator = title.search(/[～~]/)
+  if (separator < 0) return { start: dates[0].value, end: dates[0].value }
+  return dates[0].index < separator
+    ? { start: dates[0].value, end: Infinity }
+    : { start: 0, end: dates[0].value }
+}
+function coversDay(title, value) {
+  const range = titleRange(title)
+  return !!range && value >= range.start && value <= range.end
+}
+
 export function assemble(pages) {
   const sections = [],
     routes = [],
@@ -246,20 +272,35 @@ export function assemble(pages) {
   for (const [key, pageList] of Object.entries(legacyDayPages)) {
     const [month, day] = key.split('-').map(Number)
     const label = month + '月' + day + '日'
+    const dateValue = month * 100 + day
     const candidates = [...new Set(pageList.map((page) => pageIndex[page]).filter(Boolean))]
-    const dated = candidates.filter((id) => sectionById.get(id).title.includes(label))
-    const resolved = dated.length ? dated : candidates
-    resolved.sort((a, b) => {
+    // Keep every route the retired index listed for this day. Order:
+    // explicit date hit, then a section whose range covers the date, then
+    // public route, catalog order and first page.
+    const rank = new Map(
+      candidates.map((id) => {
+        const section = sectionById.get(id)
+        return [
+          id,
+          {
+            explicit: Number(!section.title.includes(label)),
+            covers: Number(!coversDay(section.title, dateValue)),
+          },
+        ]
+      }),
+    )
+    candidates.sort((a, b) => {
       const sa = sectionById.get(a),
         sb = sectionById.get(b)
       return (
-        Number(!sa.title.includes(label)) - Number(!sb.title.includes(label)) ||
+        rank.get(a).explicit - rank.get(b).explicit ||
+        rank.get(a).covers - rank.get(b).covers ||
         Number(sa.route !== 'public') - Number(sb.route !== 'public') ||
         routeOrder.get(sa.route) - routeOrder.get(sb.route) ||
         sa.sourcePages[0] - sb.sourcePages[0]
       )
     })
-    legacyDays[key] = { label, candidates: resolved }
+    legacyDays[key] = { label, candidates }
   }
   return {
     manifest: {

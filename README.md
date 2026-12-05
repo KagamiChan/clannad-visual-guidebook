@@ -19,18 +19,21 @@ Kamikey / KeyFC. The original DHTML guide is preserved byte-for-byte under
 ```sh
 yarn install
 
-yarn convert:graph   # run the 69-page pipeline; fails without writing on a bad graph
+yarn convert:graph   # run the 69-page pipeline; a validation failure writes no output
 yarn check:pipeline  # prove the validation gates reject broken input
-yarn dev             # http://localhost:5173
+yarn dev             # http://localhost:5173 (Vite dev server)
 yarn build           # convert + type-check + production build
 
 yarn check           # convert + validation self-check + web build
-yarn check:browser http://127.0.0.1:4179   # needs a running dev server
+yarn check:browser   # requires `yarn dev`; defaults to http://127.0.0.1:5173
 ```
 
 `yarn check:browser` exercises search, comment/option display, progress
 persistence, board navigation, original contents entries, legacy URLs, mobile
-navigation and the side-by-side geometry overlay for the complex pages.
+navigation and the side-by-side geometry overlay for the complex pages. Run it
+against the Vite **dev** server (`yarn dev`, default port 5173), not
+`vite preview`: the `/debug` route and the `/guidebook` middleware exist only in
+development.
 
 ## Data and corrections
 
@@ -43,9 +46,11 @@ navigation and the side-by-side geometry overlay for the complex pages.
   missing exits on P21/P22. Each appears in `generated/validation-report.json`.
 - The only accepted dead ends are the seven verified "仓库剧情" outcomes on P33;
   they are listed explicitly in `validate.mjs`.
-- `yarn convert:graph` validates before writing, overwrites files in place (an
-  interrupted run keeps the previous output) and removes section files that the
-  current run no longer produces.
+- `yarn convert:graph` validates before writing, so a validation failure writes
+  no output. It then overwrites files in place with no transactional commit: an
+  interruption during the write phase can leave a mixed tree, so rerun the
+  pipeline. Section files the current run no longer produces are removed only
+  after the new set has been written.
 
 ## URLs
 

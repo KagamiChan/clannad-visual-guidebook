@@ -12937,58 +12937,68 @@
     "04-15": {
       "label": "4月15日",
       "candidates": [
-        "public/2"
+        "public/2",
+        "public/1"
       ]
     },
     "04-16": {
       "label": "4月16日",
       "candidates": [
-        "public/3"
+        "public/3",
+        "public/2"
       ]
     },
     "04-17": {
       "label": "4月17日",
       "candidates": [
-        "public/5"
+        "public/5",
+        "public/3"
       ]
     },
     "04-18": {
       "label": "4月18日",
       "candidates": [
-        "public/7"
+        "public/7",
+        "public/5"
       ]
     },
     "04-19": {
       "label": "4月19日",
       "candidates": [
-        "public/10"
+        "public/10",
+        "public/7"
       ]
     },
     "04-20": {
       "label": "4月20日",
       "candidates": [
         "public/12",
-        "kotomi/40"
+        "kotomi/40",
+        "public/10"
       ]
     },
     "04-21": {
       "label": "4月21日",
       "candidates": [
         "public/13",
-        "misae/26"
+        "misae/26",
+        "kotomi/40",
+        "public/12"
       ]
     },
     "04-22": {
       "label": "4月22日",
       "candidates": [
-        "public/15"
+        "public/15",
+        "public/13"
       ]
     },
     "04-23": {
       "label": "4月23日",
       "candidates": [
         "public/18",
-        "kotomi/40"
+        "kotomi/40",
+        "public/15"
       ]
     },
     "04-24": {
@@ -12996,7 +13006,8 @@
       "candidates": [
         "public/21",
         "yukine/31",
-        "sunohara/38"
+        "sunohara/38",
+        "public/18"
       ]
     },
     "04-25": {
@@ -13007,7 +13018,9 @@
         "fujibayashi/34",
         "kappei/37",
         "kotomi/41",
-        "gunfight/59"
+        "gunfight/59",
+        "public/21",
+        "kotomi/40"
       ]
     },
     "04-26": {
@@ -13016,7 +13029,10 @@
         "public/23",
         "fuuko/43",
         "nagisa/51",
-        "gunfight/60"
+        "gunfight/60",
+        "tomoyo/27",
+        "fujibayashi/34",
+        "gunfight/59"
       ]
     },
     "04-27": {
@@ -13024,7 +13040,8 @@
       "candidates": [
         "fuuko/43",
         "nagisa/51",
-        "gunfight/60"
+        "gunfight/60",
+        "fuuko/44"
       ]
     },
     "04-28": {
@@ -13032,19 +13049,29 @@
       "candidates": [
         "fuuko/44",
         "nagisa/52",
-        "gunfight/61"
+        "gunfight/61",
+        "fujibayashi/34",
+        "fuuko/43",
+        "nagisa/51",
+        "gunfight/60"
       ]
     },
     "04-29": {
       "label": "4月29日",
       "candidates": [
-        "gunfight/61"
+        "gunfight/61",
+        "kotomi/41",
+        "fuuko/44",
+        "nagisa/52",
+        "nagisa/53"
       ]
     },
     "04-30": {
       "label": "4月30日",
       "candidates": [
-        "fuuko/44"
+        "fuuko/44",
+        "kotomi/41",
+        "nagisa/53"
       ]
     },
     "05-01": {
@@ -13059,20 +13086,28 @@
       "label": "5月2日",
       "candidates": [
         "tomoyo/27",
-        "fuuko/45"
+        "fuuko/45",
+        "nagisa/54",
+        "fuuko/44"
       ]
     },
     "05-03": {
       "label": "5月3日",
       "candidates": [
         "tomoyo/28",
-        "fujibayashi/35"
+        "fujibayashi/35",
+        "kotomi/41",
+        "fuuko/45",
+        "tomoyo/27",
+        "fujibayashi/34"
       ]
     },
     "05-04": {
       "label": "5月4日",
       "candidates": [
-        "kotomi/41"
+        "kotomi/41",
+        "tomoyo/28",
+        "fujibayashi/35"
       ]
     },
     "05-05": {
@@ -13080,19 +13115,26 @@
       "candidates": [
         "tomoyo/28",
         "fujibayashi/35",
-        "kotomi/42"
+        "kotomi/42",
+        "nagisa/54",
+        "after-story/62",
+        "kotomi/41"
       ]
     },
     "05-06": {
       "label": "5月6日",
       "candidates": [
-        "tomoyo/29"
+        "tomoyo/29",
+        "nagisa/54",
+        "after-story/62",
+        "tomoyo/28"
       ]
     },
     "05-07": {
       "label": "5月7日",
       "candidates": [
-        "fujibayashi/36"
+        "fujibayashi/36",
+        "fujibayashi/35"
       ]
     },
     "05-08": {
@@ -13118,13 +13160,15 @@
       "candidates": [
         "tomoyo/29",
         "fuuko/45",
-        "nagisa/55"
+        "nagisa/55",
+        "nagisa/54"
       ]
     },
     "05-12": {
       "label": "5月12日",
       "candidates": [
-        "after-story/63"
+        "after-story/63",
+        "after-story/62"
       ]
     },
     "05-13": {

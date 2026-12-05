@@ -4,7 +4,11 @@ import os from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
 
-const url = process.argv[2] || 'http://127.0.0.1:4179'
+// Requires the Vite dev server (`yarn dev`, default port 5173). The /debug
+// route and the /guidebook middleware are dev-only, so `vite preview` will not
+// work even though the production app itself does.
+const url = process.argv[2] || 'http://127.0.0.1:5173'
+console.log('Browser checks against dev server ' + url)
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({
@@ -20,13 +24,20 @@ try {
   await page.locator('.results > button').first().click()
   await page.getByRole('heading', { name: '杏抓朋也跟她出去谈话' }).waitFor()
   assert.equal(await page.locator('.eventflags').count(), 2)
-  assert.deepEqual(
-    await page.evaluate(() =>
-      [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src),
-    ),
-    [],
-    'Icon images must all resolve',
-  )
+  const brokenIcons = await page.evaluate(async () => {
+    const results = await Promise.all(
+      [...document.images].map(async (img) => {
+        try {
+          await img.decode()
+          return img.naturalWidth > 0 ? null : { src: img.src, reason: 'decoded with zero width' }
+        } catch (error) {
+          return { src: img.src, reason: String(error) }
+        }
+      }),
+    )
+    return results.filter(Boolean)
+  })
+  assert.deepEqual(brokenIcons, [], 'Icon images must decode')
   await page.getByLabel('已走过这个节点').check()
   await page.reload()
   await page.getByLabel('已走过这个节点').waitFor()
@@ -112,9 +123,22 @@ try {
   assert.match(await page.evaluate(() => location.hash), /section=kotomi%2F40/)
   await page.goto(url + '/day/04-27')
   await page.locator('.legacy').waitFor()
-  assert.equal(await page.locator('.legacy button').count(), 4)
+  assert.equal(await page.locator('.legacy button').count(), 5)
   await page.getByRole('button', { name: /古河 渚.*4月26日～4月27日/ }).click()
   assert.match(await page.evaluate(() => location.hash), /section=nagisa%2F51/)
+  await page.goto(url + '/day/04-29')
+  await page.locator('.legacy').waitFor()
+  assert.match(await page.evaluate(() => location.hash), /section=gunfight%2F61/)
+  await page.getByRole('button', { name: /一之濑 琴美.*4月25日～5月4日/ }).waitFor()
+  await page.getByRole('button', { name: /伊吹 风子.*4月28日～4月30日/ }).click()
+  assert.match(await page.evaluate(() => location.hash), /section=fuuko%2F44/)
+  await page.goto(url + '/day/04-21')
+  await page.locator('.legacy').waitFor()
+  assert.match(await page.evaluate(() => location.hash), /section=public%2F13/)
+  const day0421 = await page.locator('.legacy button').allInnerTexts()
+  const kotomiRange = day0421.findIndex((t) => t.includes('一之濑 琴美'))
+  const public20 = day0421.findIndex((t) => t.includes('公共路线') && t.includes('4月20日'))
+  assert.ok(kotomiRange >= 0 && public20 >= 0 && kotomiRange < public20, '4/20–4/23 range ranks before bare 4/20')
   await page.goto(url + '/day/04-27?anchor=p43_retKFMT6')
   await page.getByRole('heading', { name: '风子大师（六）' }).waitFor()
   assert.match(await page.evaluate(() => location.hash), /section=fuuko%2F43&node=p43_box_9_1/)
