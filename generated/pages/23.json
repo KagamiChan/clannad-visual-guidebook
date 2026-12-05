@@ -163,7 +163,7 @@
     {
       "id": "p23_box_4_0",
       "kind": "selection",
-      "text": "在看一会儿",
+      "text": "再看一会儿",
       "legacyRect": {
         "x": 419,
         "y": 484,
@@ -3517,6 +3517,18 @@
           "title": "点击转到第51页"
         }
       ]
+    }
+  ],
+  "errata": [
+    {
+      "id": "B17",
+      "page": 23,
+      "nodeId": "p23_box_4_0",
+      "path": "text",
+      "original": "在看一会儿",
+      "corrected": "再看一会儿",
+      "count": 1,
+      "evidence": "page23.js:30"
     }
   ]
 }

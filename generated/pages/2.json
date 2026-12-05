@@ -808,7 +808,7 @@
           },
           {
             "color": "red",
-            "text": "我也对此颇感兴趣"
+            "text": "我对此也颇感兴趣"
           },
           {
             "text": "，则进入坂上智代线。若在之前的分支"
@@ -4602,5 +4602,17 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B03",
+      "page": 2,
+      "nodeId": "p2_box_11_0",
+      "path": "comment.selectTokens[3].text",
+      "original": "我也对此颇感兴趣",
+      "corrected": "我对此也颇感兴趣",
+      "count": 1,
+      "evidence": "page2.js:101,103,125"
+    }
+  ]
 }

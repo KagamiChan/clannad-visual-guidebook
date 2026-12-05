@@ -9,7 +9,7 @@
         "routeC": "公共路线",
         "routeE": "Public Route",
         "dateC": "4月23日（二）",
-        "dateE": "April 23th~Part 2"
+        "dateE": "April 23rd~Part 2"
       },
       "anchors": []
     }
@@ -19,7 +19,7 @@
     "routeC": "公共路线",
     "routeE": "Public Route",
     "dateC": "4月23日（二）",
-    "dateE": "April 23th~Part 2"
+    "dateE": "April 23rd~Part 2"
   },
   "headerAnchors": [],
   "nodes": [
@@ -972,7 +972,7 @@
     {
       "id": "p19_box_15_0",
       "kind": "selection",
-      "text": "在看一会儿",
+      "text": "再看一会儿",
       "legacyRect": {
         "x": 619,
         "y": 1324,
@@ -4089,5 +4089,26 @@
       ]
     }
   ],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B13",
+      "page": 19,
+      "nodeId": "p19_box_15_0",
+      "path": "text",
+      "original": "在看一会儿",
+      "corrected": "再看一会儿",
+      "count": 1,
+      "evidence": "page19.js:129"
+    },
+    {
+      "id": "B14",
+      "page": 19,
+      "path": "headers[0].header.dateE",
+      "original": "April 23th",
+      "corrected": "April 23rd",
+      "count": 1,
+      "evidence": "page19.js:2"
+    }
+  ]
 }

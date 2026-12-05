@@ -162,7 +162,7 @@
     {
       "id": "p38_box_4_0",
       "kind": "condition",
-      "text": "20日，野芳寻求帮手",
+      "text": "20日，芳野寻求帮手",
       "legacyRect": {
         "x": 719,
         "y": 514,
@@ -240,7 +240,7 @@
     {
       "id": "p38_box_6_0",
       "kind": "selection",
-      "text": "憧憬野芳的芽衣",
+      "text": "憧憬芳野的芽衣",
       "legacyRect": {
         "x": 519,
         "y": 664,
@@ -1173,5 +1173,25 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B22",
+      "page": 38,
+      "path": "nodes[4].text",
+      "original": "野芳",
+      "corrected": "芳野",
+      "count": 1,
+      "evidence": "page38.js:34,46"
+    },
+    {
+      "id": "B22",
+      "page": 38,
+      "path": "nodes[7].text",
+      "original": "野芳",
+      "corrected": "芳野",
+      "count": 1,
+      "evidence": "page38.js:34,46"
+    }
+  ]
 }

@@ -338,6 +338,7 @@ export function assemble(pages) {
       anchorIndex,
       searchIndex: [...searchIndex, ...manualIndex],
       legacyDays,
+      legendHeader: pages[1].legendHeader,
       contents: pages[0].metadataNodes,
       legend: pages[1].metadataNodes,
     },

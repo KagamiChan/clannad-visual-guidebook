@@ -10,7 +10,7 @@ The original visible geometry yields 2,115 page edges. The modern graph has 2,11
 
 The source contains 126 numbered comment markers, including P01’s demonstration and two P53 references to shared notes. Reviewers checked the option rows, all eight event positions per event row, highlight boundaries, badges, and the 26 attached side notes on P48–P50. For manuscript ambiguities we consulted third-party walkthroughs and recorded the editions where known. No game executable was examined.
 
-The pilot surfaced the P01 legend discrepancies and the P23 conditional ending. Extending the audit to Tiers B and C exposed the P00 credits loss and the two P53 blank drawers.
+The pilot surfaced the P01 legend discrepancies and the P23 conditional ending. Extending the audit to Tiers B and C exposed the P00 credits loss and the two P53 blank drawers. Thirty-three of the 34 Table B items are now corrected in the modern logical layer (B02 retained; B11 partial); the original manuscript, labels and jumps remain in the audit trail.
 
 To reproduce local evidence, start the development server with `yarn dev`, then run `node scripts/audit/prepare-bundles.mjs --server http://127.0.0.1:5173`. For a focused comparison, append `--pages 1,23,53`. Each page directory under `tmp/audit-bundles/` contains the original DOM dump, source references, page and section data, and viewport-sized image segments.
 
@@ -40,9 +40,9 @@ English header reads “Lenged”.
 
 Original evidence — guidebook/Data/page1.js:5.
 
-Converted evidence — generated/pages/1.json legendHeader.dateE.
+Conversion baseline — generated/pages/1.json legendHeader.dateE.
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “Lenged” → “Legend” in the P01 legend header.
 
 ### B02 · P02 · `p2_box_17_0`
 
@@ -50,13 +50,13 @@ Event mask selects spell, basketball and graduation; note describes 64HIT, spell
 
 Original evidence — guidebook/Data/page2.js:156–157 and cvg.js:406–414.
 
-Converted evidence — generated/pages/2.json nodes[p2_box_17_0].comment.optionGroups[0] preserves both.
+Conversion baseline — generated/pages/2.json nodes[p2_box_17_0].comment.optionGroups[0] preserves both.
 
 The April 15 curiosity option makes Nagisa selectable for the April 24 fake-girlfriend event; her eligibility can later be removed/regained. This corroborates the association with FakeGF absent in source mask 01100001, but does not establish all eight flags. [Nishinado, Sunohara siblings completion guide, Nagisa candidate section. Published 2007-09-24; revised 2011-08-11. The guide explicitly credits a PC Full Voice condition tester and distinguishes PS2/PSP dialogue differences.](https://clannad247.cloudfree.jp/guide/complete/sunoharasp.html)
 
 Its Sunohara siblings chapter also lists April 15 在意 as a Nagisa candidate prerequisite. [Leyou bilingual PC-era walkthrough, published 2012-03-03. Exact tested build unspecified.](https://www.962.net/gl/30267_all.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Retained the manuscript’s 01100001. The walkthroughs support a link to the fake-girlfriend event. They do not establish which of the other icons the author intended to light, so the complete replacement is uncertain.
 
 ### B03 · P02 · `p2_box_11_0`
 
@@ -64,11 +64,11 @@ The hint quotes 我也对此颇感兴趣, while the choice and path read 我对�
 
 Original evidence — guidebook/Data/page2.js:101,103,125.
 
-Converted evidence — generated/pages/2.json nodes[p2_box_11_0].comment.selectTokens and optionGroups.
+Conversion baseline — generated/pages/2.json nodes[p2_box_11_0].comment.selectTokens and optionGroups.
 
 The Chinese Tomoyo candidate prerequisite is printed as 我对此也颇感兴趣, matching the source option card. [Leyou bilingual PC-era walkthrough, published 2012-03-03; exact localization build unspecified.](https://www.962.net/gl/30267_all.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: hint “我也对此颇感兴趣” → “我对此也颇感兴趣”, matching the choice and path.
 
 ### B04 · P03 · `p3_box_19_0`
 
@@ -76,13 +76,13 @@ The bento note awards Kotomi affinity but the baseball icon is lit.
 
 Original evidence — guidebook/Data/page3.js:137–138; identical bento on page2.js:54–55 lights Impression.
 
-Converted evidence — generated/pages/3.json nodes[p3_box_19_0].comment.optionGroups[0].events = 00000010.
+Conversion baseline — generated/pages/3.json nodes[p3_box_19_0].comment.optionGroups[0].events = 00000010.
 
 Both April 15 and alternate April 16 eating choices set Kotomi scenario text flag 1. This corroborates a Kotomi flag, not the baseball icon. Its description is a flag, not independent proof of a numeric +1 counter or absence of every other effect. [Nishinado detailed common route guide, published 2020-05-10. Multi-edition Japanese guide with explicit PSP differences; this choice is not marked edition-exclusive.](https://clannad247.cloudfree.jp/guide/common.html)
 
 The first lunch is marked as a heart choice for additional Kotomi text and skipping class on April 16 is identified as the alternate encounter. [Nishinado Kotomi route guide, published 2007-09-24; revised 2008-04-06; includes PSP-specific notes.](https://clannad247.cloudfree.jp/guide/kotomi.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: event mask 00000010 → 00000100 (Impression/Kotomi); the original note and mask remain in the audit trail.
 
 ### B05 · P05 · `p5_box_7_0`
 
@@ -90,9 +90,9 @@ A character name changes from 春原 to 春园 in the fourth challenge and its c
 
 Original evidence — guidebook/Data/page5.js:12,24,36,49,55
 
-Converted evidence — generated/pages/5.json p5_box_7_0.text and .comment.title
+Conversion baseline — generated/pages/5.json p5_box_7_0.text and .comment.title
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “春园” → “春原” in both the node text and comment title.
 
 ### B06 · P06 · `p6_box_14_1`
 
@@ -100,13 +100,13 @@ The comment’s option row swaps the last two steps relative to the prose and dr
 
 Original evidence — guidebook/Data/page6.js:136,138,147,159,171
 
-Converted evidence — generated/pages/6.json p6_box_14_1.comment.optionGroups[0].choices / .comment.selectTokens
+Conversion baseline — generated/pages/6.json p6_box_14_1.comment.optionGroups[0].choices / .comment.selectTokens
 
 April 17 lists staying inside the school, napping, then speaking to the girl. [Nishinado, read-completion walkthrough; published 2007-09-24, revised 2018-04-07; credits PC Full Voice verification and notes other platforms](https://clannad247.cloudfree.jp/guide/complete.html)
 
 Both language tables give the same order on the branch reached without entering the Nagisa route. [962 Chinese/Japanese Sunohara-siblings route walkthrough, 2012-03-03; specific game build unstated](https://www.962.net/gl/30267_3.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: option row “+在校内闲逛 | +向她搭话 | -睡一觉” → “+在校内闲逛 | +睡一觉 | -向她搭话”. The arrows are positional (the final step points down).
 
 ### B07 · P06 · `p6_box_14_1`
 
@@ -114,9 +114,9 @@ The original explanatory prose repeats 进入.
 
 Original evidence — guidebook/Data/page6.js:136
 
-Converted evidence — generated/pages/6.json p6_box_14_1.comment.selectTokens
+Conversion baseline — generated/pages/6.json p6_box_14_1.comment.selectTokens
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “进入进入” → “进入” in the explanatory prose.
 
 ### B08 · P07 · `p7_box_1_0`
 
@@ -124,13 +124,13 @@ The condition says April 14, while the fourth encounter is recorded on April 17 
 
 Original evidence — guidebook/Data/page7.js:12; guidebook/Data/page5.js:2,50,55; guidebook/Data/page39.js:122
 
-Converted evidence — generated/pages/7.json p7_box_1_0.text
+Conversion baseline — generated/pages/7.json p7_box_1_0.text
 
 Dates the repeated follow-him encounters April 17, followed by the April 18 accept-and-kick sequence. The precise fourth encounter is identified by original P5 and P39. [Infinity World, Sakagami Tomoyo route; edition unstated](https://infinityworld.sakura.ne.jp/game/clannad/tomoyo.htm)
 
 Dates the second repeated follow-him choice April 17. [962 bilingual walkthrough, 2012-03-03](https://www.962.net/gl/30267_3.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: condition date “14日” → “17日”.
 
 ### B09 · P11 · `p11_box_4_0`
 
@@ -138,9 +138,9 @@ The sentence 选择[去资料室]如果您要进入有纪宁线 has no separator
 
 Original evidence — guidebook/Data/page11.js:37.
 
-Converted evidence — generated/pages/11.json nodes[p11_box_4_0].comment.selectTokens.
+Conversion baseline — generated/pages/11.json nodes[p11_box_4_0].comment.selectTokens.
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: inserted the missing separator before “如果您要进入有纪宁线”.
 
 ### B10 · P13 · `p13_box_3_0`
 
@@ -148,11 +148,11 @@ The event row lights basketball but its note names the fake girlfriend event exc
 
 Original evidence — guidebook/Data/page13.js:34–35 and cvg.js:406–414. The detailed original FakeGF graph at page39.js:68,78–104 explicitly routes the cafeteria choice through the April 23 Nagisa spell encounter before permitting 考虑古河.
 
-Converted evidence — generated/pages/13.json nodes[p13_box_3_0].comment.optionGroups[0].events = 00100000.
+Conversion baseline — generated/pages/13.json nodes[p13_box_3_0].comment.optionGroups[0].events = 00100000.
 
 The cafeteria choice affects Nagisa candidacy; the April 23 spell can restore it. This agrees with the detailed original graph on page 39 and qualifies the P13 word 仍然有条件. It does not establish all eight bitmap values or exclude other effects. [Nishinado Sunohara siblings completion guide, Nagisa candidate section. Published 2007-09-24; revised 2011-08-11; PC Full Voice verification credited, PS2/PSP differences identified elsewhere.](https://clannad247.cloudfree.jp/guide/complete/sunoharasp.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: event mask 00100000 → 00010000 (FakeGF); the original note and mask remain in the audit trail.
 
 ### B11 · P18 · `p18_box_14_0`
 
@@ -160,11 +160,11 @@ The first choice row states Kyou can participate in the warehouse event. Only ic
 
 Original evidence — guidebook/Data/page18.js:107; guidebook/cvg.js:406–413 See page33.js:163–186 for the author’s warehouse A/B and page39.js:40–66 for Follow returning to girlfriend selection versus Escape reaching Ryou.
 
-Converted evidence — generated/pages/18.json p18_box_14_0.comment.optionGroups[0] = 00010000, beside the original warehouse note.
+Conversion baseline — generated/pages/18.json p18_box_14_0.comment.optionGroups[0] = 00010000, beside the original warehouse note.
 
 Save 19 shows both April 23 choices and two distinct Kyou warehouse spell variants. The page does not establish the intended bitmap in this guide or its A/B terminology. [Classified as PC game; exact PC build unspecified](https://w.atwiki.jp/erogem/pages/107.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Partially corrected in the modern edition: first row 00010000 → 01010000 (adds the warehouse/Spell bit); the second row remains 01010000 with its original FakeGF bit.
 
 ### B12 · P18 · `p18_header`
 
@@ -172,9 +172,9 @@ The English header spells the ordinal April 23th across Parts 1–3.
 
 Original evidence — guidebook/Data/page18.js:2
 
-Converted evidence — generated/pages/18.json header.dateE
+Conversion baseline — generated/pages/18.json header.dateE
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “April 23th” → “April 23rd” in the P18 header.
 
 ### B13 · P19 · `p19_box_15_0`
 
@@ -182,9 +182,9 @@ The condition repeats the earlier choice as 在看一会儿 while the original c
 
 Original evidence — guidebook/Data/page19.js:129 vs page7.js:181
 
-Converted evidence — generated/pages/19.json p19_box_15_0.text
+Conversion baseline — generated/pages/19.json p19_box_15_0.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “在看一会儿” → “再看一会儿”.
 
 ### B14 · P19 · `p19_header`
 
@@ -192,9 +192,9 @@ The English header spells the ordinal April 23th across Parts 1–3.
 
 Original evidence — guidebook/Data/page19.js:2
 
-Converted evidence — generated/pages/19.json header.dateE
+Conversion baseline — generated/pages/19.json header.dateE
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “April 23th” → “April 23rd” in the P19 header.
 
 ### B15 · P20 · `p20_box_5_1`
 
@@ -202,9 +202,9 @@ The referenced schoolyard choice reads 在继续谈话 on this page and 再继�
 
 Original evidence — guidebook/Data/page20.js:49 vs page2.js:93
 
-Converted evidence — generated/pages/20.json p20_box_5_1.text
+Conversion baseline — generated/pages/20.json p20_box_5_1.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “在继续谈话” → “再继续谈话”.
 
 ### B16 · P20 · `p20_header`
 
@@ -212,9 +212,9 @@ The English header spells the ordinal April 23th across Parts 1–3.
 
 Original evidence — guidebook/Data/page20.js:2
 
-Converted evidence — generated/pages/20.json header.dateE
+Conversion baseline — generated/pages/20.json header.dateE
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “April 23th” → “April 23rd” in the P20 header.
 
 ### B17 · P23 · `p23_box_4_0`
 
@@ -222,9 +222,9 @@ The April 25 branch reads 在看一会儿, while the original April 18 choice an
 
 Original evidence — guidebook/Data/page23.js:30,92,96; page7.js:181.
 
-Converted evidence — generated/pages/23.json nodes[p23_box_4_0].text.
+Conversion baseline — generated/pages/23.json nodes[p23_box_4_0].text.
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “在看一会儿” → “再看一会儿”; the separate P23 bad-ending override is preserved.
 
 ### B18 · P23 · `p23_box_17_3`
 
@@ -232,9 +232,9 @@ The April 26 comment promises a Nagisa bad ending for 不感兴趣; its drawn br
 
 Original evidence — guidebook/Data/page23.js:116,134,151–154.
 
-Converted evidence — generated/pages/23.json p23_box_16_3 → p23_box_17_3, jump to 51; p23_box_15_2.comment matches source.
+Conversion baseline — generated/pages/23.json p23_box_16_3 → p23_box_17_3, jump to 51; p23_box_15_2.comment matches source.
 
-Decision — Correct the outcome in the modern guide and retain the original label and P51 destination in the audit trail. This branch already presupposes that Tomoya did not embrace Nagisa on April 24 and watched Fuuko carving on April 18. Under those conditions the April 26 response leads to Nagisa’s bad ending. The separate April 26 route into Nagisa remains available on its own branch. The source also folds an untriggered April 24 scene into this condition. For that subcase the precise ending name on other editions has not been independently verified. [Nishinado bad-ending conditions](https://clannad247.cloudfree.jp/guide/badend.html) · [Editions tested](https://clannad247.cloudfree.jp/guide.html).
+Decision — Corrected in the modern edition: p23_box_17_3 “渚线完全进入”/P51 → “渚 BAD ENDING”/terminal. The original label, tooltip and P51 destination remain in generated/pages/23.json and validation-report.json, and the P23 route entry branch is unchanged. The correction presupposes that Tomoya did not embrace Nagisa on April 24 and watched Fuuko carving on April 18. The source also folds an untriggered April 24 scene into this condition; for that subcase the precise ending name on other editions has not been independently verified. [Nishinado bad-ending conditions](https://clannad247.cloudfree.jp/guide/badend.html) · [Editions tested](https://clannad247.cloudfree.jp/guide.html).
 
 ### B19 · P27 · `p27_header`
 
@@ -242,9 +242,9 @@ The English date header uses the ordinal 25st.
 
 Original evidence — guidebook/Data/page27.js:2
 
-Converted evidence — generated/pages/27.json header.dateE
+Conversion baseline — generated/pages/27.json header.dateE
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “25st” → “25th” in the P27 header.
 
 ### B20 · P29 · `p29_box_3_0`
 
@@ -252,13 +252,13 @@ This condition attributes the previously chosen 希望和智代的快乐能持�
 
 Original evidence — guidebook/Data/page29.js:30 vs page28.js:91,95
 
-Converted evidence — generated/pages/29.json p29_box_3_0.text
+Conversion baseline — generated/pages/29.json p29_box_3_0.text
 
 May 5 is the decision about maintaining the current relationship. May 6 begins with whether to interfere in an argument. [PS2 walkthrough explicitly labeled on page](https://120en.net/tomoyo.html)
 
 May 5 contains “Think things can’t go on like this”; the next distinct decision sequence is May 6. [Steam English release walkthrough](https://steamcommunity.com/sharedfiles/filedetails/?id=561187369)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “6日” → “5日”.
 
 ### B21 · P37 · `p37_box_10_0`
 
@@ -266,9 +266,9 @@ The name 野芳 reverses the 芳野 spelling on the referenced public-route node
 
 Original evidence — guidebook/Data/page37.js:66; guidebook/Data/page12.js:112
 
-Converted evidence — generated/pages/37.json p37_box_10_0.text
+Conversion baseline — generated/pages/37.json p37_box_10_0.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “野芳” → “芳野”.
 
 ### B22 · P38 · `p38_box_4_0`
 
@@ -276,9 +276,9 @@ The helper condition and 芽衣 branch spell the name 野芳 instead of 芳野.
 
 Original evidence — guidebook/Data/page38.js:34,46; guidebook/Data/page12.js:112
 
-Converted evidence — generated/pages/38.json p38_box_4_0.text and p38_box_6_0.text
+Conversion baseline — generated/pages/38.json p38_box_4_0.text and p38_box_6_0.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: both “野芳” occurrences → “芳野”.
 
 ### B23 · P39 · `p39_box_13_1`
 
@@ -286,9 +286,9 @@ A repeated condition title omits the closing parenthesis printed in its peer.
 
 Original evidence — guidebook/Data/page39.js:122,125
 
-Converted evidence — generated/pages/39.json p39_box_13_1.text
+Conversion baseline — generated/pages/39.json p39_box_13_1.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: added the missing closing parenthesis to “17日，春原挑战智代（四回目）”.
 
 ### B24 · P41 · `p41_box_11_1`
 
@@ -296,9 +296,9 @@ The original Kotomi ending labels use ENDDING.
 
 Original evidence — guidebook/Data/page41.js:76,99,132
 
-Converted evidence — generated/pages/41.json p41_box_11_1.text and p41_box_15_1/p41_box_21_0.text
+Conversion baseline — generated/pages/41.json p41_box_11_1.text and p41_box_15_1/p41_box_21_0.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: all three “ENDDING” labels → “ENDING”.
 
 ### B25 · P42 · `p42_box_7_0`
 
@@ -306,9 +306,9 @@ The original Kotomi ending labels use ENDDING.
 
 Original evidence — guidebook/Data/page42.js:60,153,160
 
-Converted evidence — generated/pages/42.json p42_box_7_0.text and p42_box_23_0/p42_box_24_0.text
+Conversion baseline — generated/pages/42.json p42_box_7_0.text and p42_box_23_0/p42_box_24_0.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: all three “ENDDING” labels → “ENDING”.
 
 ### B26 · P43 · `p43_box_9_0`
 
@@ -316,9 +316,9 @@ The original public ending label uses ENDDING.
 
 Original evidence — guidebook/Data/page43.js:61
 
-Converted evidence — generated/pages/43.json p43_box_9_0.text
+Conversion baseline — generated/pages/43.json p43_box_9_0.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “ENDDING” → “ENDING”.
 
 ### B27 · P44 · `p44_box_6_0`
 
@@ -326,11 +326,11 @@ The first April 28 branch ends at a date labelled April 27. The next entry is Ap
 
 Original evidence — guidebook/Data/page44.js:2,8,48,53
 
-Converted evidence — generated/pages/44.json p44_box_6_0.text, .dateRole; p44_box_7_0.text
+Conversion baseline — generated/pages/44.json p44_box_6_0.text, .dateRole; p44_box_7_0.text
 
 The April 28 gift/discussion is followed by April 29 at the bakery and April 30 at school. [Infinity World, Ibuki Fuko route; edition unstated](https://infinityworld.sakura.ne.jp/game/clannad/fuko.htm)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: date “4月27日” → “4月29日”, matching the next entry’s top date as used elsewhere on this page and adjacent pages.
 
 ### B28 · P49 · `p49_box_9_1`
 
@@ -338,13 +338,13 @@ Two conditions date Fuuko daydream IV to April 23. The daydream is entered from 
 
 Original evidence — guidebook/Data/page49.js:31,85,136; page21.js:2,207; page50.js:18
 
-Converted evidence — generated/pages/49.json p49_box_9_1.text and p49_box_16_1.text
+Conversion baseline — generated/pages/49.json p49_box_9_1.text and p49_box_16_1.text
 
 The completion route explicitly labels the April 23 and April 24 pranks as the third and fourth, respectively. [Japanese multi-edition walkthrough, explicitly notes PS2/PSP differences; no tested build hash](https://clannad247.cloudfree.jp/guide/complete/fuukosp.html)
 
 The chronology puts one prank on each day April 21–24; this summary corroborates the same author and is not a second independent witness. [Same guide, route summary (2007/08)](https://clannad247.cloudfree.jp/guide/fuuko.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: two “23日，风子陷入幻想（四）” labels → “24日，风子陷入幻想（四）”.
 
 ### B29 · P50 · `p50_header`
 
@@ -352,9 +352,9 @@ The third Fuuko Master source page repeats the Part 2 heading of P49, although i
 
 Original evidence — guidebook/Data/page49.js:2; page50.js:2,16,95,176
 
-Converted evidence — generated/pages/50.json header.dateC and header.dateE
+Conversion baseline — generated/pages/50.json header.dateC and header.dateE
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: P50 header “风子大师（二）”/“Fuuko Master~Part 2” → “风子大师（三）”/“Fuuko Master~Part 3”, matching acts 7–9.
 
 ### B30 · P53 · `p53_header`
 
@@ -362,11 +362,11 @@ The page header repeats the May 1–10 range of P54, but the page starts on Apri
 
 Original evidence — guidebook/Data/page53.js:2,8,116,127,168 and page54.js:2
 
-Converted evidence — generated/pages/53.json header.dateC/dateE and date nodes; nagisa/53 title
+Conversion baseline — generated/pages/53.json header.dateC/dateE and date nodes; nagisa/53 title
 
 The April 28 choices set a flag for April 29; the basketball resolution is on April 30, with the May 1 choices following it. [Nishinado, Nagisa route chart; original PC and PC Full Voice are among the author-tested editions](https://clannad247.cloudfree.jp/guide/nagisa.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: header “5月1日～5月10日”/“May 1st~May 10th” → “4月29日～4月30日”/“April 29th~April 30th”, matching the page’s April 29 start, April 30 coverage and May 1 exit.
 
 ### B31 · P53 · `p53_box_20_0`
 
@@ -374,11 +374,11 @@ The note dates the plans-for-tomorrow choice to April 29. The page’s own condi
 
 Original evidence — guidebook/Data/page53.js:24,174 and page52.js:2,62
 
-Converted evidence — generated/pages/53.json nodes p53_box_3_0 and p53_box_20_0.comment.selectTokens
+Conversion baseline — generated/pages/53.json nodes p53_box_3_0 and p53_box_20_0.comment.selectTokens
 
 The April 28 choices set a flag for April 29; the basketball resolution is on April 30, with the May 1 choices following it. [Nishinado, Nagisa route chart; original PC and PC Full Voice are among the author-tested editions](https://clannad247.cloudfree.jp/guide/nagisa.html)
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “在29日的分支” → “在28日的分支”; the April 29 bakery event date is unchanged.
 
 ### B32 · P57 · `p57_header`
 
@@ -386,9 +386,9 @@ P57 and P58 both call themselves basketball Part 3 in Chinese and English. P56 s
 
 Original evidence — guidebook/Data/page56.js:2; page57.js:2; page58.js:2
 
-Converted evidence — generated/pages/57.json header.dateC/dateE
+Conversion baseline — generated/pages/57.json header.dateC/dateE
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: P57 header “3对3篮球赛(三)”/“Part3” → “3对3篮球赛(二)”/“Part2”; P58 keeps Part 3.
 
 ### B33 · P61 · `p61_box_13_0`
 
@@ -396,9 +396,9 @@ The retrospective label writes Sunohara as 春园 although the event itself on t
 
 Original evidence — guidebook/Data/page61.js:36 vs :86
 
-Converted evidence — generated/pages/61.json p61_box_13_0.text
+Conversion baseline — generated/pages/61.json p61_box_13_0.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “春园” → “春原”.
 
 ### B34 · P66 · `p66_box_0_0`
 
@@ -406,9 +406,9 @@ The original cross-reference uses 反映 while the referenced choice uses 反应
 
 Original evidence — guidebook/Data/page66.js:8; guidebook/Data/page65.js:22
 
-Converted evidence — generated/pages/66.json p66_box_0_0.text
+Conversion baseline — generated/pages/66.json p66_box_0_0.text
 
-Decision — Retained in the guide. The discrepancy and any corroboration above remain part of the editorial record.
+Decision — Corrected in the modern edition: “反映” → “反应”.
 
 ## Coverage matrix
 

@@ -9,7 +9,7 @@
         "routeC": "坂上 智代",
         "routeE": "Tomoyo Sakagami",
         "dateC": "4月25日～5月2日",
-        "dateE": "April 25st~May 2nd"
+        "dateE": "April 25th~May 2nd"
       },
       "anchors": []
     }
@@ -19,7 +19,7 @@
     "routeC": "坂上 智代",
     "routeE": "Tomoyo Sakagami",
     "dateC": "4月25日～5月2日",
-    "dateE": "April 25st~May 2nd"
+    "dateE": "April 25th~May 2nd"
   },
   "headerAnchors": [],
   "nodes": [
@@ -1881,5 +1881,16 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B19",
+      "page": 27,
+      "path": "headers[0].header.dateE",
+      "original": "April 25st",
+      "corrected": "April 25th",
+      "count": 1,
+      "evidence": "page27.js:2"
+    }
+  ]
 }

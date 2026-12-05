@@ -361,6 +361,415 @@
       ]
     }
   ],
+  "errata": [
+    {
+      "id": "B01",
+      "page": 1,
+      "path": "legendHeader.dateE",
+      "original": "Lenged",
+      "corrected": "Legend",
+      "count": 1,
+      "evidence": "page1.js:5"
+    },
+    {
+      "id": "B03",
+      "page": 2,
+      "nodeId": "p2_box_11_0",
+      "path": "comment.selectTokens[3].text",
+      "original": "我也对此颇感兴趣",
+      "corrected": "我对此也颇感兴趣",
+      "count": 1,
+      "evidence": "page2.js:101,103,125"
+    },
+    {
+      "id": "B04",
+      "page": 3,
+      "nodeId": "p3_box_19_0",
+      "path": "comment.events",
+      "original": "00000010",
+      "corrected": "00000100",
+      "evidence": "page3.js:137-138; page2.js:54-55"
+    },
+    {
+      "id": "B04",
+      "page": 3,
+      "nodeId": "p3_box_19_0",
+      "path": "comment.optionGroups[0].events",
+      "original": "00000010",
+      "corrected": "00000100",
+      "evidence": "page3.js:137-138; page2.js:54-55"
+    },
+    {
+      "id": "B05",
+      "page": 5,
+      "path": "nodes[10].text",
+      "original": "春园",
+      "corrected": "春原",
+      "count": 1,
+      "evidence": "page5.js:12,24,36,49,55"
+    },
+    {
+      "id": "B05",
+      "page": 5,
+      "path": "nodes[10].comment.title",
+      "original": "春园",
+      "corrected": "春原",
+      "count": 1,
+      "evidence": "page5.js:12,24,36,49,55"
+    },
+    {
+      "id": "B06",
+      "page": 6,
+      "nodeId": "p6_box_14_1",
+      "path": "comment.optionGroups[0].choices",
+      "original": "+在校内闲逛 | +向她搭话 | -睡一觉",
+      "corrected": "+在校内闲逛 | +睡一觉 | -向她搭话",
+      "evidence": "page6.js:136,138,147,159,171"
+    },
+    {
+      "id": "B07",
+      "page": 6,
+      "nodeId": "p6_box_14_1",
+      "path": "comment.selectTokens[2].text",
+      "original": "进入进入",
+      "corrected": "进入",
+      "count": 1,
+      "evidence": "page6.js:136"
+    },
+    {
+      "id": "B08",
+      "page": 7,
+      "nodeId": "p7_box_1_0",
+      "path": "text",
+      "original": "14日，春原挑战智代（四回目）",
+      "corrected": "17日，春原挑战智代（四回目）",
+      "count": 1,
+      "evidence": "page7.js:12; page5.js:2,50,55; page39.js:122"
+    },
+    {
+      "id": "B09",
+      "page": 11,
+      "nodeId": "p11_box_4_0",
+      "path": "comment.selectTokens[12].text",
+      "original": "如果您要进入有纪宁线",
+      "corrected": "，如果您要进入有纪宁线",
+      "count": 1,
+      "evidence": "page11.js:37"
+    },
+    {
+      "id": "B10",
+      "page": 13,
+      "nodeId": "p13_box_3_0",
+      "path": "comment.events",
+      "original": "00100000",
+      "corrected": "00010000",
+      "evidence": "page13.js:34-35; page39.js:68,78-104"
+    },
+    {
+      "id": "B10",
+      "page": 13,
+      "nodeId": "p13_box_3_0",
+      "path": "comment.optionGroups[0].events",
+      "original": "00100000",
+      "corrected": "00010000",
+      "evidence": "page13.js:34-35; page39.js:68,78-104"
+    },
+    {
+      "id": "B11",
+      "page": 18,
+      "nodeId": "p18_box_14_0",
+      "path": "comment.optionGroups[0].events",
+      "original": "00010000",
+      "corrected": "01010000",
+      "evidence": "page18.js:107; page33.js:163-186; page39.js:40-66"
+    },
+    {
+      "id": "B12",
+      "page": 18,
+      "path": "headers[0].header.dateE",
+      "original": "April 23th",
+      "corrected": "April 23rd",
+      "count": 1,
+      "evidence": "page18.js:2"
+    },
+    {
+      "id": "B13",
+      "page": 19,
+      "nodeId": "p19_box_15_0",
+      "path": "text",
+      "original": "在看一会儿",
+      "corrected": "再看一会儿",
+      "count": 1,
+      "evidence": "page19.js:129"
+    },
+    {
+      "id": "B14",
+      "page": 19,
+      "path": "headers[0].header.dateE",
+      "original": "April 23th",
+      "corrected": "April 23rd",
+      "count": 1,
+      "evidence": "page19.js:2"
+    },
+    {
+      "id": "B15",
+      "page": 20,
+      "nodeId": "p20_box_5_1",
+      "path": "text",
+      "original": "在继续谈话",
+      "corrected": "再继续谈话",
+      "count": 1,
+      "evidence": "page20.js:49"
+    },
+    {
+      "id": "B16",
+      "page": 20,
+      "path": "headers[0].header.dateE",
+      "original": "April 23th",
+      "corrected": "April 23rd",
+      "count": 1,
+      "evidence": "page20.js:2"
+    },
+    {
+      "id": "B17",
+      "page": 23,
+      "nodeId": "p23_box_4_0",
+      "path": "text",
+      "original": "在看一会儿",
+      "corrected": "再看一会儿",
+      "count": 1,
+      "evidence": "page23.js:30"
+    },
+    {
+      "id": "B19",
+      "page": 27,
+      "path": "headers[0].header.dateE",
+      "original": "April 25st",
+      "corrected": "April 25th",
+      "count": 1,
+      "evidence": "page27.js:2"
+    },
+    {
+      "id": "B20",
+      "page": 29,
+      "nodeId": "p29_box_3_0",
+      "path": "text",
+      "original": "6日，希望和智代的快乐能持续下去",
+      "corrected": "5日，希望和智代的快乐能持续下去",
+      "count": 1,
+      "evidence": "page29.js:30; page28.js:91,95"
+    },
+    {
+      "id": "B21",
+      "page": 37,
+      "path": "nodes[13].text",
+      "original": "野芳",
+      "corrected": "芳野",
+      "count": 1,
+      "evidence": "page37.js:66"
+    },
+    {
+      "id": "B22",
+      "page": 38,
+      "path": "nodes[4].text",
+      "original": "野芳",
+      "corrected": "芳野",
+      "count": 1,
+      "evidence": "page38.js:34,46"
+    },
+    {
+      "id": "B22",
+      "page": 38,
+      "path": "nodes[7].text",
+      "original": "野芳",
+      "corrected": "芳野",
+      "count": 1,
+      "evidence": "page38.js:34,46"
+    },
+    {
+      "id": "B23",
+      "page": 39,
+      "nodeId": "p39_box_13_1",
+      "path": "text",
+      "original": "17日，春原挑战智代（四回目",
+      "corrected": "17日，春原挑战智代（四回目）",
+      "count": 1,
+      "evidence": "page39.js:125"
+    },
+    {
+      "id": "B24",
+      "page": 41,
+      "path": "nodes[15].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page41.js:76,99,132"
+    },
+    {
+      "id": "B24",
+      "page": 41,
+      "path": "nodes[21].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page41.js:76,99,132"
+    },
+    {
+      "id": "B24",
+      "page": 41,
+      "path": "nodes[29].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page41.js:76,99,132"
+    },
+    {
+      "id": "B25",
+      "page": 42,
+      "path": "nodes[10].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page42.js:60,153,160"
+    },
+    {
+      "id": "B25",
+      "page": 42,
+      "path": "nodes[31].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page42.js:60,153,160"
+    },
+    {
+      "id": "B25",
+      "page": 42,
+      "path": "nodes[32].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page42.js:60,153,160"
+    },
+    {
+      "id": "B26",
+      "page": 43,
+      "path": "nodes[13].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page43.js:61"
+    },
+    {
+      "id": "B27",
+      "page": 44,
+      "nodeId": "p44_box_6_0",
+      "path": "text",
+      "original": "4月27日",
+      "corrected": "4月29日",
+      "count": 1,
+      "evidence": "page44.js:48 vs :53"
+    },
+    {
+      "id": "B28",
+      "page": 49,
+      "path": "nodes[17].text",
+      "original": "23日，风子陷入幻想（四）",
+      "corrected": "24日，风子陷入幻想（四）",
+      "count": 1,
+      "evidence": "page49.js:31,85,136; page21.js:2,207; page50.js:18"
+    },
+    {
+      "id": "B28",
+      "page": 49,
+      "path": "nodes[30].text",
+      "original": "23日，风子陷入幻想（四）",
+      "corrected": "24日，风子陷入幻想（四）",
+      "count": 1,
+      "evidence": "page49.js:31,85,136; page21.js:2,207; page50.js:18"
+    },
+    {
+      "id": "B29",
+      "page": 50,
+      "path": "headers[0].header.dateC",
+      "original": "风子大师（二）",
+      "corrected": "风子大师（三）",
+      "count": 1,
+      "evidence": "page49.js:2; page50.js:2,16,95,176"
+    },
+    {
+      "id": "B29",
+      "page": 50,
+      "path": "headers[0].header.dateE",
+      "original": "Fuuko Master~Part 2",
+      "corrected": "Fuuko Master~Part 3",
+      "count": 1,
+      "evidence": "page49.js:2; page50.js:2"
+    },
+    {
+      "id": "B30",
+      "page": 53,
+      "path": "headers[0].header.dateC",
+      "original": "5月1日～5月10日",
+      "corrected": "4月29日～4月30日",
+      "count": 1,
+      "evidence": "page53.js:2; page54.js:2"
+    },
+    {
+      "id": "B30",
+      "page": 53,
+      "path": "headers[0].header.dateE",
+      "original": "May 1st~May 10th",
+      "corrected": "April 29th~April 30th",
+      "count": 1,
+      "evidence": "page53.js:2"
+    },
+    {
+      "id": "B31",
+      "page": 53,
+      "nodeId": "p53_box_20_0",
+      "path": "comment.selectTokens[9].text",
+      "original": "在29日的分支",
+      "corrected": "在28日的分支",
+      "count": 1,
+      "evidence": "page53.js:174; page52.js:2,62"
+    },
+    {
+      "id": "B32",
+      "page": 57,
+      "path": "headers[0].header.dateC",
+      "original": "3对3篮球赛(三)",
+      "corrected": "3对3篮球赛(二)",
+      "count": 1,
+      "evidence": "page57.js:2; page58.js:2"
+    },
+    {
+      "id": "B32",
+      "page": 57,
+      "path": "headers[0].header.dateE",
+      "original": "Part3",
+      "corrected": "Part2",
+      "count": 1,
+      "evidence": "page57.js:2"
+    },
+    {
+      "id": "B33",
+      "page": 61,
+      "path": "nodes[18].text",
+      "original": "春园",
+      "corrected": "春原",
+      "count": 1,
+      "evidence": "page61.js:36,86"
+    },
+    {
+      "id": "B34",
+      "page": 66,
+      "path": "nodes[0].text",
+      "original": "反映",
+      "corrected": "反应",
+      "count": 1,
+      "evidence": "page66.js:8; page65.js:22"
+    }
+  ],
   "ports": [
     {
       "page": 3,

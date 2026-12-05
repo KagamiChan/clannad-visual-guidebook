@@ -298,7 +298,7 @@
             "text": "去资料室"
           },
           {
-            "text": "如果您要进入有纪宁线，这是最后的机会。"
+            "text": "，如果您要进入有纪宁线，这是最后的机会。"
           }
         ],
         "events": [
@@ -2914,5 +2914,17 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B09",
+      "page": 11,
+      "nodeId": "p11_box_4_0",
+      "path": "comment.selectTokens[12].text",
+      "original": "如果您要进入有纪宁线",
+      "corrected": "，如果您要进入有纪宁线",
+      "count": 1,
+      "evidence": "page11.js:37"
+    }
+  ]
 }

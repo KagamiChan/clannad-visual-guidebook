@@ -53,7 +53,7 @@
     {
       "id": "p7_box_1_0",
       "kind": "condition",
-      "text": "14日，春原挑战智代（四回目）",
+      "text": "17日，春原挑战智代（四回目）",
       "legacyRect": {
         "x": 619,
         "y": 244,
@@ -5162,5 +5162,17 @@
       ]
     }
   ],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B08",
+      "page": 7,
+      "nodeId": "p7_box_1_0",
+      "path": "text",
+      "original": "14日，春原挑战智代（四回目）",
+      "corrected": "17日，春原挑战智代（四回目）",
+      "count": 1,
+      "evidence": "page7.js:12; page5.js:2,50,55; page39.js:122"
+    }
+  ]
 }

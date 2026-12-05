@@ -383,7 +383,7 @@
     {
       "id": "p43_box_9_0",
       "kind": "quit",
-      "text": "公共 BAD ENDDING",
+      "text": "公共 BAD ENDING",
       "legacyRect": {
         "x": 219,
         "y": 874,
@@ -2918,5 +2918,16 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B26",
+      "page": 43,
+      "path": "nodes[13].text",
+      "original": "ENDDING",
+      "corrected": "ENDING",
+      "count": 1,
+      "evidence": "page43.js:61"
+    }
+  ]
 }

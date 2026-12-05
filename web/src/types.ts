@@ -85,6 +85,13 @@ export type Manifest = {
   pageEntry: Record<number, string | null>
   legacyDays: Record<string, { label: string; candidates: string[] }>
   searchIndex: { sectionId: string; nodeId: string; text: string; keywords: string }[]
+  legendHeader?: {
+    route: string
+    routeC: string
+    routeE: string
+    dateC: string
+    dateE: string
+  }
 }
 export type LegacyNode = Omit<GraphNode, 'page' | 'jumps'> & {
   page?: number

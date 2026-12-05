@@ -391,6 +391,11 @@ function Guide() {
         {loc.section === 'manual' ? (
           <article className="manual">
             <h1 id="entry-manual">使用指南</h1>
+            {manifest.legendHeader && (
+              <p>
+                {manifest.legendHeader.dateC} · <span lang="en">{manifest.legendHeader.dateE}</span>
+              </p>
+            )}
             {manifestData.legend
               .filter((n) => n.kind === 'text')
               .map((n) => (

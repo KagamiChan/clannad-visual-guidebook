@@ -106,7 +106,7 @@
     "routeC": "使用指南",
     "routeE": "User Manual",
     "dateC": "图例",
-    "dateE": "Lenged"
+    "dateE": "Legend"
   },
   "headers": [
     {
@@ -116,7 +116,7 @@
         "routeC": "使用指南",
         "routeE": "User Manual",
         "dateC": "图例",
-        "dateE": "Lenged"
+        "dateE": "Legend"
       },
       "anchors": [
         "p1_header"
@@ -1975,5 +1975,16 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B01",
+      "page": 1,
+      "path": "legendHeader.dateE",
+      "original": "Lenged",
+      "corrected": "Legend",
+      "count": 1,
+      "evidence": "page1.js:5"
+    }
+  ]
 }

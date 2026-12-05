@@ -506,7 +506,7 @@
     {
       "id": "p49_box_9_1",
       "kind": "condition",
-      "text": "23日，风子陷入幻想（四）",
+      "text": "24日，风子陷入幻想（四）",
       "legacyRect": {
         "x": 619,
         "y": 934,
@@ -877,7 +877,7 @@
     {
       "id": "p49_box_16_1",
       "kind": "condition",
-      "text": "23日，风子陷入幻想（四）",
+      "text": "24日，风子陷入幻想（四）",
       "legacyRect": {
         "x": 619,
         "y": 1504,
@@ -3301,5 +3301,25 @@
     }
   ],
   "continuations": [],
-  "nodeOverrides": []
+  "nodeOverrides": [],
+  "errata": [
+    {
+      "id": "B28",
+      "page": 49,
+      "path": "nodes[17].text",
+      "original": "23日，风子陷入幻想（四）",
+      "corrected": "24日，风子陷入幻想（四）",
+      "count": 1,
+      "evidence": "page49.js:31,85,136; page21.js:2,207; page50.js:18"
+    },
+    {
+      "id": "B28",
+      "page": 49,
+      "path": "nodes[30].text",
+      "original": "23日，风子陷入幻想（四）",
+      "corrected": "24日，风子陷入幻想（四）",
+      "count": 1,
+      "evidence": "page49.js:31,85,136; page21.js:2,207; page50.js:18"
+    }
+  ]
 }

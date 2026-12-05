@@ -2,7 +2,7 @@
   "sectionId": "public/18",
   "route": "public",
   "title": "4月23日",
-  "subtitle": "April 23th~Part 1",
+  "subtitle": "April 23rd~Part 1",
   "sourcePages": [
     18,
     19,
@@ -378,7 +378,7 @@
             ],
             "events": [
               false,
-              false,
+              true,
               false,
               true,
               false,
@@ -1175,7 +1175,7 @@
     {
       "id": "p19_box_15_0",
       "kind": "selection",
-      "text": "在看一会儿",
+      "text": "再看一会儿",
       "anchors": [],
       "jumps": [],
       "clicks": {
@@ -1539,7 +1539,7 @@
     {
       "id": "p20_box_5_1",
       "kind": "selection",
-      "text": "在继续谈话",
+      "text": "再继续谈话",
       "anchors": [],
       "jumps": [],
       "clicks": {
