@@ -516,7 +516,7 @@ function Guide() {
     if (loc.section === 'manual') return
     const load = loadSection(loc.section)
     if (!load) {
-      setError(ui.notFound)
+      setError('notfound')
       return
     }
     load
@@ -529,7 +529,7 @@ function Guide() {
     return () => {
       live = false
     }
-  }, [loc.section, ui.notFound])
+  }, [loc.section])
   useEffect(() => {
     if (!data) return
     let live = true
@@ -884,7 +884,10 @@ function Guide() {
           </article>
         ) : error ? (
           <p role="alert">
-            {error} <a href="/">{lang === 'zh-CN' ? '回到序章' : lang === 'ja' ? '序章へ' : 'Back to the prologue'}</a>
+            {error === 'notfound' ? ui.notFound : error}{' '}
+            <a href="/">
+              {lang === 'zh-CN' ? '回到序章' : lang === 'ja' ? '序章へ' : 'Back to the prologue'}
+            </a>
           </p>
         ) : !data ? (
           <p role="status">{ui.loadingSection}</p>
