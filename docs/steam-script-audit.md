@@ -31,6 +31,8 @@ Reviewers compared 652 bilingual message-table entries with the 652 English opti
 
 The conversion records individual corrections, affected nodes and their script locations. The earlier proofreading report preserves the manuscript evidence and the decisions made before the Steam scripts were available. [Correction records](../generated/validation-report.json) · [Manuscript proofreading report](proofreading-report.md)
 
+An independent Japanese walkthrough lists the prank outcomes by date and skill level. It agrees that taking Fuko elsewhere at Master is unavailable on April 26 and still works on April 29. It also records that the Master-level nose prank is unavailable on both dates. The return destination comes from the Steam scripts. For B02, the same walkthrough records an April 17 dialogue change tied to the April 15 choice, but does not explain the manuscript author’s eight icons. The guide retains the manuscript’s icon pattern. [Nishinado’s Fuko walkthrough](https://clannad247.cloudfree.jp/guide/complete/fuukosp.html)
+
 ## Scope of verification
 
 P00 and the legend portion of P01 contain navigation or instructions. The audit covered the prologue on P01 and the remaining 67 story pages. It compared choice groups, dated references, branch destinations and route-level prerequisites across the book. Disputed paths received additional tracing of flag writes, later reads, competing branches and outcomes. Selected cases were also checked against the English runtime scripts. This was a source audit rather than a playthrough of every possible save state.
