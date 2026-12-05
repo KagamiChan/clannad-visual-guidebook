@@ -31,6 +31,7 @@ export function buildNetwork(page) {
       } else segment(a, b)
     }
   }
+  let crossings = 0
   for (const [a, b] of segments.filter(([a, b]) => a.y === b.y)) {
     for (const [c, d] of segments.filter(([c, d]) => c.x === d.x)) {
       if (
@@ -39,9 +40,11 @@ export function buildNetwork(page) {
         a.y > Math.min(c.y, d.y) &&
         a.y < Math.max(c.y, d.y)
       )
-        throw Error('Ambiguous wire crossing on page ' + page.page)
+        crossings++
     }
   }
+  if (crossings) throw Error('Ambiguous wire crossing on page ' + page.page + ': ' + crossings)
+  page.crossings = crossings
   const inputs = new Map(),
     outputs = new Map()
   for (const n of nodes) {
@@ -176,6 +179,15 @@ export function buildNetwork(page) {
   for (const w of wires.filter((w) => w.from && w.to)) {
     if (!edges.some((e) => e.from === w.from && e.to === w.to))
       throw Error('Missing direct edge ' + w.from + ' -> ' + w.to)
+  }
+  // Mark edges that exist because of a reviewed manuscript correction. They
+  // are intentionally absent from the visible wire geometry.
+  for (const correction of page.corrections ?? []) {
+    if (!correction.correctedFrom) continue
+    const edge = edges.find(
+      (e) => e.from === correction.correctedFrom && e.to === correction.to,
+    )
+    if (edge) Object.assign(edge, { adjudicated: true, correction: correction.source })
   }
   Object.assign(page, { edges, continuations })
   return page

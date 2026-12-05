@@ -29,11 +29,44 @@ yarn check:browser   # requires `yarn dev`; defaults to http://127.0.0.1:5173
 ```
 
 `yarn check:browser` exercises search, comment/option display, progress
-persistence, board navigation, original contents entries, legacy URLs, mobile
-navigation and the side-by-side geometry overlay for the complex pages. Run it
-against the Vite **dev** server (`yarn dev`, default port 5173), not
-`vite preview`: the `/debug` route and the `/guidebook` middleware exist only in
-development.
+persistence, board navigation, original contents entries, legacy URLs, node
+comment/jump actions, debug jump targets, mobile navigation and the side-by-side
+geometry overlay for the complex pages. Run it against the Vite **dev** server
+(`yarn dev`, default port 5173), not `vite preview`: the `/debug` route and the
+`/guidebook` middleware exist only in development.
+
+## Verification
+
+- The VM runs only `guidebook/cvg.js` and `guidebook/Data/pageN.js` from fixed
+  repository paths; no external input reaches it. Each `Linkline` keeps its
+  original `Points` **and** `Lines` geometry in `generated/pages/*.json`.
+- P01 is split at the real second `HeaderBase` creation (not a row count) into
+  legend and 4月14日 prologue, preserving both header anchors.
+- Every `addClick` callback is parsed with a restricted literal parser and then
+  executed under a mocked `gotopage`/`gotolink`; a mismatch fails the build.
+  Jump titles are retained and all box/line targets are validated before
+  section assembly, reporting `pageNN.js` line, page, object and target.
+- `yarn convert:graph` prints the exact P00 / P01 legend / P01 prologue /
+  P02–68 / story / total table and stores it in `validation-report.json`
+  (`stats`). All 14 continuation ports are checked for unique reverse pairing
+  and for exact agreement with the final section stitching edges.
+- Visible geometry is re-audited from `Lines`: 2115 manuscript edges (5709
+  orthogonal segments) versus 2118 converted edges. Exactly two manuscript-only
+  links (P57 originals) and five converted-only links (P21, P22, P57×2, P61)
+  are allowed; P46/P59/P64 corrections already match the drawing.
+- The development overlay draws in-page `gotolink` dashed targets, links every
+  cross-page target/port in both directions with its target node, resolves an
+  anchorless `gotopage` to that page's entry node (P00→P01 legend, while
+  `p1_header2` reaches the P01 prologue), supports `?node=` / `?anchor=` focus,
+  separates direct, reconstructed, corrected and adjudicated edges, and sizes
+  its SVG to include every node, port, path and label (the sheet scrolls).
+- Option arrows reproduce the manuscript's `+` / `-` direction only; both
+  directions are valid choices (P2's `-吃` and `-再继续谈话` are not "rejected"
+  markers).
+- Nodes that carry both a comment and a jump show two separate actions on the
+  card (注释 / → Pn), so either can be opened without entering the other.
+- The crossing statistic is summed from the wire network's existing crossing
+  gate, not maintained as a second hard-coded algorithm.
 
 ## Data and corrections
 

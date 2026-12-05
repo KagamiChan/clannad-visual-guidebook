@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -23,6 +27,10 @@
       "text": "关于幽灵的话题",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -32,6 +40,10 @@
       "text": "问问看",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -41,6 +53,10 @@
       "text": "没兴趣",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -50,6 +66,10 @@
       "text": "23日，春原的妹妹打来电话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -59,6 +79,10 @@
       "text": "不代他接听",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -68,6 +92,10 @@
       "text": "代春原接听",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -77,6 +105,10 @@
       "text": "25日，智代攻击的对策",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -86,6 +118,10 @@
       "text": "提出了忠告",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -95,6 +131,10 @@
       "text": "扣下了扳机",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -110,6 +150,10 @@
       "text": "枪战平手",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -119,6 +163,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -128,6 +176,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -138,6 +190,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -147,6 +203,10 @@
       "text": "公共 BAD ENDING",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -157,6 +217,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -166,6 +230,10 @@
       "text": "幻想世界（七）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     },
@@ -179,6 +247,9 @@
         {
           "kind": "gotopage",
           "toPage": 61,
+          "line": 84,
+          "clickLine": 84,
+          "title": "点击转到第61页",
           "target": {
             "sectionId": "gunfight/61",
             "nodeId": "p61_box_0_0",
@@ -188,6 +259,10 @@
         }
       ],
       "tooltip": "点击转到第61页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 60
     }
@@ -314,6 +389,9 @@
       "from": "p60_box_13_0",
       "kind": "gotopage",
       "toPage": 61,
+      "line": 84,
+      "clickLine": 84,
+      "title": "点击转到第61页",
       "target": {
         "sectionId": "gunfight/61",
         "nodeId": "p61_box_0_0",

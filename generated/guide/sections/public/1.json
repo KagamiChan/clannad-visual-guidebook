@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -53,6 +57,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -62,6 +70,10 @@
       "text": "录点什么上去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -71,6 +83,10 @@
       "text": "不理他",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -80,6 +96,10 @@
       "text": "第一次开始游戏",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -89,6 +109,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -98,6 +122,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -144,6 +172,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -153,6 +185,10 @@
       "text": "不玩了，太傻",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -162,6 +198,10 @@
       "text": "随便说几句",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     },
@@ -175,6 +215,8 @@
         {
           "kind": "gotopage",
           "toPage": 2,
+          "line": 136,
+          "clickLine": 136,
           "target": {
             "sectionId": "public/2",
             "nodeId": "p2_box_0_0",
@@ -183,6 +225,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 1
     }
@@ -273,6 +319,8 @@
       "from": "p1_box_13_0",
       "kind": "gotopage",
       "toPage": 2,
+      "line": 136,
+      "clickLine": 136,
       "target": {
         "sectionId": "public/2",
         "nodeId": "p2_box_0_0",

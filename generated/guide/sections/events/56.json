@@ -21,6 +21,8 @@
           "kind": "gotopage",
           "toPage": 52,
           "toAnchor": "p52_ret33BB",
+          "line": 10,
+          "clickLine": 10,
           "target": {
             "sectionId": "nagisa/52",
             "nodeId": "p52_box_1_0",
@@ -29,6 +31,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p56_box_0_1",
       "page": 56
@@ -105,6 +111,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -114,6 +124,10 @@
       "text": "在新校舍寻找",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -123,6 +137,10 @@
       "text": "在旧校舍寻找",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -132,6 +150,10 @@
       "text": "寻找范围的确定（二）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -141,6 +163,10 @@
       "text": "寻找范围的确定（三）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -150,6 +176,10 @@
       "text": "去二楼寻找",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -159,6 +189,10 @@
       "text": "去三楼寻找",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -168,6 +202,10 @@
       "text": "去空教室找找",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -177,6 +215,10 @@
       "text": "去资料室找找",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -191,6 +233,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p56_A",
+          "line": 49,
+          "clickLine": 49,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_5_0",
@@ -199,6 +243,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -214,6 +262,8 @@
           "kind": "gotopage",
           "toPage": 57,
           "toAnchor": "p57_B",
+          "line": 53,
+          "clickLine": 53,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p57_box_0_0",
@@ -222,6 +272,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -237,6 +291,8 @@
           "kind": "gotopage",
           "toPage": 57,
           "toAnchor": "p57_C",
+          "line": 57,
+          "clickLine": 57,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p57_box_10_0",
@@ -245,6 +301,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -260,6 +320,8 @@
           "kind": "gotopage",
           "toPage": 58,
           "toAnchor": "p58_D",
+          "line": 61,
+          "clickLine": 61,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p58_box_0_0",
@@ -268,6 +330,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 56
     },
@@ -282,6 +348,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p56_retA",
+          "line": 75,
+          "clickLine": 75,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_4_0",
@@ -290,6 +358,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "attachedTo": "p56_box_5_1",
@@ -377,6 +449,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -387,6 +463,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -397,6 +477,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -407,6 +491,10 @@
       "text": "17日，春原挑战智代（四回目）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -417,6 +505,10 @@
       "text": "跟着他去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -427,6 +519,10 @@
       "text": "不去管他",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -486,6 +582,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -496,6 +596,10 @@
       "text": "能行",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -506,6 +610,10 @@
       "text": "再考虑一下",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -516,6 +624,10 @@
       "text": "说服智代的理由",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -526,6 +638,10 @@
       "text": "最后做一次蠢事",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -536,6 +652,10 @@
       "text": "避免运动不足",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -546,6 +666,10 @@
       "text": "卖我们个人情",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -556,6 +680,10 @@
       "text": "智代成为参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -569,6 +697,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p56_33BB",
+          "line": 152,
+          "clickLine": 152,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_0_0",
@@ -614,6 +744,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p56_board_0",
       "page": 56
@@ -630,6 +764,8 @@
           "kind": "gotopage",
           "toPage": 56,
           "toAnchor": "p56_retB",
+          "line": 10,
+          "clickLine": 10,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_4_1",
@@ -638,6 +774,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "attachedTo": "p57_box_0_1",
@@ -649,6 +789,10 @@
       "text": "已经来过新校舍三楼",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -659,6 +803,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -669,6 +817,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -679,6 +831,10 @@
       "text": "解释事情的来由",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -689,6 +845,10 @@
       "text": "说明",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -699,6 +859,10 @@
       "text": "但很麻烦啊…",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -709,6 +873,10 @@
       "text": "杏成为参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -719,6 +887,10 @@
       "text": "15日，面对泪水打转的椋",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -729,6 +901,10 @@
       "text": "无视",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -739,6 +915,10 @@
       "text": "道歉",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -749,6 +929,10 @@
       "text": "继续说服椋加入",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -759,6 +943,10 @@
       "text": "拜托你了，请成为我们的一员吧",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -769,6 +957,10 @@
       "text": "不能特别勉强自己",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -779,6 +971,10 @@
       "text": "椋成为参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -793,6 +989,8 @@
           "kind": "gotopage",
           "toPage": 56,
           "toAnchor": "p56_33BB",
+          "line": 72,
+          "clickLine": 72,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_0_0",
@@ -801,6 +999,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_0",
       "page": 57
@@ -817,6 +1019,8 @@
           "kind": "gotopage",
           "toPage": 56,
           "toAnchor": "p56_retC",
+          "line": 82,
+          "clickLine": 82,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_4_2",
@@ -825,6 +1029,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "attachedTo": "p57_box_10_1",
@@ -836,6 +1044,10 @@
       "text": "已经来过旧校舍空教室",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -846,6 +1058,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -856,6 +1072,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -866,6 +1086,10 @@
       "text": "18日，独自雕刻的风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -876,6 +1100,10 @@
       "text": "再看一会儿",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -886,6 +1114,10 @@
       "text": "离开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -902,6 +1134,10 @@
       "text": "考虑邀请风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -912,6 +1148,10 @@
       "text": "可以",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -922,6 +1162,10 @@
       "text": "再考虑一下",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -932,6 +1176,10 @@
       "text": "风子成为参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -946,6 +1194,8 @@
           "kind": "gotopage",
           "toPage": 56,
           "toAnchor": "p56_33BB",
+          "line": 127,
+          "clickLine": 127,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_0_0",
@@ -954,6 +1204,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p57_board_1",
       "page": 57
@@ -970,6 +1224,8 @@
           "kind": "gotopage",
           "toPage": 56,
           "toAnchor": "p56_retD",
+          "line": 10,
+          "clickLine": 10,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_4_3",
@@ -978,6 +1234,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "attachedTo": "p58_box_0_1",
@@ -989,6 +1249,10 @@
       "text": "已经来过旧校舍资料室",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -999,6 +1263,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1009,6 +1277,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1062,6 +1334,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1072,6 +1348,10 @@
       "text": "说明",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1082,6 +1362,10 @@
       "text": "不邀请她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1092,6 +1376,10 @@
       "text": "有纪宁成为参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1102,6 +1390,10 @@
       "text": "15日，宿舍走廊与美佐枝相遇",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1112,6 +1404,10 @@
       "text": "向她搭话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1122,6 +1418,10 @@
       "text": "不去管她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1132,6 +1432,10 @@
       "text": "考虑邀请美佐枝",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1142,6 +1446,10 @@
       "text": "去找美佐枝小姐",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1152,6 +1460,10 @@
       "text": "这也不行",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1162,6 +1474,10 @@
       "text": "美佐枝成为参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1176,6 +1492,8 @@
           "kind": "gotopage",
           "toPage": 56,
           "toAnchor": "p56_33BB",
+          "line": 78,
+          "clickLine": 78,
           "target": {
             "sectionId": "events/56",
             "nodeId": "p56_box_0_0",
@@ -1184,6 +1502,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p58_board_0",
       "page": 58
@@ -1200,6 +1522,8 @@
           "kind": "gotopage",
           "toPage": 53,
           "toAnchor": "p53_ret33BB2",
+          "line": 88,
+          "clickLine": 88,
           "target": {
             "sectionId": "nagisa/53",
             "nodeId": "p53_box_14_0",
@@ -1208,6 +1532,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p58_box_10_1",
       "page": 58
@@ -1218,6 +1546,10 @@
       "text": "28日，没有找到参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1227,6 +1559,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1236,6 +1572,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1245,6 +1585,10 @@
       "text": "20日，芳野寻求帮手",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1254,6 +1598,10 @@
       "text": "帮忙",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1263,6 +1611,10 @@
       "text": "拒绝",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -1278,6 +1630,10 @@
       "text": "26日，在走廊遇到幸村",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1287,6 +1643,10 @@
       "text": "让幸村加入队伍",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1296,6 +1656,10 @@
       "text": "不要他加入",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -1311,6 +1675,10 @@
       "text": "芳野成为参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1320,6 +1688,10 @@
       "text": "26日，前来探亲的芽衣",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1329,6 +1701,10 @@
       "text": "好的",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1338,6 +1714,10 @@
       "text": "自己一个人去吧",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1347,6 +1727,10 @@
       "text": "28日，明天的计划安排",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1356,6 +1740,10 @@
       "text": "让她和芽衣玩",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1365,6 +1753,10 @@
       "text": "让她练习",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1374,6 +1766,10 @@
       "text": "秋生成为参赛伙伴",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     },
@@ -1383,6 +1779,10 @@
       "text": "渚成为队员",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 58
     }
@@ -1620,13 +2020,17 @@
       "id": "p57_box_4_1-p57_box_5_0",
       "from": "p57_box_4_1",
       "to": "p57_box_5_0",
-      "source": "direct"
+      "source": "direct",
+      "adjudicated": true,
+      "correction": "page57.js:45"
     },
     {
       "id": "p57_box_4_1-p57_box_5_1",
       "from": "p57_box_4_1",
       "to": "p57_box_5_1",
-      "source": "direct"
+      "source": "direct",
+      "adjudicated": true,
+      "correction": "page57.js:47"
     },
     {
       "id": "p57_box_5_0-p57_box_6_0",
@@ -2063,6 +2467,8 @@
       "kind": "gotopage",
       "toPage": 52,
       "toAnchor": "p52_ret33BB",
+      "line": 10,
+      "clickLine": 10,
       "target": {
         "sectionId": "nagisa/52",
         "nodeId": "p52_box_1_0",
@@ -2075,6 +2481,8 @@
       "kind": "gotopage",
       "toPage": 53,
       "toAnchor": "p53_ret33BB2",
+      "line": 88,
+      "clickLine": 88,
       "target": {
         "sectionId": "nagisa/53",
         "nodeId": "p53_box_14_0",

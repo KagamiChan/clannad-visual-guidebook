@@ -193,7 +193,8 @@ export function assemble(pages) {
         const target = j.toAnchor
           ? anchorIndex[j.toAnchor]
           : { sectionId: pageIndex[p], nodeId: pages[p]?.nodes[0]?.id, page: p }
-        if (!target?.sectionId || target.page !== p) throw Error('Unresolved jump ' + n.id)
+        if (!target?.sectionId || target.page !== p)
+          throw Error('Jump target missing after validation: ' + n.id)
         Object.assign(j, { target, internal: target.sectionId === s.sectionId })
         if (!j.internal) s.externalJumps.push({ from: n.id, ...j })
       }
@@ -268,6 +269,11 @@ export function assemble(pages) {
   ]
   const routeOrder = new Map(routes.map((route, index) => [route.id, index]))
   const sectionById = new Map(sections.map((section) => [section.sectionId, section]))
+  const pageEntry = {}
+  for (let index = 0; index < pages.length; index++) {
+    const page = pages[index]
+    pageEntry[index] = (page.metadataNodes[0] ?? page.nodes[0])?.id ?? null
+  }
   const legacyDays = {}
   for (const [key, pageList] of Object.entries(legacyDayPages)) {
     const [month, day] = key.split('-').map(Number)
@@ -306,6 +312,7 @@ export function assemble(pages) {
     manifest: {
       routes,
       pageIndex,
+      pageEntry,
       anchorIndex,
       searchIndex: [...searchIndex, ...manualIndex],
       legacyDays,

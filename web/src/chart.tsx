@@ -38,7 +38,8 @@ async function arrange(data: Section): Promise<Layout> {
         65 +
         Math.ceil(n.text.length / 12) * 22 +
         Math.ceil(n.routeBadges.length / 3) * 24 +
-        (n.asideNotes?.length || 0) * 40,
+        (n.asideNotes?.length || 0) * 40 +
+        (n.comment || n.jumps.length ? 30 : 0),
     })),
     edges: [
       ...data.edges.map((e) => ({ id: e.id, sources: [e.from], targets: [e.to] })),
@@ -67,12 +68,14 @@ export function Chart({
   data,
   focus,
   onSelect,
+  onJump,
   filter,
   visited,
 }: {
   data: Section
   focus: string
   onSelect: (n: GraphNode) => void
+  onJump: (j: GraphNode['jumps'][number]) => void
   filter: string
   visited: string[]
 }) {
@@ -166,8 +169,13 @@ export function Chart({
             </svg>
             {data.nodes.map((n) => {
               const p = layout.nodes[n.id]
+              const primary = () => {
+                const jump = n.jumps[0]
+                if (jump && !n.comment) onJump(jump)
+                else onSelect(n)
+              }
               return (
-                <button
+                <div
                   key={n.id}
                   data-node={n.id}
                   className={
@@ -177,32 +185,56 @@ export function Chart({
                     (filter && !n.routeBadges.some((b) => b.label === filter) ? ' muted' : '')
                   }
                   style={{ left: p.x, top: p.y, height: p.height }}
-                  onClick={() => onSelect(n)}
                 >
-                  <small>
-                    {kinds[n.kind]}
-                    {n.boardId
-                      ? ' · 区块 ' +
-                        (data.subgraphs.find((b) => b.boardId === n.boardId)?.label || '')
-                      : ''}
-                    {visited.includes(n.id) ? '　✓ 已走过' : ''}
-                    {n.comment ? '　注 ' + n.comment.number : ''}
-                  </small>
-                  <strong>{n.text}</strong>
-                  {!!n.routeBadges.length && (
-                    <span>
-                      {n.routeBadges.map((b, i) => (
-                        <i className={b.effect} key={i}>
-                          {b.effect === 'enter' ? '进入' : b.effect === 'exit' ? '退出' : '未触发'}{' '}
-                          · {b.label}
-                        </i>
+                  <button className="node-main" onClick={primary}>
+                    <small>
+                      {kinds[n.kind]}
+                      {n.boardId
+                        ? ' · 区块 ' +
+                          (data.subgraphs.find((b) => b.boardId === n.boardId)?.label || '')
+                        : ''}
+                      {visited.includes(n.id) ? '　✓ 已走过' : ''}
+                      {n.comment ? '　注 ' + n.comment.number : ''}
+                    </small>
+                    <strong>{n.text}</strong>
+                    {!!n.routeBadges.length && (
+                      <span>
+                        {n.routeBadges.map((b, i) => (
+                          <i className={b.effect} key={i}>
+                            {b.effect === 'enter' ? '进入' : b.effect === 'exit' ? '退出' : '未触发'}{' '}
+                            · {b.label}
+                          </i>
+                        ))}
+                      </span>
+                    )}
+                    {n.asideNotes?.map((t) => (
+                      <em key={t}>{t}</em>
+                    ))}
+                  </button>
+                  {(n.comment || n.jumps.length > 0) && (
+                    <span className="node-actions">
+                      {n.comment && (
+                        <button
+                          className="comment"
+                          aria-label={'打开注释 ' + n.comment.number}
+                          onClick={() => onSelect(n)}
+                        >
+                          注 {n.comment.number}
+                        </button>
+                      )}
+                      {n.jumps.map((jump, i) => (
+                        <button
+                          className="node-jump"
+                          key={i}
+                          aria-label={'跳转到第' + jump.target.page + '页'}
+                          onClick={() => onJump(jump)}
+                        >
+                          → P{jump.target.page}
+                        </button>
                       ))}
                     </span>
                   )}
-                  {n.asideNotes?.map((t) => (
-                    <em key={t}>{t}</em>
-                  ))}
-                </button>
+                </div>
               )
             })}
           </div>

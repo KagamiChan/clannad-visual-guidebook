@@ -297,6 +297,21 @@ function Guide() {
                   {n.text}
                 </p>
               ))}
+            <div className="legend-key" aria-label="角标与箭头图例">
+              <span>
+                <b className="badge enter">进入</b> 必选，进入该路线
+              </span>
+              <span>
+                <b className="badge exit">退出</b> 选择后退出该路线
+              </span>
+              <span>
+                <b className="badge untrigger">未触发</b> 未触发该路线
+              </span>
+              <span>
+                选项箭头按原稿方向显示：<b>→</b> / <b>←</b>（两者均为有效选项）
+              </span>
+              <span>紫色虚线：事件标题/旁注关联</span>
+            </div>
             <h2>原版目录</h2>
             {contents
               .filter((n) => n.jumps.length)
@@ -419,6 +434,7 @@ function Guide() {
               }}
               filter={filter}
               visited={value}
+              onJump={(j) => navigate(j.target.sectionId, j.target.nodeId)}
             />
           </>
         )}

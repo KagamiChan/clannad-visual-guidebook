@@ -15,6 +15,10 @@
         "p39_FAKEGF"
       ],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p39_box_0_1",
       "page": 39
@@ -25,6 +29,10 @@
       "text": "考虑藤林姐妹",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -34,6 +42,10 @@
       "text": "藤林姐妹",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -43,6 +55,10 @@
       "text": "除此之外",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -52,6 +68,10 @@
       "text": "选择姐姐还是妹妹",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -61,6 +81,10 @@
       "text": "15日,回想起中午庭院中的女生",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -70,6 +94,10 @@
       "text": "妹妹",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -79,6 +107,10 @@
       "text": "姐姐",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -88,6 +120,10 @@
       "text": "在意",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -97,6 +133,10 @@
       "text": "不在意",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -112,6 +152,10 @@
       "text": "23日,杏抓朋也出去跟她谈话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -125,6 +169,8 @@
           "kind": "gotopage",
           "toPage": 38,
           "toAnchor": "p38_retFAKEGF",
+          "line": 43,
+          "clickLine": 43,
           "target": {
             "sectionId": "sunohara/38",
             "nodeId": "p38_box_1_0",
@@ -133,6 +179,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -142,6 +192,10 @@
       "text": "跟着去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -151,6 +205,10 @@
       "text": "逃跑",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -169,6 +227,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p39_FAKEGF",
+          "line": 62,
+          "clickLine": 62,
           "target": {
             "sectionId": "events/39",
             "nodeId": "p39_box_0_0",
@@ -207,6 +267,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -220,6 +284,8 @@
           "kind": "gotopage",
           "toPage": 38,
           "toAnchor": "p38_retFAKEGF",
+          "line": 65,
+          "clickLine": 65,
           "target": {
             "sectionId": "sunohara/38",
             "nodeId": "p38_box_1_0",
@@ -228,6 +294,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -323,6 +393,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -332,6 +406,10 @@
       "text": "赶去学生食堂",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -341,6 +419,10 @@
       "text": "看看窗外",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -390,6 +472,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -399,6 +485,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -408,6 +498,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -417,6 +511,10 @@
       "text": "考虑古河",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -426,6 +524,10 @@
       "text": "除此之外",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -435,6 +537,10 @@
       "text": "拜托古河",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -448,6 +554,8 @@
           "kind": "gotopage",
           "toPage": 38,
           "toAnchor": "p38_retFAKEGF",
+          "line": 117,
+          "clickLine": 117,
           "target": {
             "sectionId": "sunohara/38",
             "nodeId": "p38_box_1_0",
@@ -456,6 +564,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -465,6 +577,10 @@
       "text": "17日，春原挑战智代（四回目）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -474,6 +590,10 @@
       "text": "17日，春原挑战智代（四回目",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -483,6 +603,10 @@
       "text": "不去管他",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -498,6 +622,10 @@
       "text": "跟着他去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -507,6 +635,10 @@
       "text": "跟着他去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -516,6 +648,10 @@
       "text": "不去管他",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -531,6 +667,10 @@
       "text": "考虑智代",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -540,6 +680,10 @@
       "text": "除此之外",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -549,6 +693,10 @@
       "text": "拜托智代",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -562,6 +710,8 @@
           "kind": "gotopage",
           "toPage": 38,
           "toAnchor": "p38_retFAKEGF",
+          "line": 155,
+          "clickLine": 155,
           "target": {
             "sectionId": "sunohara/38",
             "nodeId": "p38_box_1_0",
@@ -570,6 +720,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -579,6 +733,10 @@
       "text": "18日，独自雕刻的风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -588,6 +746,10 @@
       "text": "18日，独自雕刻的风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -597,6 +759,10 @@
       "text": "离开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -612,6 +778,10 @@
       "text": "再看一会儿",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -621,6 +791,10 @@
       "text": "再看一会儿",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -630,6 +804,10 @@
       "text": "离开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -645,6 +823,10 @@
       "text": "考虑风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -654,6 +836,10 @@
       "text": "拜托风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -663,6 +849,10 @@
       "text": "除此之外",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -676,6 +866,8 @@
           "kind": "gotopage",
           "toPage": 38,
           "toAnchor": "p38_retFAKEGF",
+          "line": 193,
+          "clickLine": 193,
           "target": {
             "sectionId": "sunohara/38",
             "nodeId": "p38_box_1_0",
@@ -684,6 +876,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -693,6 +889,10 @@
       "text": "恶搞春原",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -702,6 +902,10 @@
       "text": "我来假扮",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -711,6 +915,10 @@
       "text": "除此之外",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     },
@@ -723,6 +931,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p39_FAKEGF",
+          "line": 212,
+          "clickLine": 212,
           "target": {
             "sectionId": "events/39",
             "nodeId": "p39_box_0_0",
@@ -731,6 +941,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 39
     }
@@ -1080,6 +1294,8 @@
       "kind": "gotopage",
       "toPage": 38,
       "toAnchor": "p38_retFAKEGF",
+      "line": 43,
+      "clickLine": 43,
       "target": {
         "sectionId": "sunohara/38",
         "nodeId": "p38_box_1_0",
@@ -1092,6 +1308,8 @@
       "kind": "gotopage",
       "toPage": 38,
       "toAnchor": "p38_retFAKEGF",
+      "line": 65,
+      "clickLine": 65,
       "target": {
         "sectionId": "sunohara/38",
         "nodeId": "p38_box_1_0",
@@ -1104,6 +1322,8 @@
       "kind": "gotopage",
       "toPage": 38,
       "toAnchor": "p38_retFAKEGF",
+      "line": 117,
+      "clickLine": 117,
       "target": {
         "sectionId": "sunohara/38",
         "nodeId": "p38_box_1_0",
@@ -1116,6 +1336,8 @@
       "kind": "gotopage",
       "toPage": 38,
       "toAnchor": "p38_retFAKEGF",
+      "line": 155,
+      "clickLine": 155,
       "target": {
         "sectionId": "sunohara/38",
         "nodeId": "p38_box_1_0",
@@ -1128,6 +1350,8 @@
       "kind": "gotopage",
       "toPage": 38,
       "toAnchor": "p38_retFAKEGF",
+      "line": 193,
+      "clickLine": 193,
       "target": {
         "sectionId": "sunohara/38",
         "nodeId": "p38_box_1_0",

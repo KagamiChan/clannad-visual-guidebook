@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -62,6 +66,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -71,6 +79,10 @@
       "text": "插嘴说话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -80,6 +92,10 @@
       "text": "保持沉默，交给智代处理",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -89,6 +105,10 @@
       "text": "6日，希望和智代的快乐能持续下去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -98,6 +118,10 @@
       "text": "这样下去是不行的",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -107,6 +131,10 @@
       "text": "就这样继续下去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -116,6 +144,10 @@
       "text": "代替春原的要求",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -125,6 +157,10 @@
       "text": "不行",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -140,6 +176,10 @@
       "text": "好的",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -156,6 +196,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -165,6 +209,10 @@
       "text": "智代 Bad Ending",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -175,6 +223,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -234,6 +286,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -243,6 +299,10 @@
       "text": "踢回去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -252,6 +312,10 @@
       "text": "避开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -267,6 +331,8 @@
           "kind": "gotopage",
           "toPage": 30,
           "toAnchor": "p30_TY64",
+          "line": 95,
+          "clickLine": 95,
           "target": {
             "sectionId": "events/30",
             "nodeId": "p30_box_0_0",
@@ -294,6 +360,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -303,6 +373,10 @@
       "text": "16日，宿舍走廊遇见美佐枝",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -312,6 +386,10 @@
       "text": "向她搭话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -321,6 +399,10 @@
       "text": "目送她离去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -380,6 +462,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -389,6 +475,10 @@
       "text": "帮忙",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -398,6 +488,10 @@
       "text": "拒绝",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -407,6 +501,10 @@
       "text": "完成过美佐枝线",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -416,6 +514,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -425,6 +527,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -434,6 +540,10 @@
       "text": "美佐枝“光”获得",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -443,6 +553,10 @@
       "text": "智代“光”获得",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     },
@@ -452,6 +566,10 @@
       "text": "智代 Good Ending",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 29
     }
@@ -663,6 +781,8 @@
       "kind": "gotopage",
       "toPage": 30,
       "toAnchor": "p30_TY64",
+      "line": 95,
+      "clickLine": 95,
       "target": {
         "sectionId": "events/30",
         "nodeId": "p30_box_0_0",

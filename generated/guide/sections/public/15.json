@@ -16,6 +16,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -25,6 +29,10 @@
       "text": "21日，迟到后的午间",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -34,6 +42,10 @@
       "text": "赶去学生食堂",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -49,6 +61,10 @@
       "text": "看看窗外",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -58,6 +74,10 @@
       "text": "21日，有智代的陪同",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -73,6 +93,8 @@
           "kind": "gotopage",
           "toPage": 16,
           "toAnchor": "p16_A",
+          "line": 29,
+          "clickLine": 29,
           "target": {
             "sectionId": "public/15",
             "nodeId": "p16_box_0_0",
@@ -81,6 +103,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -90,6 +116,10 @@
       "text": "的确不错",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -99,6 +129,10 @@
       "text": "是这样吗？",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -114,6 +148,10 @@
       "text": "迟到的朋也遇见智代",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -129,6 +167,8 @@
           "kind": "gotopage",
           "toPage": 25,
           "toAnchor": "p25_SNJK1",
+          "line": 50,
+          "clickLine": 50,
           "target": {
             "sectionId": "events/25",
             "nodeId": "p25_box_0_0",
@@ -156,6 +196,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -165,6 +209,10 @@
       "text": "沉默",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -174,6 +222,10 @@
       "text": "现在正准备回去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -222,6 +274,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -231,6 +287,10 @@
       "text": "不，不是这个意思",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -246,6 +306,10 @@
       "text": "添麻烦了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -267,6 +331,8 @@
           "kind": "gotopage",
           "toPage": 17,
           "toAnchor": "p17_B",
+          "line": 85,
+          "clickLine": 85,
           "target": {
             "sectionId": "public/15",
             "nodeId": "p17_box_0_0",
@@ -275,6 +341,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -284,6 +354,10 @@
       "text": "16日，杏没有迟到的原因",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -293,6 +367,10 @@
       "text": "试着追问下去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -302,6 +380,10 @@
       "text": "没什么好介意的",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -317,6 +399,10 @@
       "text": "课前，牡丹的处理问题",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -326,6 +412,10 @@
       "text": "拿回去好了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -351,6 +441,10 @@
       "text": "把牡丹丢还给杏",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -376,6 +470,10 @@
       "text": "上午，回答智代的询问",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -385,6 +483,10 @@
       "text": "不，不是这个意思",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -394,6 +496,10 @@
       "text": "添麻烦了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -409,6 +515,10 @@
       "text": "被春原利用，智代陷入窘境",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -418,6 +528,10 @@
       "text": "该阻止他了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -453,6 +567,10 @@
       "text": "和他一起享受",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -494,6 +612,8 @@
           "kind": "gotopage",
           "toPage": 17,
           "toAnchor": "p17_C",
+          "line": 144,
+          "clickLine": 144,
           "target": {
             "sectionId": "public/15",
             "nodeId": "p17_box_8_0",
@@ -502,6 +622,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -515,6 +639,9 @@
         {
           "kind": "gotopage",
           "toPage": 18,
+          "line": 153,
+          "clickLine": 153,
+          "title": "点击转到18页",
           "target": {
             "sectionId": "public/18",
             "nodeId": "p18_box_0_0",
@@ -524,6 +651,10 @@
         }
       ],
       "tooltip": "点击转到18页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 15
     },
@@ -539,6 +670,8 @@
           "kind": "gotopage",
           "toPage": 15,
           "toAnchor": "p15_retA",
+          "line": 10,
+          "clickLine": 10,
           "target": {
             "sectionId": "public/15",
             "nodeId": "p15_box_3_1",
@@ -547,6 +680,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "attachedTo": "p16_box_0_1",
@@ -558,6 +695,10 @@
       "text": "17日，春园挑战智代（四回目）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -568,6 +709,10 @@
       "text": "跟着他去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -578,6 +723,10 @@
       "text": "不去管他",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -627,6 +776,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -637,6 +790,10 @@
       "text": "和智代搭话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -647,6 +804,10 @@
       "text": "装作没看见",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -657,6 +818,10 @@
       "text": "春原加入演剧部，想象他的下场",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -667,6 +832,10 @@
       "text": "斩杀",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -677,6 +846,10 @@
       "text": "偷窃",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -687,6 +860,10 @@
       "text": "魔法",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -697,6 +874,10 @@
       "text": "18日，独自雕刻的风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -707,6 +888,10 @@
       "text": "再看一会儿",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -717,6 +902,10 @@
       "text": "离开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -733,6 +922,10 @@
       "text": "演剧部聘请指导老师，咨询风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -743,6 +936,10 @@
       "text": "和风子商量一下",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -753,6 +950,10 @@
       "text": "当然不行啦",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -802,6 +1003,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -812,6 +1017,10 @@
       "text": "和藤林姐妹商量",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -822,6 +1031,10 @@
       "text": "和班主任商量",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -832,6 +1045,10 @@
       "text": "16日，杏没有迟到的原因",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -842,6 +1059,10 @@
       "text": "试着追问下去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -852,6 +1073,10 @@
       "text": "没什么好介意的",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -868,6 +1093,10 @@
       "text": "课前，牡丹的处理问题",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -878,6 +1107,10 @@
       "text": "把牡丹丢还给杏",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -888,6 +1121,10 @@
       "text": "拿回去好了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p16_board_0",
       "page": 16
@@ -904,6 +1141,8 @@
           "kind": "gotopage",
           "toPage": 15,
           "toAnchor": "p15_retB",
+          "line": 10,
+          "clickLine": 10,
           "target": {
             "sectionId": "public/15",
             "nodeId": "p15_box_9_0",
@@ -912,6 +1151,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "attachedTo": "p17_box_0_1",
@@ -1027,6 +1270,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1037,6 +1284,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1047,6 +1298,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1057,6 +1312,10 @@
       "text": "20日，芳野寻求帮手",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1067,6 +1326,10 @@
       "text": "拒绝",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -1083,6 +1346,10 @@
       "text": "帮忙",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1144,6 +1411,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1154,6 +1425,10 @@
       "text": "去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -1170,6 +1445,10 @@
       "text": "不去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -1244,6 +1523,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1254,6 +1537,10 @@
       "text": "智代",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1264,6 +1551,10 @@
       "text": "杏",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1274,6 +1565,10 @@
       "text": "椋",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_0",
       "page": 17
@@ -1290,6 +1585,8 @@
           "kind": "gotopage",
           "toPage": 15,
           "toAnchor": "p15_retC",
+          "line": 92,
+          "clickLine": 92,
           "target": {
             "sectionId": "public/15",
             "nodeId": "p15_box_18_0",
@@ -1298,6 +1595,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "attachedTo": "p17_box_8_1",
@@ -1309,6 +1610,10 @@
       "text": "18日，独自雕刻的风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1319,6 +1624,10 @@
       "text": "再看一会儿",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1329,6 +1638,10 @@
       "text": "离开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -1351,6 +1664,8 @@
           "kind": "gotopage",
           "toPage": 48,
           "toAnchor": "p48_KFMT2",
+          "line": 108,
+          "clickLine": 108,
           "target": {
             "sectionId": "events/48",
             "nodeId": "p48_box_3_0",
@@ -1359,6 +1674,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1369,6 +1688,10 @@
       "text": "处理风子硬塞给的雕刻",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1379,6 +1702,10 @@
       "text": "把它丢掉",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1389,6 +1716,10 @@
       "text": "带回家去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1478,6 +1809,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1488,6 +1823,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1498,6 +1837,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1508,6 +1851,10 @@
       "text": "春原求朋也帮忙装备寝室",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p17_board_1",
       "page": 17
@@ -1518,6 +1865,10 @@
       "text": "不帮忙",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -1534,6 +1885,10 @@
       "text": "帮忙",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -2209,6 +2564,8 @@
       "kind": "gotopage",
       "toPage": 25,
       "toAnchor": "p25_SNJK1",
+      "line": 50,
+      "clickLine": 50,
       "target": {
         "sectionId": "events/25",
         "nodeId": "p25_box_0_0",
@@ -2220,6 +2577,9 @@
       "from": "p15_box_19_0",
       "kind": "gotopage",
       "toPage": 18,
+      "line": 153,
+      "clickLine": 153,
+      "title": "点击转到18页",
       "target": {
         "sectionId": "public/18",
         "nodeId": "p18_box_0_0",
@@ -2232,6 +2592,8 @@
       "kind": "gotopage",
       "toPage": 48,
       "toAnchor": "p48_KFMT2",
+      "line": 108,
+      "clickLine": 108,
       "target": {
         "sectionId": "events/48",
         "nodeId": "p48_box_3_0",

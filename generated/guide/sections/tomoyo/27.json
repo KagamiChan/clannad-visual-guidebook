@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -23,6 +27,10 @@
       "text": "早晨朋也被智代唤醒",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -32,6 +40,10 @@
       "text": "开始准备",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -41,6 +53,10 @@
       "text": "坚持要求接吻",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -51,6 +67,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -61,6 +81,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -109,6 +133,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -118,6 +146,10 @@
       "text": "去外面吃",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -127,6 +159,10 @@
       "text": "在食堂里吃",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -137,6 +173,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -147,6 +187,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -156,6 +200,10 @@
       "text": "朋也对智代的幻想（一）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -165,6 +213,10 @@
       "text": "那么，不如现在…",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -174,6 +226,10 @@
       "text": "那你也想象一下吧",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -183,6 +239,10 @@
       "text": "奇怪的要求",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -192,6 +252,10 @@
       "text": "做色色的事情",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -201,6 +265,10 @@
       "text": "做柔软体操",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     },
@@ -214,6 +282,9 @@
         {
           "kind": "gotopage",
           "toPage": 28,
+          "line": 89,
+          "clickLine": 89,
+          "title": "点击转到第28页",
           "target": {
             "sectionId": "tomoyo/28",
             "nodeId": "p28_box_0_0",
@@ -223,6 +294,10 @@
         }
       ],
       "tooltip": "点击转到第28页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 27
     }
@@ -349,6 +424,9 @@
       "from": "p27_box_13_0",
       "kind": "gotopage",
       "toPage": 28,
+      "line": 89,
+      "clickLine": 89,
+      "title": "点击转到第28页",
       "target": {
         "sectionId": "tomoyo/28",
         "nodeId": "p28_box_0_0",

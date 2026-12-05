@@ -1,4 +1,12 @@
 export type Pt = { x: number; y: number }
+export type PageJump = {
+  kind: string
+  toPage?: number
+  toAnchor?: string
+  line?: number
+  clickLine?: number
+  title?: string
+}
 export type GraphNode = {
   id: string
   kind: string
@@ -10,11 +18,7 @@ export type GraphNode = {
   asideNotes?: string[]
   anchors: string[]
   routeBadges: { side: string; label: string; effect: string }[]
-  jumps: {
-    toPage?: number
-    toAnchor?: string
-    target: { sectionId: string; nodeId: string; page: number }
-  }[]
+  jumps: (PageJump & { target: { sectionId: string; nodeId: string; page: number } })[]
   comment?: {
     number: string
     title: string
@@ -30,7 +34,15 @@ export type GraphNode = {
     }[]
   }
 }
-export type Edge = { id: string; from: string; to: string; source: string; legacySegments?: Pt[] }
+export type Edge = {
+  id: string
+  from: string
+  to: string
+  source: string
+  adjudicated?: boolean
+  correction?: string
+  legacySegments?: Pt[]
+}
 export type Section = {
   sectionId: string
   route: string
@@ -47,12 +59,15 @@ export type Manifest = {
     label: string
     sections: { sectionId: string; title: string; sourcePages: number[] }[]
   }[]
-  anchorIndex: Record<string, { nodeId: string; sectionId: string }>
+  anchorIndex: Record<string, { nodeId: string; sectionId: string; page: number }>
   pageIndex: Record<number, string>
+  pageEntry: Record<number, string | null>
   legacyDays: Record<string, { label: string; candidates: string[] }>
   searchIndex: { sectionId: string; nodeId: string; text: string; keywords: string }[]
 }
-export type LegacyNode = GraphNode & {
+export type LegacyNode = Omit<GraphNode, 'page' | 'jumps'> & {
+  page?: number
+  jumps: PageJump[]
   legacyRect: { x: number; y: number; width: number; height: number }
 }
 export type LegacyPage = {
@@ -60,6 +75,7 @@ export type LegacyPage = {
   header: { dateC: string }
   nodes: LegacyNode[]
   metadataNodes: LegacyNode[]
+  headerAnchors: string[]
   edges: Edge[]
   boundaries: { direction: string; point: Pt; connections: { nodeId: string; path: Pt[] }[] }[]
   continuations: {
@@ -67,6 +83,7 @@ export type LegacyPage = {
     direction: string
     point: Pt
     targetPage: number
+    targetNodeIds?: string[]
     connectedNodeIds: string[]
   }[]
   boards: { y1: number; y2: number; boardId: string }[]

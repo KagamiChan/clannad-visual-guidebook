@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -23,6 +27,10 @@
       "text": "23日，无聊的午后时光",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -32,6 +40,10 @@
       "text": "转换一下心情",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -41,6 +53,10 @@
       "text": "睡觉",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -56,6 +72,10 @@
       "text": "走廊中第N次遇到风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -65,6 +85,10 @@
       "text": "叫住她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -74,6 +98,10 @@
       "text": "暂时不管她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -89,6 +117,8 @@
           "kind": "gotopage",
           "toPage": 49,
           "toAnchor": "p49_KFMT5",
+          "line": 38,
+          "clickLine": 38,
           "target": {
             "sectionId": "events/48",
             "nodeId": "p49_box_9_0",
@@ -97,6 +127,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -107,6 +141,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -117,6 +155,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -126,6 +168,10 @@
       "text": "无处可归的胜平",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -135,6 +181,10 @@
       "text": "给他介绍住处",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -150,6 +200,10 @@
       "text": "的确...是没有办法啊...",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -165,6 +219,10 @@
       "text": "20日，野芳寻求帮手",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -174,6 +232,10 @@
       "text": "帮忙",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -183,6 +245,10 @@
       "text": "拒绝",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -198,6 +264,10 @@
       "text": "胜平“光”获得",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -207,6 +277,10 @@
       "text": "公共 BAD ENDING",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     },
@@ -216,6 +290,10 @@
       "text": "胜平 GOOD ENDING",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 37
     }
@@ -349,6 +427,8 @@
       "kind": "gotopage",
       "toPage": 49,
       "toAnchor": "p49_KFMT5",
+      "line": 38,
+      "clickLine": 38,
       "target": {
         "sectionId": "events/48",
         "nodeId": "p49_box_9_0",

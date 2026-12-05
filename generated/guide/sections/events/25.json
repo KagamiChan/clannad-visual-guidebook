@@ -19,6 +19,8 @@
           "kind": "gotopage",
           "toPage": 15,
           "toAnchor": "p15_retSNJK1",
+          "line": 11,
+          "clickLine": 11,
           "target": {
             "sectionId": "public/15",
             "nodeId": "p15_box_5_1",
@@ -27,6 +29,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p25_box_0_1",
       "page": 25
@@ -37,6 +43,10 @@
       "text": "表演的情景（一）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -46,6 +56,10 @@
       "text": "先自我介绍",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -55,6 +69,10 @@
       "text": "问候说『你好』",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -64,6 +82,10 @@
       "text": "先摆出一副找到了我的样子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -79,6 +101,8 @@
           "kind": "gotopage",
           "toPage": 18,
           "toAnchor": "p18_retSNJK2",
+          "line": 33,
+          "clickLine": 33,
           "target": {
             "sectionId": "public/18",
             "nodeId": "p18_box_16_0",
@@ -87,6 +111,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p25_box_2_1",
       "page": 25
@@ -97,6 +125,10 @@
       "text": "21日，有智代的陪同",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -106,6 +138,10 @@
       "text": "的确不错",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -115,6 +151,10 @@
       "text": "是这样吗",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -130,6 +170,10 @@
       "text": "表演的情景（二）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -139,6 +183,10 @@
       "text": "先自我介绍",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -148,6 +196,10 @@
       "text": "问候说『你好』",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -157,6 +209,10 @@
       "text": "先摆出一副找到了我的样子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -166,6 +222,10 @@
       "text": "22日，表演的情景（一）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -175,6 +235,10 @@
       "text": "先做自我介绍",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -184,6 +248,10 @@
       "text": "问候说『你好』",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -193,6 +261,10 @@
       "text": "先摆出一副找到了我的样子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -207,6 +279,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p25_B",
+          "line": 76,
+          "clickLine": 76,
           "target": {
             "sectionId": "events/25",
             "nodeId": "p25_box_16_0",
@@ -215,6 +289,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -229,6 +307,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p25_A",
+          "line": 80,
+          "clickLine": 80,
           "target": {
             "sectionId": "events/25",
             "nodeId": "p25_box_14_0",
@@ -237,6 +317,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -249,6 +333,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p25_B",
+          "line": 83,
+          "clickLine": 83,
           "target": {
             "sectionId": "events/25",
             "nodeId": "p25_box_16_0",
@@ -257,6 +343,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -272,6 +362,8 @@
           "kind": "gotopage",
           "toPage": 21,
           "toAnchor": "p21_retSNJK3",
+          "line": 98,
+          "clickLine": 98,
           "target": {
             "sectionId": "public/21",
             "nodeId": "p21_box_5_1",
@@ -280,6 +372,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p25_box_9_1",
       "page": 25
@@ -290,6 +386,10 @@
       "text": "24日，有智代的陪同",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -299,6 +399,10 @@
       "text": "的确不错",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -308,6 +412,10 @@
       "text": "是这样吗？",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -323,6 +431,10 @@
       "text": "23日，表演的情景（二）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -332,6 +444,10 @@
       "text": "先作自我介绍",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -341,6 +457,10 @@
       "text": "问候说『你好』",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -350,6 +470,10 @@
       "text": "先摆出一副找到了我的样子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -362,6 +486,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p25_A",
+          "line": 127,
+          "clickLine": 127,
           "target": {
             "sectionId": "events/25",
             "nodeId": "p25_box_14_0",
@@ -370,6 +496,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 25
     },
@@ -384,6 +514,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p25_retA",
+          "line": 141,
+          "clickLine": 141,
           "target": {
             "sectionId": "events/25",
             "nodeId": "p25_box_8_1",
@@ -392,6 +524,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_0",
       "attachedTo": "p25_box_14_1",
@@ -403,6 +539,10 @@
       "text": "问候的附加惩罚",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_0",
       "page": 25
@@ -413,6 +553,10 @@
       "text": "学嘴里先含上一口水再说",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_0",
       "page": 25
@@ -423,6 +567,10 @@
       "text": "每句话句尾都加上句『还有马桶盖』",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_0",
       "page": 25
@@ -433,6 +581,10 @@
       "text": "学一石堂那样说话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_0",
       "page": 25
@@ -448,6 +600,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p25_retB",
+          "line": 164,
+          "clickLine": 164,
           "target": {
             "sectionId": "events/25",
             "nodeId": "p25_box_8_0",
@@ -456,6 +610,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_1",
       "attachedTo": "p25_box_16_1",
@@ -467,6 +625,10 @@
       "text": "自我介绍时的状态",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_1",
       "page": 25
@@ -477,6 +639,10 @@
       "text": "就像被回想场面占掉了好几卷的漫画",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_1",
       "page": 25
@@ -487,6 +653,10 @@
       "text": "就像牺牲生命拯救了地球的宇航员",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_1",
       "page": 25
@@ -497,6 +667,10 @@
       "text": "就像在站台分别的恋人",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p25_board_1",
       "page": 25
@@ -722,6 +896,8 @@
       "kind": "gotopage",
       "toPage": 15,
       "toAnchor": "p15_retSNJK1",
+      "line": 11,
+      "clickLine": 11,
       "target": {
         "sectionId": "public/15",
         "nodeId": "p15_box_5_1",
@@ -734,6 +910,8 @@
       "kind": "gotopage",
       "toPage": 18,
       "toAnchor": "p18_retSNJK2",
+      "line": 33,
+      "clickLine": 33,
       "target": {
         "sectionId": "public/18",
         "nodeId": "p18_box_16_0",
@@ -746,6 +924,8 @@
       "kind": "gotopage",
       "toPage": 21,
       "toAnchor": "p21_retSNJK3",
+      "line": 98,
+      "clickLine": 98,
       "target": {
         "sectionId": "public/21",
         "nodeId": "p21_box_5_1",

@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -23,6 +27,10 @@
       "text": "有纪宁的仓库咒语",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -32,6 +40,10 @@
       "text": "玩",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -41,6 +53,10 @@
       "text": "不玩",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -56,6 +72,8 @@
           "kind": "gotopage",
           "toPage": 33,
           "toAnchor": "p33_GYM",
+          "line": 33,
+          "clickLine": 33,
           "target": {
             "sectionId": "events/33",
             "nodeId": "p33_box_0_0",
@@ -83,6 +101,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -93,6 +115,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -103,6 +129,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -112,6 +142,10 @@
       "text": "消除疲劳的咒语",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -121,6 +155,10 @@
       "text": "就这样吧",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -136,6 +174,10 @@
       "text": "叫醒她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -151,6 +193,10 @@
       "text": "能够依靠的场所",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -160,6 +206,10 @@
       "text": "好",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -175,6 +225,10 @@
       "text": "不好",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -190,6 +244,10 @@
       "text": "复杂的心情",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -199,6 +257,10 @@
       "text": "让她继续睡下去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -214,6 +276,10 @@
       "text": "叫醒她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -229,6 +295,10 @@
       "text": "有纪宁“光”获得",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -238,6 +308,10 @@
       "text": "公共 Bad Ending",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     },
@@ -247,6 +321,10 @@
       "text": "有纪宁 Good Ending",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 31
     }
@@ -380,6 +458,8 @@
       "kind": "gotopage",
       "toPage": 33,
       "toAnchor": "p33_GYM",
+      "line": 33,
+      "clickLine": 33,
       "target": {
         "sectionId": "events/33",
         "nodeId": "p33_box_0_0",

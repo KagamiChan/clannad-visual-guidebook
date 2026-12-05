@@ -523,6 +523,77 @@
     "67": "after-story/67",
     "68": "after-story/68"
   },
+  "pageEntry": {
+    "0": "p0_box_0_0",
+    "1": "p1_box_0_0",
+    "2": "p2_box_0_0",
+    "3": "p3_box_0_0",
+    "4": "p4_box_0_0",
+    "5": "p5_box_0_0",
+    "6": "p6_box_0_0",
+    "7": "p7_box_0_0",
+    "8": "p8_box_0_0",
+    "9": "p9_box_0_0",
+    "10": "p10_box_0_0",
+    "11": "p11_box_0_0",
+    "12": "p12_box_0_0",
+    "13": "p13_box_0_0",
+    "14": "p14_box_0_0",
+    "15": "p15_box_0_0",
+    "16": "p16_box_0_0",
+    "17": "p17_box_0_0",
+    "18": "p18_box_0_0",
+    "19": "p19_box_0_0",
+    "20": "p20_box_0_0",
+    "21": "p21_box_0_0",
+    "22": "p22_box_0_0",
+    "23": "p23_box_0_0",
+    "24": "p24_box_0_0",
+    "25": "p25_box_0_0",
+    "26": "p26_box_0_0",
+    "27": "p27_box_0_0",
+    "28": "p28_box_0_0",
+    "29": "p29_box_0_0",
+    "30": "p30_box_0_0",
+    "31": "p31_box_0_0",
+    "32": "p32_box_0_0",
+    "33": "p33_box_0_0",
+    "34": "p34_box_0_0",
+    "35": "p35_box_0_0",
+    "36": "p36_box_0_0",
+    "37": "p37_box_0_0",
+    "38": "p38_box_0_0",
+    "39": "p39_box_0_0",
+    "40": "p40_box_0_0",
+    "41": "p41_box_0_0",
+    "42": "p42_box_0_0",
+    "43": "p43_box_0_0",
+    "44": "p44_box_0_0",
+    "45": "p45_box_0_0",
+    "46": "p46_box_0_0",
+    "47": "p47_box_0_0",
+    "48": "p48_box_0_0",
+    "49": "p49_box_0_0",
+    "50": "p50_box_0_0",
+    "51": "p51_box_0_0",
+    "52": "p52_box_0_0",
+    "53": "p53_box_0_0",
+    "54": "p54_box_0_0",
+    "55": "p55_box_0_0",
+    "56": "p56_box_0_0",
+    "57": "p57_box_0_0",
+    "58": "p58_box_0_0",
+    "59": "p59_box_0_0",
+    "60": "p60_box_0_0",
+    "61": "p61_box_0_0",
+    "62": "p62_box_0_0",
+    "63": "p63_box_0_0",
+    "64": "p64_box_0_0",
+    "65": "p65_box_0_0",
+    "66": "p66_box_0_0",
+    "67": "p67_box_0_0",
+    "68": "p68_box_0_0"
+  },
   "anchorIndex": {
     "p1_header": {
       "sectionId": "manual",
@@ -13210,10 +13281,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 1
+          "toPage": 1,
+          "line": 29,
+          "clickLine": 29,
+          "title": "点击转到第1页"
         }
       ],
       "tooltip": "点击转到第1页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13242,10 +13320,17 @@
         {
           "kind": "gotopage",
           "toPage": 1,
-          "toAnchor": "p1_header2"
+          "toAnchor": "p1_header2",
+          "line": 39,
+          "clickLine": 39,
+          "title": "点击转到第1页"
         }
       ],
       "tooltip": "点击转到第1页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13273,10 +13358,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 24
+          "toPage": 24,
+          "line": 48,
+          "clickLine": 48,
+          "title": "点击转到第24页"
         }
       ],
       "tooltip": "点击转到第24页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13304,10 +13396,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 25
+          "toPage": 25,
+          "line": 59,
+          "clickLine": 59,
+          "title": "点击转到第25页"
         }
       ],
       "tooltip": "点击转到第25页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13335,10 +13434,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 26
+          "toPage": 26,
+          "line": 71,
+          "clickLine": 71,
+          "title": "点击转到第26页"
         }
       ],
       "tooltip": "点击转到第26页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13366,10 +13472,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 26
+          "toPage": 26,
+          "line": 80,
+          "clickLine": 80,
+          "title": "点击转到第26页"
         }
       ],
       "tooltip": "点击转到第26页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13397,10 +13510,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 27
+          "toPage": 27,
+          "line": 91,
+          "clickLine": 91,
+          "title": "点击转到第27页"
         }
       ],
       "tooltip": "点击转到第27页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13428,10 +13548,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 30
+          "toPage": 30,
+          "line": 102,
+          "clickLine": 102,
+          "title": "点击转到第30页"
         }
       ],
       "tooltip": "点击转到第30页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13459,10 +13586,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 31
+          "toPage": 31,
+          "line": 113,
+          "clickLine": 113,
+          "title": "点击转到第31页"
         }
       ],
       "tooltip": "点击转到第31页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13490,10 +13624,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 32
+          "toPage": 32,
+          "line": 124,
+          "clickLine": 124,
+          "title": "点击转到第32页"
         }
       ],
       "tooltip": "点击转到第32页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13521,10 +13662,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 33
+          "toPage": 33,
+          "line": 135,
+          "clickLine": 135,
+          "title": "点击转到第33页"
         }
       ],
       "tooltip": "点击转到第33页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13552,10 +13700,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 34
+          "toPage": 34,
+          "line": 146,
+          "clickLine": 146,
+          "title": "点击转到第34页"
         }
       ],
       "tooltip": "点击转到第34页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13583,10 +13738,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 37
+          "toPage": 37,
+          "line": 157,
+          "clickLine": 157,
+          "title": "点击转到第37页"
         }
       ],
       "tooltip": "点击转到第37页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13614,10 +13776,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 38
+          "toPage": 38,
+          "line": 168,
+          "clickLine": 168,
+          "title": "点击转到第38页"
         }
       ],
       "tooltip": "点击转到第38页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13645,10 +13814,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 39
+          "toPage": 39,
+          "line": 179,
+          "clickLine": 179,
+          "title": "点击转到第39页"
         }
       ],
       "tooltip": "点击转到第39页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13676,10 +13852,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 40
+          "toPage": 40,
+          "line": 190,
+          "clickLine": 190,
+          "title": "点击转到第40页"
         }
       ],
       "tooltip": "点击转到第40页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13707,10 +13890,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 43
+          "toPage": 43,
+          "line": 201,
+          "clickLine": 201,
+          "title": "点击转到第43页"
         }
       ],
       "tooltip": "点击转到第43页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13738,10 +13928,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 47
+          "toPage": 47,
+          "line": 212,
+          "clickLine": 212,
+          "title": "点击转到第47页"
         }
       ],
       "tooltip": "点击转到第47页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13769,10 +13966,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 48
+          "toPage": 48,
+          "line": 223,
+          "clickLine": 223,
+          "title": "点击转到第48页"
         }
       ],
       "tooltip": "点击转到第48页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13800,10 +14004,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 51
+          "toPage": 51,
+          "line": 234,
+          "clickLine": 234,
+          "title": "点击转到第51页"
         }
       ],
       "tooltip": "点击转到第51页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13831,10 +14042,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 56
+          "toPage": 56,
+          "line": 245,
+          "clickLine": 245,
+          "title": "点击转到第56页"
         }
       ],
       "tooltip": "点击转到第56页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13862,10 +14080,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 59
+          "toPage": 59,
+          "line": 256,
+          "clickLine": 256,
+          "title": "点击转到第59页"
         }
       ],
       "tooltip": "点击转到第59页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13893,10 +14118,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 62
+          "toPage": 62,
+          "line": 268,
+          "clickLine": 268,
+          "title": "点击转到第62页"
         }
       ],
       "tooltip": "点击转到第62页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13924,10 +14156,17 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 68
+          "toPage": 68,
+          "line": 277,
+          "clickLine": 277,
+          "title": "点击转到第68页"
         }
       ],
       "tooltip": "点击转到第68页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13950,6 +14189,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -13972,6 +14215,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     }
   ],
@@ -13996,6 +14243,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -14029,6 +14280,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14112,6 +14367,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -14140,6 +14399,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14162,6 +14425,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14184,6 +14451,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14206,6 +14477,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14228,6 +14503,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14250,6 +14529,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14272,6 +14555,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14295,6 +14582,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14318,6 +14609,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14340,6 +14635,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -14362,6 +14661,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     }
   ]

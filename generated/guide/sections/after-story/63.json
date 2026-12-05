@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -23,6 +27,10 @@
       "text": "独自打发闲暇时间",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -32,6 +40,10 @@
       "text": "看电视",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -41,6 +53,10 @@
       "text": "翻柜子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -51,6 +67,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -61,6 +81,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -70,6 +94,10 @@
       "text": "走神时的谈话内容（一）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -79,6 +107,10 @@
       "text": "校父纪念日",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -88,6 +120,10 @@
       "text": "追牛节",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -97,6 +133,10 @@
       "text": "裸体围裙日",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -111,6 +151,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p63_A",
+          "line": 50,
+          "clickLine": 50,
           "target": {
             "sectionId": "after-story/63",
             "nodeId": "p63_box_9_0",
@@ -119,6 +161,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -133,6 +179,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p63_B",
+          "line": 54,
+          "clickLine": 54,
           "target": {
             "sectionId": "after-story/63",
             "nodeId": "p63_box_11_0",
@@ -141,6 +189,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -151,6 +203,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -165,6 +221,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p63_retA",
+          "line": 68,
+          "clickLine": 68,
           "target": {
             "sectionId": "after-story/63",
             "nodeId": "p63_box_7_0",
@@ -173,6 +231,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_0",
       "attachedTo": "p63_box_9_1",
@@ -184,6 +246,10 @@
       "text": "走神时的谈话内容（二）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_0",
       "page": 63
@@ -194,6 +260,10 @@
       "text": "模拟考试",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_0",
       "page": 63
@@ -204,6 +274,10 @@
       "text": "追牛节",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_0",
       "page": 63
@@ -214,6 +288,10 @@
       "text": "裸体围裙日",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_0",
       "page": 63
@@ -229,6 +307,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p63_retB",
+          "line": 92,
+          "clickLine": 92,
           "target": {
             "sectionId": "after-story/63",
             "nodeId": "p63_box_7_1",
@@ -237,6 +317,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_1",
       "attachedTo": "p63_box_11_1",
@@ -248,6 +332,10 @@
       "text": "走神时的谈话内容（三）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_1",
       "page": 63
@@ -258,6 +346,10 @@
       "text": "模拟考试",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_1",
       "page": 63
@@ -268,6 +360,10 @@
       "text": "赶团子节",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_1",
       "page": 63
@@ -278,6 +374,10 @@
       "text": "裸体围裙日",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p63_board_1",
       "page": 63
@@ -289,6 +389,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -298,6 +402,10 @@
       "text": "秋生的作战计划",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -307,6 +415,10 @@
       "text": "倒是没什么",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -316,6 +428,10 @@
       "text": "反对",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     },
@@ -329,6 +445,9 @@
         {
           "kind": "gotopage",
           "toPage": 64,
+          "line": 132,
+          "clickLine": 132,
+          "title": "点击转到第64页",
           "target": {
             "sectionId": "after-story/64",
             "nodeId": "p64_box_0_0",
@@ -338,6 +457,10 @@
         }
       ],
       "tooltip": "点击转到第64页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 63
     }
@@ -535,6 +658,9 @@
       "from": "p63_box_16_0",
       "kind": "gotopage",
       "toPage": 64,
+      "line": 132,
+      "clickLine": 132,
+      "title": "点击转到第64页",
       "target": {
         "sectionId": "after-story/64",
         "nodeId": "p64_box_0_0",
