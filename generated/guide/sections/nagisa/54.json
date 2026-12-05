@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -23,6 +27,10 @@
       "text": "提升好感的方法",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -32,6 +40,10 @@
       "text": "送礼物",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -41,6 +53,10 @@
       "text": "邀请她约会",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -50,6 +66,10 @@
       "text": "在耳边诉说爱意",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -60,6 +80,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -70,6 +94,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -109,6 +137,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -118,6 +150,10 @@
       "text": "喜欢",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -127,6 +163,10 @@
       "text": "我已经有渚了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -136,6 +176,10 @@
       "text": "开场动画",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -145,6 +189,10 @@
       "text": "幻想世界（八）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -155,6 +203,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -165,6 +217,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -174,6 +230,10 @@
       "text": "幻想世界（九）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -184,6 +244,10 @@
       "dateRole": "exit",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -194,6 +258,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -203,6 +271,10 @@
       "text": "陷入剧本中的渚",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -212,6 +284,10 @@
       "text": "夺走剧本",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -221,6 +297,10 @@
       "text": "夺走双唇",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -230,6 +310,10 @@
       "text": "夺走心",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     },
@@ -243,6 +327,9 @@
         {
           "kind": "gotopage",
           "toPage": 55,
+          "line": 105,
+          "clickLine": 105,
+          "title": "点击转到55页",
           "target": {
             "sectionId": "nagisa/55",
             "nodeId": "p55_box_0_0",
@@ -252,6 +339,10 @@
         }
       ],
       "tooltip": "点击转到55页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 54
     }
@@ -402,6 +493,9 @@
       "from": "p54_box_16_0",
       "kind": "gotopage",
       "toPage": 55,
+      "line": 105,
+      "clickLine": 105,
+      "title": "点击转到55页",
       "target": {
         "sectionId": "nagisa/55",
         "nodeId": "p55_box_0_0",

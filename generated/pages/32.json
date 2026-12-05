@@ -1,6 +1,19 @@
 {
   "page": 32,
   "legendLines": [],
+  "headers": [
+    {
+      "seq": 1,
+      "header": {
+        "route": "yukine",
+        "routeC": "宫泽 有纪宁",
+        "routeE": "Yukine Miyazawa",
+        "dateC": "有纪宁的咒语",
+        "dateE": "Yukine's Spells"
+      },
+      "anchors": []
+    }
+  ],
   "header": {
     "route": "yukine",
     "routeC": "宫泽 有纪宁",
@@ -35,9 +48,15 @@
         {
           "kind": "gotopage",
           "toPage": 19,
-          "toAnchor": "p19_retYNSP"
+          "toAnchor": "p19_retYNSP",
+          "line": 10,
+          "clickLine": 10
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p32_box_0_1"
     },
@@ -61,6 +80,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -83,6 +106,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -105,6 +132,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -133,6 +164,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -155,6 +190,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -177,6 +216,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -199,6 +242,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -227,6 +274,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -249,6 +300,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -277,6 +332,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -299,6 +358,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -321,6 +384,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -343,6 +410,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -371,6 +442,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -393,6 +468,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -415,6 +494,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -437,6 +520,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -459,6 +546,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -487,6 +578,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -509,10 +604,15 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     }
   ],
   "metadataNodes": [],
+  "paddingNodes": [],
   "wires": [
     {
       "points": [
@@ -525,7 +625,22 @@
           "y": 175
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 700,
+          "y": 172,
+          "length": 0,
+          "height": 0,
+          "type": "hv",
+          "bgsrc": "Ori/Line/Line_2.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -538,9 +653,42 @@
           "y": 220
         }
       ],
+      "lines": [
+        {
+          "x": 500,
+          "y": 247,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 500,
+          "y": 247,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 700,
+          "y": 217,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_0_1",
       "to": "p32_box_1_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -553,9 +701,42 @@
           "y": 220
         }
       ],
+      "lines": [
+        {
+          "x": 900,
+          "y": 247,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 700,
+          "y": 247,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 700,
+          "y": 217,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_0_1",
       "to": "p32_box_1_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -568,9 +749,24 @@
           "y": 310
         }
       ],
+      "lines": [
+        {
+          "x": 500,
+          "y": 307,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_1_0",
       "to": "p32_box_2_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -583,9 +779,42 @@
           "y": 370
         }
       ],
+      "lines": [
+        {
+          "x": 700,
+          "y": 397,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 500,
+          "y": 397,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 500,
+          "y": 367,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_2_0",
       "to": "p32_box_3_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -598,9 +827,42 @@
           "y": 310
         }
       ],
+      "lines": [
+        {
+          "x": 700,
+          "y": 397,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 700,
+          "y": 397,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 900,
+          "y": 307,
+          "length": 0,
+          "height": 90,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 3
+        }
+      ],
       "from": "p32_box_1_1",
       "to": "p32_box_3_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -613,8 +875,32 @@
           "y": 490
         }
       ],
+      "lines": [
+        {
+          "x": 400,
+          "y": 487,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 400,
+          "y": 487,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        }
+      ],
       "to": "p32_box_4_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -627,8 +913,32 @@
           "y": 490
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 487,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 487,
+          "length": 400,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 2
+        }
+      ],
       "to": "p32_box_4_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -641,8 +951,23 @@
           "y": 460
         }
       ],
+      "lines": [
+        {
+          "x": 700,
+          "y": 457,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_3_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -655,9 +980,24 @@
           "y": 550
         }
       ],
+      "lines": [
+        {
+          "x": 400,
+          "y": 547,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_4_0",
       "to": "p32_box_5_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -670,9 +1010,24 @@
           "y": 610
         }
       ],
+      "lines": [
+        {
+          "x": 400,
+          "y": 607,
+          "length": 0,
+          "height": 60,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 2
+        }
+      ],
       "from": "p32_box_5_0",
       "to": "p32_box_6_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -685,9 +1040,42 @@
           "y": 610
         }
       ],
+      "lines": [
+        {
+          "x": 800,
+          "y": 637,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 400,
+          "y": 637,
+          "length": 400,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 2
+        },
+        {
+          "x": 400,
+          "y": 607,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_5_0",
       "to": "p32_box_6_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -700,9 +1088,24 @@
           "y": 700
         }
       ],
+      "lines": [
+        {
+          "x": 400,
+          "y": 697,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_6_0",
       "to": "p32_box_7_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -715,9 +1118,42 @@
           "y": 700
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 727,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 727,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 697,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_6_1",
       "to": "p32_box_8_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -730,9 +1166,24 @@
           "y": 550
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 547,
+          "length": 0,
+          "height": 210,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 7
+        }
+      ],
       "from": "p32_box_4_1",
       "to": "p32_box_8_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -743,11 +1194,44 @@
         {
           "x": 1000,
           "y": 790
+        }
+      ],
+      "lines": [
+        {
+          "x": 800,
+          "y": 817,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 817,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 787,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
         }
       ],
       "from": "p32_box_8_0",
       "to": "p32_box_9_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -760,9 +1244,42 @@
           "y": 790
         }
       ],
+      "lines": [
+        {
+          "x": 1200,
+          "y": 817,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 817,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 787,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_8_0",
       "to": "p32_box_9_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -773,11 +1290,26 @@
         {
           "x": 800,
           "y": 880
+        }
+      ],
+      "lines": [
+        {
+          "x": 800,
+          "y": 877,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
         }
       ],
       "from": "p32_box_9_0",
       "to": "p32_box_10_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -790,9 +1322,24 @@
           "y": 880
         }
       ],
+      "lines": [
+        {
+          "x": 1200,
+          "y": 877,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_9_1",
       "to": "p32_box_10_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -803,11 +1350,44 @@
         {
           "x": 800,
           "y": 940
+        }
+      ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 967,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 967,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 937,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
         }
       ],
       "from": "p32_box_10_0",
       "to": "p32_box_11_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -820,9 +1400,42 @@
           "y": 940
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 967,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 967,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 937,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_10_0",
       "to": "p32_box_11_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -833,11 +1446,26 @@
         {
           "x": 600,
           "y": 1030
+        }
+      ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1027,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
         }
       ],
       "from": "p32_box_11_0",
       "to": "p32_box_12_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -850,9 +1478,24 @@
           "y": 1030
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1027,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_11_1",
       "to": "p32_box_12_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -869,8 +1512,59 @@
           "y": 1090
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1147,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1147,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1117,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1117,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1087,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_12_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -887,8 +1581,59 @@
           "y": 1090
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1147,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1147,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1117,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1117,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 1087,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p32_box_12_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -901,8 +1646,41 @@
           "y": 940
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1147,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 1147,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 1200,
+          "y": 937,
+          "length": 0,
+          "height": 210,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 7
+        }
+      ],
       "from": "p32_box_10_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -919,8 +1697,32 @@
           "y": 760
         }
       ],
+      "lines": [
+        {
+          "x": 400,
+          "y": 1177,
+          "length": 600,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 3
+        },
+        {
+          "x": 400,
+          "y": 757,
+          "length": 0,
+          "height": 420,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 14
+        }
+      ],
       "from": "p32_box_7_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -933,7 +1735,22 @@
           "y": 1180
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 700,
+          "y": 1177,
+          "length": 0,
+          "height": 0,
+          "type": "hv",
+          "bgsrc": "Ori/Line/Line_2.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     }
   ],
   "boards": [],

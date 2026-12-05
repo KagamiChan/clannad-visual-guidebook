@@ -14,6 +14,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -116,6 +120,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -125,6 +133,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -134,6 +146,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -143,6 +159,10 @@
       "text": "关心古河的身体",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -152,6 +172,10 @@
       "text": "早苗呢？",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -161,6 +185,10 @@
       "text": "古河的身体情况怎么样？",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -246,6 +274,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -255,6 +287,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -264,6 +300,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -302,6 +342,10 @@
         ],
         "eventNote": "",
         "optionGroups": []
+      },
+      "clicks": {
+        "box": 0,
+        "line": 0
       },
       "routeBadges": [],
       "page": 12
@@ -412,6 +456,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -421,6 +469,10 @@
       "text": "离开图书馆",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -446,6 +498,10 @@
       "text": "问可以待在这里吗",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -474,6 +530,9 @@
         {
           "kind": "gotopage",
           "toPage": 40,
+          "line": 88,
+          "clickLine": 88,
+          "title": "点击转到第40页",
           "target": {
             "sectionId": "kotomi/40",
             "nodeId": "p40_box_0_0",
@@ -483,6 +542,10 @@
         }
       ],
       "tooltip": "点击转到第40页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -503,6 +566,10 @@
       "text": "跟他过去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -518,6 +585,10 @@
       "text": "不理他",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -533,6 +604,10 @@
       "text": "两人的争吵",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -542,6 +617,10 @@
       "text": "再看一会儿",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -557,6 +636,10 @@
       "text": "离开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -572,6 +655,10 @@
       "text": "芳野寻求帮手",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -581,6 +668,10 @@
       "text": "帮忙",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -601,6 +692,10 @@
       "text": "拒绝",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -626,6 +721,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p12_A",
+          "line": 126,
+          "clickLine": 126,
           "target": {
             "sectionId": "public/12",
             "nodeId": "p12_box_16_0",
@@ -634,6 +731,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -647,6 +748,9 @@
         {
           "kind": "gotopage",
           "toPage": 13,
+          "line": 139,
+          "clickLine": 139,
+          "title": "点击转到13页",
           "target": {
             "sectionId": "public/13",
             "nodeId": "p13_box_0_0",
@@ -656,6 +760,10 @@
         }
       ],
       "tooltip": "点击转到13页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 12
     },
@@ -670,6 +778,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p12_retA",
+          "line": 145,
+          "clickLine": 145,
           "target": {
             "sectionId": "public/12",
             "nodeId": "p12_box_14_0",
@@ -678,6 +788,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "attachedTo": "p12_box_16_1",
@@ -689,6 +803,10 @@
       "text": "18日，宿舍走廊遇见美佐枝",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "page": 12
@@ -699,6 +817,10 @@
       "text": "向她搭话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "page": 12
@@ -709,6 +831,10 @@
       "text": "目送她离去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -754,6 +880,10 @@
         ],
         "eventNote": "",
         "optionGroups": []
+      },
+      "clicks": {
+        "box": 0,
+        "line": 0
       },
       "routeBadges": [],
       "boardId": "p12_board_0",
@@ -834,6 +964,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "page": 12
@@ -844,6 +978,10 @@
       "text": "问她还可以再来吗",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -860,6 +998,10 @@
       "text": "不会再来了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -876,6 +1018,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "page": 12
@@ -886,6 +1032,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "page": 12
@@ -926,6 +1076,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "page": 12
@@ -936,6 +1090,10 @@
       "text": "玩玩看",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "page": 12
@@ -946,6 +1104,10 @@
       "text": "找别的漫画看",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p12_board_0",
       "page": 12
@@ -962,6 +1124,8 @@
           "kind": "gotopage",
           "toPage": 24,
           "toAnchor": "p24_XTGZ",
+          "line": 215,
+          "clickLine": 215,
           "target": {
             "sectionId": "events/24",
             "nodeId": "p24_box_0_0",
@@ -992,6 +1156,10 @@
         ],
         "eventNote": "",
         "optionGroups": []
+      },
+      "clicks": {
+        "box": 1,
+        "line": 0
       },
       "routeBadges": [],
       "boardId": "p12_board_0",
@@ -1285,6 +1453,9 @@
       "from": "p12_box_8_0",
       "kind": "gotopage",
       "toPage": 40,
+      "line": 88,
+      "clickLine": 88,
+      "title": "点击转到第40页",
       "target": {
         "sectionId": "kotomi/40",
         "nodeId": "p40_box_0_0",
@@ -1296,6 +1467,9 @@
       "from": "p12_box_15_0",
       "kind": "gotopage",
       "toPage": 13,
+      "line": 139,
+      "clickLine": 139,
+      "title": "点击转到13页",
       "target": {
         "sectionId": "public/13",
         "nodeId": "p13_box_0_0",
@@ -1308,6 +1482,8 @@
       "kind": "gotopage",
       "toPage": 24,
       "toAnchor": "p24_XTGZ",
+      "line": 215,
+      "clickLine": 215,
       "target": {
         "sectionId": "events/24",
         "nodeId": "p24_box_0_0",

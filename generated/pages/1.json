@@ -5,67 +5,100 @@
       "x": 300,
       "y": 235,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 300,
       "y": 280,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 300,
       "y": 325,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 300,
       "y": 370,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 300,
       "y": 415,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 300,
       "y": 460,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 300,
       "y": 505,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 300,
       "y": 550,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 300,
       "y": 595,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 400,
       "y": 730,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     },
     {
       "x": 400,
       "y": 685,
       "length": 0,
-      "height": 0
+      "height": 0,
+      "type": "hv",
+      "bgsrc": "Ori/Line/Line_2.png",
+      "times": 1
     }
   ],
   "legendHeader": {
@@ -75,6 +108,34 @@
     "dateC": "图例",
     "dateE": "Lenged"
   },
+  "headers": [
+    {
+      "seq": 1,
+      "header": {
+        "route": "public",
+        "routeC": "使用指南",
+        "routeE": "User Manual",
+        "dateC": "图例",
+        "dateE": "Lenged"
+      },
+      "anchors": [
+        "p1_header"
+      ]
+    },
+    {
+      "seq": 31,
+      "header": {
+        "route": "public",
+        "routeC": "公共路线",
+        "routeE": "Public Route",
+        "dateC": "序章～4月14日",
+        "dateE": "Prologue ~ April 14th"
+      },
+      "anchors": [
+        "p1_header2"
+      ]
+    }
+  ],
   "header": {
     "route": "public",
     "routeC": "公共路线",
@@ -108,6 +169,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -160,6 +225,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -182,6 +251,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -204,6 +277,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -226,6 +303,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -248,6 +329,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -270,6 +355,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -329,6 +418,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -351,6 +444,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -373,6 +470,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -398,9 +499,15 @@
       "jumps": [
         {
           "kind": "gotopage",
-          "toPage": 2
+          "toPage": 2,
+          "line": 136,
+          "clickLine": 136
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": []
     }
   ],
@@ -425,6 +532,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -458,6 +569,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -541,6 +656,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -569,6 +688,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -591,6 +714,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -613,6 +740,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -635,6 +766,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -657,6 +792,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -679,6 +818,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -701,6 +844,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -724,6 +871,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -747,6 +898,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -769,6 +924,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -791,9 +950,14 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     }
   ],
+  "paddingNodes": [],
   "wires": [
     {
       "points": [
@@ -806,9 +970,24 @@
           "y": 1090
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1087,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_6_0",
       "to": "p1_box_7_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -821,9 +1000,42 @@
           "y": 1150
         }
       ],
+      "lines": [
+        {
+          "x": 800,
+          "y": 1177,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1177,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 1147,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_7_0",
       "to": "p1_box_8_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -836,9 +1048,42 @@
           "y": 1150
         }
       ],
+      "lines": [
+        {
+          "x": 1200,
+          "y": 1177,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 1177,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 1147,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_7_0",
       "to": "p1_box_8_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -851,9 +1096,24 @@
           "y": 1240
         }
       ],
+      "lines": [
+        {
+          "x": 800,
+          "y": 1237,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_8_0",
       "to": "p1_box_9_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -866,9 +1126,42 @@
           "y": 1300
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1327,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1327,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1297,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_9_0",
       "to": "p1_box_10_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -881,9 +1174,42 @@
           "y": 1300
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1327,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1327,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1297,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_9_0",
       "to": "p1_box_10_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -896,9 +1222,24 @@
           "y": 1390
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1387,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_10_0",
       "to": "p1_box_11_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -909,11 +1250,44 @@
         {
           "x": 600,
           "y": 1450
+        }
+      ],
+      "lines": [
+        {
+          "x": 400,
+          "y": 1477,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 400,
+          "y": 1477,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1447,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
         }
       ],
       "from": "p1_box_11_0",
       "to": "p1_box_12_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -926,9 +1300,42 @@
           "y": 1450
         }
       ],
+      "lines": [
+        {
+          "x": 800,
+          "y": 1477,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1477,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1447,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_11_0",
       "to": "p1_box_12_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -949,9 +1356,78 @@
           "y": 1540
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1627,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1627,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1597,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1597,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1567,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 400,
+          "y": 1567,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 400,
+          "y": 1537,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_12_0",
       "to": "p1_box_13_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -972,9 +1448,78 @@
           "y": 1540
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1627,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1627,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1597,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1597,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1567,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1567,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1537,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p1_box_12_1",
       "to": "p1_box_13_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -991,9 +1536,60 @@
           "y": 1390
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1627,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1627,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1597,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1597,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 1387,
+          "length": 0,
+          "height": 210,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 7
+        }
+      ],
       "from": "p1_box_10_1",
       "to": "p1_box_13_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1006,9 +1602,42 @@
           "y": 1240
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1627,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 1000,
+          "y": 1627,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 1200,
+          "y": 1237,
+          "length": 0,
+          "height": 390,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 13
+        }
+      ],
       "from": "p1_box_8_1",
       "to": "p1_box_13_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     }
   ],
   "boards": [],

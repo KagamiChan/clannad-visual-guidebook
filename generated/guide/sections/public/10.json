@@ -15,6 +15,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -24,6 +28,10 @@
       "text": "18日，遇到困难的智代",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -33,6 +41,10 @@
       "text": "帮忙",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -42,6 +54,10 @@
       "text": "甩开她的手",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -57,6 +73,10 @@
       "text": "春原准备威胁智代",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -66,6 +86,10 @@
       "text": "劝他放弃",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -81,6 +105,10 @@
       "text": "不管他",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -189,6 +217,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -198,6 +230,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -207,6 +243,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -216,6 +256,10 @@
       "text": "想起在操场的渚",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -264,6 +308,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -273,6 +321,10 @@
       "text": "不出去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -282,6 +334,10 @@
       "text": "去看看情况",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -291,6 +347,10 @@
       "text": "去旧校舍",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -300,6 +360,10 @@
       "text": "直接回家",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -315,6 +379,8 @@
           "kind": "gotopage",
           "toPage": 11,
           "toAnchor": "p11_A",
+          "line": 83,
+          "clickLine": 83,
           "target": {
             "sectionId": "public/10",
             "nodeId": "p11_box_0_0",
@@ -323,6 +389,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -415,6 +485,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -424,6 +498,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -433,6 +511,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -442,6 +524,10 @@
       "text": "看她剪过这本书没有",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -451,6 +537,10 @@
       "text": "还是不要管好了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -499,6 +589,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -508,6 +602,10 @@
       "text": "跟在她后面进入书店",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -517,6 +615,10 @@
       "text": "不管她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -565,6 +667,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -574,6 +680,10 @@
       "text": "提出送她回家",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -583,6 +693,10 @@
       "text": "就在这里告别",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -592,6 +706,10 @@
       "text": "幻想世界（三）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -605,6 +723,9 @@
         {
           "kind": "gotopage",
           "toPage": 12,
+          "line": 163,
+          "clickLine": 163,
+          "title": "点击转到第12页",
           "target": {
             "sectionId": "public/12",
             "nodeId": "p12_box_0_0",
@@ -614,6 +735,10 @@
         }
       ],
       "tooltip": "点击转到第12页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 10
     },
@@ -629,6 +754,8 @@
           "kind": "gotopage",
           "toPage": 10,
           "toAnchor": "p10_retA",
+          "line": 10,
+          "clickLine": 10,
           "target": {
             "sectionId": "public/10",
             "nodeId": "p10_box_9_0",
@@ -637,6 +764,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "attachedTo": "p11_box_0_1",
@@ -648,6 +779,10 @@
       "text": "18日，逃课选择睡觉的地方",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -658,6 +793,10 @@
       "text": "还是回教室吧",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -674,6 +813,10 @@
       "text": "去那里睡",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -684,6 +827,10 @@
       "text": "18日，下课后走进资料室的女孩",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -694,6 +841,10 @@
       "text": "再说几句话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -704,6 +855,10 @@
       "text": "离开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -799,6 +954,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -809,6 +968,10 @@
       "text": "去社团活动室",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -819,6 +982,10 @@
       "text": "去图书馆",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -829,6 +996,10 @@
       "text": "去资料室",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -839,6 +1010,10 @@
       "text": "18日，逃课选择睡觉的地方",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -849,6 +1024,10 @@
       "text": "还是回教室吧",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -865,6 +1044,10 @@
       "text": "去那里睡",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -875,6 +1058,10 @@
       "text": "下课后走进资料室的女孩",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -885,6 +1072,10 @@
       "text": "再说几句话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -906,6 +1097,10 @@
       "text": "离开",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -927,6 +1122,10 @@
       "text": "来到校舍后的去向（二）",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -937,6 +1136,10 @@
       "text": "去社团活动室",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -947,6 +1150,10 @@
       "text": "去图书馆",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -957,6 +1164,10 @@
       "text": "去资料室",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p11_board_0",
       "page": 11
@@ -1352,6 +1563,9 @@
       "from": "p10_box_18_0",
       "kind": "gotopage",
       "toPage": 12,
+      "line": 163,
+      "clickLine": 163,
+      "title": "点击转到第12页",
       "target": {
         "sectionId": "public/12",
         "nodeId": "p12_box_0_0",

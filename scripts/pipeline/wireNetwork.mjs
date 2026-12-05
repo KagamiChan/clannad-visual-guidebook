@@ -177,6 +177,15 @@ export function buildNetwork(page) {
     if (!edges.some((e) => e.from === w.from && e.to === w.to))
       throw Error('Missing direct edge ' + w.from + ' -> ' + w.to)
   }
+  // Mark edges that exist because of a reviewed manuscript correction. They
+  // are intentionally absent from the visible wire geometry.
+  for (const correction of page.corrections ?? []) {
+    if (!correction.correctedFrom) continue
+    const edge = edges.find(
+      (e) => e.from === correction.correctedFrom && e.to === correction.to,
+    )
+    if (edge) Object.assign(edge, { adjudicated: true, correction: correction.source })
+  }
   Object.assign(page, { edges, continuations })
   return page
 }

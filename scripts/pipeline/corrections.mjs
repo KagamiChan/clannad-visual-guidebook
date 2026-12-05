@@ -55,6 +55,8 @@ export function restoreMissingExit(page) {
     from,
     to,
     source: 'restored',
+    adjudicated: true,
+    correction: rule.source,
     legacySegments: [start, end],
   })
   page.corrections.push({ from, to, correctedFrom: from, added: true, source: rule.source })

@@ -1,6 +1,19 @@
 {
   "page": 50,
   "legendLines": [],
+  "headers": [
+    {
+      "seq": 1,
+      "header": {
+        "route": "fuuko",
+        "routeC": "伊吹 风子",
+        "routeE": "Fuuko Ibuki",
+        "dateC": "风子大师（二）",
+        "dateE": "Fuuko Master~Part 2"
+      },
+      "anchors": []
+    }
+  ],
   "header": {
     "route": "fuuko",
     "routeC": "伊吹 风子",
@@ -35,9 +48,15 @@
         {
           "kind": "gotopage",
           "toPage": 44,
-          "toAnchor": "p44_retKFMT7"
+          "toAnchor": "p44_retKFMT7",
+          "line": 17,
+          "clickLine": 17
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_0_1"
     },
@@ -61,6 +80,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -83,6 +106,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -105,6 +132,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -133,6 +164,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -155,6 +190,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -177,6 +216,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -236,6 +279,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -258,6 +305,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "“让风子用鼻子喝果汁”升级/达成"
@@ -283,6 +334,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_5_0"
     },
@@ -306,6 +361,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "重新选择"
@@ -331,6 +390,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_6_0"
     },
@@ -354,6 +417,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "重新选择"
@@ -379,6 +446,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_7_0"
     },
@@ -402,6 +473,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "“偷换掉风子怀里的雕刻”升级/达成"
@@ -427,6 +502,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_8_0"
     },
@@ -450,6 +529,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -477,9 +560,15 @@
         {
           "kind": "gotopage",
           "toPage": 44,
-          "toAnchor": "p44_retKFMT8"
+          "toAnchor": "p44_retKFMT8",
+          "line": 96,
+          "clickLine": 96
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_10_1"
     },
@@ -503,6 +592,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -525,6 +618,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -547,6 +644,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -569,6 +670,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -591,6 +696,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -613,6 +722,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -706,6 +819,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -728,6 +845,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -750,6 +871,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "“让风子用鼻子喝果汁”升级/达成"
@@ -775,6 +900,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_15_0"
     },
@@ -798,6 +927,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "“把风子带到别处去”升级/达成"
@@ -823,6 +956,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_16_0"
     },
@@ -846,6 +983,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "重新选择"
@@ -871,6 +1012,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_17_0"
     },
@@ -894,6 +1039,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "“偷换掉风子怀里的雕刻”升级/达成"
@@ -919,6 +1068,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_18_0"
     },
@@ -942,6 +1095,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNotes": [
         "“给她吃早苗的面包”达成"
@@ -967,6 +1124,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_19_0"
     },
@@ -995,9 +1156,15 @@
         {
           "kind": "gotopage",
           "toPage": 44,
-          "toAnchor": "p44_retKFMT9"
+          "toAnchor": "p44_retKFMT9",
+          "line": 177,
+          "clickLine": 177
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "attachedTo": "p50_box_20_1"
     },
@@ -1086,6 +1253,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -1108,6 +1279,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -1130,6 +1305,10 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     },
     {
@@ -1152,10 +1331,15 @@
       },
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": []
     }
   ],
   "metadataNodes": [],
+  "paddingNodes": [],
   "wires": [
     {
       "points": [
@@ -1168,7 +1352,22 @@
           "y": 175
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 900,
+          "y": 172,
+          "length": 0,
+          "height": 0,
+          "type": "hv",
+          "bgsrc": "Ori/Line/Line_2.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1181,8 +1380,32 @@
           "y": 250
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 247,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 247,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        }
+      ],
       "to": "p50_box_1_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1195,8 +1418,32 @@
           "y": 250
         }
       ],
+      "lines": [
+        {
+          "x": 1200,
+          "y": 247,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 247,
+          "length": 400,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 2
+        }
+      ],
       "to": "p50_box_1_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1209,8 +1456,23 @@
           "y": 220
         }
       ],
+      "lines": [
+        {
+          "x": 900,
+          "y": 217,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_0_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1223,9 +1485,24 @@
           "y": 310
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 307,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_1_0",
       "to": "p50_box_2_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1238,8 +1515,32 @@
           "y": 400
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 397,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 300,
+          "y": 397,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        }
+      ],
       "to": "p50_box_3_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1252,8 +1553,32 @@
           "y": 400
         }
       ],
+      "lines": [
+        {
+          "x": 900,
+          "y": 397,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 500,
+          "y": 397,
+          "length": 400,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 2
+        }
+      ],
       "to": "p50_box_3_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1266,8 +1591,23 @@
           "y": 370
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 367,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_2_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1280,9 +1620,24 @@
           "y": 460
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 457,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_3_0",
       "to": "p50_box_4_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1295,9 +1650,24 @@
           "y": 520
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 517,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_4_0",
       "to": "p50_box_5_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1310,9 +1680,24 @@
           "y": 580
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 577,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_5_0",
       "to": "p50_box_6_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1325,9 +1710,24 @@
           "y": 640
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 637,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_6_0",
       "to": "p50_box_7_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1340,9 +1740,24 @@
           "y": 700
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 697,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_7_0",
       "to": "p50_box_8_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1355,9 +1770,24 @@
           "y": 760
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 757,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_8_0",
       "to": "p50_box_9_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1370,8 +1800,23 @@
           "y": 760
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 757,
+          "length": 0,
+          "height": 90,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 3
+        }
+      ],
       "from": "p50_box_8_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1388,8 +1833,32 @@
           "y": 460
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 847,
+          "length": 600,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 3
+        },
+        {
+          "x": 900,
+          "y": 457,
+          "length": 0,
+          "height": 390,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 13
+        }
+      ],
       "from": "p50_box_3_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1402,7 +1871,22 @@
           "y": 850
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 600,
+          "y": 847,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1419,8 +1903,32 @@
           "y": 310
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 877,
+          "length": 600,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 3
+        },
+        {
+          "x": 1200,
+          "y": 307,
+          "length": 0,
+          "height": 570,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 19
+        }
+      ],
       "from": "p50_box_1_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1433,7 +1941,22 @@
           "y": 880
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 900,
+          "y": 877,
+          "length": 0,
+          "height": 0,
+          "type": "hv",
+          "bgsrc": "Ori/Line/Line_2.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1446,7 +1969,22 @@
           "y": 985
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 900,
+          "y": 982,
+          "length": 0,
+          "height": 0,
+          "type": "hv",
+          "bgsrc": "Ori/Line/Line_2.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1459,8 +1997,32 @@
           "y": 1060
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1057,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1057,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        }
+      ],
       "to": "p50_box_11_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1473,8 +2035,32 @@
           "y": 1060
         }
       ],
+      "lines": [
+        {
+          "x": 1200,
+          "y": 1057,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1057,
+          "length": 400,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 2
+        }
+      ],
       "to": "p50_box_11_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1487,8 +2073,23 @@
           "y": 1030
         }
       ],
+      "lines": [
+        {
+          "x": 900,
+          "y": 1027,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_10_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1501,9 +2102,24 @@
           "y": 1120
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1117,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_11_0",
       "to": "p50_box_12_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1516,8 +2132,32 @@
           "y": 1210
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1207,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 300,
+          "y": 1207,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        }
+      ],
       "to": "p50_box_13_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1530,8 +2170,32 @@
           "y": 1210
         }
       ],
+      "lines": [
+        {
+          "x": 900,
+          "y": 1207,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 500,
+          "y": 1207,
+          "length": 400,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 2
+        }
+      ],
       "to": "p50_box_13_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1544,8 +2208,23 @@
           "y": 1180
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1177,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_12_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1556,11 +2235,26 @@
         {
           "x": 300,
           "y": 1270
+        }
+      ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1267,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
         }
       ],
       "from": "p50_box_13_0",
       "to": "p50_box_14_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1573,9 +2267,24 @@
           "y": 1270
         }
       ],
+      "lines": [
+        {
+          "x": 900,
+          "y": 1267,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_13_1",
       "to": "p50_box_14_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1588,9 +2297,24 @@
           "y": 1330
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1327,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_14_0",
       "to": "p50_box_15_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1603,9 +2327,24 @@
           "y": 1390
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1387,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_15_0",
       "to": "p50_box_16_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1618,9 +2357,24 @@
           "y": 1450
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1447,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_16_0",
       "to": "p50_box_17_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1633,9 +2387,24 @@
           "y": 1510
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1507,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_17_0",
       "to": "p50_box_18_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1648,9 +2417,24 @@
           "y": 1570
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1567,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_18_0",
       "to": "p50_box_19_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1663,8 +2447,23 @@
           "y": 1570
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1567,
+          "length": 0,
+          "height": 90,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 3
+        }
+      ],
       "from": "p50_box_18_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1681,8 +2480,32 @@
           "y": 1270
         }
       ],
+      "lines": [
+        {
+          "x": 300,
+          "y": 1657,
+          "length": 600,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 3
+        },
+        {
+          "x": 900,
+          "y": 1267,
+          "length": 0,
+          "height": 390,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 13
+        }
+      ],
       "from": "p50_box_13_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1695,7 +2518,22 @@
           "y": 1660
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 600,
+          "y": 1657,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1712,8 +2550,32 @@
           "y": 1120
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1687,
+          "length": 600,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 3
+        },
+        {
+          "x": 1200,
+          "y": 1117,
+          "length": 0,
+          "height": 570,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 19
+        }
+      ],
       "from": "p50_box_11_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1726,7 +2588,22 @@
           "y": 1690
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 900,
+          "y": 1687,
+          "length": 0,
+          "height": 0,
+          "type": "hv",
+          "bgsrc": "Ori/Line/Line_2.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1739,7 +2616,22 @@
           "y": 1795
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 800,
+          "y": 1792,
+          "length": 0,
+          "height": 0,
+          "type": "hv",
+          "bgsrc": "Ori/Line/Line_2.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1752,9 +2644,42 @@
           "y": 1840
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1867,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 600,
+          "y": 1867,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1837,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_20_1",
       "to": "p50_box_21_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1767,9 +2692,42 @@
           "y": 1840
         }
       ],
+      "lines": [
+        {
+          "x": 1000,
+          "y": 1867,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1867,
+          "length": 200,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 1
+        },
+        {
+          "x": 800,
+          "y": 1837,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_20_1",
       "to": "p50_box_21_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1782,9 +2740,24 @@
           "y": 1930
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1927,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_21_0",
       "to": "p50_box_22_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1797,8 +2770,23 @@
           "y": 1990
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 1987,
+          "length": 0,
+          "height": 30,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 1
+        }
+      ],
       "from": "p50_box_22_0",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1815,8 +2803,32 @@
           "y": 1930
         }
       ],
+      "lines": [
+        {
+          "x": 600,
+          "y": 2017,
+          "length": 400,
+          "height": 0,
+          "type": "h",
+          "bgsrc": "Ori/Line/Line_3.png",
+          "times": 2
+        },
+        {
+          "x": 1000,
+          "y": 1927,
+          "length": 0,
+          "height": 90,
+          "type": "v",
+          "bgsrc": "Ori/Line/Line_1.png",
+          "times": 3
+        }
+      ],
       "from": "p50_box_21_1",
-      "jumps": []
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     },
     {
       "points": [
@@ -1829,7 +2841,22 @@
           "y": 2020
         }
       ],
-      "jumps": []
+      "lines": [
+        {
+          "x": 800,
+          "y": 2017,
+          "length": 0,
+          "height": 0,
+          "type": "hv",
+          "bgsrc": "Ori/Line/Line_2.png",
+          "times": 1
+        }
+      ],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      }
     }
   ],
   "boards": [],

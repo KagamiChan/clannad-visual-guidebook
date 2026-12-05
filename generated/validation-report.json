@@ -13,9 +13,239 @@
     "gotolink": 23,
     "ports": 14
   },
+  "stats": {
+    "p00": {
+      "flow": 0,
+      "text": 26,
+      "links": 0,
+      "double": 0,
+      "single": 0,
+      "none": 0,
+      "directLines": 0,
+      "crossings": 0,
+      "comments": 0,
+      "injections": 0,
+      "badgeNodes": 0,
+      "badges": 0,
+      "boards": 6,
+      "headerAnchors": 0,
+      "anchors": 0,
+      "boxClicks": 24,
+      "lineClicks": 0,
+      "gotopage": 24,
+      "gotolink": 0,
+      "padding": 0
+    },
+    "legend": {
+      "flow": 7,
+      "text": 7,
+      "links": 0,
+      "double": 0,
+      "single": 0,
+      "none": 0,
+      "directLines": 11,
+      "crossings": 0,
+      "comments": 1,
+      "injections": 0,
+      "badgeNodes": 2,
+      "badges": 3,
+      "boards": 0,
+      "headerAnchors": 1,
+      "anchors": 1,
+      "boxClicks": 0,
+      "lineClicks": 0,
+      "gotopage": 0,
+      "gotolink": 0,
+      "padding": 0
+    },
+    "prologue": {
+      "flow": 11,
+      "text": 0,
+      "links": 13,
+      "double": 13,
+      "single": 0,
+      "none": 0,
+      "directLines": 0,
+      "crossings": 0,
+      "comments": 2,
+      "injections": 0,
+      "badgeNodes": 0,
+      "badges": 0,
+      "boards": 0,
+      "headerAnchors": 1,
+      "anchors": 1,
+      "boxClicks": 1,
+      "lineClicks": 0,
+      "gotopage": 1,
+      "gotolink": 0,
+      "padding": 0
+    },
+    "p02_68": {
+      "flow": 1977,
+      "text": 1,
+      "links": 2407,
+      "double": 1996,
+      "single": 306,
+      "none": 105,
+      "directLines": 0,
+      "crossings": 0,
+      "comments": 123,
+      "injections": 4,
+      "badgeNodes": 309,
+      "badges": 437,
+      "boards": 21,
+      "headerAnchors": 0,
+      "anchors": 84,
+      "boxClicks": 165,
+      "lineClicks": 14,
+      "gotopage": 156,
+      "gotolink": 23,
+      "padding": 1
+    },
+    "story": {
+      "flow": 1988,
+      "text": 1,
+      "links": 2420,
+      "double": 2009,
+      "single": 306,
+      "none": 105,
+      "directLines": 0,
+      "crossings": 0,
+      "comments": 125,
+      "injections": 4,
+      "badgeNodes": 309,
+      "badges": 437,
+      "boards": 21,
+      "headerAnchors": 1,
+      "anchors": 85,
+      "boxClicks": 166,
+      "lineClicks": 14,
+      "gotopage": 157,
+      "gotolink": 23,
+      "padding": 1
+    },
+    "total": {
+      "flow": 1995,
+      "text": 34,
+      "links": 2420,
+      "double": 2009,
+      "single": 306,
+      "none": 105,
+      "directLines": 11,
+      "crossings": 0,
+      "comments": 126,
+      "injections": 4,
+      "badgeNodes": 311,
+      "badges": 440,
+      "boards": 27,
+      "headerAnchors": 2,
+      "anchors": 86,
+      "boxClicks": 190,
+      "lineClicks": 14,
+      "gotopage": 181,
+      "gotolink": 23,
+      "padding": 1
+    }
+  },
   "unexplainedStops": [],
   "sections": 51,
   "edges": 2150,
+  "edgeSources": {
+    "direct": 2008,
+    "wire_network": 108,
+    "continuation": 32,
+    "restored": 2
+  },
+  "adjudicatedEdges": [
+    {
+      "id": "p21_box_16_1-p21_box_19_0",
+      "from": "p21_box_16_1",
+      "to": "p21_box_19_0",
+      "source": "restored",
+      "correction": "page21.js:145-173",
+      "inferred": true
+    },
+    {
+      "id": "p22_box_1_1-p22_box_5_0",
+      "from": "p22_box_1_1",
+      "to": "p22_box_5_0",
+      "source": "restored",
+      "correction": "page22.js:19-50",
+      "inferred": true
+    },
+    {
+      "id": "p46_box_9_0-p46_box_16_0",
+      "from": "p46_box_9_0",
+      "to": "p46_box_16_0",
+      "source": "direct",
+      "correction": "page46.js:128",
+      "inferred": false
+    },
+    {
+      "id": "p59_box_3_0-p59_box_4_1",
+      "from": "p59_box_3_0",
+      "to": "p59_box_4_1",
+      "source": "direct",
+      "correction": "page59.js:32",
+      "inferred": false
+    },
+    {
+      "id": "p61_box_2_0-p61_box_3_0",
+      "from": "p61_box_2_0",
+      "to": "p61_box_3_0",
+      "source": "direct",
+      "correction": "page61.js:25",
+      "inferred": true
+    },
+    {
+      "id": "p57_box_4_1-p57_box_5_0",
+      "from": "p57_box_4_1",
+      "to": "p57_box_5_0",
+      "source": "direct",
+      "correction": "page57.js:45",
+      "inferred": true
+    },
+    {
+      "id": "p57_box_4_1-p57_box_5_1",
+      "from": "p57_box_4_1",
+      "to": "p57_box_5_1",
+      "source": "direct",
+      "correction": "page57.js:47",
+      "inferred": true
+    },
+    {
+      "id": "p64_box_15_0-p64_box_16_0",
+      "from": "p64_box_15_0",
+      "to": "p64_box_16_0",
+      "source": "direct",
+      "correction": "page64.js:125",
+      "inferred": false
+    },
+    {
+      "id": "p64_box_15_0-p64_box_16_1",
+      "from": "p64_box_15_0",
+      "to": "p64_box_16_1",
+      "source": "direct",
+      "correction": "page64.js:127",
+      "inferred": false
+    }
+  ],
+  "geometry": {
+    "segments": 5709,
+    "originalEdges": 2115,
+    "rebuiltEdges": 2118,
+    "originalOnly": [
+      "p57_box_4_0-p57_box_5_0",
+      "p57_box_4_0-p57_box_5_1"
+    ],
+    "rebuiltOnly": [
+      "p21_box_16_1-p21_box_19_0",
+      "p22_box_1_1-p22_box_5_0",
+      "p57_box_4_1-p57_box_5_0",
+      "p57_box_4_1-p57_box_5_1",
+      "p61_box_2_0-p61_box_3_0"
+    ]
+  },
   "searchDocuments": 1995,
   "corrections": [
     {
@@ -81,6 +311,232 @@
       "source": "page67.js:9"
     }
   ],
+  "ports": [
+    {
+      "page": 3,
+      "direction": "out",
+      "targetPage": 4,
+      "nodeIds": [
+        "p3_box_16_1",
+        "p3_box_18_1",
+        "p3_box_20_0",
+        "p3_box_20_1"
+      ],
+      "targetNodeIds": [
+        "p4_box_0_0"
+      ],
+      "title": "点击转到第4页"
+    },
+    {
+      "page": 4,
+      "direction": "in",
+      "targetPage": 3,
+      "nodeIds": [
+        "p4_box_0_0"
+      ],
+      "targetNodeIds": [
+        "p3_box_16_1",
+        "p3_box_18_1",
+        "p3_box_20_0",
+        "p3_box_20_1"
+      ],
+      "title": "点击转回第3页"
+    },
+    {
+      "page": 5,
+      "direction": "out",
+      "targetPage": 6,
+      "nodeIds": [
+        "p5_box_18_0",
+        "p5_box_18_1",
+        "p5_box_16_1",
+        "p5_box_14_1",
+        "p5_box_10_1",
+        "p5_box_12_1"
+      ],
+      "targetNodeIds": [
+        "p6_box_0_0"
+      ],
+      "title": "点击转到第6页"
+    },
+    {
+      "page": 6,
+      "direction": "in",
+      "targetPage": 5,
+      "nodeIds": [
+        "p6_box_0_0"
+      ],
+      "targetNodeIds": [
+        "p5_box_18_0",
+        "p5_box_18_1",
+        "p5_box_16_1",
+        "p5_box_14_1",
+        "p5_box_10_1",
+        "p5_box_12_1"
+      ],
+      "title": "点击转回第5页"
+    },
+    {
+      "page": 7,
+      "direction": "out",
+      "targetPage": 8,
+      "nodeIds": [
+        "p7_box_21_0",
+        "p7_box_19_0"
+      ],
+      "targetNodeIds": [
+        "p8_box_0_0"
+      ],
+      "title": "点击转到第8页"
+    },
+    {
+      "page": 8,
+      "direction": "in",
+      "targetPage": 7,
+      "nodeIds": [
+        "p8_box_0_0"
+      ],
+      "targetNodeIds": [
+        "p7_box_21_0",
+        "p7_box_19_0"
+      ],
+      "title": "点击转回第7页"
+    },
+    {
+      "page": 18,
+      "direction": "out",
+      "targetPage": 19,
+      "nodeIds": [
+        "p18_box_16_0",
+        "p18_box_12_0",
+        "p18_box_12_1"
+      ],
+      "targetNodeIds": [
+        "p19_box_0_0"
+      ],
+      "title": "点击转到第19页"
+    },
+    {
+      "page": 19,
+      "direction": "out",
+      "targetPage": 20,
+      "nodeIds": [
+        "p19_box_15_1",
+        "p19_box_17_1",
+        "p19_box_20_0",
+        "p19_box_19_1"
+      ],
+      "targetNodeIds": [
+        "p20_box_0_0"
+      ],
+      "title": "点击转到第19页"
+    },
+    {
+      "page": 19,
+      "direction": "in",
+      "targetPage": 18,
+      "nodeIds": [
+        "p19_box_0_0"
+      ],
+      "targetNodeIds": [
+        "p18_box_16_0",
+        "p18_box_12_0",
+        "p18_box_12_1"
+      ],
+      "title": "点击转回第18页"
+    },
+    {
+      "page": 20,
+      "direction": "in",
+      "targetPage": 19,
+      "nodeIds": [
+        "p20_box_0_0"
+      ],
+      "targetNodeIds": [
+        "p19_box_15_1",
+        "p19_box_17_1",
+        "p19_box_20_0",
+        "p19_box_19_1"
+      ],
+      "title": "点击转到第19页"
+    },
+    {
+      "page": 64,
+      "direction": "out",
+      "targetPage": 65,
+      "nodeIds": [
+        "p64_box_22_0",
+        "p64_box_22_1",
+        "p64_box_20_1",
+        "p64_box_18_1",
+        "p64_box_14_1",
+        "p64_box_16_1"
+      ],
+      "targetNodeIds": [
+        "p65_box_0_0"
+      ],
+      "title": "点击转到六十五页"
+    },
+    {
+      "page": 65,
+      "direction": "out",
+      "targetPage": 66,
+      "nodeIds": [
+        "p65_box_22_0",
+        "p65_box_22_1",
+        "p65_box_20_1",
+        "p65_box_18_1",
+        "p65_box_16_1",
+        "p65_box_14_1",
+        "p65_box_14_2"
+      ],
+      "targetNodeIds": [
+        "p66_box_0_0"
+      ],
+      "title": "点击转到六十六页"
+    },
+    {
+      "page": 65,
+      "direction": "in",
+      "targetPage": 64,
+      "nodeIds": [
+        "p65_box_0_0"
+      ],
+      "targetNodeIds": [
+        "p64_box_22_0",
+        "p64_box_22_1",
+        "p64_box_20_1",
+        "p64_box_18_1",
+        "p64_box_14_1",
+        "p64_box_16_1"
+      ],
+      "title": "点击转到六十四页"
+    },
+    {
+      "page": 66,
+      "direction": "in",
+      "targetPage": 65,
+      "nodeIds": [
+        "p66_box_0_0"
+      ],
+      "targetNodeIds": [
+        "p65_box_22_0",
+        "p65_box_22_1",
+        "p65_box_20_1",
+        "p65_box_18_1",
+        "p65_box_16_1",
+        "p65_box_14_1",
+        "p65_box_14_2"
+      ],
+      "title": "点击转回六十五页"
+    }
+  ],
+  "jumps": {
+    "total": 204,
+    "withTitle": 76,
+    "withoutTitle": 128,
+    "issues": []
+  },
   "pages": [
     {
       "page": 0,
@@ -228,7 +684,10 @@
             "x": 1000,
             "y": 2020
           },
-          "title": "点击转到第4页"
+          "title": "点击转到第4页",
+          "targetNodeIds": [
+            "p4_box_0_0"
+          ]
         }
       ]
     },
@@ -490,7 +949,10 @@
             "x": 900,
             "y": 1750
           },
-          "title": "点击转到第6页"
+          "title": "点击转到第6页",
+          "targetNodeIds": [
+            "p6_box_0_0"
+          ]
         }
       ]
     },
@@ -576,7 +1038,10 @@
             "x": 800,
             "y": 2140
           },
-          "title": "点击转到第8页"
+          "title": "点击转到第8页",
+          "targetNodeIds": [
+            "p8_box_0_0"
+          ]
         }
       ]
     },
@@ -770,7 +1235,10 @@
             "x": 900,
             "y": 1630
           },
-          "title": "点击转到第19页"
+          "title": "点击转到第19页",
+          "targetNodeIds": [
+            "p19_box_0_0"
+          ]
         }
       ]
     },
@@ -929,7 +1397,10 @@
             "x": 1000,
             "y": 1810
           },
-          "title": "点击转到第19页"
+          "title": "点击转到第19页",
+          "targetNodeIds": [
+            "p20_box_0_0"
+          ]
         }
       ]
     },
@@ -1449,7 +1920,10 @@
             "x": 800,
             "y": 2020
           },
-          "title": "点击转到六十五页"
+          "title": "点击转到六十五页",
+          "targetNodeIds": [
+            "p65_box_0_0"
+          ]
         }
       ]
     },
@@ -1754,7 +2228,10 @@
             "x": 900,
             "y": 2140
           },
-          "title": "点击转到六十六页"
+          "title": "点击转到六十六页",
+          "targetNodeIds": [
+            "p66_box_0_0"
+          ]
         }
       ]
     },

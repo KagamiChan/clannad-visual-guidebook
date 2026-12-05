@@ -15,6 +15,10 @@
       "dateRole": "entry",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -24,6 +28,10 @@
       "text": "21日，迟到后的午间",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -33,6 +41,10 @@
       "text": "看看窗外",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -42,6 +54,10 @@
       "text": "赶去学生食堂",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -62,6 +78,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p21_A",
+          "line": 28,
+          "clickLine": 28,
           "target": {
             "sectionId": "public/21",
             "nodeId": "p21_box_20_0",
@@ -70,6 +88,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -79,6 +101,10 @@
       "text": "22日，被春原利用，智代陷入窘境",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -88,6 +114,10 @@
       "text": "该阻止他了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -97,6 +127,10 @@
       "text": "和春原一起享受",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -112,6 +146,10 @@
       "text": "23日，打架的借口",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -127,6 +165,8 @@
           "kind": "gotopage",
           "toPage": 25,
           "toAnchor": "p25_SNJK3",
+          "line": 45,
+          "clickLine": 45,
           "target": {
             "sectionId": "events/25",
             "nodeId": "p25_box_9_0",
@@ -135,6 +175,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -144,6 +188,10 @@
       "text": "那家伙以话剧社为目标",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -153,6 +201,10 @@
       "text": "那家伙休学了很长时间",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -162,6 +214,10 @@
       "text": "那家伙吃过豆沙包",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -207,6 +263,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -216,6 +276,10 @@
       "text": "说不定只是想和智代在一起",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -231,6 +295,10 @@
       "text": "说不定只是把她当作解闷的人罢了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -252,6 +320,8 @@
           "kind": "gotopage",
           "toPage": 22,
           "toAnchor": "p22_B",
+          "line": 79,
+          "clickLine": 79,
           "target": {
             "sectionId": "public/21",
             "nodeId": "p22_box_0_0",
@@ -260,6 +330,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -272,6 +346,9 @@
         {
           "kind": "gotopage",
           "toPage": 27,
+          "line": 86,
+          "clickLine": 86,
+          "title": "点击转到第27页",
           "target": {
             "sectionId": "tomoyo/27",
             "nodeId": "p27_box_0_0",
@@ -281,6 +358,10 @@
         }
       ],
       "tooltip": "点击转到第27页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -320,6 +401,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -329,6 +414,10 @@
       "text": "不参加",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -344,6 +433,10 @@
       "text": "参加",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -431,6 +524,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -443,6 +540,9 @@
         {
           "kind": "gotopage",
           "toPage": 59,
+          "line": 122,
+          "clickLine": 122,
+          "title": "点击转到第59页",
           "target": {
             "sectionId": "gunfight/59",
             "nodeId": "p59_box_0_0",
@@ -452,6 +552,10 @@
         }
       ],
       "tooltip": "点击转到第59页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -461,6 +565,10 @@
       "text": "23日，面对渚时的困惑",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -470,6 +578,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -479,6 +591,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -491,6 +607,9 @@
         {
           "kind": "gotopage",
           "toPage": 37,
+          "line": 138,
+          "clickLine": 138,
+          "title": "点击转到第37页",
           "target": {
             "sectionId": "kappei/37",
             "nodeId": "p37_box_0_0",
@@ -500,6 +619,10 @@
         }
       ],
       "tooltip": "点击转到第37页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -509,6 +632,10 @@
       "text": "不是的",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -518,6 +645,10 @@
       "text": "大概是这样吧",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -584,6 +715,10 @@
           }
         ]
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -593,6 +728,10 @@
       "text": "就这样注视着她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -608,6 +747,10 @@
       "text": "紧紧抱住她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -627,6 +770,9 @@
         {
           "kind": "gotopage",
           "toPage": 23,
+          "line": 173,
+          "clickLine": 173,
+          "title": "点击转到第23页",
           "target": {
             "sectionId": "public/23",
             "nodeId": "p23_box_0_0",
@@ -636,6 +782,10 @@
         }
       ],
       "tooltip": "点击转到第23页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "page": 21
     },
@@ -650,6 +800,8 @@
         {
           "kind": "gotolink",
           "toAnchor": "p21_retA",
+          "line": 179,
+          "clickLine": 179,
           "target": {
             "sectionId": "public/21",
             "nodeId": "p21_box_3_0",
@@ -658,6 +810,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p21_board_0",
       "attachedTo": "p21_box_20_1",
@@ -669,6 +825,10 @@
       "text": "23日，无聊的午后时光",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p21_board_0",
       "page": 21
@@ -679,6 +839,10 @@
       "text": "转换一下心情",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p21_board_0",
       "page": 21
@@ -689,6 +853,10 @@
       "text": "睡觉",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -705,6 +873,10 @@
       "text": "午后，走廊上又碰见风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p21_board_0",
       "page": 21
@@ -715,6 +887,10 @@
       "text": "叫住她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p21_board_0",
       "page": 21
@@ -725,6 +901,10 @@
       "text": "不管她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p21_board_0",
       "page": 21
@@ -741,6 +921,8 @@
           "kind": "gotopage",
           "toPage": 49,
           "toAnchor": "p49_KFMT4",
+          "line": 207,
+          "clickLine": 207,
           "target": {
             "sectionId": "events/48",
             "nodeId": "p49_box_0_0",
@@ -749,6 +931,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p21_board_0",
       "page": 21
@@ -765,6 +951,8 @@
           "kind": "gotopage",
           "toPage": 21,
           "toAnchor": "p21_retB",
+          "line": 10,
+          "clickLine": 10,
           "target": {
             "sectionId": "public/21",
             "nodeId": "p21_box_9_0",
@@ -773,6 +961,10 @@
           "internal": true
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "attachedTo": "p22_box_0_1",
@@ -784,6 +976,10 @@
       "text": "23日，杏抓朋也跟她出去谈话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -794,6 +990,10 @@
       "text": "跟着去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -804,6 +1004,10 @@
       "text": "逃跑",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -850,6 +1054,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -860,6 +1068,10 @@
       "text": "真的？真的可以吗？",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -891,6 +1103,10 @@
       "text": "不，不用了",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -925,6 +1141,9 @@
         {
           "kind": "gotopage",
           "toPage": 34,
+          "line": 44,
+          "clickLine": 44,
+          "title": "点击转到第34页",
           "target": {
             "sectionId": "fujibayashi/34",
             "nodeId": "p34_box_0_0",
@@ -934,6 +1153,10 @@
         }
       ],
       "tooltip": "点击转到第34页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -944,6 +1167,10 @@
       "text": "23日，春原的妹妹打来电话",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -954,6 +1181,10 @@
       "text": "代春原接听",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -964,6 +1195,10 @@
       "text": "不代他接听",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -1010,6 +1245,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1020,6 +1259,10 @@
       "text": "受理",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -1046,6 +1289,10 @@
       "text": "逃掉",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -1075,6 +1322,9 @@
         {
           "kind": "gotopage",
           "toPage": 38,
+          "line": 81,
+          "clickLine": 81,
+          "title": "点击转到第38页",
           "target": {
             "sectionId": "sunohara/38",
             "nodeId": "p38_box_0_0",
@@ -1084,6 +1334,10 @@
         }
       ],
       "tooltip": "点击转到第38页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1184,6 +1438,10 @@
         "eventNote": "",
         "optionGroups": []
       },
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1194,6 +1452,10 @@
       "text": "是",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1204,6 +1466,10 @@
       "text": "否",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1214,6 +1480,10 @@
       "text": "22日，春原去见有纪宁，朋也陪同",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1224,6 +1494,10 @@
       "text": "去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "left",
@@ -1240,6 +1514,10 @@
       "text": "不去",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1253,6 +1531,9 @@
         {
           "kind": "gotopage",
           "toPage": 31,
+          "line": 119,
+          "clickLine": 119,
+          "title": "点击转到第31页",
           "target": {
             "sectionId": "yukine/31",
             "nodeId": "p31_box_0_0",
@@ -1262,6 +1543,10 @@
         }
       ],
       "tooltip": "点击转到第31页",
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1272,6 +1557,10 @@
       "text": "23日，无聊的午后时光",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1282,6 +1571,10 @@
       "text": "转换下心情",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1292,6 +1585,10 @@
       "text": "睡觉",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [
         {
           "side": "right",
@@ -1308,6 +1605,10 @@
       "text": "午后，走廊上又碰见风子",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1318,6 +1619,10 @@
       "text": "叫住她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1328,6 +1633,10 @@
       "text": "不管她",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1344,6 +1653,8 @@
           "kind": "gotopage",
           "toPage": 49,
           "toAnchor": "p49_KFMT4",
+          "line": 151,
+          "clickLine": 151,
           "target": {
             "sectionId": "events/48",
             "nodeId": "p49_box_0_0",
@@ -1352,6 +1663,10 @@
           "internal": false
         }
       ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
       "routeBadges": [],
       "boardId": "p22_board_0",
       "page": 22
@@ -1620,7 +1935,9 @@
       "id": "p21_box_16_1-p21_box_19_0",
       "from": "p21_box_16_1",
       "to": "p21_box_19_0",
-      "source": "restored"
+      "source": "restored",
+      "adjudicated": true,
+      "correction": "page21.js:145-173"
     },
     {
       "id": "p22_box_0_1-p22_box_1_0",
@@ -1800,7 +2117,9 @@
       "id": "p22_box_1_1-p22_box_5_0",
       "from": "p22_box_1_1",
       "to": "p22_box_5_0",
-      "source": "restored"
+      "source": "restored",
+      "adjudicated": true,
+      "correction": "page22.js:19-50"
     }
   ],
   "subgraphs": [
@@ -1872,6 +2191,8 @@
       "kind": "gotopage",
       "toPage": 25,
       "toAnchor": "p25_SNJK3",
+      "line": 45,
+      "clickLine": 45,
       "target": {
         "sectionId": "events/25",
         "nodeId": "p25_box_9_0",
@@ -1883,6 +2204,9 @@
       "from": "p21_box_10_0",
       "kind": "gotopage",
       "toPage": 27,
+      "line": 86,
+      "clickLine": 86,
+      "title": "点击转到第27页",
       "target": {
         "sectionId": "tomoyo/27",
         "nodeId": "p27_box_0_0",
@@ -1894,6 +2218,9 @@
       "from": "p21_box_13_1",
       "kind": "gotopage",
       "toPage": 59,
+      "line": 122,
+      "clickLine": 122,
+      "title": "点击转到第59页",
       "target": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_0_0",
@@ -1905,6 +2232,9 @@
       "from": "p21_box_15_0",
       "kind": "gotopage",
       "toPage": 37,
+      "line": 138,
+      "clickLine": 138,
+      "title": "点击转到第37页",
       "target": {
         "sectionId": "kappei/37",
         "nodeId": "p37_box_0_0",
@@ -1916,6 +2246,9 @@
       "from": "p21_box_19_0",
       "kind": "gotopage",
       "toPage": 23,
+      "line": 173,
+      "clickLine": 173,
+      "title": "点击转到第23页",
       "target": {
         "sectionId": "public/23",
         "nodeId": "p23_box_0_0",
@@ -1928,6 +2261,8 @@
       "kind": "gotopage",
       "toPage": 49,
       "toAnchor": "p49_KFMT4",
+      "line": 207,
+      "clickLine": 207,
       "target": {
         "sectionId": "events/48",
         "nodeId": "p49_box_0_0",
@@ -1939,6 +2274,9 @@
       "from": "p22_box_4_0",
       "kind": "gotopage",
       "toPage": 34,
+      "line": 44,
+      "clickLine": 44,
+      "title": "点击转到第34页",
       "target": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p34_box_0_0",
@@ -1950,6 +2288,9 @@
       "from": "p22_box_9_0",
       "kind": "gotopage",
       "toPage": 38,
+      "line": 81,
+      "clickLine": 81,
+      "title": "点击转到第38页",
       "target": {
         "sectionId": "sunohara/38",
         "nodeId": "p38_box_0_0",
@@ -1961,6 +2302,9 @@
       "from": "p22_box_14_0",
       "kind": "gotopage",
       "toPage": 31,
+      "line": 119,
+      "clickLine": 119,
+      "title": "点击转到第31页",
       "target": {
         "sectionId": "yukine/31",
         "nodeId": "p31_box_0_0",
@@ -1973,6 +2317,8 @@
       "kind": "gotopage",
       "toPage": 49,
       "toAnchor": "p49_KFMT4",
+      "line": 151,
+      "clickLine": 151,
       "target": {
         "sectionId": "events/48",
         "nodeId": "p49_box_0_0",

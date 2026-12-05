@@ -6,9 +6,13 @@ import { buildNetwork } from './wireNetwork.mjs'
 import { restoreMissingExit } from './corrections.mjs'
 import { assemble } from './routeCatalog.mjs'
 import { checkTerminalOutcomes, unexplainedStops } from './validate.mjs'
+import { assertStats, buildStats } from './stats.mjs'
+import { assertEdgeSets } from './geometry.mjs'
+import { validateJumpTargets } from './jumps.mjs'
 
 const pages = Array.from({ length: 69 }, (_, i) => buildNetwork(extract(i)))
 for (const page of pages) restoreMissingExit(page)
+const jumpAudit = validateJumpTargets(pages)
 const { manifest, sections } = assemble(pages)
 const nodes = pages.flatMap((p) => p.nodes)
 const all = [...nodes, ...pages.flatMap((p) => p.metadataNodes)]
@@ -42,6 +46,80 @@ assert.deepEqual(totals, {
   gotolink: 23,
   ports: 14,
 })
+const stats = buildStats(pages)
+assertStats(stats)
+
+// Rebuild the manuscript's visible edge set from Linkline.Lines and compare
+// the complete set, not just the edges we happened to keep. The only accepted
+// differences are the reviewed P21/P22/P57/P61 corrections: two manuscript-only
+// P57 links and five converted-only links. P46/P59/P64 corrections already
+// agree with the drawing and therefore appear in both sets.
+const edgeAudit = assertEdgeSets(pages)
+
+// Every continuation port must have exactly one reverse port, and the final
+// section stitching must contain exactly the cross-product of both sides.
+const portChecks = []
+for (const p of pages) {
+  for (const c of p.continuations.filter((c) => c.direction === 'out')) {
+    const partners = pages[c.targetPage].continuations.filter(
+      (k) => k.direction === 'in' && k.targetPage === p.page,
+    )
+    assert.equal(
+      partners.length,
+      1,
+      'Port P' + p.page + '->P' + c.targetPage + ' reverse count ' + partners.length,
+    )
+    c.targetNodeIds = partners[0].connectedNodeIds
+    portChecks.push({
+      page: p.page,
+      direction: 'out',
+      targetPage: c.targetPage,
+      nodeIds: c.connectedNodeIds,
+      targetNodeIds: c.targetNodeIds,
+      title: c.title,
+    })
+  }
+  for (const c of p.continuations.filter((c) => c.direction === 'in')) {
+    const partners = pages[c.targetPage].continuations.filter(
+      (k) => k.direction === 'out' && k.targetPage === p.page,
+    )
+    assert.equal(
+      partners.length,
+      1,
+      'Port P' + p.page + '<-P' + c.targetPage + ' reverse count ' + partners.length,
+    )
+    assert.deepEqual(
+      partners[0].targetNodeIds,
+      c.connectedNodeIds,
+      'Port P' + p.page + ' node sets differ',
+    )
+    portChecks.push({
+      page: p.page,
+      direction: 'in',
+      targetPage: c.targetPage,
+      nodeIds: c.connectedNodeIds,
+      targetNodeIds: partners[0].connectedNodeIds,
+      title: c.title,
+    })
+  }
+}
+assert.equal(portChecks.length, 14, 'Port count')
+for (const s of sections) {
+  const expected = new Set()
+  const outs = s.sourcePages.flatMap((page) =>
+    pages[page].continuations.filter((c) => c.direction === 'out' && s.sourcePages.includes(c.targetPage)),
+  )
+  for (const c of outs)
+    for (const from of c.connectedNodeIds)
+      for (const to of c.targetNodeIds) expected.add(from + '-' + to)
+  const actual = new Set(s.edges.filter((e) => e.source === 'continuation').map((e) => e.id))
+  assert.deepEqual(
+    [...expected].sort(),
+    [...actual].sort(),
+    'Section continuation stitching mismatch in ' + s.sectionId,
+  )
+}
+
 assert.deepEqual(
   [...Object.keys(manifest.pageIndex).map(Number)].sort((a, b) => a - b),
   Array.from({ length: 68 }, (_, i) => i + 1),
@@ -168,11 +246,37 @@ if (fs.existsSync(sectionsDir))
   }
 const report = {
   totals,
+  stats: stats.byName,
   unexplainedStops: stops,
   sections: sections.length,
   edges: sections.flatMap((s) => s.edges).length,
+  edgeSources: sections
+    .flatMap((s) => s.edges)
+    .reduce((counts, edge) => {
+      counts[edge.source] = (counts[edge.source] ?? 0) + 1
+      return counts
+    }, {}),
+  adjudicatedEdges: sections
+    .flatMap((s) => s.edges)
+    .filter((edge) => edge.adjudicated)
+    .map((edge) => ({
+      id: edge.id,
+      from: edge.from,
+      to: edge.to,
+      source: edge.source,
+      correction: edge.correction,
+      inferred: edgeAudit.rebuiltOnly.includes(edge.id),
+    })),
+  geometry: edgeAudit,
   searchDocuments: manifest.searchIndex.length,
   corrections: pages.flatMap((p) => p.corrections),
+  ports: portChecks,
+  jumps: {
+    total: jumpAudit.total,
+    withTitle: jumpAudit.withTitle,
+    withoutTitle: jumpAudit.withoutTitle,
+    issues: jumpAudit.issues,
+  },
   pages: pages.map((p) => ({
     page: p.page,
     nodes: p.nodes.length,
@@ -181,12 +285,28 @@ const report = {
   })),
 }
 write('generated/validation-report.json', report)
-console.table(totals)
+console.table(stats.rows)
 console.log(
   sections.length +
     ' sections, ' +
     report.edges +
-    ' edges, ' +
+    ' edges (' +
+    Object.entries(report.edgeSources)
+      .map(([source, count]) => count + ' ' + source)
+      .join(', ') +
+    '), ' +
+    report.adjudicatedEdges.length +
+    ' adjudicated, ' +
+    report.geometry.originalEdges +
+    ' manuscript edges (' +
+    report.geometry.segments +
+    ' segments; ' +
+    report.geometry.originalOnly.length +
+    ' manuscript-only, ' +
+    report.geometry.rebuiltOnly.length +
+    ' rebuilt-only), ' +
+    portChecks.length +
+    ' port endpoints, ' +
     report.searchDocuments +
     ' search documents validated.',
 )

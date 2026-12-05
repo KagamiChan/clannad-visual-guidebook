@@ -9,6 +9,30 @@ const plain = (s = '') =>
     .trim()
 const point = (p) => ({ x: p.leftx, y: p.topy })
 const flags = (s) => Array.from({ length: 8 }, (_, i) => s[i] === '1')
+const pageFrame = /page(\d+)\.js:(\d+):(\d+)/
+const lineOf = (error) => {
+  const match = String(error.stack).match(pageFrame)
+  return match ? Number(match[2]) : undefined
+}
+
+// Trust boundary: the VM only ever executes two fixed repository files —
+// guidebook/cvg.js (renderer) and guidebook/Data/pageN.js (manuscript). No
+// external input reaches the VM. We deliberately do not try to sandbox the
+// manuscript with token blacklists: that neither proves isolation nor survives
+// guide prose.
+
+// The manuscripts use a tiny literal callback shape. Parse it without eval so
+// the runtime interception below has an independent second opinion.
+function parseClick(source) {
+  const body = source.replace(/\s+/g, ' ').trim()
+  let match = body.match(
+    /^function ?\(\) ?\{ ?gotopage\( ?(\d+) ?(?:, ?(['"])([^'"]*)\2 ?)?\) ?;? ?\}$/,
+  )
+  if (match) return { kind: 'gotopage', toPage: Number(match[1]), toAnchor: match[3] }
+  match = body.match(/^function ?\(\) ?\{ ?gotolink\( ?(['"])([^'"]*)\1 ?\) ?;? ?\}$/)
+  if (match) return { kind: 'gotolink', toAnchor: match[2] }
+  throw Error('Unsupported addClick callback: ' + body.slice(0, 120))
+}
 
 // P00 renders each menu row as table cells (section label / Chinese title /
 // English title / page number). Keep the cells apart instead of flattening
@@ -72,16 +96,19 @@ export function extract(page) {
   ctx.include_css = () => {}
   const metadata = new WeakMap()
   const meta = (obj) => {
-    if (!metadata.has(obj)) metadata.set(obj, { anchors: [], jumps: [] })
+    if (!metadata.has(obj)) metadata.set(obj, { anchors: [], jumps: [], clicks: { box: 0, line: 0 } })
     return metadata.get(obj)
   }
   const boardCalls = []
+  const headerCalls = []
+  const paddingCalls = []
+  let sequence = 0
   let destination
   ctx.gotopage = (toPage, toAnchor) => {
-    destination = { kind: 'gotopage', toPage, toAnchor }
+    destination = { kind: 'gotopage', toPage, toAnchor, line: lineOf(new Error()) }
   }
   ctx.gotolink = (toAnchor) => {
-    destination = { kind: 'gotolink', toAnchor }
+    destination = { kind: 'gotolink', toAnchor, line: lineOf(new Error()) }
   }
   for (const name of Object.keys(ctx).filter((n) =>
     /^Textbox_|^(HeaderBase|ButtonBase|TextboxBase|Link|Board)$/.test(n),
@@ -96,47 +123,75 @@ export function extract(page) {
             : original(...args)
       if (obj.type === 'ccheck') return obj
       const info = meta(obj)
+      info.seq = ++sequence
+      const isWire = name === 'Link'
       if (name === 'HeaderBase') {
         const [, , route, routeC, routeE, dateC, dateE] = args
         info.header = { route, routeC, routeE, dateC, dateE }
+        headerCalls.push({ seq: info.seq, header: info.header, anchors: info.anchors })
       }
       if (name === 'Board') boardCalls.push({ y1: args[0], y2: args[1] })
-      if (name === 'Link') info.ends = [args.at(-1), args[0]]
+      if (name === 'TextboxBase' && args[3] === 'Padding')
+        paddingCalls.push({ seq: info.seq, text: 'Padding' })
+      if (isWire) info.ends = [args.at(-1), args[0]]
       if (name === 'Textbox_Quit') info.kind = 'quit'
       if (name === 'Textbox_Date') info.dateRole = args[3] === 'top' ? 'entry' : 'exit'
       if (name.endsWith('_C')) info.comment = readComment(args, obj.commentObj?.HTML)
       obj.addLink = (anchor) => info.anchors.push(anchor)
-      obj.addTitle = (title) => {
-        info.tooltip = title
+      obj.addTitle = (tooltip) => {
+        info.tooltip = tooltip
       }
       obj.addClick = (callback) => {
+        const clickLine = lineOf(new Error())
+        const parsed = parseClick(Function.prototype.toString.call(callback))
         destination = undefined
         callback()
-        if (!destination) throw Error('Unexpected page callback: ' + callback)
-        info.jumps.push(destination)
+        const run = destination
+        if (!run)
+          throw Error(
+            'addClick did not call gotopage/gotolink on page ' + page + ', line ' + clickLine,
+          )
+        if (
+          parsed.kind !== run.kind ||
+          parsed.toPage !== run.toPage ||
+          (parsed.toAnchor ?? '') !== (run.toAnchor ?? '')
+        )
+          throw Error(
+            'addClick mismatch on page ' +
+              page +
+              ', line ' +
+              clickLine +
+              ': parsed ' +
+              JSON.stringify(parsed) +
+              ' runtime ' +
+              JSON.stringify(run),
+          )
+        info.clicks[isWire ? 'line' : 'box']++
+        info.jumps.push({ ...run, line: run.line ?? clickLine, clickLine })
       }
       return obj
     }
   }
   const filename = 'guidebook/Data/page' + page + '.js'
-  new vm.Script(fs.readFileSync(filename, 'utf8'), { filename }).runInContext(ctx, {
-    timeout: 5000,
-  })
+  const source = fs.readFileSync(filename, 'utf8')
+  new vm.Script(source, { filename }).runInContext(ctx, { timeout: 5000 })
   const ids = new Map()
   const nodes = [],
     metadataNodes = []
-  let header = ctx.hdft.header && meta(ctx.hdft.header).header
-  const headerAnchors = ctx.hdft.header ? [...meta(ctx.hdft.header).anchors] : []
+  // The P01 split is the actual second HeaderBase creation, not a row count.
+  const legendBoundary =
+    page === 1 && headerCalls.length > 1 ? headerCalls[1].seq : Number.POSITIVE_INFINITY
+  const header = headerCalls.at(-1)?.header ?? (ctx.hdft.header && meta(ctx.hdft.header).header)
+  const headerAnchors = headerCalls.flatMap((call) => [...call.anchors])
   ctx.box.forEach((row, r) =>
     row.forEach((obj, c) => {
       const id = 'p' + page + '_box_' + r + '_' + c
       const info = meta(obj)
-      if (info.header) {
-        header = info.header
-        headerAnchors.push(...info.anchors)
+      if (info.header) return
+      if (obj.title === 'Padding') {
+        paddingCalls.push({ id, text: 'Padding', seq: info.seq })
         return
       }
-      if (obj.title === 'Padding') return
       ids.set(obj, id)
       const btn = obj.btn || obj
       const rect = {
@@ -154,9 +209,10 @@ export function extract(page) {
         dateRole: info.dateRole,
         legacyRect: rect,
         anchors: info.anchors,
-        jumps: info.jumps,
+        jumps: info.jumps.map((j) => ({ ...j, title: j.title ?? info.tooltip })),
         tooltip: info.tooltip,
         comment: info.comment,
+        clicks: info.clicks,
         routeBadges: (obj.route || [])
           .slice(1)
           .map((b) => ({
@@ -165,7 +221,7 @@ export function extract(page) {
             effect: b.type,
           })),
       }
-      if (!page || (page === 1 && r < 6)) metadataNodes.push(node)
+      if (!page || (page === 1 && info.seq < legendBoundary)) metadataNodes.push(node)
       else nodes.push(node)
     }),
   )
@@ -175,24 +231,50 @@ export function extract(page) {
       const info = meta(l)
       return {
         points: Array.from(l.Points, point),
+        lines: Array.from(l.Lines ?? [], (line) => ({
+          x: line.leftx,
+          y: line.topy,
+          length: line.length,
+          height: line.height,
+          type: line.type,
+          bgsrc: line.bgsrc,
+          times: line.times,
+        })),
         from: ids.get(info.ends[0]),
         to: ids.get(info.ends[1]),
-        jumps: info.jumps,
+        jumps: info.jumps.map((j) => ({ ...j, title: j.title ?? info.tooltip })),
+        clicks: info.clicks,
         title: info.tooltip,
       }
     })
   const legendLines = Array.from(ctx.line)
     .filter((l) => !l.Points)
-    .map((l) => ({ ...point(l), length: l.length, height: l.height }))
+    .map((l) => ({
+      ...point(l),
+      length: l.length,
+      height: l.height,
+      type: l.type,
+      bgsrc: l.bgsrc,
+      times: l.times,
+    }))
   const boards = boardCalls.map((b, i) => ({ boardId: 'p' + page + '_board_' + i, ...b }))
   return {
     page,
     legendLines,
-    legendHeader: page === 1 ? meta(ctx.hdft.header).header : undefined,
+    legendHeader: page === 1 ? headerCalls[0]?.header : undefined,
+    headers: headerCalls.map(({ seq, header, anchors }) => ({
+      seq,
+      header,
+      anchors: [...anchors],
+    })),
     header,
     headerAnchors,
     nodes,
     metadataNodes,
+    paddingNodes: paddingCalls.map((padding, index) => ({
+      id: padding.id ?? 'p' + page + '_padding_' + index,
+      ...padding,
+    })),
     wires,
     boards,
   }

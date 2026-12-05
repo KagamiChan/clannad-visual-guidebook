@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
+import { auditEdgeSets } from './geometry.mjs'
 
 // Requires the Vite dev server (`yarn dev`, default port 5173). The /debug
 // route and the /guidebook middleware are dev-only, so `vite preview` will not
@@ -145,6 +146,57 @@ try {
   await page.goto(url + '/day/04-14?anchor=p1_header')
   await page.locator('#entry-p1_box_0_1').waitFor({ state: 'visible' })
   assert.match(await page.evaluate(() => location.hash), /section=manual/)
+  // A node with both a comment and a jump exposes the two actions separately.
+  await page.goto(url + '/#section=public%2F12')
+  await page.locator('.node').first().waitFor()
+  const both = page.locator('[data-node="p12_box_22_0"]')
+  assert.equal(await both.locator('.node-actions .comment').count(), 1)
+  assert.equal(await both.locator('.node-actions .node-jump').count(), 1)
+  await both.locator('.node-actions .comment').click()
+  await page.getByRole('heading', { name: '心跳☆高中' }).waitFor()
+  await page.getByLabel('关闭详情').click()
+  await both.locator('.node-actions .node-jump').click()
+  await page.locator('h1').filter({ hasText: '心跳☆高中' }).waitFor()
+  assert.match(await page.evaluate(() => location.hash), /section=events%2F24/)
+  // Debug overlay: gotolink lines, locatable gotopage targets and P00/P01 view.
+  await page.goto(url + '/debug/page/12?node=p12_box_22_0')
+  await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
+  await page.locator('#dbg-p12_box_22_0.focused').waitFor()
+  assert.ok((await page.locator('.golink').count()) > 0, 'gotolink targets must be drawn')
+  await page.goto(url + '/debug/page/12')
+  await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
+  const linkPoint = await page.locator('.golink-hit').first().evaluate((element) => {
+    const path = element
+    const total = path.getTotalLength()
+    const matrix = path.getScreenCTM()
+    for (const ratio of [0.2, 0.3, 0.4, 0.6, 0.7, 0.8]) {
+      const point = path.getPointAtLength(total * ratio)
+      const x = point.x * matrix.a + point.y * matrix.c + matrix.e
+      const y = point.x * matrix.b + point.y * matrix.d + matrix.f
+      if (document.elementFromPoint(x, y) === path) return { x, y }
+    }
+    return null
+  })
+  assert.ok(linkPoint, 'gotolink line must have a clickable visible point')
+  await page.mouse.click(linkPoint.x, linkPoint.y)
+  await page.locator('.focused').first().waitFor()
+  await page.goto(url + '/debug/page/3')
+  await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
+  const port = page.locator('a[aria-label="转到第4页"]')
+  await port.waitFor()
+  const portHref = await port.getAttribute('href')
+  assert.match(portHref, /^\/debug\/page\/4\?node=p4_box_0_0/)
+  await port.locator('circle').click()
+  await page.locator('#dbg-p4_box_0_0.focused').waitFor()
+  assert.match(await page.evaluate(() => location.pathname + location.search), /^\/debug\/page\/4/)
+  await page.goto(url + '/debug/page/1')
+  await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
+  await page.getByText('图例 / 4月14日序章').waitFor()
+  await page.getByText('P1：图例').waitFor()
+  await page.goto(url + '/debug/page/0')
+  await page.frameLocator('iframe').locator('#divHd0Table').waitFor({ state: 'visible' })
+  await page.getByText('P0 目录页').waitFor()
+  assert.equal(await page.locator('[data-node^="p0_box_"]').count(), 26)
   await page.goto(url)
   await page.locator('.node').first().waitFor()
   await page.setViewportSize({ width: 390, height: 844 })
@@ -167,11 +219,24 @@ try {
       wires: window.line
         .filter((w) => w.Points)
         .map((w) => w.Points.map((p) => ({ x: p.leftx, y: p.topy }))),
+      lines: window.line.flatMap((w) => w.Lines || []).length,
     }))
     assert.deepEqual(
       original.wires,
       graph.wires.map((w) => w.points),
     )
+    assert.equal(
+      original.lines,
+      graph.wires.reduce((total, wire) => total + wire.lines.length, 0),
+      'Linkline.Lines must be preserved verbatim',
+    )
+    const audit = auditEdgeSets([graph])
+    const expectedOriginal =
+      number === 57 ? ['p57_box_4_0-p57_box_5_0', 'p57_box_4_0-p57_box_5_1'] : []
+    const expectedRebuilt =
+      number === 57 ? ['p57_box_4_1-p57_box_5_0', 'p57_box_4_1-p57_box_5_1'] : []
+    assert.deepEqual(audit.originalOnly, expectedOriginal, 'P' + number + ' manuscript-only edges')
+    assert.deepEqual(audit.rebuiltOnly, expectedRebuilt, 'P' + number + ' rebuilt-only edges')
     for (const n of graph.nodes) {
       const [, r, c] = n.id.match(/_box_(\d+)_(\d+)/)
       const o = original.nodes.find((o) => o.r === +r && o.c === +c)
@@ -189,12 +254,18 @@ try {
         graph.nodes.length +
         ' positions, ' +
         graph.wires.length +
-        ' source links',
+        ' source links, ' +
+        audit.originalEdges +
+        ' manuscript edges, ' +
+        audit.originalOnly.length +
+        '+' +
+        audit.rebuiltOnly.length +
+        ' adjudicated differences',
     )
   }
   assert.deepEqual(errors, [])
   console.log(
-    'Search (case/multi-term/cap), comments, option arrows, progress, contents, legacy URLs, board navigation, history, highlight, mobile navigation and overlay checks passed.',
+    'Search (case/multi-term/cap), comments, option arrows, node comment/jump actions, progress, contents, legacy URLs, debug targets, board navigation, history, highlight, mobile navigation and overlay checks passed.',
   )
 } finally {
   await browser.close()

@@ -193,7 +193,8 @@ export function assemble(pages) {
         const target = j.toAnchor
           ? anchorIndex[j.toAnchor]
           : { sectionId: pageIndex[p], nodeId: pages[p]?.nodes[0]?.id, page: p }
-        if (!target?.sectionId || target.page !== p) throw Error('Unresolved jump ' + n.id)
+        if (!target?.sectionId || target.page !== p)
+          throw Error('Jump target missing after validation: ' + n.id)
         Object.assign(j, { target, internal: target.sectionId === s.sectionId })
         if (!j.internal) s.externalJumps.push({ from: n.id, ...j })
       }
