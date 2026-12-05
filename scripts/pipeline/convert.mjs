@@ -241,7 +241,8 @@ const scriptIds = [...new Set(scriptCorrections.map((item) => item.id))].sort()
 assert.deepEqual(scriptIds, [
   'S01', 'S02', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14',
   'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26', 'S27',
-  'S28', 'S29', 'S30', 'S31', 'S32', 'S33', 'S34', 'S35',
+  'S28', 'S29', 'S30', 'S31', 'S32', 'S33', 'S34', 'S35', 'S36', 'S37', 'S38', 'S39', 'S40',
+  'S41', 'S42',
 ])
 for (const [page, id, text] of [
   [11, 'p11_box_11_2', '回家'],
@@ -344,6 +345,22 @@ assert.deepEqual(
 assert.deepEqual(
   pages[49].nodes.find((node) => node.id === 'p49_box_22_0').asideNotes,
   ['“替换怀中雕刻”返回本菜单（未完成）'],
+)
+assert.deepEqual(pages[50].nodes.find((node) => node.id === 'p50_box_6_0').asideNotes, ['重新选择'])
+assert.match(pages[50].nodes.find((node) => node.id === 'p50_box_5_0').asideNotes[0], /MAX/)
+assert.match(pages[50].nodes.find((node) => node.id === 'p50_box_8_0').asideNotes[0], /MAX/)
+assert.match(
+  pages[42].nodes.find((node) => node.id === 'p42_box_3_0').comment.selectTokens.map((t) => t.text).join(''),
+  /不存在“告白不计点”的例外/,
+)
+assert.equal(pages[13].nodes.find((node) => node.id === 'p13_box_7_0').comment.title, '风子大师')
+assert.match(
+  pages[19].nodes.find((node) => node.id === 'p19_box_2_0').comment.selectTokens.map((t) => t.text).join(''),
+  /另有一条与本路线互斥的分支：/,
+)
+assert.doesNotMatch(
+  pages[19].nodes.find((node) => node.id === 'p19_box_2_0').comment.selectTokens.map((t) => t.text).join(''),
+  /不能同时成立/,
 )
 
 // Rebuild the manuscript's visible edge set from Linkline.Lines and compare

@@ -6,11 +6,11 @@
       "ja": "Steam 版ではこれらは一つの並列メニューです。失敗した悪戯はこのメニューに戻って選び直し、最後の「やめておく」で離れられます。攻略図の縦並びは記録順であり、連続して選ぶことを強制するものではありません。"
     },
     "choices": {
-      "17001020": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
-      "17001030": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
-      "17001040": { "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
-      "17001050": { "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
-      "04013310": { "zh": "离开菜单（略去）", "en": "Leaves the menu (quit)", "ja": "メニューを離れる（略去）" }
+      "17001020": { "kind": "conditional-retry", "zh": "未达MAX则升级/达成；已达MAX则返回本菜单", "en": "Advances / levels up unless already MAX; returns to this menu at MAX", "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る" },
+      "17001030": { "kind": "conditional-retry", "zh": "“把风子带走”已执行两次则返回本菜单；否则前进/完成", "en": "Returns to this menu if “take her elsewhere” has already been done twice; otherwise advances / completes", "ja": "「風子をどこかへ連れて行く」が二回済みならこのメニューに戻る。それ以外は進行／達成" },
+      "17001040": { "kind": "retry", "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
+      "17001050": { "kind": "retry", "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
+      "04013310": { "kind": "exit", "zh": "离开菜单（略去）", "en": "Leaves the menu (quit)", "ja": "メニューを離れる（略去）" }
     }
   },
   "1008:21": {
@@ -20,25 +20,25 @@
       "ja": "4月28日の並列悪戯メニューです。失敗した選択肢はここに戻り、「やめておく」で離れられます。"
     },
     "choices": {
-      "17001020": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
-      "17001030": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
-      "17001040": { "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
-      "17001050": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
-      "04015080": { "zh": "离开菜单（略去）", "en": "Leaves the menu (quit)", "ja": "メニューを離れる（略去）" }
+      "17001020": { "kind": "conditional-retry", "zh": "未达MAX则升级/达成；已达MAX则返回本菜单", "en": "Advances / levels up unless already MAX; returns to this menu at MAX", "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る" },
+      "17001030": { "kind": "retry", "zh": "返回本菜单（剧情后重选，不完成）", "en": "Returns to this menu after the scene (does not complete)", "ja": "場面の後このメニューに戻る（未達成）" },
+      "17001040": { "kind": "retry", "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
+      "17001050": { "kind": "conditional-retry", "zh": "未达MAX则升级/达成；已达MAX则返回本菜单", "en": "Advances / levels up unless already MAX; returns to this menu at MAX", "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る" },
+      "04015080": { "kind": "exit", "zh": "离开菜单（略去）", "en": "Leaves the menu (quit)", "ja": "メニューを離れる（略去）" }
     }
   },
   "1009:54": {
     "note": {
-      "zh": "四月三十日的并列恶作剧菜单。失败的选项会回到本菜单；给风子吃早苗的面包是当日的特殊恶作剧。",
-      "en": "The April 30 parallel prank menu. Failed options return here; feeding Fuuko Sanae’s bread is the day’s special prank.",
-      "ja": "4月30日の並列悪戯メニューです。失敗した選択肢はここに戻り、早苗のパンを食べさせるのが当日の特殊な悪戯です。"
+      "zh": "四月二十九日的并列恶作剧菜单。失败的选项会回到本菜单；给风子吃早苗的面包是当日的特殊恶作剧。",
+      "en": "The April 29 parallel prank menu. Failed options return here; feeding Fuuko Sanae’s bread is the day’s special prank.",
+      "ja": "4月29日の並列悪戯メニューです。失敗した選択肢はここに戻り、早苗のパンを食べさせるのが当日の特殊な悪戯です。"
     },
     "choices": {
-      "17001020": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
-      "17001030": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
-      "17001040": { "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
-      "17001050": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
-      "04016300": { "zh": "特殊恶作剧（面包）", "en": "Special prank (bread)", "ja": "特殊な悪戯（パン）" }
+      "17001020": { "kind": "conditional-retry", "zh": "未达MAX则升级/达成；已达MAX则返回本菜单", "en": "Advances / levels up unless already MAX; returns to this menu at MAX", "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る" },
+      "17001030": { "kind": "advance", "zh": "前进/升级", "en": "Advance / level up", "ja": "進行／レベルアップ" },
+      "17001040": { "kind": "retry", "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
+      "17001050": { "kind": "conditional-retry", "zh": "未达MAX则升级/达成；已达MAX则返回本菜单", "en": "Advances / levels up unless already MAX; returns to this menu at MAX", "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る" },
+      "04016300": { "kind": "advance", "zh": "特殊恶作剧（面包）", "en": "Special prank (bread)", "ja": "特殊な悪戯（パン）" }
     }
   }
 }

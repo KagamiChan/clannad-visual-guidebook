@@ -95,6 +95,9 @@ Fields that matter to the UI:
   - `extra: true` means the option exists in the game menu but has no separate
     guide node (for example P49 `04013310` “算了”). Render it in the menu list.
   - `outcome` describes failure/quit/advance behaviour where verified.
+    `outcome.kind` is the structured classifier: `retry`, `conditional-retry`,
+    `advance` or `exit`. Use `kind`; do not infer the category from the
+    translated text. The `zh`/`en`/`ja` strings are display copy only.
   - `variants` holds all official wording variants for the same menu (P53’s five
     teammates). `active: true` marks the variant drawn by the guide.
 - `referencedMenus` — script menus referenced by a node but belonging to another
@@ -182,7 +185,8 @@ From a normal clone:
 ```sh
 yarn steam:ui      # rebuild generated/steam/ui/* from bindings.json + editorial.json
 yarn check:steam   # verify compact pages, official text, editorial, P42/P46/P49/P50/P53
-yarn check         # convert + pipeline + steam:ui + check:steam + web build
+yarn workspace web check:locales
+yarn check         # convert + pipeline + steam:ui + check:steam + check:locales + web build
 ```
 
 `yarn steam:ui` does **not** need `bindings-*.json`, `english-shape-candidates.json`,

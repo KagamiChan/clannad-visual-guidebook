@@ -394,9 +394,9 @@
       "witnesses": null,
       "menuRefs": null,
       "scriptNote": {
-        "zh": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
-        "en": "Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.",
-        "ja": "Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。"
+        "zh": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
+        "en": "Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. The confession itself counts toward affection; there is no “confession does not count” exception. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.",
+        "ja": "Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。告白自体も好感度上昇に数えられ、「告白は加点なし」という例外はありません。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。"
       },
       "asideNotes": null,
       "i18n": {
@@ -553,9 +553,9 @@
       "witnesses": null,
       "menuRefs": null,
       "scriptNote": {
-        "zh": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
-        "en": "Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.",
-        "ja": "Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。"
+        "zh": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
+        "en": "Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. The confession itself counts toward affection; there is no “confession does not count” exception. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.",
+        "ja": "Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。告白自体も好感度上昇に数えられ、「告白は加点なし」という例外はありません。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。"
       },
       "asideNotes": null,
       "i18n": {
@@ -571,7 +571,10 @@
           "summary": null,
           "caution": null,
           "eventNote": null,
-          "selectText": null
+          "selectText": {
+            "en": "Kotomi’s route has seven chances to raise affection: on April 15 or 16, accept the lunch invitation at the library (only one of the two can trigger); on the 19th, follow Kotomi into the bookstore, then offer to walk her home; on the 20th, accept the reading invitation; on the 21st, tease Kotomi a little; on the 29th, choose to go out; and today, confess at the holiday branch. The check uses the affection value after the confession’s +1; the confession itself counts among the seven, so there is no “confession does not count” exception.",
+            "ja": "琴美ルートでは好感度を上げる機会が七回あります。4月15日か16日に図書館の昼食に誘われて「食べる」を選ぶ（どちらか一方のみ）、19日に琴美を追って書店に入り、家まで送ると申し出る、20日に読書の誘いを受ける、21日に琴美を少しからかう、29日に外出を選ぶ、そして今日、休日の分岐で告白する。判定は告白の+1後の好感度で行われ、告白自体もこの七回に含まれます。「告白は加点なし」という例外はありません。"
+          }
         }
       }
     },

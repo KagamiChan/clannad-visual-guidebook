@@ -9,15 +9,15 @@
   "correctionFiles": [
     "editorial-corrections-addendum.json"
   ],
-  "overrides": 35,
+  "overrides": 40,
   "counts": {
-    "entries": 1344,
-    "en": 1344,
-    "ja": 1344,
+    "entries": 1349,
+    "en": 1349,
+    "ja": 1349,
     "missing": 0,
     "conflicts": 0,
-    "unreferenced": 354,
-    "pending": 395
+    "unreferenced": 357,
+    "pending": 394
   },
   "entries": {
     "初版发行2008年4月14日\t  \t  策　　划欢·翔焰(Kamikey)\t  \t  原　　稿Roc-Dark(KeyFC/Kamikey)\t  \t  建　　构Nagao Kagetora(Kamikey)\t  \t  首席测试Roc-Dark(KeyFC/Kamikey)\t  \t  测　　试goodbest(KeyFC/Kamikey)zero4(KeyFC/Kamikey)观铃の使魔(Kamikey)青空下の伝説(Kamikey)灼眼的卡羅特(Kamikey)\t  \t  校　　对Ligueston(Kamikey)Nagao Kagetora(Kamikey)\t  \t  平面设计Nagao Kagetora(Kamikey)Roc-Dark(KeyFC/Kamikey)欢·翔焰(Kamikey)灼眼的卡羅特(Kamikey)\t  \t  网页设计Ligueston(Kamikey)制　　作神创工程组 / 神创主题馆http://www.kamikey.comKey Fans Club(KFC)http://www.keyfc.net/bbs\t  \t  翻译供稿Clannad中文化 / Key Fans Club(KFC)http://www.keyfc.net/project/cclannad光坂高校中文部 / 百度贴吧CLANNAD吧http://tieba.baidu.com/clannad\t  \t  版权申明本作品适用的CLANNAD -クラナド-是日本Visual Art's / Key公司的作品。\nCLANNAD -クラナド-\nCopyright © 2004~2007 Visual Art's / Key. All Rights Reserved.\nhttp://key.visualarts.gr.jp/本作品制作开发过程中使用软件RLdev是Hæleth的作品。\nRLdev\nCopyright © 2006 Hæleth.\nhttp://www.haeleth.net/本作品制作者及版权所有者为神创工程组(Researching Center of KamiKey)。\nCLANNAD Visual Guidebook -クラナド- ビジュアル ガイドブック\nCopyright © 2008 Researching Center of KamiKey.\nhttp://www.KamiKey.com/本作品受著作权法保护。未经神创工作组允许，不得随意复制、转载，不得以生产工作组或者其他个人以及团体的名义修改、发布或者谋取商业利益。\n神创工作组保留对本作品的最终解释权。\t  \t  \t  联系我们本作品相关疑问解答，意见及建议的受理，请访问以下网页：\nhttp://www.kamikey.com/viewthread.php?tid=604\nhttp://www.keyfc.net/bbs/showtopic-24990.aspx或者发送电子邮件至：\nmoerurd@gmail.com\nmoerurd@hotmail.com神创工作组感谢您的关注与支持！": {
@@ -5084,6 +5084,18 @@
       "en": "“Switch the carving she's holding” returns to this menu (not completed)",
       "ja": "「抱いている彫刻をすり替える」はこのメニューに戻る（未達成）"
     },
+    "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择": {
+      "en": "“Make her drink juice with her nose”: advances / levels up unless already MAX; at MAX, returns to this menu",
+      "ja": "「鼻からジュースを飲ませる」はMAXでなければ進行／達成、MAXならこのメニューに戻る"
+    },
+    "“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择": {
+      "en": "“Switch the carving she's holding”: advances / levels up unless already MAX; at MAX, returns to this menu",
+      "ja": "「抱いている彫刻をすり替える」はMAXでなければ進行／達成、MAXならこのメニューに戻る"
+    },
+    "琴美线中一共有7次提升好感度的机会：15日或16日，在分支图书馆，被奇怪的女孩邀请吃便当选择吃（两次只能触发一次）；19日，分支发现琴美进入书店选择跟在她后面进入书店，分支和琴美离开书店选择提出送她回家；20日，分支读书的邀请选择读书；21日，分支介意的琴美选择稍稍逗她玩一下；29日，分支假日中的安排选择外出；今日，分支两个人的假日选择告白。\n此处判定的是告白使好感度+1后的当前数值；告白本身也计入这7次机会，不存在“告白不计点”的例外。": {
+      "en": "Kotomi’s route has seven chances to raise affection: on April 15 or 16, accept the lunch invitation at the library (only one of the two can trigger); on the 19th, follow Kotomi into the bookstore, then offer to walk her home; on the 20th, accept the reading invitation; on the 21st, tease Kotomi a little; on the 29th, choose to go out; and today, confess at the holiday branch. The check uses the affection value after the confession’s +1; the confession itself counts among the seven, so there is no “confession does not count” exception.",
+      "ja": "琴美ルートでは好感度を上げる機会が七回あります。4月15日か16日に図書館の昼食に誘われて「食べる」を選ぶ（どちらか一方のみ）、19日に琴美を追って書店に入り、家まで送ると申し出る、20日に読書の誘いを受ける、21日に琴美を少しからかう、29日に外出を選ぶ、そして今日、休日の分岐で告白する。判定は告白の+1後の好感度で行われ、告白自体もこの七回に含まれます。「告白は加点なし」という例外はありません。"
+    },
     "恶作剧": {
       "en": "Prank",
       "ja": "いたずら"
@@ -5191,6 +5203,14 @@
     "选择说不定只是想和智代在一起，则完全进入智代线，坂上智代角色剧情攻略参见P27～P29（P30为64HIT）。": {
       "en": "Choosing “Maybe I just want to be with Tomoyo” fully enters Tomoyo’s route. See P27–P29 for Tomoyo’s route (P30 is the 64 HIT event).",
       "ja": "「ただ智代と一緒にいたいだけかもしれない」を選ぶと智代ルートに完全に入る。智代のルート攻略はP27～P29（P30は64HITイベント）。"
+    },
+    "。\n此处判定的是告白使好感度+1后的当前数值；告白本身也计入这7次机会，不存在“告白不计点”的例外。": {
+      "en": ".\nThis check uses the affection value after the confession's +1; the confession itself counts among the seven opportunities, so there is no “confession does not count” exception.",
+      "ja": "。\nここでは告白で好感度が+1された後の現在値を判定します。告白自体も七回の機会に含まれ、「告白は加点なし」という例外はありません。"
+    },
+    "；另有一条与本路线互斥的分支：": {
+      "en": "; there is another branch incompatible with this route:",
+      "ja": "；このルートとは両立しない別の分岐があります："
     },
     "如果21日在分支迟到后的午间选择看看窗外，24日会先一步进入渚、风子的剧情；若选择赶去学生食堂，仍可在23日有纪宁的咒语中遇到渚，从而恢复渚的伪女友候选（seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682）。因此“不触发21日分支”并非唯一条件；接下来的分支考虑古河仍会出现。": {
       "en": "On April 21, choosing “Look out the window” at lunch puts you on Nagisa and Fuko’s story before the fake girlfriend event on the 24th. If you hurry to the cafeteria instead, you can still ask Nagisa to pose as a girlfriend if you meet her during Yukine’s spell on the 23rd. You can therefore reach “Consider Furukawa” even if you saw the April 21 lunch menu (seen6421.ss:238, seen5423.ss:694 and 752, seen7400.ss:670–682).",
@@ -5681,6 +5701,7 @@
     "，该选择分支就会出现。选则",
     "（在上一条件（15日在分支",
     "风子“光”消失事件触发条件",
+    "风子大师 / 风子召唤使",
     "字为一般选择项的引用。",
     "琴美的邀请与古河的约定",
     "23日至26日，二级的",
@@ -5738,6 +5759,8 @@
     "，24日会先一步进入渚、风子的剧情；若选择",
     "，仍可在23日有纪宁的咒语中遇到渚，从而恢复渚的伪女友候选（seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682）。因此“不触发21日分支”并非唯一条件；接下来的分支",
     "仍会出现。",
+    "。\n此处判定的是告白使好感度+1后的当前数值；告白本身也计入这7次机会，不存在“告白不计点”的例外。",
+    "；另有一条与本路线互斥的分支：",
     "，全部达到“登峰造极”（MAX等级）后获得称号“风子使”；再满足4月27日鼻子恶作剧、4月30日实际选择“揉鼻子”并持有“风子使”称号，才会升格为“风子大师”。30日在分支",
     "（和渚成为恋人），就只能达成风子GOOD ENDING（参考公共线路24日注释4）。这种情况下，23日至24日只有2次在校舍走廊遇见风子（23日，",
     "），2次中至少有一次选择",
@@ -6017,7 +6040,6 @@
     "海报上画的是什么东西？",
     "现在正准备回去",
     "现在还是保持沉默吧",
-    "琴美线中一共有7次提升好感度的机会：15日或16日，在分支图书馆，被奇怪的女孩邀请吃便当选择吃（两次只能触发一次）；19日，分支发现琴美进入书店选择跟在她后面进入书店，分支和琴美离开书店选择提出送她回家；20日，分支读书的邀请选择读书；21日，分支介意的琴美选择稍稍逗她玩一下；29日，分支假日中的安排选择外出；今日，分支两个人的假日选择告白。\n此处实际参与判定的只有6次，即除了最后一次以外，抓住了所有提升好感度的机会的话，就不会出现下面可能导致BAD ENDING的分支。",
     "用不着那么做",
     "留在教室里",
     "留在这里",
@@ -6036,7 +6058,7 @@
     "秋生私藏的H书",
     "站稳等着它",
     "符合心跳☆高中触发条件包括16日，在分支古河重新创立话剧社中选择让她一个人做；18日，在分支椋的占卜道具选择胸脯占卜或者在分支异常灵验的占卜选择自己去占卜。没有选择相应选项或者没有触发前一分支的情况均属于否。",
-    "符合禁断关系线进入条件包括15日，在分支面对泪水打转的椋选择无视，在分支宿舍走廊遇见美佐枝选择不去管她（以上为在朋也开始就认识杏、椋、美佐枝的前提上退出她们的线路）；16日,在分支古河重新创立话剧社中选择帮忙（进入渚线）；17日，在分支出去寻找古河渚选择去教室看一下并且在接下来的分支隔壁教室里的陌生女孩选择离开，或者同一天在分支经过旧校舍的空教室选择去睡一觉并且在接下来的分支空教室里的陌生女孩选择离开（以上为17日进入风子线后退出）；18日，在分支琴美的邀请和古河的约定选择在这里和琴美一起吃（退出自16日进入的渚线，同时进入琴美线）；19日,在分支来到旧校舍后的去向（一）选择去资料室，并且在接下来的分支下课后,走进资料室的女孩选择离开（以上为进入有纪宁线后退出，在18日同样有进入有纪宁线的机会，但不能触发，否则无法进入琴美线）；20日,在分支周末、图书馆中的琴美选择离开图书室（退出琴美线）；21日，在分支有智代的陪同选择的确不错；22日,在分支回答智代的询问中选择添麻烦了，或者22日，在分支回答智代的询问中选择不，不是这个意思，在分支被春原利用，智代陷入窘境选择和春原一起享受（以上两种情况均为21日仍然在智代线并于22日退出）。符合上述所有条件，并在这之后的分支春原想到个新的打工点子中选择是啊，即可进入禁断关系线。",
+    "符合禁断关系线进入条件包括15日，在分支面对泪水打转的椋选择无视，在分支宿舍走廊遇见美佐枝选择不去管她（以上为在朋也开始就认识杏、椋、美佐枝的前提上退出她们的线路）；16日,在分支古河重新创立话剧社中选择帮忙（进入渚线）；17日，在分支出去寻找古河渚选择去教室看一下并且在接下来的分支隔壁教室里的陌生女孩选择离开；另有一条与本路线互斥的分支：经过旧校舍的空教室选择去睡一觉并且在接下来的分支空教室里的陌生女孩选择离开（以上为17日进入风子线后退出）；18日，在分支琴美的邀请和古河的约定选择在这里和琴美一起吃（退出自16日进入的渚线，同时进入琴美线）；19日,在分支来到旧校舍后的去向（一）选择去资料室，并且在接下来的分支下课后,走进资料室的女孩选择离开（以上为进入有纪宁线后退出，在18日同样有进入有纪宁线的机会，但不能触发，否则无法进入琴美线）；20日,在分支周末、图书馆中的琴美选择离开图书室（退出琴美线）；21日，在分支有智代的陪同选择的确不错；22日,在分支回答智代的询问中选择添麻烦了，或者22日，在分支回答智代的询问中选择不，不是这个意思，在分支被春原利用，智代陷入窘境选择和春原一起享受（以上两种情况均为21日仍然在智代线并于22日退出）。符合上述所有条件，并在这之后的分支春原想到个新的打工点子中选择是啊，即可进入禁断关系线。",
     "第一次进入风子大师剧情时，只能完成让风子用鼻子喝果汁一级。",
     "等到星期一",
     "等后天一起去",

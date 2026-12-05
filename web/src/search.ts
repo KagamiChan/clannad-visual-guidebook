@@ -136,6 +136,10 @@ export async function buildSearchDocs(lang: Lang, editorial: Editorial): Promise
       const text = localizeNodeText(node, lang, editorial, steamNode)
       const doc = ensure(section, node.id, text)
       doc.parts.add(text)
+      if (steamNode?.scriptNote) {
+        const note = steamNode.scriptNote
+        doc.parts.add(note[langKey(lang)] ?? note.zh)
+      }
       doc.parts.add(tr(section.title, lang, editorial))
       doc.parts.add(routeLabel(section, lang, editorial))
       doc.parts.add(kindLabels[node.kind] ?? node.kind)

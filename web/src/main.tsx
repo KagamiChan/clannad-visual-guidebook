@@ -34,6 +34,7 @@ import {
   loadSteamUi,
   type SteamMenu,
   type SteamNode,
+  type SteamOutcome,
   type SteamPage,
 } from './data'
 import { buildSearchDocs, type SearchDoc } from './search'
@@ -305,11 +306,8 @@ function CommentBody({
     </>
   )
 }
-function outcomeKind(choice: { outcome?: { zh: string; en: string; ja: string } | null }) {
-  const text = choice.outcome ? choice.outcome.en.toLowerCase() : ''
-  if (/return|retry|back to this menu/.test(text)) return 'retry'
-  if (/leave|exit|quit/.test(text)) return 'exit'
-  return ''
+function outcomeKind(choice: { outcome?: SteamOutcome | null }) {
+  return choice.outcome?.kind ?? ''
 }
 function GameMenu({
   menus,
@@ -319,6 +317,7 @@ function GameMenu({
   onNavigate,
   onClose,
   onRetry,
+  mode = 'current',
 }: {
   menus: SteamMenu[]
   lang: Lang
@@ -327,18 +326,27 @@ function GameMenu({
   onNavigate: (nodeId: string) => void
   onClose: () => void
   onRetry: () => void
+  mode?: 'current' | 'referenced'
 }) {
   const ui = UI[lang]
-  const current = menus.filter((menu) => menu.role === 'live-choice')
-  const historical = menus.filter((menu) => menu.role !== 'live-choice')
+  const current = mode === 'current' ? menus.filter((menu) => menu.role === 'live-choice') : []
+  const historical =
+    mode === 'current' ? menus.filter((menu) => menu.role !== 'live-choice') : []
   const key = langKey(lang)
   if (!menus.length) return null
-  function renderMenu(menu: SteamMenu, currentMenu: boolean) {
+  function renderMenu(menu: SteamMenu, kindOfMenu: 'current' | 'historical' | 'referenced') {
+    const currentMenu = kindOfMenu === 'current'
     const choices = [...menu.choices].sort((a, b) => a.index - b.index)
     return (
-      <div className={'menu-block ' + (currentMenu ? 'current' : 'historical')} key={menu.id}>
+      <div className={'menu-block ' + kindOfMenu} key={menu.id}>
         <p className="menu-note">
-          {menu.note ? menu.note[key] : currentMenu ? ui.gameMenuOrder : ui.historicalMenuHint}
+          {menu.note
+            ? menu.note[key]
+            : currentMenu
+              ? ui.gameMenuOrder
+              : kindOfMenu === 'referenced'
+                ? ui.referencedMenuHint
+                : ui.historicalMenuHint}
         </p>
         {menu.scene && (
           <small className="menu-meta">{ui.menuScene(menu.scene, menu.menuLine ?? 0)}</small>
@@ -351,6 +359,7 @@ function GameMenu({
               choice.extra ? ui.choiceExtra : '',
               kind === 'exit' ? ui.choiceExit : '',
               kind === 'retry' ? ui.choiceRetry : '',
+              kind === 'conditional-retry' ? ui.choiceConditional : '',
               choice.outcome?.[key] ?? '',
             ]
               .filter(Boolean)
@@ -381,6 +390,12 @@ function GameMenu({
                       <span className="menu-tag retry">{ui.choiceRetry}</span>
                     </>
                   )}
+                  {kind === 'conditional-retry' && (
+                    <>
+                      {' '}
+                      <span className="menu-tag retry">{ui.choiceConditional}</span>
+                    </>
+                  )}
                 </div>
                 {choice.outcome && <small>{choice.outcome[key]}</small>}
                 {currentMenu && (
@@ -389,10 +404,16 @@ function GameMenu({
                       <button onClick={() => onNavigate(choice.nodeId!)}>{ui.choiceTarget}</button>
                     )}
                     {kind === 'retry' && <button onClick={onRetry}>{ui.retryMenu}</button>}
-                    {kind === 'exit' && <button onClick={onClose}>{ui.continueChapter}</button>}
-                    {!choice.nodeId && kind !== 'retry' && kind !== 'exit' && (
-                      <span className="menu-no-target">{ui.menuNoTarget}</span>
+                    {kind === 'conditional-retry' && (
+                      <button onClick={onRetry}>{ui.conditionalRetry}</button>
                     )}
+                    {kind === 'exit' && <button onClick={onClose}>{ui.continueChapter}</button>}
+                    {!choice.nodeId &&
+                      kind !== 'retry' &&
+                      kind !== 'conditional-retry' &&
+                      kind !== 'exit' && (
+                        <span className="menu-no-target">{ui.menuNoTarget}</span>
+                      )}
                   </span>
                 )}
               </li>
@@ -428,14 +449,25 @@ function GameMenu({
       </div>
     )
   }
+  if (mode === 'referenced')
+    return (
+      <section className="game-menu referenced" aria-label={ui.referencedMenuTitle}>
+        <h3>
+          {ui.referencedMenuTitle} <small>{ui.referencedMenuSource}</small>
+        </h3>
+        <p className="menu-reference-hint">{ui.referencedMenuHint}</p>
+        {menus.map((menu) => renderMenu(menu, 'referenced'))}
+      </section>
+    )
   return (
     <>
       {current.length > 0 && (
         <section className="game-menu current" aria-label={ui.gameMenuTitle}>
           <h3>
             {ui.gameMenuTitle} <small>{ui.gameMenuSource}</small>
+            <span className="menu-tag current">{ui.currentMenuTag}</span>
           </h3>
-          {current.map((menu) => renderMenu(menu, true))}
+          {current.map((menu) => renderMenu(menu, 'current'))}
         </section>
       )}
       {historical.length > 0 && (
@@ -443,7 +475,7 @@ function GameMenu({
           <summary>
             {ui.historicalMenuTitle} <small>{ui.historicalMenuHint}</small>
           </summary>
-          {historical.map((menu) => renderMenu(menu, false))}
+          {historical.map((menu) => renderMenu(menu, 'historical'))}
         </details>
       )}
     </>
@@ -549,6 +581,22 @@ function Guide() {
   const branch = manifest.routes.find((r) => r.id === data?.route)
   const selectedPage = n ? steamPages.get(n.page) : undefined
   const selectedSteam = n ? selectedPage?.nodes[n.id] : undefined
+  const scriptNoteText = selectedSteam?.scriptNote
+    ? selectedSteam.scriptNote[langKey(lang)] ||
+      tr(selectedSteam.scriptNote.zh, lang, editorial)
+    : ''
+  const referencedMenus = useMemo(() => {
+    const refs = selectedSteam?.menuRefs
+    if (!selectedPage || !refs?.length) return []
+    const wanted = new Set(refs)
+    const seen = new Set<string>()
+    return [...(selectedPage.referencedMenus ?? []), ...selectedPage.menus].filter((menu) => {
+      if (seen.has(menu.id)) return false
+      const matches = wanted.has(menu.scriptMenuId ?? '') || wanted.has(menu.id)
+      if (matches) seen.add(menu.id)
+      return matches
+    })
+  }, [selectedPage, selectedSteam])
   const selectedMenus = useMemo(
     () => (n ? (selectedPage?.menus ?? []).filter((m) => m.parentId === n.id) : []),
     [n, selectedPage],
@@ -562,7 +610,8 @@ function Guide() {
     if (!n) return undefined
     for (const menu of contextMenus) {
       const choice = menu.choices.find((item) => item.nodeId === n.id)
-      if (choice && outcomeKind(choice) === 'retry') return menu
+      const kind = choice ? outcomeKind(choice) : ''
+      if (kind === 'retry' || kind === 'conditional-retry') return { menu, kind }
     }
     return undefined
   }, [n, contextMenus])
@@ -1060,10 +1109,20 @@ function Guide() {
                 {parentRetry && (
                   <button
                     className="retry-parent"
-                    onClick={() => navigate(loc.section, parentRetry.parentId)}
+                    onClick={() => navigate(loc.section, parentRetry.menu.parentId)}
                   >
-                    {ui.retryMenu}
+                    {parentRetry.kind === 'conditional-retry'
+                      ? ui.conditionalRetry
+                      : ui.retryMenu}
                   </button>
+                )}
+                {scriptNoteText && (
+                  <section className="script-note">
+                    <h3>
+                      {ui.scriptNoteTitle} <small>{ui.scriptNoteSource}</small>
+                    </h3>
+                    <p>{scriptNoteText}</p>
+                  </section>
                 )}
                 {c && (
                   <CommentBody
@@ -1107,6 +1166,24 @@ function Guide() {
                     onClose={close}
                     onRetry={() => navigate(loc.section, n.id)}
                   />
+                )}
+                {referencedMenus.length > 0 && (
+                  <GameMenu
+                    mode="referenced"
+                    menus={referencedMenus}
+                    lang={lang}
+                    editorial={editorial}
+                    lookup={lookup}
+                    onNavigate={navigateNode}
+                    onClose={close}
+                    onRetry={() => navigate(loc.section, n.id)}
+                  />
+                )}
+                {!referencedMenus.length && !!selectedSteam?.menuRefs?.length && (
+                  <p className="referenced-missing">
+                    {ui.referencedMenuMissing}{' '}
+                    <code>{selectedSteam.menuRefs.join(', ')}</code>
+                  </p>
                 )}
               </>
             )

@@ -1,5 +1,13 @@
 import type { Section } from './types'
 
+export type SteamOutcome = {
+  zh: string
+  en: string
+  ja: string
+  // Authoritative outcome classification from the data side. The UI never
+  // infers retry/exit from prose.
+  kind: 'advance' | 'retry' | 'conditional-retry' | 'exit'
+}
 export type SteamChoice = {
   nodeId?: string | null
   guide?: string | null
@@ -9,7 +17,7 @@ export type SteamChoice = {
   ja?: string | null
   en?: string | null
   extra?: boolean
-  outcome?: { zh: string; en: string; ja: string } | null
+  outcome?: SteamOutcome | null
 }
 export type SteamMenuVariant = {
   id: string
@@ -26,6 +34,7 @@ export type SteamMenuVariant = {
 }
 export type SteamMenu = {
   id: string
+  scriptMenuId?: string | null
   page: number
   parentId: string
   scene?: string | null
@@ -50,11 +59,14 @@ export type SteamNode = {
   index?: number | null
   parentId?: string | null
   menuId?: string | null
+  scriptNote?: { zh: string; en: string; ja: string } | null
+  menuRefs?: string[] | null
 }
 export type SteamPage = {
   page: number
   nodes: Record<string, SteamNode>
   menus: SteamMenu[]
+  referencedMenus?: SteamMenu[] | null
 }
 export type SteamUi = {
   nodes: Record<string, SteamNode>

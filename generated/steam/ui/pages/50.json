@@ -837,7 +837,7 @@
       "menuRefs": null,
       "scriptNote": null,
       "asideNotes": [
-        "“让风子用鼻子喝果汁”升级/达成"
+        "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择"
       ],
       "i18n": {
         "text": {
@@ -848,7 +848,7 @@
       }
     },
     "p50_box_5_1": {
-      "guide": "“让风子用鼻子喝果汁”升级/达成",
+      "guide": "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择",
       "status": "author-only",
       "role": "author-only",
       "page": 50,
@@ -864,8 +864,8 @@
       "asideNotes": null,
       "i18n": {
         "text": {
-          "en": "“Make her drink juice with her nose” level up / complete",
-          "ja": "「鼻からジュースを飲ませる」レベルアップ／達成"
+          "en": "“Make her drink juice with her nose”: advances / levels up unless already MAX; at MAX, returns to this menu",
+          "ja": "「鼻からジュースを飲ませる」はMAXでなければ進行／達成、MAXならこのメニューに戻る"
         },
         "comment": null
       }
@@ -990,7 +990,7 @@
       "menuRefs": null,
       "scriptNote": null,
       "asideNotes": [
-        "“偷换掉风子怀里的雕刻”升级/达成"
+        "“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择"
       ],
       "i18n": {
         "text": {
@@ -1001,7 +1001,7 @@
       }
     },
     "p50_box_8_1": {
-      "guide": "“偷换掉风子怀里的雕刻”升级/达成",
+      "guide": "“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择",
       "status": "author-only",
       "role": "author-only",
       "page": 50,
@@ -1017,8 +1017,8 @@
       "asideNotes": null,
       "i18n": {
         "text": {
-          "en": "“Switch the carving she's holding” level up / complete",
-          "ja": "「抱いている彫刻をすり替える」レベルアップ／達成"
+          "en": "“Switch the carving she's holding”: advances / levels up unless already MAX; at MAX, returns to this menu",
+          "ja": "「抱いている彫刻をすり替える」はMAXでなければ進行／達成、MAXならこのメニューに戻る"
         },
         "comment": null
       }
@@ -1113,9 +1113,10 @@
           "en": "Make her drink juice with her nose",
           "extra": false,
           "outcome": {
-            "zh": "前进/达成",
-            "en": "Advance / complete",
-            "ja": "進行／達成"
+            "kind": "conditional-retry",
+            "zh": "未达MAX则升级/达成；已达MAX则返回本菜单",
+            "en": "Advances / levels up unless already MAX; returns to this menu at MAX",
+            "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る"
           }
         },
         {
@@ -1128,9 +1129,10 @@
           "en": "Put her around somewhere",
           "extra": false,
           "outcome": {
-            "zh": "前进/达成",
-            "en": "Advance / complete",
-            "ja": "進行／達成"
+            "kind": "retry",
+            "zh": "返回本菜单（剧情后重选，不完成）",
+            "en": "Returns to this menu after the scene (does not complete)",
+            "ja": "場面の後このメニューに戻る（未達成）"
           }
         },
         {
@@ -1143,6 +1145,7 @@
           "en": "Switch the person she's talking to",
           "extra": false,
           "outcome": {
+            "kind": "retry",
             "zh": "失败，返回本菜单",
             "en": "Fails; returns to this menu",
             "ja": "失敗。このメニューに戻る"
@@ -1158,9 +1161,10 @@
           "en": "Switch the carving she's holding",
           "extra": false,
           "outcome": {
-            "zh": "前进/达成",
-            "en": "Advance / complete",
-            "ja": "進行／達成"
+            "kind": "conditional-retry",
+            "zh": "未达MAX则升级/达成；已达MAX则返回本菜单",
+            "en": "Advances / levels up unless already MAX; returns to this menu at MAX",
+            "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る"
           }
         },
         {
@@ -1173,6 +1177,7 @@
           "en": "Just leave it",
           "extra": false,
           "outcome": {
+            "kind": "exit",
             "zh": "离开菜单（略去）",
             "en": "Leaves the menu (quit)",
             "ja": "メニューを離れる（略去）"
@@ -1189,9 +1194,9 @@
       "menuLine": 54,
       "role": "live-choice",
       "note": {
-        "zh": "四月三十日的并列恶作剧菜单。失败的选项会回到本菜单；给风子吃早苗的面包是当日的特殊恶作剧。",
-        "en": "The April 30 parallel prank menu. Failed options return here; feeding Fuuko Sanae’s bread is the day’s special prank.",
-        "ja": "4月30日の並列悪戯メニューです。失敗した選択肢はここに戻り、早苗のパンを食べさせるのが当日の特殊な悪戯です。"
+        "zh": "四月二十九日的并列恶作剧菜单。失败的选项会回到本菜单；给风子吃早苗的面包是当日的特殊恶作剧。",
+        "en": "The April 29 parallel prank menu. Failed options return here; feeding Fuuko Sanae’s bread is the day’s special prank.",
+        "ja": "4月29日の並列悪戯メニューです。失敗した選択肢はここに戻り、早苗のパンを食べさせるのが当日の特殊な悪戯です。"
       },
       "variants": null,
       "variantNote": null,
@@ -1206,9 +1211,10 @@
           "en": "Make her drink juice with her nose",
           "extra": false,
           "outcome": {
-            "zh": "前进/达成",
-            "en": "Advance / complete",
-            "ja": "進行／達成"
+            "kind": "conditional-retry",
+            "zh": "未达MAX则升级/达成；已达MAX则返回本菜单",
+            "en": "Advances / levels up unless already MAX; returns to this menu at MAX",
+            "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る"
           }
         },
         {
@@ -1221,9 +1227,10 @@
           "en": "Put her around somewhere",
           "extra": false,
           "outcome": {
-            "zh": "前进/达成",
-            "en": "Advance / complete",
-            "ja": "進行／達成"
+            "kind": "advance",
+            "zh": "前进/升级",
+            "en": "Advance / level up",
+            "ja": "進行／レベルアップ"
           }
         },
         {
@@ -1236,6 +1243,7 @@
           "en": "Switch the person she's talking to",
           "extra": false,
           "outcome": {
+            "kind": "retry",
             "zh": "失败，返回本菜单",
             "en": "Fails; returns to this menu",
             "ja": "失敗。このメニューに戻る"
@@ -1251,9 +1259,10 @@
           "en": "Switch the carving she's holding",
           "extra": false,
           "outcome": {
-            "zh": "前进/达成",
-            "en": "Advance / complete",
-            "ja": "進行／達成"
+            "kind": "conditional-retry",
+            "zh": "未达MAX则升级/达成；已达MAX则返回本菜单",
+            "en": "Advances / levels up unless already MAX; returns to this menu at MAX",
+            "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る"
           }
         },
         {
@@ -1266,6 +1275,7 @@
           "en": "Feed her Sanae-san's bread",
           "extra": false,
           "outcome": {
+            "kind": "advance",
             "zh": "特殊恶作剧（面包）",
             "en": "Special prank (bread)",
             "ja": "特殊な悪戯（パン）"

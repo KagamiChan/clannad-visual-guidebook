@@ -80,11 +80,20 @@ export type Copy = {
   gameMenuTitle: string
   gameMenuSource: string
   gameMenuOrder: string
+  currentMenuTag: string
+  scriptNoteTitle: string
+  scriptNoteSource: string
+  referencedMenuTitle: string
+  referencedMenuHint: string
+  referencedMenuSource: string
+  referencedMenuMissing: string
   historicalMenuTitle: string
   historicalMenuHint: string
   choiceExtra: string
   choiceExit: string
   choiceRetry: string
+  choiceConditional: string
+  conditionalRetry: string
   menuNoTarget: string
   continueChapter: string
   retryMenu: string
@@ -171,14 +180,23 @@ export const UI: Record<Lang, Copy> = {
     goTo: (text, page) => `前往 ${text} · P${page} →`,
     pageLabel: (page) => `P${page}`,
     noteLabel: (number) => `注释 ${number}`,
-    gameMenuTitle: '游戏内菜单',
+    gameMenuTitle: '当前实选菜单',
     gameMenuSource: '游戏文本 · Steam',
     gameMenuOrder: '按游戏内顺序',
+    currentMenuTag: '当前实选',
+    scriptNoteTitle: '剧本校订说明',
+    scriptNoteSource: '基于 Steam 脚本',
+    referencedMenuTitle: '引用的条件菜单',
+    referencedMenuHint: '原稿图未展开的补充证据，不是当前节点当场实选。',
+    referencedMenuSource: '引用菜单 · Steam',
+    referencedMenuMissing: '此节点引用了条件菜单，但本页数据未附带该菜单。',
     historicalMenuTitle: '历史菜单参考',
     historicalMenuHint: '原稿记录的历史条件，不是当前可选项。',
     choiceExtra: '原稿图未单列',
     choiceExit: '离开菜单',
     choiceRetry: '返回本菜单重试',
+    choiceConditional: '条件性返回',
+    conditionalRetry: '条件性重试：返回本菜单',
     menuNoTarget: '原稿无对应节点',
     continueChapter: '关闭菜单，继续本章',
     retryMenu: '重试：返回本菜单',
@@ -278,15 +296,26 @@ export const UI: Record<Lang, Copy> = {
     goTo: (text, page) => `Go to ${text} · p.${page} →`,
     pageLabel: (page) => `p.${page}`,
     noteLabel: (number) => `Note ${number}`,
-    gameMenuTitle: 'In-game menu',
+    gameMenuTitle: 'Current live menu',
     gameMenuSource: 'Game text · Steam',
     gameMenuOrder: 'In game order',
+    currentMenuTag: 'Current',
+    scriptNoteTitle: 'Script correction note',
+    scriptNoteSource: 'Based on the Steam script',
+    referencedMenuTitle: 'Referenced conditional menu',
+    referencedMenuHint:
+      'Supplementary evidence for a menu not expanded in the guide; not a live choice at this node.',
+    referencedMenuSource: 'Referenced menu · Steam',
+    referencedMenuMissing:
+      'This node references a conditional menu, but this page payload does not include it.',
     historicalMenuTitle: 'Historical menu reference',
     historicalMenuHint:
       'A historical condition recorded in the manuscript; not a current choice.',
     choiceExtra: 'Not drawn as a separate card',
     choiceExit: 'Leaves the menu',
     choiceRetry: 'Returns to this menu',
+    choiceConditional: 'Conditional return',
+    conditionalRetry: 'Conditional retry: return to this menu',
     menuNoTarget: 'No matching manuscript node',
     continueChapter: 'Close the menu and continue',
     retryMenu: 'Retry: return to this menu',
@@ -385,14 +414,25 @@ export const UI: Record<Lang, Copy> = {
     goTo: (text, page) => `${text}・P${page} へ →`,
     pageLabel: (page) => `P${page}`,
     noteLabel: (number) => `注 ${number}`,
-    gameMenuTitle: 'ゲーム内メニュー',
+    gameMenuTitle: '現在の実選択メニュー',
     gameMenuSource: 'ゲームテキスト · Steam',
     gameMenuOrder: 'ゲーム内の順序',
+    currentMenuTag: '現在の実選択',
+    scriptNoteTitle: 'スクリプト校訂メモ',
+    scriptNoteSource: 'Steamスクリプトに基づく',
+    referencedMenuTitle: '参照された条件メニュー',
+    referencedMenuHint:
+      '攻略図で展開されていない補足証拠。現在のノードでの実選択ではありません。',
+    referencedMenuSource: '参照メニュー · Steam',
+    referencedMenuMissing:
+      'このノードは条件メニューを参照していますが、このページのデータには含まれていません。',
     historicalMenuTitle: '過去メニューの参考',
     historicalMenuHint: '原稿に記録された過去の条件で、現在の選択肢ではありません。',
     choiceExtra: '原稿図では独立カードなし',
     choiceExit: 'メニューを離れる',
     choiceRetry: 'このメニューに戻る',
+    choiceConditional: '条件付きで戻る',
+    conditionalRetry: '条件付き再試行：このメニューに戻る',
     menuNoTarget: '対応する原稿ノードなし',
     continueChapter: 'メニューを閉じて続ける',
     retryMenu: '再試行：このメニューに戻る',

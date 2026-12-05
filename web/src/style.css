@@ -496,6 +496,60 @@ a:focus-visible {
   font-size: 0.72rem;
   letter-spacing: 0.04em;
 }
+.script-note {
+  margin: 14px 0;
+  border-left: 3px solid #8a6b39;
+  border-radius: 4px;
+  background: #fff8e8;
+  padding: 0.55rem 0.75rem;
+}
+.script-note h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  color: #6b5129;
+}
+.script-note h3 small {
+  color: #8a7c62;
+  font-size: 0.68rem;
+  font-weight: 400;
+}
+.script-note p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: #4f4739;
+}
+.referenced-missing {
+  margin: 12px 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px dashed #c9bda6;
+  border-radius: 5px;
+  background: #fffaf0;
+  color: #6b5b40;
+  font-size: 0.78rem;
+}
+.game-menu.referenced {
+  border: 1px dashed #9d8bb5;
+  border-radius: 6px;
+  background: #faf7ff;
+  padding: 10px 12px;
+}
+.game-menu.referenced h3 {
+  color: #5e4a7a;
+}
+.menu-reference-hint {
+  margin: 0 0 0.55rem;
+  color: #6d617d;
+  font-size: 0.8rem;
+}
+.menu-tag.current {
+  background: #e2efdf;
+  color: #315638;
+}
 .game-menu {
   margin-top: 20px;
   border-top: 1px solid #d4dac9;

@@ -505,6 +505,151 @@ try {
   assert.match(p50Text, /4月27日/)
   assert.match(p50Text, /4月30日/)
   assert.match(p50Text, /鼻を揉む/)
+  // Script correction notes and referenced conditional menus. P43's three
+  // April 26 branches carry the same note and reference the P49 menu that the
+  // guide does not expand; it must stay clearly separate from live menus.
+  await setLang('zh-CN')
+  for (const [section, node] of [
+    ['public/12', 'p12_box_7_0'],
+    ['public/18', 'p19_box_2_0'],
+    ['events/25', 'p25_box_10_0'],
+    ['tomoyo/29', 'p29_box_14_0'],
+    ['events/39', 'p39_box_6_2'],
+    ['kotomi/42', 'p42_box_2_1'],
+    ['fuuko/43', 'p43_box_6_0'],
+    ['fuuko/46', 'p46_box_10_0'],
+  ]) {
+    await page.goto(url + '/#section=' + encodeURIComponent(section) + '&node=' + node)
+    await page.locator('.node').first().waitFor()
+    await page.locator('.script-note').waitFor()
+    assert.ok((await page.locator('.script-note').innerText()).length > 20)
+  }
+  await page.goto(url + '/#section=fuuko%2F43&node=p43_box_6_0')
+  await page.locator('.node').first().waitFor()
+  await page.locator('.script-note').waitFor()
+  assert.match(await page.locator('.script-note').innerText(), /4月24日/)
+  assert.match(await page.locator('.script-note').innerText(), /4月26日/)
+  assert.match(await page.locator('.script-note').innerText(), /4月27日/)
+  assert.equal(await page.locator('.game-menu.current').count(), 0)
+  assert.equal(await page.locator('.game-menu.referenced').count(), 1)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /引用的条件菜单/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /条件性返回/)
+  assert.equal(await page.locator('.game-menu.referenced .menu-choice').count(), 5)
+  assert.equal(await page.locator('.game-menu.referenced .menu-actions').count(), 0)
+  await setLang('en')
+  assert.match(await page.locator('.script-note').innerText(), /April 24/)
+  assert.match(await page.locator('.script-note').innerText(), /April 26/)
+  assert.match(await page.locator('.script-note').innerText(), /April 27/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /Referenced conditional menu/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /Conditional return/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /Make her drink juice/)
+  await setLang('ja')
+  assert.match(await page.locator('.script-note').innerText(), /4月24日/)
+  assert.match(await page.locator('.script-note').innerText(), /4月26日/)
+  assert.match(await page.locator('.script-note').innerText(), /4月27日/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /参照された条件メニュー/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /条件付きで戻る/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /鼻からジュースを飲ませる/)
+  await setLang('zh-CN')
+  // P50 failed result cards return to their actual parent menu, including
+  // from a cold deep link, and conditional retries remain distinct.
+  for (const [node, parent] of [
+    ['p50_box_7_0', 'p50_box_4_0'],
+    ['p50_box_17_0', 'p50_box_14_0'],
+  ]) {
+    await page.goto(url + '/#section=events%2F48&node=' + node)
+    await page.locator('.node').first().waitFor()
+    await page.locator('.drawer .retry-parent').waitFor()
+    await page.locator('.drawer .retry-parent').click()
+    await page.waitForTimeout(300)
+    assert.match(await page.evaluate(() => location.hash), new RegExp('node=' + parent))
+    assert.equal(await page.locator('.game-menu.current').count(), 1)
+  }
+  await page.goto(url + '/#section=events%2F48&node=p50_box_7_0')
+  await page.locator('.node').first().waitFor()
+  assert.match(await page.locator('.drawer .retry-parent').innerText(), /重试/)
+  await setLang('en')
+  assert.match(await page.locator('.drawer .retry-parent').innerText(), /Retry/)
+  await setLang('ja')
+  assert.match(await page.locator('.drawer .retry-parent').innerText(), /再試行/)
+  await setLang('zh-CN')
+  // P50 6_0 is an unconditional retry; 5_0 is conditional (MAX-dependent).
+  await page.goto(url + '/#section=events%2F48&node=p50_box_6_0')
+  await page.locator('.node').first().waitFor()
+  let retryLabel = await page.locator('.drawer .retry-parent').innerText()
+  assert.match(retryLabel, /重试/)
+  assert.doesNotMatch(retryLabel, /条件性/)
+  await setLang('en')
+  retryLabel = await page.locator('.drawer .retry-parent').innerText()
+  assert.match(retryLabel, /Retry/)
+  assert.doesNotMatch(retryLabel, /Conditional/)
+  await setLang('ja')
+  retryLabel = await page.locator('.drawer .retry-parent').innerText()
+  assert.match(retryLabel, /再試行/)
+  assert.doesNotMatch(retryLabel, /条件付き/)
+  await setLang('zh-CN')
+  await page.goto(url + '/#section=events%2F48&node=p50_box_5_0')
+  await page.locator('.node').first().waitFor()
+  retryLabel = await page.locator('.drawer .retry-parent').innerText()
+  assert.match(retryLabel, /条件性重试/)
+  await setLang('en')
+  retryLabel = await page.locator('.drawer .retry-parent').innerText()
+  assert.match(retryLabel, /Conditional retry/)
+  await setLang('ja')
+  retryLabel = await page.locator('.drawer .retry-parent').innerText()
+  assert.match(retryLabel, /条件付き再試行/)
+  await setLang('zh-CN')
+  // P13 7_0 comment title follows the corrected event title in all languages.
+  await page.goto(url + '/#section=public%2F13&node=p13_box_7_0')
+  await page.locator('.node').first().waitFor()
+  assert.equal(await page.locator('.drawer h2').innerText(), '风子大师')
+  await setLang('en')
+  assert.equal(await page.locator('.drawer h2').innerText(), 'Fuko Master')
+  await setLang('ja')
+  assert.equal(await page.locator('.drawer h2').innerText(), '風子マスター')
+  await setLang('zh-CN')
+  // P13/P19/P42/P50 corrected copy is the visible source of truth.
+  await page.goto(url + '/#section=public%2F13')
+  await page.locator('.node').first().waitFor()
+  assert.equal(
+    await page.locator('[data-node="p13_box_11_0"] .node-main strong').innerText(),
+    '让古河再去一次',
+  )
+  await setLang('en')
+  assert.equal(
+    await page.locator('[data-node="p13_box_11_0"] .node-main strong').innerText(),
+    'Make Furukawa go again',
+  )
+  await setLang('ja')
+  assert.equal(
+    await page.locator('[data-node="p13_box_11_0"] .node-main strong').innerText(),
+    'もう一度古河に行かせる',
+  )
+  await setLang('zh-CN')
+  await page.goto(url + '/#section=public%2F18&node=p19_box_2_0')
+  await page.locator('.node').first().waitFor()
+  assert.match(await page.locator('.script-note').innerText(), /4月17日/)
+  await setLang('en')
+  assert.match(await page.locator('.script-note').innerText(), /April 17/)
+  assert.match(await page.locator('.script-note').innerText(), /empty classroom/)
+  await setLang('ja')
+  assert.match(await page.locator('.script-note').innerText(), /4月17日/)
+  assert.match(await page.locator('.script-note').innerText(), /空き教室/)
+  await setLang('zh-CN')
+  await page.goto(url + '/#section=kotomi%2F42&node=p42_box_2_1')
+  await page.locator('.node').first().waitFor()
+  assert.match(await page.locator('.script-note').innerText(), /告白/)
+  await setLang('en')
+  assert.match(await page.locator('.script-note').innerText(), /Confess/)
+  assert.match(await page.locator('.script-note').innerText(), /affection/)
+  await setLang('ja')
+  assert.match(await page.locator('.script-note').innerText(), /告白する/)
+  assert.match(await page.locator('.script-note').innerText(), /好感度/)
+  await setLang('zh-CN')
+  await page.goto(url + '/#section=events%2F48&node=p50_box_20_1')
+  await page.locator('.node').first().waitFor()
+  assert.match(await page.locator('.drawer').innerText(), /风子使/)
+  assert.match(await page.locator('.drawer').innerText(), /风子大师/)
   // P53: all five final-shot variants stay visible in every language.
   await page.goto(url + '/#section=nagisa%2F53&node=p53_box_17_0')
   await page.locator('.node').first().waitFor()

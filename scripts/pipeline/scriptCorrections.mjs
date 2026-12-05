@@ -340,9 +340,9 @@ const rules = [
     page: 42,
     nodes: ['p42_box_2_1', 'p42_box_3_0'],
     note: {
-      zh: 'Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。',
-      en: 'Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.',
-      ja: 'Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。',
+      zh: 'Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。',
+      en: 'Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. The confession itself counts toward affection; there is no “confession does not count” exception. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.',
+      ja: 'Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。告白自体も好感度上昇に数えられ、「告白は加点なし」という例外はありません。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。',
     },
     evidence: 'seen4505.ss:184–186,300,753; page42.js:18–48',
     reason:
@@ -460,6 +460,97 @@ const rules = [
     ],
     evidence: 'seen1006.ss:568–583; page49.js:150–165',
     reason: 'The parent option carries a copied aside note; it must match the corrected aside node.',
+  },
+  {
+    id: 'S36',
+    page: 50,
+    node: 'p50_box_5_1',
+    expect: '“让风子用鼻子喝果汁”升级/达成',
+    setText: '“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择',
+    evidence: 'seen1008.ss:31–39; page50.js',
+    reason: 'The nose prank returns to the menu when already MAX; otherwise it advances. The card note was unconditional.',
+  },
+  {
+    id: 'S37',
+    page: 50,
+    node: 'p50_box_8_1',
+    expect: '“偷换掉风子怀里的雕刻”升级/达成',
+    setText: '“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择',
+    evidence: 'seen1008.ss:206–225; page50.js',
+    reason:
+      'Swapping the carving returns to the menu when it is already MAX; otherwise it advances. The card note was unconditional.',
+  },
+  {
+    id: 'S38',
+    page: 50,
+    node: 'p50_box_5_0',
+    edits: [
+      {
+        path: 'asideNotes[0]',
+        from: '“让风子用鼻子喝果汁”升级/达成',
+        to: '“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择',
+      },
+    ],
+    evidence: 'seen1008.ss:31–39; page50.js',
+    reason: 'Sync the parent option’s copied aside note with the conditional script behaviour.',
+  },
+  {
+    id: 'S39',
+    page: 50,
+    node: 'p50_box_8_0',
+    edits: [
+      {
+        path: 'asideNotes[0]',
+        from: '“偷换掉风子怀里的雕刻”升级/达成',
+        to: '“偷换掉风子怀里的雕刻”未达MAX时升级/达成；已达MAX时重新选择',
+      },
+    ],
+    evidence: 'seen1008.ss:206–225; page50.js',
+    reason: 'Sync the parent option’s copied aside note with the conditional script behaviour.',
+  },
+  {
+    id: 'S40',
+    page: 42,
+    node: 'p42_box_3_0',
+    edits: [
+      {
+        path: 'comment.selectTokens[28].text',
+        from: '。\n此处实际参与判定的只有6次，即除了最后一次以外，抓住了所有提升好感度的机会的话，就不会出现下面可能导致BAD ENDING的分支。',
+        to: '。\n此处判定的是告白使好感度+1后的当前数值；告白本身也计入这7次机会，不存在“告白不计点”的例外。',
+      },
+    ],
+    evidence: 'seen4505.ss:300,753',
+    reason:
+      'The confession itself adds one affection point before the >5 test; the old “only six chances / confession does not count” residual hint is wrong.',
+  },
+  {
+    id: 'S41',
+    page: 13,
+    node: 'p13_box_7_0',
+    edits: [
+      {
+        path: 'comment.title',
+        from: '风子大师 / 风子召唤使',
+        to: '风子大师',
+      },
+    ],
+    evidence: 'seen1430.ss:1722–1725,1802–1819',
+    reason: 'The final title is 风子大师; 风子召唤使 is an obsolete label.',
+  },
+  {
+    id: 'S42',
+    page: 19,
+    node: 'p19_box_2_0',
+    edits: [
+      {
+        path: 'comment.selectTokens[21].text',
+        from: '，或者同一天在分支',
+        to: '；另有一条与本路线互斥的分支：',
+      },
+    ],
+    evidence: 'seen0417.ss:1793–1932; claims-audit P19',
+    reason:
+      'The empty-classroom alternative is incompatible with the required April 16 drama-club promise; introduce it explicitly as an exclusive branch instead of listing it as a compatible path.',
   },
 ]
 

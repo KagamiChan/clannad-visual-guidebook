@@ -208,7 +208,7 @@
             "text": "离开"
           },
           {
-            "text": "，或者同一天在分支"
+            "text": "；另有一条与本路线互斥的分支："
           },
           {
             "color": "blue",
@@ -4201,6 +4201,16 @@
       "corrected": "，则春原不会认识有纪宁。\n只要触发了这段春原认识有纪宁的剧情，就符合“是”的条件。",
       "evidence": "claims-audit-01-23 P19; seen5421.ss:675; seen5422.ss:49; page19.js",
       "reason": "The manuscript calls the April 21 introduction a branching scene; the branch is on April 22."
+    },
+    {
+      "id": "S42",
+      "page": 19,
+      "nodeId": "p19_box_2_0",
+      "path": "comment.selectTokens[21].text",
+      "original": "，或者同一天在分支",
+      "corrected": "；另有一条与本路线互斥的分支：",
+      "evidence": "seen0417.ss:1793–1932; claims-audit P19",
+      "reason": "The empty-classroom alternative is incompatible with the required April 16 drama-club promise; introduce it explicitly as an exclusive branch instead of listing it as a compatible path."
     }
   ]
 }

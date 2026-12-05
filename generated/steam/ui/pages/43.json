@@ -898,9 +898,10 @@
           "en": "Make her drink juice with her nose",
           "extra": false,
           "outcome": {
-            "zh": "前进/达成",
-            "en": "Advance / complete",
-            "ja": "進行／達成"
+            "kind": "conditional-retry",
+            "zh": "未达MAX则升级/达成；已达MAX则返回本菜单",
+            "en": "Advances / levels up unless already MAX; returns to this menu at MAX",
+            "ja": "MAXでなければ進行／達成。MAXならこのメニューに戻る"
           }
         },
         {
@@ -913,9 +914,10 @@
           "en": "Put her around somewhere",
           "extra": false,
           "outcome": {
-            "zh": "前进/达成",
-            "en": "Advance / complete",
-            "ja": "進行／達成"
+            "kind": "conditional-retry",
+            "zh": "“把风子带走”已执行两次则返回本菜单；否则前进/完成",
+            "en": "Returns to this menu if “take her elsewhere” has already been done twice; otherwise advances / completes",
+            "ja": "「風子をどこかへ連れて行く」が二回済みならこのメニューに戻る。それ以外は進行／達成"
           }
         },
         {
@@ -928,6 +930,7 @@
           "en": "Switch the person she's talking to",
           "extra": false,
           "outcome": {
+            "kind": "retry",
             "zh": "失败，返回本菜单",
             "en": "Fails; returns to this menu",
             "ja": "失敗。このメニューに戻る"
@@ -943,6 +946,7 @@
           "en": "Switch the carving she's holding",
           "extra": false,
           "outcome": {
+            "kind": "retry",
             "zh": "失败，返回本菜单",
             "en": "Fails; returns to this menu",
             "ja": "失敗。このメニューに戻る"
@@ -958,6 +962,7 @@
           "en": "Just leave it",
           "extra": true,
           "outcome": {
+            "kind": "exit",
             "zh": "离开菜单（略去）",
             "en": "Leaves the menu (quit)",
             "ja": "メニューを離れる（略去）"

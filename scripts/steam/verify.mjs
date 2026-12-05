@@ -97,6 +97,63 @@ for (const scriptMenuId of ['1008:21', '1009:54']) {
   assert.equal(menu.choices.length, 5)
   assert.ok(menu.choices.every((choice) => choice.en))
 }
+const p50retry = ['1006:52', '1008:21', '1009:54'].map((id) =>
+  bindings.menus.find((menu) => menu.scriptMenuId === id),
+)
+const outcomeKinds = new Set(['retry', 'conditional-retry', 'advance', 'exit'])
+for (const menu of p50retry) {
+  for (const choice of menu.choices) {
+    assert.ok(outcomeKinds.has(choice.outcome?.kind), 'Invalid outcome kind ' + menu.scriptMenuId)
+  }
+}
+const kindOf = (menuId, serial) =>
+  bindings.menus
+    .find((menu) => menu.scriptMenuId === menuId)
+    .choices.find((choice) => choice.serial === serial).outcome.kind
+assert.equal(kindOf('1006:52', '17001020'), 'conditional-retry')
+assert.equal(kindOf('1006:52', '17001030'), 'conditional-retry')
+assert.equal(kindOf('1006:52', '17001040'), 'retry')
+assert.equal(kindOf('1006:52', '17001050'), 'retry')
+assert.equal(kindOf('1006:52', '04013310'), 'exit')
+assert.equal(kindOf('1008:21', '17001020'), 'conditional-retry')
+assert.equal(kindOf('1008:21', '17001030'), 'retry')
+assert.equal(kindOf('1008:21', '17001050'), 'conditional-retry')
+assert.equal(kindOf('1009:54', '17001030'), 'advance')
+assert.equal(kindOf('1009:54', '04016300'), 'advance')
+for (const menu of p50retry) {
+  const nose = menu.choices.find((choice) => choice.serial === '17001020')
+  const carving = menu.choices.find((choice) => choice.serial === '17001050')
+  assert.match(nose.outcome.en, /MAX/)
+  if (menu.scriptMenuId !== '1006:52') assert.match(carving.outcome.en, /MAX/)
+}
+const p50bring = bindings.menus
+  .find((menu) => menu.scriptMenuId === '1008:21')
+  .choices.find((choice) => choice.serial === '17001030')
+assert.match(p50bring.outcome.en, /Returns to this menu/)
+const p50late = bindings.menus.find((menu) => menu.scriptMenuId === '1009:54')
+assert.match(p50late.note.en, /April 29/)
+assert.doesNotMatch(p50late.note.en, /April 30/)
+assert.match(
+  p50late.choices.find((choice) => choice.serial === '17001030').outcome.en,
+  /Advance/,
+)
+const p50cards = pageById.get(50).nodes
+assert.deepEqual(p50cards.find((node) => node.id === 'p50_box_6_0').asideNotes, ['重新选择'])
+assert.match(p50cards.find((node) => node.id === 'p50_box_5_0').asideNotes[0], /MAX/)
+assert.match(p50cards.find((node) => node.id === 'p50_box_8_0').asideNotes[0], /MAX/)
+assert.equal(pageById.get(13).nodes.find((node) => node.id === 'p13_box_7_0').comment.title, '风子大师')
+assert.match(
+  pageById.get(42).nodes.find((node) => node.id === 'p42_box_3_0').comment.selectTokens.map((t) => t.text).join(''),
+  /不存在“告白不计点”的例外/,
+)
+assert.match(
+  pageById.get(19).nodes.find((node) => node.id === 'p19_box_2_0').comment.selectTokens.map((t) => t.text).join(''),
+  /另有一条与本路线互斥的分支：/,
+)
+assert.doesNotMatch(
+  pageById.get(19).nodes.find((node) => node.id === 'p19_box_2_0').comment.selectTokens.map((t) => t.text).join(''),
+  /不能同时成立/,
+)
 
 const p53 = bindings.menus.find((menu) => menu.scriptMenuId === '6430:4376')
 assert.equal(p53.variants.length, 5)
@@ -145,6 +202,18 @@ assert.equal(bindings.nodes.p25_box_10_0.status, 'confirmed')
 assert.equal(bindings.nodes.p25_box_10_0.role, 'historical-reference')
 assert.equal(bindings.nodes.p29_box_14_0.status, 'confirmed')
 assert.equal(bindings.nodes.p29_box_14_0.role, 'historical-reference')
+let scriptNoteCount = 0
+for (const page of pageFiles) {
+  for (const node of [...(page.metadataNodes || []), ...(page.nodes || [])]) {
+    if (!node.scriptNote) continue
+    scriptNoteCount++
+    assert.ok(
+      node.scriptNote.zh && node.scriptNote.en && node.scriptNote.ja,
+      'Script note must be trilingual: ' + node.id,
+    )
+  }
+}
+assert.ok(scriptNoteCount > 0)
 assert.match(
   pageById.get(39).nodes.find((node) => node.id === 'p39_box_6_2').comment.selectTokens.map((t) => t.text).join(''),
   /恢复渚的伪女友候选/,
@@ -181,6 +250,14 @@ const compact49 = read('generated/steam/ui/pages/49.json')
 assert.deepEqual(compact49.nodes.p49_box_21_0.asideNotes, [
   '“替换聊天对象”返回本菜单（未完成）',
 ])
+const compact50 = read('generated/steam/ui/pages/50.json')
+const compactKind = (serial) =>
+  compact50.menus
+    .find((menu) => menu.scriptMenuId === '1008:21')
+    .choices.find((choice) => choice.serial === serial).outcome.kind
+assert.equal(compactKind('17001020'), 'conditional-retry')
+assert.equal(compactKind('17001030'), 'retry')
+assert.equal(compactKind('17001050'), 'conditional-retry')
 
 const section48 = read('generated/guide/sections/events/48.json')
 for (const [id, text] of [
