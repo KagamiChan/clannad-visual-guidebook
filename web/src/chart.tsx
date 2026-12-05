@@ -3,25 +3,16 @@ import ELK from 'elkjs/lib/elk-api.js'
 import workerUrl from 'elkjs/lib/elk-worker.min.js?url'
 import type { ElkNode } from 'elkjs/lib/elk-api'
 import type { GraphNode, Pt, Section } from './types'
+import { UI, tr, type Editorial, type Lang } from './i18n'
 
 const elk = new ELK({ workerUrl })
-const kinds: Record<string, string> = {
-  date: '日期',
-  selection: '剧情分支',
-  condition: '条件',
-  option: '选项',
-  block: '区块',
-  quit: '终点',
-  jump: '跳转',
-  title_badge: '事件',
-}
 type Layout = {
   width: number
   height: number
   nodes: Record<string, Pt & { height: number }>
   paths: { id: string; d: string }[]
 }
-async function arrange(data: Section): Promise<Layout> {
+async function arrange(data: Section, textOf: (node: GraphNode) => string): Promise<Layout> {
   const graph = await elk.layout<ElkNode>({
     id: data.sectionId,
     layoutOptions: {
@@ -36,7 +27,7 @@ async function arrange(data: Section): Promise<Layout> {
       width: 224,
       height:
         65 +
-        Math.ceil(n.text.length / 12) * 22 +
+        Math.ceil(textOf(n).length / 12) * 22 +
         Math.ceil(n.routeBadges.length / 3) * 24 +
         (n.asideNotes?.length || 0) * 40 +
         (n.comment || n.jumps.length ? 30 : 0),
@@ -71,6 +62,9 @@ export function Chart({
   onJump,
   filter,
   visited,
+  textOf,
+  lang,
+  editorial,
 }: {
   data: Section
   focus: string
@@ -78,7 +72,11 @@ export function Chart({
   onJump: (j: GraphNode['jumps'][number]) => void
   filter: string
   visited: string[]
+  textOf: (node: GraphNode) => string
+  lang: Lang
+  editorial: Editorial
 }) {
+  const ui = UI[lang]
   const [layout, setLayout] = useState<Layout>(),
     [error, setError] = useState(''),
     [zoom, setZoom] = useState(0.85)
@@ -86,7 +84,7 @@ export function Chart({
     drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
   useEffect(() => {
     let active = true
-    arrange(data)
+    arrange(data, textOf)
       .then((g) => {
         if (active) setLayout(g)
       })
@@ -96,7 +94,7 @@ export function Chart({
     return () => {
       active = false
     }
-  }, [data])
+  }, [data, textOf])
   useLayoutEffect(() => {
     const el = pane.current
     if (!el || !layout) return
@@ -108,13 +106,13 @@ export function Chart({
     })
   }, [focus, layout, data, zoom])
   if (error) return <p role="alert">{error}</p>
-  if (!layout) return <p role="status">正在排列流程图…</p>
+  if (!layout) return <p role="status">{ui.loadingLayout}</p>
   return (
     <div className="chart-shell">
       <div
         className="viewport"
         ref={pane}
-        aria-label="章节流程图"
+        aria-label={ui.chartAria}
         tabIndex={0}
         onPointerDown={(e) => {
           if (
@@ -193,27 +191,38 @@ export function Chart({
                 >
                   <button className="node-main" onClick={primary}>
                     <small>
-                      {kinds[n.kind]}
+                      {ui.kinds[n.kind] ?? n.kind}
                       {n.boardId
-                        ? ' · 区块 ' +
+                        ? ' · ' +
+                          ui.blockLabel +
+                          ' ' +
                           (data.subgraphs.find((b) => b.boardId === n.boardId)?.label || '')
                         : ''}
-                      {visited.includes(n.id) ? '　✓ 已走过' : ''}
-                      {n.comment ? '　注 ' + n.comment.number : ''}
+                      {visited.includes(n.id) ? '　' + ui.visited : ''}
+                      {n.comment ? '　' + ui.noteShort + ' ' + n.comment.number : ''}
                     </small>
-                    <strong>{n.text}</strong>
+                    <strong>{textOf(n)}</strong>
                     {!!n.routeBadges.length && (
                       <span>
-                        {n.routeBadges.map((b, i) => (
-                          <i className={b.effect} key={i}>
-                            {b.effect === 'enter' ? '进入' : b.effect === 'exit' ? '退出' : '未触发'}{' '}
-                            · {b.label}
-                          </i>
-                        ))}
+                        {n.routeBadges.map((b, i) => {
+                          const effect =
+                            b.effect === 'enter'
+                              ? ui.enter
+                              : b.effect === 'exit'
+                                ? ui.exit
+                                : ui.untrigger
+                          const label = tr(b.label, lang, editorial)
+                          return (
+                            <i className={b.effect} key={i}>
+                              {effect}
+                              {label && label !== effect ? ' · ' + label : ''}
+                            </i>
+                          )
+                        })}
                       </span>
                     )}
-                    {n.asideNotes?.map((t) => (
-                      <em key={t}>{t}</em>
+                    {n.asideNotes?.map((note) => (
+                      <em key={note}>{tr(note, lang, editorial)}</em>
                     ))}
                   </button>
                   {(n.comment || n.jumps.length > 0) && (
@@ -221,17 +230,17 @@ export function Chart({
                       {n.comment && (
                         <button
                           className="comment"
-                          aria-label={'打开注释 ' + n.comment.number}
+                          aria-label={ui.openComment + ' ' + n.comment.number}
                           onClick={() => onSelect(n)}
                         >
-                          注 {n.comment.number}
+                          {ui.noteShort} {n.comment.number}
                         </button>
                       )}
                       {n.jumps.map((jump, i) => (
                         <button
                           className="node-jump"
                           key={i}
-                          aria-label={'跳转到第' + jump.target.page + '页'}
+                          aria-label={ui.jumpToPage(jump.target.page)}
                           onClick={() => onJump(jump)}
                         >
                           → P{jump.target.page}
@@ -246,11 +255,11 @@ export function Chart({
         </div>
       </div>
       <div className="zoom">
-        <button aria-label="缩小" onClick={() => setZoom((v) => Math.max(0.15, v - 0.1))}>
+        <button aria-label={ui.zoomOut} onClick={() => setZoom((v) => Math.max(0.15, v - 0.1))}>
           −
         </button>
         <span>{Math.round(zoom * 100)}%</span>
-        <button aria-label="放大" onClick={() => setZoom((v) => Math.min(1.8, v + 0.1))}>
+        <button aria-label={ui.zoomIn} onClick={() => setZoom((v) => Math.min(1.8, v + 0.1))}>
           ＋
         </button>
         <button
@@ -266,7 +275,7 @@ export function Chart({
               )
           }}
         >
-          全图
+          {ui.fit}
         </button>
       </div>
     </div>

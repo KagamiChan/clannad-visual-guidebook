@@ -1,0 +1,44 @@
+{
+  "1006:52": {
+    "note": {
+      "zh": "Steam 版把这几项作为同一个并列菜单：失败的恶作剧会回到本菜单重选，最后的“算了”可以离开。攻略图上的纵向卡片只是记录顺序，不代表必须连续选择。",
+      "en": "The Steam release presents these as one parallel menu: failed pranks return here for another choice, and the final “Just leave it” exits. The vertical cards in the guide record the options; they are not a forced sequence.",
+      "ja": "Steam 版ではこれらは一つの並列メニューです。失敗した悪戯はこのメニューに戻って選び直し、最後の「やめておく」で離れられます。攻略図の縦並びは記録順であり、連続して選ぶことを強制するものではありません。"
+    },
+    "choices": {
+      "17001020": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
+      "17001030": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
+      "17001040": { "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
+      "17001050": { "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
+      "04013310": { "zh": "离开菜单（略去）", "en": "Leaves the menu (quit)", "ja": "メニューを離れる（略去）" }
+    }
+  },
+  "1008:21": {
+    "note": {
+      "zh": "这是四月二十八日的并列恶作剧菜单。失败的选项会回到本菜单；“算了”可以离开。",
+      "en": "This is the April 28 parallel prank menu. Failed options return here; “Just leave it” exits.",
+      "ja": "4月28日の並列悪戯メニューです。失敗した選択肢はここに戻り、「やめておく」で離れられます。"
+    },
+    "choices": {
+      "17001020": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
+      "17001030": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
+      "17001040": { "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
+      "17001050": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
+      "04015080": { "zh": "离开菜单（略去）", "en": "Leaves the menu (quit)", "ja": "メニューを離れる（略去）" }
+    }
+  },
+  "1009:54": {
+    "note": {
+      "zh": "四月三十日的并列恶作剧菜单。失败的选项会回到本菜单；给风子吃早苗的面包是当日的特殊恶作剧。",
+      "en": "The April 30 parallel prank menu. Failed options return here; feeding Fuuko Sanae’s bread is the day’s special prank.",
+      "ja": "4月30日の並列悪戯メニューです。失敗した選択肢はここに戻り、早苗のパンを食べさせるのが当日の特殊な悪戯です。"
+    },
+    "choices": {
+      "17001020": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
+      "17001030": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
+      "17001040": { "zh": "失败，返回本菜单", "en": "Fails; returns to this menu", "ja": "失敗。このメニューに戻る" },
+      "17001050": { "zh": "前进/达成", "en": "Advance / complete", "ja": "進行／達成" },
+      "04016300": { "zh": "特殊恶作剧（面包）", "en": "Special prank (bread)", "ja": "特殊な悪戯（パン）" }
+    }
+  }
+}

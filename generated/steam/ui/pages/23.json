@@ -1,0 +1,468 @@
+{
+  "page": 23,
+  "nodes": {
+    "p23_box_1_0": {
+      "guide": "24日，朋也面对哭泣的渚",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 23,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "24th: Tomoya faces a tearful Nagisa",
+          "ja": "24日、泣いている渚を前に"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_11_0": {
+      "guide": "24日，朋也面对哭泣的渚",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 23,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "24th: Tomoya faces a tearful Nagisa",
+          "ja": "24日、泣いている渚を前に"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_13_0": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 23,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_13_1": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 23,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_15_0": {
+      "guide": "男生们关于幽灵的话题（一）",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The boys talk about a ghost (1)",
+          "ja": "男子たちの幽霊話（1）"
+        },
+        "comment": {
+          "title": {
+            "en": "The boys talk about a ghost (1)",
+            "ja": "男子たちの幽霊話（1）"
+          },
+          "summary": {
+            "en": "As Tomoya tries to get Nagisa away from Sunohara, he notices a few boys watching them from down the hall.",
+            "ja": "渚を連れて春原の追及をかわそうとした朋也は、廊下の向こうから男子生徒が数人、こちらを見ているのに気づく。"
+          },
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p23_box_15_2": {
+      "guide": "男生们关于幽灵的话题（二）",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The boys talk about a ghost (2)",
+          "ja": "男子生徒たちの幽霊話（二）"
+        },
+        "comment": {
+          "title": {
+            "en": "The boys talk about a ghost (2)",
+            "ja": "男子生徒たちの幽霊話（二）"
+          },
+          "summary": {
+            "en": "On his way home after school, Tomoya spots some boys watching from the far end of the hallway.",
+            "ja": "放課後、帰ろうとした朋也は、廊下の向こうからこちらを見ている男子生徒たちに気づく。"
+          },
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p23_box_16_0": {
+      "guide": "问问看他们",
+      "zh": "去问个清楚",
+      "ja": "訊いてみる",
+      "en": "Ask them what's wrong",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": "seen6426.ss",
+      "line": 544,
+      "serial": "18057630",
+      "index": 1,
+      "parentId": "p23_box_15_0",
+      "menuId": "23:p23_box_15_0:6426:542",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Ask them what's wrong",
+          "ja": "訊いてみる"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_16_1": {
+      "guide": "赶路要紧",
+      "zh": "匆忙离开",
+      "ja": "先を急ぐ",
+      "en": "Rush ahead",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": "seen6426.ss",
+      "line": 543,
+      "serial": "18057620",
+      "index": 0,
+      "parentId": "p23_box_15_0",
+      "menuId": "23:p23_box_15_0:6426:542",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Rush ahead",
+          "ja": "先を急ぐ"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_16_2": {
+      "guide": "问问看他们",
+      "zh": "去问个清楚",
+      "ja": "訊いてみる",
+      "en": "Ask them what's wrong",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": "seen6444.ss",
+      "line": 393,
+      "serial": "18108800",
+      "index": 0,
+      "parentId": "p23_box_15_2",
+      "menuId": "23:p23_box_15_2:6444:392",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Ask them what's wrong",
+          "ja": "訊いてみる"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_16_3": {
+      "guide": "不感兴趣",
+      "zh": "没兴趣",
+      "ja": "興味ない",
+      "en": "I'm not interested",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": "seen6444.ss",
+      "line": 394,
+      "serial": "18108810",
+      "index": 1,
+      "parentId": "p23_box_15_2",
+      "menuId": "23:p23_box_15_2:6444:392",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p23_box_3_0": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 23,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_5_0": {
+      "guide": "走廊中第N次遇到风子",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yet another encounter with Fuko in the hallway",
+          "ja": "廊下で何度目かの風子との遭遇"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_6_0": {
+      "guide": "叫住她",
+      "zh": "叫住她",
+      "ja": "呼びとめる",
+      "en": "Call out to it",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": "seen6425.ss",
+      "line": 1103,
+      "serial": "18052120",
+      "index": 0,
+      "parentId": "p23_box_5_0",
+      "menuId": "23:p23_box_5_0:6425:1102",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Call out to it",
+          "ja": "呼び止める"
+        },
+        "comment": null
+      }
+    },
+    "p23_box_6_1": {
+      "guide": "暂时不管她",
+      "zh": "随她去",
+      "ja": "放っておく",
+      "en": "Do nothing",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 23,
+      "scene": "seen6425.ss",
+      "line": 1104,
+      "serial": "18052130",
+      "index": 1,
+      "parentId": "p23_box_5_0",
+      "menuId": "23:p23_box_5_0:6425:1102",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    }
+  },
+  "menus": [
+    {
+      "id": "23:p23_box_15_2:6444:392",
+      "scriptMenuId": "6444:392",
+      "page": 23,
+      "parentId": "p23_box_15_2",
+      "scene": "seen6444.ss",
+      "menuLine": 392,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p23_box_16_2",
+          "guide": "问问看他们",
+          "serial": "18108800",
+          "index": 0,
+          "zh": "去问个清楚",
+          "ja": "訊いてみる",
+          "en": "Ask them what's wrong",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p23_box_16_3",
+          "guide": "不感兴趣",
+          "serial": "18108810",
+          "index": 1,
+          "zh": "没兴趣",
+          "ja": "興味ない",
+          "en": "I'm not interested",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "23:p23_box_15_0:6426:542",
+      "scriptMenuId": "6426:542",
+      "page": 23,
+      "parentId": "p23_box_15_0",
+      "scene": "seen6426.ss",
+      "menuLine": 542,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p23_box_16_1",
+          "guide": "赶路要紧",
+          "serial": "18057620",
+          "index": 0,
+          "zh": "匆忙离开",
+          "ja": "先を急ぐ",
+          "en": "Rush ahead",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p23_box_16_0",
+          "guide": "问问看他们",
+          "serial": "18057630",
+          "index": 1,
+          "zh": "去问个清楚",
+          "ja": "訊いてみる",
+          "en": "Ask them what's wrong",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "23:p23_box_5_0:6425:1102",
+      "scriptMenuId": "6425:1102",
+      "page": 23,
+      "parentId": "p23_box_5_0",
+      "scene": "seen6425.ss",
+      "menuLine": 1102,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p23_box_6_0",
+          "guide": "叫住她",
+          "serial": "18052120",
+          "index": 0,
+          "zh": "叫住她",
+          "ja": "呼びとめる",
+          "en": "Call out to it",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p23_box_6_1",
+          "guide": "暂时不管她",
+          "serial": "18052130",
+          "index": 1,
+          "zh": "随她去",
+          "ja": "放っておく",
+          "en": "Do nothing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

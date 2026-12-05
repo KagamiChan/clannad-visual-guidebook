@@ -164,7 +164,7 @@ Conversion baseline — generated/pages/18.json p18_box_14_0.comment.optionGroup
 
 Save 19 shows both April 23 choices and two distinct Kyou warehouse spell variants. The page does not establish the intended bitmap in this guide or its A/B terminology. [Classified as PC game; exact PC build unspecified](https://w.atwiki.jp/erogem/pages/107.html)
 
-Decision — Partially corrected in the modern edition: first row 00010000 → 01010000 (adds the warehouse/Spell bit); the second row remains 01010000 with its original FakeGF bit.
+Decision — Added the warehouse icon to “Follow her” (00010000 → 01010000). Both rows retain the fake-girlfriend icon. On “Follow her”, the choice affects eligibility indirectly. Accepting Kyou’s next-day offer leaves the route. Refusing it sets a flag that sends players who choose Ryou back to the candidate menu. On “Run”, Ryou remains available. See `seen3423.ss:403,747`, `seen0424.ss:904–908`, `seen3424.ss:1483,1559` and `seen7400.ss:358–363,654`.
 
 ### B12 · P18 · `p18_header`
 
@@ -487,3 +487,54 @@ Counts cover all source node objects retained for the manual or story. Edges are
 | P68 | C | PASS | 32 | 39 | 0 | 4 / 4 | 0 | PASS | — | PASS | — | PASS | — |
 
 P00 has directory entries and six source boards. P01 has a separate legend and prologue; only the prologue contributes story edges. The legend’s sample comment and badges are included in the P01 counts.
+
+## Script-audit corrections (Steam build 6751983)
+
+These are modern-layer corrections established by the independent script audit, not 2008 proofreading errata. The original manuscript text and page scripts remain untouched; each change is recorded under `page.scriptCorrections` in `generated/pages/*.json` and `generated/validation-report.json`, with the script anchors below. The player-visible guide uses the corrected text and, where relevant, a trilingual `scriptNote`.
+
+| ID | Page / node | Original | Corrected / visible result | Script anchor |
+| --- | --- | --- | --- | --- |
+| S01 | P11 `p11_box_11_2` | 去资料室 | 回家 (00034120) | seen0419.ss:399–407,498–516 |
+| S02 | P49 `p49_box_21_1` | “找人来装扮自己”升级/达成 | “替换聊天对象”返回本菜单（未完成） | seen1006.ss:549–565; seen1426.ss:1942 |
+| S04 | P49 `p49_box_22_1` | “偷换掉风子怀里的雕刻”升级/达成 | “替换怀中雕刻”返回本菜单（未完成） | seen1006.ss:568–583; seen1426.ss:1942 |
+| S05 | P50 `p50_box_12_0` | 24日，风子陷入幻想（四） | 4月28日是否进入恶作剧选项菜单 | seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19 |
+| S06 | P50 `p50_box_14_0` | 24日分支 / 不去管她 | 4月28日未进入恶作剧选项菜单，则直接进入面包剧情 | same |
+| S07 | P50 `p50_box_20_1` | 4项常规恶作剧全部达成 → 风子大师 | 风子使；4/27鼻子 + 4/30揉鼻子后升格为风子大师 | seen1009.ss:570–579; seen1427.ss:484–515; seen1430.ss:1722–1819 |
+| S20 | P50 `p50_box_14_0` | 4项全成则成为风子大师 | 4项全成获得风子使 | same |
+| S21 | P50 `p50_box_20_1` | 成为风子召唤使 | 成为风子大师 | seen1430.ss:1722–1819 |
+| S22 | P50 `p50_box_22_0` | “风子召唤使”达成 | “风子大师”达成 | seen1430.ss:1722–1819 |
+| S08/S09 | P61 `p61_box_17_1` / `17_2` | 2分 / 1分败北 | 1分 / 2分败北 (swapped) | seen0428.ss:918,1362,1601–1639; seen0429.ss:924–1073,4257–4510,4780–4835 |
+| S10 | P58 `p58_box_3_0` | 说明 | 拜托她 (18079750) | seen6428.ss:3670–3673 |
+| S11 | P64 `p64_box_3_0` | “光”获得数大于11 | 大于等于11 | seen6800.ss:10667,10724–10728 |
+| S12 | P65 `p65_box_1_1` | 不去管她 | 不对 (19040840) | seen6800.ss:11028–11031 |
+| S13 | P65 `p65_box_19_0` | 6月5日 | 5月12日 | seen6800.ss:6470–6476,6560–6564 |
+| S14 | P68 `p68_box_19_1` | 让渚一起去 | 让渚一个人去 (14010590) | seen7100.ss:2729–2732 |
+| S15 | P25 `p25_box_9_1` | 24日，有智代的陪同 | 21日与智代共进午餐（24日判定） | seen0424.ss:205 |
+| S16 | P25 `p25_box_10_0/1` | 24日有新实时菜单 | 确认 4/21 午餐菜单的历史回顾：seen2421.ss:346，05015470/05015480；4/24 只读 4/21 午餐标记 | seen2421.ss:346; seen0424.ss:205 |
+| S17 | P29 `p29_box_13_0` | 16日，宿舍走廊遇见美佐枝 | 18日，美佐枝的猫事件入口 | seen0420.ss:142–145; seen0418.ss:636 |
+| S18 | P29 `p29_box_14_0/1` | 16日/无唯一serial | 确认 4/18 走廊菜单的历史回顾：seen0418.ss:636，00031770/00031780；猫事件另需 4/20 宿舍访问 | seen0418.ss:636; seen0420.ss:142–145 |
+| S19 | P46 `p46_box_10_0/16_0/16_3` | — | 三语注释 + 双见证：seen0423.ss:795 与 seen6423.ss:1113 | seen0423.ss:795–798; seen6423.ss:1113–1116 |
+| S23 | P26 `p26_box_1_0` | 第二个理由（一） | 第二个理由（二） | page26.js:5 |
+| S24 | P42 `p42_box_2_1/3_0` | — | 告白先+1再判>5；还是算了直接进入绅士嘱托 | seen4505.ss:184–186,300,753 |
+| S25 | P42 edges | 2_0→3_0; 2_1→8_0 | 2_0→5_0; 2_1→3_0 (adjudicated edges) | seen4505.ss:184–186,300,753 |
+| S26 | P12 `p12_box_7_0` | “跟他过去…再看一会儿、帮忙”可进入胜平线 | 4/20跟他过去→见芳野；4/21车祸后归还简历才继续胜平支线；帮助芳野是胜平GOOD ENDING前提，不是进线条件 | seen7600.ss:235–272,7563,7855–7857 |
+| S27 | P19 `p19_box_7_0/13_0` | — | 三语注释：咒语须实际遇见渚，智代可能抢先 | seen5423.ss:596–652,752; seen7400.ss:670–682 |
+| S28 | P39 `p39_box_6_2` | 只有不触发21日分支才会出现考虑古河 | 4/21食堂 + 4/23咒语遇渚可恢复渚候选 | seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682 |
+| S29 | P43 `p43_box_6_0/6_1/8_1/10_0` | 三条非坏结局略过/无条件进入4/27 | 三语注释 + `referencedMenus` 显示4/26风子恶作剧（五）条件菜单 | seen1426.ss:1396,1697,1942; seen1006.ss:7–52 |
+| S30 | P46 `p46_box_10_0` | 抱住后3次 / 不抱2次 | 抱住后2次（23–24日）/ 不抱3次（23–25日） | seen6424.ss:195; seen6425.ss:668–1424,1102 |
+| S31 | P19 `p19_box_2_0` | 空教室替代线与戏剧部承诺并列 | 三语注释：两者不能同时成立；禁断线要求已答应戏剧部 | seen0417.ss:1793–1932; seen0421.ss:405–484 |
+| S32 | P19 `p19_box_7_0` | 21日初遇写成有分支 | 21日初遇无分支，22日才出现分支 | seen5421.ss:675; seen5422.ss:49 |
+| S33 | P21 `p21_box_7_0` | 智代攻略 P27～P51 | P27～P29（P30为64HIT） | claims-audit P21 |
+| S34 | P49 `p49_box_21_0` asideNotes | “找人来装扮自己”升级/达成 | “替换聊天对象”返回本菜单（未完成）；同步 section 显示 | seen1006.ss:549–565 |
+| S35 | P49 `p49_box_22_0` asideNotes | “偷换掉风子怀里的雕刻”升级/达成 | “替换怀中雕刻”返回本菜单（未完成）；同步 section 显示 | seen1006.ss:568–583 |
+
+The guide also retains two separate witness sets that must not be collapsed:
+
+- **P46**: the April 23 hallway choice text appears in both `seen0423.ss:795` (common) and `seen6423.ss:1113` (Nagisa) with different serials. Both are retained as witnesses; identical text is not an absent official translation.
+- **P53**: the final-shot partner option has five official wording variants (智代, 芳野祐介, 美佐枝, 大叔/秋生, 杏). The guide draws 杏; all five are retained in the menu’s `variants` field.
+
+**P49 parallel menu.** The Steam scene presents the prank options as one parallel menu. Failed options return to the menu; the extra fifth option `04013310 算了` leaves. The compact page exposes the menu under its own `parentId` with `extra: true` and per-choice `outcome`; the manuscript’s vertical cards are a record order, not a forced sequence.
+
+**P50 titles.** Four regular pranks earn `风子使`; the hidden promotion to `风子大师` requires the April 27 nose prank, the actual April 30 “rub her nose” choice, and the `风子使` title. The final terminal label is `风子大师`, not `风子召唤使`.
+
+**P43 conditional menu.** The three non-bad branches reach the April 26 Fuko prank menu only if an actual prank was performed on April 24 or 25; otherwise they go directly to April 27. The modern page keeps the direct 4/27 continuation and exposes the conditional menu as `referencedMenus` plus a trilingual note.

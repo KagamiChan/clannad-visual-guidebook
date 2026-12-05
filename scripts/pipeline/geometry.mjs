@@ -124,7 +124,12 @@ export function assertEdgeSets(pages) {
   const audit = auditEdgeSets(pages)
   assert.deepEqual(
     audit.originalOnly,
-    ['p57_box_4_0-p57_box_5_0', 'p57_box_4_0-p57_box_5_1'],
+    [
+      'p42_box_2_0-p42_box_3_0',
+      'p42_box_2_1-p42_box_8_0',
+      'p57_box_4_0-p57_box_5_0',
+      'p57_box_4_0-p57_box_5_1',
+    ],
     'Unexpected manuscript-only edges: ' + audit.originalOnly.join(', '),
   )
   assert.deepEqual(
@@ -132,6 +137,8 @@ export function assertEdgeSets(pages) {
     [
       'p21_box_16_1-p21_box_19_0',
       'p22_box_1_1-p22_box_5_0',
+      'p42_box_2_0-p42_box_5_0',
+      'p42_box_2_1-p42_box_3_0',
       'p57_box_4_1-p57_box_5_0',
       'p57_box_4_1-p57_box_5_1',
       'p61_box_2_0-p61_box_3_0',

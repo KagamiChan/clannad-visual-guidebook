@@ -1,0 +1,378 @@
+{
+  "page": 4,
+  "nodes": {
+    "p4_box_0_0": {
+      "guide": "15日，回想起庭院中的少女",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 4,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "15th: remembering the girl in the courtyard",
+          "ja": "15日、中庭の少女を思い出す"
+        },
+        "comment": null
+      }
+    },
+    "p4_box_2_0": {
+      "guide": "15日，面对泪水打转的椋",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 4,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "15th: Ryou is on the verge of tears",
+          "ja": "15日：涙ぐむ椋を前にして"
+        },
+        "comment": null
+      }
+    },
+    "p4_box_4_0": {
+      "guide": "早晨对古河的约定",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The promise made to Furukawa this morning",
+          "ja": "朝、古河と交わした約束"
+        },
+        "comment": null
+      }
+    },
+    "p4_box_5_0": {
+      "guide": "跑去买",
+      "zh": "跑去买",
+      "ja": "走って買いにいく",
+      "en": "Run to buy a sandwich",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": "seen0416.ss",
+      "line": 589,
+      "serial": "00015250",
+      "index": 0,
+      "parentId": "p4_box_4_0",
+      "menuId": "4:p4_box_4_0:0416:588",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p4_box_5_1": {
+      "guide": "用不着那么做",
+      "zh": "没必要那么上心",
+      "ja": "そこまですることはない",
+      "en": "No reason to make that much of an effort",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": "seen0416.ss",
+      "line": 590,
+      "serial": "00015260",
+      "index": 1,
+      "parentId": "p4_box_4_0",
+      "menuId": "4:p4_box_4_0:0416:588",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p4_box_6_0": {
+      "guide": "古河重新创立话剧社",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Furukawa restarts the drama club",
+          "ja": "古河が演劇部を再建する"
+        },
+        "comment": {
+          "title": {
+            "en": "Furukawa restarts the drama club",
+            "ja": "古河が演劇部を再建する"
+          },
+          "summary": {
+            "en": "Nagisa resolves to pick herself up and pursue her dream of rebuilding the disbanded drama club. But she needs Tomoya's help.",
+            "ja": "渚は気を取り直し、夢だった演劇部の再建に乗り出そうと決意する。そのためには朋也の力が必要だ。"
+          },
+          "caution": null,
+          "eventNote": {
+            "en": "Nagisa appears in the gym storage room event",
+            "ja": "渚が体育倉庫イベントに登場"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p4_box_7_0": {
+      "guide": "让她一个人做",
+      "zh": "让她自己解决",
+      "ja": "ひとりでやらせる",
+      "en": "Make her do it alone",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": "seen0416.ss",
+      "line": 1172,
+      "serial": "00017620",
+      "index": 1,
+      "parentId": "p4_box_6_0",
+      "menuId": "4:p4_box_6_0:0416:1170",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Make her do it alone",
+          "ja": "ひとりでやらせる"
+        },
+        "comment": null
+      }
+    },
+    "p4_box_7_1": {
+      "guide": "帮忙",
+      "zh": "帮忙",
+      "ja": "手伝う",
+      "en": "Help",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": "seen0416.ss",
+      "line": 1171,
+      "serial": "00017610",
+      "index": 0,
+      "parentId": "p4_box_6_0",
+      "menuId": "4:p4_box_6_0:0416:1170",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Help",
+          "ja": "手伝う"
+        },
+        "comment": null
+      }
+    },
+    "p4_box_8_0": {
+      "guide": "古河的提议「住到我家来」",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Furukawa's invitation: “Come live at my house”",
+          "ja": "古河の提案「うちに住んでください」"
+        },
+        "comment": null
+      }
+    },
+    "p4_box_9_0": {
+      "guide": "怎么可以这样",
+      "zh": "不能这么做",
+      "ja": "そんなわけにはいかない",
+      "en": "I couldn't possibly",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": "seen6416.ss",
+      "line": 1588,
+      "serial": "18005840",
+      "index": 1,
+      "parentId": "p4_box_8_0",
+      "menuId": "4:p4_box_8_0:6416:1586",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p4_box_9_1": {
+      "guide": "想这么做",
+      "zh": "我想试试",
+      "ja": "そうしたい",
+      "en": "I would",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 4,
+      "scene": "seen6416.ss",
+      "line": 1587,
+      "serial": "18005830",
+      "index": 0,
+      "parentId": "p4_box_8_0",
+      "menuId": "4:p4_box_8_0:6416:1586",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    }
+  },
+  "menus": [
+    {
+      "id": "4:p4_box_4_0:0416:588",
+      "scriptMenuId": "0416:588",
+      "page": 4,
+      "parentId": "p4_box_4_0",
+      "scene": "seen0416.ss",
+      "menuLine": 588,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p4_box_5_0",
+          "guide": "跑去买",
+          "serial": "00015250",
+          "index": 0,
+          "zh": "跑去买",
+          "ja": "走って買いにいく",
+          "en": "Run to buy a sandwich",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p4_box_5_1",
+          "guide": "用不着那么做",
+          "serial": "00015260",
+          "index": 1,
+          "zh": "没必要那么上心",
+          "ja": "そこまですることはない",
+          "en": "No reason to make that much of an effort",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "4:p4_box_6_0:0416:1170",
+      "scriptMenuId": "0416:1170",
+      "page": 4,
+      "parentId": "p4_box_6_0",
+      "scene": "seen0416.ss",
+      "menuLine": 1170,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p4_box_7_1",
+          "guide": "帮忙",
+          "serial": "00017610",
+          "index": 0,
+          "zh": "帮忙",
+          "ja": "手伝う",
+          "en": "Help",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p4_box_7_0",
+          "guide": "让她一个人做",
+          "serial": "00017620",
+          "index": 1,
+          "zh": "让她自己解决",
+          "ja": "ひとりでやらせる",
+          "en": "Make her do it alone",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "4:p4_box_8_0:6416:1586",
+      "scriptMenuId": "6416:1586",
+      "page": 4,
+      "parentId": "p4_box_8_0",
+      "scene": "seen6416.ss",
+      "menuLine": 1586,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p4_box_9_1",
+          "guide": "想这么做",
+          "serial": "18005830",
+          "index": 0,
+          "zh": "我想试试",
+          "ja": "そうしたい",
+          "en": "I would",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p4_box_9_0",
+          "guide": "怎么可以这样",
+          "serial": "18005840",
+          "index": 1,
+          "zh": "不能这么做",
+          "ja": "そんなわけにはいかない",
+          "en": "I couldn't possibly",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

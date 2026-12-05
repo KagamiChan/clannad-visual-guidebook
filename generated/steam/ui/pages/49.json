@@ -1,0 +1,1420 @@
+{
+  "page": 49,
+  "nodes": {
+    "p49_box_0_0": {
+      "guide": "风子大师（四）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko Master (4)",
+          "ja": "風子マスター（4）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_0_1": {
+      "guide": "23日，风子陷入幻想（三）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "23rd: Fuko drifts off (3)",
+          "ja": "23日、風子が自分の世界に入り込む（3）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_1_0": {
+      "guide": "恶作剧",
+      "zh": "捉弄她",
+      "ja": "悪戯をする",
+      "en": "Time for a prank",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 49,
+      "scene": "seen1003.ss",
+      "line": 70,
+      "serial": "04001730",
+      "index": 0,
+      "parentId": "p49_box_0_1",
+      "menuId": "49:p49_box_0_1:1003:69",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Prank",
+          "ja": "いたずら"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_1_1": {
+      "guide": "不去管她",
+      "zh": "放着她不管",
+      "ja": "置いていく",
+      "en": "Just leave her here",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 49,
+      "scene": "seen1003.ss",
+      "line": 71,
+      "serial": "04001740",
+      "index": 1,
+      "parentId": "p49_box_0_1",
+      "menuId": "49:p49_box_0_1:1003:69",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Do nothing",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_10_0": {
+      "guide": "恶作剧",
+      "zh": "捉弄她",
+      "ja": "悪戯をする",
+      "en": "Time for a prank",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 276,
+      "serial": "04004850",
+      "index": 0,
+      "parentId": "p49_box_9_1",
+      "menuId": "49:p49_box_9_1:1004:275",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Prank",
+          "ja": "いたずら"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_10_1": {
+      "guide": "不去管她",
+      "zh": "放着她不管",
+      "ja": "置いていく",
+      "en": "Just leave her here",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 277,
+      "serial": "04004860",
+      "index": 1,
+      "parentId": "p49_box_9_1",
+      "menuId": "49:p49_box_9_1:1004:275",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Do nothing",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_11_0": {
+      "guide": "风子恶作剧（四）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Playing a prank on Fuko (4)",
+          "ja": "風子へのいたずら（四）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_12_0": {
+      "guide": "让风子用鼻子喝果汁",
+      "zh": "用鼻子喝饮料",
+      "ja": "鼻からジュースを飲ませる",
+      "en": "Make her drink juice with her nose",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1005.ss",
+      "line": 126,
+      "serial": "17001020",
+      "index": 0,
+      "parentId": "p49_box_11_0",
+      "menuId": "49:p49_box_11_0:1005:125",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Make her drink juice with her nose",
+          "ja": "鼻からジュースを飲ませる"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_12_1": {
+      "guide": "“让风子用鼻子喝果汁”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Make her drink juice with her nose” level up / complete",
+          "ja": "「鼻からジュースを飲ませる」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_13_0": {
+      "guide": "把风子带到别处去",
+      "zh": "丢到别的地方",
+      "ja": "どこかに置いてくる",
+      "en": "Put her around somewhere",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1005.ss",
+      "line": 127,
+      "serial": "17001030",
+      "index": 1,
+      "parentId": "p49_box_11_0",
+      "menuId": "49:p49_box_11_0:1005:125",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Put her around somewhere",
+          "ja": "どこかに置いてくる"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_13_1": {
+      "guide": "“把风子带到别处去”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Put her around somewhere” level up / complete",
+          "ja": "「どこかに置いてくる」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_14_0": {
+      "guide": "找人来装扮自己",
+      "zh": "替换聊天对象",
+      "ja": "話している相手をすり替える",
+      "en": "Switch the person she's talking to",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1005.ss",
+      "line": 128,
+      "serial": "17001040",
+      "index": 2,
+      "parentId": "p49_box_11_0",
+      "menuId": "49:p49_box_11_0:1005:125",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“找人来装扮自己”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Switch the person she's talking to",
+          "ja": "話している相手をすり替える"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_14_1": {
+      "guide": "“找人来装扮自己”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Switch the person she's talking to” level up / complete",
+          "ja": "「話している相手をすり替える」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_15_0": {
+      "guide": "偷换掉风子怀里的雕刻",
+      "zh": "替换怀中雕刻",
+      "ja": "抱いている彫刻をすり替える",
+      "en": "Switch the carving she's holding",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1005.ss",
+      "line": 129,
+      "serial": "17001050",
+      "index": 3,
+      "parentId": "p49_box_11_0",
+      "menuId": "49:p49_box_11_0:1005:125",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Switch the carving she's holding",
+          "ja": "抱いている彫刻をすり替える"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_15_1": {
+      "guide": "“偷换掉风子怀里的雕刻”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Switch the carving she's holding” level up / complete",
+          "ja": "「抱いている彫刻をすり替える」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_16_0": {
+      "guide": "风子大师（六）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko Master (6)",
+          "ja": "風子マスター（6）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_16_1": {
+      "guide": "24日，风子陷入幻想（四）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "24th: Fuko drifts off (4)",
+          "ja": "24日：夢の世界に入る風子（4）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_17_0": {
+      "guide": "恶作剧",
+      "zh": "捉弄她",
+      "ja": "悪戯をする",
+      "en": "Time for a prank",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 276,
+      "serial": "04004850",
+      "index": 0,
+      "parentId": "p49_box_16_1",
+      "menuId": "49:p49_box_16_1:1004:275",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Prank",
+          "ja": "いたずら"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_17_1": {
+      "guide": "不去管她",
+      "zh": "放着她不管",
+      "ja": "置いていく",
+      "en": "Just leave her here",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 277,
+      "serial": "04004860",
+      "index": 1,
+      "parentId": "p49_box_16_1",
+      "menuId": "49:p49_box_16_1:1004:275",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Do nothing",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_18_0": {
+      "guide": "风子恶作剧（五）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko's prank (5)",
+          "ja": "風子のいたずら（5）"
+        },
+        "comment": {
+          "title": {
+            "en": "Fuko's prank (5)",
+            "ja": "風子のいたずら（5）"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p49_box_19_0": {
+      "guide": "让风子用鼻子喝果汁",
+      "zh": "用鼻子喝饮料",
+      "ja": "鼻からジュースを飲ませる",
+      "en": "Make her drink juice with her nose",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1006.ss",
+      "line": 53,
+      "serial": "17001020",
+      "index": 0,
+      "parentId": "p49_box_18_0",
+      "menuId": "49:p49_box_18_0:1006:52",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Make her drink juice with her nose",
+          "ja": "鼻からジュースを飲ませる"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_19_1": {
+      "guide": "“让风子用鼻子喝果汁”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Make her drink juice with her nose” level up / complete",
+          "ja": "「鼻からジュースを飲ませる」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_2_0": {
+      "guide": "风子陷入幻想（四）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko drifts off (4)",
+          "ja": "風子が自分の世界に入り込む（4）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_20_0": {
+      "guide": "把风子带到别处去",
+      "zh": "丢到别的地方",
+      "ja": "どこかに置いてくる",
+      "en": "Put her around somewhere",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1006.ss",
+      "line": 54,
+      "serial": "17001030",
+      "index": 1,
+      "parentId": "p49_box_18_0",
+      "menuId": "49:p49_box_18_0:1006:52",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Put her around somewhere",
+          "ja": "どこかに置いてくる"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_20_1": {
+      "guide": "“把风子带到别处去”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Put her around somewhere” level up / complete",
+          "ja": "「どこかに置いてくる」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_21_0": {
+      "guide": "找人来装扮自己",
+      "zh": "替换聊天对象",
+      "ja": "話している相手をすり替える",
+      "en": "Switch the person she's talking to",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1006.ss",
+      "line": 55,
+      "serial": "17001040",
+      "index": 2,
+      "parentId": "p49_box_18_0",
+      "menuId": "49:p49_box_18_0:1006:52",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“替换聊天对象”返回本菜单（未完成）"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Switch the person she's talking to",
+          "ja": "話している相手をすり替える"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_21_1": {
+      "guide": "“替换聊天对象”返回本菜单（未完成）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Switch the person she's talking to” returns to this menu (not completed)",
+          "ja": "「話している相手をすり替える」はこのメニューに戻る（未達成）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_22_0": {
+      "guide": "偷换掉风子怀里的雕刻",
+      "zh": "替换怀中雕刻",
+      "ja": "抱いている彫刻をすり替える",
+      "en": "Switch the carving she's holding",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1006.ss",
+      "line": 56,
+      "serial": "17001050",
+      "index": 3,
+      "parentId": "p49_box_18_0",
+      "menuId": "49:p49_box_18_0:1006:52",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“替换怀中雕刻”返回本菜单（未完成）"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Switch the carving she's holding",
+          "ja": "抱いている彫刻をすり替える"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_22_1": {
+      "guide": "“替换怀中雕刻”返回本菜单（未完成）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Switch the carving she's holding” returns to this menu (not completed)",
+          "ja": "「抱いている彫刻をすり替える」はこのメニューに戻る（未達成）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_3_0": {
+      "guide": "恶作剧",
+      "zh": "捉弄她",
+      "ja": "悪戯をする",
+      "en": "Time for a prank",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 276,
+      "serial": "04004850",
+      "index": 0,
+      "parentId": "p49_box_2_0",
+      "menuId": "49:p49_box_2_0:1004:275",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Prank",
+          "ja": "いたずら"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_3_1": {
+      "guide": "不去管她",
+      "zh": "放着她不管",
+      "ja": "置いていく",
+      "en": "Just leave her here",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 277,
+      "serial": "04004860",
+      "index": 1,
+      "parentId": "p49_box_2_0",
+      "menuId": "49:p49_box_2_0:1004:275",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Do nothing",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_4_0": {
+      "guide": "风子恶作剧（三）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Pranking Fuko (3)",
+          "ja": "風子へのいたずら（3）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_5_0": {
+      "guide": "让风子用鼻子喝果汁",
+      "zh": "用鼻子喝饮料",
+      "ja": "鼻からジュースを飲ませる",
+      "en": "Make her drink juice with her nose",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 293,
+      "serial": "17001020",
+      "index": 0,
+      "parentId": "p49_box_4_0",
+      "menuId": "49:p49_box_4_0:1004:292",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“让风子用鼻子喝果汁”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Make her drink juice with her nose",
+          "ja": "鼻からジュースを飲ませる"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_5_1": {
+      "guide": "“让风子用鼻子喝果汁”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Make her drink juice with her nose” level up / complete",
+          "ja": "「鼻からジュースを飲ませる」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_6_0": {
+      "guide": "把风子带到别处去",
+      "zh": "丢到别的地方",
+      "ja": "どこかに置いてくる",
+      "en": "Put her around somewhere",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 294,
+      "serial": "17001030",
+      "index": 1,
+      "parentId": "p49_box_4_0",
+      "menuId": "49:p49_box_4_0:1004:292",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“把风子带到别处去”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Put her around somewhere",
+          "ja": "どこかに置いてくる"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_6_1": {
+      "guide": "“把风子带到别处去”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Put her around somewhere” level up / complete",
+          "ja": "「どこかに置いてくる」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_7_0": {
+      "guide": "找人来装扮自己",
+      "zh": "替换聊天对象",
+      "ja": "話している相手をすり替える",
+      "en": "Switch the person she's talking to",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 295,
+      "serial": "17001040",
+      "index": 2,
+      "parentId": "p49_box_4_0",
+      "menuId": "49:p49_box_4_0:1004:292",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“找人来装扮自己”升级/达成"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Switch the person she's talking to",
+          "ja": "話している相手をすり替える"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_7_1": {
+      "guide": "“找人来装扮自己”升级/达成",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "“Switch the person she's talking to” level up / complete",
+          "ja": "「話している相手をすり替える」レベルアップ／達成"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_8_0": {
+      "guide": "偷换掉风子怀里的雕刻",
+      "zh": "替换怀中雕刻",
+      "ja": "抱いている彫刻をすり替える",
+      "en": "Switch the carving she's holding",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 49,
+      "scene": "seen1004.ss",
+      "line": 296,
+      "serial": "17001050",
+      "index": 3,
+      "parentId": "p49_box_4_0",
+      "menuId": "49:p49_box_4_0:1004:292",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": [
+        "“偷换掉风子怀里的雕刻”升级"
+      ],
+      "i18n": {
+        "text": {
+          "en": "Switch the carving she's holding",
+          "ja": "抱いている彫刻をすり替える"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_8_1": {
+      "guide": "“偷换掉风子怀里的雕刻”升级",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Level up “Switch the carving she's holding”",
+          "ja": "「抱いている彫刻をすり替える」がレベルアップ"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_9_0": {
+      "guide": "风子大师（五）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko Master (5)",
+          "ja": "風子マスター（5）"
+        },
+        "comment": null
+      }
+    },
+    "p49_box_9_1": {
+      "guide": "24日，风子陷入幻想（四）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 49,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "24th: Fuko drifts off (4)",
+          "ja": "24日：夢の世界に入る風子（4）"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "49:p49_box_18_0:1006:52",
+      "scriptMenuId": "1006:52",
+      "page": 49,
+      "parentId": "p49_box_18_0",
+      "scene": "seen1006.ss",
+      "menuLine": 52,
+      "role": "live-choice",
+      "note": {
+        "zh": "Steam 版把这几项作为同一个并列菜单：失败的恶作剧会回到本菜单重选，最后的“算了”可以离开。攻略图上的纵向卡片只是记录顺序，不代表必须连续选择。",
+        "en": "The Steam release presents these as one parallel menu: failed pranks return here for another choice, and the final “Just leave it” exits. The vertical cards in the guide record the options; they are not a forced sequence.",
+        "ja": "Steam 版ではこれらは一つの並列メニューです。失敗した悪戯はこのメニューに戻って選び直し、最後の「やめておく」で離れられます。攻略図の縦並びは記録順であり、連続して選ぶことを強制するものではありません。"
+      },
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p49_box_19_0",
+          "guide": "让风子用鼻子喝果汁",
+          "serial": "17001020",
+          "index": 0,
+          "zh": "用鼻子喝饮料",
+          "ja": "鼻からジュースを飲ませる",
+          "en": "Make her drink juice with her nose",
+          "extra": false,
+          "outcome": {
+            "zh": "前进/达成",
+            "en": "Advance / complete",
+            "ja": "進行／達成"
+          }
+        },
+        {
+          "nodeId": "p49_box_20_0",
+          "guide": "把风子带到别处去",
+          "serial": "17001030",
+          "index": 1,
+          "zh": "丢到别的地方",
+          "ja": "どこかに置いてくる",
+          "en": "Put her around somewhere",
+          "extra": false,
+          "outcome": {
+            "zh": "前进/达成",
+            "en": "Advance / complete",
+            "ja": "進行／達成"
+          }
+        },
+        {
+          "nodeId": "p49_box_21_0",
+          "guide": "找人来装扮自己",
+          "serial": "17001040",
+          "index": 2,
+          "zh": "替换聊天对象",
+          "ja": "話している相手をすり替える",
+          "en": "Switch the person she's talking to",
+          "extra": false,
+          "outcome": {
+            "zh": "失败，返回本菜单",
+            "en": "Fails; returns to this menu",
+            "ja": "失敗。このメニューに戻る"
+          }
+        },
+        {
+          "nodeId": "p49_box_22_0",
+          "guide": "偷换掉风子怀里的雕刻",
+          "serial": "17001050",
+          "index": 3,
+          "zh": "替换怀中雕刻",
+          "ja": "抱いている彫刻をすり替える",
+          "en": "Switch the carving she's holding",
+          "extra": false,
+          "outcome": {
+            "zh": "失败，返回本菜单",
+            "en": "Fails; returns to this menu",
+            "ja": "失敗。このメニューに戻る"
+          }
+        },
+        {
+          "nodeId": null,
+          "guide": null,
+          "serial": "04013310",
+          "index": 4,
+          "zh": "算了",
+          "ja": "やめる",
+          "en": "Just leave it",
+          "extra": true,
+          "outcome": {
+            "zh": "离开菜单（略去）",
+            "en": "Leaves the menu (quit)",
+            "ja": "メニューを離れる（略去）"
+          }
+        }
+      ]
+    },
+    {
+      "id": "49:p49_box_0_1:1003:69",
+      "scriptMenuId": "1003:69",
+      "page": 49,
+      "parentId": "p49_box_0_1",
+      "scene": "seen1003.ss",
+      "menuLine": 69,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p49_box_1_0",
+          "guide": "恶作剧",
+          "serial": "04001730",
+          "index": 0,
+          "zh": "捉弄她",
+          "ja": "悪戯をする",
+          "en": "Time for a prank",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_1_1",
+          "guide": "不去管她",
+          "serial": "04001740",
+          "index": 1,
+          "zh": "放着她不管",
+          "ja": "置いていく",
+          "en": "Just leave her here",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "49:p49_box_11_0:1005:125",
+      "scriptMenuId": "1005:125",
+      "page": 49,
+      "parentId": "p49_box_11_0",
+      "scene": "seen1005.ss",
+      "menuLine": 125,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p49_box_12_0",
+          "guide": "让风子用鼻子喝果汁",
+          "serial": "17001020",
+          "index": 0,
+          "zh": "用鼻子喝饮料",
+          "ja": "鼻からジュースを飲ませる",
+          "en": "Make her drink juice with her nose",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_13_0",
+          "guide": "把风子带到别处去",
+          "serial": "17001030",
+          "index": 1,
+          "zh": "丢到别的地方",
+          "ja": "どこかに置いてくる",
+          "en": "Put her around somewhere",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_14_0",
+          "guide": "找人来装扮自己",
+          "serial": "17001040",
+          "index": 2,
+          "zh": "替换聊天对象",
+          "ja": "話している相手をすり替える",
+          "en": "Switch the person she's talking to",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_15_0",
+          "guide": "偷换掉风子怀里的雕刻",
+          "serial": "17001050",
+          "index": 3,
+          "zh": "替换怀中雕刻",
+          "ja": "抱いている彫刻をすり替える",
+          "en": "Switch the carving she's holding",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "49:p49_box_16_1:1004:275",
+      "scriptMenuId": "1004:275",
+      "page": 49,
+      "parentId": "p49_box_16_1",
+      "scene": "seen1004.ss",
+      "menuLine": 275,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p49_box_17_0",
+          "guide": "恶作剧",
+          "serial": "04004850",
+          "index": 0,
+          "zh": "捉弄她",
+          "ja": "悪戯をする",
+          "en": "Time for a prank",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_17_1",
+          "guide": "不去管她",
+          "serial": "04004860",
+          "index": 1,
+          "zh": "放着她不管",
+          "ja": "置いていく",
+          "en": "Just leave her here",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "49:p49_box_2_0:1004:275",
+      "scriptMenuId": "1004:275",
+      "page": 49,
+      "parentId": "p49_box_2_0",
+      "scene": "seen1004.ss",
+      "menuLine": 275,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p49_box_3_0",
+          "guide": "恶作剧",
+          "serial": "04004850",
+          "index": 0,
+          "zh": "捉弄她",
+          "ja": "悪戯をする",
+          "en": "Time for a prank",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_3_1",
+          "guide": "不去管她",
+          "serial": "04004860",
+          "index": 1,
+          "zh": "放着她不管",
+          "ja": "置いていく",
+          "en": "Just leave her here",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "49:p49_box_9_1:1004:275",
+      "scriptMenuId": "1004:275",
+      "page": 49,
+      "parentId": "p49_box_9_1",
+      "scene": "seen1004.ss",
+      "menuLine": 275,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p49_box_10_0",
+          "guide": "恶作剧",
+          "serial": "04004850",
+          "index": 0,
+          "zh": "捉弄她",
+          "ja": "悪戯をする",
+          "en": "Time for a prank",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_10_1",
+          "guide": "不去管她",
+          "serial": "04004860",
+          "index": 1,
+          "zh": "放着她不管",
+          "ja": "置いていく",
+          "en": "Just leave her here",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "49:p49_box_4_0:1004:292",
+      "scriptMenuId": "1004:292",
+      "page": 49,
+      "parentId": "p49_box_4_0",
+      "scene": "seen1004.ss",
+      "menuLine": 292,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p49_box_5_0",
+          "guide": "让风子用鼻子喝果汁",
+          "serial": "17001020",
+          "index": 0,
+          "zh": "用鼻子喝饮料",
+          "ja": "鼻からジュースを飲ませる",
+          "en": "Make her drink juice with her nose",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_6_0",
+          "guide": "把风子带到别处去",
+          "serial": "17001030",
+          "index": 1,
+          "zh": "丢到别的地方",
+          "ja": "どこかに置いてくる",
+          "en": "Put her around somewhere",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_7_0",
+          "guide": "找人来装扮自己",
+          "serial": "17001040",
+          "index": 2,
+          "zh": "替换聊天对象",
+          "ja": "話している相手をすり替える",
+          "en": "Switch the person she's talking to",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p49_box_8_0",
+          "guide": "偷换掉风子怀里的雕刻",
+          "serial": "17001050",
+          "index": 3,
+          "zh": "替换怀中雕刻",
+          "ja": "抱いている彫刻をすり替える",
+          "en": "Switch the carving she's holding",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

@@ -1,0 +1,701 @@
+{
+  "page": 32,
+  "nodes": {
+    "p32_box_0_0": {
+      "guide": "有纪宁的咒语",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yukine's Spell",
+          "ja": "有紀寧のおまじない"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_0_1": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_1_0": {
+      "guide": "再看一会儿",
+      "zh": "再看一下",
+      "ja": "もう少し見ている",
+      "en": "I'll watch her just a bit more",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen1418.ss",
+      "line": 290,
+      "serial": "04021150",
+      "index": 1,
+      "parentId": "p32_box_0_1",
+      "menuId": "32:p32_box_0_1:1418:288",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I'll watch her just a bit more",
+          "ja": "もう少し見ている"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_1_1": {
+      "guide": "离开",
+      "zh": "转身离开",
+      "ja": "立ち去る",
+      "en": "Leave",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen1418.ss",
+      "line": 289,
+      "serial": "04021140",
+      "index": 0,
+      "parentId": "p32_box_0_1",
+      "menuId": "32:p32_box_0_1:1418:288",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave",
+          "ja": "立ち去る"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_10_0": {
+      "guide": "18日，宿舍走廊遇见美佐枝",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: meeting Misae in the dorm hallway",
+          "ja": "18日、寮の廊下で美佐枝に会う"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_10_1": {
+      "guide": "咒语游戏中遇到渚",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Meeting Nagisa during the spell game",
+          "ja": "おまじないで渚に出会う"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_11_0": {
+      "guide": "向她搭话",
+      "zh": "上前搭话",
+      "ja": "話しかける",
+      "en": "Talk to her",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen0418.ss",
+      "line": 637,
+      "serial": "00031770",
+      "index": 0,
+      "parentId": "p32_box_10_0",
+      "menuId": "32:p32_box_10_0:0418:636",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Talk to her",
+          "ja": "話しかける"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_11_1": {
+      "guide": "目送她离去",
+      "zh": "目送离开",
+      "ja": "見送る",
+      "en": "Watch as she leaves",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen0418.ss",
+      "line": 638,
+      "serial": "00031780",
+      "index": 1,
+      "parentId": "p32_box_10_0",
+      "menuId": "32:p32_box_10_0:0418:636",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Watch as she leaves",
+          "ja": "見送る"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_12_0": {
+      "guide": "咒语游戏中遇到美佐枝",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Meeting Misae during the charm game",
+          "ja": "おまじないで美佐枝に会う"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_12_1": {
+      "guide": "咒语游戏中遇到杏、椋",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Meeting Kyou and Ryou during the spell game",
+          "ja": "おまじないで杏と椋に出会う"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_2_0": {
+      "guide": "咒语游戏中遇到风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Meeting Fuko during the spell game",
+          "ja": "おまじないで風子に出会う"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_3_0": {
+      "guide": "18日，遇到困难的智代",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Tomoyo needs a hand",
+          "ja": "18日：困っている智代"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_4_0": {
+      "guide": "帮忙",
+      "zh": "帮她一把",
+      "ja": "助ける",
+      "en": "Help her",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen2418.ss",
+      "line": 698,
+      "serial": "05011280",
+      "index": 0,
+      "parentId": "p32_box_3_0",
+      "menuId": "32:p32_box_3_0:2418:697",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Help",
+          "ja": "手伝う"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_4_1": {
+      "guide": "甩开她的手",
+      "zh": "挣脱离开",
+      "ja": "腕を振りほどく",
+      "en": "Shake off her hand",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen2418.ss",
+      "line": 699,
+      "serial": "05011290",
+      "index": 1,
+      "parentId": "p32_box_3_0",
+      "menuId": "32:p32_box_3_0:2418:697",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Shake off her hand",
+          "ja": "手を振りほどく"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_5_0": {
+      "guide": "22日，回答了智代的询问",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "22nd: Answered Tomoyo’s question",
+          "ja": "22日：智代の問いに答えた"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_6_0": {
+      "guide": "添麻烦了",
+      "zh": "很烦人",
+      "ja": "迷惑だ",
+      "en": "You are bothering me",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen2422.ss",
+      "line": 266,
+      "serial": "05019500",
+      "index": 0,
+      "parentId": "p32_box_5_0",
+      "menuId": "32:p32_box_5_0:2422:265",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "You are bothering me",
+          "ja": "迷惑だ"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_6_1": {
+      "guide": "不，不是这个意思",
+      "zh": "不，我不是这个意思…",
+      "ja": "いや、そういうのじゃなくて…",
+      "en": "No, it's not like that",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen2422.ss",
+      "line": 267,
+      "serial": "05019510",
+      "index": 1,
+      "parentId": "p32_box_5_0",
+      "menuId": "32:p32_box_5_0:2422:265",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "No, it's not like that",
+          "ja": "いや、そういうのじゃなくて…"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_7_0": {
+      "guide": "咒语游戏中遇到智代",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Meet Tomoyo during the spell",
+          "ja": "おまじないで智代に会う"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_8_0": {
+      "guide": "15日，回想起中午庭院中的女生",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 32,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 15: remembering the girl in the courtyard at lunch",
+          "ja": "15日、昼休みに中庭で見た少女を思い出す"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_9_0": {
+      "guide": "不在意",
+      "zh": "不在意",
+      "ja": "気にならない",
+      "en": "I don't feel concerned",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen0415.ss",
+      "line": 1798,
+      "serial": "00009460",
+      "index": 1,
+      "parentId": "p32_box_8_0",
+      "menuId": "32:p32_box_8_0:0415:1796",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I don't feel concerned",
+          "ja": "気にならない"
+        },
+        "comment": null
+      }
+    },
+    "p32_box_9_1": {
+      "guide": "在意",
+      "zh": "很在意",
+      "ja": "気になる",
+      "en": "I feel concerned",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 32,
+      "scene": "seen0415.ss",
+      "line": 1797,
+      "serial": "00009450",
+      "index": 0,
+      "parentId": "p32_box_8_0",
+      "menuId": "32:p32_box_8_0:0415:1796",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I feel concerned",
+          "ja": "気になる"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "32:p32_box_5_0:2422:265",
+      "scriptMenuId": "2422:265",
+      "page": 32,
+      "parentId": "p32_box_5_0",
+      "scene": "seen2422.ss",
+      "menuLine": 265,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p32_box_6_0",
+          "guide": "添麻烦了",
+          "serial": "05019500",
+          "index": 0,
+          "zh": "很烦人",
+          "ja": "迷惑だ",
+          "en": "You are bothering me",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p32_box_6_1",
+          "guide": "不，不是这个意思",
+          "serial": "05019510",
+          "index": 1,
+          "zh": "不，我不是这个意思…",
+          "ja": "いや、そういうのじゃなくて…",
+          "en": "No, it's not like that",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "32:p32_box_0_1:1418:288",
+      "scriptMenuId": "1418:288",
+      "page": 32,
+      "parentId": "p32_box_0_1",
+      "scene": "seen1418.ss",
+      "menuLine": 288,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p32_box_1_1",
+          "guide": "离开",
+          "serial": "04021140",
+          "index": 0,
+          "zh": "转身离开",
+          "ja": "立ち去る",
+          "en": "Leave",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p32_box_1_0",
+          "guide": "再看一会儿",
+          "serial": "04021150",
+          "index": 1,
+          "zh": "再看一下",
+          "ja": "もう少し見ている",
+          "en": "I'll watch her just a bit more",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "32:p32_box_10_0:0418:636",
+      "scriptMenuId": "0418:636",
+      "page": 32,
+      "parentId": "p32_box_10_0",
+      "scene": "seen0418.ss",
+      "menuLine": 636,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p32_box_11_0",
+          "guide": "向她搭话",
+          "serial": "00031770",
+          "index": 0,
+          "zh": "上前搭话",
+          "ja": "話しかける",
+          "en": "Talk to her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p32_box_11_1",
+          "guide": "目送她离去",
+          "serial": "00031780",
+          "index": 1,
+          "zh": "目送离开",
+          "ja": "見送る",
+          "en": "Watch as she leaves",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "32:p32_box_3_0:2418:697",
+      "scriptMenuId": "2418:697",
+      "page": 32,
+      "parentId": "p32_box_3_0",
+      "scene": "seen2418.ss",
+      "menuLine": 697,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p32_box_4_0",
+          "guide": "帮忙",
+          "serial": "05011280",
+          "index": 0,
+          "zh": "帮她一把",
+          "ja": "助ける",
+          "en": "Help her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p32_box_4_1",
+          "guide": "甩开她的手",
+          "serial": "05011290",
+          "index": 1,
+          "zh": "挣脱离开",
+          "ja": "腕を振りほどく",
+          "en": "Shake off her hand",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "32:p32_box_8_0:0415:1796",
+      "scriptMenuId": "0415:1796",
+      "page": 32,
+      "parentId": "p32_box_8_0",
+      "scene": "seen0415.ss",
+      "menuLine": 1796,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p32_box_9_1",
+          "guide": "在意",
+          "serial": "00009450",
+          "index": 0,
+          "zh": "很在意",
+          "ja": "気になる",
+          "en": "I feel concerned",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p32_box_9_0",
+          "guide": "不在意",
+          "serial": "00009460",
+          "index": 1,
+          "zh": "不在意",
+          "ja": "気にならない",
+          "en": "I don't feel concerned",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

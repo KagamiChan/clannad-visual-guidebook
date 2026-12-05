@@ -11,9 +11,13 @@
     "convert:graph": "node scripts/pipeline/convert.mjs",
     "check:pipeline": "node scripts/pipeline/check-failure.mjs",
     "check:browser": "node scripts/pipeline/check-browser.mjs",
-    "check": "yarn convert:graph && yarn check:pipeline && yarn workspace web build",
+    "check:steam": "node scripts/steam/verify.mjs",
+    "steam:ui": "node scripts/steam/rebuild-ui.mjs",
+    "steam:bindings": "node scripts/steam/build.mjs",
+    "steam:editorial": "node scripts/steam/merge-editorial.mjs",
+    "check": "yarn convert:graph && yarn check:pipeline && yarn steam:ui && yarn check:steam && yarn workspace web build",
     "dev": "yarn workspace web dev",
-    "build": "yarn convert:graph && yarn workspace web build"
+    "build": "yarn convert:graph && yarn steam:ui && yarn workspace web build"
   },
   "devDependencies": {
     "playwright-chromium": "1.65.2"

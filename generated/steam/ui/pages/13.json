@@ -1,0 +1,634 @@
+{
+  "page": 13,
+  "nodes": {
+    "p13_box_1_0": {
+      "guide": "渚线或风子线进入",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Entered Nagisa’s or Fuko’s route",
+          "ja": "渚または風子のルートに入った"
+        },
+        "comment": {
+          "title": {
+            "en": "Entered Nagisa’s or Fuko’s route",
+            "ja": "渚または風子のルートに入った"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p13_box_10_0": {
+      "guide": "与学生会谈判",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Negotiate with the student council",
+          "ja": "生徒会と交渉する"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_11_0": {
+      "guide": "再让古河去一次",
+      "zh": "让古河再去一次",
+      "ja": "もう一度古河に行かせる",
+      "en": "Make Furukawa go again",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen6421.ss",
+      "line": 647,
+      "serial": "18028630",
+      "index": 1,
+      "parentId": "p13_box_10_0",
+      "menuId": "13:p13_box_10_0:6421:645",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p13_box_11_1": {
+      "guide": "代替她去谈判",
+      "zh": "代替古河去谈判",
+      "ja": "代わりに談判してくる",
+      "en": "Go to negotiate in her place",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen6421.ss",
+      "line": 646,
+      "serial": "18028620",
+      "index": 0,
+      "parentId": "p13_box_10_0",
+      "menuId": "13:p13_box_10_0:6421:645",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p13_box_12_0": {
+      "guide": "代替古河谈判",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Negotiate in Furukawa’s place",
+          "ja": "古河の代わりに交渉する"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_12_1": {
+      "guide": "上午，坂道上遇到呆望樱花中的智代",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Morning: Tomoyo gazes at the cherry blossoms on the hill",
+          "ja": "朝、坂道で桜を見つめる智代に出会う"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_13_0": {
+      "guide": "再让她去试试",
+      "zh": "让她再努力下",
+      "ja": "さらに頑張らせる",
+      "en": "Make her try again",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen6421.ss",
+      "line": 893,
+      "serial": "18029760",
+      "index": 0,
+      "parentId": "p13_box_12_0",
+      "menuId": "13:p13_box_12_0:6421:892",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p13_box_13_1": {
+      "guide": "代替她去",
+      "zh": "代替她去",
+      "ja": "代わりに行ってくる",
+      "en": "Go in her place",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen6421.ss",
+      "line": 894,
+      "serial": "18029770",
+      "index": 1,
+      "parentId": "p13_box_12_0",
+      "menuId": "13:p13_box_12_0:6421:892",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p13_box_14_0": {
+      "guide": "有智代的陪同",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "With Tomoyo for company",
+          "ja": "智代が一緒にいてくれる"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_15_0": {
+      "guide": "的确不错",
+      "zh": "确实是",
+      "ja": "そうだな",
+      "en": "I guess so",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen2421.ss",
+      "line": 347,
+      "serial": "05015470",
+      "index": 0,
+      "parentId": "p13_box_14_0",
+      "menuId": "13:p13_box_14_0:2421:346",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I guess so",
+          "ja": "そうだな"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_15_1": {
+      "guide": "是这样吗",
+      "zh": "是吗？",
+      "ja": "そうか？",
+      "en": "Is that so",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen2421.ss",
+      "line": 348,
+      "serial": "05015480",
+      "index": 1,
+      "parentId": "p13_box_14_0",
+      "menuId": "13:p13_box_14_0:2421:346",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p13_box_16_0": {
+      "guide": "午饭的解决",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "What to do about lunch",
+          "ja": "昼食をどうするか"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_17_0": {
+      "guide": "忍耐",
+      "zh": "忍耐一下",
+      "ja": "辛抱する",
+      "en": "I'll just be patient",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen2421.ss",
+      "line": 745,
+      "serial": "05017130",
+      "index": 0,
+      "parentId": "p13_box_16_0",
+      "menuId": "13:p13_box_16_0:2421:744",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p13_box_17_1": {
+      "guide": "硬要吃",
+      "zh": "坚持要吃",
+      "ja": "強引に食べる",
+      "en": "I eat it anyway",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen2421.ss",
+      "line": 746,
+      "serial": "05017140",
+      "index": 1,
+      "parentId": "p13_box_16_0",
+      "menuId": "13:p13_box_16_0:2421:744",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p13_box_3_0": {
+      "guide": "迟到后的午间",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Lunchtime after arriving late",
+          "ja": "遅刻した日の昼休み"
+        },
+        "comment": {
+          "title": {
+            "en": "Lunchtime after arriving late",
+            "ja": "遅刻した日の昼休み"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "If you were still on Nagisa’s route before the 21st but had not arranged for her to join the fake girlfriend event, hurrying to the cafeteria here still gives her a chance to appear.",
+            "ja": "21日まで渚ルートに残り、渚の偽彼女イベント参加がまだ決まっていない場合、ここで学食に急げば、条件次第で渚が参加する。"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p13_box_4_0": {
+      "guide": "赶去学生食堂",
+      "zh": "抓紧去食堂",
+      "ja": "急いで学食へ",
+      "en": "Hurry to the cafeteria",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen6421.ss",
+      "line": 105,
+      "serial": "18026430",
+      "index": 0,
+      "parentId": "p13_box_3_0",
+      "menuId": "13:p13_box_3_0:6421:104",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Hurry to the cafeteria",
+          "ja": "学生食堂へ急ぐ"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_4_1": {
+      "guide": "看看窗外",
+      "zh": "看一下窗外",
+      "ja": "窓の外を見る",
+      "en": "Look out the window",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 13,
+      "scene": "seen6421.ss",
+      "line": 106,
+      "serial": "18026440",
+      "index": 1,
+      "parentId": "p13_box_3_0",
+      "menuId": "13:p13_box_3_0:6421:104",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Look out the window",
+          "ja": "窓の外を見る"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_5_0": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p13_box_8_0": {
+      "guide": "中午，迟到后的午间",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 13,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Noon: lunch after arriving late",
+          "ja": "正午、遅刻した日の昼休み"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "13:p13_box_3_0:6421:104",
+      "scriptMenuId": "6421:104",
+      "page": 13,
+      "parentId": "p13_box_3_0",
+      "scene": "seen6421.ss",
+      "menuLine": 104,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p13_box_4_0",
+          "guide": "赶去学生食堂",
+          "serial": "18026430",
+          "index": 0,
+          "zh": "抓紧去食堂",
+          "ja": "急いで学食へ",
+          "en": "Hurry to the cafeteria",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p13_box_4_1",
+          "guide": "看看窗外",
+          "serial": "18026440",
+          "index": 1,
+          "zh": "看一下窗外",
+          "ja": "窓の外を見る",
+          "en": "Look out the window",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "13:p13_box_14_0:2421:346",
+      "scriptMenuId": "2421:346",
+      "page": 13,
+      "parentId": "p13_box_14_0",
+      "scene": "seen2421.ss",
+      "menuLine": 346,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p13_box_15_0",
+          "guide": "的确不错",
+          "serial": "05015470",
+          "index": 0,
+          "zh": "确实是",
+          "ja": "そうだな",
+          "en": "I guess so",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p13_box_15_1",
+          "guide": "是这样吗",
+          "serial": "05015480",
+          "index": 1,
+          "zh": "是吗？",
+          "ja": "そうか？",
+          "en": "Is that so",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "13:p13_box_10_0:6421:645",
+      "scriptMenuId": "6421:645",
+      "page": 13,
+      "parentId": "p13_box_10_0",
+      "scene": "seen6421.ss",
+      "menuLine": 645,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p13_box_11_1",
+          "guide": "代替她去谈判",
+          "serial": "18028620",
+          "index": 0,
+          "zh": "代替古河去谈判",
+          "ja": "代わりに談判してくる",
+          "en": "Go to negotiate in her place",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p13_box_11_0",
+          "guide": "再让古河去一次",
+          "serial": "18028630",
+          "index": 1,
+          "zh": "让古河再去一次",
+          "ja": "もう一度古河に行かせる",
+          "en": "Make Furukawa go again",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "13:p13_box_16_0:2421:744",
+      "scriptMenuId": "2421:744",
+      "page": 13,
+      "parentId": "p13_box_16_0",
+      "scene": "seen2421.ss",
+      "menuLine": 744,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p13_box_17_0",
+          "guide": "忍耐",
+          "serial": "05017130",
+          "index": 0,
+          "zh": "忍耐一下",
+          "ja": "辛抱する",
+          "en": "I'll just be patient",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p13_box_17_1",
+          "guide": "硬要吃",
+          "serial": "05017140",
+          "index": 1,
+          "zh": "坚持要吃",
+          "ja": "強引に食べる",
+          "en": "I eat it anyway",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "13:p13_box_12_0:6421:892",
+      "scriptMenuId": "6421:892",
+      "page": 13,
+      "parentId": "p13_box_12_0",
+      "scene": "seen6421.ss",
+      "menuLine": 892,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p13_box_13_0",
+          "guide": "再让她去试试",
+          "serial": "18029760",
+          "index": 0,
+          "zh": "让她再努力下",
+          "ja": "さらに頑張らせる",
+          "en": "Make her try again",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p13_box_13_1",
+          "guide": "代替她去",
+          "serial": "18029770",
+          "index": 1,
+          "zh": "代替她去",
+          "ja": "代わりに行ってくる",
+          "en": "Go in her place",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

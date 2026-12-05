@@ -1,0 +1,569 @@
+{
+  "page": 18,
+  "nodes": {
+    "p18_box_1_0": {
+      "guide": "21日，迟到后的午间",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 18,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "21st: Lunchtime after arriving late",
+          "ja": "21日：遅刻した日の昼休み"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_11_0": {
+      "guide": "面对渚的困惑",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Nagisa is puzzled",
+          "ja": "戸惑う渚を前に"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_12_0": {
+      "guide": "不是的",
+      "zh": "不是",
+      "ja": "違う",
+      "en": "No",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen6423.ss",
+      "line": 926,
+      "serial": "18044240",
+      "index": 1,
+      "parentId": "p18_box_11_0",
+      "menuId": "18:p18_box_11_0:6423:924",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "That’s not it",
+          "ja": "そうじゃない"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_12_1": {
+      "guide": "大概是这样吧",
+      "zh": "大概是的吧",
+      "ja": "多分、そうなのだろう",
+      "en": "She probably is",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen6423.ss",
+      "line": 925,
+      "serial": "18044230",
+      "index": 0,
+      "parentId": "p18_box_11_0",
+      "menuId": "18:p18_box_11_0:6423:924",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "She probably is",
+          "ja": "多分、そうなのだろう"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_12_2": {
+      "guide": "22日，课前,牡丹的处理问题",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 18,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "22nd: What to do with Botan before class",
+          "ja": "22日授業前：ボタンをどうするか"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_14_0": {
+      "guide": "杏抓朋也跟她出去谈话",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kyou takes Tomoya outside to talk",
+          "ja": "杏が朋也を話しに連れ出す"
+        },
+        "comment": {
+          "title": {
+            "en": "Kyou takes Tomoya outside to talk",
+            "ja": "杏が朋也を話しに連れ出す"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "Kyou appears in the gym storage room event, making her scene A (standard) available. Ryou joins the fake girlfriend event.",
+            "ja": "杏が体育倉庫イベントに登場し、杏の倉庫シーンA（通常版）が見られる可能性がある。椋は偽彼女イベントに登場する。"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p18_box_15_0": {
+      "guide": "跟着去",
+      "zh": "跟她过去",
+      "ja": "ついていく",
+      "en": "Follow her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen3423.ss",
+      "line": 292,
+      "serial": "02022360",
+      "index": 1,
+      "parentId": "p18_box_14_0",
+      "menuId": "18:p18_box_14_0:3423:290",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow her",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_15_1": {
+      "guide": "逃跑",
+      "zh": "逃走",
+      "ja": "逃げる",
+      "en": "Run",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen3423.ss",
+      "line": 291,
+      "serial": "02022350",
+      "index": 0,
+      "parentId": "p18_box_14_0",
+      "menuId": "18:p18_box_14_0:3423:290",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Run",
+          "ja": "逃げる"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_3_0": {
+      "guide": "匿名的威胁信",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "An anonymous threatening letter",
+          "ja": "差出人不明の脅迫状"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_4_0": {
+      "guide": "是",
+      "zh": "是的",
+      "ja": "ああ",
+      "en": "Yeah",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen6423.ss",
+      "line": 387,
+      "serial": "18042340",
+      "index": 0,
+      "parentId": "p18_box_3_0",
+      "menuId": "18:p18_box_3_0:6423:386",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yes",
+          "ja": "はい"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_4_1": {
+      "guide": "不是",
+      "zh": "不对",
+      "ja": "違う",
+      "en": "No",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen6423.ss",
+      "line": 388,
+      "serial": "18042350",
+      "index": 1,
+      "parentId": "p18_box_3_0",
+      "menuId": "18:p18_box_3_0:6423:386",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p18_box_5_0": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 18,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_7_0": {
+      "guide": "风子的询问",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko’s question",
+          "ja": "風子の問い"
+        },
+        "comment": null
+      }
+    },
+    "p18_box_8_0": {
+      "guide": "昨天又哭了一夜吧",
+      "zh": "你昨晚哭了一整晚吧",
+      "ja": "夕べ眠れずに泣いていたんだろ？",
+      "en": "You were up all night crying, right?",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen1423.ss",
+      "line": 259,
+      "serial": "04025050",
+      "index": 0,
+      "parentId": "p18_box_7_0",
+      "menuId": "18:p18_box_7_0:1423:258",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p18_box_8_1": {
+      "guide": "一天二十四小时连着说我爱你",
+      "zh": "说你无时无刻不想着我",
+      "ja": "四六時中も好きと言って",
+      "en": "Tell me you love me 24/7",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen1423.ss",
+      "line": 260,
+      "serial": "04025060",
+      "index": 1,
+      "parentId": "p18_box_7_0",
+      "menuId": "18:p18_box_7_0:1423:258",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p18_box_8_2": {
+      "guide": "没有多余的东西吧",
+      "zh": "天生我材必有用",
+      "ja": "余計なものなどないよね",
+      "en": "There is nothing unnecessary, right?",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 18,
+      "scene": "seen1423.ss",
+      "line": 261,
+      "serial": "04025070",
+      "index": 2,
+      "parentId": "p18_box_7_0",
+      "menuId": "18:p18_box_7_0:1423:258",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p18_box_9_0": {
+      "guide": "21日，迟到后的午间",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 18,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "21st: Lunchtime after arriving late",
+          "ja": "21日：遅刻した日の昼休み"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "18:p18_box_7_0:1423:258",
+      "scriptMenuId": "1423:258",
+      "page": 18,
+      "parentId": "p18_box_7_0",
+      "scene": "seen1423.ss",
+      "menuLine": 258,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p18_box_8_0",
+          "guide": "昨天又哭了一夜吧",
+          "serial": "04025050",
+          "index": 0,
+          "zh": "你昨晚哭了一整晚吧",
+          "ja": "夕べ眠れずに泣いていたんだろ？",
+          "en": "You were up all night crying, right?",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p18_box_8_1",
+          "guide": "一天二十四小时连着说我爱你",
+          "serial": "04025060",
+          "index": 1,
+          "zh": "说你无时无刻不想着我",
+          "ja": "四六時中も好きと言って",
+          "en": "Tell me you love me 24/7",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p18_box_8_2",
+          "guide": "没有多余的东西吧",
+          "serial": "04025070",
+          "index": 2,
+          "zh": "天生我材必有用",
+          "ja": "余計なものなどないよね",
+          "en": "There is nothing unnecessary, right?",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "18:p18_box_14_0:3423:290",
+      "scriptMenuId": "3423:290",
+      "page": 18,
+      "parentId": "p18_box_14_0",
+      "scene": "seen3423.ss",
+      "menuLine": 290,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p18_box_15_1",
+          "guide": "逃跑",
+          "serial": "02022350",
+          "index": 0,
+          "zh": "逃走",
+          "ja": "逃げる",
+          "en": "Run",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p18_box_15_0",
+          "guide": "跟着去",
+          "serial": "02022360",
+          "index": 1,
+          "zh": "跟她过去",
+          "ja": "ついていく",
+          "en": "Follow her",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "18:p18_box_3_0:6423:386",
+      "scriptMenuId": "6423:386",
+      "page": 18,
+      "parentId": "p18_box_3_0",
+      "scene": "seen6423.ss",
+      "menuLine": 386,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p18_box_4_0",
+          "guide": "是",
+          "serial": "18042340",
+          "index": 0,
+          "zh": "是的",
+          "ja": "ああ",
+          "en": "Yeah",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p18_box_4_1",
+          "guide": "不是",
+          "serial": "18042350",
+          "index": 1,
+          "zh": "不对",
+          "ja": "違う",
+          "en": "No",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "18:p18_box_11_0:6423:924",
+      "scriptMenuId": "6423:924",
+      "page": 18,
+      "parentId": "p18_box_11_0",
+      "scene": "seen6423.ss",
+      "menuLine": 924,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p18_box_12_1",
+          "guide": "大概是这样吧",
+          "serial": "18044230",
+          "index": 0,
+          "zh": "大概是的吧",
+          "ja": "多分、そうなのだろう",
+          "en": "She probably is",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p18_box_12_0",
+          "guide": "不是的",
+          "serial": "18044240",
+          "index": 1,
+          "zh": "不是",
+          "ja": "違う",
+          "en": "No",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

@@ -1,0 +1,794 @@
+{
+  "page": 35,
+  "nodes": {
+    "p35_box_0_0": {
+      "guide": "5月3日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 3",
+          "ja": "5月3日"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_1_0": {
+      "guide": "杏的唐突提议",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kyou’s sudden suggestion",
+          "ja": "杏の突然の提案"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_10_0": {
+      "guide": "朋友",
+      "zh": "朋友",
+      "ja": "友達",
+      "en": "Friends",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3505.ss",
+      "line": 662,
+      "serial": "02071360",
+      "index": 0,
+      "parentId": "p35_box_9_0",
+      "menuId": "35:p35_box_9_0:3505:661",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_10_1": {
+      "guide": "恋人",
+      "zh": "恋人",
+      "ja": "恋人",
+      "en": "Lovers",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3505.ss",
+      "line": 663,
+      "serial": "02071370",
+      "index": 1,
+      "parentId": "p35_box_9_0",
+      "menuId": "35:p35_box_9_0:3505:661",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_10_2": {
+      "guide": "夫妇",
+      "zh": "夫妇",
+      "ja": "夫婦",
+      "en": "Married",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3505.ss",
+      "line": 664,
+      "serial": "02071380",
+      "index": 2,
+      "parentId": "p35_box_9_0",
+      "menuId": "35:p35_box_9_0:3505:661",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_11_0": {
+      "guide": "近距离面对着椋",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Face to face with Ryou",
+          "ja": "すぐ目の前にいる椋"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_12_0": {
+      "guide": "接吻",
+      "zh": "吻她",
+      "ja": "キスをする",
+      "en": "Kiss her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3505.ss",
+      "line": 827,
+      "serial": "02072140",
+      "index": 0,
+      "parentId": "p35_box_11_0",
+      "menuId": "35:p35_box_11_0:3505:826",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_12_1": {
+      "guide": "不接吻",
+      "zh": "不吻她",
+      "ja": "キスをしない",
+      "en": "Don't kiss her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3505.ss",
+      "line": 828,
+      "serial": "02072150",
+      "index": 1,
+      "parentId": "p35_box_11_0",
+      "menuId": "35:p35_box_11_0:3505:826",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_13_0": {
+      "guide": "28日，喜欢女孩的类型",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "28th: What sort of girl do you like?",
+          "ja": "28日、好みの女の子のタイプ"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_14_0": {
+      "guide": "喜欢短头发",
+      "zh": "喜欢短发",
+      "ja": "短い髪が好き",
+      "en": "Short hair",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 35,
+      "scene": "seen3428.ss",
+      "line": 728,
+      "serial": "02046190",
+      "index": 1,
+      "parentId": "p35_box_13_0",
+      "menuId": "35:p35_box_13_0:3428:726",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_14_1": {
+      "guide": "喜欢长头发",
+      "zh": "喜欢长发",
+      "ja": "長い髪が好き",
+      "en": "Long hair",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 35,
+      "scene": "seen3428.ss",
+      "line": 727,
+      "serial": "02046180",
+      "index": 0,
+      "parentId": "p35_box_13_0",
+      "menuId": "35:p35_box_13_0:3428:726",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_15_0": {
+      "guide": "4日，回忆当时椋的选择",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "4th: Remembering Ryou’s choice",
+          "ja": "4日：あのときの椋の選択を思い出す"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_16_0": {
+      "guide": "坦桑蓝",
+      "zh": "坦桑石",
+      "ja": "タンザナイト",
+      "en": "Tanzanite",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 35,
+      "scene": "seen3504.ss",
+      "line": 118,
+      "serial": "02068500",
+      "index": 0,
+      "parentId": "p35_box_15_0",
+      "menuId": "35:p35_box_15_0:3504:117",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_16_1": {
+      "guide": "紫水晶",
+      "zh": "紫水晶",
+      "ja": "アメジスト",
+      "en": "Amethyst",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 35,
+      "scene": "seen3504.ss",
+      "line": 119,
+      "serial": "02068510",
+      "index": 1,
+      "parentId": "p35_box_15_0",
+      "menuId": "35:p35_box_15_0:3504:117",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_17_0": {
+      "guide": "椋 GOOD ENDING",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Ryou GOOD ENDING",
+          "ja": "椋 GOOD ENDING"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_18_0": {
+      "guide": "5月7日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 7",
+          "ja": "5月7日"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_2_0": {
+      "guide": "练习试试看",
+      "zh": "练习试试",
+      "ja": "練習をしてみる",
+      "en": "Try practicing",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3503.ss",
+      "line": 1196,
+      "serial": "02066550",
+      "index": 0,
+      "parentId": "p35_box_1_0",
+      "menuId": "35:p35_box_1_0:3503:1195",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_2_1": {
+      "guide": "默不作声地看着杏",
+      "zh": "默默地看着杏",
+      "ja": "黙って杏を見ている",
+      "en": "Stay quiet and look at Kyou",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3503.ss",
+      "line": 1197,
+      "serial": "02066560",
+      "index": 1,
+      "parentId": "p35_box_1_0",
+      "menuId": "35:p35_box_1_0:3503:1195",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_3_0": {
+      "guide": "5月4日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 4",
+          "ja": "5月4日"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_4_0": {
+      "guide": "5月4日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 4",
+          "ja": "5月4日"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_5_0": {
+      "guide": "回忆当时椋的选择",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Remembering Ryou’s choice",
+          "ja": "あのときの椋の選択を思い出す"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_6_0": {
+      "guide": "紫水晶",
+      "zh": "紫水晶",
+      "ja": "アメジスト",
+      "en": "Amethyst",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3504.ss",
+      "line": 119,
+      "serial": "02068510",
+      "index": 1,
+      "parentId": "p35_box_5_0",
+      "menuId": "35:p35_box_5_0:3504:117",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_6_1": {
+      "guide": "坦桑蓝",
+      "zh": "坦桑石",
+      "ja": "タンザナイト",
+      "en": "Tanzanite",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 35,
+      "scene": "seen3504.ss",
+      "line": 118,
+      "serial": "02068500",
+      "index": 0,
+      "parentId": "p35_box_5_0",
+      "menuId": "35:p35_box_5_0:3504:117",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p35_box_7_0": {
+      "guide": "5月5日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 5",
+          "ja": "5月5日"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_8_0": {
+      "guide": "5月5日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 5",
+          "ja": "5月5日"
+        },
+        "comment": null
+      }
+    },
+    "p35_box_9_0": {
+      "guide": "朋也和椋的关系（二）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 35,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Tomoya's relationship with Ryou (2)",
+          "ja": "朋也と椋の関係（2）"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "35:p35_box_15_0:3504:117",
+      "scriptMenuId": "3504:117",
+      "page": 35,
+      "parentId": "p35_box_15_0",
+      "scene": "seen3504.ss",
+      "menuLine": 117,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p35_box_16_0",
+          "guide": "坦桑蓝",
+          "serial": "02068500",
+          "index": 0,
+          "zh": "坦桑石",
+          "ja": "タンザナイト",
+          "en": "Tanzanite",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p35_box_16_1",
+          "guide": "紫水晶",
+          "serial": "02068510",
+          "index": 1,
+          "zh": "紫水晶",
+          "ja": "アメジスト",
+          "en": "Amethyst",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "35:p35_box_5_0:3504:117",
+      "scriptMenuId": "3504:117",
+      "page": 35,
+      "parentId": "p35_box_5_0",
+      "scene": "seen3504.ss",
+      "menuLine": 117,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p35_box_6_1",
+          "guide": "坦桑蓝",
+          "serial": "02068500",
+          "index": 0,
+          "zh": "坦桑石",
+          "ja": "タンザナイト",
+          "en": "Tanzanite",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p35_box_6_0",
+          "guide": "紫水晶",
+          "serial": "02068510",
+          "index": 1,
+          "zh": "紫水晶",
+          "ja": "アメジスト",
+          "en": "Amethyst",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "35:p35_box_9_0:3505:661",
+      "scriptMenuId": "3505:661",
+      "page": 35,
+      "parentId": "p35_box_9_0",
+      "scene": "seen3505.ss",
+      "menuLine": 661,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p35_box_10_0",
+          "guide": "朋友",
+          "serial": "02071360",
+          "index": 0,
+          "zh": "朋友",
+          "ja": "友達",
+          "en": "Friends",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p35_box_10_1",
+          "guide": "恋人",
+          "serial": "02071370",
+          "index": 1,
+          "zh": "恋人",
+          "ja": "恋人",
+          "en": "Lovers",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p35_box_10_2",
+          "guide": "夫妇",
+          "serial": "02071380",
+          "index": 2,
+          "zh": "夫妇",
+          "ja": "夫婦",
+          "en": "Married",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "35:p35_box_13_0:3428:726",
+      "scriptMenuId": "3428:726",
+      "page": 35,
+      "parentId": "p35_box_13_0",
+      "scene": "seen3428.ss",
+      "menuLine": 726,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p35_box_14_1",
+          "guide": "喜欢长头发",
+          "serial": "02046180",
+          "index": 0,
+          "zh": "喜欢长发",
+          "ja": "長い髪が好き",
+          "en": "Long hair",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p35_box_14_0",
+          "guide": "喜欢短头发",
+          "serial": "02046190",
+          "index": 1,
+          "zh": "喜欢短发",
+          "ja": "短い髪が好き",
+          "en": "Short hair",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "35:p35_box_11_0:3505:826",
+      "scriptMenuId": "3505:826",
+      "page": 35,
+      "parentId": "p35_box_11_0",
+      "scene": "seen3505.ss",
+      "menuLine": 826,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p35_box_12_0",
+          "guide": "接吻",
+          "serial": "02072140",
+          "index": 0,
+          "zh": "吻她",
+          "ja": "キスをする",
+          "en": "Kiss her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p35_box_12_1",
+          "guide": "不接吻",
+          "serial": "02072150",
+          "index": 1,
+          "zh": "不吻她",
+          "ja": "キスをしない",
+          "en": "Don't kiss her",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "35:p35_box_1_0:3503:1195",
+      "scriptMenuId": "3503:1195",
+      "page": 35,
+      "parentId": "p35_box_1_0",
+      "scene": "seen3503.ss",
+      "menuLine": 1195,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p35_box_2_0",
+          "guide": "练习试试看",
+          "serial": "02066550",
+          "index": 0,
+          "zh": "练习试试",
+          "ja": "練習をしてみる",
+          "en": "Try practicing",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p35_box_2_1",
+          "guide": "默不作声地看着杏",
+          "serial": "02066560",
+          "index": 1,
+          "zh": "默默地看着杏",
+          "ja": "黙って杏を見ている",
+          "en": "Stay quiet and look at Kyou",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

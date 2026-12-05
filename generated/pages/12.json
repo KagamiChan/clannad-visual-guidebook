@@ -536,56 +536,49 @@
         "caution": "",
         "selectTokens": [
           {
-            "text": "选择"
+            "text": "4月20日选择"
           },
           {
-            "color": "red",
-            "text": "跟他过去"
+            "text": "跟他过去",
+            "color": "red"
           },
           {
-            "text": "，并在之后的分支中分别选择"
+            "text": "，会去见"
           },
           {
-            "color": "red",
-            "text": "再看一会儿"
+            "text": "芳野",
+            "color": "blue"
           },
           {
-            "text": "、"
+            "text": "；4月21日发生车祸，只有"
           },
           {
-            "color": "red",
-            "text": "帮忙"
+            "text": "归还简历",
+            "color": "red"
           },
           {
-            "text": "，则可以进入柊胜平线，同时退出美佐枝线（若已进入，即18日分支"
+            "text": "才能继续柊胜平支线。"
           },
           {
-            "color": "blue",
-            "text": "宿舍走廊遇见美佐枝"
+            "text": "帮助芳野",
+            "color": "red"
           },
           {
-            "text": "选择"
+            "text": "是柊胜平 GOOD ENDING 的前提，不是进入支线的条件。\n攻略渚线时，在第三个分支"
           },
           {
-            "color": "red",
-            "text": "向她搭话"
+            "text": "芳野寻求帮手",
+            "color": "blue"
           },
           {
-            "text": "）；如果不这样选择，则继续美佐枝线（若已进入），并且无法再进入柊胜平线。\n攻略渚线时，在第三个分支"
+            "text": "中选择"
           },
           {
-            "color": "blue",
-            "text": "芳野寻求帮手中"
+            "text": "帮忙",
+            "color": "red"
           },
           {
-            "text": "选择"
-          },
-          {
-            "color": "red",
-            "text": "帮忙"
-          },
-          {
-            "text": "，则进入AFTER STORY后，才有可能得到芳野的“光”。"
+            "text": "，则进入 AFTER STORY 后，才有可能得到芳野的“光”。"
           }
         ],
         "events": [
@@ -633,7 +626,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "4月20日“跟他过去”是去见芳野；4月21日车祸后归还简历才可继续胜平支线；4月20日帮助芳野是胜平 GOOD ENDING 的前提。",
+        "en": "On April 20, “Follow him” goes to meet Yoshino. After the April 21 accident, returning the resume is what allows the Kappei branch to continue. Helping Yoshino on April 20 is a prerequisite for Kappei’s GOOD ENDING.",
+        "ja": "4月20日の「ついていく」は芳野に会いに行く選択です。4月21日の事故後に履歴書を返すことで勝平の支線を続けられます。4月20日に芳野を助けることは、勝平のGOOD ENDINGの前提です。"
+      }
     },
     {
       "id": "p12_box_7_1",
@@ -5045,5 +5043,22 @@
   ],
   "continuations": [],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S26",
+      "page": 12,
+      "nodeId": "p12_box_7_0",
+      "path": "comment.selectTokens",
+      "original": "选择跟他过去，并在之后的分支中分别选择再看一会儿、帮忙，则可以进入柊胜平线，同时退出美佐枝线（若已进入，即18日分支宿舍走廊遇见美佐枝选择向她搭话）；如果不这样选择，则继续美佐枝线（若已进入），并且无法再进入柊胜平线。\n攻略渚线时，在第三个分支芳野寻求帮手中选择帮忙，则进入AFTER STORY后，才有可能得到芳野的“光”。",
+      "corrected": "4月20日选择跟他过去，会去见芳野；4月21日发生车祸，只有归还简历才能继续柊胜平支线。帮助芳野是柊胜平 GOOD ENDING 的前提，不是进入支线的条件。\n攻略渚线时，在第三个分支芳野寻求帮手中选择帮忙，则进入 AFTER STORY 后，才有可能得到芳野的“光”。",
+      "note": {
+        "zh": "4月20日“跟他过去”是去见芳野；4月21日车祸后归还简历才可继续胜平支线；4月20日帮助芳野是胜平 GOOD ENDING 的前提。",
+        "en": "On April 20, “Follow him” goes to meet Yoshino. After the April 21 accident, returning the resume is what allows the Kappei branch to continue. Helping Yoshino on April 20 is a prerequisite for Kappei’s GOOD ENDING.",
+        "ja": "4月20日の「ついていく」は芳野に会いに行く選択です。4月21日の事故後に履歴書を返すことで勝平の支線を続けられます。4月20日に芳野を助けることは、勝平のGOOD ENDINGの前提です。"
+      },
+      "evidence": "seen7600.ss:235–272,7563,7855–7857; seen2421.ss; page12.js:70",
+      "reason": "The manuscript chains “Follow him / Watch a little longer” into Kappei route entry and misstates the Yoshino help. The script makes the resume choice the continuation gate and the Yoshino help a good-ending prerequisite."
+    }
+  ]
 }

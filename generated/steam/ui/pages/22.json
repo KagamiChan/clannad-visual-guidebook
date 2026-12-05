@@ -1,0 +1,471 @@
+{
+  "page": 22,
+  "nodes": {
+    "p22_box_0_1": {
+      "guide": "23日，杏抓朋也跟她出去谈话",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 22,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "23rd: Kyou takes Tomoya outside to talk",
+          "ja": "23日：杏が朋也を話しに連れ出す"
+        },
+        "comment": null
+      }
+    },
+    "p22_box_10_0": {
+      "guide": "21日或22日，春原认识有纪宁",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 22,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "21st or 22nd: Sunohara meets Yukine",
+          "ja": "21日または22日：春原が有紀寧と知り合う"
+        },
+        "comment": {
+          "title": {
+            "en": "21st or 22nd: Sunohara meets Yukine",
+            "ja": "21日または22日：春原が有紀寧と知り合う"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p22_box_12_0": {
+      "guide": "22日，春原去见有纪宁，朋也陪同",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 22,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "22nd: Tomoya goes with Sunohara to see Yukine",
+          "ja": "22日、有紀寧に会いに行く春原に付き合う"
+        },
+        "comment": null
+      }
+    },
+    "p22_box_15_0": {
+      "guide": "23日，无聊的午后时光",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 22,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "23rd: A dull afternoon",
+          "ja": "23日：退屈な午後"
+        },
+        "comment": null
+      }
+    },
+    "p22_box_17_0": {
+      "guide": "午后，走廊上又碰见风子",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Afternoon: running into Fuko again in the hall",
+          "ja": "午後、廊下でまた風子に会う"
+        },
+        "comment": null
+      }
+    },
+    "p22_box_18_0": {
+      "guide": "叫住她",
+      "zh": "叫住她",
+      "ja": "呼びとめる",
+      "en": "Call out to it",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": "seen0424.ss",
+      "line": 1151,
+      "serial": "00055020",
+      "index": 0,
+      "parentId": "p22_box_17_0",
+      "menuId": "22:p22_box_17_0:0424:1150",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Call out to it",
+          "ja": "呼び止める"
+        },
+        "comment": null
+      }
+    },
+    "p22_box_18_1": {
+      "guide": "不管她",
+      "zh": "还是算了",
+      "ja": "放っておく",
+      "en": "Do nothing",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": "seen0424.ss",
+      "line": 1152,
+      "serial": "00055030",
+      "index": 1,
+      "parentId": "p22_box_17_0",
+      "menuId": "22:p22_box_17_0:0424:1150",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p22_box_2_0": {
+      "guide": "杏提出再帮忙做饭",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kyou offers to cook again",
+          "ja": "杏がまた料理を作ろうかと言う"
+        },
+        "comment": {
+          "title": {
+            "en": "Kyou offers to cook again",
+            "ja": "杏がまた料理を作ろうかと言う"
+          },
+          "summary": {
+            "en": "At Kyou’s urging, Tomoya and Ryou eat the lunch Kyou made in the courtyard. Kyou offers to cook for Tomoya again.",
+            "ja": "杏に促され、朋也と椋は中庭で杏の手作り弁当を食べる。杏はまた朋也に作ってやると言う。"
+          },
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p22_box_3_0": {
+      "guide": "真的？真的可以吗？",
+      "zh": "真的？可以吗？",
+      "ja": "マジ？　いいのか？",
+      "en": "Really? You will?",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": "seen3424.ss",
+      "line": 1484,
+      "serial": "02029380",
+      "index": 0,
+      "parentId": "p22_box_2_0",
+      "menuId": "22:p22_box_2_0:3424:1483",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Really? You will?",
+          "ja": "マジ？　いいのか？"
+        },
+        "comment": null
+      }
+    },
+    "p22_box_3_1": {
+      "guide": "不，不用了",
+      "zh": "不，还是算了",
+      "ja": "いや、もういらねぇ",
+      "en": "Nah, I don't want any more",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": "seen3424.ss",
+      "line": 1485,
+      "serial": "02029390",
+      "index": 1,
+      "parentId": "p22_box_2_0",
+      "menuId": "22:p22_box_2_0:3424:1483",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p22_box_5_0": {
+      "guide": "23日，春原的妹妹打来电话",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 22,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "23rd: A call from Sunohara's little sister",
+          "ja": "23日、春原の妹から電話"
+        },
+        "comment": null
+      }
+    },
+    "p22_box_7_0": {
+      "guide": "应对芽衣的方案",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How to handle Mei’s visit",
+          "ja": "芽衣を迎える作戦"
+        },
+        "comment": {
+          "title": {
+            "en": "How to handle Mei’s visit",
+            "ja": "芽衣を迎える作戦"
+          },
+          "summary": {
+            "en": "After speaking to Tomoya on the phone last night, Mei decides to visit her brother at the dorm. Sunohara doesn’t want his little sister to see what a mess he’s become.",
+            "ja": "昨晩、朋也と電話で話した芽衣は、兄を訪ねて寮に来ることにした。春原はだらしない自分の姿を妹に見られたくない。"
+          },
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p22_box_8_0": {
+      "guide": "受理",
+      "zh": "接受",
+      "ja": "引き受ける",
+      "en": "Accept your fate",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": "seen0424.ss",
+      "line": 991,
+      "serial": "00054590",
+      "index": 1,
+      "parentId": "p22_box_7_0",
+      "menuId": "22:p22_box_7_0:0424:989",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Accept your fate",
+          "ja": "引き受ける"
+        },
+        "comment": null
+      }
+    },
+    "p22_box_8_1": {
+      "guide": "逃掉",
+      "zh": "逃避",
+      "ja": "逃げる",
+      "en": "Run",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 22,
+      "scene": "seen0424.ss",
+      "line": 990,
+      "serial": "00054580",
+      "index": 0,
+      "parentId": "p22_box_7_0",
+      "menuId": "22:p22_box_7_0:0424:989",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    }
+  },
+  "menus": [
+    {
+      "id": "22:p22_box_7_0:0424:989",
+      "scriptMenuId": "0424:989",
+      "page": 22,
+      "parentId": "p22_box_7_0",
+      "scene": "seen0424.ss",
+      "menuLine": 989,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p22_box_8_1",
+          "guide": "逃掉",
+          "serial": "00054580",
+          "index": 0,
+          "zh": "逃避",
+          "ja": "逃げる",
+          "en": "Run",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p22_box_8_0",
+          "guide": "受理",
+          "serial": "00054590",
+          "index": 1,
+          "zh": "接受",
+          "ja": "引き受ける",
+          "en": "Accept your fate",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "22:p22_box_17_0:0424:1150",
+      "scriptMenuId": "0424:1150",
+      "page": 22,
+      "parentId": "p22_box_17_0",
+      "scene": "seen0424.ss",
+      "menuLine": 1150,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p22_box_18_0",
+          "guide": "叫住她",
+          "serial": "00055020",
+          "index": 0,
+          "zh": "叫住她",
+          "ja": "呼びとめる",
+          "en": "Call out to it",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p22_box_18_1",
+          "guide": "不管她",
+          "serial": "00055030",
+          "index": 1,
+          "zh": "还是算了",
+          "ja": "放っておく",
+          "en": "Do nothing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "22:p22_box_2_0:3424:1483",
+      "scriptMenuId": "3424:1483",
+      "page": 22,
+      "parentId": "p22_box_2_0",
+      "scene": "seen3424.ss",
+      "menuLine": 1483,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p22_box_3_0",
+          "guide": "真的？真的可以吗？",
+          "serial": "02029380",
+          "index": 0,
+          "zh": "真的？可以吗？",
+          "ja": "マジ？　いいのか？",
+          "en": "Really? You will?",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p22_box_3_1",
+          "guide": "不，不用了",
+          "serial": "02029390",
+          "index": 1,
+          "zh": "不，还是算了",
+          "ja": "いや、もういらねぇ",
+          "en": "Nah, I don't want any more",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

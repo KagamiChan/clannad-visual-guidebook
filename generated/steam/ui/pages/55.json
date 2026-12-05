@@ -1,0 +1,298 @@
+{
+  "page": 55,
+  "nodes": {
+    "p55_box_0_0": {
+      "guide": "5月11日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 55,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 11",
+          "ja": "5月11日"
+        },
+        "comment": null
+      }
+    },
+    "p55_box_1_0": {
+      "guide": "事发后秋生的动摇",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 55,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Akio’s doubts after the incident",
+          "ja": "一件のあとで動揺する秋生"
+        },
+        "comment": null
+      }
+    },
+    "p55_box_2_0": {
+      "guide": "你是个很棒的父亲",
+      "zh": "你是一位好父亲",
+      "ja": "あんたはいい父親だ",
+      "en": "You're a good father",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 55,
+      "scene": "seen6511.ss",
+      "line": 137,
+      "serial": "18140580",
+      "index": 0,
+      "parentId": "p55_box_1_0",
+      "menuId": "55:p55_box_1_0:6511:136",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p55_box_2_1": {
+      "guide": "你作为父亲真是失职",
+      "zh": "你是个不称职的父亲",
+      "ja": "あんたは父親としては失格だ",
+      "en": "You're a failure as a father",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 55,
+      "scene": "seen6511.ss",
+      "line": 138,
+      "serial": "18140590",
+      "index": 1,
+      "parentId": "p55_box_1_0",
+      "menuId": "55:p55_box_1_0:6511:136",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p55_box_3_0": {
+      "guide": "在舞台上止不住哭泣的渚",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 55,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Nagisa can’t stop crying onstage",
+          "ja": "舞台の上で泣きやまない渚"
+        },
+        "comment": null
+      }
+    },
+    "p55_box_4_0": {
+      "guide": "呼喊",
+      "zh": "大喊",
+      "ja": "叫ぶ",
+      "en": "Yell",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 55,
+      "scene": "seen6511.ss",
+      "line": 838,
+      "serial": "18143540",
+      "index": 0,
+      "parentId": "p55_box_3_0",
+      "menuId": "55:p55_box_3_0:6511:837",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p55_box_4_1": {
+      "guide": "沉默地旁观",
+      "zh": "静静看着",
+      "ja": "黙って見ている",
+      "en": "Watch silently",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 55,
+      "scene": "seen6511.ss",
+      "line": 839,
+      "serial": "18143550",
+      "index": 1,
+      "parentId": "p55_box_3_0",
+      "menuId": "55:p55_box_3_0:6511:837",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p55_box_5_0": {
+      "guide": "幻想世界（十）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 55,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Illusionary World (10)",
+          "ja": "幻想世界（10）"
+        },
+        "comment": null
+      }
+    },
+    "p55_box_6_0": {
+      "guide": "渚 BAD ENDING",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 55,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Nagisa BAD ENDING",
+          "ja": "渚 BAD ENDING"
+        },
+        "comment": null
+      }
+    },
+    "p55_box_7_0": {
+      "guide": "渚 GOOD ENDING",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 55,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Nagisa GOOD ENDING",
+          "ja": "渚 GOOD ENDING"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "55:p55_box_1_0:6511:136",
+      "scriptMenuId": "6511:136",
+      "page": 55,
+      "parentId": "p55_box_1_0",
+      "scene": "seen6511.ss",
+      "menuLine": 136,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p55_box_2_0",
+          "guide": "你是个很棒的父亲",
+          "serial": "18140580",
+          "index": 0,
+          "zh": "你是一位好父亲",
+          "ja": "あんたはいい父親だ",
+          "en": "You're a good father",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p55_box_2_1",
+          "guide": "你作为父亲真是失职",
+          "serial": "18140590",
+          "index": 1,
+          "zh": "你是个不称职的父亲",
+          "ja": "あんたは父親としては失格だ",
+          "en": "You're a failure as a father",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "55:p55_box_3_0:6511:837",
+      "scriptMenuId": "6511:837",
+      "page": 55,
+      "parentId": "p55_box_3_0",
+      "scene": "seen6511.ss",
+      "menuLine": 837,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p55_box_4_0",
+          "guide": "呼喊",
+          "serial": "18143540",
+          "index": 0,
+          "zh": "大喊",
+          "ja": "叫ぶ",
+          "en": "Yell",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p55_box_4_1",
+          "guide": "沉默地旁观",
+          "serial": "18143550",
+          "index": 1,
+          "zh": "静静看着",
+          "ja": "黙って見ている",
+          "en": "Watch silently",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

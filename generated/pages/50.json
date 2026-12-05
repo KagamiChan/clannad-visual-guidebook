@@ -653,7 +653,7 @@
     {
       "id": "p50_box_12_0",
       "kind": "condition",
-      "text": "24日，风子陷入幻想（四）",
+      "text": "4月28日是否进入恶作剧选项菜单",
       "legacyRect": {
         "x": 419,
         "y": 1144,
@@ -775,21 +775,21 @@
             "text": "给风子吃早苗的面包"
           },
           {
-            "text": "，完成一次即可达到“登峰造极”。若24日在分支"
+            "text": "，完成一次即可达到“登峰造极”。若4月28日未进入"
           },
           {
             "color": "blue",
-            "text": "风子陷入幻想（四）"
+            "text": "恶作剧选项菜单"
           },
           {
-            "text": "选择"
+            "text": ""
           },
           {
             "color": "red",
-            "text": "不去管她"
+            "text": ""
           },
           {
-            "text": "或者未触发这个分支，直接进入"
+            "text": "，则直接进入"
           },
           {
             "color": "red",
@@ -803,7 +803,7 @@
             "text": "把风子带到别处去"
           },
           {
-            "text": "不论是否已经达成，选择后发生在秋生的房间的剧情。（即如果已完成，选择后不会跳回重新作选择）\n如果4项常规恶作剧全部达成，则成为“风子大师”。"
+            "text": "不论是否已经达成，选择后发生在秋生的房间的剧情。（即如果已完成，选择后不会跳回重新作选择）\n如果4项常规恶作剧全部达成，则获得称号“风子使”。"
           }
         ],
         "events": [
@@ -1171,7 +1171,7 @@
     {
       "id": "p50_box_20_1",
       "kind": "condition",
-      "text": "4项常规恶作剧全部达成",
+      "text": "已获得“风子使”且4月27日捏过鼻子",
       "legacyRect": {
         "x": 619,
         "y": 1804,
@@ -1190,7 +1190,7 @@
       "jumps": [],
       "comment": {
         "number": "7",
-        "title": "4项常规恶作剧全部达成",
+        "title": "已获得“风子使”且4月27日捏过鼻子",
         "summary": "",
         "caution": "",
         "selectTokens": [
@@ -1223,7 +1223,7 @@
             "text": "偷换掉风子怀里的雕刻"
           },
           {
-            "text": "，全部达到“登峰造极”（MAX等级）后（即成为“风子大师”），30日在分支"
+            "text": "，全部达到“登峰造极”（MAX等级）后获得称号“风子使”；再满足4月27日鼻子恶作剧、4月30日实际选择“揉鼻子”并持有“风子使”称号，才会升格为“风子大师”。30日在分支"
           },
           {
             "color": "blue",
@@ -1237,7 +1237,7 @@
             "text": "揉鼻子"
           },
           {
-            "text": "，触发最后的隐藏恶作剧剧情，成为“风子召唤使”。"
+            "text": "，触发最后的隐藏恶作剧剧情，成为“风子大师”。"
           }
         ],
         "events": [
@@ -1314,7 +1314,7 @@
     {
       "id": "p50_box_22_0",
       "kind": "option",
-      "text": "“风子召唤使”达成",
+      "text": "“风子大师”达成",
       "legacyRect": {
         "x": 419,
         "y": 1954,
@@ -3659,6 +3659,133 @@
       "corrected": "Fuuko Master~Part 3",
       "count": 1,
       "evidence": "page49.js:2; page50.js:2"
+    }
+  ],
+  "scriptCorrections": [
+    {
+      "id": "S05",
+      "page": 50,
+      "nodeId": "p50_box_12_0",
+      "path": "text",
+      "original": "24日，风子陷入幻想（四）",
+      "corrected": "4月28日是否进入恶作剧选项菜单",
+      "evidence": "seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19; page50.js:110",
+      "reason": "The April 29 bread shortcut tests entry into the April 28 prank menu; the April 24 Daydream choice cannot distinguish players who declined on April 28."
+    },
+    {
+      "id": "S06",
+      "page": 50,
+      "nodeId": "p50_box_14_0",
+      "path": "comment.selectTokens[4].text",
+      "original": "，完成一次即可达到“登峰造极”。若24日在分支",
+      "corrected": "，完成一次即可达到“登峰造极”。若4月28日未进入",
+      "evidence": "seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19; page50.js:124",
+      "reason": "The bread shortcut depends on entering the April 28 prank menu, not on the April 24 Daydream choice."
+    },
+    {
+      "id": "S06",
+      "page": 50,
+      "nodeId": "p50_box_14_0",
+      "path": "comment.selectTokens[5].text",
+      "original": "风子陷入幻想（四）",
+      "corrected": "恶作剧选项菜单",
+      "evidence": "seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19; page50.js:124",
+      "reason": "The bread shortcut depends on entering the April 28 prank menu, not on the April 24 Daydream choice."
+    },
+    {
+      "id": "S06",
+      "page": 50,
+      "nodeId": "p50_box_14_0",
+      "path": "comment.selectTokens[6].text",
+      "original": "选择",
+      "corrected": "",
+      "evidence": "seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19; page50.js:124",
+      "reason": "The bread shortcut depends on entering the April 28 prank menu, not on the April 24 Daydream choice."
+    },
+    {
+      "id": "S06",
+      "page": 50,
+      "nodeId": "p50_box_14_0",
+      "path": "comment.selectTokens[7].text",
+      "original": "不去管她",
+      "corrected": "",
+      "evidence": "seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19; page50.js:124",
+      "reason": "The bread shortcut depends on entering the April 28 prank menu, not on the April 24 Daydream choice."
+    },
+    {
+      "id": "S06",
+      "page": 50,
+      "nodeId": "p50_box_14_0",
+      "path": "comment.selectTokens[8].text",
+      "original": "或者未触发这个分支，直接进入",
+      "corrected": "，则直接进入",
+      "evidence": "seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19; page50.js:124",
+      "reason": "The bread shortcut depends on entering the April 28 prank menu, not on the April 24 Daydream choice."
+    },
+    {
+      "id": "S07",
+      "page": 50,
+      "nodeId": "p50_box_20_1",
+      "path": "text",
+      "original": "4项常规恶作剧全部达成",
+      "corrected": "已获得“风子使”且4月27日捏过鼻子",
+      "count": 1,
+      "evidence": "seen1009.ss:570–579 (04018190); seen1427.ss:484–486,515; seen1430.ss:1722–1725,1802–1819 (04061820); page50.js:179,184",
+      "reason": "The four-prank title is 风子使, not 风子大师; the hidden promotion also requires the April 27 nose prank and the April 30 nose choice."
+    },
+    {
+      "id": "S07",
+      "page": 50,
+      "nodeId": "p50_box_20_1",
+      "path": "comment.title",
+      "original": "4项常规恶作剧全部达成",
+      "corrected": "已获得“风子使”且4月27日捏过鼻子",
+      "count": 1,
+      "evidence": "seen1009.ss:570–579 (04018190); seen1427.ss:484–486,515; seen1430.ss:1722–1725,1802–1819 (04061820); page50.js:179,184",
+      "reason": "The four-prank title is 风子使, not 风子大师; the hidden promotion also requires the April 27 nose prank and the April 30 nose choice."
+    },
+    {
+      "id": "S07",
+      "page": 50,
+      "nodeId": "p50_box_20_1",
+      "path": "comment.selectTokens[8].text",
+      "original": "，全部达到“登峰造极”（MAX等级）后（即成为“风子大师”），30日在分支",
+      "corrected": "，全部达到“登峰造极”（MAX等级）后获得称号“风子使”；再满足4月27日鼻子恶作剧、4月30日实际选择“揉鼻子”并持有“风子使”称号，才会升格为“风子大师”。30日在分支",
+      "count": 1,
+      "evidence": "seen1009.ss:570–579 (04018190); seen1427.ss:484–486,515; seen1430.ss:1722–1725,1802–1819 (04061820); page50.js:179,184",
+      "reason": "The four-prank title is 风子使, not 风子大师; the hidden promotion also requires the April 27 nose prank and the April 30 nose choice."
+    },
+    {
+      "id": "S20",
+      "page": 50,
+      "nodeId": "p50_box_14_0",
+      "path": "comment.selectTokens[12].text",
+      "original": "如果4项常规恶作剧全部达成，则成为“风子大师”。",
+      "corrected": "如果4项常规恶作剧全部达成，则获得称号“风子使”。",
+      "count": 1,
+      "evidence": "seen1009.ss:570–579; seen1427.ss:484–486,515; page50.js:124",
+      "reason": "Four regular pranks yield 风子使; 风子大师 requires the later nose-prank promotion."
+    },
+    {
+      "id": "S21",
+      "page": 50,
+      "nodeId": "p50_box_20_1",
+      "path": "comment.selectTokens[12].text",
+      "original": "，触发最后的隐藏恶作剧剧情，成为“风子召唤使”。",
+      "corrected": "，触发最后的隐藏恶作剧剧情，成为“风子大师”。",
+      "count": 1,
+      "evidence": "seen1430.ss:1722–1725,1802–1819 (04061820); page50.js:179",
+      "reason": "The final title is 风子大师, not 风子召唤使."
+    },
+    {
+      "id": "S22",
+      "page": 50,
+      "nodeId": "p50_box_22_0",
+      "path": "text",
+      "original": "“风子召唤使”达成",
+      "corrected": "“风子大师”达成",
+      "evidence": "seen1430.ss:1722–1725,1802–1819; page50.js:196",
+      "reason": "The final terminal label must use the verified title 风子大师."
     }
   ]
 }

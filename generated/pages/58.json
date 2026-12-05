@@ -215,7 +215,7 @@
     {
       "id": "p58_box_3_0",
       "kind": "option",
-      "text": "说明",
+      "text": "拜托她",
       "legacyRect": {
         "x": 219,
         "y": 424,
@@ -3933,5 +3933,17 @@
   ],
   "continuations": [],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S10",
+      "page": 58,
+      "nodeId": "p58_box_3_0",
+      "path": "text",
+      "original": "说明",
+      "corrected": "拜托她",
+      "evidence": "seen6428.ss:3670–3673; page58.js",
+      "reason": "The actual option asks Yukine for help (18079750 頼む), not “explain”."
+    }
+  ]
 }

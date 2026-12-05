@@ -1,0 +1,963 @@
+{
+  "page": 59,
+  "nodes": {
+    "p59_box_0_0": {
+      "guide": "4月25日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 25",
+          "ja": "4月25日"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_1_0": {
+      "guide": "17日，春原挑战智代（四回目）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "17th: Sunohara challenges Tomoyo (round 4)",
+          "ja": "17日：春原、智代に挑む（4回目）"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_10_0": {
+      "guide": "两个人一起去食堂吃饭",
+      "zh": "一起去食堂吃",
+      "ja": "ふたりで学食で食べる",
+      "en": "Eat in the cafeteria together",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1337,
+      "serial": "00061440",
+      "index": 0,
+      "parentId": "p59_box_9_0",
+      "menuId": "59:p59_box_9_0:0425:1336",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_10_1": {
+      "guide": "不吃午饭",
+      "zh": "不吃",
+      "ja": "食べない",
+      "en": "Don't eat",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1339,
+      "serial": "00061460",
+      "index": 2,
+      "parentId": "p59_box_9_0",
+      "menuId": "59:p59_box_9_0:0425:1336",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_10_2": {
+      "guide": "让春原去买饭",
+      "zh": "让春原去买",
+      "ja": "春原に買いに行かせる",
+      "en": "Make Sunohara go buy things",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1338,
+      "serial": "00061450",
+      "index": 1,
+      "parentId": "p59_box_9_0",
+      "menuId": "59:p59_box_9_0:0425:1336",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_11_0": {
+      "guide": "前往的决战地点",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Choosing where to face off",
+          "ja": "決戦の場所を選ぶ"
+        },
+        "comment": {
+          "title": {
+            "en": "Head to the showdown",
+            "ja": "決戦の場所へ向かう"
+          },
+          "summary": {
+            "en": "Tomoya and Sunohara try to think like the “enemy” as they look for somewhere they can fight without being taken by surprise…",
+            "ja": "朋也と春原は「敵」の心理を読みながら、奇襲されにくい決戦の場を探す……。"
+          },
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p59_box_12_0": {
+      "guide": "体育馆",
+      "zh": "体育馆",
+      "ja": "体育館",
+      "en": "The gym",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1556,
+      "serial": "00062240",
+      "index": 1,
+      "parentId": "p59_box_11_0",
+      "menuId": "59:p59_box_11_0:0425:1554",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The gym",
+          "ja": "体育館"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_12_1": {
+      "guide": "操场",
+      "zh": "操场",
+      "ja": "グラウンド",
+      "en": "The athletic grounds",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1555,
+      "serial": "00062230",
+      "index": 0,
+      "parentId": "p59_box_11_0",
+      "menuId": "59:p59_box_11_0:0425:1554",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The athletic grounds",
+          "ja": "グラウンド"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_12_2": {
+      "guide": "办公室",
+      "zh": "办公室",
+      "ja": "職員室",
+      "en": "The teachers' room",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1557,
+      "serial": "00062250",
+      "index": 2,
+      "parentId": "p59_box_11_0",
+      "menuId": "59:p59_box_11_0:0425:1554",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The teachers' room",
+          "ja": "職員室"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_13_0": {
+      "guide": "今日，午饭的解决方式",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "What to do for lunch today",
+          "ja": "今日の昼食をどうするか"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_14_0": {
+      "guide": "两个人一起去食堂吃饭",
+      "zh": "一起去食堂吃",
+      "ja": "ふたりで学食で食べる",
+      "en": "Eat in the cafeteria together",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1337,
+      "serial": "00061440",
+      "index": 0,
+      "parentId": "p59_box_13_0",
+      "menuId": "59:p59_box_13_0:0425:1336",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_14_1": {
+      "guide": "不吃午饭",
+      "zh": "不吃",
+      "ja": "食べない",
+      "en": "Don't eat",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1339,
+      "serial": "00061460",
+      "index": 2,
+      "parentId": "p59_box_13_0",
+      "menuId": "59:p59_box_13_0:0425:1336",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_14_2": {
+      "guide": "让春原去买饭",
+      "zh": "让春原去买",
+      "ja": "春原に買いに行かせる",
+      "en": "Make Sunohara go buy things",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 1338,
+      "serial": "00061450",
+      "index": 1,
+      "parentId": "p59_box_13_0",
+      "menuId": "59:p59_box_13_0:0425:1336",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_15_0": {
+      "guide": "枪战败北",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Lose the shootout",
+          "ja": "ガンゲームで敗北"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_15_1": {
+      "guide": "枪战平手",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Draw in the gunfight",
+          "ja": "銃撃戦は引き分け"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_16_0": {
+      "guide": "幻想世界（六）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Illusionary World (6)",
+          "ja": "幻想世界（6）"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_17_0": {
+      "guide": "4月26日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 26",
+          "ja": "4月26日"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_2_0": {
+      "guide": "跟着他去",
+      "zh": "跟过去",
+      "ja": "ついていく",
+      "en": "Follow him",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 59,
+      "scene": "seen0417.ss",
+      "line": 926,
+      "serial": "00024730",
+      "index": 0,
+      "parentId": "p59_box_1_0",
+      "menuId": "59:p59_box_1_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow him",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_2_1": {
+      "guide": "不去管他",
+      "zh": "还是算了",
+      "ja": "放っておく",
+      "en": "Do nothing",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 59,
+      "scene": "seen0417.ss",
+      "line": 927,
+      "serial": "00024740",
+      "index": 1,
+      "parentId": "p59_box_1_0",
+      "menuId": "59:p59_box_1_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave him alone",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_3_0": {
+      "guide": "22日，回答智代的询问",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "22nd: Answering Tomoyo's question",
+          "ja": "22日、智代の問いに答える"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_4_0": {
+      "guide": "添麻烦了",
+      "zh": "很烦人",
+      "ja": "迷惑だ",
+      "en": "You are bothering me",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 59,
+      "scene": "seen2422.ss",
+      "line": 266,
+      "serial": "05019500",
+      "index": 0,
+      "parentId": "p59_box_3_0",
+      "menuId": "59:p59_box_3_0:2422:265",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "You are bothering me",
+          "ja": "迷惑だ"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_4_1": {
+      "guide": "不，不是这个意思",
+      "zh": "不，我不是这个意思…",
+      "ja": "いや、そういうのじゃなくて…",
+      "en": "No, it's not like that",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 59,
+      "scene": "seen2422.ss",
+      "line": 267,
+      "serial": "05019510",
+      "index": 1,
+      "parentId": "p59_box_3_0",
+      "menuId": "59:p59_box_3_0:2422:265",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "No, it's not like that",
+          "ja": "いや、そういうのじゃなくて…"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_5_0": {
+      "guide": "智代攻击的对策",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How to counter Tomoyo's attack",
+          "ja": "智代の攻撃への対策"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_6_0": {
+      "guide": "扣下了扳机",
+      "zh": "扣下了扳机",
+      "ja": "引き金を引いていた",
+      "en": "Pull the trigger",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 559,
+      "serial": "00058930",
+      "index": 0,
+      "parentId": "p59_box_5_0",
+      "menuId": "59:p59_box_5_0:0425:558",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_6_1": {
+      "guide": "提出了忠告",
+      "zh": "给出了忠告",
+      "ja": "忠告をしていた",
+      "en": "Warn her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 560,
+      "serial": "00058940",
+      "index": 1,
+      "parentId": "p59_box_5_0",
+      "menuId": "59:p59_box_5_0:0425:558",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_7_0": {
+      "guide": "对待椋的手段",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How to approach Ryou",
+          "ja": "椋への接し方"
+        },
+        "comment": null
+      }
+    },
+    "p59_box_8_0": {
+      "guide": "比赛时要彻底地冷酷",
+      "zh": "毕竟竞争是残酷的",
+      "ja": "勝負はあくまで冷徹に",
+      "en": "All's fair in love and war",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 985,
+      "serial": "00060300",
+      "index": 0,
+      "parentId": "p59_box_7_0",
+      "menuId": "59:p59_box_7_0:0425:984",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_8_1": {
+      "guide": "真可怜，去阻止春原吧",
+      "zh": "怪可怜的还是出手制止",
+      "ja": "可哀想だから止めてやる",
+      "en": "Stop him because you feel bad",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 59,
+      "scene": "seen0425.ss",
+      "line": 986,
+      "serial": "00060310",
+      "index": 1,
+      "parentId": "p59_box_7_0",
+      "menuId": "59:p59_box_7_0:0425:984",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p59_box_9_0": {
+      "guide": "午饭的解决方式",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 59,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "What to do for lunch",
+          "ja": "昼食をどうするか"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "59:p59_box_3_0:2422:265",
+      "scriptMenuId": "2422:265",
+      "page": 59,
+      "parentId": "p59_box_3_0",
+      "scene": "seen2422.ss",
+      "menuLine": 265,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p59_box_4_0",
+          "guide": "添麻烦了",
+          "serial": "05019500",
+          "index": 0,
+          "zh": "很烦人",
+          "ja": "迷惑だ",
+          "en": "You are bothering me",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_4_1",
+          "guide": "不，不是这个意思",
+          "serial": "05019510",
+          "index": 1,
+          "zh": "不，我不是这个意思…",
+          "ja": "いや、そういうのじゃなくて…",
+          "en": "No, it's not like that",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "59:p59_box_5_0:0425:558",
+      "scriptMenuId": "0425:558",
+      "page": 59,
+      "parentId": "p59_box_5_0",
+      "scene": "seen0425.ss",
+      "menuLine": 558,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p59_box_6_0",
+          "guide": "扣下了扳机",
+          "serial": "00058930",
+          "index": 0,
+          "zh": "扣下了扳机",
+          "ja": "引き金を引いていた",
+          "en": "Pull the trigger",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_6_1",
+          "guide": "提出了忠告",
+          "serial": "00058940",
+          "index": 1,
+          "zh": "给出了忠告",
+          "ja": "忠告をしていた",
+          "en": "Warn her",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "59:p59_box_1_0:0417:925",
+      "scriptMenuId": "0417:925",
+      "page": 59,
+      "parentId": "p59_box_1_0",
+      "scene": "seen0417.ss",
+      "menuLine": 925,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p59_box_2_0",
+          "guide": "跟着他去",
+          "serial": "00024730",
+          "index": 0,
+          "zh": "跟过去",
+          "ja": "ついていく",
+          "en": "Follow him",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_2_1",
+          "guide": "不去管他",
+          "serial": "00024740",
+          "index": 1,
+          "zh": "还是算了",
+          "ja": "放っておく",
+          "en": "Do nothing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "59:p59_box_7_0:0425:984",
+      "scriptMenuId": "0425:984",
+      "page": 59,
+      "parentId": "p59_box_7_0",
+      "scene": "seen0425.ss",
+      "menuLine": 984,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p59_box_8_0",
+          "guide": "比赛时要彻底地冷酷",
+          "serial": "00060300",
+          "index": 0,
+          "zh": "毕竟竞争是残酷的",
+          "ja": "勝負はあくまで冷徹に",
+          "en": "All's fair in love and war",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_8_1",
+          "guide": "真可怜，去阻止春原吧",
+          "serial": "00060310",
+          "index": 1,
+          "zh": "怪可怜的还是出手制止",
+          "ja": "可哀想だから止めてやる",
+          "en": "Stop him because you feel bad",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "59:p59_box_13_0:0425:1336",
+      "scriptMenuId": "0425:1336",
+      "page": 59,
+      "parentId": "p59_box_13_0",
+      "scene": "seen0425.ss",
+      "menuLine": 1336,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p59_box_14_0",
+          "guide": "两个人一起去食堂吃饭",
+          "serial": "00061440",
+          "index": 0,
+          "zh": "一起去食堂吃",
+          "ja": "ふたりで学食で食べる",
+          "en": "Eat in the cafeteria together",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_14_2",
+          "guide": "让春原去买饭",
+          "serial": "00061450",
+          "index": 1,
+          "zh": "让春原去买",
+          "ja": "春原に買いに行かせる",
+          "en": "Make Sunohara go buy things",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_14_1",
+          "guide": "不吃午饭",
+          "serial": "00061460",
+          "index": 2,
+          "zh": "不吃",
+          "ja": "食べない",
+          "en": "Don't eat",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "59:p59_box_9_0:0425:1336",
+      "scriptMenuId": "0425:1336",
+      "page": 59,
+      "parentId": "p59_box_9_0",
+      "scene": "seen0425.ss",
+      "menuLine": 1336,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p59_box_10_0",
+          "guide": "两个人一起去食堂吃饭",
+          "serial": "00061440",
+          "index": 0,
+          "zh": "一起去食堂吃",
+          "ja": "ふたりで学食で食べる",
+          "en": "Eat in the cafeteria together",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_10_2",
+          "guide": "让春原去买饭",
+          "serial": "00061450",
+          "index": 1,
+          "zh": "让春原去买",
+          "ja": "春原に買いに行かせる",
+          "en": "Make Sunohara go buy things",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_10_1",
+          "guide": "不吃午饭",
+          "serial": "00061460",
+          "index": 2,
+          "zh": "不吃",
+          "ja": "食べない",
+          "en": "Don't eat",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "59:p59_box_11_0:0425:1554",
+      "scriptMenuId": "0425:1554",
+      "page": 59,
+      "parentId": "p59_box_11_0",
+      "scene": "seen0425.ss",
+      "menuLine": 1554,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p59_box_12_1",
+          "guide": "操场",
+          "serial": "00062230",
+          "index": 0,
+          "zh": "操场",
+          "ja": "グラウンド",
+          "en": "The athletic grounds",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_12_0",
+          "guide": "体育馆",
+          "serial": "00062240",
+          "index": 1,
+          "zh": "体育馆",
+          "ja": "体育館",
+          "en": "The gym",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p59_box_12_2",
+          "guide": "办公室",
+          "serial": "00062250",
+          "index": 2,
+          "zh": "办公室",
+          "ja": "職員室",
+          "en": "The teachers' room",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

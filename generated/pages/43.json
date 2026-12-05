@@ -262,7 +262,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+        "en": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+        "ja": "4月24日または25日に実際に悪戯をしていれば、4月26日に「風子の悪戯（五）」メニュー（seen1006）が先に現れます。実際の悪戯がなければ4月27日へ直行します。図の三つの非バッド分岐は4月27日までしか描いておらず、この条件付きメニューを展開していません。詳細の公式メニューを補足証拠として示します。"
+      }
     },
     {
       "id": "p43_box_6_1",
@@ -288,7 +293,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+        "en": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+        "ja": "4月24日または25日に実際に悪戯をしていれば、4月26日に「風子の悪戯（五）」メニュー（seen1006）が先に現れます。実際の悪戯がなければ4月27日へ直行します。図の三つの非バッド分岐は4月27日までしか描いておらず、この条件付きメニューを展開していません。詳細の公式メニューを補足証拠として示します。"
+      }
     },
     {
       "id": "p43_box_7_0",
@@ -378,7 +388,12 @@
           "label": "风子",
           "effect": "enter"
         }
-      ]
+      ],
+      "scriptNote": {
+        "zh": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+        "en": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+        "ja": "4月24日または25日に実際に悪戯をしていれば、4月26日に「風子の悪戯（五）」メニュー（seen1006）が先に現れます。実際の悪戯がなければ4月27日へ直行します。図の三つの非バッド分岐は4月27日までしか描いておらず、この条件付きメニューを展開していません。詳細の公式メニューを補足証拠として示します。"
+      }
     },
     {
       "id": "p43_box_9_0",
@@ -467,7 +482,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+        "en": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+        "ja": "4月24日または25日に実際に悪戯をしていれば、4月26日に「風子の悪戯（五）」メニュー（seen1006）が先に現れます。実際の悪戯がなければ4月27日へ直行します。図の三つの非バッド分岐は4月27日までしか描いておらず、この条件付きメニューを展開していません。詳細の公式メニューを補足証拠として示します。"
+      }
     },
     {
       "id": "p43_box_11_0",
@@ -2928,6 +2948,68 @@
       "corrected": "ENDING",
       "count": 1,
       "evidence": "page43.js:61"
+    }
+  ],
+  "scriptCorrections": [
+    {
+      "id": "S29",
+      "page": 43,
+      "nodeId": "p43_box_6_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+      "note": {
+        "zh": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+        "en": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+        "ja": "4月24日または25日に実際に悪戯をしていれば、4月26日に「風子の悪戯（五）」メニュー（seen1006）が先に現れます。実際の悪戯がなければ4月27日へ直行します。図の三つの非バッド分岐は4月27日までしか描いておらず、この条件付きメニューを展開していません。詳細の公式メニューを補足証拠として示します。"
+      },
+      "evidence": "seen1426.ss:1396,1697,1942; seen1006.ss:7–52; page43.js",
+      "reason": "The graph omits the conditional April 26 prank menu on all three non-bad branches; the script enters seen1006 only after an actual April 24/25 prank."
+    },
+    {
+      "id": "S29",
+      "page": 43,
+      "nodeId": "p43_box_6_1",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+      "note": {
+        "zh": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+        "en": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+        "ja": "4月24日または25日に実際に悪戯をしていれば、4月26日に「風子の悪戯（五）」メニュー（seen1006）が先に現れます。実際の悪戯がなければ4月27日へ直行します。図の三つの非バッド分岐は4月27日までしか描いておらず、この条件付きメニューを展開していません。詳細の公式メニューを補足証拠として示します。"
+      },
+      "evidence": "seen1426.ss:1396,1697,1942; seen1006.ss:7–52; page43.js",
+      "reason": "The graph omits the conditional April 26 prank menu on all three non-bad branches; the script enters seen1006 only after an actual April 24/25 prank."
+    },
+    {
+      "id": "S29",
+      "page": 43,
+      "nodeId": "p43_box_8_1",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+      "note": {
+        "zh": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+        "en": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+        "ja": "4月24日または25日に実際に悪戯をしていれば、4月26日に「風子の悪戯（五）」メニュー（seen1006）が先に現れます。実際の悪戯がなければ4月27日へ直行します。図の三つの非バッド分岐は4月27日までしか描いておらず、この条件付きメニューを展開していません。詳細の公式メニューを補足証拠として示します。"
+      },
+      "evidence": "seen1426.ss:1396,1697,1942; seen1006.ss:7–52; page43.js",
+      "reason": "The graph omits the conditional April 26 prank menu on all three non-bad branches; the script enters seen1006 only after an actual April 24/25 prank."
+    },
+    {
+      "id": "S29",
+      "page": 43,
+      "nodeId": "p43_box_10_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+      "note": {
+        "zh": "4月24日或25日若实际做过恶作剧，4月26日会先出现“风子恶作剧（五）”菜单（seen1006）；若没有实际恶作剧，则直接前往4月27日。图中这三条非坏结局都只画到4月27日，未展开这个条件菜单；详情中的官方菜单为补充证据。",
+        "en": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+        "ja": "4月24日または25日に実際に悪戯をしていれば、4月26日に「風子の悪戯（五）」メニュー（seen1006）が先に現れます。実際の悪戯がなければ4月27日へ直行します。図の三つの非バッド分岐は4月27日までしか描いておらず、この条件付きメニューを展開していません。詳細の公式メニューを補足証拠として示します。"
+      },
+      "evidence": "seen1426.ss:1396,1697,1942; seen1006.ss:7–52; page43.js",
+      "reason": "The graph omits the conditional April 26 prank menu on all three non-bad branches; the script enters seen1006 only after an actual April 24/25 prank."
     }
   ]
 }

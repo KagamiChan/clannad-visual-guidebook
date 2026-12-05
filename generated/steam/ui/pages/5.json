@@ -1,0 +1,743 @@
+{
+  "page": 5,
+  "nodes": {
+    "p5_box_1_0": {
+      "guide": "16日，春原挑战智代（一回目）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "16th: Sunohara challenges Tomoyo (round 1)",
+          "ja": "16日、春原が智代に挑む（1回目）"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_11_0": {
+      "guide": "英语课前的休息",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Break before English class",
+          "ja": "英語の授業前の休み時間"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_12_0": {
+      "guide": "逃课",
+      "zh": "翘课",
+      "ja": "サボる",
+      "en": "Skip class",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen0417.ss",
+      "line": 1210,
+      "serial": "00025770",
+      "index": 0,
+      "parentId": "p5_box_11_0",
+      "menuId": "5:p5_box_11_0:0417:1209",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Skip class",
+          "ja": "サボる"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_12_1": {
+      "guide": "还是算了吧",
+      "zh": "还是算了",
+      "ja": "やめておく",
+      "en": "Stay around",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen0417.ss",
+      "line": 1211,
+      "serial": "00025780",
+      "index": 1,
+      "parentId": "p5_box_11_0",
+      "menuId": "5:p5_box_11_0:0417:1209",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p5_box_13_0": {
+      "guide": "15日，面对泪水打转的椋",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "15th: Ryou is on the verge of tears",
+          "ja": "15日：涙ぐむ椋を前にして"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_15_0": {
+      "guide": "走廊上遇到琴美",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Meet Kotomi in the hallway",
+          "ja": "廊下でことみに会う"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_16_0": {
+      "guide": "跟着她去",
+      "zh": "跟着她走",
+      "ja": "ついていく",
+      "en": "Follow her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen4417.ss",
+      "line": 97,
+      "serial": "03002370",
+      "index": 0,
+      "parentId": "p5_box_15_0",
+      "menuId": "5:p5_box_15_0:4417:96",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow her",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_16_1": {
+      "guide": "一个人走",
+      "zh": "一个人闲逛",
+      "ja": "一人でぶらつく",
+      "en": "Wander around alone",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen4417.ss",
+      "line": 98,
+      "serial": "03002380",
+      "index": 1,
+      "parentId": "p5_box_15_0",
+      "menuId": "5:p5_box_15_0:4417:96",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p5_box_17_0": {
+      "guide": "发现琴美拿起剪刀",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kotomi picks up a pair of scissors",
+          "ja": "ことみがはさみを手にする"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_18_0": {
+      "guide": "看她剪过这本书没有",
+      "zh": "看看她有没有剪书页",
+      "ja": "ページを切ってないか調べる",
+      "en": "Check for cut-up pages",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen4417.ss",
+      "line": 379,
+      "serial": "03003560",
+      "index": 0,
+      "parentId": "p5_box_17_0",
+      "menuId": "5:p5_box_17_0:4417:378",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Check for cut-up pages",
+          "ja": "ページを切ってないか調べる"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_18_1": {
+      "guide": "还是不要管好了",
+      "zh": "和自己无关的事少去管",
+      "ja": "どうでもいいので放っておく",
+      "en": "Leave it alone because I don't care",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen4417.ss",
+      "line": 380,
+      "serial": "03003570",
+      "index": 1,
+      "parentId": "p5_box_17_0",
+      "menuId": "5:p5_box_17_0:4417:378",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave it alone because I don't care",
+          "ja": "どうでもいいので放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_3_0": {
+      "guide": "春原挑战智代（二回目）",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Sunohara challenges Tomoyo (round 2)",
+          "ja": "春原、智代に挑む（2回目）"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_4_0": {
+      "guide": "跟去看看",
+      "zh": "去看热闹",
+      "ja": "見に行く",
+      "en": "Go and watch",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen2417.ss",
+      "line": 77,
+      "serial": "05005260",
+      "index": 0,
+      "parentId": "p5_box_3_0",
+      "menuId": "5:p5_box_3_0:2417:76",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p5_box_4_1": {
+      "guide": "留在教室里",
+      "zh": "留在教室",
+      "ja": "教室に残る",
+      "en": "Stay in the classroom",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen2417.ss",
+      "line": 78,
+      "serial": "05005270",
+      "index": 1,
+      "parentId": "p5_box_3_0",
+      "menuId": "5:p5_box_3_0:2417:76",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p5_box_5_0": {
+      "guide": "春原挑战智代（三回目）",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Sunohara challenges Tomoyo (round 3)",
+          "ja": "春原が智代に挑む（3回目）"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_6_0": {
+      "guide": "跟着他去",
+      "zh": "跟过去",
+      "ja": "ついていく",
+      "en": "Follow him",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen0417.ss",
+      "line": 447,
+      "serial": "00023170",
+      "index": 0,
+      "parentId": "p5_box_5_0",
+      "menuId": "5:p5_box_5_0:0417:446",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow him",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_6_1": {
+      "guide": "不去管他",
+      "zh": "还是算了",
+      "ja": "放っておく",
+      "en": "Do nothing",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen0417.ss",
+      "line": 448,
+      "serial": "00023180",
+      "index": 1,
+      "parentId": "p5_box_5_0",
+      "menuId": "5:p5_box_5_0:0417:446",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave him alone",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_7_0": {
+      "guide": "春原挑战智代（四回目）",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Sunohara challenges Tomoyo (round 4)",
+          "ja": "春原が智代に挑む（4回目）"
+        },
+        "comment": {
+          "title": {
+            "en": "Sunohara challenges Tomoyo",
+            "ja": "春原が智代に挑む"
+          },
+          "summary": {
+            "en": "Despite taking a beating, Sunohara still insists Tomoyo is strong because she’s a guy. To prove his theory, he enlists Tomoya after class and challenges Tomoyo for the third time…",
+            "ja": "痛い目に遭っても、春原は智代が強いのは男だからだと信じて疑わない。その考えを確かめようと、休み時間にまた朋也を誘い、智代に3度目の挑戦をする……。"
+          },
+          "caution": null,
+          "eventNote": {
+            "en": "Tomoyo becomes a potential basketball teammate and takes part in the fake girlfriend event. She may appear in Yukine’s charm, the gym storage room event and graduation. Required for amateur baseball.",
+            "ja": "智代が3対3バスケの候補になり、偽彼女イベントにも登場する。有紀寧のおまじない、体育倉庫イベント、卒業式には条件次第で登場。草野球ルートには必須。"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p5_box_8_0": {
+      "guide": "跟着他去",
+      "zh": "跟过去",
+      "ja": "ついていく",
+      "en": "Follow him",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen0417.ss",
+      "line": 926,
+      "serial": "00024730",
+      "index": 0,
+      "parentId": "p5_box_7_0",
+      "menuId": "5:p5_box_7_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow him",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_8_1": {
+      "guide": "不去管他",
+      "zh": "还是算了",
+      "ja": "放っておく",
+      "en": "Do nothing",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 5,
+      "scene": "seen0417.ss",
+      "line": 927,
+      "serial": "00024740",
+      "index": 1,
+      "parentId": "p5_box_7_0",
+      "menuId": "5:p5_box_7_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave him alone",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p5_box_9_0": {
+      "guide": "15日或16日，逃课遇见琴美",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 5,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "15th or 16th: Met Kotomi while skipping class",
+          "ja": "15日または16日：授業をサボってことみに会った"
+        },
+        "comment": {
+          "title": {
+            "en": "15th or 16th: Met Kotomi while skipping class",
+            "ja": "15日または16日：授業をサボってことみに会った"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "5:p5_box_3_0:2417:76",
+      "scriptMenuId": "2417:76",
+      "page": 5,
+      "parentId": "p5_box_3_0",
+      "scene": "seen2417.ss",
+      "menuLine": 76,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p5_box_4_0",
+          "guide": "跟去看看",
+          "serial": "05005260",
+          "index": 0,
+          "zh": "去看热闹",
+          "ja": "見に行く",
+          "en": "Go and watch",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p5_box_4_1",
+          "guide": "留在教室里",
+          "serial": "05005270",
+          "index": 1,
+          "zh": "留在教室",
+          "ja": "教室に残る",
+          "en": "Stay in the classroom",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "5:p5_box_15_0:4417:96",
+      "scriptMenuId": "4417:96",
+      "page": 5,
+      "parentId": "p5_box_15_0",
+      "scene": "seen4417.ss",
+      "menuLine": 96,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p5_box_16_0",
+          "guide": "跟着她去",
+          "serial": "03002370",
+          "index": 0,
+          "zh": "跟着她走",
+          "ja": "ついていく",
+          "en": "Follow her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p5_box_16_1",
+          "guide": "一个人走",
+          "serial": "03002380",
+          "index": 1,
+          "zh": "一个人闲逛",
+          "ja": "一人でぶらつく",
+          "en": "Wander around alone",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "5:p5_box_17_0:4417:378",
+      "scriptMenuId": "4417:378",
+      "page": 5,
+      "parentId": "p5_box_17_0",
+      "scene": "seen4417.ss",
+      "menuLine": 378,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p5_box_18_0",
+          "guide": "看她剪过这本书没有",
+          "serial": "03003560",
+          "index": 0,
+          "zh": "看看她有没有剪书页",
+          "ja": "ページを切ってないか調べる",
+          "en": "Check for cut-up pages",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p5_box_18_1",
+          "guide": "还是不要管好了",
+          "serial": "03003570",
+          "index": 1,
+          "zh": "和自己无关的事少去管",
+          "ja": "どうでもいいので放っておく",
+          "en": "Leave it alone because I don't care",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "5:p5_box_5_0:0417:446",
+      "scriptMenuId": "0417:446",
+      "page": 5,
+      "parentId": "p5_box_5_0",
+      "scene": "seen0417.ss",
+      "menuLine": 446,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p5_box_6_0",
+          "guide": "跟着他去",
+          "serial": "00023170",
+          "index": 0,
+          "zh": "跟过去",
+          "ja": "ついていく",
+          "en": "Follow him",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p5_box_6_1",
+          "guide": "不去管他",
+          "serial": "00023180",
+          "index": 1,
+          "zh": "还是算了",
+          "ja": "放っておく",
+          "en": "Do nothing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "5:p5_box_7_0:0417:925",
+      "scriptMenuId": "0417:925",
+      "page": 5,
+      "parentId": "p5_box_7_0",
+      "scene": "seen0417.ss",
+      "menuLine": 925,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p5_box_8_0",
+          "guide": "跟着他去",
+          "serial": "00024730",
+          "index": 0,
+          "zh": "跟过去",
+          "ja": "ついていく",
+          "en": "Follow him",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p5_box_8_1",
+          "guide": "不去管他",
+          "serial": "00024740",
+          "index": 1,
+          "zh": "还是算了",
+          "ja": "放っておく",
+          "en": "Do nothing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "5:p5_box_11_0:0417:1209",
+      "scriptMenuId": "0417:1209",
+      "page": 5,
+      "parentId": "p5_box_11_0",
+      "scene": "seen0417.ss",
+      "menuLine": 1209,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p5_box_12_0",
+          "guide": "逃课",
+          "serial": "00025770",
+          "index": 0,
+          "zh": "翘课",
+          "ja": "サボる",
+          "en": "Skip class",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p5_box_12_1",
+          "guide": "还是算了吧",
+          "serial": "00025780",
+          "index": 1,
+          "zh": "还是算了",
+          "ja": "やめておく",
+          "en": "Stay around",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

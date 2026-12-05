@@ -314,70 +314,35 @@
         "caution": "",
         "selectTokens": [
           {
-            "text": "事实上，如果21日在分支"
+            "text": "如果21日在分支"
           },
           {
-            "color": "blue",
-            "text": "迟到后的午间"
+            "text": "迟到后的午间",
+            "color": "blue"
           },
           {
             "text": "选择"
           },
           {
-            "color": "red",
-            "text": "看看窗外"
+            "text": "看看窗外",
+            "color": "red"
           },
           {
-            "text": "，则24日会先一步进入渚、风子的剧情，因而无法进入春原兄妹的线路，而无法触发整个伪女友事件。因此，只有不触发21日的"
+            "text": "，24日会先一步进入渚、风子的剧情；若选择"
           },
           {
-            "color": "blue",
-            "text": "分支迟到后的午间"
+            "text": "赶去学生食堂",
+            "color": "red"
           },
           {
-            "text": "（在上一条件（15日在分支"
+            "text": "，仍可在23日有纪宁的咒语中遇到渚，从而恢复渚的伪女友候选（seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682）。因此“不触发21日分支”并非唯一条件；接下来的分支"
           },
           {
-            "color": "blue",
-            "text": "回想起中午庭院中的女生"
+            "text": "考虑古河",
+            "color": "blue"
           },
           {
-            "text": "中选择"
-          },
-          {
-            "color": "red",
-            "text": "在意"
-          },
-          {
-            "text": "）的约束下，有两种方法可以避免触发这个分支：16日在分支"
-          },
-          {
-            "color": "blue",
-            "text": "古河重新创立话剧社"
-          },
-          {
-            "text": "中选择"
-          },
-          {
-            "color": "red",
-            "text": "让她一个人做"
-          },
-          {
-            "text": "，或者"
-          },
-          {
-            "color": "blue",
-            "text": "18日，和琴美一起吃午饭"
-          },
-          {
-            "text": "（具体参见公共线路19日注释2）。即要求21日之前离开渚、风子线），才会出现接下来的分支"
-          },
-          {
-            "color": "blue",
-            "text": "考虑古河"
-          },
-          {
-            "text": "。"
+            "text": "仍会出现。"
           }
         ],
         "events": [
@@ -398,6 +363,11 @@
         "line": 0
       },
       "routeBadges": [],
+      "scriptNote": {
+        "zh": "4月21日去学生食堂并不会永久失去渚的伪女友候选；4月23日有纪宁的咒语中若实际遇到渚，候选可以恢复。若智代抢先，则不会恢复。",
+        "en": "Choosing the cafeteria on April 21 does not permanently remove Nagisa’s fake-girlfriend candidacy. If you actually meet Nagisa during Yukine’s April 23 spell, the candidacy can be restored. If Tomoyo appears first, it is not restored.",
+        "ja": "4月21日に学生食堂へ行っても、渚の偽彼女候補を永久に失うわけではありません。4月23日の有紀寧のおまじないで実際に渚と出会えば候補は回復します。智代が先に現れた場合は回復しません。"
+      },
       "page": 39
     },
     {

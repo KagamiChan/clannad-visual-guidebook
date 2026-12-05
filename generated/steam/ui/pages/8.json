@@ -1,0 +1,584 @@
+{
+  "page": 8,
+  "nodes": {
+    "p8_box_0_0": {
+      "guide": "上午，春原挑战智代（五回目）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 8,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Morning: Sunohara challenges Tomoyo (round 5)",
+          "ja": "午前、春原が智代に挑む（5回目）"
+        },
+        "comment": null
+      }
+    },
+    "p8_box_10_0": {
+      "guide": "路上意外杀出个春原",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Sunohara appears out of nowhere",
+          "ja": "突然、道に現れた春原"
+        },
+        "comment": null
+      }
+    },
+    "p8_box_10_1": {
+      "guide": "15日和17日，向美佐枝搭话",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 8,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "15th and 17th: Spoke to Misae",
+          "ja": "15日と17日：美佐枝に話しかけた"
+        },
+        "comment": {
+          "title": {
+            "en": "15th and 17th: Spoke to Misae",
+            "ja": "15日と17日：美佐枝に話しかけた"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p8_box_11_0": {
+      "guide": "和古河拉开距离走",
+      "zh": "暂时离古河远一点走",
+      "ja": "古河としばらく離れて歩く",
+      "en": "Get far away from Furukawa and keep walking",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen6418.ss",
+      "line": 672,
+      "serial": "18016430",
+      "index": 0,
+      "parentId": "p8_box_10_0",
+      "menuId": "8:p8_box_10_0:6418:671",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p8_box_11_1": {
+      "guide": "拉着古河的手,快步跑掉",
+      "zh": "拉着古河的手，超过他",
+      "ja": "古河の手を引いて、走り抜ける",
+      "en": "Grab Furukawa's hand and run past him",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen6418.ss",
+      "line": 673,
+      "serial": "18016440",
+      "index": 1,
+      "parentId": "p8_box_10_0",
+      "menuId": "8:p8_box_10_0:6418:671",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p8_box_12_0": {
+      "guide": "宿舍走廊遇见美佐枝",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Meeting Misae in the dorm hallway",
+          "ja": "寮の廊下で美佐枝に会う"
+        },
+        "comment": {
+          "title": {
+            "en": "Meeting Misae in the dorm hallway",
+            "ja": "寮の廊下で美佐枝に会う"
+          },
+          "summary": {
+            "en": "Tomoya heads to the dorm to find Sunohara and runs into Misae again. Her attempt to discipline the students has failed, and she is about to leave with a sigh.",
+            "ja": "春原を捜しに寮へ来た朋也は、また美佐枝に会う。生徒を叱ってもうまくいかず、ため息をついて立ち去ろうとしている。"
+          },
+          "caution": null,
+          "eventNote": {
+            "en": "Misae appears in Yukine’s charm event",
+            "ja": "美佐枝が有紀寧のおまじないに登場"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p8_box_13_0": {
+      "guide": "向她搭话",
+      "zh": "上前搭话",
+      "ja": "話しかける",
+      "en": "Talk to her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen0418.ss",
+      "line": 637,
+      "serial": "00031770",
+      "index": 0,
+      "parentId": "p8_box_12_0",
+      "menuId": "8:p8_box_12_0:0418:636",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Talk to her",
+          "ja": "話しかける"
+        },
+        "comment": null
+      }
+    },
+    "p8_box_13_1": {
+      "guide": "目送她离去",
+      "zh": "目送离开",
+      "ja": "見送る",
+      "en": "Watch as she leaves",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen0418.ss",
+      "line": 638,
+      "serial": "00031780",
+      "index": 1,
+      "parentId": "p8_box_12_0",
+      "menuId": "8:p8_box_12_0:0418:636",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Watch as she leaves",
+          "ja": "見送る"
+        },
+        "comment": null
+      }
+    },
+    "p8_box_2_0": {
+      "guide": "遇到困难的智代",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Tomoyo in a bind",
+          "ja": "困っている智代"
+        },
+        "comment": {
+          "title": null,
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "Tomoyo can take part in Yukine's Spell and the gym storage room event.",
+            "ja": "条件次第で智代が有紀寧のおまじないと体育倉庫イベントに参加。"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p8_box_3_0": {
+      "guide": "帮忙",
+      "zh": "帮她一把",
+      "ja": "助ける",
+      "en": "Help her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen2418.ss",
+      "line": 698,
+      "serial": "05011280",
+      "index": 0,
+      "parentId": "p8_box_2_0",
+      "menuId": "8:p8_box_2_0:2418:697",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Help",
+          "ja": "手伝う"
+        },
+        "comment": null
+      }
+    },
+    "p8_box_3_1": {
+      "guide": "甩开她的手",
+      "zh": "挣脱离开",
+      "ja": "腕を振りほどく",
+      "en": "Shake off her hand",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen2418.ss",
+      "line": 699,
+      "serial": "05011290",
+      "index": 1,
+      "parentId": "p8_box_2_0",
+      "menuId": "8:p8_box_2_0:2418:697",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Shake off her hand",
+          "ja": "手を振りほどく"
+        },
+        "comment": null
+      }
+    },
+    "p8_box_4_0": {
+      "guide": "16日，古河重新创立话剧社",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 8,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "16th: Furukawa restarts the drama club",
+          "ja": "16日：古河が演劇部を再建する"
+        },
+        "comment": null
+      }
+    },
+    "p8_box_6_0": {
+      "guide": "假装学生进行提问",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Pretending to be a student asking questions",
+          "ja": "生徒役になって質問する"
+        },
+        "comment": null
+      }
+    },
+    "p8_box_7_0": {
+      "guide": "会演怎样的话剧呢？",
+      "zh": "想要演什么样的戏呢？",
+      "ja": "どんな演劇をやるんですか？",
+      "en": "What kinda plays are we gonna do?",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen6418.ss",
+      "line": 369,
+      "serial": "18015300",
+      "index": 0,
+      "parentId": "p8_box_6_0",
+      "menuId": "8:p8_box_6_0:6418:368",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p8_box_7_1": {
+      "guide": "海报上画的是什么东西？",
+      "zh": "海报上画的是什么啊？",
+      "ja": "ビラの絵はなんなんですか？",
+      "en": "What's that drawing on the fliers?",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen6418.ss",
+      "line": 370,
+      "serial": "18015310",
+      "index": 1,
+      "parentId": "p8_box_6_0",
+      "menuId": "8:p8_box_6_0:6418:368",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p8_box_7_2": {
+      "guide": "你喜欢哪种类型的男生？",
+      "zh": "喜欢什么样的男人啊？",
+      "ja": "好きな男のタイプは？",
+      "en": "What kind of guys are you into?",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 8,
+      "scene": "seen6418.ss",
+      "line": 371,
+      "serial": "18015320",
+      "index": 2,
+      "parentId": "p8_box_6_0",
+      "menuId": "8:p8_box_6_0:6418:368",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p8_box_8_0": {
+      "guide": "中午，琴美的邀请和古河的约定",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 8,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Lunch: Kotomi's invitation and the promise to Furukawa",
+          "ja": "昼休み、ことみの誘いと古河との約束"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "8:p8_box_6_0:6418:368",
+      "scriptMenuId": "6418:368",
+      "page": 8,
+      "parentId": "p8_box_6_0",
+      "scene": "seen6418.ss",
+      "menuLine": 368,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p8_box_7_0",
+          "guide": "会演怎样的话剧呢？",
+          "serial": "18015300",
+          "index": 0,
+          "zh": "想要演什么样的戏呢？",
+          "ja": "どんな演劇をやるんですか？",
+          "en": "What kinda plays are we gonna do?",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p8_box_7_1",
+          "guide": "海报上画的是什么东西？",
+          "serial": "18015310",
+          "index": 1,
+          "zh": "海报上画的是什么啊？",
+          "ja": "ビラの絵はなんなんですか？",
+          "en": "What's that drawing on the fliers?",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p8_box_7_2",
+          "guide": "你喜欢哪种类型的男生？",
+          "serial": "18015320",
+          "index": 2,
+          "zh": "喜欢什么样的男人啊？",
+          "ja": "好きな男のタイプは？",
+          "en": "What kind of guys are you into?",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "8:p8_box_12_0:0418:636",
+      "scriptMenuId": "0418:636",
+      "page": 8,
+      "parentId": "p8_box_12_0",
+      "scene": "seen0418.ss",
+      "menuLine": 636,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p8_box_13_0",
+          "guide": "向她搭话",
+          "serial": "00031770",
+          "index": 0,
+          "zh": "上前搭话",
+          "ja": "話しかける",
+          "en": "Talk to her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p8_box_13_1",
+          "guide": "目送她离去",
+          "serial": "00031780",
+          "index": 1,
+          "zh": "目送离开",
+          "ja": "見送る",
+          "en": "Watch as she leaves",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "8:p8_box_10_0:6418:671",
+      "scriptMenuId": "6418:671",
+      "page": 8,
+      "parentId": "p8_box_10_0",
+      "scene": "seen6418.ss",
+      "menuLine": 671,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p8_box_11_0",
+          "guide": "和古河拉开距离走",
+          "serial": "18016430",
+          "index": 0,
+          "zh": "暂时离古河远一点走",
+          "ja": "古河としばらく離れて歩く",
+          "en": "Get far away from Furukawa and keep walking",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p8_box_11_1",
+          "guide": "拉着古河的手,快步跑掉",
+          "serial": "18016440",
+          "index": 1,
+          "zh": "拉着古河的手，超过他",
+          "ja": "古河の手を引いて、走り抜ける",
+          "en": "Grab Furukawa's hand and run past him",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "8:p8_box_2_0:2418:697",
+      "scriptMenuId": "2418:697",
+      "page": 8,
+      "parentId": "p8_box_2_0",
+      "scene": "seen2418.ss",
+      "menuLine": 697,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p8_box_3_0",
+          "guide": "帮忙",
+          "serial": "05011280",
+          "index": 0,
+          "zh": "帮她一把",
+          "ja": "助ける",
+          "en": "Help her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p8_box_3_1",
+          "guide": "甩开她的手",
+          "serial": "05011290",
+          "index": 1,
+          "zh": "挣脱离开",
+          "ja": "腕を振りほどく",
+          "en": "Shake off her hand",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

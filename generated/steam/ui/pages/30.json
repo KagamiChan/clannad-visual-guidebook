@@ -1,0 +1,1028 @@
+{
+  "page": 30,
+  "nodes": {
+    "p30_box_0_0": {
+      "guide": "智代64HIT",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Tomoyo’s 64-hit combo",
+          "ja": "智代の64HIT"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_0_1": {
+      "guide": "6日，纷争之间的处理",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "6th: How to handle the dispute",
+          "ja": "6日：もめ事への対処"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_1_0": {
+      "guide": "插嘴说话",
+      "zh": "开口介入",
+      "ja": "口出しする",
+      "en": "Interfere",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen2506.ss",
+      "line": 434,
+      "serial": "05059020",
+      "index": 1,
+      "parentId": "p30_box_0_1",
+      "menuId": "30:p30_box_0_1:2506:432",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Interfere",
+          "ja": "口出しする"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_1_1": {
+      "guide": "保持沉默，交给智代处理",
+      "zh": "不出声交给智代处理",
+      "ja": "黙って智代に任せる",
+      "en": "Silently let Tomoyo handle this",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen2506.ss",
+      "line": 433,
+      "serial": "05059010",
+      "index": 0,
+      "parentId": "p30_box_0_1",
+      "menuId": "30:p30_box_0_1:2506:432",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p30_box_10_0": {
+      "guide": "去那里睡",
+      "zh": "去睡一会儿",
+      "ja": "寝にいく",
+      "en": "Go sleep",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0418.ss",
+      "line": 457,
+      "serial": "00031330",
+      "index": 0,
+      "parentId": "p30_box_9_0",
+      "menuId": "30:p30_box_9_0:0418:456",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Go there to sleep",
+          "ja": "そこに寝に行く"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_10_1": {
+      "guide": "还是回教室吧",
+      "zh": "还是回教室吧",
+      "ja": "やっぱり教室に戻る",
+      "en": "Return to the classroom after all",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0418.ss",
+      "line": 458,
+      "serial": "00031340",
+      "index": 1,
+      "parentId": "p30_box_9_0",
+      "menuId": "30:p30_box_9_0:0418:456",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Return to the classroom after all",
+          "ja": "やっぱり教室に戻る"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_11_0": {
+      "guide": "19日，来到旧校舍后的去向（一）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "19th: Where to go in the old school building (1)",
+          "ja": "19日：旧校舎に来てからの行き先（1）"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_12_0": {
+      "guide": "去资料室",
+      "zh": "去资料室",
+      "ja": "資料室へ",
+      "en": "To the reference room",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0419.ss",
+      "line": 372,
+      "serial": "00033970",
+      "index": 2,
+      "parentId": "p30_box_11_0",
+      "menuId": "30:p30_box_11_0:0419:369",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "To the reference room",
+          "ja": "資料室へ"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_12_1": {
+      "guide": "去图书馆",
+      "zh": "去图书室",
+      "ja": "図書室へ",
+      "en": "To the library",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0419.ss",
+      "line": 370,
+      "serial": "00033950",
+      "index": 0,
+      "parentId": "p30_box_11_0",
+      "menuId": "30:p30_box_11_0:0419:369",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p30_box_12_2": {
+      "guide": "去社团活动室",
+      "zh": "去活动室",
+      "ja": "部室へ",
+      "en": "To the club rooms",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0419.ss",
+      "line": 371,
+      "serial": "00033960",
+      "index": 1,
+      "parentId": "p30_box_11_0",
+      "menuId": "30:p30_box_11_0:0419:369",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "To the club rooms",
+          "ja": "部室へ"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_13_0": {
+      "guide": "有纪宁增加8HIT",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yukine adds 8 hits",
+          "ja": "有紀寧で8HIT追加"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_14_0": {
+      "guide": "15日，回想起中午庭院中的女生",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 15: remembering the girl in the courtyard at lunch",
+          "ja": "15日、昼休みに中庭で見た少女を思い出す"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_15_0": {
+      "guide": "在意",
+      "zh": "很在意",
+      "ja": "気になる",
+      "en": "I feel concerned",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0415.ss",
+      "line": 1797,
+      "serial": "00009450",
+      "index": 0,
+      "parentId": "p30_box_14_0",
+      "menuId": "30:p30_box_14_0:0415:1796",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I feel concerned",
+          "ja": "気になる"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_15_1": {
+      "guide": "不在意",
+      "zh": "不在意",
+      "ja": "気にならない",
+      "en": "I don't feel concerned",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0415.ss",
+      "line": 1798,
+      "serial": "00009460",
+      "index": 1,
+      "parentId": "p30_box_14_0",
+      "menuId": "30:p30_box_14_0:0415:1796",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I don't feel concerned",
+          "ja": "気にならない"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_16_0": {
+      "guide": "渚增加8HIT",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Nagisa adds 8 hits",
+          "ja": "渚が8HIT追加"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_17_0": {
+      "guide": "26日，选择约会吃饭的地方",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "26th: deciding where to eat on the date",
+          "ja": "26日、デートで食事をする場所"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_18_0": {
+      "guide": "在食堂吃",
+      "zh": "在食堂吃",
+      "ja": "学食で食べる",
+      "en": "Let's eat in the school cafeteria",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen2426.ss",
+      "line": 157,
+      "serial": "05039810",
+      "index": 1,
+      "parentId": "p30_box_17_0",
+      "menuId": "30:p30_box_17_0:2426:155",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p30_box_18_1": {
+      "guide": "去外面吃",
+      "zh": "去外面吃",
+      "ja": "外で食べる",
+      "en": "Let's eat outside",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen2426.ss",
+      "line": 156,
+      "serial": "05039800",
+      "index": 0,
+      "parentId": "p30_box_17_0",
+      "menuId": "30:p30_box_17_0:2426:155",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p30_box_19_0": {
+      "guide": "完成过幸村线",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Already finished Koumura's route",
+          "ja": "幸村ルートをクリア済み"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_2_0": {
+      "guide": "杏增加8HIT",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kyou adds 8 hits",
+          "ja": "杏で8HIT追加"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_20_0": {
+      "guide": "是",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yes",
+          "ja": "はい"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_20_1": {
+      "guide": "否",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "No",
+          "ja": "いいえ"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_21_0": {
+      "guide": "幸村增加8HIT",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Koumura adds 8 hits",
+          "ja": "幸村で8HIT追加"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_3_0": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_4_0": {
+      "guide": "再看一会儿",
+      "zh": "再看一下",
+      "ja": "もう少し見ている",
+      "en": "I'll watch her just a bit more",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen1418.ss",
+      "line": 290,
+      "serial": "04021150",
+      "index": 1,
+      "parentId": "p30_box_3_0",
+      "menuId": "30:p30_box_3_0:1418:288",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I'll watch her just a bit more",
+          "ja": "もう少し見ている"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_4_1": {
+      "guide": "离开",
+      "zh": "转身离开",
+      "ja": "立ち去る",
+      "en": "Leave",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen1418.ss",
+      "line": 289,
+      "serial": "04021140",
+      "index": 0,
+      "parentId": "p30_box_3_0",
+      "menuId": "30:p30_box_3_0:1418:288",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave",
+          "ja": "立ち去る"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_5_0": {
+      "guide": "风子增加8HIT",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko adds 8 hits",
+          "ja": "風子が8HIT追加"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_6_0": {
+      "guide": "17日，宿舍走廊遇见美佐枝",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "17th: Met Misae in the dorm hallway",
+          "ja": "17日：寮の廊下で美佐枝に会った"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_7_0": {
+      "guide": "向她搭话",
+      "zh": "上前搭话",
+      "ja": "話しかける",
+      "en": "Talk to her",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0417.ss",
+      "line": 1997,
+      "serial": "00028660",
+      "index": 0,
+      "parentId": "p30_box_6_0",
+      "menuId": "30:p30_box_6_0:0417:1996",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Talk to her",
+          "ja": "話しかける"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_7_1": {
+      "guide": "目送她离去",
+      "zh": "目送离开",
+      "ja": "見送る",
+      "en": "Watch as she leaves",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0417.ss",
+      "line": 1998,
+      "serial": "00028670",
+      "index": 1,
+      "parentId": "p30_box_6_0",
+      "menuId": "30:p30_box_6_0:0417:1996",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Watch as she leaves",
+          "ja": "見送る"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_8_0": {
+      "guide": "美佐枝增加8HIT",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Misae adds 8 hits",
+          "ja": "美佐枝で8HIT追加"
+        },
+        "comment": null
+      }
+    },
+    "p30_box_9_0": {
+      "guide": "18日，逃课选择睡觉的地方",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Finding a place to nap while skipping class",
+          "ja": "18日、授業をサボって寝場所を選ぶ"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "30:p30_box_17_0:2426:155",
+      "scriptMenuId": "2426:155",
+      "page": 30,
+      "parentId": "p30_box_17_0",
+      "scene": "seen2426.ss",
+      "menuLine": 155,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_18_1",
+          "guide": "去外面吃",
+          "serial": "05039800",
+          "index": 0,
+          "zh": "去外面吃",
+          "ja": "外で食べる",
+          "en": "Let's eat outside",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_18_0",
+          "guide": "在食堂吃",
+          "serial": "05039810",
+          "index": 1,
+          "zh": "在食堂吃",
+          "ja": "学食で食べる",
+          "en": "Let's eat in the school cafeteria",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_3_0:1418:288",
+      "scriptMenuId": "1418:288",
+      "page": 30,
+      "parentId": "p30_box_3_0",
+      "scene": "seen1418.ss",
+      "menuLine": 288,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_4_1",
+          "guide": "离开",
+          "serial": "04021140",
+          "index": 0,
+          "zh": "转身离开",
+          "ja": "立ち去る",
+          "en": "Leave",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_4_0",
+          "guide": "再看一会儿",
+          "serial": "04021150",
+          "index": 1,
+          "zh": "再看一下",
+          "ja": "もう少し見ている",
+          "en": "I'll watch her just a bit more",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_11_0:0419:369",
+      "scriptMenuId": "0419:369",
+      "page": 30,
+      "parentId": "p30_box_11_0",
+      "scene": "seen0419.ss",
+      "menuLine": 369,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_12_1",
+          "guide": "去图书馆",
+          "serial": "00033950",
+          "index": 0,
+          "zh": "去图书室",
+          "ja": "図書室へ",
+          "en": "To the library",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_12_2",
+          "guide": "去社团活动室",
+          "serial": "00033960",
+          "index": 1,
+          "zh": "去活动室",
+          "ja": "部室へ",
+          "en": "To the club rooms",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_12_0",
+          "guide": "去资料室",
+          "serial": "00033970",
+          "index": 2,
+          "zh": "去资料室",
+          "ja": "資料室へ",
+          "en": "To the reference room",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_0_1:2506:432",
+      "scriptMenuId": "2506:432",
+      "page": 30,
+      "parentId": "p30_box_0_1",
+      "scene": "seen2506.ss",
+      "menuLine": 432,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_1_1",
+          "guide": "保持沉默，交给智代处理",
+          "serial": "05059010",
+          "index": 0,
+          "zh": "不出声交给智代处理",
+          "ja": "黙って智代に任せる",
+          "en": "Silently let Tomoyo handle this",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_1_0",
+          "guide": "插嘴说话",
+          "serial": "05059020",
+          "index": 1,
+          "zh": "开口介入",
+          "ja": "口出しする",
+          "en": "Interfere",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_9_0:0418:456",
+      "scriptMenuId": "0418:456",
+      "page": 30,
+      "parentId": "p30_box_9_0",
+      "scene": "seen0418.ss",
+      "menuLine": 456,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_10_0",
+          "guide": "去那里睡",
+          "serial": "00031330",
+          "index": 0,
+          "zh": "去睡一会儿",
+          "ja": "寝にいく",
+          "en": "Go sleep",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_10_1",
+          "guide": "还是回教室吧",
+          "serial": "00031340",
+          "index": 1,
+          "zh": "还是回教室吧",
+          "ja": "やっぱり教室に戻る",
+          "en": "Return to the classroom after all",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_14_0:0415:1796",
+      "scriptMenuId": "0415:1796",
+      "page": 30,
+      "parentId": "p30_box_14_0",
+      "scene": "seen0415.ss",
+      "menuLine": 1796,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_15_0",
+          "guide": "在意",
+          "serial": "00009450",
+          "index": 0,
+          "zh": "很在意",
+          "ja": "気になる",
+          "en": "I feel concerned",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_15_1",
+          "guide": "不在意",
+          "serial": "00009460",
+          "index": 1,
+          "zh": "不在意",
+          "ja": "気にならない",
+          "en": "I don't feel concerned",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_6_0:0417:1996",
+      "scriptMenuId": "0417:1996",
+      "page": 30,
+      "parentId": "p30_box_6_0",
+      "scene": "seen0417.ss",
+      "menuLine": 1996,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_7_0",
+          "guide": "向她搭话",
+          "serial": "00028660",
+          "index": 0,
+          "zh": "上前搭话",
+          "ja": "話しかける",
+          "en": "Talk to her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_7_1",
+          "guide": "目送她离去",
+          "serial": "00028670",
+          "index": 1,
+          "zh": "目送离开",
+          "ja": "見送る",
+          "en": "Watch as she leaves",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

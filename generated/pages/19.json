@@ -361,7 +361,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "4月17日“空教室休息”替代路线与4月16日答应戏剧部的条件不能同时成立；这条禁断关系线的条件要求已经答应帮助戏剧部，因此不能再走空教室替代线。",
+        "en": "The April 17 “rest in the empty classroom” alternative cannot coexist with the April 16 promise to the drama club. This forbidden-route condition requires that you agreed to help the drama club, so the empty-classroom alternative is unavailable.",
+        "ja": "4月17日の「空き教室で休む」代替ルートと、4月16日に演劇部を手伝う約束は同時に成立しません。この禁断関係ルートの条件は演劇部を手伝うことを前提とするため、空き教室の代替ルートは選べません。"
+      }
     },
     {
       "id": "p19_box_3_0",
@@ -578,7 +583,7 @@
             "text": "拒绝"
           },
           {
-            "text": "或者未触发这个分支，则21日午后会触发另一端有分支的有纪宁剧情。如果20日的分支中选择了"
+            "text": "或者未触发这个分支，则21日午后会触发春原认识有纪宁的剧情；该次相遇没有选择分支，分支出现在22日。如果20日的分支中选择了"
           },
           {
             "color": "red",
@@ -599,7 +604,7 @@
             "text": "添麻烦了"
           },
           {
-            "text": "或者未触发这个分支，那么21日春原认识有纪宁的剧情会延迟到22日发生，22日本来的剧情被替代（参考公共线路22日注释4）；如果在分支"
+            "text": "或者未触发这个分支，那么21日的相遇会延迟到22日，22日的分支剧情取代原本剧情（参考公共线路22日注释4）；如果在分支"
           },
           {
             "color": "blue",
@@ -613,7 +618,7 @@
             "text": "不，不是这个意思"
           },
           {
-            "text": "，则春原不会认识有纪宁。\n只要触发了这段春原认识了有纪宁的剧情，就符合是的条件"
+            "text": "，则春原不会认识有纪宁。\n只要触发了这段春原认识有纪宁的剧情，就符合“是”的条件。"
           }
         ],
         "events": [
@@ -633,7 +638,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "咒语本身不保证恢复渚的伪女友候选：必须在咒语中实际遇见渚。若智代抢先出现，渚的候选不会恢复。",
+        "en": "The spell does not by itself restore Nagisa’s fake-girlfriend candidacy: you must actually meet Nagisa during the spell. If Tomoyo appears first, Nagisa’s candidacy is not restored.",
+        "ja": "おまじないを試しただけでは渚の偽彼女候補は回復しません。おまじないの中で実際に渚と出会う必要があります。智代が先に現れた場合、渚の候補は回復しません。"
+      }
     },
     {
       "id": "p19_box_8_0",
@@ -941,7 +951,12 @@
         "box": 1,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "咒语本身不保证恢复渚的伪女友候选：必须在咒语中实际遇见渚。若智代抢先出现，渚的候选不会恢复。",
+        "en": "The spell does not by itself restore Nagisa’s fake-girlfriend candidacy: you must actually meet Nagisa during the spell. If Tomoyo appears first, Nagisa’s candidacy is not restored.",
+        "ja": "おまじないを試しただけでは渚の偽彼女候補は回復しません。おまじないの中で実際に渚と出会う必要があります。智代が先に現れた場合、渚の候補は回復しません。"
+      }
     },
     {
       "id": "p19_box_14_0",
@@ -4109,6 +4124,83 @@
       "corrected": "April 23rd",
       "count": 1,
       "evidence": "page19.js:2"
+    }
+  ],
+  "scriptCorrections": [
+    {
+      "id": "S27",
+      "page": 19,
+      "nodeId": "p19_box_7_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "咒语本身不保证恢复渚的伪女友候选：必须在咒语中实际遇见渚。若智代抢先出现，渚的候选不会恢复。",
+      "note": {
+        "zh": "咒语本身不保证恢复渚的伪女友候选：必须在咒语中实际遇见渚。若智代抢先出现，渚的候选不会恢复。",
+        "en": "The spell does not by itself restore Nagisa’s fake-girlfriend candidacy: you must actually meet Nagisa during the spell. If Tomoyo appears first, Nagisa’s candidacy is not restored.",
+        "ja": "おまじないを試しただけでは渚の偽彼女候補は回復しません。おまじないの中で実際に渚と出会う必要があります。智代が先に現れた場合、渚の候補は回復しません。"
+      },
+      "evidence": "seen5423.ss:596–652,752; seen7400.ss:670–682; page19.js",
+      "reason": "Merely attempting the spell is not enough; the script requires actually meeting Nagisa, and Tomoyo can take the encounter first."
+    },
+    {
+      "id": "S27",
+      "page": 19,
+      "nodeId": "p19_box_13_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "咒语本身不保证恢复渚的伪女友候选：必须在咒语中实际遇见渚。若智代抢先出现，渚的候选不会恢复。",
+      "note": {
+        "zh": "咒语本身不保证恢复渚的伪女友候选：必须在咒语中实际遇见渚。若智代抢先出现，渚的候选不会恢复。",
+        "en": "The spell does not by itself restore Nagisa’s fake-girlfriend candidacy: you must actually meet Nagisa during the spell. If Tomoyo appears first, Nagisa’s candidacy is not restored.",
+        "ja": "おまじないを試しただけでは渚の偽彼女候補は回復しません。おまじないの中で実際に渚と出会う必要があります。智代が先に現れた場合、渚の候補は回復しません。"
+      },
+      "evidence": "seen5423.ss:596–652,752; seen7400.ss:670–682; page19.js",
+      "reason": "Merely attempting the spell is not enough; the script requires actually meeting Nagisa, and Tomoyo can take the encounter first."
+    },
+    {
+      "id": "S31",
+      "page": 19,
+      "nodeId": "p19_box_2_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "4月17日“空教室休息”替代路线与4月16日答应戏剧部的条件不能同时成立；这条禁断关系线的条件要求已经答应帮助戏剧部，因此不能再走空教室替代线。",
+      "note": {
+        "zh": "4月17日“空教室休息”替代路线与4月16日答应戏剧部的条件不能同时成立；这条禁断关系线的条件要求已经答应帮助戏剧部，因此不能再走空教室替代线。",
+        "en": "The April 17 “rest in the empty classroom” alternative cannot coexist with the April 16 promise to the drama club. This forbidden-route condition requires that you agreed to help the drama club, so the empty-classroom alternative is unavailable.",
+        "ja": "4月17日の「空き教室で休む」代替ルートと、4月16日に演劇部を手伝う約束は同時に成立しません。この禁断関係ルートの条件は演劇部を手伝うことを前提とするため、空き教室の代替ルートは選べません。"
+      },
+      "evidence": "seen0417.ss:1793–1885,1899–1932; seen0421.ss:405–407,469–484; page19.js",
+      "reason": "The manuscript lists both the empty-classroom path and the drama-club promise as compatible prerequisites; the script predicates cannot both hold."
+    },
+    {
+      "id": "S32",
+      "page": 19,
+      "nodeId": "p19_box_7_0",
+      "path": "comment.selectTokens[9].text",
+      "original": "或者未触发这个分支，则21日午后会触发另一端有分支的有纪宁剧情。如果20日的分支中选择了",
+      "corrected": "或者未触发这个分支，则21日午后会触发春原认识有纪宁的剧情；该次相遇没有选择分支，分支出现在22日。如果20日的分支中选择了",
+      "evidence": "claims-audit-01-23 P19; seen5421.ss:675; seen5422.ss:49; page19.js",
+      "reason": "The manuscript calls the April 21 introduction a branching scene; the branch is on April 22."
+    },
+    {
+      "id": "S32",
+      "page": 19,
+      "nodeId": "p19_box_7_0",
+      "path": "comment.selectTokens[15].text",
+      "original": "或者未触发这个分支，那么21日春原认识有纪宁的剧情会延迟到22日发生，22日本来的剧情被替代（参考公共线路22日注释4）；如果在分支",
+      "corrected": "或者未触发这个分支，那么21日的相遇会延迟到22日，22日的分支剧情取代原本剧情（参考公共线路22日注释4）；如果在分支",
+      "evidence": "claims-audit-01-23 P19; seen5421.ss:675; seen5422.ss:49; page19.js",
+      "reason": "The manuscript calls the April 21 introduction a branching scene; the branch is on April 22."
+    },
+    {
+      "id": "S32",
+      "page": 19,
+      "nodeId": "p19_box_7_0",
+      "path": "comment.selectTokens[19].text",
+      "original": "，则春原不会认识有纪宁。\n只要触发了这段春原认识了有纪宁的剧情，就符合是的条件",
+      "corrected": "，则春原不会认识有纪宁。\n只要触发了这段春原认识有纪宁的剧情，就符合“是”的条件。",
+      "evidence": "claims-audit-01-23 P19; seen5421.ss:675; seen5422.ss:49; page19.js",
+      "reason": "The manuscript calls the April 21 introduction a branching scene; the branch is on April 22."
     }
   ]
 }

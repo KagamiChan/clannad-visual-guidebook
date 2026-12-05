@@ -618,78 +618,71 @@
             "text": "如果在24日的分支"
           },
           {
-            "color": "blue",
-            "text": "朋也面对哭泣得渚"
+            "text": "朋也面对哭泣得渚",
+            "color": "blue"
           },
           {
             "text": "中选择"
           },
           {
-            "color": "red",
-            "text": "紧紧抱住她"
+            "text": "紧紧抱住她",
+            "color": "red"
           },
           {
-            "text": "（和渚成为恋人），就只能达成风子GOOD ENDING（参考公共线路24日注释4）。这种情况下，23日至25日最多可能3次在校舍走廊遇见风子（23日，"
+            "text": "（和渚成为恋人），就只能达成风子GOOD ENDING（参考公共线路24日注释4）。这种情况下，23日至24日只有2次在校舍走廊遇见风子（23日，"
           },
           {
-            "color": "blue",
-            "text": "走廊中看到风子"
+            "text": "走廊中看到风子",
+            "color": "blue"
           },
           {
             "text": "；24日，"
           },
           {
-            "color": "blue",
-            "text": "午后，走廊上又碰见风子"
+            "text": "午后，走廊上又碰见风子",
+            "color": "blue"
           },
           {
-            "text": "；25日，"
+            "text": "），2次中至少有一次选择"
           },
           {
-            "color": "blue",
-            "text": "走廊上第N次遇见风子"
-          },
-          {
-            "text": "），3次中至少有一次选择"
-          },
-          {
-            "color": "red",
-            "text": "叫住她"
+            "text": "叫住她",
+            "color": "red"
           },
           {
             "text": "，是达成风子GOOD ENDING的必要条件，如果一次也没有叫住她，则进入风子BAD ENDING。\n如果在24日的分支"
           },
           {
-            "color": "blue",
-            "text": "朋也面对哭泣得渚"
+            "text": "朋也面对哭泣得渚",
+            "color": "blue"
           },
           {
             "text": "中选择"
           },
           {
-            "color": "red",
-            "text": "就这样注视着她"
+            "text": "就这样注视着她",
+            "color": "red"
           },
           {
             "text": "（没有和渚成为恋人），则可以达成风子TRUE ENDING（在风子一章的分支"
           },
           {
-            "color": "blue",
-            "text": "夜晚的校舍（一）"
+            "text": "夜晚的校舍（一）",
+            "color": "blue"
           },
           {
             "text": "选择"
           },
           {
-            "color": "red",
-            "text": "可以接吻吗？"
+            "text": "可以接吻吗？",
+            "color": "red"
           },
           {
-            "text": "）。这种情况下23日至25日就只有2次在校舍走廊遇见风子的可能（25日的机会消失）。同样，两次至少有一次选择"
+            "text": "）。这种情况下23日至25日最多可能3次在校舍走廊遇见风子（23日、24日、25日）。3次中至少有一次选择"
           },
           {
-            "color": "red",
-            "text": "叫住她"
+            "text": "叫住她",
+            "color": "red"
           },
           {
             "text": "，才能达成风子TRUE ENDING/GOOD ENDING。"
@@ -712,7 +705,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "抱住渚后，4月25日的走廊相遇机会消失，只剩23日、24日两次；没有抱住渚时，23日至25日共有三次机会。原文把两边的次数写反了。",
+        "en": "After embracing Nagisa, the April 25 hallway encounter disappears, leaving only the 23rd and 24th (two chances). If you do not embrace her, all three encounters from the 23rd to the 25th remain. The manuscript reverses the two counts.",
+        "ja": "渚を抱きしめると4月25日の廊下の出会いが消え、23日と24日の二回だけになります。抱きしめなければ23日から25日まで三回の機会があります。原文はこの回数を逆に書いています。"
+      }
     },
     {
       "id": "p46_box_11_0",
@@ -1010,7 +1008,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "4月23日的走廊相遇在公共线与渚线各有一处实现（seen0423.ss:795 与 seen6423.ss:1113）；选项文字相同但serial不同，两者都作为见证保留，不合并为唯一serial。",
+        "en": "The April 23 hallway encounter is implemented twice, in the common route (seen0423.ss:795) and the Nagisa route (seen6423.ss:1113). The choice text is identical but the serials differ; both are retained as witnesses rather than collapsed to one serial.",
+        "ja": "4月23日の廊下の出会いは、共通ルート（seen0423.ss:795）と渚ルート（seen6423.ss:1113）の二箇所に実装されています。選択肢の文言は同じですがserialは異なるため、一つに統合せず両方を証拠として保持します。"
+      }
     },
     {
       "id": "p46_box_16_1",
@@ -1088,7 +1091,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "4月23日的走廊相遇在公共线与渚线各有一处实现（seen0423.ss:795 与 seen6423.ss:1113）；选项文字相同但serial不同，两者都作为见证保留，不合并为唯一serial。",
+        "en": "The April 23 hallway encounter is implemented twice, in the common route (seen0423.ss:795) and the Nagisa route (seen6423.ss:1113). The choice text is identical but the serials differ; both are retained as witnesses rather than collapsed to one serial.",
+        "ja": "4月23日の廊下の出会いは、共通ルート（seen0423.ss:795）と渚ルート（seen6423.ss:1113）の二箇所に実装されています。選択肢の文言は同じですがserialは異なるため、一つに統合せず両方を証拠として保持します。"
+      }
     },
     {
       "id": "p46_box_17_0",
@@ -4942,5 +4950,67 @@
   ],
   "continuations": [],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S19",
+      "page": 46,
+      "nodeId": "p46_box_10_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "4月23日的走廊相遇在公共线与渚线各有一处实现（seen0423.ss:795 与 seen6423.ss:1113）；选项文字相同但serial不同，两者都作为见证保留，不合并为唯一serial。",
+      "note": {
+        "zh": "4月23日的走廊相遇在公共线与渚线各有一处实现（seen0423.ss:795 与 seen6423.ss:1113）；选项文字相同但serial不同，两者都作为见证保留，不合并为唯一serial。",
+        "en": "The April 23 hallway encounter is implemented twice, in the common route (seen0423.ss:795) and the Nagisa route (seen6423.ss:1113). The choice text is identical but the serials differ; both are retained as witnesses rather than collapsed to one serial.",
+        "ja": "4月23日の廊下の出会いは、共通ルート（seen0423.ss:795）と渚ルート（seen6423.ss:1113）の二箇所に実装されています。選択肢の文言は同じですがserialは異なるため、一つに統合せず両方を証拠として保持します。"
+      },
+      "evidence": "seen0423.ss:795–798; seen6423.ss:1113–1116; page46.js:87,127,133",
+      "reason": "Multi-site synonymous options keep both witnesses; identical text is not evidence of a missing official translation."
+    },
+    {
+      "id": "S19",
+      "page": 46,
+      "nodeId": "p46_box_16_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "4月23日的走廊相遇在公共线与渚线各有一处实现（seen0423.ss:795 与 seen6423.ss:1113）；选项文字相同但serial不同，两者都作为见证保留，不合并为唯一serial。",
+      "note": {
+        "zh": "4月23日的走廊相遇在公共线与渚线各有一处实现（seen0423.ss:795 与 seen6423.ss:1113）；选项文字相同但serial不同，两者都作为见证保留，不合并为唯一serial。",
+        "en": "The April 23 hallway encounter is implemented twice, in the common route (seen0423.ss:795) and the Nagisa route (seen6423.ss:1113). The choice text is identical but the serials differ; both are retained as witnesses rather than collapsed to one serial.",
+        "ja": "4月23日の廊下の出会いは、共通ルート（seen0423.ss:795）と渚ルート（seen6423.ss:1113）の二箇所に実装されています。選択肢の文言は同じですがserialは異なるため、一つに統合せず両方を証拠として保持します。"
+      },
+      "evidence": "seen0423.ss:795–798; seen6423.ss:1113–1116; page46.js:87,127,133",
+      "reason": "Multi-site synonymous options keep both witnesses; identical text is not evidence of a missing official translation."
+    },
+    {
+      "id": "S19",
+      "page": 46,
+      "nodeId": "p46_box_16_3",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "4月23日的走廊相遇在公共线与渚线各有一处实现（seen0423.ss:795 与 seen6423.ss:1113）；选项文字相同但serial不同，两者都作为见证保留，不合并为唯一serial。",
+      "note": {
+        "zh": "4月23日的走廊相遇在公共线与渚线各有一处实现（seen0423.ss:795 与 seen6423.ss:1113）；选项文字相同但serial不同，两者都作为见证保留，不合并为唯一serial。",
+        "en": "The April 23 hallway encounter is implemented twice, in the common route (seen0423.ss:795) and the Nagisa route (seen6423.ss:1113). The choice text is identical but the serials differ; both are retained as witnesses rather than collapsed to one serial.",
+        "ja": "4月23日の廊下の出会いは、共通ルート（seen0423.ss:795）と渚ルート（seen6423.ss:1113）の二箇所に実装されています。選択肢の文言は同じですがserialは異なるため、一つに統合せず両方を証拠として保持します。"
+      },
+      "evidence": "seen0423.ss:795–798; seen6423.ss:1113–1116; page46.js:87,127,133",
+      "reason": "Multi-site synonymous options keep both witnesses; identical text is not evidence of a missing official translation."
+    },
+    {
+      "id": "S30",
+      "page": 46,
+      "nodeId": "p46_box_10_0",
+      "path": "comment.selectTokens",
+      "original": "如果在24日的分支朋也面对哭泣得渚中选择紧紧抱住她（和渚成为恋人），就只能达成风子GOOD ENDING（参考公共线路24日注释4）。这种情况下，23日至25日最多可能3次在校舍走廊遇见风子（23日，走廊中看到风子；24日，午后，走廊上又碰见风子；25日，走廊上第N次遇见风子），3次中至少有一次选择叫住她，是达成风子GOOD ENDING的必要条件，如果一次也没有叫住她，则进入风子BAD ENDING。\n如果在24日的分支朋也面对哭泣得渚中选择就这样注视着她（没有和渚成为恋人），则可以达成风子TRUE ENDING（在风子一章的分支夜晚的校舍（一）选择可以接吻吗？）。这种情况下23日至25日就只有2次在校舍走廊遇见风子的可能（25日的机会消失）。同样，两次至少有一次选择叫住她，才能达成风子TRUE ENDING/GOOD ENDING。",
+      "corrected": "如果在24日的分支朋也面对哭泣得渚中选择紧紧抱住她（和渚成为恋人），就只能达成风子GOOD ENDING（参考公共线路24日注释4）。这种情况下，23日至24日只有2次在校舍走廊遇见风子（23日，走廊中看到风子；24日，午后，走廊上又碰见风子），2次中至少有一次选择叫住她，是达成风子GOOD ENDING的必要条件，如果一次也没有叫住她，则进入风子BAD ENDING。\n如果在24日的分支朋也面对哭泣得渚中选择就这样注视着她（没有和渚成为恋人），则可以达成风子TRUE ENDING（在风子一章的分支夜晚的校舍（一）选择可以接吻吗？）。这种情况下23日至25日最多可能3次在校舍走廊遇见风子（23日、24日、25日）。3次中至少有一次选择叫住她，才能达成风子TRUE ENDING/GOOD ENDING。",
+      "note": {
+        "zh": "抱住渚后，4月25日的走廊相遇机会消失，只剩23日、24日两次；没有抱住渚时，23日至25日共有三次机会。原文把两边的次数写反了。",
+        "en": "After embracing Nagisa, the April 25 hallway encounter disappears, leaving only the 23rd and 24th (two chances). If you do not embrace her, all three encounters from the 23rd to the 25th remain. The manuscript reverses the two counts.",
+        "ja": "渚を抱きしめると4月25日の廊下の出会いが消え、23日と24日の二回だけになります。抱きしめなければ23日から25日まで三回の機会があります。原文はこの回数を逆に書いています。"
+      },
+      "evidence": "seen6424.ss:195; seen6425.ss:668–1424,1102; page46.js:82",
+      "reason": "The manuscript reverses the number of April 23–25 hallway encounters between the embrace and non-embrace paths."
+    }
+  ]
 }

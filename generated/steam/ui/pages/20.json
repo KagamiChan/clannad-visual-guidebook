@@ -1,0 +1,325 @@
+{
+  "page": 20,
+  "nodes": {
+    "p20_box_0_0": {
+      "guide": "22日，被春原利用，智代陷入窘境",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 20,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "22nd: Sunohara puts Tomoyo in a tight spot",
+          "ja": "22日：春原に利用されて困る智代"
+        },
+        "comment": null
+      }
+    },
+    "p20_box_2_0": {
+      "guide": "春原的妹妹打来电话",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 20,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Sunohara’s sister calls",
+          "ja": "春原の妹からの電話"
+        },
+        "comment": {
+          "title": {
+            "en": "Sunohara’s sister calls",
+            "ja": "春原の妹からの電話"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "Required for amateur baseball",
+            "ja": "草野球ルートに必須"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p20_box_3_0": {
+      "guide": "代春原接听",
+      "zh": "代接电话",
+      "ja": "代わりに出る",
+      "en": "Talk to her in Sunohara's place",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 20,
+      "scene": "seen0423.ss",
+      "line": 1345,
+      "serial": "00049260",
+      "index": 0,
+      "parentId": "p20_box_2_0",
+      "menuId": "20:p20_box_2_0:0423:1344",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Talk to her in Sunohara's place",
+          "ja": "代わりに出る"
+        },
+        "comment": null
+      }
+    },
+    "p20_box_3_1": {
+      "guide": "不代他接听",
+      "zh": "不接电话",
+      "ja": "出ない",
+      "en": "Don't talk to her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 20,
+      "scene": "seen0423.ss",
+      "line": 1346,
+      "serial": "00049270",
+      "index": 1,
+      "parentId": "p20_box_2_0",
+      "menuId": "20:p20_box_2_0:0423:1344",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Don't talk to her",
+          "ja": "出ない"
+        },
+        "comment": null
+      }
+    },
+    "p20_box_4_0": {
+      "guide": "15日庭院中少女的谈话",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 20,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The courtyard girl’s conversation on the 15th",
+          "ja": "15日、中庭の少女との会話"
+        },
+        "comment": null
+      }
+    },
+    "p20_box_6_0": {
+      "guide": "打架的借口",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 20,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "An excuse for fighting",
+          "ja": "けんかの口実"
+        },
+        "comment": null
+      }
+    },
+    "p20_box_7_0": {
+      "guide": "那家伙以话剧社为目标",
+      "zh": "她打算要重建演剧部",
+      "ja": "あいつが演劇部を目指していたことを",
+      "en": "About the fact that she's trying to reform the drama club",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 20,
+      "scene": "seen2423.ss",
+      "line": 1929,
+      "serial": "05031250",
+      "index": 1,
+      "parentId": "p20_box_6_0",
+      "menuId": "20:p20_box_6_0:2423:1927",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "About the fact that she's trying to reform the drama club",
+          "ja": "あいつが演劇部を目指していたことを"
+        },
+        "comment": null
+      }
+    },
+    "p20_box_7_1": {
+      "guide": "那家伙休学了很长时间",
+      "zh": "她休息了很长时间",
+      "ja": "あいつが長く休んでいたことを",
+      "en": "About how for a long time, she had to stop school",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 20,
+      "scene": "seen2423.ss",
+      "line": 1928,
+      "serial": "05031240",
+      "index": 0,
+      "parentId": "p20_box_6_0",
+      "menuId": "20:p20_box_6_0:2423:1927",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "She took a long break from school",
+          "ja": "あいつは長い間休学していた"
+        },
+        "comment": null
+      }
+    },
+    "p20_box_7_2": {
+      "guide": "那家伙吃过豆沙包",
+      "zh": "她吃过红豆面包",
+      "ja": "あいつがあんパンを食べていたことを",
+      "en": "About the fact that I saw her eating anpan",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 20,
+      "scene": "seen2423.ss",
+      "line": 1930,
+      "serial": "05031260",
+      "index": 2,
+      "parentId": "p20_box_6_0",
+      "menuId": "20:p20_box_6_0:2423:1927",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "She ate anpan",
+          "ja": "あいつはあんパンを食べていた"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "20:p20_box_2_0:0423:1344",
+      "scriptMenuId": "0423:1344",
+      "page": 20,
+      "parentId": "p20_box_2_0",
+      "scene": "seen0423.ss",
+      "menuLine": 1344,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p20_box_3_0",
+          "guide": "代春原接听",
+          "serial": "00049260",
+          "index": 0,
+          "zh": "代接电话",
+          "ja": "代わりに出る",
+          "en": "Talk to her in Sunohara's place",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p20_box_3_1",
+          "guide": "不代他接听",
+          "serial": "00049270",
+          "index": 1,
+          "zh": "不接电话",
+          "ja": "出ない",
+          "en": "Don't talk to her",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "20:p20_box_6_0:2423:1927",
+      "scriptMenuId": "2423:1927",
+      "page": 20,
+      "parentId": "p20_box_6_0",
+      "scene": "seen2423.ss",
+      "menuLine": 1927,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p20_box_7_1",
+          "guide": "那家伙休学了很长时间",
+          "serial": "05031240",
+          "index": 0,
+          "zh": "她休息了很长时间",
+          "ja": "あいつが長く休んでいたことを",
+          "en": "About how for a long time, she had to stop school",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p20_box_7_0",
+          "guide": "那家伙以话剧社为目标",
+          "serial": "05031250",
+          "index": 1,
+          "zh": "她打算要重建演剧部",
+          "ja": "あいつが演劇部を目指していたことを",
+          "en": "About the fact that she's trying to reform the drama club",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p20_box_7_2",
+          "guide": "那家伙吃过豆沙包",
+          "serial": "05031260",
+          "index": 2,
+          "zh": "她吃过红豆面包",
+          "ja": "あいつがあんパンを食べていたことを",
+          "en": "About the fact that I saw her eating anpan",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

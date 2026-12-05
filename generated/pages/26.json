@@ -123,7 +123,7 @@
           },
           {
             "color": "blue",
-            "text": "喜欢美佐枝的理由（一）"
+            "text": "喜欢美佐枝的理由（二）"
           },
           {
             "text": "选择了"
@@ -1860,5 +1860,17 @@
   ],
   "continuations": [],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S23",
+      "page": 26,
+      "nodeId": "p26_box_1_0",
+      "path": "comment.selectTokens[13].text",
+      "original": "喜欢美佐枝的理由（一）",
+      "corrected": "喜欢美佐枝的理由（二）",
+      "evidence": "page26.js:5; guidebook/Data/page26.js",
+      "reason": "The prose names the second wrong-choice branch as (一) twice; it is the second branch (二)."
+    }
+  ]
 }

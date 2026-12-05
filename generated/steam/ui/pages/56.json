@@ -1,0 +1,958 @@
+{
+  "page": 56,
+  "nodes": {
+    "p56_box_0_0": {
+      "guide": "3对3篮球赛（一）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "3-on-3 Basketball (1)",
+          "ja": "3on3バスケ（1）"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_0_1": {
+      "guide": "寻找范围的确定（一）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Deciding where to look (1)",
+          "ja": "捜す場所を決める（一）"
+        },
+        "comment": {
+          "title": {
+            "en": "Deciding where to look",
+            "ja": "捜す場所を決める"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "Misae can attend graduation. If you agreed to accompany Mei on the 26th, Misae is already certain to attend and this choice makes no difference.",
+            "ja": "美佐枝が卒業式に出席する場合がある。26日、遊びに来た芽衣に付き合うと答えていれば、美佐枝の出席はすでに決まっており、ここでの選択は影響しない。"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p56_box_1_0": {
+      "guide": "在新校舍寻找",
+      "zh": "在新教学楼找",
+      "ja": "新校舎で探す",
+      "en": "Search the new school building",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 770,
+      "serial": "18071060",
+      "index": 0,
+      "parentId": "p56_box_0_1",
+      "menuId": "56:p56_box_0_1:6428:769",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Search the new school building",
+          "ja": "新校舎で探す"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_1_1": {
+      "guide": "在旧校舍寻找",
+      "zh": "在旧教学楼找",
+      "ja": "旧校舎で探す",
+      "en": "Search the old school building",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 771,
+      "serial": "18071070",
+      "index": 1,
+      "parentId": "p56_box_0_1",
+      "menuId": "56:p56_box_0_1:6428:769",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Search the old school building",
+          "ja": "旧校舎で探す"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_10_0": {
+      "guide": "能行",
+      "zh": "能行的",
+      "ja": "いける",
+      "en": "She'll work",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 1007,
+      "serial": "18071890",
+      "index": 0,
+      "parentId": "p56_box_9_0",
+      "menuId": "56:p56_box_9_0:6428:1006",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "She'll work",
+          "ja": "いける"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_10_1": {
+      "guide": "再考虑一下",
+      "zh": "再考虑一下",
+      "ja": "もう一度よく考えてみる",
+      "en": "Really think about it one more time",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 1008,
+      "serial": "18071900",
+      "index": 1,
+      "parentId": "p56_box_9_0",
+      "menuId": "56:p56_box_9_0:6428:1006",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p56_box_11_0": {
+      "guide": "说服智代的理由",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "A reason to persuade Tomoyo",
+          "ja": "智代を説得する理由"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_12_0": {
+      "guide": "最后做一次蠢事",
+      "zh": "最后疯狂一次",
+      "ja": "馬鹿のやり収め",
+      "en": "One last chance to have stupid fun",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 1501,
+      "serial": "18073430",
+      "index": 1,
+      "parentId": "p56_box_11_0",
+      "menuId": "56:p56_box_11_0:6428:1499",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "One last chance to have stupid fun",
+          "ja": "馬鹿のやり収め"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_12_1": {
+      "guide": "避免运动不足",
+      "zh": "消除运动不足",
+      "ja": "運動不足の解消",
+      "en": "Making up for a lack of exercise",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 1500,
+      "serial": "18073420",
+      "index": 0,
+      "parentId": "p56_box_11_0",
+      "menuId": "56:p56_box_11_0:6428:1499",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p56_box_12_2": {
+      "guide": "卖我们个人情",
+      "zh": "我们欠你一个人情",
+      "ja": "俺たちに貸しを作る",
+      "en": "Getting us to owe you one",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 1502,
+      "serial": "18073440",
+      "index": 2,
+      "parentId": "p56_box_11_0",
+      "menuId": "56:p56_box_11_0:6428:1499",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p56_box_13_0": {
+      "guide": "智代成为参赛伙伴",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Tomoyo joins the team",
+          "ja": "智代がチームに加わる"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_14_0": {
+      "guide": "3对3篮球赛（一）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "3-on-3 Basketball (1)",
+          "ja": "3on3バスケ（1）"
+        },
+        "comment": {
+          "title": {
+            "en": "3-on-3 Basketball (1)",
+            "ja": "3on3バスケ（1）"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p56_box_2_0": {
+      "guide": "寻找范围的确定（二）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Narrowing the search area (2)",
+          "ja": "捜索範囲を絞る（2）"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_2_1": {
+      "guide": "寻找范围的确定（三）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Where to search (3)",
+          "ja": "捜す場所（3）"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_3_0": {
+      "guide": "去二楼寻找",
+      "zh": "在二楼找",
+      "ja": "二階を探す",
+      "en": "Look around the second floor",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 775,
+      "serial": "18071100",
+      "index": 0,
+      "parentId": "p56_box_2_0",
+      "menuId": "56:p56_box_2_0:6428:774",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Look around the second floor",
+          "ja": "二階を探す"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_3_1": {
+      "guide": "去三楼寻找",
+      "zh": "在三楼找",
+      "ja": "三階を探す",
+      "en": "Look around the third floor",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 776,
+      "serial": "18071110",
+      "index": 1,
+      "parentId": "p56_box_2_0",
+      "menuId": "56:p56_box_2_0:6428:774",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Look around the third floor",
+          "ja": "三階を探す"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_3_2": {
+      "guide": "去空教室找找",
+      "zh": "在空教室找",
+      "ja": "空き教室を探す",
+      "en": "Search the empty classrooms",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 2900,
+      "serial": "18077480",
+      "index": 0,
+      "parentId": "p56_box_2_1",
+      "menuId": "56:p56_box_2_1:6428:2899",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Search the empty classrooms",
+          "ja": "空き教室を探す"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_3_3": {
+      "guide": "去资料室找找",
+      "zh": "在资料室找",
+      "ja": "資料室を探す",
+      "en": "Search the reference room",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 56,
+      "scene": "seen6428.ss",
+      "line": 2901,
+      "serial": "18077490",
+      "index": 1,
+      "parentId": "p56_box_2_1",
+      "menuId": "56:p56_box_2_1:6428:2899",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Search the reference room",
+          "ja": "資料室を探す"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_4_0": {
+      "guide": "A",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p56_box_4_1": {
+      "guide": "B",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p56_box_4_2": {
+      "guide": "C",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p56_box_4_3": {
+      "guide": "D",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p56_box_5_0": {
+      "guide": "A",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p56_box_5_1": {
+      "guide": "已经来过新校舍二楼",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Already visited the new building’s second floor",
+          "ja": "新校舎の2階にはすでに来ている"
+        },
+        "comment": {
+          "title": {
+            "en": "Already visited the new building’s second floor",
+            "ja": "新校舎の2階にはすでに来ている"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p56_box_6_0": {
+      "guide": "否",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "No",
+          "ja": "いいえ"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_6_1": {
+      "guide": "是",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yes",
+          "ja": "はい"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_7_0": {
+      "guide": "17日，春原挑战智代（四回目）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "17th: Sunohara challenges Tomoyo (round 4)",
+          "ja": "17日：春原、智代に挑む（4回目）"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_8_0": {
+      "guide": "跟着他去",
+      "zh": "跟过去",
+      "ja": "ついていく",
+      "en": "Follow him",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 56,
+      "scene": "seen0417.ss",
+      "line": 926,
+      "serial": "00024730",
+      "index": 0,
+      "parentId": "p56_box_7_0",
+      "menuId": "56:p56_box_7_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow him",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_8_1": {
+      "guide": "不去管他",
+      "zh": "还是算了",
+      "ja": "放っておく",
+      "en": "Do nothing",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 56,
+      "scene": "seen0417.ss",
+      "line": 927,
+      "serial": "00024740",
+      "index": 1,
+      "parentId": "p56_box_7_0",
+      "menuId": "56:p56_box_7_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave him alone",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p56_box_9_0": {
+      "guide": "考虑邀请智代",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 56,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Consider inviting Tomoyo",
+          "ja": "智代を誘うか考える"
+        },
+        "comment": {
+          "title": {
+            "en": "Consider inviting Tomoyo",
+            "ja": "智代を誘うか考える"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "Tomoyo attends graduation",
+            "ja": "智代が卒業式に出席"
+          },
+          "selectText": null
+        }
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "56:p56_box_0_1:6428:769",
+      "scriptMenuId": "6428:769",
+      "page": 56,
+      "parentId": "p56_box_0_1",
+      "scene": "seen6428.ss",
+      "menuLine": 769,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p56_box_1_0",
+          "guide": "在新校舍寻找",
+          "serial": "18071060",
+          "index": 0,
+          "zh": "在新教学楼找",
+          "ja": "新校舎で探す",
+          "en": "Search the new school building",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p56_box_1_1",
+          "guide": "在旧校舍寻找",
+          "serial": "18071070",
+          "index": 1,
+          "zh": "在旧教学楼找",
+          "ja": "旧校舎で探す",
+          "en": "Search the old school building",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "56:p56_box_2_0:6428:774",
+      "scriptMenuId": "6428:774",
+      "page": 56,
+      "parentId": "p56_box_2_0",
+      "scene": "seen6428.ss",
+      "menuLine": 774,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p56_box_3_0",
+          "guide": "去二楼寻找",
+          "serial": "18071100",
+          "index": 0,
+          "zh": "在二楼找",
+          "ja": "二階を探す",
+          "en": "Look around the second floor",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p56_box_3_1",
+          "guide": "去三楼寻找",
+          "serial": "18071110",
+          "index": 1,
+          "zh": "在三楼找",
+          "ja": "三階を探す",
+          "en": "Look around the third floor",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "56:p56_box_7_0:0417:925",
+      "scriptMenuId": "0417:925",
+      "page": 56,
+      "parentId": "p56_box_7_0",
+      "scene": "seen0417.ss",
+      "menuLine": 925,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p56_box_8_0",
+          "guide": "跟着他去",
+          "serial": "00024730",
+          "index": 0,
+          "zh": "跟过去",
+          "ja": "ついていく",
+          "en": "Follow him",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p56_box_8_1",
+          "guide": "不去管他",
+          "serial": "00024740",
+          "index": 1,
+          "zh": "还是算了",
+          "ja": "放っておく",
+          "en": "Do nothing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "56:p56_box_9_0:6428:1006",
+      "scriptMenuId": "6428:1006",
+      "page": 56,
+      "parentId": "p56_box_9_0",
+      "scene": "seen6428.ss",
+      "menuLine": 1006,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p56_box_10_0",
+          "guide": "能行",
+          "serial": "18071890",
+          "index": 0,
+          "zh": "能行的",
+          "ja": "いける",
+          "en": "She'll work",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p56_box_10_1",
+          "guide": "再考虑一下",
+          "serial": "18071900",
+          "index": 1,
+          "zh": "再考虑一下",
+          "ja": "もう一度よく考えてみる",
+          "en": "Really think about it one more time",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "56:p56_box_11_0:6428:1499",
+      "scriptMenuId": "6428:1499",
+      "page": 56,
+      "parentId": "p56_box_11_0",
+      "scene": "seen6428.ss",
+      "menuLine": 1499,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p56_box_12_1",
+          "guide": "避免运动不足",
+          "serial": "18073420",
+          "index": 0,
+          "zh": "消除运动不足",
+          "ja": "運動不足の解消",
+          "en": "Making up for a lack of exercise",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p56_box_12_0",
+          "guide": "最后做一次蠢事",
+          "serial": "18073430",
+          "index": 1,
+          "zh": "最后疯狂一次",
+          "ja": "馬鹿のやり収め",
+          "en": "One last chance to have stupid fun",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p56_box_12_2",
+          "guide": "卖我们个人情",
+          "serial": "18073440",
+          "index": 2,
+          "zh": "我们欠你一个人情",
+          "ja": "俺たちに貸しを作る",
+          "en": "Getting us to owe you one",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "56:p56_box_2_1:6428:2899",
+      "scriptMenuId": "6428:2899",
+      "page": 56,
+      "parentId": "p56_box_2_1",
+      "scene": "seen6428.ss",
+      "menuLine": 2899,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p56_box_3_2",
+          "guide": "去空教室找找",
+          "serial": "18077480",
+          "index": 0,
+          "zh": "在空教室找",
+          "ja": "空き教室を探す",
+          "en": "Search the empty classrooms",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p56_box_3_3",
+          "guide": "去资料室找找",
+          "serial": "18077490",
+          "index": 1,
+          "zh": "在资料室找",
+          "ja": "資料室を探す",
+          "en": "Search the reference room",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}
