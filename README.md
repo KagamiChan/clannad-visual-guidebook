@@ -19,6 +19,8 @@ The topbar **Guide** dialog on any chapter explains the chart cards, badges and 
 
 The guide has no locale prefix in the URL. The active language is stored in the `clannad:lang` cookie, which the server reads before SSR and the client reads after hydration. Reading progress is stored in `clannad:progress` in the browser.
 
+The progress panel can read a current Chinese Steam save locally. A `global.sav` adds the verified orb count, Fuko Master and 64-hit combo marks; a slot save shows its date, title and scene without changing progress. Imports are additive and never clear manual checkboxes. See [Reading CLANNAD Steam saves](docs/save-reading.md).
+
 ## Requirements
 
 - Node.js `^22.18.0` or `>=24.0.0` (native TypeScript execution for the geometry check, and the range supported by ESLint 10).
@@ -40,6 +42,8 @@ pnpm check           # validate data, verify geometry, lint and build
 pnpm check:browser   # run Playwright user-flow checks against Vite
 pnpm check:chart     # run rendered card/edge/order and minimap checks
 pnpm check:http      # build, start the local Workers preview and fetch SSR HTML
+pnpm check:save      # verify save parsing and additive import rules
+pnpm check:save:browser # narrow save-import browser check
 ```
 
 `check:browser`, `check:chart` and `check:http` start the built app in the local Workers runtime. Run `pnpm build` first, or pass an existing preview base URL:

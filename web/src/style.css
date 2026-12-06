@@ -737,6 +737,87 @@
 .check input {
   accent-color: #476c4b;
 }
+.save-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 7px 11px;
+  border: 1px solid #aebda6;
+  border-radius: 6px;
+  background: #f6f8ef;
+  color: #26493f;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.save-file input {
+  max-width: 100%;
+  font-size: 0.74rem;
+}
+.save-status {
+  color: #526b50;
+  font-size: 0.8rem;
+}
+.save-error {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #d8b3a5;
+  border-radius: 6px;
+  background: #fdf1ec;
+  color: #7f3524;
+  font-size: 0.8rem;
+}
+.save-result {
+  margin: 12px 0 4px;
+  padding: 12px;
+  border: 1px solid #c8d4be;
+  border-radius: 8px;
+  background: #f7f9f0;
+}
+.save-result h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #26493f;
+}
+.save-result h5 {
+  margin: 14px 0 4px;
+  font-size: 0.82rem;
+  color: #486447;
+}
+.save-file-name,
+.save-kind {
+  margin: 4px 0;
+  color: #5b6d59;
+  font-size: 0.76rem;
+  word-break: break-word;
+}
+.save-facts {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 0.76rem;
+}
+.save-facts > div {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #e0e6d8;
+}
+.save-facts dt {
+  color: #6c7d69;
+  font-weight: 700;
+}
+.save-facts dd {
+  margin: 0;
+  color: #263c31;
+  word-break: break-word;
+}
+.save-note {
+  margin: 8px 0 0;
+  color: #5b6d59;
+  font-size: 0.74rem;
+}
 .eventflags {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

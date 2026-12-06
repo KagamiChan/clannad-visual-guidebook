@@ -33,6 +33,13 @@ import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
 import type { ManualData, SteamMenu, SteamOutcome, SteamPage } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
 import { manifest, sectionRoute } from './manifest'
+import {
+  applySaveImport,
+  describeSave,
+  parseSaveBuffer,
+  type SaveFactKey,
+  type SaveReport,
+} from './save'
 
 type Comment = NonNullable<GraphNode['comment']>
 type NodeIndex = Record<string, { sectionId: string; text: string }>
@@ -104,7 +111,10 @@ function useProgress() {
   function toggle(key: string) {
     setValue((old) => (old.includes(key) ? old.filter((k) => k !== key) : [...old, key]))
   }
-  return { value, toggle }
+  function replace(update: (old: string[]) => string[]) {
+    setValue(update)
+  }
+  return { value, toggle, replace }
 }
 function EventFlags({ flags, note, lang }: { flags: boolean[]; note: string; lang: Lang }) {
   return (
@@ -194,6 +204,24 @@ function CommentBody({ comment, lang }: { comment: Comment; lang: Lang }) {
 }
 function outcomeKind(choice: { outcome?: SteamOutcome | null }) {
   return choice.outcome?.kind ?? ''
+}
+
+function saveFactLabel(lang: Lang, key: SaveFactKey): string {
+  if (key === 'orbs') return m.ui_save_fact_orbs({}, { locale: lang })
+  if (key === 'master') return m.ui_save_fact_master({}, { locale: lang })
+  if (key === 'hit64') return m.ui_save_fact_hit64({}, { locale: lang })
+  if (key === 'savedAt') return m.ui_save_fact_saved_at({}, { locale: lang })
+  if (key === 'title') return m.ui_save_fact_title({}, { locale: lang })
+  return m.ui_save_fact_scene({}, { locale: lang })
+}
+
+function saveFactValue(lang: Lang, key: SaveFactKey, value: string): string {
+  if ((key === 'master' || key === 'hit64') && (value === 'true' || value === 'false')) {
+    return value === 'true'
+      ? m.ui_save_yes({}, { locale: lang })
+      : m.ui_save_no({}, { locale: lang })
+  }
+  return value
 }
 
 function GameMenu({
@@ -382,7 +410,10 @@ export function Guide({
   const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
-  const { value, toggle } = useProgress()
+  const [saveReport, setSaveReport] = useState<(SaveReport & { fileName: string }) | null>(null)
+  const [saveError, setSaveError] = useState(false)
+  const [saveBusy, setSaveBusy] = useState(false)
+  const { value, toggle, replace } = useProgress()
 
   useEffect(() => {
     try {
@@ -402,6 +433,24 @@ export function Guide({
       // ignore storage errors
     }
   }, [])
+
+  async function importSave(file: File) {
+    setSaveBusy(true)
+    setSaveError(false)
+    setSaveReport(null)
+    try {
+      const parsed = parseSaveBuffer(new Uint8Array(await file.arrayBuffer()))
+      const report = describeSave(parsed)
+      if (!report.import.inspectOnly) {
+        replace((old) => applySaveImport(old, report.import))
+      }
+      setSaveReport({ ...report, fileName: file.name })
+    } catch {
+      setSaveError(true)
+    } finally {
+      setSaveBusy(false)
+    }
+  }
 
   const isAbout = !data && !!about
   const currentSection = data?.sectionId ?? (isAbout ? 'about' : '')
@@ -668,7 +717,7 @@ export function Guide({
         </Button>
         <Button
           variant="mast"
-          className="mast-btn"
+          className="mast-btn progress-btn"
           onClick={() => {
             setProgress(!progress)
             setMenu(false)
@@ -844,6 +893,88 @@ export function Guide({
                   { locale: lang },
                 )}
               </p>
+              <section className="save-import">
+                <h3>{m.ui_save_import_title({}, { locale: lang })}</h3>
+                <p>{m.ui_save_import_hint({}, { locale: lang })}</p>
+                <label className="save-file">
+                  <span>{m.ui_save_import_button({}, { locale: lang })}</span>
+                  <input
+                    type="file"
+                    accept=".sav,application/octet-stream"
+                    aria-label={m.ui_save_import_button({}, { locale: lang })}
+                    disabled={saveBusy}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      event.target.value = ''
+                      if (file) void importSave(file)
+                    }}
+                  />
+                </label>
+                {saveBusy && (
+                  <p className="save-status" role="status">
+                    {m.ui_save_import_reading({}, { locale: lang })}
+                  </p>
+                )}
+                {saveError && (
+                  <p className="save-error" role="alert">
+                    {m.ui_save_import_error({}, { locale: lang })}
+                  </p>
+                )}
+                {saveReport && (
+                  <div
+                    className="save-result"
+                    data-kind={saveReport.kind}
+                    data-file={saveReport.fileName}
+                  >
+                    <h4>{m.ui_save_import_result({}, { locale: lang })}</h4>
+                    <p className="save-file-name">
+                      {m.ui_save_import_file({}, { locale: lang })}: {saveReport.fileName}
+                    </p>
+                    <p className="save-kind">
+                      {saveReport.kind === 'global'
+                        ? m.ui_save_import_kind_global({}, { locale: lang })
+                        : m.ui_save_import_kind_slot({}, { locale: lang })}
+                    </p>
+                    <dl className="save-facts">
+                      {saveReport.facts.map((fact) => (
+                        <div key={fact.key} data-fact={fact.key} data-value={fact.value}>
+                          <dt>{saveFactLabel(lang, fact.key)}</dt>
+                          <dd>{saveFactValue(lang, fact.key, fact.value)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <h5>{m.ui_save_import_applied({}, { locale: lang })}</h5>
+                    {saveReport.import.inspectOnly ? (
+                      <p>{m.ui_save_import_inspect_only({}, { locale: lang })}</p>
+                    ) : (
+                      <>
+                        {!!saveReport.import.orbs && (
+                          <p>
+                            {m.ui_save_import_applied_orbs(
+                              { count: saveReport.import.orbs },
+                              { locale: lang },
+                            )}
+                          </p>
+                        )}
+                        {saveReport.import.events.map((event) => (
+                          <p key={event}>
+                            {m.ui_save_import_applied_event(
+                              { event: lookup('event.' + event + '.label', event) },
+                              { locale: lang },
+                            )}
+                          </p>
+                        ))}
+                        {!saveReport.import.orbs && saveReport.import.events.length === 0 && (
+                          <p>{m.ui_save_import_none({}, { locale: lang })}</p>
+                        )}
+                        <p className="save-note">
+                          {m.ui_save_import_merge_note({}, { locale: lang })}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )}
+              </section>
               {[
                 [
                   m.ui_light_orbs({}, { locale: lang }),
