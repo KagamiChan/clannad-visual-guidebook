@@ -21,6 +21,7 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
+      '**/storybook-static/**',
       '**/.wrangler/**',
       '.playwright-mcp/**',
       'tmp/**',
@@ -50,7 +51,11 @@ export default tseslint.config(
     rules: sharedRules,
   },
   {
-    files: ['web/src/**/*.{ts,tsx}', 'web/vite.config.ts'],
+    files: [
+      'web/src/**/*.{ts,tsx}',
+      'web/.storybook/**/*.{ts,tsx}',
+      'web/vite.config.ts',
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
@@ -67,7 +72,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['web/src/server/**/*.ts', 'web/vite.config.ts', 'eslint.config.mjs'],
+    files: [
+      'web/src/server/**/*.ts',
+      'web/vite.config.ts',
+      'web/.storybook/main.ts',
+      'web/.storybook/vite.config.ts',
+      'eslint.config.mjs',
+    ],
     languageOptions: {
       globals: { ...globals.node },
     },
