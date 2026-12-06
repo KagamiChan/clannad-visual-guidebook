@@ -19,7 +19,7 @@ The topbar **Guide** dialog on any chapter explains the chart cards, badges and 
 
 The guide has no locale prefix in the URL. The active language is stored in the `clannad:lang` cookie, which the server reads before SSR and the client reads after hydration. Reading progress is stored in `clannad:progress` in the browser.
 
-The progress panel can read a current Chinese Steam save locally. A `global.sav` adds the verified orb count, Fuko Master and 64-hit combo marks; a slot save shows its date, title and scene without changing progress. Imports are additive and never clear manual checkboxes. See [Reading CLANNAD Steam saves](docs/save-reading.md).
+The progress panel can read a current Chinese Steam save locally. Choosing a **global.sav** sets the current orb count from `G[0]` and adds the verified Fuko Master and 64-hit combo marks; a slot save shows its date, title and scene without changing progress. Only `.sav` files are accepted. A lower verified orb count replaces a higher manual count, because the game spends orbs. Visited nodes and manual event checks are preserved. See [Reading CLANNAD Steam saves](docs/save-reading.md).
 
 ## Requirements
 

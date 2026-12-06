@@ -13,6 +13,7 @@ export class SaveFormatError extends Error {
 }
 
 export const ORB_PROGRESS_PREFIX = '光玉 '
+export const MAX_ORBS = 13
 
 const MAX_UNPACKED = 64 * 1024 * 1024
 const TPC = hexToBytes(
@@ -419,23 +420,35 @@ export function describeSave(save: ParsedSave): SaveReport {
   }
 }
 
+/**
+ * G[0] is the game's current light count, not a lifetime total. It is
+ * decremented when an orb is spent (seen6429.ss:414, seen6729.ss:322), tested
+ * as light < 11 at seen6800.ss:10667 and light == 13 at seen6801.ss:5055.
+ */
+export function countOrbs(progress: readonly string[]): number {
+  return progress.filter((key) => key.startsWith(ORB_PROGRESS_PREFIX)).length
+}
+
+export function setOrbCount(progress: readonly string[], count: number): string[] {
+  const next = progress.filter((key) => !key.startsWith(ORB_PROGRESS_PREFIX))
+  const target = Number.isFinite(count) ? Math.max(0, Math.min(MAX_ORBS, Math.trunc(count))) : 0
+  for (let i = 1; i <= target; i++) next.push(ORB_PROGRESS_PREFIX + i)
+  return next
+}
+
+export function isSaveFileName(name: string): boolean {
+  return /\.sav$/i.test(name)
+}
+
 export function applySaveImport(
   current: string[],
   imported: SaveReport['import'],
 ): string[] {
-  const next = [...current]
-  if (imported.orbs !== undefined) {
-    // Orb keys are generic counters, not named slots: only fill up to the
-    // larger of the existing count and the verified imported count.
-    let checked = next.filter((key) => key.startsWith(ORB_PROGRESS_PREFIX)).length
-    const target = Math.max(checked, imported.orbs)
-    for (let i = 1; i <= 13 && checked < target; i++) {
-      const key = ORB_PROGRESS_PREFIX + i
-      if (next.includes(key)) continue
-      next.push(key)
-      checked++
-    }
-  }
+  // A verified G[0] is the current count, so it replaces the count exactly,
+  // including a lower value after the game spends an orb. Visited nodes and
+  // event checkboxes are separate keys and are preserved.
+  const next =
+    imported.orbs === undefined ? [...current] : setOrbCount(current, imported.orbs)
   for (const event of imported.events) {
     if (!next.includes(event)) next.push(event)
   }

@@ -91,7 +91,7 @@ try {
   assert.ok(await page.getByLabel('已走过这个节点').isChecked())
   await page.getByLabel('关闭详情').click()
   await page.getByRole('button', { name: '游玩记录' }).click()
-  await page.getByLabel('光玉 1', { exact: true }).check()
+  await page.getByLabel('当前光玉数', { exact: true }).fill('1')
   await page.getByLabel('关闭详情').click()
 
   // Board/subgraph navigation.
@@ -356,9 +356,9 @@ try {
     'FakeGF',
   ])
   await page.getByRole('button', { name: '游玩记录' }).click()
-  await waitChecked('光玉 1')
+  await page.getByLabel('当前光玉数', { exact: true }).waitFor()
+  assert.equal(await page.getByLabel('当前光玉数', { exact: true }).inputValue(), '1')
   await waitChecked('伪女友事件')
-  assert.ok(await page.getByLabel('光玉 1', { exact: true }).isChecked())
   assert.ok(await page.getByLabel('伪女友事件', { exact: true }).isChecked())
   await page.getByLabel('关闭详情').click()
 

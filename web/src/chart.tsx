@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   Calendar,
   Check,
   Circle,
@@ -131,6 +132,7 @@ export function Chart({
   jumpLabel,
   filter,
   visited,
+  met,
   textOf,
   lang,
 }: {
@@ -143,6 +145,7 @@ export function Chart({
   jumpLabel: (j: GraphNode['jumps'][number]) => string
   filter: string
   visited: string[]
+  met: string[]
   textOf: (node: GraphNode) => string
   lang: Lang
 }) {
@@ -393,6 +396,7 @@ export function Chart({
               }
               const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
               const isVisited = visited.includes(node.id)
+              const isMet = met.includes(node.id)
               const hasActions = Boolean(node.comment) || (!isDateExit && (node.jumps?.length ?? 0) > 0)
               return (
                 <div
@@ -402,6 +406,7 @@ export function Chart({
                   data-order={point.order}
                   data-component={point.component}
                   data-label={point.label ? 'true' : undefined}
+                  data-met={isMet ? 'true' : undefined}
                   onMouseEnter={() => setHovered(node.id)}
                   onMouseLeave={() => setHovered((cur) => (cur === node.id ? '' : cur))}
                   className={
@@ -410,6 +415,7 @@ export function Chart({
                     (isDateExit ? ' date-exit' : '') +
                     (focus === node.id ? ' focused' : '') +
                     (isVisited ? ' visited' : '') +
+                    (isMet ? ' met' : '') +
                     (filter &&
                     !(node.routeBadges ?? []).some((badge) => badge.key === filter)
                       ? ' muted'
@@ -431,13 +437,26 @@ export function Chart({
                           <ArrowRight size={14} strokeWidth={2.2} />
                         </span>
                       )}
-                      {isVisited && (
-                        <span
-                          className="node-visited-mark"
-                          title={m.ui_visited({}, { locale: lang })}
-                          aria-label={m.ui_visited({}, { locale: lang })}
-                        >
-                          <Check size={13} strokeWidth={2.5} />
+                      {(isMet || isVisited) && (
+                        <span className="node-marks">
+                          {isMet && (
+                            <span
+                              className="node-met-mark"
+                              title={m.ui_progress_met({}, { locale: lang })}
+                              aria-label={m.ui_progress_met({}, { locale: lang })}
+                            >
+                              <BadgeCheck size={14} strokeWidth={2.3} aria-hidden="true" />
+                            </span>
+                          )}
+                          {isVisited && (
+                            <span
+                              className="node-visited-mark"
+                              title={m.ui_visited({}, { locale: lang })}
+                              aria-label={m.ui_visited({}, { locale: lang })}
+                            >
+                              <Check size={13} strokeWidth={2.5} />
+                            </span>
+                          )}
                         </span>
                       )}
                     </span>
