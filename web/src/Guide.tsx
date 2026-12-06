@@ -921,7 +921,11 @@ export function Guide({
                   </p>
                 )}
                 {saveReport && (
-                  <div className="save-result">
+                  <div
+                    className="save-result"
+                    data-kind={saveReport.kind}
+                    data-file={saveReport.fileName}
+                  >
                     <h4>{m.ui_save_import_result({}, { locale: lang })}</h4>
                     <p className="save-file-name">
                       {m.ui_save_import_file({}, { locale: lang })}: {saveReport.fileName}
@@ -933,7 +937,7 @@ export function Guide({
                     </p>
                     <dl className="save-facts">
                       {saveReport.facts.map((fact) => (
-                        <div key={fact.key}>
+                        <div key={fact.key} data-fact={fact.key} data-value={fact.value}>
                           <dt>{saveFactLabel(lang, fact.key)}</dt>
                           <dd>{saveFactValue(lang, fact.key, fact.value)}</dd>
                         </div>

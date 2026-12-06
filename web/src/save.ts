@@ -127,14 +127,9 @@ class Reader {
     return value
   }
 
-  i64(): number {
-    this.require(8)
-    const value = this.view.getBigInt64(this.pos, true)
-    this.pos += 8
-    if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < BigInt(Number.MIN_SAFE_INTEGER)) {
-      throw new SaveFormatError('Save timestamp is out of range.')
-    }
-    return Number(value)
+  skip(size: number) {
+    this.require(size)
+    this.pos += size
   }
 
   str(): string {
@@ -221,7 +216,7 @@ function parseGlobal(blob: Uint8Array): GlobalSave {
   const size = header.i32()
   const payload = unpackPayload(blob, 12, size)
   const reader = new Reader(payload)
-  reader.i64()
+  reader.skip(8)
   const G = reader.fixedIntList()
   reader.fixedIntList()
   reader.fixedStrList()
