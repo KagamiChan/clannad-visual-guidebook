@@ -110,7 +110,7 @@ export function loadCore(lang: Lang): Promise<Readonly<Record<string, string>>> 
   return promise
 }
 
-/** Domain value lookup (`route.*`, `event.*`, `section.*`, `legacy.*`). */
+/** Domain value lookup (`route.*`, `event.*`, `section.*`). */
 export function coreValue(lang: Lang, id: string, fallback = ''): string {
   return coreValues.get(lang)?.[id] ?? fallback
 }
@@ -136,12 +136,4 @@ const KIND_MESSAGES = {
 export function kindLabel(lang: Lang, kind: string): string {
   const message = KIND_MESSAGES[kind as keyof typeof KIND_MESSAGES]
   return message ? message({}, { locale: lang }) : kind
-}
-
-export function initialLang(): Lang {
-  try {
-    const stored = localStorage.getItem('clannad:lang')
-    if (isLang(stored)) return stored
-  } catch {}
-  return 'zh-CN'
 }

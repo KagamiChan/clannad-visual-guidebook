@@ -1,8 +1,6 @@
 export type Pt = { x: number; y: number }
 export type PageJump = {
   kind: string
-  toPage?: number
-  toAnchor?: string
   line?: number
   clickLine?: number
   internal?: boolean
@@ -82,14 +80,6 @@ export type NeutralSection = Omit<Section, 'title' | 'nodes' | 'subgraphs'> & {
   subgraphs: { boardId: string; anchor?: string; members: string[]; labelId: string }[]
 }
 
-export type LegacyRedirectTarget = { sectionId: string; nodeId?: string; page?: number }
-export type LegacyRedirects = {
-  sections: Record<string, LegacyRedirectTarget>
-  nodes: Record<string, LegacyRedirectTarget>
-  progress: Record<string, string>
-  anchors: Record<string, LegacyRedirectTarget>
-}
-
 export type Manifest = {
   schemaVersion?: number
   build?: {
@@ -107,11 +97,6 @@ export type Manifest = {
     labelId?: string
     sections: { sectionId: string; title?: string; titleId?: string; sourcePages: number[] }[]
   }[]
-  anchorIndex: Record<string, { nodeId: string; sectionId: string; page: number }>
-  pageIndex: Record<number, string>
-  pageEntry: Record<number, string | null>
-  legacyDays: Record<string, { label?: string; labelId?: string; candidates: string[] }>
-  legacyRedirects: LegacyRedirects
   assets?: {
     root: string
     eventIconPattern?: string

@@ -16,6 +16,8 @@ import { chromium } from 'playwright-chromium'
 
 const ROOT = process.cwd()
 const quick = process.argv.includes('--quick')
+const externalUrl = process.argv
+  .find((argument) => argument.startsWith('http://') || argument.startsWith('https://'))
 const namedSections = [
   'public/7',
   'public/10',
@@ -68,16 +70,19 @@ const fail = (section, lang, viewport, kind, detail) =>
 let server
 let browser
 try {
-  const web = new URL('../web/', import.meta.url)
-  const requireWeb = createRequire(new URL('package.json', web))
-  const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href)
-  server = await createServer({
-    root: fileURLToPath(web),
-    server: { host: '127.0.0.1', port: 0 },
-    logLevel: 'error',
-  })
-  await server.listen()
-  const baseUrl = 'http://127.0.0.1:' + server.httpServer.address().port
+  let baseUrl = externalUrl
+  if (!baseUrl) {
+    const web = new URL('../web/', import.meta.url)
+    const requireWeb = createRequire(new URL('package.json', web))
+    const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href)
+    server = await createServer({
+      root: fileURLToPath(web),
+      server: { host: '127.0.0.1', port: 0 },
+      logLevel: 'error',
+    })
+    await server.listen()
+    baseUrl = 'http://127.0.0.1:' + server.httpServer.address().port
+  }
 
   browser = await chromium.launch()
   const results = []
@@ -92,19 +97,22 @@ try {
         isMobile: viewport.touch,
         reducedMotion: 'reduce',
       })
-      await context.addInitScript(
-        ({ lang }) => {
-          localStorage.setItem('clannad:lang', lang)
-          localStorage.removeItem('clannad:layout')
+      await context.addCookies([
+        {
+          name: 'clannad:lang',
+          value: lang,
+          url: baseUrl,
         },
-        { lang },
-      )
+      ])
+      await context.addInitScript(() => {
+        localStorage.removeItem('clannad:layout')
+      })
       const page = await context.newPage()
       page.on('pageerror', (error) => fail('*', lang, viewport.name, 'pageerror', String(error)))
 
       for (const section of sections) {
         const started = Date.now()
-        await page.goto(baseUrl + '/#section=' + encodeURIComponent(section), { waitUntil: 'load' })
+        await page.goto(baseUrl + '/guide/' + section, { waitUntil: 'load' })
         await page.waitForSelector('.chart-shell[data-engine="custom"] .node', { timeout: 20000 })
         await page.evaluate(() => document.fonts?.ready)
         await page.waitForTimeout(100)

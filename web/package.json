@@ -4,20 +4,30 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite dev",
     "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --output-structure locale-modules --emit-ts-declarations",
-    "build": "yarn i18n:compile && tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm i18n:compile && vite build && pnpm typecheck",
+    "preview": "vite preview",
+    "deploy": "pnpm build && wrangler deploy",
+    "deploy:dry-run": "pnpm build && wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "cf-typegen": "wrangler types"
   },
   "dependencies": {
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.1",
     "@inlang/paraglide-js": "3.5.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.1"
+    "typescript-native": "npm:typescript@7.0.2",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "8.4.1",
+    "wrangler": "4.171.0"
   }
 }

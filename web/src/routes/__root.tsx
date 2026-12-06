@@ -1,0 +1,51 @@
+import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { requestLanguage } from '../request-language'
+import '../style.css'
+
+export const Route = createRootRoute({
+  loader: () => ({ lang: requestLanguage() }),
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: 'CLANNAD 攻略手册' },
+      {
+        name: 'description',
+        content:
+          'An interactive edition of the 2008 CLANNAD guide with routes, choices, conditions and progress tracking.',
+      },
+    ],
+  }),
+  shellComponent: RootDocument,
+  notFoundComponent: () => (
+    <main className="book">
+      <p role="alert">
+        Guide page not found. <a href="/">Open the prologue</a>.
+      </p>
+    </main>
+  ),
+  errorComponent: ({ error }) => (
+    <main className="book">
+      <div className="load-error" role="alert">
+        <span>{error instanceof Error ? error.message : 'The guide could not be loaded.'}</span>{' '}
+        <a href="/">Open the prologue</a>
+      </div>
+    </main>
+  ),
+})
+
+function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
+  const { lang } = Route.useLoaderData()
+  return (
+    <html lang={lang}>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  )
+}

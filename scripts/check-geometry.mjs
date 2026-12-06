@@ -243,7 +243,7 @@ function verify(label, lang, section, layout, contentOf) {
     list.push(card)
     components.set(card.component, list)
   }
-  for (const [component, list] of components) {
+  for (const list of components.values()) {
     const ids = new Set(list.map((card) => card.id))
     const children = new Map([...ids].map((id) => [id, []]))
     const parents = new Map([...ids].map((id) => [id, []]))

@@ -104,17 +104,18 @@ export function Chart({
   textOf: (node: GraphNode) => string
   lang: Lang
 }) {
-  const [layout, setLayout] = useState<Layout>()
-  const [error, setError] = useState('')
   const [zoom, setZoom] = useState(0.85)
-  const [fontEpoch, setFontEpoch] = useState(0)
+  const [measureEpoch, setMeasureEpoch] = useState(0)
   const [view, setView] = useState({ x: 0, y: 0, width: 0, height: 0 })
   const pane = useRef<HTMLDivElement>(null)
   const minimap = useRef<SVGSVGElement>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
 
+  // The first render (server and hydration) uses deterministic fallback
+  // metrics so the markup is identical in both environments. After mounting,
+  // canvas metrics and the loaded webfont refine the same layout in place.
   const measureText = useMemo<TextMeasure | undefined>(() => {
-    if (typeof document === 'undefined') return undefined
+    if (!measureEpoch || typeof document === 'undefined') return undefined
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d')
     if (!context) return undefined
@@ -128,13 +129,18 @@ export function Chart({
       cache.set(key, width)
       return width
     }
-  }, [fontEpoch])
+  }, [measureEpoch])
 
   useEffect(() => {
     let active = true
-    if (typeof document === 'undefined' || !document.fonts) return
+    setMeasureEpoch((value) => value + 1)
+    if (typeof document === 'undefined' || !document.fonts) {
+      return () => {
+        active = false
+      }
+    }
     document.fonts.ready.then(() => {
-      if (active) setFontEpoch((value) => value + 1)
+      if (active) setMeasureEpoch((value) => value + 1)
     })
     return () => {
       active = false
@@ -171,19 +177,20 @@ export function Chart({
     [data.subgraphs, visited, lang, textOf],
   )
 
-  useLayoutEffect(() => {
+  const layout = useMemo(() => {
     try {
-      const result = computeLayout(data, {
-        contentOf,
-        measureText,
-      })
-      setLayout(toChartLayout(result, data))
-      setError('')
+      return toChartLayout(
+        computeLayout(data, {
+          contentOf,
+          measureText,
+        }),
+        data,
+      )
     } catch (cause) {
       console.error('custom layout failed', cause)
-      setError(String(cause))
+      return null
     }
-  }, [data, contentOf, measureText, fontEpoch])
+  }, [data, contentOf, measureText])
 
   useLayoutEffect(() => {
     const element = pane.current
@@ -246,8 +253,7 @@ export function Chart({
     })
   }
 
-  if (error) return <p role="alert">{error}</p>
-  if (!layout) return <p role="status">{m.ui_loading_layout({}, { locale: lang })}</p>
+  if (!layout) return <p role="alert">{m.ui_load_failed({}, { locale: lang })}</p>
   return (
     <div className="chart-shell" data-engine="custom">
       <div
