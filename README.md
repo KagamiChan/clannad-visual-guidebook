@@ -32,8 +32,10 @@ The progress panel can read a current Chinese Steam save locally. Choosing a **g
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev             # Vite + Cloudflare Workers development server
+pnpm storybook       # isolated component workbench on http://localhost:6006
+pnpm storybook:build # static Storybook build in web/storybook-static
 pnpm i18n:compile    # regenerate web/src/paraglide from web/messages
-pnpm lint            # ESLint on maintained scripts and web/src TypeScript/TSX
+pnpm lint            # ESLint on maintained scripts, web source and Storybook files
 pnpm typecheck       # native TypeScript check of the web app
 pnpm validate        # validate guide data, locale chunks and UI messages
 pnpm check:geometry  # verify chart card/edge/order geometry for all sections
@@ -42,11 +44,11 @@ pnpm check           # validate data, verify geometry, lint and build
 pnpm check:browser   # run Playwright user-flow checks against Vite
 pnpm check:chart     # run rendered card/edge/order and minimap checks
 pnpm check:http      # build, start the local Workers preview and fetch SSR HTML
-pnpm check:save      # verify save parsing and additive import rules
-pnpm check:save:browser # narrow save-import browser check
+pnpm check:save      # verify save parsing, current-count replacement and additive import rules
+pnpm check:save:browser # verify browser save import, orb counts, chart thresholds and localized progress
 ```
 
-`check:browser`, `check:chart` and `check:http` start the built app in the local Workers runtime. Run `pnpm build` first, or pass an existing preview base URL:
+`check:browser`, `check:chart`, `check:http` and `check:save:browser` start the built app in the local Workers runtime. Run `pnpm build` first. The first three also accept an existing preview base URL:
 
 ```sh
 pnpm build
@@ -58,6 +60,14 @@ node scripts/check-http.mjs http://127.0.0.1:4321
 ```
 
 `node scripts/check-http.mjs` without a URL starts its own Worker preview on a free local port.
+
+## Storybook workbench
+
+`pnpm storybook` starts the isolated workbench on port 6006 and `pnpm storybook:build` writes a static build to `web/storybook-static/`. Both commands compile the Paraglide catalogs first. Storybook 11.0.2 supports the app's existing Vite 8.4.1, so no Vite bump is needed.
+
+Storybook uses its own minimal Vite config (`web/.storybook/vite.config.ts`) with Tailwind v4, `src/style.css` and the `@/*` alias. It deliberately does not load the Cloudflare or TanStack Start app plugins, so Miniflare and Wrangler never boot in the workbench. The preview toolbar switches the guide UI and domain data between 简体中文, English and 日本語.
+
+The initial stories cover the real shadcn/ui primitives, the `RouteIcon` and `EventIcon` matrices, the extracted `FlowchartNodeCard`, and the real Guide dialog and comment body. Story files live in `web/src/stories/`.
 
 ## Cloudflare Workers
 

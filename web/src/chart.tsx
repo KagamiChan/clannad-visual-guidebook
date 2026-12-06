@@ -1,24 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  Calendar,
-  Check,
-  Circle,
-  Diamond,
-  Flag,
-  GitBranch,
-  Maximize2,
-  MessageSquareText,
-  Minus,
-  Plus,
-  Sparkles,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react'
+import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
 import { m, type Lang } from './i18n'
+import { FlowchartNodeCard } from './flowchart-node-card'
 import {
   computeLayout,
   roundedPath,
@@ -71,24 +55,6 @@ const KIND_FILL: Record<string, string> = {
 
 function minimapFill(kind: string): string {
   return KIND_FILL[kind] ?? '#e8eedf'
-}
-
-function NodeKindIcon({ kind }: { kind: string }) {
-  const props = { className: 'node-kind-ico', size: 13, strokeWidth: 2, 'aria-hidden': true as const }
-  switch (kind) {
-    case 'selection':
-      return <GitBranch {...props} />
-    case 'condition':
-      return <Diamond {...props} />
-    case 'date':
-      return <Calendar {...props} />
-    case 'quit':
-      return <Flag {...props} />
-    case 'title_badge':
-      return <Sparkles {...props} />
-    default:
-      return null
-  }
 }
 
 function toChartLayout(layout: ReturnType<typeof computeLayout>, data: Section): Layout {
@@ -397,134 +363,46 @@ export function Chart({
               const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
               const isVisited = visited.includes(node.id)
               const isMet = met.includes(node.id)
-              const hasActions = Boolean(node.comment) || (!isDateExit && (node.jumps?.length ?? 0) > 0)
               return (
-                <div
+                <FlowchartNodeCard
                   key={node.id}
-                  data-node={node.id}
-                  data-layer={point.layer}
-                  data-order={point.order}
-                  data-component={point.component}
-                  data-label={point.label ? 'true' : undefined}
-                  data-met={isMet ? 'true' : undefined}
+                  title={content.title}
+                  kind={node.kind}
+                  lang={lang}
+                  dateExit={isDateExit}
+                  visited={isVisited}
+                  met={isMet}
+                  focused={focus === node.id}
+                  muted={
+                    !!filter &&
+                    !(node.routeBadges ?? []).some((badge) => badge.key === filter)
+                  }
+                  badges={node.routeBadges}
+                  asideNotes={node.asideNotes}
+                  commentNumber={node.comment?.number}
+                  jumps={(node.jumps ?? []).map((jump) => ({
+                    label: jumpLabel(jump),
+                    onJump: () => onJump(jump),
+                  }))}
+                  onPrimary={primary}
+                  onComment={node.comment ? () => onSelect(node) : undefined}
                   onMouseEnter={() => setHovered(node.id)}
                   onMouseLeave={() => setHovered((cur) => (cur === node.id ? '' : cur))}
-                  className={
-                    'node ' +
-                    node.kind +
-                    (isDateExit ? ' date-exit' : '') +
-                    (focus === node.id ? ' focused' : '') +
-                    (isVisited ? ' visited' : '') +
-                    (isMet ? ' met' : '') +
-                    (filter &&
-                    !(node.routeBadges ?? []).some((badge) => badge.key === filter)
-                      ? ' muted'
-                      : '')
-                  }
                   style={{
                     left: point.x,
                     top: point.y,
                     height: point.height,
                     width: point.width,
                   }}
-                >
-                  <button className="node-main" onClick={primary}>
-                    <span className="node-title-row">
-                      <NodeKindIcon kind={node.kind} />
-                      <strong>{content.title}</strong>
-                      {isDateExit && (
-                        <span className="node-exit-arrow" aria-hidden="true">
-                          <ArrowRight size={14} strokeWidth={2.2} />
-                        </span>
-                      )}
-                      {(isMet || isVisited) && (
-                        <span className="node-marks">
-                          {isMet && (
-                            <span
-                              className="node-met-mark"
-                              title={m.ui_progress_met({}, { locale: lang })}
-                              aria-label={m.ui_progress_met({}, { locale: lang })}
-                            >
-                              <BadgeCheck size={14} strokeWidth={2.3} aria-hidden="true" />
-                            </span>
-                          )}
-                          {isVisited && (
-                            <span
-                              className="node-visited-mark"
-                              title={m.ui_visited({}, { locale: lang })}
-                              aria-label={m.ui_visited({}, { locale: lang })}
-                            >
-                              <Check size={13} strokeWidth={2.5} />
-                            </span>
-                          )}
-                        </span>
-                      )}
-                    </span>
-                    {!!node.routeBadges?.length && (
-                      <span className="node-badges">
-                        {node.routeBadges.map((badge, badgeIndex) => {
-                          const effect =
-                            badge.effect === 'enter'
-                              ? m.ui_enter({}, { locale: lang })
-                              : badge.effect === 'exit'
-                                ? m.ui_exit({}, { locale: lang })
-                                : m.ui_untrigger({}, { locale: lang })
-                          const label = badge.label || effect
-                          return (
-                            <i
-                              className={badge.effect}
-                              key={badgeIndex}
-                              title={effect + (badge.label && badge.label !== effect ? ' · ' + badge.label : '')}
-                            >
-                              {badge.effect === 'enter' ? (
-                                <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
-                              ) : badge.effect === 'exit' ? (
-                                <Minus size={10} strokeWidth={2.6} aria-hidden="true" />
-                              ) : (
-                                <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
-                              )}
-                              <span>{label}</span>
-                            </i>
-                          )
-                        })}
-                      </span>
-                    )}
-                    {node.asideNotes?.map((note) => (
-                      <em key={note}>{note}</em>
-                    ))}
-                  </button>
-                  {hasActions && (
-                    <span className="node-actions">
-                      {node.comment && (
-                        <button
-                          className="comment"
-                          aria-label={m.ui_open_comment({}, { locale: lang }) + ' ' + node.comment.number}
-                          onClick={() => onSelect(node)}
-                        >
-                          <MessageSquareText size={11} strokeWidth={2} aria-hidden="true" />
-                          <span>
-                            {m.ui_note_short({}, { locale: lang })} {node.comment.number}
-                          </span>
-                        </button>
-                      )}
-                      {!isDateExit &&
-                        (node.jumps ?? []).map((jump, jumpIndex) => {
-                          const target = jumpLabel(jump)
-                          return (
-                            <button
-                              className="node-jump"
-                              key={jumpIndex}
-                              aria-label={m.ui_jump_to_page({ target }, { locale: lang })}
-                              onClick={() => onJump(jump)}
-                            >
-                              <span>{target}</span>
-                              <ArrowUpRight size={11} strokeWidth={2.2} aria-hidden="true" />
-                            </button>
-                          )
-                        })}
-                    </span>
-                  )}
-                </div>
+                  data={{
+                    node: node.id,
+                    layer: point.layer,
+                    order: point.order,
+                    component: point.component,
+                    label: point.label,
+                    met: isMet,
+                  }}
+                />
               )
             })}
           </div>
