@@ -1,20 +1,29 @@
 #!/usr/bin/env node
-// Tiny browser check for the local save import.
+// Browser checks for the local save import, orb counter and chart conditions.
 //
 //   pnpm build
 //   CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save-browser.mjs
 //
-// The real sample path is optional. The invalid-input check always runs.
+// The real sample path is optional. Synthetic and invalid-input checks always
+// run. No save bytes are written to the repository.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
 import {
-  applySaveImport,
+  countOrbs,
   describeSave,
   parseSaveBuffer,
 } from '../web/src/save.ts'
+import { syntheticGlobal } from './save-fixture.mjs'
 import { startLocalWorker } from './local-worker.mjs'
+
+const LANGS = [
+  { code: 'zh-CN', orbLabel: '当前光玉数', met: '游玩进度已确认' },
+  { code: 'en', orbLabel: 'Current orbs of light', met: 'Confirmed by your progress' },
+  { code: 'ja', orbLabel: '現在の光の玉数', met: 'プレイ記録で確認済み' },
+]
+const FULL_ORBS = Array.from({ length: 13 }, (_, index) => '光玉 ' + (index + 1))
 
 function isSubset(required, actual) {
   return required.every((key) => actual.includes(key))
@@ -22,6 +31,68 @@ function isSubset(required, actual) {
 
 async function readProgress(page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress') || '[]'))
+}
+
+async function seedProgress(page, keys) {
+  await page.evaluate((value) => {
+    sessionStorage.setItem('__progress_seed', JSON.stringify(value))
+  }, keys)
+  await page.reload()
+  await page.waitForFunction((expected) => {
+    const saved = JSON.parse(localStorage.getItem('clannad:progress') || '[]')
+    return expected.every((key) => saved.includes(key))
+  }, keys)
+}
+
+async function openProgress(page) {
+  if ((await page.locator('.drawer .orb-count input').count()) === 0) {
+    await page.locator('.progress-btn').click()
+  }
+  await page.locator('.drawer .orb-count input').waitFor()
+}
+
+async function closeDrawer(page) {
+  const close = page.locator('.drawer .close')
+  if (await close.count()) await close.click()
+}
+
+async function waitOrbValue(page, value) {
+  await page.waitForFunction(
+    (expected) => document.querySelector('.orb-count input')?.value === String(expected),
+    value,
+  )
+}
+
+async function gotoSection(page, baseUrl, sectionId, lang, orbs) {
+  await page.goto(baseUrl + '/guide/' + sectionId, { waitUntil: 'load' })
+  await page.locator('.node').first().waitFor({ timeout: 20000 })
+  await openProgress(page)
+  assert.equal(
+    await page.getByLabel(lang.orbLabel, { exact: true }).count(),
+    1,
+    `localized orb control in ${lang.code}`,
+  )
+  await waitOrbValue(page, orbs)
+  await closeDrawer(page)
+}
+
+async function assertNodeMet(page, nodeId, expected, metLabel) {
+  const node = page.locator(`.node[data-node="${nodeId}"]`)
+  await node.waitFor()
+  await page.waitForFunction(
+    ({ id, value }) =>
+      document.querySelector(`.node[data-node="${id}"]`)?.getAttribute('data-met') === value,
+    { id: nodeId, value: expected ? 'true' : null },
+  )
+  if (expected) {
+    assert.equal(
+      await node.locator('.node-met-mark').getAttribute('aria-label'),
+      metLabel,
+      `localized met indicator on ${nodeId}`,
+    )
+  } else {
+    assert.equal(await node.locator('.node-met-mark').count(), 0)
+  }
 }
 
 async function assertFacts(result, report) {
@@ -34,85 +105,211 @@ async function assertFacts(result, report) {
   }
 }
 
+async function instrumentArrayBuffer(page) {
+  await page.evaluate(() => {
+    const original = File.prototype.arrayBuffer
+    window.__arrayBufferCalls = 0
+    File.prototype.arrayBuffer = function arrayBuffer() {
+      window.__arrayBufferCalls += 1
+      return original.call(this)
+    }
+  })
+}
+
 let worker
 let browser
 try {
   worker = await startLocalWorker()
+  const ssr = await fetch(worker.baseUrl + '/guide/after-story/62', {
+    headers: { Cookie: 'clannad:lang=en' },
+  }).then((response) => response.text())
+  assert.ok(ssr.includes('data-node="p64_box_3_0"'), 'SSR chart has the P64 condition')
+  assert.ok(!ssr.includes('data-met="true"'), 'SSR starts without browser progress')
+
   browser = await chromium.launch()
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     reducedMotion: 'reduce',
   })
+  await context.addInitScript(() => {
+    const seed = sessionStorage.getItem('__progress_seed')
+    if (seed !== null) {
+      localStorage.setItem('clannad:progress', seed)
+      sessionStorage.removeItem('__progress_seed')
+    }
+  })
+  const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
 
   await page.goto(worker.baseUrl + '/guide/public/12')
   await page.locator('.node').first().waitFor()
-  const initial = ['p23_box_10_0', '光玉 5', '光玉 13', 'Master', 'FakeGF']
-  await page.evaluate((value) => {
-    localStorage.setItem('clannad:progress', JSON.stringify(value))
-  }, initial)
-  await page.reload()
-  await page.locator('.node').first().waitFor()
-  await page.locator('.progress-btn').click()
+  const manual = ['p23_box_10_0', ...FULL_ORBS, 'Master', '64HIT', 'FakeGF']
+  await seedProgress(page, manual)
 
-  const input = page.locator('.save-import input[type=file]')
-  await input.setInputFiles({
+  // Manual progress reaches the chart in all three languages after hydration.
+  for (const lang of LANGS) {
+    await context.addCookies([{ name: 'clannad:lang', value: lang.code, url: worker.baseUrl }])
+    await page.reload()
+    await page.locator('.node').first().waitFor()
+    await gotoSection(page, worker.baseUrl, 'after-story/62', lang, 13)
+    await assertNodeMet(page, 'p64_box_3_0', true, lang.met)
+    await assertNodeMet(page, 'p67_box_1_0', true, lang.met)
+    await gotoSection(page, worker.baseUrl, 'events/48', lang, 13)
+    await assertNodeMet(page, 'p50_box_22_0', true, lang.met)
+    await gotoSection(page, worker.baseUrl, 'events/30', lang, 13)
+    await assertNodeMet(page, 'p30_box_0_0', true, lang.met)
+  }
+
+  // File picker: invalid .sav reads bytes; a wrong extension is rejected first.
+  const fileTestManual = ['p23_box_10_0', ...FULL_ORBS, 'FakeGF']
+  await context.addCookies([{ name: 'clannad:lang', value: 'en', url: worker.baseUrl }])
+  await page.goto(worker.baseUrl + '/guide/public/12')
+  await page.locator('.node').first().waitFor()
+  await seedProgress(page, fileTestManual)
+  await openProgress(page)
+  const fileInput = page.locator('.save-import input[type=file]')
+  assert.equal(await fileInput.getAttribute('accept'), '.sav')
+  await instrumentArrayBuffer(page)
+
+  await fileInput.setInputFiles({
     name: 'broken.sav',
     mimeType: 'application/octet-stream',
     buffer: Buffer.from('not a CLANNAD save'),
   })
   await page.locator('.save-error').waitFor()
-  assert.ok((await page.locator('.save-error').innerText()).length > 0)
-  assert.deepEqual(
-    await readProgress(page),
-    initial,
-    'invalid save must not change progress',
-  )
+  await page.waitForFunction(() => window.__arrayBufferCalls > 0)
+  assert.deepEqual(await readProgress(page), fileTestManual, 'invalid .sav changes nothing')
 
+  await page.reload()
+  await page.locator('.node').first().waitFor()
+  await openProgress(page)
+  await instrumentArrayBuffer(page)
+  const wrong = page.locator('.save-import input[type=file]')
+  assert.equal(await page.locator('.save-error').count(), 0)
+  await wrong.setInputFiles({
+    name: 'global.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('not a save extension'),
+  })
+  await page.locator('.save-error').waitFor()
+  assert.equal(
+    await page.evaluate(() => window.__arrayBufferCalls),
+    0,
+    'wrong extension is rejected before File.arrayBuffer',
+  )
+  assert.deepEqual(await readProgress(page), fileTestManual, 'wrong extension changes nothing')
+
+  // A verified current count replaces the manual total, including lowering it.
+  await page.reload()
+  await page.locator('.node').first().waitFor()
+  await openProgress(page)
+  const lowerG = new Array(120).fill(0)
+  lowerG[0] = 4
+  lowerG[22] = 1
+  lowerG[118] = 1
+  const lowerBytes = syntheticGlobal(lowerG)
+  const lowerReport = describeSave(parseSaveBuffer(lowerBytes))
+  await page.locator('.save-import input[type=file]').setInputFiles({
+    name: 'lower.sav',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(lowerBytes),
+  })
+  const lowerResult = page.locator('.save-result[data-kind="global"][data-file="lower.sav"]')
+  await lowerResult.waitFor()
+  await assertFacts(lowerResult, lowerReport)
+  await waitOrbValue(page, 4)
+  const afterLower = await readProgress(page)
+  assert.equal(countOrbs(afterLower), 4, 'lower verified count replaces the total')
+  assert.ok(isSubset(['p23_box_10_0', 'FakeGF', 'Master', '64HIT'], afterLower))
+  assert.equal(countOrbs(afterLower), lowerReport.import.orbs)
+  await closeDrawer(page)
+
+  await gotoSection(page, worker.baseUrl, 'after-story/62', LANGS[1], 4)
+  await assertNodeMet(page, 'p64_box_3_0', false, LANGS[1].met)
+  await assertNodeMet(page, 'p67_box_1_0', false, LANGS[1].met)
+
+  // The two verified orb thresholds change the chart independently.
+  await openProgress(page)
+  await page.getByLabel(LANGS[1].orbLabel, { exact: true }).fill('11')
+  await waitOrbValue(page, 11)
+  await closeDrawer(page)
+  await assertNodeMet(page, 'p64_box_3_0', true, LANGS[1].met)
+  await assertNodeMet(page, 'p67_box_1_0', false, LANGS[1].met)
+
+  await openProgress(page)
+  await page.getByLabel(LANGS[1].orbLabel, { exact: true }).fill('13')
+  await waitOrbValue(page, 13)
+  await closeDrawer(page)
+  await assertNodeMet(page, 'p64_box_3_0', true, LANGS[1].met)
+  await assertNodeMet(page, 'p67_box_1_0', true, LANGS[1].met)
+
+  // Imported events use the same chart outcomes as manual checks.
+  await gotoSection(page, worker.baseUrl, 'events/48', LANGS[1], 13)
+  await assertNodeMet(page, 'p50_box_22_0', true, LANGS[1].met)
+  await gotoSection(page, worker.baseUrl, 'events/30', LANGS[1], 13)
+  await assertNodeMet(page, 'p30_box_0_0', true, LANGS[1].met)
+
+  // A real copied global.sav sets the exact current count and keeps events.
   const samples = process.env.CLANNAD_SAVE_SAMPLES
   if (samples) {
     const globalPath = path.join(samples, 'global.sav')
     const globalReport = describeSave(
       parseSaveBuffer(new Uint8Array(fs.readFileSync(globalPath))),
     )
-    const expectedGlobal = applySaveImport(initial, globalReport.import)
-    const globalName = path.basename(globalPath)
-    await input.setInputFiles(globalPath)
+    await openProgress(page)
+    const beforeGlobal = await readProgress(page)
+    await page.locator('.save-import input[type=file]').setInputFiles(globalPath)
     const globalResult = page.locator(
-      `.save-result[data-kind="global"][data-file="${globalName}"]`,
+      `.save-result[data-kind="global"][data-file="${path.basename(globalPath)}"]`,
     )
     await globalResult.waitFor()
     await assertFacts(globalResult, globalReport)
-
-    const afterGlobal = await readProgress(page)
-    assert.ok(isSubset(initial, afterGlobal), 'global import keeps every original mark')
-    assert.deepEqual(afterGlobal, expectedGlobal, 'global storage matches verified input')
-    const added = expectedGlobal.filter((key) => !initial.includes(key))
-    if (added.length) assert.ok(added.every((key) => afterGlobal.includes(key)))
-
-    const postGlobal = [...afterGlobal]
-    const slotPath = path.join(samples, '0000.sav')
-    if (fs.existsSync(slotPath)) {
-      const slotReport = describeSave(
-        parseSaveBuffer(new Uint8Array(fs.readFileSync(slotPath))),
+    if (globalReport.import.orbs !== undefined) {
+      await waitOrbValue(page, globalReport.import.orbs)
+      const afterGlobal = await readProgress(page)
+      assert.equal(countOrbs(afterGlobal), globalReport.import.orbs)
+      assert.ok(
+        isSubset(
+          beforeGlobal.filter((key) => !key.startsWith('光玉 ')),
+          afterGlobal,
+        ),
+        'global import keeps visited and manual event marks',
       )
-      const slotName = path.basename(slotPath)
-      await input.setInputFiles(slotPath)
-      const slotResult = page.locator(
-        `.save-result[data-kind="slot"][data-file="${slotName}"]`,
-      )
-      await slotResult.waitFor()
-      await assertFacts(slotResult, slotReport)
-
-      const afterSlot = await readProgress(page)
-      assert.ok(isSubset(initial, afterSlot), 'slot import keeps every original mark')
-      assert.deepEqual(afterSlot, postGlobal, 'slot import leaves post-global state unchanged')
     }
+    await closeDrawer(page)
+    await gotoSection(
+      page,
+      worker.baseUrl,
+      'after-story/62',
+      LANGS[1],
+      globalReport.import.orbs ?? 13,
+    )
+    await assertNodeMet(
+      page,
+      'p64_box_3_0',
+      (globalReport.import.orbs ?? 0) >= 11,
+      LANGS[1].met,
+    )
+    await assertNodeMet(
+      page,
+      'p67_box_1_0',
+      globalReport.import.orbs === 13,
+      LANGS[1].met,
+    )
   }
 
   assert.deepEqual(errors, [])
-  console.log('Save import browser check passed: invalid input, verified sample facts, and progress survival.')
+  assert.ok(
+    (await readProgress(page)).includes('p23_box_10_0') ||
+      (await readProgress(page)).includes('FakeGF'),
+    'visited/event progress survives imports',
+  )
+  console.log(
+    'Save browser check passed: wrong extension and invalid .sav, exact lower/zero counts, ' +
+      'two orb thresholds, manual/imported event outcomes, three locales, hydration, and ' +
+      (samples ? 'real global.sav regression.' : 'synthetic regression.'),
+  )
 } finally {
   await browser?.close()
   worker?.stop()

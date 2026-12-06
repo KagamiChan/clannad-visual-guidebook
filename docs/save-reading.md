@@ -1,9 +1,12 @@
 # Reading CLANNAD Steam saves
 
 The guide can read a save file in the browser through a normal file picker. The
-file is never uploaded and the original is never modified. Importing only adds
-progress that the save proves; it never clears a checkbox that the reader marked
-by hand.
+file is never uploaded and the original is never modified. Importing replaces
+the current orb count that the save proves and adds event marks. It never clears
+a visited node or a manually checked event.
+
+Only files whose name ends in `.sav` (case-insensitive) are sent to the parser.
+Other names show the same localized error without reading the file.
 
 ## Supported files
 
@@ -14,17 +17,39 @@ persistent fields from the game's own `_CL_sys01.inc`:
 
 | Field | Source | Guide result |
 | --- | --- | --- |
-| Orbs of light | `G[0]` (line 302) | Adds missing orb slots until the saved count is represented, without removing any. |
+| Current light orbs | `G[0]` (line 302) | Sets the current count exactly, from 0 to 13. A lower verified count replaces a higher manual count. |
 | Fuko Master | `G[22]` (line 321), or achievement `G[117]` (line 371) | Adds the **Fuko Master** event mark. |
 | Tomoyo's 64-hit combo | Achievement `G[118]` (line 372) | Adds the **64HIT** event mark. |
 
+`G[0]` is a current count, not a lifetime total. The scripts decrement it when
+an orb is spent (`seen6429.ss:414`, `seen6729.ss:322`), test it against 11 for
+the P64 branch (`seen6800.ss:10667`), and test it against exactly 13 for the P67
+branch (`seen6801.ss:5055`). The guide therefore labels the control “current
+orbs of light” and imports the saved value rather than keeping the larger
+number.
+
 The report also shows these three values. If `G[0]` is absent or outside 0–13,
-the orb count is treated as unknown and the reader's current orb marks are left
-alone.
+the orb count is treated as unknown and the reader's current count is left
+alone. Verified events are still added.
 
 Not applied: route-clear flags, other achievements, gallery/music/voice unlock
 tables, opaque nonzero flags, and the saved scene. None of those have an exact
 mapping to the guide's node and event checkboxes.
+
+### Chart outcomes
+
+The chart marks only nodes with a verified completion condition:
+
+- `after-story/62` `p64_box_3_0` is confirmed at 11 or more current orbs.
+- `after-story/62` `p67_box_1_0` is confirmed at exactly 13 current orbs.
+- `events/48` `p50_box_22_0` (“Fuko Master” achieved) is confirmed by the
+  **Master** event mark.
+- `events/30` `p30_box_0_0` (“Tomoyo’s 64-hit combo”) is confirmed by the
+  **64HIT** event mark.
+
+Manual checkboxes and imported keys use the same marks, so both paths produce
+the same chart state. The indicator is separate from the visited tick. A missing
+mark never removes an edge or makes an unverified branch unreachable.
 
 ### Slot saves (`0000.sav`–`0003.sav` and other local slots)
 
@@ -40,12 +65,12 @@ same localized unsupported-format message as any other unsupported save.
 
 ## Import behaviour
 
-- Existing progress is preserved. Verified orbs and events are added only when
-  they are not already checked.
-- A saved orb count only fills missing orb slots up to that count. A lower count
-  never clears manual orb marks, and an unknown count leaves them alone.
-- A malformed or unsupported file shows a concise localized error and makes no
-  progress change.
+- Visited nodes and manual event checkboxes are preserved.
+- A valid saved orb count replaces the current count exactly, including a lower
+  count after the game spends an orb. An unknown count leaves the count alone.
+- Verified event marks are added only when they are not already checked.
+- A malformed, unsupported or non-`.sav` file shows a concise localized error
+  and makes no progress change.
 - There is no new storage key, background worker, upload or dependency. The
   existing `clannad:progress` list is the only persistence.
 
@@ -84,9 +109,11 @@ Checks against copied samples (the path is outside the repository):
 CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save.mjs
 ```
 
-The small browser check imports an invalid buffer and, when
-`CLANNAD_SAVE_SAMPLES` is set, a real `global.sav` and slot save. It asserts that
-manually checked progress survives every case:
+The browser check rejects a wrong extension before `File.arrayBuffer`, rejects an
+invalid `.sav`, imports a lower verified count, verifies both orb thresholds and
+the manual/imported event outcomes in all three languages, and never clears
+visited or manual event keys. When `CLANNAD_SAVE_SAMPLES` is set it also imports
+the real `global.sav`:
 
 ```sh
 pnpm build

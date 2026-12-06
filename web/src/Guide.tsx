@@ -35,11 +35,15 @@ import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
 import { manifest, sectionRoute } from './manifest'
 import {
   applySaveImport,
+  countOrbs,
   describeSave,
+  isSaveFileName,
   parseSaveBuffer,
+  setOrbCount,
   type SaveFactKey,
   type SaveReport,
 } from './save'
+import { metNodeIds } from './progress'
 
 type Comment = NonNullable<GraphNode['comment']>
 type NodeIndex = Record<string, { sectionId: string; text: string }>
@@ -435,6 +439,12 @@ export function Guide({
   }, [])
 
   async function importSave(file: File) {
+    if (!isSaveFileName(file.name)) {
+      setSaveBusy(false)
+      setSaveReport(null)
+      setSaveError(true)
+      return
+    }
     setSaveBusy(true)
     setSaveError(false)
     setSaveReport(null)
@@ -559,6 +569,11 @@ export function Guide({
 
   const n = data?.nodes.find((node) => node.id === focus)
   const c = n?.comment
+  const met = useMemo(
+    () => (data ? metNodeIds(data.sectionId, data.nodes, value) : []),
+    [data, value],
+  )
+  const orbCount = countOrbs(value)
   const branch = manifest.routes.find((r) => r.id === data?.route)
   const routeFilterOptions = useMemo(() => {
     const options = new Map<string, string>()
@@ -865,6 +880,7 @@ export function Guide({
               }}
               filter={filter}
               visited={value}
+              met={met}
               onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
               jumpLabel={jumpLabel}
               textOf={localizedText}
@@ -900,7 +916,7 @@ export function Guide({
                   <span>{m.ui_save_import_button({}, { locale: lang })}</span>
                   <input
                     type="file"
-                    accept=".sav,application/octet-stream"
+                    accept=".sav"
                     aria-label={m.ui_save_import_button({}, { locale: lang })}
                     disabled={saveBusy}
                     onChange={(event) => {
@@ -948,7 +964,7 @@ export function Guide({
                       <p>{m.ui_save_import_inspect_only({}, { locale: lang })}</p>
                     ) : (
                       <>
-                        {!!saveReport.import.orbs && (
+                        {saveReport.import.orbs !== undefined && (
                           <p>
                             {m.ui_save_import_applied_orbs(
                               { count: saveReport.import.orbs },
@@ -964,9 +980,10 @@ export function Guide({
                             )}
                           </p>
                         ))}
-                        {!saveReport.import.orbs && saveReport.import.events.length === 0 && (
-                          <p>{m.ui_save_import_none({}, { locale: lang })}</p>
-                        )}
+                        {saveReport.import.orbs === undefined &&
+                          saveReport.import.events.length === 0 && (
+                            <p>{m.ui_save_import_none({}, { locale: lang })}</p>
+                          )}
                         <p className="save-note">
                           {m.ui_save_import_merge_note({}, { locale: lang })}
                         </p>
@@ -975,36 +992,43 @@ export function Guide({
                   </div>
                 )}
               </section>
-              {[
-                [
-                  m.ui_light_orbs({}, { locale: lang }),
-                  Array.from({ length: 13 }, (_, i) => ({
-                    key: '光玉 ' + (i + 1),
-                    label: m.ui_light_orbs({}, { locale: lang }) + ' ' + (i + 1),
-                  })),
-                ],
-                [
-                  m.ui_special_events({}, { locale: lang }),
-                  marks.map((mark) => ({
-                    key: mark,
-                    label: lookup('event.' + mark + '.label', mark),
-                  })),
-                ],
-              ].map(([label, items]) => (
-                <section key={String(label)}>
-                  <h3>{label as string}</h3>
-                  {(items as { key: string; label: string }[]).map((item) => (
-                    <label className="check" key={item.key}>
-                      <input
-                        type="checkbox"
-                        checked={value.includes(item.key)}
-                        onChange={() => toggle(item.key)}
-                      />
-                      {item.label}
-                    </label>
-                  ))}
-                </section>
-              ))}
+              <section>
+                <h3>{m.ui_light_orbs({}, { locale: lang })}</h3>
+                <label className="orb-count">
+                  <span>{m.ui_light_orbs_count_label({}, { locale: lang })}</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={13}
+                    step={1}
+                    value={orbCount}
+                    aria-label={m.ui_light_orbs_count_label({}, { locale: lang })}
+                    aria-describedby="orb-count-hint"
+                    onChange={(event) => {
+                      const next = Number(event.currentTarget.value)
+                      if (Number.isFinite(next)) replace((old) => setOrbCount(old, next))
+                    }}
+                  />
+                  <span aria-hidden="true">/ 13</span>
+                </label>
+                <p className="orb-count-hint" id="orb-count-hint">
+                  {m.ui_light_orbs_count_hint({}, { locale: lang })}
+                </p>
+              </section>
+              <section>
+                <h3>{m.ui_special_events({}, { locale: lang })}</h3>
+                {marks.map((mark) => (
+                  <label className="check" key={mark}>
+                    <input
+                      type="checkbox"
+                      checked={value.includes(mark)}
+                      onChange={() => toggle(mark)}
+                    />
+                    {lookup('event.' + mark + '.label', mark)}
+                  </label>
+                ))}
+              </section>
             </>
           ) : (
             n && (
