@@ -41,7 +41,7 @@ pnpm check:chart     # run rendered card/edge/order and minimap checks
 pnpm check:http      # build, start the local Workers preview and fetch SSR HTML
 ```
 
-`check:browser` and `check:chart` accept an optional base URL, so they can run against the local Workers preview:
+`check:browser`, `check:chart` and `check:http` start the built app in the local Workers runtime. Run `pnpm build` first, or pass an existing preview base URL:
 
 ```sh
 pnpm build
@@ -52,7 +52,7 @@ node scripts/check-chart.mjs --quick http://127.0.0.1:4321
 node scripts/check-http.mjs http://127.0.0.1:4321
 ```
 
-`node scripts/check-http.mjs` without a URL starts its own Worker preview on port 4321.
+`node scripts/check-http.mjs` without a URL starts its own Worker preview on a free local port.
 
 ## Cloudflare Workers
 

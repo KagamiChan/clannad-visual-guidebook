@@ -7,43 +7,10 @@
 // Without a base URL this starts `vite preview`, which runs the built app in
 // workerd through @cloudflare/vite-plugin, then verifies that SSR responses
 // contain the requested localized guide content rather than an empty shell.
-import { spawn, spawnSync } from 'node:child_process'
+import { startLocalWorker } from './local-worker.mjs'
 
-const ROOT = process.cwd()
 const externalUrl = process.argv[2]
-const port = 4321
-let child
-
-function startPreview() {
-  const command = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
-  child = spawn(
-    command,
-    ['--filter', 'web', 'exec', 'vite', 'preview', '--host', '127.0.0.1', '--port', String(port)],
-    {
-      cwd: ROOT,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      shell: process.platform === 'win32',
-    },
-  )
-  child.stdout.on('data', () => {})
-  child.stderr.on('data', (data) => process.stderr.write(data))
-  return 'http://127.0.0.1:' + port
-}
-
-async function waitFor(baseUrl) {
-  let lastError
-  for (let attempt = 0; attempt < 120; attempt += 1) {
-    try {
-      const response = await fetch(baseUrl + '/guide/public/1', { redirect: 'follow' })
-      if (response.ok) return
-      lastError = new Error('HTTP ' + response.status)
-    } catch (error) {
-      lastError = error
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500))
-  }
-  throw lastError ?? new Error('Preview server did not start')
-}
+let worker
 
 async function get(baseUrl, pathname, cookie) {
   const response = await fetch(baseUrl + pathname, {
@@ -59,8 +26,10 @@ function expect(condition, message) {
 
 let baseUrl = externalUrl
 try {
-  if (!baseUrl) baseUrl = startPreview()
-  await waitFor(baseUrl)
+  if (!baseUrl) {
+    worker = await startLocalWorker()
+    baseUrl = worker.baseUrl
+  }
   console.log('Raw HTTP checks against ' + baseUrl)
 
   const root = await get(baseUrl, '/')
@@ -116,12 +85,5 @@ try {
     'Raw Worker HTTP passed: redirect, SSR prologue/chapter/node/manual content, cookie-localized English and Japanese HTML, 404, and client asset serving.',
   )
 } finally {
-  if (child?.pid) {
-    if (process.platform === 'win32') {
-      spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' })
-    } else {
-      child.kill('SIGTERM')
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-  }
+  worker?.stop()
 }

@@ -1,29 +1,16 @@
 import assert from 'node:assert/strict'
 import os from 'node:os'
 import path from 'node:path'
-import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-chromium'
+import { startLocalWorker } from './local-worker.mjs'
 
-let server
+let worker
 let browser
 try {
   let url = process.argv[2]
   if (!url) {
-    const web = new URL('../web/', import.meta.url)
-    const requireWeb = createRequire(new URL('package.json', web))
-    const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href)
-    server = await createServer({
-      root: fileURLToPath(web),
-      server: {
-        host: '127.0.0.1',
-        port: 0,
-        fs: { strict: false, allow: [path.resolve(fileURLToPath(web), '..')] },
-      },
-      logLevel: 'error',
-    })
-    await server.listen()
-    url = 'http://127.0.0.1:' + server.httpServer.address().port
+    worker = await startLocalWorker()
+    url = worker.baseUrl
   }
   console.log('Browser checks against ' + url)
   browser = await chromium.launch()
@@ -451,5 +438,5 @@ try {
   )
 } finally {
   await browser?.close()
-  await server?.close()
+  worker?.stop()
 }
