@@ -1,26 +1,22 @@
-import { fileURLToPath } from 'node:url'
+import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import { defineConfig } from 'vite'
-import sirv from 'sirv'
 
 export default defineConfig({
   plugins: [
-    {
-      name: 'legacy-guidebook-comparison',
-      configureServer(server) {
-        const directory = fileURLToPath(new URL('../guidebook', import.meta.url))
-        server.middlewares.use(
-          '/guidebook',
-          sirv(directory, {
-            dev: true,
-            setHeaders(res, pathname) {
-              if (pathname.endsWith('.html'))
-                res.setHeader('Content-Type', 'text/html; charset=utf-8')
-              if (pathname.endsWith('.js'))
-                res.setHeader('Content-Type', 'text/javascript; charset=utf-8')
-            },
-          }),
-        )
-      },
-    },
+    // UI chrome is compiled from web/messages/*.json into one catalog module
+    // per locale. The adapter imports only the active locale's catalog, so
+    // inactive UI strings never enter the initial document. Locale selection
+    // stays explicit in web/src/i18n.ts; there are no locale URL prefixes, so
+    // the existing hash routes are unchanged.
+    paraglideVitePlugin({
+      project: './project.inlang',
+      outdir: './src/paraglide',
+      outputStructure: 'locale-modules',
+      // Every message call passes its locale explicitly. Keeping only the
+      // base-locale fallback means no request can inherit a mutable active
+      // locale, URL prefix, cookie or localStorage value from another one.
+      strategy: ['baseLocale'],
+      emitTsDeclarations: true,
+    }),
   ],
 })

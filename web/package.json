@@ -5,19 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "check:locales": "node scripts/check-locales.mjs",
+    "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --output-structure locale-modules --emit-ts-declarations",
+    "build": "yarn i18n:compile && tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "elkjs": "0.12.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@inlang/paraglide-js": "3.5.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "sirv": "3.0.2",
     "typescript": "7.0.2",
     "vite": "8.4.1"
   }

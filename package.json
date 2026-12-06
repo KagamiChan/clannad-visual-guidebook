@@ -8,16 +8,14 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "convert:graph": "node scripts/pipeline/convert.mjs",
-    "check:pipeline": "node scripts/pipeline/check-failure.mjs",
-    "check:browser": "node scripts/pipeline/check-browser.mjs",
-    "check:steam": "node scripts/steam/verify.mjs",
-    "steam:ui": "node scripts/steam/rebuild-ui.mjs",
-    "steam:bindings": "node scripts/steam/build.mjs",
-    "steam:editorial": "node scripts/steam/merge-editorial.mjs",
-    "check": "yarn convert:graph && yarn check:pipeline && yarn steam:ui && yarn check:steam && yarn workspace web check:locales && yarn workspace web build",
     "dev": "yarn workspace web dev",
-    "build": "yarn convert:graph && yarn steam:ui && yarn workspace web build"
+    "validate": "node scripts/validate.mjs",
+    "i18n:compile": "yarn workspace web i18n:compile",
+    "check:geometry": "node scripts/check-geometry.mjs",
+    "build": "yarn workspace web build",
+    "check": "yarn validate && yarn check:geometry && yarn build",
+    "check:browser": "node scripts/check-browser.mjs",
+    "check:chart": "node scripts/check-chart.mjs"
   },
   "devDependencies": {
     "playwright-chromium": "1.65.2"

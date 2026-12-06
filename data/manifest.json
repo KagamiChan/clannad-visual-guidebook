@@ -1,0 +1,2426 @@
+{
+  "schemaVersion": 2,
+  "baseline": "e77e6a6",
+  "build": {
+    "appId": "324160",
+    "buildId": "6751983",
+    "sourceLocale": "zh-CN",
+    "japaneseSource": "same-build SceneZH text column 0",
+    "englishSource": "official Steam English depot",
+    "note": "Choice text is official game text. Japanese is a game-text column only; Steam does not expose a Japanese in-game UI.",
+    "coverage": {
+      "pages": {
+        "bound": 68,
+        "total": 69
+      },
+      "menus": {
+        "total": 393,
+        "scriptMenus": 288,
+        "live": 288,
+        "historical": 33,
+        "liveOccurrences": 301,
+        "historicalOccurrences": 47,
+        "other": 45
+      },
+      "nodes": {
+        "total": 2028,
+        "bound": 1750,
+        "occurrences": 1766,
+        "parents": 905,
+        "confirmed": 957,
+        "authorOnly": 793,
+        "ambiguous": 0
+      },
+      "choices": {
+        "total": 606,
+        "occurrences": 846,
+        "zh": 606,
+        "ja": 606,
+        "en": 606,
+        "enVerified": 606
+      },
+      "english": {
+        "shapeCandidates": 818,
+        "dynamicChoices": 27,
+        "extraChoices": 1,
+        "missing": 0
+      }
+    }
+  },
+  "routes": [
+    {
+      "id": "public",
+      "labelId": "route.public.label",
+      "sections": [
+        {
+          "sectionId": "public/1",
+          "titleId": "section.public/1.title",
+          "sourcePages": [
+            1
+          ]
+        },
+        {
+          "sectionId": "public/2",
+          "titleId": "section.public/2.title",
+          "sourcePages": [
+            2
+          ]
+        },
+        {
+          "sectionId": "public/3",
+          "titleId": "section.public/3.title",
+          "sourcePages": [
+            3,
+            4
+          ]
+        },
+        {
+          "sectionId": "public/5",
+          "titleId": "section.public/5.title",
+          "sourcePages": [
+            5,
+            6
+          ]
+        },
+        {
+          "sectionId": "public/7",
+          "titleId": "section.public/7.title",
+          "sourcePages": [
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "sectionId": "public/10",
+          "titleId": "section.public/10.title",
+          "sourcePages": [
+            10,
+            11
+          ]
+        },
+        {
+          "sectionId": "public/12",
+          "titleId": "section.public/12.title",
+          "sourcePages": [
+            12
+          ]
+        },
+        {
+          "sectionId": "public/13",
+          "titleId": "section.public/13.title",
+          "sourcePages": [
+            13,
+            14
+          ]
+        },
+        {
+          "sectionId": "public/15",
+          "titleId": "section.public/15.title",
+          "sourcePages": [
+            15,
+            16,
+            17
+          ]
+        },
+        {
+          "sectionId": "public/18",
+          "titleId": "section.public/18.title",
+          "sourcePages": [
+            18,
+            19,
+            20
+          ]
+        },
+        {
+          "sectionId": "public/21",
+          "titleId": "section.public/21.title",
+          "sourcePages": [
+            21,
+            22
+          ]
+        },
+        {
+          "sectionId": "public/23",
+          "titleId": "section.public/23.title",
+          "sourcePages": [
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "id": "misae",
+      "labelId": "route.misae.label",
+      "sections": [
+        {
+          "sectionId": "misae/26",
+          "titleId": "section.misae/26.title",
+          "sourcePages": [
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tomoyo",
+      "labelId": "route.tomoyo.label",
+      "sections": [
+        {
+          "sectionId": "tomoyo/27",
+          "titleId": "section.tomoyo/27.title",
+          "sourcePages": [
+            27,
+            28,
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yukine",
+      "labelId": "route.yukine.label",
+      "sections": [
+        {
+          "sectionId": "yukine/31",
+          "titleId": "section.yukine/31.title",
+          "sourcePages": [
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi",
+      "labelId": "route.fujibayashi.label",
+      "sections": [
+        {
+          "sectionId": "fujibayashi/34",
+          "titleId": "section.fujibayashi/34.title",
+          "sourcePages": [
+            34,
+            35,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kappei",
+      "labelId": "route.kappei.label",
+      "sections": [
+        {
+          "sectionId": "kappei/37",
+          "titleId": "section.kappei/37.title",
+          "sourcePages": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunohara",
+      "labelId": "route.sunohara.label",
+      "sections": [
+        {
+          "sectionId": "sunohara/38",
+          "titleId": "section.sunohara/38.title",
+          "sourcePages": [
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kotomi",
+      "labelId": "route.kotomi.label",
+      "sections": [
+        {
+          "sectionId": "kotomi/40",
+          "titleId": "section.kotomi/40.title",
+          "sourcePages": [
+            40,
+            41,
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fuuko",
+      "labelId": "route.fuuko.label",
+      "sections": [
+        {
+          "sectionId": "fuuko/43",
+          "titleId": "section.fuuko/43.title",
+          "sourcePages": [
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "sectionId": "fuuko/46",
+          "titleId": "section.fuuko/46.title",
+          "sourcePages": [
+            46
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nagisa",
+      "labelId": "route.nagisa.label",
+      "sections": [
+        {
+          "sectionId": "nagisa/51",
+          "titleId": "section.nagisa/51.title",
+          "sourcePages": [
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gunfight",
+      "labelId": "route.gunfight.label",
+      "sections": [
+        {
+          "sectionId": "gunfight/59",
+          "titleId": "section.gunfight/59.title",
+          "sourcePages": [
+            59,
+            60,
+            61
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "labelId": "route.events.label",
+      "sections": [
+        {
+          "sectionId": "events/24",
+          "titleId": "section.events/24.title",
+          "sourcePages": [
+            24
+          ]
+        },
+        {
+          "sectionId": "events/25",
+          "titleId": "section.events/25.title",
+          "sourcePages": [
+            25
+          ]
+        },
+        {
+          "sectionId": "events/30",
+          "titleId": "section.events/30.title",
+          "sourcePages": [
+            30
+          ]
+        },
+        {
+          "sectionId": "events/32",
+          "titleId": "section.events/32.title",
+          "sourcePages": [
+            32
+          ]
+        },
+        {
+          "sectionId": "events/33",
+          "titleId": "section.events/33.title",
+          "sourcePages": [
+            33
+          ]
+        },
+        {
+          "sectionId": "events/39",
+          "titleId": "section.events/39.title",
+          "sourcePages": [
+            39
+          ]
+        },
+        {
+          "sectionId": "events/47",
+          "titleId": "section.events/47.title",
+          "sourcePages": [
+            47
+          ]
+        },
+        {
+          "sectionId": "events/48",
+          "titleId": "section.events/48.title",
+          "sourcePages": [
+            48,
+            49,
+            50
+          ]
+        },
+        {
+          "sectionId": "events/56",
+          "titleId": "section.events/56.title",
+          "sourcePages": [
+            56,
+            57,
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after-story",
+      "labelId": "route.after-story.label",
+      "sections": [
+        {
+          "sectionId": "after-story/62",
+          "titleId": "section.after-story/62.title",
+          "sourcePages": [
+            62,
+            63,
+            64,
+            65,
+            66,
+            67
+          ]
+        },
+        {
+          "sectionId": "after-story/68",
+          "titleId": "section.after-story/68.title",
+          "sourcePages": [
+            68
+          ]
+        }
+      ]
+    }
+  ],
+  "pageIndex": {
+    "1": "public/1",
+    "2": "public/2",
+    "3": "public/3",
+    "4": "public/3",
+    "5": "public/5",
+    "6": "public/5",
+    "7": "public/7",
+    "8": "public/7",
+    "9": "public/7",
+    "10": "public/10",
+    "11": "public/10",
+    "12": "public/12",
+    "13": "public/13",
+    "14": "public/13",
+    "15": "public/15",
+    "16": "public/15",
+    "17": "public/15",
+    "18": "public/18",
+    "19": "public/18",
+    "20": "public/18",
+    "21": "public/21",
+    "22": "public/21",
+    "23": "public/23",
+    "24": "events/24",
+    "25": "events/25",
+    "26": "misae/26",
+    "27": "tomoyo/27",
+    "28": "tomoyo/27",
+    "29": "tomoyo/27",
+    "30": "events/30",
+    "31": "yukine/31",
+    "32": "events/32",
+    "33": "events/33",
+    "34": "fujibayashi/34",
+    "35": "fujibayashi/34",
+    "36": "fujibayashi/34",
+    "37": "kappei/37",
+    "38": "sunohara/38",
+    "39": "events/39",
+    "40": "kotomi/40",
+    "41": "kotomi/40",
+    "42": "kotomi/40",
+    "43": "fuuko/43",
+    "44": "fuuko/43",
+    "45": "fuuko/43",
+    "46": "fuuko/46",
+    "47": "events/47",
+    "48": "events/48",
+    "49": "events/48",
+    "50": "events/48",
+    "51": "nagisa/51",
+    "52": "nagisa/51",
+    "53": "nagisa/51",
+    "54": "nagisa/51",
+    "55": "nagisa/51",
+    "56": "events/56",
+    "57": "events/56",
+    "58": "events/56",
+    "59": "gunfight/59",
+    "60": "gunfight/59",
+    "61": "gunfight/59",
+    "62": "after-story/62",
+    "63": "after-story/62",
+    "64": "after-story/62",
+    "65": "after-story/62",
+    "66": "after-story/62",
+    "67": "after-story/62",
+    "68": "after-story/68"
+  },
+  "pageEntry": {
+    "0": "p0_box_0_0",
+    "1": "p1_box_0_0",
+    "2": "p2_box_0_0",
+    "3": "p3_box_0_0",
+    "4": "p4_box_0_0",
+    "5": "p5_box_0_0",
+    "6": "p6_box_0_0",
+    "7": "p7_box_0_0",
+    "8": "p8_box_0_0",
+    "9": "p9_box_0_1",
+    "10": "p10_box_0_0",
+    "11": "p11_box_0_1",
+    "12": "p12_box_0_0",
+    "13": "p13_box_0_0",
+    "14": "p14_box_0_1",
+    "15": "p15_box_0_0",
+    "16": "p16_box_0_1",
+    "17": "p17_box_0_1",
+    "18": "p18_box_0_0",
+    "19": "p19_box_0_0",
+    "20": "p20_box_0_0",
+    "21": "p21_box_0_0",
+    "22": "p22_box_0_1",
+    "23": "p23_box_0_0",
+    "24": "p24_box_0_0",
+    "25": "p25_box_0_0",
+    "26": "p26_box_0_0",
+    "27": "p27_box_0_0",
+    "28": "p28_box_0_0",
+    "29": "p29_box_0_0",
+    "30": "p30_box_0_0",
+    "31": "p31_box_0_0",
+    "32": "p32_box_0_0",
+    "33": "p33_box_0_0",
+    "34": "p34_box_0_0",
+    "35": "p35_box_0_0",
+    "36": "p36_box_0_0",
+    "37": "p37_box_0_0",
+    "38": "p38_box_0_0",
+    "39": "p39_box_0_0",
+    "40": "p40_box_0_0",
+    "41": "p41_box_0_0",
+    "42": "p42_box_0_0",
+    "43": "p43_box_0_0",
+    "44": "p44_box_0_0",
+    "45": "p45_box_0_0",
+    "46": "p46_box_0_0",
+    "47": "p47_box_0_0",
+    "48": "p48_box_0_0",
+    "49": "p49_box_0_0",
+    "50": "p50_box_0_0",
+    "51": "p51_box_0_0",
+    "52": "p52_box_0_0",
+    "53": "p53_box_0_0",
+    "54": "p54_box_0_0",
+    "55": "p55_box_0_0",
+    "56": "p56_box_0_0",
+    "57": "p57_box_0_1",
+    "58": "p58_box_0_1",
+    "59": "p59_box_0_0",
+    "60": "p60_box_0_0",
+    "61": "p61_box_0_0",
+    "62": "p62_box_0_0",
+    "63": "p63_box_0_0",
+    "64": "p64_box_0_0",
+    "65": "p65_box_0_0",
+    "66": "p66_box_0_0",
+    "67": "p67_box_0_0",
+    "68": "p68_box_0_0"
+  },
+  "anchorIndex": {
+    "p1_header": {
+      "sectionId": "manual",
+      "nodeId": "p1_box_0_1",
+      "page": 1
+    },
+    "p1_header2": {
+      "sectionId": "public/1",
+      "nodeId": "p1_box_6_0",
+      "page": 1
+    },
+    "p6_retB": {
+      "sectionId": "public/5",
+      "nodeId": "p6_box_14_1",
+      "page": 6
+    },
+    "p6_retA": {
+      "sectionId": "public/5",
+      "nodeId": "p6_box_8_1",
+      "page": 6
+    },
+    "p6_A": {
+      "sectionId": "public/5",
+      "nodeId": "p6_box_8_1",
+      "page": 6
+    },
+    "p6_B": {
+      "sectionId": "public/5",
+      "nodeId": "p6_box_14_1",
+      "page": 6
+    },
+    "p7_retA": {
+      "sectionId": "public/7",
+      "nodeId": "p9_box_0_1",
+      "page": 9
+    },
+    "p7_retB": {
+      "sectionId": "public/7",
+      "nodeId": "p9_box_12_1",
+      "page": 9
+    },
+    "p9_A": {
+      "sectionId": "public/7",
+      "nodeId": "p9_box_0_1",
+      "page": 9
+    },
+    "p9_B": {
+      "sectionId": "public/7",
+      "nodeId": "p9_box_12_1",
+      "page": 9
+    },
+    "p10_retA": {
+      "sectionId": "public/10",
+      "nodeId": "p11_box_0_1",
+      "page": 11
+    },
+    "p11_A": {
+      "sectionId": "public/10",
+      "nodeId": "p11_box_0_1",
+      "page": 11
+    },
+    "p12_retA": {
+      "sectionId": "public/12",
+      "nodeId": "p12_box_16_1",
+      "page": 12
+    },
+    "p12_A": {
+      "sectionId": "public/12",
+      "nodeId": "p12_box_16_1",
+      "page": 12
+    },
+    "p12_retXTGZ": {
+      "sectionId": "public/12",
+      "nodeId": "p12_box_22_0",
+      "page": 12
+    },
+    "p13_retA": {
+      "sectionId": "public/13",
+      "nodeId": "p14_box_0_1",
+      "page": 14
+    },
+    "p13_retKFMT1": {
+      "sectionId": "public/13",
+      "nodeId": "p13_box_7_0",
+      "page": 13
+    },
+    "p13_retB": {
+      "sectionId": "public/13",
+      "nodeId": "p14_box_10_1",
+      "page": 14
+    },
+    "p14_A": {
+      "sectionId": "public/13",
+      "nodeId": "p14_box_0_1",
+      "page": 14
+    },
+    "p14_B": {
+      "sectionId": "public/13",
+      "nodeId": "p14_box_10_1",
+      "page": 14
+    },
+    "p15_retA": {
+      "sectionId": "public/15",
+      "nodeId": "p16_box_0_1",
+      "page": 16
+    },
+    "p15_retSNJK1": {
+      "sectionId": "public/15",
+      "nodeId": "p15_box_5_1",
+      "page": 15
+    },
+    "p15_retB": {
+      "sectionId": "public/15",
+      "nodeId": "p17_box_0_1",
+      "page": 17
+    },
+    "p15_retC": {
+      "sectionId": "public/15",
+      "nodeId": "p17_box_8_1",
+      "page": 17
+    },
+    "p16_A": {
+      "sectionId": "public/15",
+      "nodeId": "p16_box_0_1",
+      "page": 16
+    },
+    "p17_B": {
+      "sectionId": "public/15",
+      "nodeId": "p17_box_0_1",
+      "page": 17
+    },
+    "p17_C": {
+      "sectionId": "public/15",
+      "nodeId": "p17_box_8_1",
+      "page": 17
+    },
+    "p17_retKFMT2": {
+      "sectionId": "public/15",
+      "nodeId": "p17_box_10_0",
+      "page": 17
+    },
+    "p18_retSNJK2": {
+      "sectionId": "public/18",
+      "nodeId": "p18_box_16_0",
+      "page": 18
+    },
+    "p19_retYNSP": {
+      "sectionId": "public/18",
+      "nodeId": "p19_box_13_0",
+      "page": 19
+    },
+    "p19_retKFMT3": {
+      "sectionId": "public/18",
+      "nodeId": "p19_box_20_0",
+      "page": 19
+    },
+    "p21_retA": {
+      "sectionId": "public/21",
+      "nodeId": "p21_box_20_1",
+      "page": 21
+    },
+    "p21_retSNJK3": {
+      "sectionId": "public/21",
+      "nodeId": "p21_box_5_1",
+      "page": 21
+    },
+    "p21_retB": {
+      "sectionId": "public/21",
+      "nodeId": "p22_box_0_1",
+      "page": 22
+    },
+    "p21_A": {
+      "sectionId": "public/21",
+      "nodeId": "p21_box_20_1",
+      "page": 21
+    },
+    "p21_retKFMT4": {
+      "sectionId": "public/21",
+      "nodeId": "p21_box_24_0",
+      "page": 21
+    },
+    "p22_B": {
+      "sectionId": "public/21",
+      "nodeId": "p22_box_0_1",
+      "page": 22
+    },
+    "p22_retKFMT4": {
+      "sectionId": "public/21",
+      "nodeId": "p22_box_19_0",
+      "page": 22
+    },
+    "p23_retKFMT5": {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_7_0",
+      "page": 23
+    },
+    "p29_retTY64": {
+      "sectionId": "tomoyo/27",
+      "nodeId": "p29_box_12_0",
+      "page": 29
+    },
+    "p31_retGYM": {
+      "sectionId": "yukine/31",
+      "nodeId": "p31_box_3_0",
+      "page": 31
+    },
+    "p37_retKFMT5": {
+      "sectionId": "kappei/37",
+      "nodeId": "p37_box_5_0",
+      "page": 37
+    },
+    "p38_retFAKEGF": {
+      "sectionId": "sunohara/38",
+      "nodeId": "p38_box_1_0",
+      "page": 38
+    },
+    "p43_retKFMT6": {
+      "sectionId": "fuuko/43",
+      "nodeId": "p43_box_9_1",
+      "page": 43
+    },
+    "p44_retKFMT7": {
+      "sectionId": "fuuko/43",
+      "nodeId": "p44_box_5_0",
+      "page": 44
+    },
+    "p44_retKFMT8": {
+      "sectionId": "fuuko/43",
+      "nodeId": "p44_box_10_0",
+      "page": 44
+    },
+    "p44_retKFMT9": {
+      "sectionId": "fuuko/43",
+      "nodeId": "p44_box_17_0",
+      "page": 44
+    },
+    "p45_retSTCHR": {
+      "sectionId": "fuuko/43",
+      "nodeId": "p45_box_7_0",
+      "page": 45
+    },
+    "p52_ret33BB": {
+      "sectionId": "nagisa/51",
+      "nodeId": "p52_box_1_0",
+      "page": 52
+    },
+    "p53_ret33BB2": {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_box_14_0",
+      "page": 53
+    },
+    "p24_XTGZ": {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_0_0",
+      "page": 24
+    },
+    "p25_SNJK1": {
+      "sectionId": "events/25",
+      "nodeId": "p25_box_0_0",
+      "page": 25
+    },
+    "p25_SNJK2": {
+      "sectionId": "events/25",
+      "nodeId": "p25_box_2_0",
+      "page": 25
+    },
+    "p25_retB": {
+      "sectionId": "events/25",
+      "nodeId": "p25_box_16_1",
+      "page": 25
+    },
+    "p25_retA": {
+      "sectionId": "events/25",
+      "nodeId": "p25_box_14_1",
+      "page": 25
+    },
+    "p25_SNJK3": {
+      "sectionId": "events/25",
+      "nodeId": "p25_box_9_0",
+      "page": 25
+    },
+    "p25_A": {
+      "sectionId": "events/25",
+      "nodeId": "p25_box_14_1",
+      "page": 25
+    },
+    "p25_B": {
+      "sectionId": "events/25",
+      "nodeId": "p25_box_16_1",
+      "page": 25
+    },
+    "p30_TY64": {
+      "sectionId": "events/30",
+      "nodeId": "p30_box_0_0",
+      "page": 30
+    },
+    "p32_YNSP": {
+      "sectionId": "events/32",
+      "nodeId": "p32_box_0_0",
+      "page": 32
+    },
+    "p33_GYM": {
+      "sectionId": "events/33",
+      "nodeId": "p33_box_0_0",
+      "page": 33
+    },
+    "p39_FAKEGF": {
+      "sectionId": "events/39",
+      "nodeId": "p39_box_0_0",
+      "page": 39
+    },
+    "p47_STCHR": {
+      "sectionId": "events/47",
+      "nodeId": "p47_box_0_0",
+      "page": 47
+    },
+    "p48_KFMT1": {
+      "sectionId": "events/48",
+      "nodeId": "p48_box_0_0",
+      "page": 48
+    },
+    "p48_KFMT2": {
+      "sectionId": "events/48",
+      "nodeId": "p48_box_3_0",
+      "page": 48
+    },
+    "p48_KFMT3": {
+      "sectionId": "events/48",
+      "nodeId": "p48_box_8_0",
+      "page": 48
+    },
+    "p49_KFMT4": {
+      "sectionId": "events/48",
+      "nodeId": "p49_box_0_0",
+      "page": 49
+    },
+    "p49_KFMT5": {
+      "sectionId": "events/48",
+      "nodeId": "p49_box_9_0",
+      "page": 49
+    },
+    "p49_KFMT6": {
+      "sectionId": "events/48",
+      "nodeId": "p49_box_16_0",
+      "page": 49
+    },
+    "p50_KFMT7": {
+      "sectionId": "events/48",
+      "nodeId": "p50_box_0_0",
+      "page": 50
+    },
+    "p50_KFMT8": {
+      "sectionId": "events/48",
+      "nodeId": "p50_box_10_0",
+      "page": 50
+    },
+    "p50_KFMT9": {
+      "sectionId": "events/48",
+      "nodeId": "p50_box_20_0",
+      "page": 50
+    },
+    "p56_33BB": {
+      "sectionId": "events/56",
+      "nodeId": "p56_box_0_0",
+      "page": 56
+    },
+    "p56_retA": {
+      "sectionId": "events/56",
+      "nodeId": "p56_box_5_1",
+      "page": 56
+    },
+    "p56_retB": {
+      "sectionId": "events/56",
+      "nodeId": "p57_box_0_1",
+      "page": 57
+    },
+    "p56_retC": {
+      "sectionId": "events/56",
+      "nodeId": "p57_box_10_1",
+      "page": 57
+    },
+    "p56_retD": {
+      "sectionId": "events/56",
+      "nodeId": "p58_box_0_1",
+      "page": 58
+    },
+    "p56_A": {
+      "sectionId": "events/56",
+      "nodeId": "p56_box_5_1",
+      "page": 56
+    },
+    "p57_B": {
+      "sectionId": "events/56",
+      "nodeId": "p57_box_0_1",
+      "page": 57
+    },
+    "p57_C": {
+      "sectionId": "events/56",
+      "nodeId": "p57_box_10_1",
+      "page": 57
+    },
+    "p58_D": {
+      "sectionId": "events/56",
+      "nodeId": "p58_box_0_1",
+      "page": 58
+    },
+    "p58_33BB2": {
+      "sectionId": "events/56",
+      "nodeId": "p58_box_10_0",
+      "page": 58
+    },
+    "p63_retA": {
+      "sectionId": "after-story/62",
+      "nodeId": "p63_box_9_1",
+      "page": 63
+    },
+    "p63_retB": {
+      "sectionId": "after-story/62",
+      "nodeId": "p63_box_11_1",
+      "page": 63
+    },
+    "p63_A": {
+      "sectionId": "after-story/62",
+      "nodeId": "p63_box_9_1",
+      "page": 63
+    },
+    "p63_B": {
+      "sectionId": "after-story/62",
+      "nodeId": "p63_box_11_1",
+      "page": 63
+    }
+  },
+  "legacyDays": {
+    "04-14": {
+      "labelId": "legacy.04-14.label",
+      "candidates": [
+        "public/1"
+      ]
+    },
+    "04-15": {
+      "labelId": "legacy.04-15.label",
+      "candidates": [
+        "public/2",
+        "public/1"
+      ]
+    },
+    "04-16": {
+      "labelId": "legacy.04-16.label",
+      "candidates": [
+        "public/3",
+        "public/2"
+      ]
+    },
+    "04-17": {
+      "labelId": "legacy.04-17.label",
+      "candidates": [
+        "public/5",
+        "public/3"
+      ]
+    },
+    "04-18": {
+      "labelId": "legacy.04-18.label",
+      "candidates": [
+        "public/7",
+        "public/5"
+      ]
+    },
+    "04-19": {
+      "labelId": "legacy.04-19.label",
+      "candidates": [
+        "public/10",
+        "public/7"
+      ]
+    },
+    "04-20": {
+      "labelId": "legacy.04-20.label",
+      "candidates": [
+        "public/12",
+        "kotomi/40",
+        "public/10"
+      ]
+    },
+    "04-21": {
+      "labelId": "legacy.04-21.label",
+      "candidates": [
+        "public/13",
+        "misae/26",
+        "kotomi/40",
+        "public/12"
+      ]
+    },
+    "04-22": {
+      "labelId": "legacy.04-22.label",
+      "candidates": [
+        "public/15",
+        "public/13"
+      ]
+    },
+    "04-23": {
+      "labelId": "legacy.04-23.label",
+      "candidates": [
+        "public/18",
+        "kotomi/40",
+        "public/15"
+      ]
+    },
+    "04-24": {
+      "labelId": "legacy.04-24.label",
+      "candidates": [
+        "public/21",
+        "yukine/31",
+        "sunohara/38",
+        "public/18"
+      ]
+    },
+    "04-25": {
+      "labelId": "legacy.04-25.label",
+      "candidates": [
+        "public/23",
+        "tomoyo/27",
+        "fujibayashi/34",
+        "kappei/37",
+        "kotomi/40",
+        "gunfight/59",
+        "public/21"
+      ]
+    },
+    "04-26": {
+      "labelId": "legacy.04-26.label",
+      "candidates": [
+        "public/23",
+        "fuuko/43",
+        "nagisa/51",
+        "gunfight/59",
+        "tomoyo/27",
+        "fujibayashi/34"
+      ]
+    },
+    "04-27": {
+      "labelId": "legacy.04-27.label",
+      "candidates": [
+        "fuuko/43",
+        "nagisa/51",
+        "gunfight/59"
+      ]
+    },
+    "04-28": {
+      "labelId": "legacy.04-28.label",
+      "candidates": [
+        "fuuko/43",
+        "nagisa/51",
+        "gunfight/59",
+        "fujibayashi/34"
+      ]
+    },
+    "04-29": {
+      "labelId": "legacy.04-29.label",
+      "candidates": [
+        "nagisa/51",
+        "gunfight/59",
+        "kotomi/40",
+        "fuuko/43"
+      ]
+    },
+    "04-30": {
+      "labelId": "legacy.04-30.label",
+      "candidates": [
+        "fuuko/43",
+        "nagisa/51",
+        "kotomi/40"
+      ]
+    },
+    "05-01": {
+      "labelId": "legacy.05-01.label",
+      "candidates": [
+        "fujibayashi/34",
+        "nagisa/51"
+      ]
+    },
+    "05-02": {
+      "labelId": "legacy.05-02.label",
+      "candidates": [
+        "tomoyo/27",
+        "fuuko/43",
+        "nagisa/51"
+      ]
+    },
+    "05-03": {
+      "labelId": "legacy.05-03.label",
+      "candidates": [
+        "tomoyo/27",
+        "fujibayashi/34",
+        "kotomi/40",
+        "fuuko/43"
+      ]
+    },
+    "05-04": {
+      "labelId": "legacy.05-04.label",
+      "candidates": [
+        "kotomi/40",
+        "tomoyo/27",
+        "fujibayashi/34"
+      ]
+    },
+    "05-05": {
+      "labelId": "legacy.05-05.label",
+      "candidates": [
+        "tomoyo/27",
+        "fujibayashi/34",
+        "kotomi/40",
+        "nagisa/51",
+        "after-story/62"
+      ]
+    },
+    "05-06": {
+      "labelId": "legacy.05-06.label",
+      "candidates": [
+        "tomoyo/27",
+        "nagisa/51",
+        "after-story/62"
+      ]
+    },
+    "05-07": {
+      "labelId": "legacy.05-07.label",
+      "candidates": [
+        "fujibayashi/34"
+      ]
+    },
+    "05-08": {
+      "labelId": "legacy.05-08.label",
+      "candidates": [
+        "kotomi/40"
+      ]
+    },
+    "05-09": {
+      "labelId": "legacy.05-09.label",
+      "candidates": [
+        "after-story/62"
+      ]
+    },
+    "05-10": {
+      "labelId": "legacy.05-10.label",
+      "candidates": [
+        "nagisa/51"
+      ]
+    },
+    "05-11": {
+      "labelId": "legacy.05-11.label",
+      "candidates": [
+        "tomoyo/27",
+        "fuuko/43",
+        "nagisa/51"
+      ]
+    },
+    "05-12": {
+      "labelId": "legacy.05-12.label",
+      "candidates": [
+        "after-story/62"
+      ]
+    },
+    "05-13": {
+      "labelId": "legacy.05-13.label",
+      "candidates": [
+        "after-story/62"
+      ]
+    },
+    "05-16": {
+      "labelId": "legacy.05-16.label",
+      "candidates": [
+        "after-story/62"
+      ]
+    }
+  },
+  "legacyRedirects": {
+    "sections": {
+      "tomoyo/28": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p28_box_0_0",
+        "page": 28
+      },
+      "tomoyo/29": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p29_box_0_0",
+        "page": 29
+      },
+      "fujibayashi/35": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_0_0",
+        "page": 35
+      },
+      "fujibayashi/36": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p36_box_0_0",
+        "page": 36
+      },
+      "kotomi/41": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p41_box_0_0",
+        "page": 41
+      },
+      "kotomi/42": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p42_box_0_0",
+        "page": 42
+      },
+      "fuuko/44": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p44_box_0_0",
+        "page": 44
+      },
+      "fuuko/45": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p45_box_0_0",
+        "page": 45
+      },
+      "nagisa/52": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p52_box_0_0",
+        "page": 52
+      },
+      "nagisa/53": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p53_box_0_0",
+        "page": 53
+      },
+      "nagisa/54": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p54_box_0_0",
+        "page": 54
+      },
+      "nagisa/55": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p55_box_0_0",
+        "page": 55
+      },
+      "gunfight/60": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p60_box_0_0",
+        "page": 60
+      },
+      "gunfight/61": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p61_box_0_0",
+        "page": 61
+      },
+      "after-story/63": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_0_0",
+        "page": 63
+      },
+      "after-story/64": {
+        "sectionId": "after-story/62",
+        "nodeId": "p64_box_0_0",
+        "page": 64
+      },
+      "after-story/67": {
+        "sectionId": "after-story/62",
+        "nodeId": "p67_box_0_0",
+        "page": 67
+      }
+    },
+    "nodes": {
+      "p6_box_2_1": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_14_1",
+        "page": 6
+      },
+      "p6_box_14_0": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_14_1",
+        "page": 6
+      },
+      "p6_box_4_0": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_8_1",
+        "page": 6
+      },
+      "p6_box_8_0": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_8_1",
+        "page": 6
+      },
+      "p7_box_19_0": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_0_1",
+        "page": 9
+      },
+      "p9_box_0_0": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_0_1",
+        "page": 9
+      },
+      "p7_box_21_0": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_12_1",
+        "page": 9
+      },
+      "p9_box_12_0": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_12_1",
+        "page": 9
+      },
+      "p10_box_9_0": {
+        "sectionId": "public/10",
+        "nodeId": "p11_box_0_1",
+        "page": 11
+      },
+      "p11_box_0_0": {
+        "sectionId": "public/10",
+        "nodeId": "p11_box_0_1",
+        "page": 11
+      },
+      "p12_box_14_0": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_16_1",
+        "page": 12
+      },
+      "p12_box_16_0": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_16_1",
+        "page": 12
+      },
+      "p13_box_3_1": {
+        "sectionId": "public/13",
+        "nodeId": "p14_box_0_1",
+        "page": 14
+      },
+      "p14_box_0_0": {
+        "sectionId": "public/13",
+        "nodeId": "p14_box_0_1",
+        "page": 14
+      },
+      "p13_box_18_0": {
+        "sectionId": "public/13",
+        "nodeId": "p14_box_10_1",
+        "page": 14
+      },
+      "p14_box_10_0": {
+        "sectionId": "public/13",
+        "nodeId": "p14_box_10_1",
+        "page": 14
+      },
+      "p15_box_3_1": {
+        "sectionId": "public/15",
+        "nodeId": "p16_box_0_1",
+        "page": 16
+      },
+      "p16_box_0_0": {
+        "sectionId": "public/15",
+        "nodeId": "p16_box_0_1",
+        "page": 16
+      },
+      "p15_box_9_0": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_0_1",
+        "page": 17
+      },
+      "p17_box_0_0": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_0_1",
+        "page": 17
+      },
+      "p15_box_18_0": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_8_1",
+        "page": 17
+      },
+      "p17_box_8_0": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_8_1",
+        "page": 17
+      },
+      "p21_box_3_0": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_20_1",
+        "page": 21
+      },
+      "p21_box_20_0": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_20_1",
+        "page": 21
+      },
+      "p21_box_9_0": {
+        "sectionId": "public/21",
+        "nodeId": "p22_box_0_1",
+        "page": 22
+      },
+      "p22_box_0_0": {
+        "sectionId": "public/21",
+        "nodeId": "p22_box_0_1",
+        "page": 22
+      },
+      "p25_box_8_0": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_16_1",
+        "page": 25
+      },
+      "p25_box_16_0": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_16_1",
+        "page": 25
+      },
+      "p25_box_8_1": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_14_1",
+        "page": 25
+      },
+      "p25_box_14_0": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_14_1",
+        "page": 25
+      },
+      "p25_box_8_2": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_16_1",
+        "page": 25
+      },
+      "p25_box_13_0": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_14_1",
+        "page": 25
+      },
+      "p56_box_4_0": {
+        "sectionId": "events/56",
+        "nodeId": "p56_box_5_1",
+        "page": 56
+      },
+      "p56_box_5_0": {
+        "sectionId": "events/56",
+        "nodeId": "p56_box_5_1",
+        "page": 56
+      },
+      "p56_box_4_1": {
+        "sectionId": "events/56",
+        "nodeId": "p57_box_0_1",
+        "page": 57
+      },
+      "p57_box_0_0": {
+        "sectionId": "events/56",
+        "nodeId": "p57_box_0_1",
+        "page": 57
+      },
+      "p56_box_4_2": {
+        "sectionId": "events/56",
+        "nodeId": "p57_box_10_1",
+        "page": 57
+      },
+      "p57_box_10_0": {
+        "sectionId": "events/56",
+        "nodeId": "p57_box_10_1",
+        "page": 57
+      },
+      "p56_box_4_3": {
+        "sectionId": "events/56",
+        "nodeId": "p58_box_0_1",
+        "page": 58
+      },
+      "p58_box_0_0": {
+        "sectionId": "events/56",
+        "nodeId": "p58_box_0_1",
+        "page": 58
+      },
+      "p63_box_7_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_9_1",
+        "page": 63
+      },
+      "p63_box_9_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_9_1",
+        "page": 63
+      },
+      "p63_box_7_1": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_11_1",
+        "page": 63
+      },
+      "p63_box_11_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_11_1",
+        "page": 63
+      },
+      "p23_box_9_0": {
+        "sectionId": "public/23",
+        "nodeId": "p23_box_10_0",
+        "page": 23
+      },
+      "p27_box_3_0": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p27_box_4_0",
+        "page": 27
+      },
+      "p27_box_7_0": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p27_box_8_0",
+        "page": 27
+      },
+      "p27_box_13_0": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p28_box_0_0",
+        "page": 28
+      },
+      "p28_box_7_0": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p28_box_8_0",
+        "page": 28
+      },
+      "p28_box_13_0": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p28_box_14_0",
+        "page": 28
+      },
+      "p28_box_17_0": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p29_box_0_0",
+        "page": 29
+      },
+      "p29_box_7_0": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p29_box_9_0",
+        "page": 29
+      },
+      "p31_box_4_0": {
+        "sectionId": "yukine/31",
+        "nodeId": "p31_box_5_0",
+        "page": 31
+      },
+      "p34_box_5_0": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p34_box_6_0",
+        "page": 34
+      },
+      "p34_box_9_0": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p34_box_10_0",
+        "page": 34
+      },
+      "p34_box_15_0": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p34_box_16_0",
+        "page": 34
+      },
+      "p34_box_19_0": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_0_0",
+        "page": 35
+      },
+      "p35_box_3_0": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_4_0",
+        "page": 35
+      },
+      "p35_box_7_0": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_8_0",
+        "page": 35
+      },
+      "p35_box_18_0": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p36_box_0_0",
+        "page": 36
+      },
+      "p37_box_6_0": {
+        "sectionId": "kappei/37",
+        "nodeId": "p37_box_7_0",
+        "page": 37
+      },
+      "p38_box_2_0": {
+        "sectionId": "sunohara/38",
+        "nodeId": "p38_box_3_0",
+        "page": 38
+      },
+      "p40_box_3_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p40_box_4_0",
+        "page": 40
+      },
+      "p40_box_17_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p40_box_18_0",
+        "page": 40
+      },
+      "p40_box_21_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p41_box_0_0",
+        "page": 41
+      },
+      "p41_box_3_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p41_box_4_0",
+        "page": 41
+      },
+      "p41_box_7_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p41_box_8_0",
+        "page": 41
+      },
+      "p41_box_11_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p41_box_12_0",
+        "page": 41
+      },
+      "p41_box_15_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p41_box_16_0",
+        "page": 41
+      },
+      "p41_box_22_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p42_box_0_0",
+        "page": 42
+      },
+      "p42_box_8_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p42_box_9_0",
+        "page": 42
+      },
+      "p42_box_14_0": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p42_box_15_0",
+        "page": 42
+      },
+      "p43_box_10_0": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p43_box_11_0",
+        "page": 43
+      },
+      "p43_box_18_0": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p44_box_0_0",
+        "page": 44
+      },
+      "p44_box_6_0": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p44_box_7_0",
+        "page": 44
+      },
+      "p44_box_11_0": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p44_box_12_0",
+        "page": 44
+      },
+      "p44_box_18_0": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p45_box_0_0",
+        "page": 45
+      },
+      "p45_box_3_0": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p45_box_4_0",
+        "page": 45
+      },
+      "p45_box_8_0": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p45_box_9_0",
+        "page": 45
+      },
+      "p51_box_9_0": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p51_box_10_0",
+        "page": 51
+      },
+      "p51_box_18_0": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p52_box_0_0",
+        "page": 52
+      },
+      "p52_box_15_0": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p53_box_0_0",
+        "page": 53
+      },
+      "p53_box_12_0": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p53_box_13_0",
+        "page": 53
+      },
+      "p53_box_19_0": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p54_box_0_0",
+        "page": 54
+      },
+      "p54_box_3_0": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p54_box_4_0",
+        "page": 54
+      },
+      "p54_box_9_0": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p54_box_10_0",
+        "page": 54
+      },
+      "p54_box_16_0": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p55_box_0_0",
+        "page": 55
+      },
+      "p59_box_17_0": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p60_box_0_0",
+        "page": 60
+      },
+      "p60_box_9_0": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p60_box_11_0",
+        "page": 60
+      },
+      "p60_box_13_0": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p61_box_0_0",
+        "page": 61
+      },
+      "p61_box_11_0": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p61_box_12_0",
+        "page": 61
+      },
+      "p62_box_2_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p62_box_3_0",
+        "page": 62
+      },
+      "p62_box_6_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p62_box_7_0",
+        "page": 62
+      },
+      "p62_box_12_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p62_box_13_0",
+        "page": 62
+      },
+      "p62_box_18_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_0_0",
+        "page": 63
+      },
+      "p63_box_3_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_4_0",
+        "page": 63
+      },
+      "p63_box_8_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_13_0",
+        "page": 63
+      },
+      "p63_box_16_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p64_box_0_0",
+        "page": 64
+      },
+      "p66_box_9_0": {
+        "sectionId": "after-story/62",
+        "nodeId": "p67_box_0_0",
+        "page": 67
+      },
+      "p67_box_8_1": {
+        "sectionId": "after-story/62",
+        "nodeId": "p67_box_10_0",
+        "page": 67
+      }
+    },
+    "anchors": {
+      "p6_retB": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_14_1",
+        "page": 6
+      },
+      "p6_B": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_14_1",
+        "page": 6
+      },
+      "p6_retA": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_8_1",
+        "page": 6
+      },
+      "p6_A": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_8_1",
+        "page": 6
+      },
+      "p7_retA": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_0_1",
+        "page": 9
+      },
+      "p7_retB": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_12_1",
+        "page": 9
+      },
+      "p9_A": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_0_1",
+        "page": 9
+      },
+      "p9_B": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_12_1",
+        "page": 9
+      },
+      "p10_retA": {
+        "sectionId": "public/10",
+        "nodeId": "p11_box_0_1",
+        "page": 11
+      },
+      "p11_A": {
+        "sectionId": "public/10",
+        "nodeId": "p11_box_0_1",
+        "page": 11
+      },
+      "p12_retA": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_16_1",
+        "page": 12
+      },
+      "p12_A": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_16_1",
+        "page": 12
+      },
+      "p13_retA": {
+        "sectionId": "public/13",
+        "nodeId": "p14_box_0_1",
+        "page": 14
+      },
+      "p14_A": {
+        "sectionId": "public/13",
+        "nodeId": "p14_box_0_1",
+        "page": 14
+      },
+      "p13_retB": {
+        "sectionId": "public/13",
+        "nodeId": "p14_box_10_1",
+        "page": 14
+      },
+      "p14_B": {
+        "sectionId": "public/13",
+        "nodeId": "p14_box_10_1",
+        "page": 14
+      },
+      "p15_retA": {
+        "sectionId": "public/15",
+        "nodeId": "p16_box_0_1",
+        "page": 16
+      },
+      "p16_A": {
+        "sectionId": "public/15",
+        "nodeId": "p16_box_0_1",
+        "page": 16
+      },
+      "p15_retB": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_0_1",
+        "page": 17
+      },
+      "p17_B": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_0_1",
+        "page": 17
+      },
+      "p15_retC": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_8_1",
+        "page": 17
+      },
+      "p17_C": {
+        "sectionId": "public/15",
+        "nodeId": "p17_box_8_1",
+        "page": 17
+      },
+      "p21_retA": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_20_1",
+        "page": 21
+      },
+      "p21_A": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_20_1",
+        "page": 21
+      },
+      "p21_retB": {
+        "sectionId": "public/21",
+        "nodeId": "p22_box_0_1",
+        "page": 22
+      },
+      "p22_B": {
+        "sectionId": "public/21",
+        "nodeId": "p22_box_0_1",
+        "page": 22
+      },
+      "p25_retB": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_16_1",
+        "page": 25
+      },
+      "p25_B": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_16_1",
+        "page": 25
+      },
+      "p25_retA": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_14_1",
+        "page": 25
+      },
+      "p25_A": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_14_1",
+        "page": 25
+      },
+      "p56_retA": {
+        "sectionId": "events/56",
+        "nodeId": "p56_box_5_1",
+        "page": 56
+      },
+      "p56_A": {
+        "sectionId": "events/56",
+        "nodeId": "p56_box_5_1",
+        "page": 56
+      },
+      "p56_retB": {
+        "sectionId": "events/56",
+        "nodeId": "p57_box_0_1",
+        "page": 57
+      },
+      "p57_B": {
+        "sectionId": "events/56",
+        "nodeId": "p57_box_0_1",
+        "page": 57
+      },
+      "p56_retC": {
+        "sectionId": "events/56",
+        "nodeId": "p57_box_10_1",
+        "page": 57
+      },
+      "p57_C": {
+        "sectionId": "events/56",
+        "nodeId": "p57_box_10_1",
+        "page": 57
+      },
+      "p56_retD": {
+        "sectionId": "events/56",
+        "nodeId": "p58_box_0_1",
+        "page": 58
+      },
+      "p58_D": {
+        "sectionId": "events/56",
+        "nodeId": "p58_box_0_1",
+        "page": 58
+      },
+      "p63_retA": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_9_1",
+        "page": 63
+      },
+      "p63_A": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_9_1",
+        "page": 63
+      },
+      "p63_retB": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_11_1",
+        "page": 63
+      },
+      "p63_B": {
+        "sectionId": "after-story/62",
+        "nodeId": "p63_box_11_1",
+        "page": 63
+      }
+    },
+    "progress": {
+      "智代64HIT": "64HIT",
+      "有纪宁的咒语/体育仓库": "Spell",
+      "3对3篮球赛": "Basketball",
+      "伪女友事件": "FakeGF",
+      "风子大师": "Master",
+      "琴美好感度": "Impression",
+      "枪战游戏/业余棒球": "Baseball",
+      "毕业典礼": "Graduation"
+    }
+  },
+  "dateMilestones": {
+    "public/1": [
+      "p1_box_6_0",
+      "p1_box_13_0"
+    ],
+    "public/2": [
+      "p2_box_0_0",
+      "p2_box_22_0"
+    ],
+    "public/3": [
+      "p3_box_0_0",
+      "p4_box_10_0"
+    ],
+    "public/5": [
+      "p5_box_0_0",
+      "p6_box_7_0"
+    ],
+    "public/7": [
+      "p7_box_0_0",
+      "p8_box_14_0"
+    ],
+    "public/10": [
+      "p10_box_0_0",
+      "p10_box_18_0"
+    ],
+    "public/12": [
+      "p12_box_0_0",
+      "p12_box_15_0"
+    ],
+    "public/13": [
+      "p13_box_0_0",
+      "p13_box_20_0"
+    ],
+    "public/15": [
+      "p15_box_0_0",
+      "p15_box_19_0"
+    ],
+    "public/18": [
+      "p18_box_0_0",
+      "p20_box_9_0"
+    ],
+    "public/21": [
+      "p21_box_0_0",
+      "p21_box_19_0"
+    ],
+    "public/23": [
+      "p23_box_0_0",
+      "p23_box_10_0"
+    ],
+    "misae/26": [
+      "p26_box_0_0"
+    ],
+    "tomoyo/27": [
+      "p27_box_0_0",
+      "p27_box_4_0",
+      "p27_box_8_0",
+      "p28_box_0_0",
+      "p28_box_8_0",
+      "p28_box_14_0",
+      "p29_box_0_0",
+      "p29_box_9_0"
+    ],
+    "yukine/31": [
+      "p31_box_0_0",
+      "p31_box_5_0"
+    ],
+    "fujibayashi/34": [
+      "p34_box_0_0",
+      "p34_box_6_0",
+      "p34_box_10_0",
+      "p34_box_16_0",
+      "p35_box_0_0",
+      "p35_box_4_0",
+      "p35_box_8_0",
+      "p36_box_0_0"
+    ],
+    "kappei/37": [
+      "p37_box_0_0",
+      "p37_box_7_0"
+    ],
+    "sunohara/38": [
+      "p38_box_0_0",
+      "p38_box_3_0"
+    ],
+    "kotomi/40": [
+      "p40_box_0_0",
+      "p40_box_4_0",
+      "p40_box_18_0",
+      "p41_box_0_0",
+      "p41_box_4_0",
+      "p41_box_8_0",
+      "p41_box_12_0",
+      "p41_box_16_0",
+      "p42_box_0_0",
+      "p42_box_9_0",
+      "p42_box_15_0"
+    ],
+    "fuuko/43": [
+      "p43_box_0_0",
+      "p43_box_11_0",
+      "p44_box_0_0",
+      "p44_box_7_0",
+      "p44_box_12_0",
+      "p45_box_0_0",
+      "p45_box_4_0",
+      "p45_box_9_0",
+      "p45_box_12_0"
+    ],
+    "fuuko/46": [
+      "p46_box_0_0"
+    ],
+    "nagisa/51": [
+      "p51_box_0_0",
+      "p51_box_10_0",
+      "p52_box_0_0",
+      "p53_box_0_0",
+      "p53_box_13_0",
+      "p54_box_0_0",
+      "p54_box_4_0",
+      "p54_box_10_0",
+      "p54_box_12_0",
+      "p54_box_13_0",
+      "p55_box_0_0"
+    ],
+    "gunfight/59": [
+      "p59_box_0_0",
+      "p60_box_0_0",
+      "p60_box_11_0",
+      "p61_box_0_0",
+      "p61_box_12_0"
+    ],
+    "events/24": [],
+    "events/25": [],
+    "events/30": [],
+    "events/32": [],
+    "events/33": [],
+    "events/39": [],
+    "events/47": [],
+    "events/48": [],
+    "events/56": [],
+    "after-story/62": [
+      "p62_box_0_0",
+      "p62_box_3_0",
+      "p62_box_7_0",
+      "p62_box_13_0",
+      "p63_box_0_0",
+      "p63_box_4_0",
+      "p63_box_13_0",
+      "p64_box_0_0",
+      "p67_box_0_0",
+      "p67_box_10_0"
+    ],
+    "after-story/68": []
+  },
+  "assets": {
+    "root": "web/src/assets/guidebook/Ori",
+    "eventIconPattern": "Comment/Comment_Mark_{mark}[{state}].png",
+    "routeIconPattern": "Title/Title_Mark_{name}.png",
+    "eventMarks": [
+      "64HIT",
+      "Spell",
+      "Basketball",
+      "FakeGF",
+      "Master",
+      "Impression",
+      "Baseball",
+      "Graduation"
+    ],
+    "routeIcons": {
+      "public": "Title/Title_Mark_Public.png",
+      "misae": "Title/Title_Mark_Misae.png",
+      "tomoyo": "Title/Title_Mark_Tomoyo.png",
+      "yukine": "Title/Title_Mark_Yukine.png",
+      "fujibayashi": "Title/Title_Mark_Fujibayashi.png",
+      "kappei": "Title/Title_Mark_Kappei.png",
+      "sunohara": "Title/Title_Mark_Sunohara.png",
+      "kotomi": "Title/Title_Mark_Kotomi.png",
+      "fuuko": "Title/Title_Mark_Fuuko.png",
+      "nagisa": "Title/Title_Mark_Nagisa.png",
+      "gunfight": "Title/Title_Mark_Gunfight.png",
+      "events": "Title/Title_Mark_Public.png",
+      "after-story": "Title/Title_Mark_Nagisa.png"
+    },
+    "creditLogos": [
+      {
+        "key": "kami",
+        "file": "Misc/Misc_Logo_01.png",
+        "match": "神创|kamikey"
+      },
+      {
+        "key": "keyfc",
+        "file": "Misc/Misc_Logo_02.png",
+        "match": "Key Fans Club|keyfc\\.net"
+      },
+      {
+        "key": "clannad",
+        "file": "Misc/Misc_Logo_03.png",
+        "match": "中文化|光坂高校中文部|Chinese localization"
+      }
+    ],
+    "files": [
+      {
+        "path": "Comment/Comment_Check.png",
+        "sha256": "40a68307e867fbcd135d8d6ef537b4ffe94ab5958be155b0fb89145e1f213814"
+      },
+      {
+        "path": "Comment/Comment_Frame_Bottom.png",
+        "sha256": "9b1135ff495cc88e5520fc9a6c9d3df0014601ef55aa7c4eea949f6819c8b9af"
+      },
+      {
+        "path": "Comment/Comment_Frame_Comment.png",
+        "sha256": "2112b06923e4fb376f5820504e9c439910580f6942b3d3e285afcb3c7e96c368"
+      },
+      {
+        "path": "Comment/Comment_Frame_Description.png",
+        "sha256": "a45e99d68f4dd9cd17a9e421fbf983b7b9feb69141d9332c5f7dd0fb84120967"
+      },
+      {
+        "path": "Comment/Comment_Frame_Gap.png",
+        "sha256": "9b1135ff495cc88e5520fc9a6c9d3df0014601ef55aa7c4eea949f6819c8b9af"
+      },
+      {
+        "path": "Comment/Comment_Frame_Title.png",
+        "sha256": "b3b2139ed15d4ba40e07df32a814a7fe5ed0c2080ac4e75b8e5b78ff7f105bc6"
+      },
+      {
+        "path": "Comment/Comment_Mark_64HIT[A].png",
+        "sha256": "c30aba41afcbba0641e96070c012df4e12ac1ed2525f22029d40ce38a3141cc0"
+      },
+      {
+        "path": "Comment/Comment_Mark_64HIT[B].png",
+        "sha256": "bb27f49291ef5703d59f7307ecc736147f24f648cc5d35fe6bf0d065ee25e208"
+      },
+      {
+        "path": "Comment/Comment_Mark_Baseball[A].png",
+        "sha256": "767687dbe12357c394fb55f23205f937eaf1c272ba7e582c6908e0f12e045fe1"
+      },
+      {
+        "path": "Comment/Comment_Mark_Baseball[B].png",
+        "sha256": "4e2c7ce0b8d82028bfd5690639a076d74e8e6041d2c35450b1dc67f4376015c9"
+      },
+      {
+        "path": "Comment/Comment_Mark_Basketball[A].png",
+        "sha256": "d3ce4a2b1448a85b6d98bfd2b84fe4e6a1eb5a5fe61db40d654a77cb59f80f5d"
+      },
+      {
+        "path": "Comment/Comment_Mark_Basketball[B].png",
+        "sha256": "99893f7ce49829779e82e9e3d36200b452fa83c62a30f5e8151fbbef3885fb19"
+      },
+      {
+        "path": "Comment/Comment_Mark_FakeGF[A].png",
+        "sha256": "b061288ebd0bab106d7727b5f0f7f059cb991f4d4e2e1ea4f1263afc9bff4d57"
+      },
+      {
+        "path": "Comment/Comment_Mark_FakeGF[B].png",
+        "sha256": "3baa78a1280dd48457c5037402c2491b22da2743eed43941e6e6dbb24d518b91"
+      },
+      {
+        "path": "Comment/Comment_Mark_Graduation[A].png",
+        "sha256": "6cfdd56ec33230effc48c1e39b4f22c1379dcc314a844cd56097f571dcf3e087"
+      },
+      {
+        "path": "Comment/Comment_Mark_Graduation[B].png",
+        "sha256": "19d09a2bafb354632429e39a1d4d5df03da1f2f520d246375bd7a645962594b1"
+      },
+      {
+        "path": "Comment/Comment_Mark_Hint.png",
+        "sha256": "cf00ebe7668a4a80913ad992be0db18b82bc4fdc1e3dbbf0f2c714ce10b3032e"
+      },
+      {
+        "path": "Comment/Comment_Mark_Impression[A].png",
+        "sha256": "c99651c2ed5bb01880eb95b808072cabeb069fe74957bc65332343d5e2e2ab6e"
+      },
+      {
+        "path": "Comment/Comment_Mark_Impression[B].png",
+        "sha256": "01bcaf905b677a5cb0d84dbf55046b8af866f49d0b3625758f7cc6a2a581c672"
+      },
+      {
+        "path": "Comment/Comment_Mark_Master[A].png",
+        "sha256": "42be7824daa085c653581d7011f9bee58c77c90ac91850e1aa8c6ada3e210799"
+      },
+      {
+        "path": "Comment/Comment_Mark_Master[B].png",
+        "sha256": "c01d009ef469cc19918fada6abd3dc4b314f76e09a0d10c8ebef6ac05dae51c2"
+      },
+      {
+        "path": "Comment/Comment_Mark_Spell[A].png",
+        "sha256": "1c7e55a5ac34873cde4928149b2493886306c76e289280074672618dc04b06fb"
+      },
+      {
+        "path": "Comment/Comment_Mark_Spell[B].png",
+        "sha256": "e8cd3b64f9371f36c5e524f3a97358bf23bc4daef208fd12ae7c1ad0b7250b39"
+      },
+      {
+        "path": "Comment/Comment_Option[A].png",
+        "sha256": "bbf78d76955af36b8ef78071c8754ab24b1edacf2a5037aa3865fc25cd671069"
+      },
+      {
+        "path": "Comment/Comment_Option[B].png",
+        "sha256": "ccc232b165f6344e3c3e2e249c3ab7957f26d310367b58f2fbd4a581f772bfac"
+      },
+      {
+        "path": "Comment/Comment_Option[C].png",
+        "sha256": "43d22d7d2057ecf3c992e8d31af3483c2817e17baf850b69dbe2b704c71c9c92"
+      },
+      {
+        "path": "Comment/Comment_Option_A.png",
+        "sha256": "cabba29564de552df80625a6bed87a58803914c61ce83054411eec635af0990c"
+      },
+      {
+        "path": "Comment/Comment_Option_B.png",
+        "sha256": "a45d91f06a8fcac7bba853db2ed5198974a51c6afdd9f62e81abeb8cbf218e63"
+      },
+      {
+        "path": "Comment/Comment_Tips.png",
+        "sha256": "5212b4201bd7125b79233d99ad599c1cb1a7c5f78e6b9e19ed605f71252d15a8"
+      },
+      {
+        "path": "Title/Title_Frame.png",
+        "sha256": "d13a000ecb69b00325d84195f7d5bdd39c32650cd5693a9d6516349e1c7857fd"
+      },
+      {
+        "path": "Title/Title_Mark_Fujibayashi.png",
+        "sha256": "713740641e857ec548bc29fe3d9b2b68e1c6fd815d2d545e38b5ce8bd626f846"
+      },
+      {
+        "path": "Title/Title_Mark_Fuuko.png",
+        "sha256": "f40bbfd1a14ddc8be94fe9dbab5e677a3474e783dbea283a0c97830beaca4d22"
+      },
+      {
+        "path": "Title/Title_Mark_Gunfight.png",
+        "sha256": "4a013a8e9f4f6f89ed2d119e8d23b161394c6cef59dfa23de385ada8b6bf0191"
+      },
+      {
+        "path": "Title/Title_Mark_Kappei.png",
+        "sha256": "63afc27fa71e67008178f3d5be56606a8c30094284b02f61d83c7c7a5a998165"
+      },
+      {
+        "path": "Title/Title_Mark_Kotomi.png",
+        "sha256": "6b85892c239e632a656fe9a515b4bdb6c2bce4884a9f4b48f7835032a77738f8"
+      },
+      {
+        "path": "Title/Title_Mark_Misae.png",
+        "sha256": "722382aa7789bf2b89eb69af123076b9b4f0cf82e029a6c04b36fce143c644a8"
+      },
+      {
+        "path": "Title/Title_Mark_Nagisa.png",
+        "sha256": "66e69ea5cb22ecc9422437ad6e3f661dd506612e8309d6d199cddfa4fc647a59"
+      },
+      {
+        "path": "Title/Title_Mark_Public.png",
+        "sha256": "2216acbe2da5a9670cb4591be9eddfbdd5c06d0b7ef86d5850488f1e0239b40b"
+      },
+      {
+        "path": "Title/Title_Mark_Sunohara.png",
+        "sha256": "a64d1ce7397d187915b6d8c6165cdaa8d9935ec87f0331fcfac8e98ff9fb43a6"
+      },
+      {
+        "path": "Title/Title_Mark_Tomoyo.png",
+        "sha256": "251698a10256174cb6fb6c5d96a5cfcc45479b5d1d2c1ed07ed2bd8cc34e5d6b"
+      },
+      {
+        "path": "Title/Title_Mark_Yukine.png",
+        "sha256": "c5fe6fb76d3365adebb05d0e827cde0ac9ce71df0feffcd7e4fd16a2c0f9e59c"
+      },
+      {
+        "path": "Misc/Misc_Logo_01.png",
+        "sha256": "94885a50e7bbe3e4cf739550b50c62c98fe1fbbc31d24683a902dbc3f16f3871"
+      },
+      {
+        "path": "Misc/Misc_Logo_02.png",
+        "sha256": "adf494e96d0932f9dde71c7596f2e452f7288982888d464104e606ad5a19d615"
+      },
+      {
+        "path": "Misc/Misc_Logo_03.png",
+        "sha256": "f9fe8afff56337dcfd415a77d2fd7032c27ecfced79901a1f637d219146c0802"
+      },
+      {
+        "path": "Misc/Misc_Shape_01.png",
+        "sha256": "733650b3e2d1e8badaf75c86cbefb569a0a7d1615ee77c31c0496b8c129cdb5e"
+      }
+    ]
+  },
+  "steam": {
+    "menus": 393,
+    "choices": 606,
+    "choiceOccurrences": 846,
+    "choiceNodeIds": 829
+  },
+  "counts": {
+    "routes": 13,
+    "sections": 34,
+    "nodes": 1862,
+    "edges": 2199,
+    "menus": 393,
+    "choices": 606
+  }
+}

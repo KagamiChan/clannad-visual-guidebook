@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "sunohara/38",
+  "route": "sunohara",
+  "titleId": "section.sunohara/38.title",
+  "subtitle": "April 24th~Mei",
+  "sourcePages": [
+    38
+  ],
+  "nodes": [
+    {
+      "id": "p38_box_0_0",
+      "kind": "date",
+      "textId": "node.p38_box_0_0.text",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_1_0",
+      "kind": "option",
+      "textId": "node.p38_box_1_0.text",
+      "anchors": [
+        "p38_retFAKEGF"
+      ],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 39,
+          "toAnchor": "p39_FAKEGF",
+          "line": 20,
+          "clickLine": 20,
+          "target": {
+            "sectionId": "events/39",
+            "nodeId": "p39_box_0_0",
+            "page": 39
+          },
+          "internal": false
+        }
+      ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "titleId": "node.p38_box_1_0.comment.title",
+        "summaryId": "node.p38_box_1_0.comment.summary",
+        "cautionId": "node.p38_box_1_0.comment.caution",
+        "eventNoteId": "node.p38_box_1_0.comment.eventNote",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      }
+    },
+    {
+      "id": "p38_box_3_0",
+      "kind": "date",
+      "textId": "node.p38_box_3_0.text",
+      "dateRole": "milestone",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_4_0",
+      "kind": "condition",
+      "textId": "node.p38_box_4_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_5_0",
+      "kind": "selection",
+      "textId": "node.p38_box_5_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_5_1",
+      "kind": "selection",
+      "textId": "node.p38_box_5_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_6_0",
+      "kind": "selection",
+      "textId": "node.p38_box_6_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_7_1",
+      "kind": "option",
+      "textId": "node.p38_box_7_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_7_0",
+      "kind": "option",
+      "textId": "node.p38_box_7_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_8_0",
+      "kind": "option",
+      "textId": "node.p38_box_8_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p38_box_9_0",
+      "kind": "quit",
+      "textId": "node.p38_box_9_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "p38_box_0_0-p38_box_1_0",
+      "from": "p38_box_0_0",
+      "to": "p38_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_3_0-p38_box_4_0",
+      "from": "p38_box_3_0",
+      "to": "p38_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_4_0-p38_box_5_0",
+      "from": "p38_box_4_0",
+      "to": "p38_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_4_0-p38_box_5_1",
+      "from": "p38_box_4_0",
+      "to": "p38_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_5_0-p38_box_6_0",
+      "from": "p38_box_5_0",
+      "to": "p38_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_5_1-p38_box_8_0",
+      "from": "p38_box_5_1",
+      "to": "p38_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_6_0-p38_box_7_0",
+      "from": "p38_box_6_0",
+      "to": "p38_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_6_0-p38_box_7_1",
+      "from": "p38_box_6_0",
+      "to": "p38_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_7_0-p38_box_8_0",
+      "from": "p38_box_7_0",
+      "to": "p38_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_7_1-p38_box_8_0",
+      "from": "p38_box_7_1",
+      "to": "p38_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_8_0-p38_box_9_0",
+      "from": "p38_box_8_0",
+      "to": "p38_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_1_0-p38_box_3_0",
+      "from": "p38_box_1_0",
+      "to": "p38_box_3_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [
+    {
+      "from": "p38_box_1_0",
+      "kind": "gotopage",
+      "toPage": 39,
+      "toAnchor": "p39_FAKEGF",
+      "line": 20,
+      "clickLine": 20,
+      "target": {
+        "sectionId": "events/39",
+        "nodeId": "p39_box_0_0",
+        "page": 39
+      }
+    }
+  ],
+  "dateMilestones": [
+    "p38_box_0_0",
+    "p38_box_3_0"
+  ]
+}

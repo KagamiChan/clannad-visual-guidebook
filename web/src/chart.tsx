@@ -1,60 +1,90 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import ELK from 'elkjs/lib/elk-api.js'
-import workerUrl from 'elkjs/lib/elk-worker.min.js?url'
-import type { ElkNode } from 'elkjs/lib/elk-api'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { GraphNode, Pt, Section } from './types'
-import { UI, tr, type Editorial, type Lang } from './i18n'
+import { kindLabel, m, type Lang } from './i18n'
+import {
+  computeLayout,
+  roundedPath,
+  type CardContent,
+  type PlacedNode,
+  type TextMeasure,
+} from './layout'
 
-const elk = new ELK({ workerUrl })
+type LayoutPath = {
+  id: string
+  d: string
+  kind?: 'flow' | 'label'
+  from?: string
+  to?: string
+  points?: Pt[]
+}
+
 type Layout = {
   width: number
   height: number
-  nodes: Record<string, Pt & { height: number }>
-  paths: { id: string; d: string }[]
+  nodes: Record<
+    string,
+    Pt & {
+      width: number
+      height: number
+      layer?: number
+      order?: number
+      label?: boolean
+      component?: number
+      kind?: string
+    }
+  >
+  paths: LayoutPath[]
 }
-async function arrange(data: Section, textOf: (node: GraphNode) => string): Promise<Layout> {
-  const graph = await elk.layout<ElkNode>({
-    id: data.sectionId,
-    layoutOptions: {
-      'elk.algorithm': 'layered',
-      'elk.direction': 'DOWN',
-      'elk.edgeRouting': 'ORTHOGONAL',
-      'elk.spacing.nodeNode': '26',
-      'elk.layered.spacing.nodeNodeBetweenLayers': '48',
-    },
-    children: data.nodes.map((n) => ({
-      id: n.id,
-      width: 224,
-      height:
-        65 +
-        Math.ceil(textOf(n).length / 12) * 22 +
-        Math.ceil(n.routeBadges.length / 3) * 24 +
-        (n.asideNotes?.length || 0) * 40 +
-        (n.comment || n.jumps.length ? 30 : 0),
-    })),
-    edges: [
-      ...data.edges.map((e) => ({ id: e.id, sources: [e.from], targets: [e.to] })),
-      ...data.nodes
-        .filter((n) => n.attachedTo)
-        .map((n) => ({ id: 'label-' + n.id, sources: [n.id], targets: [n.attachedTo!] })),
-    ],
-  })
+
+
+const CANVAS_LEFT = 28
+const CANVAS_TOP = 18
+
+const KIND_FILL: Record<string, string> = {
+  date: '#2b5045',
+  quit: '#2b5045',
+  condition: '#f3e3bd',
+  block: '#e6ddf0',
+  title_badge: '#e6ddf0',
+  selection: '#dcecf0',
+  option: '#eef3e6',
+}
+
+function minimapFill(kind: string): string {
+  return KIND_FILL[kind] ?? '#e8eedf'
+}
+
+function toChartLayout(layout: ReturnType<typeof computeLayout>, data: Section): Layout {
   const nodes: Layout['nodes'] = {}
-  for (const n of graph.children || []) nodes[n.id] = { x: n.x!, y: n.y!, height: n.height! }
+  const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
+  for (const node of Object.values(layout.nodes) as PlacedNode[]) {
+    nodes[node.id] = {
+      x: node.x,
+      y: node.y,
+      width: node.width,
+      height: node.height,
+      layer: node.layer,
+      order: node.order,
+      label: node.label,
+      component: node.component,
+      kind: kindById.get(node.id),
+    }
+  }
   return {
-    width: graph.width!,
-    height: graph.height!,
+    width: layout.width,
+    height: layout.height,
     nodes,
-    paths: (graph.edges || []).flatMap((e) =>
-      (e.sections || []).map((s) => ({
-        id: e.id,
-        d: [s.startPoint, ...(s.bendPoints || []), s.endPoint]
-          .map((p, i) => (i ? 'L' : 'M') + p.x + ' ' + p.y)
-          .join(' '),
-      })),
-    ),
+    paths: layout.edges.map((edge) => ({
+      id: edge.id,
+      d: roundedPath(edge.points),
+      kind: edge.kind,
+      from: edge.from,
+      to: edge.to,
+      points: edge.points,
+    })),
   }
 }
+
 export function Chart({
   data,
   focus,
@@ -64,7 +94,6 @@ export function Chart({
   visited,
   textOf,
   lang,
-  editorial,
 }: {
   data: Section
   focus: string
@@ -74,45 +103,157 @@ export function Chart({
   visited: string[]
   textOf: (node: GraphNode) => string
   lang: Lang
-  editorial: Editorial
 }) {
-  const ui = UI[lang]
-  const [layout, setLayout] = useState<Layout>(),
-    [error, setError] = useState(''),
-    [zoom, setZoom] = useState(0.85)
-  const pane = useRef<HTMLDivElement>(null),
-    drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
+  const [layout, setLayout] = useState<Layout>()
+  const [error, setError] = useState('')
+  const [zoom, setZoom] = useState(0.85)
+  const [fontEpoch, setFontEpoch] = useState(0)
+  const [view, setView] = useState({ x: 0, y: 0, width: 0, height: 0 })
+  const pane = useRef<HTMLDivElement>(null)
+  const minimap = useRef<SVGSVGElement>(null)
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
+
+  const measureText = useMemo<TextMeasure | undefined>(() => {
+    if (typeof document === 'undefined') return undefined
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+    if (!context) return undefined
+    const cache = new Map<string, number>()
+    return (text, fontPx, weight) => {
+      const key = weight + '|' + fontPx + '|' + text
+      const cached = cache.get(key)
+      if (cached !== undefined) return cached
+      context.font = `${weight} ${fontPx}px 'Source Sans 3', 'Microsoft YaHei', system-ui, sans-serif`
+      const width = context.measureText(text).width
+      cache.set(key, width)
+      return width
+    }
+  }, [fontEpoch])
+
   useEffect(() => {
     let active = true
-    arrange(data, textOf)
-      .then((g) => {
-        if (active) setLayout(g)
-      })
-      .catch((e) => {
-        if (active) setError(String(e))
-      })
+    if (typeof document === 'undefined' || !document.fonts) return
+    document.fonts.ready.then(() => {
+      if (active) setFontEpoch((value) => value + 1)
+    })
     return () => {
       active = false
     }
-  }, [data, textOf])
+  }, [])
+
+  const contentOf = useCallback(
+    (node: GraphNode): CardContent => {
+      const blockLabel = node.boardId
+        ? data.subgraphs?.find((board) => board.boardId === node.boardId)?.label || ''
+        : ''
+      const meta =
+        kindLabel(lang, node.kind) +
+        (node.boardId ? ' · ' + m.ui_block_label({}, { locale: lang }) + ' ' + blockLabel : '') +
+        (visited.includes(node.id) ? '　' + m.ui_visited({}, { locale: lang }) : '') +
+        (node.comment ? '　' + m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number : '')
+      const badges = (node.routeBadges ?? []).map((badge) => {
+        const effect =
+          badge.effect === 'enter'
+            ? m.ui_enter({}, { locale: lang })
+            : badge.effect === 'exit'
+              ? m.ui_exit({}, { locale: lang })
+              : m.ui_untrigger({}, { locale: lang })
+        const label = badge.label
+        return effect + (label && label !== effect ? ' · ' + label : '')
+      })
+      const asides = node.asideNotes ?? []
+      const actions = [
+        ...(node.comment ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number] : []),
+        ...(node.jumps ?? []).map((jump) => '→ P' + jump.target.page),
+      ]
+      return { meta, title: textOf(node), badges, asides, actions }
+    },
+    [data.subgraphs, visited, lang, textOf],
+  )
+
   useLayoutEffect(() => {
-    const el = pane.current
-    if (!el || !layout) return
-    const n = layout.nodes[focus] || layout.nodes[data.nodes[0].id]
-    el.scrollTo({
-      left: (n.x + 112) * zoom + 28 - el.clientWidth / 2,
-      top: n.y * zoom - 32,
+    try {
+      const result = computeLayout(data, {
+        contentOf,
+        measureText,
+      })
+      setLayout(toChartLayout(result, data))
+      setError('')
+    } catch (cause) {
+      console.error('custom layout failed', cause)
+      setError(String(cause))
+    }
+  }, [data, contentOf, measureText, fontEpoch])
+
+  useLayoutEffect(() => {
+    const element = pane.current
+    if (!element || !layout) return
+    const node = layout.nodes[focus] || layout.nodes[data.nodes[0]?.id]
+    if (!node) return
+    element.scrollTo({
+      left: (node.x + node.width / 2) * zoom + 28 - element.clientWidth / 2,
+      top: node.y * zoom - 32,
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
   }, [focus, layout, data, zoom])
+
+  useLayoutEffect(() => {
+    const element = pane.current
+    if (!element || !layout) return
+    const update = () => {
+      const left = (element.scrollLeft - CANVAS_LEFT) / zoom
+      const top = (element.scrollTop - CANVAS_TOP) / zoom
+      const width = element.clientWidth / zoom
+      const height = element.clientHeight / zoom
+      const x0 = Math.max(0, left)
+      const y0 = Math.max(0, top)
+      const x1 = Math.min(layout.width, left + width)
+      const y1 = Math.min(layout.height, top + height)
+      setView({
+        x: x0,
+        y: y0,
+        width: Math.max(0, x1 - x0),
+        height: Math.max(0, y1 - y0),
+      })
+    }
+    update()
+    let frame = 0
+    const onScroll = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(update)
+    }
+    element.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      element.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [layout, zoom])
+
+  const focusMinimap = (clientX: number, clientY: number) => {
+    const svg = minimap.current
+    const element = pane.current
+    if (!svg || !element || !layout) return
+    const rect = svg.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const graphX = ((clientX - rect.left) / rect.width) * layout.width
+    const graphY = ((clientY - rect.top) / rect.height) * layout.height
+    element.scrollTo({
+      left: graphX * zoom + CANVAS_LEFT - element.clientWidth / 2,
+      top: graphY * zoom + CANVAS_TOP - element.clientHeight / 2,
+      behavior: 'auto',
+    })
+  }
+
   if (error) return <p role="alert">{error}</p>
-  if (!layout) return <p role="status">{ui.loadingLayout}</p>
+  if (!layout) return <p role="status">{m.ui_loading_layout({}, { locale: lang })}</p>
   return (
-    <div className="chart-shell">
+    <div className="chart-shell" data-engine="custom">
       <div
         className="viewport"
         ref={pane}
-        aria-label={ui.chartAria}
+        aria-label={m.ui_chart_aria({}, { locale: lang })}
         tabIndex={0}
         onPointerDown={(e) => {
           if (
@@ -121,15 +262,20 @@ export function Chart({
             (e.target as Element).closest('button')
           )
             return
-          const el = e.currentTarget
-          drag.current = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop }
-          el.setPointerCapture(e.pointerId)
+          const element = e.currentTarget
+          drag.current = {
+            x: e.clientX,
+            y: e.clientY,
+            left: element.scrollLeft,
+            top: element.scrollTop,
+          }
+          element.setPointerCapture(e.pointerId)
         }}
         onPointerMove={(e) => {
-          const d = drag.current
-          if (d) {
-            e.currentTarget.scrollLeft = d.left + d.x - e.clientX
-            e.currentTarget.scrollTop = d.top + d.y - e.clientY
+          const current = drag.current
+          if (current) {
+            e.currentTarget.scrollLeft = current.left + current.x - e.clientX
+            e.currentTarget.scrollTop = current.top + current.y - e.clientY
           }
         }}
         onLostPointerCapture={() => {
@@ -145,7 +291,11 @@ export function Chart({
         >
           <div
             className="canvas"
-            style={{ width: layout.width, height: layout.height, transform: 'scale(' + zoom + ')' }}
+            style={{
+              width: layout.width,
+              height: layout.height,
+              transform: 'scale(' + zoom + ')',
+            }}
           >
             <svg width={layout.width} height={layout.height} aria-hidden="true">
               <defs>
@@ -153,14 +303,26 @@ export function Chart({
                   <path d="M0 0 L6 3 L0 6" fill="#7f9384" />
                 </marker>
               </defs>
-              {layout.paths.map((e) => {
-                const labelEdge = e.id.startsWith('label-')
+              {layout.paths.map((edge, index) => {
+                const labelEdge = edge.kind ? edge.kind === 'label' : edge.id.startsWith('label-')
                 return (
                   <path
-                    key={e.id}
-                    data-edge={e.id}
+                    key={edge.id + '-' + index}
+                    data-edge={edge.id}
                     data-kind={labelEdge ? 'label' : 'flow'}
-                    d={e.d}
+                    data-from={edge.from}
+                    data-to={edge.to}
+                    data-points={
+                      edge.points
+                        ? edge.points
+                            .map(
+                              (point) =>
+                                Math.round(point.x * 10) / 10 + ',' + (Math.round(point.y * 10) / 10),
+                            )
+                            .join(';')
+                        : undefined
+                    }
+                    d={edge.d}
                     stroke={labelEdge ? '#a07a4a' : '#7f9384'}
                     strokeDasharray={labelEdge ? '4 4' : undefined}
                     strokeWidth="1.6"
@@ -170,50 +332,53 @@ export function Chart({
                 )
               })}
             </svg>
-            {data.nodes.map((n) => {
-              const p = layout.nodes[n.id]
+            {data.nodes.map((node) => {
+              const point = layout.nodes[node.id]
+              if (!point) return null
+              const content = contentOf(node)
               const primary = () => {
-                const jump = n.jumps[0]
-                if (jump && !n.comment) onJump(jump)
-                else onSelect(n)
+                const jump = node.jumps?.[0]
+                if (jump && !node.comment) onJump(jump)
+                else onSelect(node)
               }
               return (
                 <div
-                  key={n.id}
-                  data-node={n.id}
+                  key={node.id}
+                  data-node={node.id}
+                  data-layer={point.layer}
+                  data-order={point.order}
+                  data-component={point.component}
+                  data-label={point.label ? 'true' : undefined}
                   className={
                     'node ' +
-                    n.kind +
-                    (focus === n.id ? ' focused' : '') +
-                    (filter && !n.routeBadges.some((b) => b.label === filter) ? ' muted' : '')
+                    node.kind +
+                    (focus === node.id ? ' focused' : '') +
+                    (filter && !(node.routeBadges ?? []).some((badge) => badge.label === filter)
+                      ? ' muted'
+                      : '')
                   }
-                  style={{ left: p.x, top: p.y, height: p.height }}
+                  style={{
+                    left: point.x,
+                    top: point.y,
+                    height: point.height,
+                    width: point.width,
+                  }}
                 >
                   <button className="node-main" onClick={primary}>
-                    <small>
-                      {ui.kinds[n.kind] ?? n.kind}
-                      {n.boardId
-                        ? ' · ' +
-                          ui.blockLabel +
-                          ' ' +
-                          (data.subgraphs.find((b) => b.boardId === n.boardId)?.label || '')
-                        : ''}
-                      {visited.includes(n.id) ? '　' + ui.visited : ''}
-                      {n.comment ? '　' + ui.noteShort + ' ' + n.comment.number : ''}
-                    </small>
-                    <strong>{textOf(n)}</strong>
-                    {!!n.routeBadges.length && (
+                    <small>{content.meta}</small>
+                    <strong>{content.title}</strong>
+                    {!!node.routeBadges?.length && (
                       <span>
-                        {n.routeBadges.map((b, i) => {
+                        {node.routeBadges.map((badge, badgeIndex) => {
                           const effect =
-                            b.effect === 'enter'
-                              ? ui.enter
-                              : b.effect === 'exit'
-                                ? ui.exit
-                                : ui.untrigger
-                          const label = tr(b.label, lang, editorial)
+                            badge.effect === 'enter'
+                              ? m.ui_enter({}, { locale: lang })
+                              : badge.effect === 'exit'
+                                ? m.ui_exit({}, { locale: lang })
+                                : m.ui_untrigger({}, { locale: lang })
+                          const label = badge.label
                           return (
-                            <i className={b.effect} key={i}>
+                            <i className={badge.effect} key={badgeIndex}>
                               {effect}
                               {label && label !== effect ? ' · ' + label : ''}
                             </i>
@@ -221,26 +386,29 @@ export function Chart({
                         })}
                       </span>
                     )}
-                    {n.asideNotes?.map((note) => (
-                      <em key={note}>{tr(note, lang, editorial)}</em>
+                    {node.asideNotes?.map((note) => (
+                      <em key={note}>{note}</em>
                     ))}
                   </button>
-                  {(n.comment || n.jumps.length > 0) && (
+                  {(node.comment || (node.jumps?.length ?? 0) > 0) && (
                     <span className="node-actions">
-                      {n.comment && (
+                      {node.comment && (
                         <button
                           className="comment"
-                          aria-label={ui.openComment + ' ' + n.comment.number}
-                          onClick={() => onSelect(n)}
+                          aria-label={m.ui_open_comment({}, { locale: lang }) + ' ' + node.comment.number}
+                          onClick={() => onSelect(node)}
                         >
-                          {ui.noteShort} {n.comment.number}
+                          {m.ui_note_short({}, { locale: lang })} {node.comment.number}
                         </button>
                       )}
-                      {n.jumps.map((jump, i) => (
+                      {(node.jumps ?? []).map((jump, jumpIndex) => (
                         <button
                           className="node-jump"
-                          key={i}
-                          aria-label={ui.jumpToPage(jump.target.page)}
+                          key={jumpIndex}
+                          aria-label={m.ui_jump_to_page(
+                            { page: jump.target.page },
+                            { locale: lang },
+                          )}
                           onClick={() => onJump(jump)}
                         >
                           → P{jump.target.page}
@@ -255,28 +423,111 @@ export function Chart({
         </div>
       </div>
       <div className="zoom">
-        <button aria-label={ui.zoomOut} onClick={() => setZoom((v) => Math.max(0.15, v - 0.1))}>
+        <button
+          aria-label={m.ui_zoom_out({}, { locale: lang })}
+          onClick={() => setZoom((value) => Math.max(0.15, value - 0.1))}
+        >
           −
         </button>
         <span>{Math.round(zoom * 100)}%</span>
-        <button aria-label={ui.zoomIn} onClick={() => setZoom((v) => Math.min(1.8, v + 0.1))}>
+        <button
+          aria-label={m.ui_zoom_in({}, { locale: lang })}
+          onClick={() => setZoom((value) => Math.min(1.8, value + 0.1))}
+        >
           ＋
         </button>
         <button
           onClick={() => {
-            const el = pane.current
-            if (el)
+            const element = pane.current
+            if (element)
               setZoom(
                 Math.min(
-                  (el.clientWidth - 64) / layout.width,
-                  (el.clientHeight - 64) / layout.height,
+                  (element.clientWidth - 64) / layout.width,
+                  (element.clientHeight - 64) / layout.height,
                   1,
                 ),
               )
           }}
         >
-          {ui.fit}
+          {m.ui_fit({}, { locale: lang })}
         </button>
+      </div>
+      <div
+        className="minimap"
+        role="group"
+        aria-label={m.ui_minimap_label({}, { locale: lang })}
+        tabIndex={0}
+        onPointerDown={(event) => {
+          if (event.pointerType === 'mouse' && event.button !== 0) return
+          event.currentTarget.setPointerCapture(event.pointerId)
+          focusMinimap(event.clientX, event.clientY)
+        }}
+        onPointerMove={(event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId))
+            focusMinimap(event.clientX, event.clientY)
+        }}
+        onPointerUp={(event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId))
+            event.currentTarget.releasePointerCapture(event.pointerId)
+        }}
+        onKeyDown={(event) => {
+          const element = pane.current
+          if (!element) return
+          const step = event.shiftKey ? 240 : 80
+          const moves: Record<string, [number, number]> = {
+            ArrowUp: [0, -step],
+            ArrowDown: [0, step],
+            ArrowLeft: [-step, 0],
+            ArrowRight: [step, 0],
+            PageUp: [0, -step * 3],
+            PageDown: [0, step * 3],
+            Home: [-element.scrollLeft, -element.scrollTop],
+          }
+          const move = moves[event.key]
+          if (!move) return
+          event.preventDefault()
+          element.scrollBy({ left: move[0], top: move[1], behavior: 'auto' })
+        }}
+      >
+        <svg
+          ref={minimap}
+          viewBox={'0 0 ' + layout.width + ' ' + layout.height}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {layout.paths.map((edge, index) => (
+            <path
+              key={'mini-' + edge.id + '-' + index}
+              d={edge.d}
+              fill="none"
+              stroke={edge.kind === 'label' ? '#b39469' : '#9fb298'}
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              opacity="0.55"
+            />
+          ))}
+          {Object.values(layout.nodes).map((node) => (
+            <rect
+              key={'mini-' + node.x + '-' + node.y}
+              x={node.x}
+              y={node.y}
+              width={node.width}
+              height={node.height}
+              rx="4"
+              fill={minimapFill(node.kind ?? '')}
+              stroke="#7f9384"
+              strokeWidth="0.6"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          <rect
+            className="minimap-view"
+            x={view.x}
+            y={view.y}
+            width={view.width}
+            height={view.height}
+          />
+        </svg>
       </div>
     </div>
   )

@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 2,
+  "page": 30,
+  "nodes": {
+    "p30_box_0_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_0_1": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_1_0": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen2506.ss",
+      "line": 434,
+      "serial": "05059020",
+      "index": 1,
+      "parentId": "p30_box_0_1",
+      "menuId": "30:p30_box_0_1:2506:432",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_1_1": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen2506.ss",
+      "line": 433,
+      "serial": "05059010",
+      "index": 0,
+      "parentId": "p30_box_0_1",
+      "menuId": "30:p30_box_0_1:2506:432",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_10_0": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0418.ss",
+      "line": 457,
+      "serial": "00031330",
+      "index": 0,
+      "parentId": "p30_box_9_0",
+      "menuId": "30:p30_box_9_0:0418:456",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_10_1": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0418.ss",
+      "line": 458,
+      "serial": "00031340",
+      "index": 1,
+      "parentId": "p30_box_9_0",
+      "menuId": "30:p30_box_9_0:0418:456",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_11_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_12_0": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0419.ss",
+      "line": 372,
+      "serial": "00033970",
+      "index": 2,
+      "parentId": "p30_box_11_0",
+      "menuId": "30:p30_box_11_0:0419:369",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_12_1": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0419.ss",
+      "line": 370,
+      "serial": "00033950",
+      "index": 0,
+      "parentId": "p30_box_11_0",
+      "menuId": "30:p30_box_11_0:0419:369",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_12_2": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0419.ss",
+      "line": 371,
+      "serial": "00033960",
+      "index": 1,
+      "parentId": "p30_box_11_0",
+      "menuId": "30:p30_box_11_0:0419:369",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_13_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_14_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_15_0": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0415.ss",
+      "line": 1797,
+      "serial": "00009450",
+      "index": 0,
+      "parentId": "p30_box_14_0",
+      "menuId": "30:p30_box_14_0:0415:1796",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_15_1": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0415.ss",
+      "line": 1798,
+      "serial": "00009460",
+      "index": 1,
+      "parentId": "p30_box_14_0",
+      "menuId": "30:p30_box_14_0:0415:1796",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_16_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_17_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_18_0": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen2426.ss",
+      "line": 157,
+      "serial": "05039810",
+      "index": 1,
+      "parentId": "p30_box_17_0",
+      "menuId": "30:p30_box_17_0:2426:155",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_18_1": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen2426.ss",
+      "line": 156,
+      "serial": "05039800",
+      "index": 0,
+      "parentId": "p30_box_17_0",
+      "menuId": "30:p30_box_17_0:2426:155",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_19_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_2_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_20_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_20_1": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_21_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_3_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_4_0": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen1418.ss",
+      "line": 290,
+      "serial": "04021150",
+      "index": 1,
+      "parentId": "p30_box_3_0",
+      "menuId": "30:p30_box_3_0:1418:288",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_4_1": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen1418.ss",
+      "line": 289,
+      "serial": "04021140",
+      "index": 0,
+      "parentId": "p30_box_3_0",
+      "menuId": "30:p30_box_3_0:1418:288",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_5_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_6_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_7_0": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0417.ss",
+      "line": 1997,
+      "serial": "00028660",
+      "index": 0,
+      "parentId": "p30_box_6_0",
+      "menuId": "30:p30_box_6_0:0417:1996",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_7_1": {
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 30,
+      "scene": "seen0417.ss",
+      "line": 1998,
+      "serial": "00028670",
+      "index": 1,
+      "parentId": "p30_box_6_0",
+      "menuId": "30:p30_box_6_0:0417:1996",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_8_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p30_box_9_0": {
+      "status": "author-only",
+      "role": "author-only",
+      "page": 30,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    }
+  },
+  "menus": [
+    {
+      "id": "30:p30_box_17_0:2426:155",
+      "scriptMenuId": "2426:155",
+      "page": 30,
+      "parentId": "p30_box_17_0",
+      "scene": "seen2426.ss",
+      "menuLine": 155,
+      "role": "historical-reference",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_18_1",
+          "serial": "05039800",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.30:p30_box_17_0:2426:155.choice.05039800.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_18_0",
+          "serial": "05039810",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.30:p30_box_17_0:2426:155.choice.05039810.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_3_0:1418:288",
+      "scriptMenuId": "1418:288",
+      "page": 30,
+      "parentId": "p30_box_3_0",
+      "scene": "seen1418.ss",
+      "menuLine": 288,
+      "role": "historical-reference",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_4_1",
+          "serial": "04021140",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.30:p30_box_3_0:1418:288.choice.04021140.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_4_0",
+          "serial": "04021150",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.30:p30_box_3_0:1418:288.choice.04021150.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_11_0:0419:369",
+      "scriptMenuId": "0419:369",
+      "page": 30,
+      "parentId": "p30_box_11_0",
+      "scene": "seen0419.ss",
+      "menuLine": 369,
+      "role": "historical-reference",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_12_1",
+          "serial": "00033950",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.30:p30_box_11_0:0419:369.choice.00033950.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_12_2",
+          "serial": "00033960",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.30:p30_box_11_0:0419:369.choice.00033960.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_12_0",
+          "serial": "00033970",
+          "index": 2,
+          "extra": false,
+          "textId": "menu.30:p30_box_11_0:0419:369.choice.00033970.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_0_1:2506:432",
+      "scriptMenuId": "2506:432",
+      "page": 30,
+      "parentId": "p30_box_0_1",
+      "scene": "seen2506.ss",
+      "menuLine": 432,
+      "role": "historical-reference",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_1_1",
+          "serial": "05059010",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.30:p30_box_0_1:2506:432.choice.05059010.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_1_0",
+          "serial": "05059020",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.30:p30_box_0_1:2506:432.choice.05059020.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_9_0:0418:456",
+      "scriptMenuId": "0418:456",
+      "page": 30,
+      "parentId": "p30_box_9_0",
+      "scene": "seen0418.ss",
+      "menuLine": 456,
+      "role": "historical-reference",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_10_0",
+          "serial": "00031330",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.30:p30_box_9_0:0418:456.choice.00031330.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_10_1",
+          "serial": "00031340",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.30:p30_box_9_0:0418:456.choice.00031340.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_14_0:0415:1796",
+      "scriptMenuId": "0415:1796",
+      "page": 30,
+      "parentId": "p30_box_14_0",
+      "scene": "seen0415.ss",
+      "menuLine": 1796,
+      "role": "historical-reference",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_15_0",
+          "serial": "00009450",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.30:p30_box_14_0:0415:1796.choice.00009450.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_15_1",
+          "serial": "00009460",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.30:p30_box_14_0:0415:1796.choice.00009460.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "30:p30_box_6_0:0417:1996",
+      "scriptMenuId": "0417:1996",
+      "page": 30,
+      "parentId": "p30_box_6_0",
+      "scene": "seen0417.ss",
+      "menuLine": 1996,
+      "role": "historical-reference",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p30_box_7_0",
+          "serial": "00028660",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.30:p30_box_6_0:0417:1996.choice.00028660.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p30_box_7_1",
+          "serial": "00028670",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.30:p30_box_6_0:0417:1996.choice.00028670.text",
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

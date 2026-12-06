@@ -1,117 +1,63 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { lazy, Suspense } from 'react'
 import type { Manifest, Section, GraphNode } from './types'
 import { Chart } from './chart'
-import manifestData from '../../generated/guide/manifest.json'
+import manifestData from '../../data/manifest.json'
 import './style.css'
 import {
-  UI,
   LANGS,
   LANG_LABEL,
-  buildChoiceLookup,
-  buildChoicePairs,
-  buildSectionChoiceMap,
-  isLang,
-  isTranslated,
-  langKey,
-  localizeNodeText,
-  localizeProse,
-  normalizeEnglishTokens,
-  officialChoiceText,
-  officialSummaryChoice,
-  tr,
-  type ChoiceLookup,
-  type ChoiceRef,
-  type Editorial,
+  coreValue,
+  initialLang,
+  loadCore,
+  loadUi,
+  m,
+  routeLabel,
   type Lang,
 } from './i18n'
 import {
-  loadEditorial,
+  loadManual,
+  loadNodeIndex,
   loadSection,
   loadSteamPage,
-  loadSteamPages,
-  loadSteamUi,
+  type ManualData,
   type SteamMenu,
-  type SteamNode,
   type SteamOutcome,
   type SteamPage,
 } from './data'
-import { buildSearchDocs, type SearchDoc } from './search'
+import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
 
-const manifest: Manifest = manifestData
-const resultLimit = 60
+const manifest: Manifest = manifestData as Manifest
 const sectionMeta = new Map(
   manifest.routes.flatMap((r) =>
-    r.sections.map((s) => [s.sectionId, { title: s.title, route: r.label }] as const),
+    r.sections.map((s) => [s.sectionId, { titleId: s.titleId, routeId: r.id }] as const),
   ),
 )
-const nodeIndex = new Map(manifest.searchIndex.map((entry) => [entry.nodeId, entry]))
 type Comment = NonNullable<GraphNode['comment']>
 type Legacy = { label: string; candidates: string[] }
 
-const marks = ['64HIT', 'Spell', 'Basketball', 'FakeGF', 'Master', 'Impression', 'Baseball', 'Graduation']
-const events = [
-  '智代64HIT',
-  '有纪宁的咒语/体育仓库',
-  '3对3篮球赛',
-  '伪女友事件',
-  '风子大师',
-  '琴美好感度',
-  '枪战游戏/业余棒球',
-  '毕业典礼',
-]
-const legendEvents = [
-  '智代64HIT',
-  '有纪宁的咒语/体育仓库事件',
-  '3对3篮球赛',
-  '伪女友事件',
-  '风子大师',
-  '琴美好感度',
-  '枪战游戏/业余棒球',
-  '毕业典礼（AFTER STORY）',
-]
-const icons = import.meta.glob('../../guidebook/Ori/Comment/Comment_Mark_*.png', {
+const assets = manifestData.assets
+const marks = assets.eventMarks
+const icons = import.meta.glob('./assets/guidebook/Ori/Comment/Comment_Mark_*.png', {
   query: '?url',
   import: 'default',
   eager: true,
 }) as Record<string, string>
-const routeIcons = import.meta.glob('../../guidebook/Ori/Title/Title_Mark_*.png', {
+const routeIcons = import.meta.glob('./assets/guidebook/Ori/Title/Title_Mark_*.png', {
   query: '?url',
   import: 'default',
   eager: true,
 }) as Record<string, string>
-const miscLogos = import.meta.glob('../../guidebook/Ori/Misc/Misc_Logo_*.png', {
+const miscLogos = import.meta.glob('./assets/guidebook/Ori/Misc/Misc_Logo_*.png', {
   query: '?url',
   import: 'default',
   eager: true,
 }) as Record<string, string>
-const creditLogos = [
-  {
-    key: 'kami',
-    src: miscLogos['../../guidebook/Ori/Misc/Misc_Logo_01.png'],
-    match: /神创|kamikey/i,
-  },
-  {
-    key: 'keyfc',
-    src: miscLogos['../../guidebook/Ori/Misc/Misc_Logo_02.png'],
-    match: /Key Fans Club|keyfc\.net/i,
-  },
-  {
-    key: 'clannad',
-    src: miscLogos['../../guidebook/Ori/Misc/Misc_Logo_03.png'],
-    match: /中文化|光坂高校中文部|Chinese localization/i,
-  },
-]
-const contents = manifestData.contents as {
-  id: string
-  text: string
-  credits?: string
-  labelC?: string
-  labelE?: string
-  pageNumber?: string
-  jumps: { kind: string; toPage?: number; toAnchor?: string }[]
-}[]
+const creditLogos = assets.creditLogos.map(logo => ({
+  key: logo.key,
+  src: miscLogos['./assets/guidebook/Ori/' + logo.file],
+  match: new RegExp(logo.match, 'i'),
+}))
 
 function linkify(line: string) {
   return line.split(/(https?:\/\/[^\s]+)/g).map((part, index) =>
@@ -125,16 +71,39 @@ function linkify(line: string) {
   )
 }
 function routeIcon(id: string) {
-  const name =
-    id === 'after-story' ? 'Nagisa' : id === 'events' ? 'Public' : id[0].toUpperCase() + id.slice(1)
-  return routeIcons['../../guidebook/Ori/Title/Title_Mark_' + name + '.png']
+  return routeIcons['./assets/guidebook/Ori/' + (assets.routeIcons as Record<string, string>)[id]]
 }
 function eventIcon(mark: string, active: boolean) {
-  return icons['../../guidebook/Ori/Comment/Comment_Mark_' + mark + '[' + (active ? 'A' : 'B') + '].png']
+  return icons[
+    './assets/guidebook/Ori/Comment/Comment_Mark_' + mark + '[' + (active ? 'A' : 'B') + '].png'
+  ]
+}
+function redirectLocation(section: string, node: string) {
+  let nextSection = section
+  let nextNode = node
+  const redirects = manifest.legacyRedirects
+  const nodeTarget = nextNode ? redirects?.nodes?.[nextNode] : undefined
+  if (nodeTarget) {
+    nextSection = nodeTarget.sectionId
+    nextNode = nodeTarget.nodeId || ''
+  }
+  const sectionTarget = redirects?.sections?.[nextSection]
+  if (sectionTarget) {
+    if (!nextNode && sectionTarget.nodeId) nextNode = sectionTarget.nodeId
+    nextSection = sectionTarget.sectionId
+  }
+  return { section: nextSection, node: nextNode }
 }
 function locationState() {
-  const p = new URLSearchParams(location.hash.slice(1))
-  return { section: p.get('section') || 'public/1', node: p.get('node') || '' }
+  const fragment = location.hash.slice(1)
+  const hash = new URLSearchParams(fragment)
+  const query = new URLSearchParams(location.search)
+  const anchor = hash.get('anchor') || query.get('anchor') || fragment
+  const target = manifest.anchorIndex[anchor]
+  if (target) return { section: target.sectionId, node: target.nodeId }
+  const node = hash.get('node') || query.get('node') ||
+    (manifest.legacyRedirects?.nodes?.[fragment] ? fragment : '')
+  return redirectLocation(hash.get('section') || query.get('section') || 'public/1', node)
 }
 function legacyDayKey() {
   const match = location.pathname.match(/^\/day\/([^/]+)\/?$/)
@@ -150,18 +119,21 @@ function canonical(section: string, node = '') {
   history.replaceState(null, '', '/')
   go(section, node)
 }
-function initialLang(): Lang {
-  try {
-    const stored = localStorage.getItem('clannad:lang')
-    if (isLang(stored)) return stored
-  } catch {}
-  return 'zh-CN'
+function migrateProgress(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const redirects = manifest.legacyRedirects
+  const out: string[] = []
+  for (const value of raw) {
+    if (typeof value !== 'string') continue
+    const target = redirects?.nodes?.[value]
+    out.push(target?.nodeId || manifest.legacyRedirects.progress[value] || value)
+  }
+  return [...new Set(out)]
 }
 function useProgress() {
   const [value, setValue] = useState<string[]>(() => {
     try {
-      const v = JSON.parse(localStorage.getItem('clannad:progress') || '[]')
-      return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
+      return migrateProgress(JSON.parse(localStorage.getItem('clannad:progress') || '[]'))
     } catch {
       return []
     }
@@ -176,94 +148,49 @@ function useProgress() {
   }, [value])
   return { value, toggle }
 }
-function EventFlags({
-  flags,
-  note,
-  lang,
-  editorial,
-}: {
-  flags: boolean[]
-  note: string
-  lang: Lang
-  editorial: Editorial
-}) {
-  const ui = UI[lang]
+function EventFlags({ flags, note, lang }: { flags: boolean[]; note: string; lang: Lang }) {
   return (
-    <div className="eventflags" role="group" aria-label={ui.eventFlagsLabel}>
-      {events.map((name, i) => {
-        const label = tr(name, lang, editorial)
-        const state = flags[i] ? ui.eventActive : ui.eventInactive
+    <div
+      className="eventflags"
+      role="group"
+      aria-label={m.ui_event_flags_label({}, { locale: lang })}
+    >
+      {marks.map((mark, i) => {
+        const label = coreValue(lang, 'event.' + mark + '.label', mark)
+        const state = flags[i]
+          ? m.ui_event_active({}, { locale: lang })
+          : m.ui_event_inactive({}, { locale: lang })
         return (
           <span
-            key={name}
+            key={mark}
             className={flags[i] ? 'active' : ''}
             role="img"
             aria-label={label + ' — ' + state}
           >
-            <img
-              alt=""
-              aria-hidden="true"
-              src={
-                icons[
-                  '../../guidebook/Ori/Comment/Comment_Mark_' +
-                    marks[i] +
-                    '[' +
-                    (flags[i] ? 'A' : 'B') +
-                    '].png'
-                ]
-              }
-            />
+            <img alt="" aria-hidden="true" src={eventIcon(mark, flags[i])} />
             <span aria-hidden="true">{label}</span>
           </span>
         )
       })}
-      {note && <p>{tr(note, lang, editorial)}</p>}
+      {note && <p>{note}</p>}
     </div>
   )
 }
-function Text({ value, lang, editorial }: { value: string; lang: Lang; editorial: Editorial }) {
-  const translated = tr(value, lang, editorial)
-  return <span lang={isTranslated(value, lang, editorial) ? undefined : 'zh-CN'}>{translated}</span>
-}
-function CommentBody({
-  comment,
-  lang,
-  editorial,
-  contextChoices,
-  sectionMap,
-  lookup,
-}: {
-  comment: Comment
-  lang: Lang
-  editorial: Editorial
-  contextChoices: ChoiceRef[]
-  sectionMap: Map<string, ChoiceRef>
-  lookup?: ChoiceLookup | null
-}) {
-  const choicePairs = useMemo(
-    () => buildChoicePairs(lang, editorial, contextChoices, sectionMap, lookup),
-    [lang, editorial, contextChoices, sectionMap, lookup],
-  )
-  const tokens = comment.selectTokens.map((token) =>
-    token.color === 'red'
-      ? officialChoiceText(token.text, lang, editorial, contextChoices, lookup)
-      : localizeProse(token.text, lang, editorial, choicePairs),
-  )
-  const renderedTokens = lang === 'en' ? normalizeEnglishTokens(tokens) : tokens
+function CommentBody({ comment, lang }: { comment: Comment; lang: Lang }) {
   return (
     <>
       {comment.summary && (
         <p>
-          <Text value={comment.summary} lang={lang} editorial={editorial} />
+          <span>{comment.summary}</span>
         </p>
       )}
       {comment.selectTokens.length > 0 && (
         <section>
-          <h3>{lang === 'zh-CN' ? '选择提示' : lang === 'ja' ? '選択のヒント' : 'Choice hint'}</h3>
+          <h3>{m.ui_choice_hint({}, { locale: lang })}</h3>
           <p>
-            {comment.selectTokens.map((t, i) => (
-              <span key={i} className={t.color}>
-                {renderedTokens[i]}
+            {comment.selectTokens.map((token, i) => (
+              <span key={i} className={token.color}>
+                {token.text}
               </span>
             ))}
           </p>
@@ -271,48 +198,38 @@ function CommentBody({
       )}
       {comment.caution && (
         <section>
-          <h3>{lang === 'zh-CN' ? '注意事项' : lang === 'ja' ? '注意' : 'Caution'}</h3>
+          <h3>{m.ui_caution({}, { locale: lang })}</h3>
           <p>
-            <Text value={comment.caution} lang={lang} editorial={editorial} />
+            <span>{comment.caution}</span>
           </p>
         </section>
       )}
       {comment.optionGroups.map((g, i) => (
         <section key={i}>
-          <h3>{lang === 'zh-CN' ? '选项路径' : lang === 'ja' ? '選択の流れ' : 'Choice path'}</h3>
+          <h3>{m.ui_choice_path({}, { locale: lang })}</h3>
           <p className="choices">
-            {g.choices.map((t, j) => (
+            {g.choices.map((choice, j) => (
               <span
                 key={j}
-                className={'choice ' + (t.style === '+' ? 'a' : t.style === '-' ? 'b' : '')}
+                className={'choice ' + (choice.style === '+' ? 'a' : choice.style === '-' ? 'b' : '')}
                 title={
-                  t.style === '+'
-                    ? lang === 'zh-CN'
-                      ? '原版箭头向右'
-                      : lang === 'ja'
-                        ? '原稿の矢印は右'
-                        : 'Original arrow points right'
-                    : t.style === '-'
-                      ? lang === 'zh-CN'
-                        ? '原版箭头向下'
-                        : lang === 'ja'
-                          ? '原稿の矢印は下'
-                          : 'Original arrow points down'
+                  choice.style === '+'
+                    ? m.ui_arrow_right({}, { locale: lang })
+                    : choice.style === '-'
+                      ? m.ui_arrow_down({}, { locale: lang })
                       : ''
                 }
               >
-                <b aria-hidden="true">{t.style === '+' ? '→' : t.style === '-' ? '↓' : '·'}</b>
-                {officialSummaryChoice(t.text, lang, editorial, contextChoices, sectionMap, lookup)}
+                <b aria-hidden="true">{choice.style === '+' ? '→' : choice.style === '-' ? '↓' : '·'}</b>
+                {choice.text}
               </span>
             ))}
           </p>
-          {g.events.length > 0 && (
-            <EventFlags flags={g.events} note={g.eventNote} lang={lang} editorial={editorial} />
-          )}
+          {g.events.length > 0 && <EventFlags flags={g.events} note={g.eventNote} lang={lang} />}
         </section>
       ))}
       {!comment.optionGroups.length && (comment.events.some(Boolean) || comment.eventNote) && (
-        <EventFlags flags={comment.events} note={comment.eventNote} lang={lang} editorial={editorial} />
+        <EventFlags flags={comment.events} note={comment.eventNote} lang={lang} />
       )}
     </>
   )
@@ -323,8 +240,6 @@ function outcomeKind(choice: { outcome?: SteamOutcome | null }) {
 function GameMenu({
   menus,
   lang,
-  editorial,
-  lookup,
   onNavigate,
   onClose,
   onRetry,
@@ -332,18 +247,14 @@ function GameMenu({
 }: {
   menus: SteamMenu[]
   lang: Lang
-  editorial: Editorial
-  lookup?: ChoiceLookup | null
   onNavigate: (nodeId: string) => void
   onClose: () => void
   onRetry: () => void
   mode?: 'current' | 'referenced'
 }) {
-  const ui = UI[lang]
   const current = mode === 'current' ? menus.filter((menu) => menu.role === 'live-choice') : []
   const historical =
     mode === 'current' ? menus.filter((menu) => menu.role !== 'live-choice') : []
-  const key = langKey(lang)
   if (!menus.length) return null
   function renderMenu(menu: SteamMenu, kindOfMenu: 'current' | 'historical' | 'referenced') {
     const currentMenu = kindOfMenu === 'current'
@@ -352,26 +263,33 @@ function GameMenu({
       <div className={'menu-block ' + kindOfMenu} key={menu.id}>
         <p className="menu-note">
           {menu.note
-            ? menu.note[key]
+            ? menu.note
             : currentMenu
-              ? ui.gameMenuOrder
+              ? m.ui_game_menu_order({}, { locale: lang })
               : kindOfMenu === 'referenced'
-                ? ui.referencedMenuHint
-                : ui.historicalMenuHint}
+                ? m.ui_referenced_menu_hint({}, { locale: lang })
+                : m.ui_historical_menu_hint({}, { locale: lang })}
         </p>
         {menu.scene && (
-          <small className="menu-meta">{ui.menuScene(menu.scene, menu.menuLine ?? 0)}</small>
+          <small className="menu-meta">
+            {m.ui_menu_scene(
+              { scene: menu.scene, line: menu.menuLine ?? 0 },
+              { locale: lang },
+            )}
+          </small>
         )}
         <ol className="menu-choices">
           {choices.map((choice) => {
             const kind = outcomeKind(choice)
             const accessible = [
-              choice[key],
-              choice.extra ? ui.choiceExtra : '',
-              kind === 'exit' ? ui.choiceExit : '',
-              kind === 'retry' ? ui.choiceRetry : '',
-              kind === 'conditional-retry' ? ui.choiceConditional : '',
-              choice.outcome?.[key] ?? '',
+              choice.text,
+              choice.extra ? m.ui_choice_extra({}, { locale: lang }) : '',
+              kind === 'exit' ? m.ui_choice_exit({}, { locale: lang }) : '',
+              kind === 'retry' ? m.ui_choice_retry({}, { locale: lang }) : '',
+              kind === 'conditional-retry'
+                ? m.ui_choice_conditional({}, { locale: lang })
+                : '',
+              choice.outcome?.text ?? '',
             ]
               .filter(Boolean)
               .join(' · ')
@@ -382,48 +300,58 @@ function GameMenu({
                 aria-label={accessible}
               >
                 <div className="menu-choice-text">
-                  <b aria-hidden="true">{choice.index + 1}.</b> <span>{choice[key]}</span>
+                  <b aria-hidden="true">{choice.index + 1}.</b> <span>{choice.text}</span>
                   {choice.extra && (
                     <>
                       {' '}
-                      <span className="menu-tag">{ui.choiceExtra}</span>
+                      <span className="menu-tag">{m.ui_choice_extra({}, { locale: lang })}</span>
                     </>
                   )}
                   {kind === 'exit' && (
                     <>
                       {' '}
-                      <span className="menu-tag exit">{ui.choiceExit}</span>
+                      <span className="menu-tag exit">{m.ui_choice_exit({}, { locale: lang })}</span>
                     </>
                   )}
                   {kind === 'retry' && (
                     <>
                       {' '}
-                      <span className="menu-tag retry">{ui.choiceRetry}</span>
+                      <span className="menu-tag retry">{m.ui_choice_retry({}, { locale: lang })}</span>
                     </>
                   )}
                   {kind === 'conditional-retry' && (
                     <>
                       {' '}
-                      <span className="menu-tag retry">{ui.choiceConditional}</span>
+                      <span className="menu-tag retry">{m.ui_choice_conditional({}, { locale: lang })}</span>
                     </>
                   )}
                 </div>
-                {choice.outcome && <small>{choice.outcome[key]}</small>}
+                {choice.outcome && <small>{choice.outcome.text}</small>}
                 {currentMenu && (
                   <span className="menu-actions">
                     {choice.nodeId && (
-                      <button onClick={() => onNavigate(choice.nodeId!)}>{ui.choiceTarget}</button>
+                      <button onClick={() => onNavigate(choice.nodeId!)}>
+                        {m.ui_choice_target({}, { locale: lang })}
+                      </button>
                     )}
-                    {kind === 'retry' && <button onClick={onRetry}>{ui.retryMenu}</button>}
+                    {kind === 'retry' && (
+                      <button onClick={onRetry}>{m.ui_retry_menu({}, { locale: lang })}</button>
+                    )}
                     {kind === 'conditional-retry' && (
-                      <button onClick={onRetry}>{ui.conditionalRetry}</button>
+                      <button onClick={onRetry}>
+                        {m.ui_conditional_retry({}, { locale: lang })}
+                      </button>
                     )}
-                    {kind === 'exit' && <button onClick={onClose}>{ui.continueChapter}</button>}
+                    {kind === 'exit' && (
+                      <button onClick={onClose}>
+                        {m.ui_continue_chapter({}, { locale: lang })}
+                      </button>
+                    )}
                     {!choice.nodeId &&
                       kind !== 'retry' &&
                       kind !== 'conditional-retry' &&
                       kind !== 'exit' && (
-                        <span className="menu-no-target">{ui.menuNoTarget}</span>
+                        <span className="menu-no-target">{m.ui_menu_no_target({}, { locale: lang })}</span>
                       )}
                   </span>
                 )}
@@ -433,21 +361,21 @@ function GameMenu({
         </ol>
         {!!menu.variants?.length && (
           <details className="menu-variants" open>
-            <summary>{ui.variantsTitle}</summary>
-            <p>{menu.variantNote?.[key] ?? ui.variantReference}</p>
+            <summary>{m.ui_variants_title({}, { locale: lang })}</summary>
+            <p>{menu.variantNote ?? m.ui_variant_reference({}, { locale: lang })}</p>
             <ul>
               {menu.variants.map((variant) => (
                 <li className={variant.active ? 'active' : ''} key={variant.id}>
                   <strong>
-                    {variant.partner[key]}
-                    {variant.active ? ' · ' + ui.variantActive : ''}
+                    {variant.partner}
+                    {variant.active ? ' · ' + m.ui_variant_active({}, { locale: lang }) : ''}
                   </strong>
                   <ol>
                     {[...variant.choices]
                       .sort((a, b) => a.index - b.index)
                       .map((choice) => (
                         <li key={choice.serial ?? choice.index}>
-                          {choice[key]}
+                          {choice.text}
                           {choice.serial && <small> · {choice.serial}</small>}
                         </li>
                       ))}
@@ -462,21 +390,29 @@ function GameMenu({
   }
   if (mode === 'referenced')
     return (
-      <section className="game-menu referenced" aria-label={ui.referencedMenuTitle}>
+      <section
+        className="game-menu referenced"
+        aria-label={m.ui_referenced_menu_title({}, { locale: lang })}
+      >
         <h3>
-          {ui.referencedMenuTitle} <small>{ui.referencedMenuSource}</small>
+          {m.ui_referenced_menu_title({}, { locale: lang })}{' '}
+          <small>{m.ui_referenced_menu_source({}, { locale: lang })}</small>
         </h3>
-        <p className="menu-reference-hint">{ui.referencedMenuHint}</p>
+        <p className="menu-reference-hint">{m.ui_referenced_menu_hint({}, { locale: lang })}</p>
         {menus.map((menu) => renderMenu(menu, 'referenced'))}
       </section>
     )
   return (
     <>
       {current.length > 0 && (
-        <section className="game-menu current" aria-label={ui.gameMenuTitle}>
+        <section
+          className="game-menu current"
+          aria-label={m.ui_game_menu_title({}, { locale: lang })}
+        >
           <h3>
-            {ui.gameMenuTitle} <small>{ui.gameMenuSource}</small>
-            <span className="menu-tag current">{ui.currentMenuTag}</span>
+            {m.ui_game_menu_title({}, { locale: lang })}{' '}
+            <small>{m.ui_game_menu_source({}, { locale: lang })}</small>
+            <span className="menu-tag current">{m.ui_current_menu_tag({}, { locale: lang })}</span>
           </h3>
           {current.map((menu) => renderMenu(menu, 'current'))}
         </section>
@@ -484,7 +420,8 @@ function GameMenu({
       {historical.length > 0 && (
         <details className="game-menu historical">
           <summary>
-            {ui.historicalMenuTitle} <small>{ui.historicalMenuHint}</small>
+            {m.ui_historical_menu_title({}, { locale: lang })}{' '}
+            <small>{m.ui_historical_menu_hint({}, { locale: lang })}</small>
           </summary>
           {historical.map((menu) => renderMenu(menu, 'historical'))}
         </details>
@@ -492,11 +429,9 @@ function GameMenu({
     </>
   )
 }
-function Guide() {
-  const [lang, setLang] = useState<Lang>(initialLang)
-  const [editorial, setEditorial] = useState<Editorial>({})
-  const [lookup, setLookup] = useState<ChoiceLookup>()
-  const ui = UI[lang]
+function Guide({ initialLang: startLang }: { initialLang: Lang }) {
+  const [lang, setLang] = useState<Lang>(startLang)
+  const requestedLang = useRef<Lang>(startLang)
   const [loc, setLoc] = useState(locationState),
     [data, setData] = useState<Section>(),
     [error, setError] = useState('')
@@ -506,32 +441,45 @@ function Guide() {
     [progress, setProgress] = useState(false)
   const [back, setBack] = useState<string[]>([])
   const [legacy, setLegacy] = useState<Legacy>()
-  const [steamPages, setSteamPages] = useState<Map<number, SteamPage>>(new Map())
-  const [searchDocs, setSearchDocs] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
+  const [manual, setManual] = useState<ManualData>()
+  const [selectedPage, setSelectedPage] = useState<SteamPage>()
+  const [nodeIndex, setNodeIndex] = useState<Map<string, { sectionId: string; text: string }>>(
+    new Map(),
+  )
+  const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
   const { value, toggle } = useProgress()
 
-  const t = useCallback((text: string) => tr(text, lang, editorial), [lang, editorial])
-  const localizedText = useCallback(
-    (node: GraphNode) => {
-      const steam = steamPages.get(node.page)?.nodes[node.id]
-      return localizeNodeText(node, lang, editorial, steam)
-    },
-    [lang, editorial, steamPages],
+  const lookup = useCallback(
+    (id: string | undefined, fallback = '') => coreValue(lang, id || '', fallback),
+    [lang],
   )
+  const localizedText = useCallback((node: GraphNode) => node.text, [])
+
+  function changeLang(next: Lang) {
+    requestedLang.current = next
+    if (next === lang) return
+    Promise.all([loadCore(next), loadUi(next)])
+      .then(() => {
+        // Rapid selections may resolve out of order; only the latest wins.
+        if (requestedLang.current === next) setLang(next)
+      })
+      .catch((cause) => {
+        if (requestedLang.current === next) {
+          requestedLang.current = lang
+          console.error(cause)
+        }
+      })
+  }
 
   useEffect(() => {
-    loadEditorial().then(setEditorial).catch(() => {})
-  }, [])
-  const lookupStarted = useRef(false)
-  useEffect(() => {
     document.documentElement.lang = lang
-    document.title = 'CLANNAD ' + ui.brandSubtitle
+    document.title = 'CLANNAD ' + m.ui_brand_subtitle({}, { locale: lang })
     try {
       localStorage.setItem('clannad:lang', lang)
     } catch {}
-  }, [lang, ui.brandSubtitle])
+  }, [lang])
   useEffect(() => {
     // The retired app's public URLs were /day/:dayKey?anchor=... . Anchor
     // targets are exact, so prefer them; otherwise open the best-matching
@@ -544,27 +492,47 @@ function Guide() {
     const entry = manifest.legacyDays[day]
     if (!entry || !entry.candidates.length) return canonical('manual')
     canonical(entry.candidates[0])
-    if (entry.candidates.length > 1) setLegacy({ label: entry.label, candidates: entry.candidates })
-  }, [])
+    if (entry.candidates.length > 1)
+      setLegacy({ label: lookup(entry.labelId), candidates: entry.candidates })
+  }, [lookup])
   useEffect(() => {
-    const update = () => setLoc(locationState())
+    const update = () => {
+      const next = locationState()
+      const raw = new URLSearchParams(location.hash.slice(1))
+      if (
+        raw.get('section') !== next.section ||
+        (raw.get('node') || '') !== next.node
+      ) {
+        canonical(next.section, next.node)
+        return
+      }
+      setLoc(next)
+    }
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
+  }, [])
+  useEffect(() => {
+    const raw = new URLSearchParams(location.hash.slice(1))
+    const next = locationState()
+    if (raw.get('section') !== next.section || (raw.get('node') || '') !== next.node)
+      canonical(next.section, next.node)
   }, [])
   useEffect(() => {
     let live = true
     setData(undefined)
     setError('')
-    setSteamPages(new Map())
     if (loc.section === 'manual') return
-    const load = loadSection(loc.section)
+    const load = loadSection(loc.section, lang)
     if (!load) {
       setError('notfound')
       return
     }
     load
       .then((s) => {
-        if (live) setData(s)
+        if (live) {
+          if (s) setData(s)
+          else setError('notfound')
+        }
       })
       .catch((e) => {
         if (live) setError(String(e))
@@ -572,30 +540,46 @@ function Guide() {
     return () => {
       live = false
     }
-  }, [loc.section])
+  }, [loc.section, lang])
+  const n = data?.nodes.find((node) => node.id === loc.node)
+  const selectedPageNumber = n?.page
   useEffect(() => {
-    if (!data) return
+    setSelectedPage(undefined)
+    if (selectedPageNumber === undefined) return
     let live = true
-    loadSteamPages(data.sourcePages).then((pages) => {
-      if (live) setSteamPages(pages)
+    loadSteamPage(selectedPageNumber, lang).then((page) => {
+      if (live) setSelectedPage(page)
+    }).catch((cause) => {
+      if (live) setError(String(cause))
     })
     return () => {
       live = false
     }
-  }, [data])
+  }, [selectedPageNumber, lang])
   useEffect(() => {
-    setSearchDocs({})
-    setSearchError('')
-  }, [editorial])
-  const n = data?.nodes.find((node) => node.id === loc.node),
-    c = n?.comment
+    if (!loc.node) return
+    let live = true
+    loadNodeIndex(lang).then((index) => {
+      if (live) setNodeIndex(index)
+    })
+    return () => {
+      live = false
+    }
+  }, [lang, loc.node])
+  useEffect(() => {
+    if (loc.section !== 'manual') return
+    let live = true
+    loadManual(lang).then((value) => {
+      if (live) setManual(value)
+    })
+    return () => {
+      live = false
+    }
+  }, [loc.section, lang])
+  const c = n?.comment
   const branch = manifest.routes.find((r) => r.id === data?.route)
-  const selectedPage = n ? steamPages.get(n.page) : undefined
   const selectedSteam = n ? selectedPage?.nodes[n.id] : undefined
-  const scriptNoteText = selectedSteam?.scriptNote
-    ? selectedSteam.scriptNote[langKey(lang)] ||
-      tr(selectedSteam.scriptNote.zh, lang, editorial)
-    : ''
+  const scriptNoteText = selectedSteam?.scriptNote || ''
   const referencedMenus = useMemo(() => {
     const refs = selectedSteam?.menuRefs
     if (!selectedPage || !refs?.length) return []
@@ -626,23 +610,6 @@ function Guide() {
     }
     return undefined
   }, [n, contextMenus])
-  const contextChoices = useMemo(
-    () =>
-      contextMenus.flatMap((m) =>
-        m.choices.map((choice) => ({ ...choice, role: m.role }) as ChoiceRef),
-      ),
-    [contextMenus],
-  )
-  const sectionChoiceMap = useMemo(() => {
-    if (!data) return new Map<string, ChoiceRef>()
-    return buildSectionChoiceMap(
-      data.nodes.map((node) => ({
-        text: node.text,
-        kind: node.kind,
-        steam: steamPages.get(node.page)?.nodes[node.id],
-      })),
-    )
-  }, [data, steamPages])
   function navigate(section: string, node = '') {
     if (section !== loc.section || node !== loc.node) setBack((v) => [...v, location.hash])
     setLegacy(undefined)
@@ -676,23 +643,16 @@ function Guide() {
   useEffect(() => {
     if (loc.section === 'manual' && loc.node)
       document.getElementById('entry-' + loc.node)?.scrollIntoView({ block: 'center' })
-  }, [loc.section, loc.node])
+  }, [loc.section, loc.node, manual])
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean)
   useEffect(() => {
-    if ((!n && !terms.length) || lookupStarted.current) return
-    lookupStarted.current = true
-    loadSteamUi()
-      .then((steam) => setLookup(buildChoiceLookup(steam.menus, steam.nodes)))
-      .catch(() => {})
-  }, [n, terms.length])
-  useEffect(() => {
-    if (!terms.length || searchDocs[lang] || !Object.keys(editorial).length) return
+    if (!terms.length || searchCache[lang]) return
     let live = true
     setSearchLoading(true)
     setSearchError('')
-    buildSearchDocs(lang, editorial)
+    loadDocs(lang)
       .then((docs) => {
-        if (live) setSearchDocs((old) => ({ ...old, [lang]: docs }))
+        if (live) setSearchCache((old) => ({ ...old, [lang]: docs }))
       })
       .catch((e) => {
         if (live) setSearchError(String(e))
@@ -703,43 +663,33 @@ function Guide() {
     return () => {
       live = false
     }
-  }, [terms.length, lang, editorial, searchDocs])
-  const docs = searchDocs[lang]
-  const phrase = search.trim().toLowerCase()
-  const matched =
-    terms.length && docs
-      ? docs
-          .map((doc, index) => {
-            const text = doc.text.toLowerCase()
-            const rank = text === phrase ? 0 : text.startsWith(phrase) ? 1 : 2
-            return { doc, index, rank }
-          })
-          .filter(({ doc }) => terms.every((t) => doc.haystack.includes(t)))
-          .sort((a, b) => a.rank - b.rank || a.index - b.index)
-          .map(({ doc }) => doc)
-      : []
+  }, [terms.length, lang, searchCache])
+  const docs = searchCache[lang]
+  const matched = docs ? searchDocs(docs, search) : []
   const results = matched.slice(0, resultLimit)
-  const credits = contents.at(-1)
-  const creditBlock = credits ? credits.credits || credits.text : ''
-  const creditText = tr(creditBlock, lang, editorial)
-  const creditLines = creditText.split('\n').filter((line) => line.trim())
+  const creditLines = manual?.credits ? manual.credits.text.split('\n').filter((line) => line.trim()) : []
   const placedCreditLogos = new Set<string>()
+  const creditLogoAlt = {
+    kami: m.ui_credits_logos_kami({}, { locale: lang }),
+    keyfc: m.ui_credits_logos_keyfc({}, { locale: lang }),
+    clannad: m.ui_credits_logos_clannad({}, { locale: lang }),
+  }
   return (
     <div className="app">
       <a className="skip-link" href="#main">
-        {ui.skip}
+        {m.ui_skip({}, { locale: lang })}
       </a>
       <header className="mast">
         <button className="menu" onClick={() => setMenu(!menu)} aria-expanded={menu}>
-          {ui.menu}
+          {m.ui_menu({}, { locale: lang })}
         </button>
         <a href="/" className="brand">
-          CLANNAD <span>{ui.brandSubtitle}</span>
+          CLANNAD <span>{m.ui_brand_subtitle({}, { locale: lang })}</span>
         </a>
         <div className="search" role="search">
           <input
-            aria-label={ui.searchLabel}
-            placeholder={ui.searchPlaceholder}
+            aria-label={m.ui_search_label({}, { locale: lang })}
+            placeholder={m.ui_search_placeholder({}, { locale: lang })}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => {
@@ -750,34 +700,36 @@ function Guide() {
             <div className="results">
               {searchLoading || (!docs && !searchError) ? (
                 <p className="search-status" role="status" aria-live="polite">
-                  {ui.searchIndexLoading}
+                  {m.ui_search_index_loading({}, { locale: lang })}
                 </p>
               ) : searchError ? (
                 <p className="empty" role="alert">
-                  {ui.searchIndexError}
+                  {m.ui_search_index_error({}, { locale: lang })}
                 </p>
               ) : (
                 <small role="status" aria-live="polite">
-                  {ui.resultsCount(matched.length)}
-                  {matched.length > results.length ? ui.resultsCap(results.length) : ''}
+                  {m.ui_results_count({ count: matched.length }, { locale: lang })}
+                  {matched.length > results.length
+                    ? m.ui_results_cap({ count: results.length }, { locale: lang })
+                    : ''}
                 </small>
               )}
-              {docs && matched.length === 0 && <p className="empty">{ui.noResults}</p>}
+              {docs && matched.length === 0 && <p className="empty">{m.ui_no_results({}, { locale: lang })}</p>}
               {results.map((r) => (
                 <button key={r.sectionId + '/' + r.nodeId} onClick={() => navigate(r.sectionId, r.nodeId)}>
                   <span className="result-text">{r.text}</span>
-                  <small>{r.sectionTitle || ui.manualInResults}</small>
+                  <small>{r.sectionTitle || m.ui_manual_in_results({}, { locale: lang })}</small>
                 </button>
               ))}
             </div>
           )}
         </div>
         <label className="lang">
-          <span className="sr-only">{ui.language}</span>
+          <span className="sr-only">{m.ui_language({}, { locale: lang })}</span>
           <select
-            aria-label={ui.language}
+            aria-label={m.ui_language({}, { locale: lang })}
             value={lang}
-            onChange={(e) => setLang(e.target.value as Lang)}
+            onChange={(e) => changeLang(e.target.value as Lang)}
           >
             {LANGS.map((value) => (
               <option value={value} key={value}>
@@ -792,18 +744,19 @@ function Guide() {
             setMenu(false)
           }}
         >
-          {ui.progress}
+          {m.ui_progress({}, { locale: lang })}
         </button>
       </header>
-      <aside className={'nav ' + (menu ? 'open' : '')} aria-label={ui.routes}>
-        <h2>{ui.routes}</h2>
+      <aside className={'nav ' + (menu ? 'open' : '')} aria-label={m.ui_routes({}, { locale: lang })}>
+        <h2>{m.ui_routes({}, { locale: lang })}</h2>
         <button className="manual-link" onClick={showContents}>
-          {ui.manualLink}
+          {m.ui_manual_link({}, { locale: lang })}
         </button>
         {manifest.routes.map((r) => (
           <details key={r.id} open={r.id === (data?.route || 'public') || undefined}>
             <summary>
-              <img src={routeIcon(r.id)} alt="" width="23" height="23" /> {t(r.label)}
+              <img src={routeIcon(r.id)} alt="" width="23" height="23" />{' '}
+              {lookup(r.labelId, r.label)}
             </summary>
             {r.sections.map((s) => (
               <button
@@ -811,7 +764,7 @@ function Guide() {
                 aria-current={s.sectionId === loc.section ? 'page' : undefined}
                 onClick={() => navigate(s.sectionId)}
               >
-                {t(s.title)}
+                {lookup(s.titleId, s.title || s.sectionId)}
               </button>
             ))}
           </details>
@@ -820,76 +773,56 @@ function Guide() {
       <main className="book" id="main">
         {loc.section === 'manual' ? (
           <article className="manual">
-            <h1 id="entry-manual">{ui.manualTitle}</h1>
-            {manifest.legendHeader && (
+            <h1 id="entry-manual">{m.ui_manual_title({}, { locale: lang })}</h1>
+            {manual?.header && (
               <p>
-                {t(manifest.legendHeader.dateC)} ·{' '}
-                <span lang="en">{manifest.legendHeader.dateE}</span>
+                {manual.header.date} · <span lang="en">{manual.header.dateE}</span>
               </p>
             )}
-            {manifestData.legend
-              .filter((node) => node.kind === 'text')
-              .map((node) => (
-                <p key={node.id} id={'entry-' + node.id}>
-                  <Text value={node.text} lang={lang} editorial={editorial} />
-                </p>
-              ))}
-            <div className="legend-key" aria-label={ui.legendKeyLabel}>
+            {(manual?.legendText ?? []).map((node) => (
+              <p key={node.id} id={'entry-' + node.id}>
+                <span>{node.text}</span>
+              </p>
+            ))}
+            <div className="legend-key" aria-label={m.ui_legend_key_label({}, { locale: lang })}>
               <span>
-                <b className="badge enter">{ui.badgeEnter}</b> {ui.badgeEnterDesc}
+                <b className="badge enter">{m.ui_badge_enter({}, { locale: lang })}</b> {m.ui_badge_enter_desc({}, { locale: lang })}
               </span>
               <span>
-                <b className="badge exit">{ui.badgeExit}</b> {ui.badgeExitDesc}
+                <b className="badge exit">{m.ui_badge_exit({}, { locale: lang })}</b> {m.ui_badge_exit_desc({}, { locale: lang })}
               </span>
               <span>
-                <b className="badge untrigger">{ui.badgeUntrigger}</b> {ui.badgeUntriggerDesc}
+                <b className="badge untrigger">{m.ui_badge_untrigger({}, { locale: lang })}</b> {m.ui_badge_untrigger_desc({}, { locale: lang })}
               </span>
-              <span>{ui.arrowsDesc}</span>
-              <span>{ui.boardDesc}</span>
+              <span>{m.ui_arrows_desc({}, { locale: lang })}</span>
+              <span>{m.ui_board_desc({}, { locale: lang })}</span>
             </div>
-            <div className="event-legend" aria-label={ui.eventLegendLabel}>
-              {legendEvents.map((name, index) => (
-                <div key={name}>
-                  <img src={eventIcon(marks[index], true)} alt="" />
-                  <img src={eventIcon(marks[index], false)} alt="" />
-                  <span>{t(name)}</span>
+            <div className="event-legend" aria-label={m.ui_event_legend_label({}, { locale: lang })}>
+              {marks.map((mark) => (
+                <div key={mark}>
+                  <img src={eventIcon(mark, true)} alt="" />
+                  <img src={eventIcon(mark, false)} alt="" />
+                  <span>{lookup('event.' + mark + '.legendLabel', mark)}</span>
                 </div>
               ))}
             </div>
-            <p className="editorial-notice">{ui.editorialNotice}</p>
-            {manifestData.legend
-              .filter((node) => node.comment)
-              .map((node) => {
-                const comment = node.comment
-                if (!comment) return null
-                return (
-                  <section className="legend-comment" id={'entry-' + node.id} key={node.id}>
-                    <h3>
-                      {ui.legendExample} {comment.number}
-                      {comment.title ? ' · ' + t(comment.title) : ''}
-                    </h3>
-                    <CommentBody
-                      comment={comment as Comment}
-                      lang={lang}
-                      editorial={editorial}
-                      contextChoices={[]}
-                      sectionMap={new Map()}
-                      lookup={lookup}
-                    />
-                  </section>
-                )
-              })}
-            <h2>{ui.originalContents}</h2>
-            {contents
+            <p className="editorial-notice">{m.ui_editorial_notice({}, { locale: lang })}</p>
+            {(manual?.legendComments ?? []).map((node) => (
+              <section className="legend-comment" id={'entry-' + node.id} key={node.id}>
+                <h3>
+                  {m.ui_legend_example({}, { locale: lang })} {node.comment.number}
+                  {node.comment.title ? ' · ' + node.comment.title : ''}
+                </h3>
+                <CommentBody comment={node.comment} lang={lang} />
+              </section>
+            ))}
+            <h2>{m.ui_original_contents({}, { locale: lang })}</h2>
+            {(manual?.contents ?? [])
               .filter((node) => node.jumps.length)
               .map((node) => {
                 const j = node.jumps[0]
                 const anchor = j.toAnchor ? String(j.toAnchor) : ''
                 const target = manifest.anchorIndex[anchor]
-                const label =
-                  lang === 'en'
-                    ? node.labelE || t(node.labelC || node.text)
-                    : t(node.labelC || node.text)
                 return (
                   <button
                     className="toc-entry"
@@ -903,20 +836,20 @@ function Guide() {
                       )
                     }
                   >
-                    <span>{label}</span>
+                    <span>{node.label}</span>
                     {lang !== 'en' && node.labelE && <small lang="en">{node.labelE}</small>}
                     {node.pageNumber && (
                       <b>
                         {node.pageNumber}
-                        {ui.pageSuffix}
+                        {m.ui_page_suffix({}, { locale: lang })}
                       </b>
                     )}
                   </button>
                 )
               })}
-            <h2>{ui.credits}</h2>
-            {credits && (
-              <div className="credits" id={'entry-' + credits.id}>
+            <h2>{m.ui_credits({}, { locale: lang })}</h2>
+            {manual?.credits && (
+              <div className="credits" id={'entry-' + manual.credits.id}>
                 {creditLines.map((line, index) => {
                   const logos = creditLogos.filter(
                     (logo) => !placedCreditLogos.has(logo.key) && logo.match.test(line),
@@ -931,7 +864,7 @@ function Guide() {
                             <img
                               key={logo.key}
                               src={logo.src}
-                              alt={ui.creditsLogos[logo.key]}
+                              alt={creditLogoAlt[logo.key as keyof typeof creditLogoAlt]}
                             />
                           ))}
                         </span>
@@ -944,21 +877,21 @@ function Guide() {
           </article>
         ) : error ? (
           <p role="alert">
-            {error === 'notfound' ? ui.notFound : error}{' '}
+            {error === 'notfound' ? m.ui_not_found({}, { locale: lang }) : error}{' '}
             <a href="/">
-              {lang === 'zh-CN' ? '回到序章' : lang === 'ja' ? '序章へ' : 'Back to the prologue'}
+              {m.ui_back_to_prologue({}, { locale: lang })}
             </a>
           </p>
         ) : !data ? (
-          <p role="status">{ui.loadingSection}</p>
+          <p role="status">{m.ui_loading_section({}, { locale: lang })}</p>
         ) : (
           <>
             <div className="chapter">
               <div className="chapter-title">
                 <small>
-                  {branch ? t(branch.label) : ''}　 /　P{data.sourcePages.join(' · ')}
+                  {branch ? routeLabel(lang, branch.id) : ''}　 /　P{data.sourcePages.join(' · ')}
                 </small>
-                <h1>{t(data.title)}</h1>
+                <h1>{data.title}</h1>
                 <p lang="en">{data.subtitle}</p>
               </div>
               <div className="tools">
@@ -970,13 +903,13 @@ function Guide() {
                       setProgress(false)
                     }}
                   >
-                    {ui.back}
+                    {m.ui_back({}, { locale: lang })}
                   </button>
                 )}
                 <label>
-                  {ui.routeHighlight}{' '}
+                  {m.ui_route_highlight({}, { locale: lang })}{' '}
                   <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-                    <option value="">{ui.all}</option>
+                    <option value="">{m.ui_all({}, { locale: lang })}</option>
                     {Array.from(
                       new Set([
                         ...data.nodes.flatMap((node) => node.routeBadges.map((badge) => badge.label)),
@@ -986,24 +919,24 @@ function Guide() {
                       .sort()
                       .map((s) => (
                         <option key={s} value={s}>
-                          {t(s)}
+                          {s}
                         </option>
                       ))}
                   </select>
                 </label>
                 {data.subgraphs.length > 0 && (
                   <select
-                    aria-label={ui.jumpBlockAria}
+                    aria-label={m.ui_jump_block_aria({}, { locale: lang })}
                     value=""
                     onChange={(e) => navigate(loc.section, e.target.value)}
                   >
-                    <option value="">{ui.jumpBlock}</option>
+                    <option value="">{m.ui_jump_block({}, { locale: lang })}</option>
                     {data.subgraphs.map((b) => (
                       <option
                         key={b.boardId}
                         value={manifest.anchorIndex[b.anchor || '']?.nodeId || b.members[0]}
                       >
-                        {b.label ? t(b.label) : b.boardId}
+                        {b.label || b.boardId}
                       </option>
                     ))}
                   </select>
@@ -1012,17 +945,18 @@ function Guide() {
             </div>
             {legacy && (
               <div className="legacy" role="note">
-                <span>{ui.legacyOpened(t(legacy.label))}</span>
+                <span>{m.ui_legacy_opened({ label: legacy.label }, { locale: lang })}</span>
                 {legacy.candidates.map((id) => (
                   <button
                     key={id}
                     aria-current={id === loc.section ? 'page' : undefined}
                     onClick={() => navigate(id)}
                   >
-                    {t(sectionMeta.get(id)?.route || '')} · {t(sectionMeta.get(id)?.title || id)}
+                    {routeLabel(lang, sectionMeta.get(id)?.routeId || '')} ·{' '}
+                    {lookup(sectionMeta.get(id)?.titleId, sectionMeta.get(id)?.titleId || id)}
                   </button>
                 ))}
-                <button aria-label={ui.closeLegacy} onClick={() => setLegacy(undefined)}>
+                <button aria-label={m.ui_close_legacy({}, { locale: lang })} onClick={() => setLegacy(undefined)}>
                   ×
                 </button>
               </div>
@@ -1041,7 +975,6 @@ function Guide() {
               onJump={(j) => navigate(j.target.sectionId, j.target.nodeId)}
               textOf={localizedText}
               lang={lang}
-              editorial={editorial}
             />
           </>
         )}
@@ -1051,27 +984,32 @@ function Guide() {
           className="drawer"
           role="dialog"
           aria-modal="false"
-          aria-label={progress ? ui.progressLabel : ui.drawerLabel}
+          aria-label={progress ? m.ui_progress_label({}, { locale: lang }) : m.ui_drawer_label({}, { locale: lang })}
         >
-          <button className="close" aria-label={ui.close} onClick={close}>
+          <button className="close" aria-label={m.ui_close({}, { locale: lang })} onClick={close}>
             ×
           </button>
           {progress ? (
             <>
-              <small>{ui.progress}</small>
-              <h2>{ui.progressTitle}</h2>
-              <p>{ui.progressCount(value.filter((k) => k.startsWith('p')).length)}</p>
+              <small>{m.ui_progress({}, { locale: lang })}</small>
+              <h2>{m.ui_progress_title({}, { locale: lang })}</h2>
+              <p>
+                {m.ui_progress_count(
+                  { count: value.filter((k) => k.startsWith('p')).length },
+                  { locale: lang },
+                )}
+              </p>
               {[
                 [
-                  ui.lightOrbs,
+                  m.ui_light_orbs({}, { locale: lang }),
                   Array.from({ length: 13 }, (_, i) => ({
                     key: '光玉 ' + (i + 1),
-                    label: lang === 'zh-CN' ? '光玉 ' + (i + 1) : ui.lightOrbs + ' ' + (i + 1),
+                    label: m.ui_light_orbs({}, { locale: lang }) + ' ' + (i + 1),
                   })),
                 ],
                 [
-                  ui.specialEvents,
-                  events.map((event) => ({ key: event, label: t(event) })),
+                  m.ui_special_events({}, { locale: lang }),
+                  marks.map((mark) => ({ key: mark, label: lookup('event.' + mark + '.label', mark) })),
                 ],
               ].map(([label, items]) => (
                 <section key={String(label)}>
@@ -1094,12 +1032,12 @@ function Guide() {
               <>
                 <small>
                   P{n.page}
-                  {c ? '　 /　' + ui.noteLabel(c.number) : ''}
+                  {c ? '　 /　' + m.ui_note_label({ number: c.number }, { locale: lang }) : ''}
                 </small>
-                <h2 id="drawer-title">{c?.title ? t(c.title) : localizedText(n)}</h2>
-                {c?.title && t(c.title) !== localizedText(n) && (
+                <h2 id="drawer-title">{c?.title ? c.title : localizedText(n)}</h2>
+                {c?.title && c.title !== localizedText(n) && (
                   <p>
-                    <Text value={n.text} lang={lang} editorial={editorial} />
+                    <span>{n.text}</span>
                   </p>
                 )}
                 <label className="check">
@@ -1108,13 +1046,13 @@ function Guide() {
                     checked={value.includes(n.id)}
                     onChange={() => toggle(n.id)}
                   />
-                  {ui.walkedNode}
+                  {m.ui_walked_node({}, { locale: lang })}
                 </label>
                 {selectedSteam && (
                   <p className="node-source">
                     {selectedSteam.status === 'confirmed' || selectedSteam.status === 'ambiguous'
-                      ? ui.officialChoice
-                      : ui.authorNote}
+                      ? m.ui_official_choice({}, { locale: lang })
+                      : m.ui_author_note({}, { locale: lang })}
                   </p>
                 )}
                 {parentRetry && (
@@ -1123,36 +1061,27 @@ function Guide() {
                     onClick={() => navigate(loc.section, parentRetry.menu.parentId)}
                   >
                     {parentRetry.kind === 'conditional-retry'
-                      ? ui.conditionalRetry
-                      : ui.retryMenu}
+                      ? m.ui_conditional_retry({}, { locale: lang })
+                      : m.ui_retry_menu({}, { locale: lang })}
                   </button>
                 )}
                 {scriptNoteText && (
                   <section className="script-note">
                     <h3>
-                      {ui.scriptNoteTitle} <small>{ui.scriptNoteSource}</small>
+                      {m.ui_script_note_title({}, { locale: lang })} <small>{m.ui_script_note_source({}, { locale: lang })}</small>
                     </h3>
                     <p>{scriptNoteText}</p>
                   </section>
                 )}
-                {c && (
-                  <CommentBody
-                    comment={c}
-                    lang={lang}
-                    editorial={editorial}
-                    contextChoices={contextChoices}
-                    sectionMap={sectionChoiceMap}
-                    lookup={lookup}
-                  />
-                )}
+                {c && <CommentBody comment={c} lang={lang} />}
                 {n.asideNotes?.map((note) => (
                   <p key={note}>
-                    <Text value={note} lang={lang} editorial={editorial} />
+                    <span>{note}</span>
                   </p>
                 ))}
                 {n.attachedTo && (
                   <button onClick={() => navigate(loc.section, n.attachedTo!)}>
-                    {ui.locateAttached}
+                    {m.ui_locate_attached({}, { locale: lang })}
                   </button>
                 )}
                 {n.jumps.map((j, i) => (
@@ -1161,9 +1090,12 @@ function Guide() {
                     key={i}
                     onClick={() => navigate(j.target.sectionId, j.target.nodeId)}
                   >
-                    {ui.goTo(
-                      t(nodeIndex.get(j.target.nodeId)?.text || ''),
-                      j.target.page,
+                    {m.ui_go_to(
+                      {
+                        text: nodeIndex.get(j.target.nodeId)?.text || '',
+                        page: j.target.page,
+                      },
+                      { locale: lang },
                     )}
                   </button>
                 ))}
@@ -1171,8 +1103,6 @@ function Guide() {
                   <GameMenu
                     menus={selectedMenus}
                     lang={lang}
-                    editorial={editorial}
-                    lookup={lookup}
                     onNavigate={navigateNode}
                     onClose={close}
                     onRetry={() => navigate(loc.section, n.id)}
@@ -1183,8 +1113,6 @@ function Guide() {
                     mode="referenced"
                     menus={referencedMenus}
                     lang={lang}
-                    editorial={editorial}
-                    lookup={lookup}
                     onNavigate={navigateNode}
                     onClose={close}
                     onRetry={() => navigate(loc.section, n.id)}
@@ -1192,8 +1120,7 @@ function Guide() {
                 )}
                 {!referencedMenus.length && !!selectedSteam?.menuRefs?.length && (
                   <p className="referenced-missing">
-                    {ui.referencedMenuMissing}{' '}
-                    <code>{selectedSteam.menuRefs.join(', ')}</code>
+                    {m.ui_referenced_menu_missing({}, { locale: lang })} <code>{selectedSteam.menuRefs.join(', ')}</code>
                   </p>
                 )}
               </>
@@ -1204,14 +1131,23 @@ function Guide() {
     </div>
   )
 }
-const match = import.meta.env.DEV && location.pathname.match(/^\/debug\/page\/(\d+)\/?$/)
-const Debug = import.meta.env.DEV ? lazy(() => import('./debug')) : null
-createRoot(document.getElementById('root')!).render(
-  match && Debug ? (
-    <Suspense fallback="正在载入…">
-      <Debug page={Number(match[1])} />
-    </Suspense>
-  ) : (
-    <Guide />
-  ),
-)
+// The active UI catalog and domain core are fetched before the first render.
+// Switching languages loads the next pair before swapping the explicit `lang`
+// state, so `m` never has to fall back to another locale's strings.
+async function start() {
+  const root = createRoot(document.getElementById('root')!)
+  const lang = initialLang()
+  try {
+    await Promise.all([loadCore(lang), loadUi(lang)])
+    root.render(<Guide initialLang={lang} />)
+  } catch (cause) {
+    console.error(cause)
+    let notice = 'ui_interface_load_error'
+    try {
+      const catalog = await loadUi(lang).catch(() => loadUi('zh-CN'))
+      notice = catalog.ui_interface_load_error({})
+    } catch {}
+    root.render(<p role="alert">{notice}</p>)
+  }
+}
+void start()
