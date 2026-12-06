@@ -148,6 +148,16 @@ function useProgress() {
   }, [value])
   return { value, toggle }
 }
+function LoadErrorNotice({ lang }: { lang: Lang }) {
+  return (
+    <div className="load-error" role="alert">
+      <span>{m.ui_load_failed({}, { locale: lang })}</span>
+      <button type="button" onClick={() => location.reload()}>
+        {m.ui_reload_page({}, { locale: lang })}
+      </button>
+    </div>
+  )
+}
 function EventFlags({ flags, note, lang }: { flags: boolean[]; note: string; lang: Lang }) {
   return (
     <div
@@ -809,11 +819,7 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
         {loc.section === 'manual' ? (
           <article className="manual">
             <h1 id="entry-manual">{m.ui_manual_title({}, { locale: lang })}</h1>
-            {manualError && (
-              <p className="load-error" role="alert">
-                {m.ui_load_failed({}, { locale: lang })}
-              </p>
-            )}
+            {manualError && <LoadErrorNotice lang={lang} />}
             {manual?.header && (
               <p>
                 {manual.header.date} · <span lang="en">{manual.header.dateE}</span>
@@ -916,16 +922,18 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
             )}
           </article>
         ) : error ? (
-          <p role="alert">
-            {error === 'notfound'
-              ? m.ui_not_found({}, { locale: lang })
-              : error === 'load'
-                ? m.ui_load_failed({}, { locale: lang })
+          error === 'load' ? (
+            <LoadErrorNotice lang={lang} />
+          ) : (
+            <p role="alert">
+              {error === 'notfound'
+                ? m.ui_not_found({}, { locale: lang })
                 : error}{' '}
-            <a href="/">
-              {m.ui_back_to_prologue({}, { locale: lang })}
-            </a>
-          </p>
+              <a href="/">
+                {m.ui_back_to_prologue({}, { locale: lang })}
+              </a>
+            </p>
+          )
         ) : !data ? (
           <p role="status">{m.ui_loading_section({}, { locale: lang })}</p>
         ) : (
@@ -1121,16 +1129,8 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
                     {m.ui_locate_attached({}, { locale: lang })}
                   </button>
                 )}
-                {nodeIndexError && (
-                  <p className="load-error" role="alert">
-                    {m.ui_load_failed({}, { locale: lang })}
-                  </p>
-                )}
-                {pageError && (
-                  <p className="load-error" role="alert">
-                    {m.ui_load_failed({}, { locale: lang })}
-                  </p>
-                )}
+                {nodeIndexError && <LoadErrorNotice lang={lang} />}
+                {pageError && <LoadErrorNotice lang={lang} />}
                 {n.jumps.map((j, i) => (
                   <button
                     className="jump"

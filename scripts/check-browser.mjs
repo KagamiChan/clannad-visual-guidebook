@@ -448,21 +448,37 @@ try {
     const { context, page: retry } = await recoveryPage()
     let failed = false
     await retry.route(
-      /(\/data\/locales\/zh\/sections\/public\/12\.json|\/assets\/12-[^/]*\.js)/,
+      /(\/data\/locales\/en\/sections\/public\/12\.json|\/assets\/12-[^/]*\.js)/,
       async (route) => {
         if (failed) return route.continue()
         failed = true
         await route.abort('failed')
       },
     )
-    await retry.goto(url + '/#section=public%2F12')
-    await retry.getByRole('alert').waitFor()
-    assert.match(await retry.getByRole('alert').innerText(), /载入失败/)
-    assert.ok(failed, 'The section locale request must fail once')
-    await retry.goto(url + '/#section=public%2F13')
+    // Seed the locale/progress fixture exactly once, before the intentional
+    // navigation. An init script would run again on "Reload page" and hide
+    // whether state actually survived the failed load.
+    await retry.goto(url + '/')
     await retry.locator('.node').first().waitFor()
-    await retry.goto(url + '/#section=public%2F12')
-    await retry.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
+    await retry.evaluate(() => {
+      localStorage.setItem('clannad:lang', 'en')
+      localStorage.setItem('clannad:progress', JSON.stringify(['p12_box_3_0']))
+    })
+    assert.equal(failed, false, 'Seeding must not request the failing section')
+    await retry.goto(url + '/?section=public%2F12')
+    await retry.getByRole('alert').waitFor()
+    assert.match(await retry.getByRole('alert').innerText(), /Could not load/)
+    assert.ok(failed, 'The section locale request must fail once')
+    const failedHash = await retry.evaluate(() => location.hash)
+    await retry.getByRole('button', { name: 'Reload page' }).click()
+    await retry.locator('.chapter h1').filter({ hasText: 'April 20' }).waitFor()
+    assert.equal(await retry.evaluate(() => location.hash), failedHash)
+    assert.equal(await retry.locator('.lang select').inputValue(), 'en')
+    assert.equal(await retry.evaluate(() => document.documentElement.lang), 'en')
+    assert.ok(
+      (await retry.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress') || '[]')))
+        .includes('p12_box_3_0'),
+    )
     assert.equal(await retry.getByRole('alert').count(), 0)
     assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
     await context.close()
@@ -482,11 +498,11 @@ try {
     await retry.goto(url + '/#section=manual')
     await retry.locator('.manual .load-error').waitFor()
     assert.ok(failed, 'The manual locale request must fail once')
-    await retry.goto(url + '/#section=public%2F13')
-    await retry.locator('.node').first().waitFor()
-    await retry.goto(url + '/#section=manual')
+    const failedHash = await retry.evaluate(() => location.hash)
+    await retry.locator('.manual .load-error button').click()
     await retry.locator('.manual h1').waitFor()
     await retry.locator('.toc-entry').first().waitFor()
+    assert.equal(await retry.evaluate(() => location.hash), failedHash)
     assert.equal(await retry.locator('.manual .load-error').count(), 0)
     assert.ok((await retry.locator('.toc-entry').count()) > 0)
     assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
@@ -507,11 +523,11 @@ try {
     await retry.goto(url + '/#section=public%2F12&node=p12_box_22_0')
     await retry.locator('.drawer .load-error').waitFor()
     assert.ok(failed, 'The node-index request must fail once')
-    await retry.goto(url + '/#section=public%2F12&node=p12_box_3_0')
-    await retry.locator('.drawer').waitFor()
-    await retry.locator('.drawer .load-error').waitFor({ state: 'detached' })
-    await retry.goto(url + '/#section=public%2F12&node=p12_box_22_0')
+    const failedHash = await retry.evaluate(() => location.hash)
+    await retry.locator('.drawer .load-error button').click()
     await retry.locator('.drawer .jump').first().waitFor()
+    assert.equal(await retry.evaluate(() => location.hash), failedHash)
+    assert.equal(await retry.locator('.drawer .load-error').count(), 0)
     assert.match(await retry.locator('.drawer .jump').first().innerText(), /心跳☆高中/)
     assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
     await context.close()
