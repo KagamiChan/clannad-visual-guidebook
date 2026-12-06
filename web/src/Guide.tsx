@@ -25,7 +25,7 @@ import './style.css'
 import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
 import type { ManualData, SteamPage } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
-import { manifest, sectionRoute } from './manifest'
+import { manifest, sectionLink } from './manifest'
 import { ProgressPanel, type LoadedSaveReport } from './progress-panel'
 import {
   applySaveImport,
@@ -189,8 +189,7 @@ export function Guide({
       return
     }
     void navigate({
-      to: '/guide/$route/$page',
-      params: sectionRoute(section),
+      ...sectionLink(section),
       search: node ? { node } : {},
     })
   }
@@ -202,8 +201,7 @@ export function Guide({
     setProgress(false)
     if (!data) return
     void navigate({
-      to: '/guide/$route/$page',
-      params: sectionRoute(data.sectionId),
+      ...sectionLink(data.sectionId),
       search: {},
     })
   }, [data, navigate])
@@ -499,8 +497,7 @@ export function Guide({
             return (
               <Link
                 key={r.id}
-                to="/guide/$route/$page"
-                params={sectionRoute(r.sections[0].sectionId)}
+                {...sectionLink(r.sections[0].sectionId)}
                 title={lookup(r.labelId, r.label)}
                 aria-current={isCurrent ? 'page' : undefined}
                 className={cn(
@@ -563,8 +560,7 @@ export function Guide({
                     return (
                       <Link
                         key={s.sectionId}
-                        to="/guide/$route/$page"
-                        params={sectionRoute(s.sectionId)}
+                        {...sectionLink(s.sectionId)}
                         title={lookup(s.titleId, s.title || s.sectionId)}
                         aria-current={isCurrent ? 'page' : undefined}
                         className={cn(

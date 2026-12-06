@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as GuideRouteIndexRouteImport } from './routes/guide/$route/index'
 import { Route as GuideRoutePageRouteImport } from './routes/guide/$route/$page'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuideRouteIndexRoute = GuideRouteIndexRouteImport.update({
+  id: '/guide/$route/',
+  path: '/guide/$route/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuideRoutePageRoute = GuideRoutePageRouteImport.update({
   id: '/guide/$route/$page',
   path: '/guide/$route/$page',
@@ -33,30 +39,34 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
+  '/guide/$route/': typeof GuideRouteIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
+  '/guide/$route': typeof GuideRouteIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
+  '/guide/$route/': typeof GuideRouteIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/guide/$route/$page'
+  fullPaths: '/' | '/about' | '/guide/$route/$page' | '/guide/$route/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/guide/$route/$page'
-  id: '__root__' | '/' | '/about' | '/guide/$route/$page'
+  to: '/' | '/about' | '/guide/$route/$page' | '/guide/$route'
+  id: '__root__' | '/' | '/about' | '/guide/$route/$page' | '/guide/$route/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   GuideRoutePageRoute: typeof GuideRoutePageRoute
+  GuideRouteIndexRoute: typeof GuideRouteIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guide/$route/': {
+      id: '/guide/$route/'
+      path: '/guide/$route'
+      fullPath: '/guide/$route/'
+      preLoaderRoute: typeof GuideRouteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guide/$route/$page': {
       id: '/guide/$route/$page'
       path: '/guide/$route/$page'
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   GuideRoutePageRoute: GuideRoutePageRoute,
+  GuideRouteIndexRoute: GuideRouteIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

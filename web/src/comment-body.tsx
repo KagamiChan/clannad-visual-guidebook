@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { EventIcon } from './icons'
 import { coreValue, m, type Lang } from './i18n'
-import { manifest, routeEntry, sectionRoute } from './manifest'
+import { manifest, routeEntry, sectionLink } from './manifest'
 import type { CommentTokenRef, GraphNode } from './types'
 
 type Comment = NonNullable<GraphNode['comment']>
@@ -115,8 +115,7 @@ export function CommentBody({
               return target ? (
                 <Link
                   key={i}
-                  to="/guide/$route/$page"
-                  params={sectionRoute(target.sectionId)}
+                  {...sectionLink(target.sectionId)}
                   search={target.node ? { node: target.node } : {}}
                   className={cn(
                     toneClass,
