@@ -741,8 +741,19 @@ if (messageCatalogs.size === LANGS.length) {
     }
   }
 
-  // Every compiled message referenced by the app must exist in the catalogs.
-  for (const relative of ['web/src/i18n.ts', 'web/src/main.tsx', 'web/src/chart.tsx']) {
+  // Every compiled message referenced by the maintained app must exist in the
+  // catalogs. Scan the current Guide and route modules, not the retired entry.
+  const uiSources = [
+    'web/src/i18n.ts',
+    'web/src/chart.tsx',
+    'web/src/Guide.tsx',
+    ...fs
+      .readdirSync(path.join(ROOT, 'web/src/routes'), { recursive: true })
+      .map((entry) => 'web/src/routes/' + String(entry).replace(/\\/g, '/'))
+      .filter((entry) => entry.endsWith('.tsx')),
+  ]
+  for (const relative of uiSources) {
+    check(fs.existsSync(path.join(ROOT, relative)), `missing maintained UI source ${relative}`)
     if (!fs.existsSync(path.join(ROOT, relative))) continue
     const source = fs.readFileSync(path.join(ROOT, relative), 'utf8')
     for (const match of source.matchAll(/\bm\.([a-z0-9_]+)\s*\(/g))

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useRouter } from '@tanstack/react-router'
+import {
+  Link,
+  useCanGoBack,
+  useHydrated,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router'
 import type { Section, GraphNode } from './types'
 import { Chart } from './chart'
 import './style.css'
@@ -419,12 +425,14 @@ export function Guide({
 }) {
   const navigate = useNavigate()
   const router = useRouter()
+  const hydrated = useHydrated()
+  const canGoBack = useCanGoBack()
+  const canBack = hydrated && canGoBack
   const [pendingLang, setPendingLang] = useState<Lang | null>(null)
   const [search, setSearch] = useState(''),
     [filter, setFilter] = useState(''),
     [menu, setMenu] = useState(false),
     [progress, setProgress] = useState(false)
-  const [canBack, setCanBack] = useState(false)
   const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
@@ -442,9 +450,6 @@ export function Guide({
   )
   const localizedText = useCallback((node: GraphNode) => node.text, [])
 
-  useEffect(() => {
-    setCanBack(router.history.canGoBack())
-  }, [router])
   useEffect(() => {
     if (!manual || !focus) return
     document.getElementById('entry-' + focus)?.scrollIntoView({ block: 'center' })

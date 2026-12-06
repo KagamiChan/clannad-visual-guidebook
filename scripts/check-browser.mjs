@@ -41,6 +41,21 @@ try {
   assert.ok((await page.locator('.node').count()) > 0)
   assert.ok((await page.locator('.chapter h1').innerText()).length > 0)
 
+  // The back control is router-reactive and absent for a first-time visitor.
+  const backButton = page.locator('.tools button').filter({ hasText: '返回上一处' })
+  assert.equal(await backButton.count(), 0, 'First visit must not offer browser back')
+  await page
+    .locator('.nav details')
+    .first()
+    .locator('a')
+    .filter({ hasText: '4月21日' })
+    .click()
+  await page.locator('.chapter h1').filter({ hasText: '4月21日' }).waitFor()
+  await backButton.waitFor()
+  await backButton.click()
+  await page.locator('.chapter h1').filter({ hasText: '4月14日' }).waitFor()
+  assert.equal(await backButton.count(), 0, 'Back state must update after returning')
+
   // Hydration is active: a search performed immediately after the cards
   // appear opens a drawer without waiting for a client-side data fetch.
   const input = page.getByRole('textbox', { name: '搜索攻略' })
@@ -427,6 +442,43 @@ try {
   assert.equal(await page.locator('.zoom button').last().innerText(), 'Fit')
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390)
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-mobile-en.png') })
+
+  // A rejected detail resource must surface a localized error, and retrying by
+  // full reload must recover at the same URL including the node search.
+  {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: 'reduce',
+    })
+    const retryPage = await context.newPage()
+    const retryErrors = []
+    retryPage.on('pageerror', (error) => retryErrors.push(error.message))
+    try {
+      await retryPage.goto(url + '/guide/public/12')
+      await retryPage.locator('.node').first().waitFor()
+      let failed = false
+      const nodeIndexChunk = /\/assets\/node-index-[^/]+\.js/
+      await retryPage.route(nodeIndexChunk, async (route) => {
+        if (failed) return route.continue()
+        failed = true
+        await route.abort('failed')
+      })
+      await retryPage.locator('[data-node="p12_box_22_0"] .node-main').click()
+      await retryPage.locator('.load-error').waitFor()
+      assert.ok(failed, 'The node index chunk must fail once')
+      const failedUrl = retryPage.url()
+      assert.match(failedUrl, /node=p12_box_22_0/)
+      assert.match(await retryPage.locator('.load-error').innerText(), /载入失败/)
+      await retryPage.unroute(nodeIndexChunk)
+      await retryPage.locator('.load-error button').click()
+      await retryPage.getByRole('heading', { name: '心跳☆高中' }).waitFor()
+      assert.equal(retryPage.url(), failedUrl)
+      assert.equal(await retryPage.locator('.load-error').count(), 0)
+      assert.deepEqual(retryErrors, [])
+    } finally {
+      await context.close()
+    }
+  }
 
   assert.deepEqual(errors, [])
   assert.ok(
