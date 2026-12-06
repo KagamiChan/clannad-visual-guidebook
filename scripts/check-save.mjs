@@ -26,12 +26,32 @@ const existing = ['p23_box_10_0', '光玉 5', '光玉 13', 'Master', 'FakeGF']
 assert.deepEqual(
   applySaveImport(existing, { inspectOnly: false, orbs: 2, events: ['64HIT'] }),
   ['p23_box_10_0', '光玉 5', '光玉 13', 'Master', 'FakeGF', '64HIT'],
-  'a lower orb count does not clear or pad manual orb marks',
+  'a save matching the manual orb total adds no orbs and keeps every key',
 )
 assert.deepEqual(
-  applySaveImport(['p23_box_10_0', '光玉 13'], { inspectOnly: false, orbs: 5, events: [] }),
-  ['p23_box_10_0', '光玉 13', '光玉 1', '光玉 2', '光玉 3', '光玉 4'],
-  'verified orbs are added up to the saved count without clearing manual marks',
+  applySaveImport(existing, { inspectOnly: false, orbs: 3, events: [] }),
+  ['p23_box_10_0', '光玉 5', '光玉 13', 'Master', 'FakeGF', '光玉 1'],
+  'a save with one more orb fills exactly one missing slot',
+)
+
+const syntheticG = new Array(120).fill(0)
+syntheticG[0] = 3
+syntheticG[22] = 1
+syntheticG[118] = 1
+const syntheticReport = describeSave({ kind: 'global', G: syntheticG })
+assert.deepEqual(
+  syntheticReport.import,
+  { inspectOnly: false, orbs: 3, events: ['Master', '64HIT'] },
+  'positive flags are extracted from synthetic G data',
+)
+assert.deepEqual(
+  syntheticReport.facts,
+  [
+    { key: 'orbs', value: '3' },
+    { key: 'master', value: 'true' },
+    { key: 'hit64', value: 'true' },
+  ],
+  'synthetic G values are reported as facts',
 )
 assert.deepEqual(
   applySaveImport(existing, { inspectOnly: false, events: [] }),
