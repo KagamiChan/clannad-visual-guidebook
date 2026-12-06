@@ -1,114 +1,52 @@
 # CLANNAD Visual Guidebook
 
-An interactive, searchable edition of the 2008 CLANNAD visual guidebook by
-Kamikey / KeyFC. The original DHTML guide is preserved byte-for-byte under
-`guidebook/`. The modern guide combines the original charts and editorial notes
-with verified choices from the Steam release. Readers can switch between
-Simplified Chinese, English and Japanese. The Japanese choice text comes from
-the Japanese column included in the Simplified Chinese Steam release.
+An interactive edition of Kamikey / KeyFC’s 2008 CLANNAD guide. Follow a route, inspect the conditions behind a choice, or mark a scene as visited. The guide supports Simplified Chinese, English and Japanese. Player choices use the wording of the Steam release. The Japanese choices come from the Japanese column shipped in the Simplified Chinese depot.
 
-See the [Steam script audit](docs/steam-script-audit.md) for the editions,
-evidence and route corrections, and the [proofreading report](docs/proofreading-report.md)
-for the original manuscript audit.
+## Reading the guide
 
-## Layout
+The common route has one chart per day. Personal routes continue across the original page boundaries. Special events, Fuko’s ending conditions and After Story’s graduation ceremony have their own charts. Use the contents or search to jump to a scene. A node’s detail panel includes its notes, options, conditions and links where applicable.
 
-| Path | Contents |
-| --- | --- |
-| `guidebook/` | Original guide (HTML/CSS/JS, page images). Read-only reference. |
-| `scripts/pipeline/` | VM extractor (`extract.mjs`), wire-network reconstruction, route/section assembly, validation and browser checks. |
-| `generated/pages/` | Per-page `VerifiedPageGraph` (nodes, edges, raw legacy geometry, corrections). |
-| `generated/guide/` | `manifest.json` (routes, indexes, search, legacy days) and `sections/*.json`. |
-| `generated/steam/` | Official choice bindings, editorial translations and localized menu data for each page. |
-| `web/` | React 19 + Vite front end. |
+A bookmark can identify a section and node, for example `/#section=public%2F12&node=p12_box_3_0`. Links to older sections, block anchors and `/day/04-20?anchor=p12_A` resolve to the corresponding place in the current guide. Reading progress is stored in the browser.
 
-## Commands
+## Development
 
 ```sh
 yarn install
-
-yarn convert:graph   # run the 69-page pipeline; a validation failure writes no output
-yarn check:pipeline  # prove the validation gates reject broken input
-yarn dev             # http://localhost:5173 (Vite dev server)
-yarn build           # convert + type-check + production build
-
-yarn check           # convert + validation self-check + web build
-yarn check:browser   # requires `yarn dev`; defaults to http://127.0.0.1:5173
+yarn dev             # Vite development server (compiles messages on demand)
+yarn i18n:compile    # regenerate web/src/paraglide from web/messages
+yarn validate        # validate guide data, locale chunks and UI messages
+yarn check:geometry  # verify chart card/edge/order geometry for all sections
+yarn build           # compile messages, type-check and build the web app
+yarn check           # validate data, verify chart geometry and build
+yarn check:browser   # run Playwright user-flow checks
+yarn check:chart     # run rendered card/edge/order and minimap checks
 ```
 
-`yarn check:browser` exercises search, comment/option display, progress
-persistence, board navigation, original contents entries, legacy URLs, node
-comment/jump actions, debug jump targets, mobile navigation and the side-by-side
-geometry overlay for the complex pages. Run it against the Vite **dev** server
-(`yarn dev`, default port 5173), not `vite preview`: the `/debug` route and the
-`/guidebook` middleware exist only in development.
+UI chrome is compiled by [Paraglide JS](https://paraglidejs.com) from
+`web/messages/*.json` through `web/project.inlang`. The generated
+`web/src/paraglide/` directory is not edited by hand. Locale selection is
+explicit: components pass the active `lang` to each compiled message function
+and to the guide-data loaders. There are no locale prefixes in the URL; the
+existing `/#section=…&node=…` bookmarks and `/day/…` redirects are unchanged.
+Only the active language's UI catalog and guide chunks are fetched at runtime.
+Each locale's UI chrome is its own chunk; switching language fetches only the
+new catalog before re-rendering.
 
-## Verification
+## Editing the guide
 
-- The VM runs only `guidebook/cvg.js` and `guidebook/Data/pageN.js` from fixed
-  repository paths; no external input reaches it. Each `Linkline` keeps its
-  original `Points` **and** `Lines` geometry in `generated/pages/*.json`.
-- P01 is split at the real second `HeaderBase` creation (not a row count) into
-  legend and 4月14日 prologue, preserving both header anchors.
-- Every `addClick` callback is parsed with a restricted literal parser and then
-  executed under a mocked `gotopage`/`gotolink`; a mismatch fails the build.
-  Jump titles are retained and all box/line targets are validated before
-  section assembly, reporting `pageNN.js` line, page, object and target.
-- `yarn convert:graph` prints the exact P00 / P01 legend / P01 prologue /
-  P02–68 / story / total table and stores it in `validation-report.json`
-  (`stats`). All 14 continuation ports are checked for unique reverse pairing
-  and for exact agreement with the final section stitching edges.
-- Visible geometry is re-audited from `Lines`: 2115 manuscript edges (5709
-  orthogonal segments) versus 2118 converted edges. Four manuscript-only
-  links (P42 and P57) and seven converted-only links (P21, P22, P42×2, P57×2, P61)
-  are allowed; P46/P59/P64 corrections already match the drawing.
-- The development overlay draws in-page `gotolink` dashed targets, links every
-  cross-page target/port in both directions with its target node, resolves an
-  anchorless `gotopage` to that page's entry node (P00→P01 legend, while
-  `p1_header2` reaches the P01 prologue), supports `?node=` / `?anchor=` focus,
-  separates direct, reconstructed, corrected and adjudicated edges, and sizes
-  its SVG to include every node, port, path and label (the sheet scrolls).
-- Option arrows reproduce the verified legacy bitmaps `Comment_Option[A]` (→)
-  and `Comment_Option[B]` (↓); both directions are valid choices (P2's `-吃`
-  and `-再继续谈话` are not "rejected" markers).
-- Nodes that carry both a comment and a jump show two separate actions on the
-  card (注释 / → Pn), so either can be opened without entering the other.
-- The main chart uses solid flow edges and brown dashed links only for `Board`
-  entries and event title badges; P48–P50 aside notes are rendered inside the
-  card, not as separate linked nodes.
-- The crossing statistic is summed from the wire network's existing crossing
-  gate, not maintained as a second hard-coded algorithm.
+| Path | Contents |
+| --- | --- |
+| `data/manifest.json` | Route and section index, navigation targets and legacy redirects. |
+| `data/sections/` | Language-independent charts, identified by route and section. |
+| `data/menus/pages/` | Choices in game order, their script serials, conditions, outcomes and variants. |
+| `data/provenance/` | Evidence for manuscript corrections and the audited Steam build. |
+| `data/locales/` | Chinese, English and Japanese guide text, menus and domain core values keyed by stable identities. |
+| `web/messages/` | Chinese, English and Japanese UI chrome catalogs compiled by Paraglide. |
+| `web/project.inlang/` | Inlang project settings for the message catalogs. |
+| `web/src/paraglide/` | Generated message functions and runtime; do not edit. |
+| `web/` | React and Vite application, chart layout and reader assets. |
+| `docs/` | English proofreading reports, game-script evidence and historical design notes. |
 
-## Data and corrections
+Keep node IDs stable when changing a chart. They identify translations, bookmarks and saved progress. Record evidence for corrections to the walkthrough in the English audit documentation.
 
-- Route → section groups live in `scripts/pipeline/routeCatalog.mjs`; pages are
-  never merged across routes.
-- Corrections to the manuscript are pinned to exact source calls in
-  `corrections.mjs` together with `pageNN.js:line`. A changed source fails the
-  build instead of silently reusing an override.
-- Accepted overrides: P46, P57 (×2), P59, P61, P64 (×2), P67, plus restored
-  missing exits on P21/P22. The P23 outcome correction is recorded separately under `nodeOverrides` in `generated/validation-report.json`.
-- The only accepted dead ends are the seven verified "仓库剧情" outcomes on P33;
-  they are listed explicitly in `validate.mjs`.
-- `yarn convert:graph` validates before writing, so a validation failure writes
-  no output. It then overwrites files in place with no transactional commit: an
-  interruption during the write phase can leave a mixed tree, so rerun the
-  pipeline. Section files the current run no longer produces are removed only
-  after the new set has been written.
-
-## URLs
-
-- Current: `/#section=public%2F12&node=p12_box_3_0`.
-- Legacy public links: `/day/04-20` and `/day/04-20?anchor=p12_A` are resolved
-  on load. An anchor wins; otherwise the best date-matching section opens and
-  the other same-day routes are offered in a banner. The address bar is
-  rewritten to the current form.
-
-## Notes
-
-- The [proofreading report](docs/proofreading-report.md) contains the 69-page audit, manuscript discrepancies and external walkthrough evidence. Other files in `docs/` are historical design notes. This README
-  describes the shipped architecture.
-- The `/debug/page/:page` overlay is development-only and loads the original
-  guide from `guidebook/` through the Vite dev server.
-- Guide text, artwork and the original layout remain the work of the original
-  authors; see the credits on the in-app 使用指南 page.
+The [Steam script audit](docs/steam-script-audit.md) identifies the editions, message serials and route conditions used to check the guide. The [proofreading report](docs/proofreading-report.md) records discrepancies found in the manuscript and the decisions made about them. Original author credits appear in the in-app guide. The original 2008 manuscript is retained locally as a legacy archive at [guidebook/index.html](guidebook/index.html); `archive/` keeps the later experimental copies and conversion scripts. The modern `data/` and `web/` build is independent of both and does not load them at runtime. The retired conversion pipeline and its generated files remain in [Git history](https://github.com/KagamiChan/clannad-visual-guidebook/tree/e77e6a657469445f8b8a3e8018171bbaa7261aed).

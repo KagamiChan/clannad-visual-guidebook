@@ -297,6 +297,15 @@ a:focus-visible {
   top: 18px;
   transform-origin: 0 0;
 }
+.canvas > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.canvas > svg path {
+  shape-rendering: geometricPrecision;
+}
 .node {
   position: absolute;
   width: 224px;
@@ -311,6 +320,8 @@ a:focus-visible {
   gap: 3px;
   background: #fffffa;
   line-height: 1.35;
+  overflow: visible;
+  z-index: 1;
 }
 .node.date,
 .node.quit {
@@ -423,6 +434,44 @@ a:focus-visible {
 .zoom button {
   border: 0;
 }
+.minimap {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 186px;
+  height: 142px;
+  z-index: 2;
+  background: #fffdf2ee;
+  border: 1px solid #b9c6b2;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px #354b3622;
+  cursor: crosshair;
+  touch-action: none;
+}
+.minimap:focus-visible {
+  outline: 3px solid #c17a25;
+  outline-offset: 2px;
+}
+.minimap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+}
+.minimap .minimap-view {
+  fill: #c1873922;
+  stroke: #b06f1f;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+@media (max-width: 760px) {
+  .minimap {
+    right: 10px;
+    bottom: 10px;
+    width: 132px;
+    height: 104px;
+  }
+}
 .drawer {
   position: fixed;
   z-index: 3;
@@ -531,6 +580,25 @@ a:focus-visible {
   background: #fffaf0;
   color: #6b5b40;
   font-size: 0.78rem;
+}
+.load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 12px 0;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid #a02c35;
+  background: #fff2ef;
+  color: #7e2c31;
+  font-size: 0.82rem;
+}
+.load-error button {
+  border-color: #c58b8f;
+  background: #fffaf9;
+  color: #7e2c31;
+  font-size: 0.78rem;
+  padding: 0.18rem 0.5rem;
 }
 .game-menu.referenced {
   border: 1px dashed #9d8bb5;
@@ -690,44 +758,6 @@ a:focus-visible {
   color: #7b8574;
   font-size: 0.72em;
 }
-.debug header {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 10px;
-  background: #e5ebde;
-}
-.comparison {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-.comparison h2 {
-  font-size: 1rem;
-  padding: 0 10px;
-}
-.sheet {
-  height: 82vh;
-  overflow: auto;
-  border: 1px solid #a1b19c;
-}
-.sheet iframe {
-  border: 0;
-}
-.debug details {
-  padding: 8px;
-}
-.debug-note {
-  margin: 6px 10px;
-  font-size: 0.85rem;
-}
-.debug g.focused rect {
-  stroke: #c18739 !important;
-  filter: drop-shadow(0 0 6px #c1873988);
-}
-.debug .golink:hover path {
-  stroke-width: 6;
-}
 @media (max-width: 760px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
@@ -798,12 +828,6 @@ a:focus-visible {
     max-height: 52dvh;
     border-top: 2px solid #849881;
     padding: 14px 22px;
-  }
-  .comparison {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sheet {
-    height: 37vh;
   }
   .chapter-title small {
     font-size: 10px;

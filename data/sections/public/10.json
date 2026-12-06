@@ -1,0 +1,1618 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "public/10",
+  "route": "public",
+  "titleId": "section.public/10.title",
+  "subtitle": "April 19th~Part 1",
+  "sourcePages": [
+    10,
+    11
+  ],
+  "nodes": [
+    {
+      "id": "p10_box_0_0",
+      "kind": "date",
+      "textId": "node.p10_box_0_0.text",
+      "dateRole": "entry",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_1_0",
+      "kind": "condition",
+      "textId": "node.p10_box_1_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_2_0",
+      "kind": "selection",
+      "textId": "node.p10_box_2_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_2_1",
+      "kind": "selection",
+      "textId": "node.p10_box_2_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "labelId": "node.p10_box_2_1.badge.0.label",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_3_0",
+      "kind": "selection",
+      "textId": "node.p10_box_3_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_4_0",
+      "kind": "option",
+      "textId": "node.p10_box_4_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "labelId": "node.p10_box_4_0.badge.0.label",
+          "key": "tomoyo"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_4_1",
+      "kind": "option",
+      "textId": "node.p10_box_4_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "labelId": "node.p10_box_4_1.badge.0.label",
+          "key": "tomoyo"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_5_0",
+      "kind": "condition",
+      "textId": "node.p10_box_5_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "titleId": "node.p10_box_5_0.comment.title",
+        "summaryId": "node.p10_box_5_0.comment.summary",
+        "cautionId": "node.p10_box_5_0.comment.caution",
+        "eventNoteId": "node.p10_box_5_0.comment.eventNote",
+        "selectTokens": [
+          {
+            "textId": "node.p10_box_5_0.comment.token.0"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_5_0.comment.token.1"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.2"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_5_0.comment.token.3"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.4"
+          },
+          {
+            "color": "red",
+            "textId": "node.p10_box_5_0.comment.token.5"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.6"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_5_0.comment.token.7"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.8"
+          },
+          {
+            "color": "red",
+            "textId": "node.p10_box_5_0.comment.token.9"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.10"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_5_0.comment.token.11"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.12"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_5_0.comment.token.13"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.14"
+          },
+          {
+            "color": "red",
+            "textId": "node.p10_box_5_0.comment.token.15"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.16"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_5_0.comment.token.17"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.18"
+          },
+          {
+            "color": "red",
+            "textId": "node.p10_box_5_0.comment.token.19"
+          },
+          {
+            "textId": "node.p10_box_5_0.comment.token.20"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      }
+    },
+    {
+      "id": "p10_box_6_0",
+      "kind": "selection",
+      "textId": "node.p10_box_6_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_6_1",
+      "kind": "selection",
+      "textId": "node.p10_box_6_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_7_0",
+      "kind": "selection",
+      "textId": "node.p10_box_7_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_7_1",
+      "kind": "selection",
+      "textId": "node.p10_box_7_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "2",
+        "titleId": "node.p10_box_7_1.comment.title",
+        "summaryId": "node.p10_box_7_1.comment.summary",
+        "cautionId": "node.p10_box_7_1.comment.caution",
+        "eventNoteId": "node.p10_box_7_1.comment.eventNote",
+        "selectTokens": [],
+        "events": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "textId": "node.p10_box_7_1.comment.option.0.0"
+              }
+            ],
+            "events": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNoteId": "node.p10_box_7_1.comment.option.0.eventNote"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p10_box_8_1",
+      "kind": "option",
+      "textId": "node.p10_box_8_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_8_0",
+      "kind": "option",
+      "textId": "node.p10_box_8_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_8_2",
+      "kind": "option",
+      "textId": "node.p10_box_8_2.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_8_3",
+      "kind": "option",
+      "textId": "node.p10_box_8_3.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_10_0",
+      "kind": "condition",
+      "textId": "node.p10_box_10_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "3",
+        "titleId": "node.p10_box_10_0.comment.title",
+        "summaryId": "node.p10_box_10_0.comment.summary",
+        "cautionId": "node.p10_box_10_0.comment.caution",
+        "eventNoteId": "node.p10_box_10_0.comment.eventNote",
+        "selectTokens": [
+          {
+            "color": "blue",
+            "textId": "node.p10_box_10_0.comment.token.0"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.1"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_10_0.comment.token.2"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.3"
+          },
+          {
+            "color": "red",
+            "textId": "node.p10_box_10_0.comment.token.4"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.5"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_10_0.comment.token.6"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.7"
+          },
+          {
+            "color": "red",
+            "textId": "node.p10_box_10_0.comment.token.8"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.9"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_10_0.comment.token.10"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.11"
+          },
+          {
+            "color": "blue",
+            "textId": "node.p10_box_10_0.comment.token.12"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.13"
+          },
+          {
+            "color": "red",
+            "textId": "node.p10_box_10_0.comment.token.14"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.15"
+          },
+          {
+            "color": "red",
+            "textId": "node.p10_box_10_0.comment.token.16"
+          },
+          {
+            "textId": "node.p10_box_10_0.comment.token.17"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      }
+    },
+    {
+      "id": "p10_box_11_0",
+      "kind": "selection",
+      "textId": "node.p10_box_11_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_11_1",
+      "kind": "selection",
+      "textId": "node.p10_box_11_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_12_0",
+      "kind": "selection",
+      "textId": "node.p10_box_12_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_12_1",
+      "kind": "selection",
+      "textId": "node.p10_box_12_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_13_0",
+      "kind": "selection",
+      "textId": "node.p10_box_13_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "4",
+        "titleId": "node.p10_box_13_0.comment.title",
+        "summaryId": "node.p10_box_13_0.comment.summary",
+        "cautionId": "node.p10_box_13_0.comment.caution",
+        "eventNoteId": "node.p10_box_13_0.comment.eventNote",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "textId": "node.p10_box_13_0.comment.option.0.0"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNoteId": "node.p10_box_13_0.comment.option.0.eventNote"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p10_box_14_0",
+      "kind": "option",
+      "textId": "node.p10_box_14_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_14_1",
+      "kind": "option",
+      "textId": "node.p10_box_14_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_15_0",
+      "kind": "selection",
+      "textId": "node.p10_box_15_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "5",
+        "titleId": "node.p10_box_15_0.comment.title",
+        "summaryId": "node.p10_box_15_0.comment.summary",
+        "cautionId": "node.p10_box_15_0.comment.caution",
+        "eventNoteId": "node.p10_box_15_0.comment.eventNote",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "textId": "node.p10_box_15_0.comment.option.0.0"
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNoteId": "node.p10_box_15_0.comment.option.0.eventNote"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p10_box_16_1",
+      "kind": "option",
+      "textId": "node.p10_box_16_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_16_0",
+      "kind": "option",
+      "textId": "node.p10_box_16_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_17_0",
+      "kind": "option",
+      "textId": "node.p10_box_17_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p10_box_18_0",
+      "kind": "date",
+      "textId": "node.p10_box_18_0.text",
+      "dateRole": "exit",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 12,
+          "line": 163,
+          "clickLine": 163,
+          "target": {
+            "sectionId": "public/12",
+            "nodeId": "p12_box_0_0",
+            "page": 12
+          },
+          "internal": false
+        }
+      ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "page": 10,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_0_1",
+      "kind": "condition",
+      "textId": "node.p11_box_0_1.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_1_0",
+      "kind": "selection",
+      "textId": "node.p11_box_1_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "untrigger",
+          "labelId": "node.p11_box_1_0.badge.0.label",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_1_1",
+      "kind": "selection",
+      "textId": "node.p11_box_1_1.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_2_0",
+      "kind": "condition",
+      "textId": "node.p11_box_2_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_3_0",
+      "kind": "selection",
+      "textId": "node.p11_box_3_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_3_1",
+      "kind": "selection",
+      "textId": "node.p11_box_3_1.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_4_0",
+      "kind": "selection",
+      "textId": "node.p11_box_4_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "6",
+        "titleId": "node.p11_box_4_0.comment.title",
+        "summaryId": "node.p11_box_4_0.comment.summary",
+        "cautionId": "node.p11_box_4_0.comment.caution",
+        "eventNoteId": "node.p11_box_4_0.comment.eventNote",
+        "selectTokens": [
+          {
+            "textId": "node.p11_box_4_0.comment.token.0"
+          },
+          {
+            "color": "red",
+            "textId": "node.p11_box_4_0.comment.token.1"
+          },
+          {
+            "textId": "node.p11_box_4_0.comment.token.2"
+          },
+          {
+            "color": "red",
+            "textId": "node.p11_box_4_0.comment.token.3"
+          },
+          {
+            "textId": "node.p11_box_4_0.comment.token.4"
+          },
+          {
+            "color": "red",
+            "textId": "node.p11_box_4_0.comment.token.5"
+          },
+          {
+            "textId": "node.p11_box_4_0.comment.token.6"
+          },
+          {
+            "color": "red",
+            "textId": "node.p11_box_4_0.comment.token.7"
+          },
+          {
+            "textId": "node.p11_box_4_0.comment.token.8"
+          },
+          {
+            "color": "red",
+            "textId": "node.p11_box_4_0.comment.token.9"
+          },
+          {
+            "textId": "node.p11_box_4_0.comment.token.10"
+          },
+          {
+            "color": "red",
+            "textId": "node.p11_box_4_0.comment.token.11"
+          },
+          {
+            "textId": "node.p11_box_4_0.comment.token.12"
+          }
+        ],
+        "events": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "textId": "node.p11_box_4_0.comment.option.0.0"
+              }
+            ],
+            "events": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNoteId": "node.p11_box_4_0.comment.option.0.eventNote"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p11_box_5_1",
+      "kind": "option",
+      "textId": "node.p11_box_5_1.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_5_0",
+      "kind": "option",
+      "textId": "node.p11_box_5_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_5_2",
+      "kind": "option",
+      "textId": "node.p11_box_5_2.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_6_0",
+      "kind": "condition",
+      "textId": "node.p11_box_6_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_7_0",
+      "kind": "selection",
+      "textId": "node.p11_box_7_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "untrigger",
+          "labelId": "node.p11_box_7_0.badge.0.label",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_7_1",
+      "kind": "selection",
+      "textId": "node.p11_box_7_1.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_8_0",
+      "kind": "selection",
+      "textId": "node.p11_box_8_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_9_1",
+      "kind": "option",
+      "textId": "node.p11_box_9_1.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "enter",
+          "labelId": "node.p11_box_9_1.badge.0.label",
+          "key": "kappei"
+        },
+        {
+          "side": "right",
+          "effect": "exit",
+          "labelId": "node.p11_box_9_1.badge.1.label",
+          "key": "yukine"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_9_0",
+      "kind": "option",
+      "textId": "node.p11_box_9_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "labelId": "node.p11_box_9_0.badge.0.label",
+          "key": "yukine"
+        },
+        {
+          "side": "left",
+          "effect": "exit",
+          "labelId": "node.p11_box_9_0.badge.1.label",
+          "key": "kappei"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_10_0",
+      "kind": "selection",
+      "textId": "node.p11_box_10_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_11_1",
+      "kind": "option",
+      "textId": "node.p11_box_11_1.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_11_0",
+      "kind": "option",
+      "textId": "node.p11_box_11_0.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p11_box_11_2",
+      "kind": "option",
+      "textId": "node.p11_box_11_2.text",
+      "boardId": "p11_board_0",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 11,
+      "routeBadges": [],
+      "asideNoteIds": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "p10_box_0_0-p10_box_1_0",
+      "from": "p10_box_0_0",
+      "to": "p10_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_1_0-p10_box_2_0",
+      "from": "p10_box_1_0",
+      "to": "p10_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_1_0-p10_box_2_1",
+      "from": "p10_box_1_0",
+      "to": "p10_box_2_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_2_0-p10_box_3_0",
+      "from": "p10_box_2_0",
+      "to": "p10_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_2_1-p10_box_5_0",
+      "from": "p10_box_2_1",
+      "to": "p10_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_3_0-p10_box_4_0",
+      "from": "p10_box_3_0",
+      "to": "p10_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_3_0-p10_box_4_1",
+      "from": "p10_box_3_0",
+      "to": "p10_box_4_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_4_0-p10_box_5_0",
+      "from": "p10_box_4_0",
+      "to": "p10_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_4_1-p10_box_5_0",
+      "from": "p10_box_4_1",
+      "to": "p10_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_5_0-p10_box_6_0",
+      "from": "p10_box_5_0",
+      "to": "p10_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_5_0-p10_box_6_1",
+      "from": "p10_box_5_0",
+      "to": "p10_box_6_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_6_0-p10_box_7_0",
+      "from": "p10_box_6_0",
+      "to": "p10_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_6_1-p10_box_7_1",
+      "from": "p10_box_6_1",
+      "to": "p10_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_7_0-p10_box_8_0",
+      "from": "p10_box_7_0",
+      "to": "p10_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_7_0-p10_box_8_1",
+      "from": "p10_box_7_0",
+      "to": "p10_box_8_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_7_1-p10_box_8_2",
+      "from": "p10_box_7_1",
+      "to": "p10_box_8_2",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_7_1-p10_box_8_3",
+      "from": "p10_box_7_1",
+      "to": "p10_box_8_3",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_8_0-p10_box_10_0",
+      "from": "p10_box_8_0",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_8_1-p10_box_10_0",
+      "from": "p10_box_8_1",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_8_3-p10_box_10_0",
+      "from": "p10_box_8_3",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_10_0-p10_box_11_0",
+      "from": "p10_box_10_0",
+      "to": "p10_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_10_0-p10_box_11_1",
+      "from": "p10_box_10_0",
+      "to": "p10_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_11_0-p10_box_12_0",
+      "from": "p10_box_11_0",
+      "to": "p10_box_12_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_11_0-p10_box_12_1",
+      "from": "p10_box_11_0",
+      "to": "p10_box_12_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_11_1-p10_box_17_0",
+      "from": "p10_box_11_1",
+      "to": "p10_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_12_0-p10_box_13_0",
+      "from": "p10_box_12_0",
+      "to": "p10_box_13_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_12_1-p10_box_15_0",
+      "from": "p10_box_12_1",
+      "to": "p10_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_13_0-p10_box_14_0",
+      "from": "p10_box_13_0",
+      "to": "p10_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_13_0-p10_box_14_1",
+      "from": "p10_box_13_0",
+      "to": "p10_box_14_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_14_0-p10_box_15_0",
+      "from": "p10_box_14_0",
+      "to": "p10_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_14_1-p10_box_15_0",
+      "from": "p10_box_14_1",
+      "to": "p10_box_15_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_15_0-p10_box_16_0",
+      "from": "p10_box_15_0",
+      "to": "p10_box_16_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_15_0-p10_box_16_1",
+      "from": "p10_box_15_0",
+      "to": "p10_box_16_1",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_16_0-p10_box_17_0",
+      "from": "p10_box_16_0",
+      "to": "p10_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_16_1-p10_box_17_0",
+      "from": "p10_box_16_1",
+      "to": "p10_box_17_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_17_0-p10_box_18_0",
+      "from": "p10_box_17_0",
+      "to": "p10_box_18_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_0_1-p11_box_1_1",
+      "from": "p11_box_0_1",
+      "to": "p11_box_1_1",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_0_1-p11_box_1_0",
+      "from": "p11_box_0_1",
+      "to": "p11_box_1_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_1_0-p11_box_4_0",
+      "from": "p11_box_1_0",
+      "to": "p11_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_1_1-p11_box_2_0",
+      "from": "p11_box_1_1",
+      "to": "p11_box_2_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_2_0-p11_box_3_0",
+      "from": "p11_box_2_0",
+      "to": "p11_box_3_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_2_0-p11_box_3_1",
+      "from": "p11_box_2_0",
+      "to": "p11_box_3_1",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_3_0-p11_box_4_0",
+      "from": "p11_box_3_0",
+      "to": "p11_box_4_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_3_1-p11_box_10_0",
+      "from": "p11_box_3_1",
+      "to": "p11_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_4_0-p11_box_5_1",
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_4_0-p11_box_5_0",
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_4_0-p11_box_5_2",
+      "from": "p11_box_4_0",
+      "to": "p11_box_5_2",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_5_2-p11_box_6_0",
+      "from": "p11_box_5_2",
+      "to": "p11_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_6_0-p11_box_7_0",
+      "from": "p11_box_6_0",
+      "to": "p11_box_7_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_6_0-p11_box_7_1",
+      "from": "p11_box_6_0",
+      "to": "p11_box_7_1",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_7_0-p11_box_8_0",
+      "from": "p11_box_7_0",
+      "to": "p11_box_8_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_8_0-p11_box_9_0",
+      "from": "p11_box_8_0",
+      "to": "p11_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_8_0-p11_box_9_1",
+      "from": "p11_box_8_0",
+      "to": "p11_box_9_1",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_10_0-p11_box_11_2",
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_2",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_10_0-p11_box_11_1",
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_1",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_10_0-p11_box_11_0",
+      "from": "p11_box_10_0",
+      "to": "p11_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p10_box_8_2-p11_box_0_1",
+      "from": "p10_box_8_2",
+      "to": "p11_box_0_1",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_7_1-p10_box_10_0",
+      "from": "p11_box_7_1",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_9_1-p10_box_10_0",
+      "from": "p11_box_9_1",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_9_0-p10_box_10_0",
+      "from": "p11_box_9_0",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_5_0-p10_box_10_0",
+      "from": "p11_box_5_0",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_5_1-p10_box_10_0",
+      "from": "p11_box_5_1",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_11_0-p10_box_10_0",
+      "from": "p11_box_11_0",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_11_1-p10_box_10_0",
+      "from": "p11_box_11_1",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p11_box_11_2-p10_box_10_0",
+      "from": "p11_box_11_2",
+      "to": "p10_box_10_0",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [
+    {
+      "boardId": "p11_board_0",
+      "y1": 190,
+      "y2": 1270,
+      "labelId": "subgraph.p11_board_0.label",
+      "anchor": "p11_A",
+      "members": [
+        "p11_box_0_1",
+        "p11_box_1_0",
+        "p11_box_1_1",
+        "p11_box_2_0",
+        "p11_box_3_0",
+        "p11_box_3_1",
+        "p11_box_4_0",
+        "p11_box_5_0",
+        "p11_box_5_1",
+        "p11_box_5_2",
+        "p11_box_6_0",
+        "p11_box_7_0",
+        "p11_box_7_1",
+        "p11_box_8_0",
+        "p11_box_9_0",
+        "p11_box_9_1",
+        "p11_box_10_0",
+        "p11_box_11_0",
+        "p11_box_11_1",
+        "p11_box_11_2"
+      ],
+      "entries": [
+        "p11_box_0_1"
+      ],
+      "inlined": true
+    }
+  ],
+  "externalJumps": [
+    {
+      "from": "p10_box_18_0",
+      "kind": "gotopage",
+      "toPage": 12,
+      "line": 163,
+      "clickLine": 163,
+      "target": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_0_0",
+        "page": 12
+      }
+    }
+  ],
+  "dateMilestones": [
+    "p10_box_0_0",
+    "p10_box_18_0"
+  ]
+}

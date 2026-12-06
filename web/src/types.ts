@@ -5,10 +5,7 @@ export type PageJump = {
   toAnchor?: string
   line?: number
   clickLine?: number
-  title?: string
-  disabled?: boolean
-  disabledBy?: string
-  disabledReason?: string
+  internal?: boolean
 }
 export type GraphNode = {
   id: string
@@ -20,25 +17,9 @@ export type GraphNode = {
   attachedTo?: string
   asideNotes?: string[]
   anchors: string[]
-  routeBadges: { side: string; label: string; effect: string }[]
+  routeBadges: { side: string; key: string; label: string; effect: string }[]
   jumps: (PageJump & { target: { sectionId: string; nodeId: string; page: number } })[]
   terminal?: boolean
-  originalText?: string
-  originalTooltip?: string
-  override?: {
-    id: string
-    text: string
-    kind: string
-    source: string
-    evidence: string
-    edition?: string
-    sources?: string[]
-    boundary?: string
-    reason: string
-    originalText: string
-    originalKind: string
-    originalTooltip?: string
-  }
   comment?: {
     number: string
     title: string
@@ -60,9 +41,6 @@ export type Edge = {
   from: string
   to: string
   source: string
-  adjudicated?: boolean
-  correction?: string
-  legacySegments?: Pt[]
 }
 export type Section = {
   sectionId: string
@@ -74,69 +52,74 @@ export type Section = {
   edges: Edge[]
   subgraphs: { boardId: string; label?: string; anchor?: string; members: string[] }[]
 }
+
+// Stored graph nodes refer to text in the matching section locale.
+export type NeutralComment = {
+  number: string
+  titleId: string
+  summaryId: string
+  cautionId: string
+  eventNoteId: string
+  selectTokens: { color?: string; textId: string }[]
+  events: boolean[]
+  optionGroups: {
+    choices: { style: string; textId: string }[]
+    events: boolean[]
+    eventNoteId: string
+  }[]
+  sharedFrom?: string
+}
+export type NeutralNode = Omit<GraphNode, 'text' | 'asideNotes' | 'routeBadges' | 'comment'> & {
+  textId: string
+  routeBadges: { side: string; effect: string; labelId: string; key: string }[]
+  asideNoteIds: string[]
+  comment?: NeutralComment
+}
+export type NeutralSection = Omit<Section, 'title' | 'nodes' | 'subgraphs'> & {
+  schemaVersion: number
+  titleId: string
+  nodes: NeutralNode[]
+  subgraphs: { boardId: string; anchor?: string; members: string[]; labelId: string }[]
+}
+
+export type LegacyRedirectTarget = { sectionId: string; nodeId?: string; page?: number }
+export type LegacyRedirects = {
+  sections: Record<string, LegacyRedirectTarget>
+  nodes: Record<string, LegacyRedirectTarget>
+  progress: Record<string, string>
+  anchors: Record<string, LegacyRedirectTarget>
+}
+
 export type Manifest = {
+  schemaVersion?: number
+  build?: {
+    appId: string
+    buildId: string
+    sourceLocale: string
+    japaneseSource?: string
+    englishSource?: string
+    note?: string
+    coverage?: Record<string, unknown>
+  }
   routes: {
     id: string
-    label: string
-    sections: { sectionId: string; title: string; sourcePages: number[] }[]
+    label?: string
+    labelId?: string
+    sections: { sectionId: string; title?: string; titleId?: string; sourcePages: number[] }[]
   }[]
   anchorIndex: Record<string, { nodeId: string; sectionId: string; page: number }>
   pageIndex: Record<number, string>
   pageEntry: Record<number, string | null>
-  legacyDays: Record<string, { label: string; candidates: string[] }>
-  searchIndex: { sectionId: string; nodeId: string; text: string; keywords: string }[]
-  legendHeader?: {
-    route: string
-    routeC: string
-    routeE: string
-    dateC: string
-    dateE: string
+  legacyDays: Record<string, { label?: string; labelId?: string; candidates: string[] }>
+  legacyRedirects: LegacyRedirects
+  assets?: {
+    root: string
+    eventIconPattern?: string
+    routeIconPattern?: string
+    eventMarks?: string[]
+    routeIcons?: Record<string, string>
+    creditLogos?: { key: string; file: string; match: string }[]
+    files?: { path: string; sha256: string }[]
   }
+  counts?: Record<string, number>
 }
-export type LegacyNode = Omit<GraphNode, 'page' | 'jumps'> & {
-  page?: number
-  jumps: PageJump[]
-  legacyRect: { x: number; y: number; width: number; height: number }
-}
-export type LegacyPage = {
-  page: number
-  header: { dateC: string }
-  nodes: LegacyNode[]
-  metadataNodes: LegacyNode[]
-  headerAnchors: string[]
-  edges: Edge[]
-  boundaries: { direction: string; point: Pt; connections: { nodeId: string; path: Pt[] }[] }[]
-  continuations: {
-    connections: { nodeId: string; path: Pt[] }[]
-    direction: string
-    point: Pt
-    targetPage: number
-    targetNodeIds?: string[]
-    connectedNodeIds: string[]
-  }[]
-  boards: { y1: number; y2: number; boardId: string }[]
-  corrections: {
-    from: string
-    to: string
-    added?: boolean
-    correctedFrom: string | null
-    source?: string
-  }[]
-  nodeOverrides?: {
-    page: number
-    id: string
-    text: string
-    kind: string
-    source: string
-    evidence: string
-    edition?: string
-    sources?: string[]
-    boundary?: string
-    reason: string
-    originalText: string
-    originalKind: string
-    originalTooltip?: string
-    originalJumps: PageJump[]
-  }[]
-}
-
