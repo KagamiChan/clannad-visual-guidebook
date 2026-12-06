@@ -239,9 +239,9 @@ export function Chart({
           ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number]
           : []),
         ...(node.conditionRef && conditionRefLabel
-          ? [conditionRefLabel(node.conditionRef) + ' ↗']
+          ? [conditionRefLabel(node.conditionRef)]
           : []),
-        ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jumpLabel(jump) + ' ↗')),
+        ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jumpLabel(jump))),
       ]
       return { meta: '', title: textOf(node), badges: [...badges, ...eventLabels], asides, actions }
     },
