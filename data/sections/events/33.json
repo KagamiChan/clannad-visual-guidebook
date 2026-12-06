@@ -215,7 +215,12 @@
           },
           {
             "color": "blue",
-            "textId": "node.p33_box_6_0.comment.token.2"
+            "textId": "node.p33_box_6_0.comment.token.2",
+            "ref": {
+              "kind": "node",
+              "sectionId": "events/32",
+              "nodeId": "p32_box_10_1"
+            }
           },
           {
             "textId": "node.p33_box_6_0.comment.token.3"
@@ -229,14 +234,24 @@
           },
           {
             "color": "blue",
-            "textId": "node.p33_box_6_0.comment.token.6"
+            "textId": "node.p33_box_6_0.comment.token.6",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/3",
+              "nodeId": "p4_box_6_0"
+            }
           },
           {
             "textId": "node.p33_box_6_0.comment.token.7"
           },
           {
             "color": "red",
-            "textId": "node.p33_box_6_0.comment.token.8"
+            "textId": "node.p33_box_6_0.comment.token.8",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/3",
+              "nodeId": "p4_box_7_1"
+            }
           },
           {
             "textId": "node.p33_box_6_0.comment.token.9"

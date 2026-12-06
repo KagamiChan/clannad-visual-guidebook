@@ -628,6 +628,14 @@
 .blue {
   color: #2c5b94;
 }
+.token-ref {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 1px;
+}
+.token-ref:hover {
+  text-decoration-style: solid;
+}
 .node i.untrigger {
   background: #e3ecfa;
 }
