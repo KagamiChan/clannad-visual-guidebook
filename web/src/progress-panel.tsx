@@ -57,9 +57,9 @@ export function ProgressPanel({
 
   return (
     <div className="flex flex-col">
-      <div>
+      <div className="pr-10">
         <small className="text-xs text-muted-foreground">{m.ui_progress({}, { locale: lang })}</small>
-        <h2 className="mt-1.5 mb-2.5 text-[1.35rem] font-semibold leading-tight text-foreground">
+        <h2 className="mt-1 mb-2 text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-[#1a332b]">
           {m.ui_progress_title({}, { locale: lang })}
         </h2>
         <p className="mb-0 inline-block rounded-full bg-[#edf2e6] px-2.5 py-0.5 text-xs font-medium text-[#365645]">
@@ -253,7 +253,7 @@ export function ProgressPanel({
               max={13}
               step={1}
               value={orbCount}
-              className="h-7 w-14 rounded border border-border bg-background px-1.5 text-center font-semibold tabular-nums text-foreground"
+              className="h-7 w-14 rounded border border-border bg-background px-1.5 text-center font-semibold tabular-nums text-foreground [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               aria-label={m.ui_light_orbs_count_label({}, { locale: lang })}
               aria-describedby="orb-count-hint"
               onChange={(event) => {
@@ -292,9 +292,14 @@ export function ProgressPanel({
       </section>
 
       <section className="mt-4 border-t border-[#d9dfd0] pt-3.5">
-        <h3 className="m-0 mb-2 text-[0.84rem] font-semibold text-[#486447]">
-          {m.ui_special_events({}, { locale: lang })}
-        </h3>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3 className="m-0 text-[0.84rem] font-semibold text-[#486447]">
+            {m.ui_special_events({}, { locale: lang })}
+          </h3>
+          <span className="text-xs font-semibold tabular-nums text-muted-foreground" aria-hidden="true">
+            {marks.filter((mark) => checkedKeys.includes(mark)).length} / {marks.length}
+          </span>
+        </div>
         <div className="grid grid-cols-1 gap-1.5">
           {marks.map((mark) => {
             const active = checkedKeys.includes(mark)

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAtom } from 'jotai'
-import { BookOpen, ChevronRight, Info, ListChecks, Menu, Search } from 'lucide-react'
+import { BookOpen, ChevronRight, Circle, Info, ListChecks, Menu, Minus, Plus, Search, X } from 'lucide-react'
 import {
   Link,
   useCanGoBack,
@@ -8,6 +8,7 @@ import {
   useNavigate,
   useRouter,
 } from '@tanstack/react-router'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SideSheet } from '@/components/ui/sheet'
@@ -82,6 +83,33 @@ function linkify(line: string) {
     ),
   )
 }
+function parseCreditRows(lines: string[]): { role: string; members: string[] }[] {
+  const rows: { role: string; members: string[] }[] = []
+  for (const raw of lines) {
+    const trimmed = raw.trim()
+    if (!trimmed) continue
+    if (/^[\u4e00-\u9fff]\s+[\u4e00-\u9fff]$/.test(trimmed)) {
+      rows.push({ role: trimmed.replace(/\s+/g, ''), members: [] })
+      continue
+    }
+    if (/^\s{4,}/.test(raw) && rows.length > 0 && !/[\u3000\s]{2,}/.test(trimmed)) {
+      rows[rows.length - 1].members.push(trimmed)
+      continue
+    }
+    const match = trimmed.match(/^([^\s]+(?:\s+[^\s]+)?)\s{2,}(.+)$/)
+    if (match && !/^https?:\/\//.test(trimmed)) {
+      rows.push({ role: match[1].replace(/\s+/g, ''), members: [match[2].trim()] })
+    } else if (rows.length > 0 && /^https?:\/\//.test(trimmed)) {
+      rows[rows.length - 1].members.push(trimmed)
+    } else if (rows.length > 0 && /^\s+/.test(raw)) {
+      rows[rows.length - 1].members.push(trimmed)
+    } else {
+      rows.push({ role: '', members: [trimmed] })
+    }
+  }
+  return rows
+}
+
 export function Guide({
   lang,
   section: data,
@@ -331,9 +359,12 @@ export function Guide({
   const docs = searchCache[lang]
   const matched = docs ? searchDocs(docs, search) : []
   const results = matched.slice(0, resultLimit)
-  const creditLines = about?.credits
-    ? about.credits.text.split('\n').filter((line) => line.trim())
-    : []
+  const creditRows = useMemo(() => {
+    const lines = about?.credits
+      ? about.credits.text.split('\n').filter((line) => line.trim())
+      : []
+    return parseCreditRows(lines)
+  }, [about])
   const placedCreditLogos = new Set<string>()
   const creditLogoAlt = {
     kami: m.ui_credits_logos_kami({}, { locale: lang }),
@@ -342,27 +373,27 @@ export function Guide({
   }
 
   return (
-    <div className="app grid h-dvh grid-cols-[248px_minmax(0,1fr)] grid-rows-[62px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(365px,34vw)] max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:grid-rows-[104px_minmax(0,1fr)]">
+    <div className="app grid h-dvh grid-cols-[248px_minmax(0,1fr)] grid-rows-[62px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(365px,34vw)] max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:grid-rows-[auto_minmax(0,1fr)]">
       <a
         className="skip-link fixed top-2 left-2 z-50 -translate-y-[200%] rounded border border-[#c5cfc1] bg-[#fffdf2] px-3 py-[7px] text-[#233b31] no-underline focus:translate-y-0"
         href="#main"
       >
         {m.ui_skip({}, { locale: lang })}
       </a>
-      <header className="mast z-[4] col-span-full flex items-center gap-5 border-b border-[#d6ad56]/35 bg-[linear-gradient(180deg,#23473d_0%,var(--bg-mast)_100%)] px-6 text-[#fffdf2] shadow-[0_2px_10px_rgba(18,40,33,0.14)] max-[760px]:h-[104px] max-[760px]:flex-wrap max-[760px]:content-center max-[760px]:gap-x-2 max-[760px]:gap-y-1.5 max-[760px]:px-2.5 max-[760px]:py-1.5">
+      <header className="mast z-[4] col-span-full flex items-center gap-4 border-b border-[#d6ad56]/35 bg-[linear-gradient(180deg,#23473d_0%,var(--bg-mast)_100%)] px-6 text-[#fffdf2] shadow-[0_2px_10px_rgba(18,40,33,0.14)] max-[760px]:flex-wrap max-[760px]:gap-x-2 max-[760px]:gap-y-2 max-[760px]:px-3 max-[760px]:py-2.5">
         <Button
           variant="mast"
           size="sm"
-          className="menu hidden max-[760px]:inline-flex max-[760px]:px-1.5 max-[760px]:py-1 max-[760px]:text-[0.78rem]"
+          className="menu hidden max-[760px]:inline-flex max-[760px]:h-8 max-[760px]:px-2 max-[760px]:text-[0.78rem]"
           onClick={() => setMenu(!menu)}
           aria-expanded={menu}
         >
           <Menu size={16} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_menu({}, { locale: lang })}</span>
+          <span className="max-[420px]:sr-only">{m.ui_menu({}, { locale: lang })}</span>
         </Button>
         <Link
           to="/"
-          className="brand whitespace-nowrap font-[Georgia,serif] text-[1.65rem] font-semibold tracking-[0.08em] no-underline max-[760px]:text-[1.05rem]"
+          className="brand whitespace-nowrap font-[Georgia,serif] text-[1.6rem] font-semibold tracking-[0.08em] no-underline max-[760px]:mr-auto max-[760px]:text-[1.15rem]"
         >
           CLANNAD{' '}
           <span className="text-[0.85rem] tracking-[0.14em] max-[760px]:hidden">
@@ -380,7 +411,7 @@ export function Guide({
             aria-hidden="true"
           />
           <input
-            className="w-full rounded-md border border-[#698577] bg-[#335749] py-[0.48rem] pr-[0.8rem] pl-[2.15rem] text-white placeholder:text-[#d2ddcc] max-[760px]:py-[0.42rem] max-[760px]:pr-[0.7rem] max-[760px]:pl-[2.05rem] max-[760px]:text-[0.8rem]"
+            className="w-full rounded-md border border-[#698577] bg-[#335749] py-[0.46rem] pr-8 pl-[2.15rem] text-sm text-white placeholder:text-[#d2ddcc] max-[760px]:py-[0.42rem] max-[760px]:pl-[2.05rem] max-[760px]:text-[0.84rem]"
             aria-label={m.ui_search_label({}, { locale: lang })}
             placeholder={m.ui_search_placeholder({}, { locale: lang })}
             value={search}
@@ -389,22 +420,36 @@ export function Guide({
               if (e.key === 'Enter' && results[0]) navigateTo(results[0].sectionId, results[0].nodeId)
             }}
           />
+          {search.length > 0 && (
+            <button
+              type="button"
+              aria-label={m.ui_clear_search({}, { locale: lang })}
+              className="absolute top-1/2 right-1.5 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded border-0 bg-transparent p-0 text-[#c8d8c5] transition-colors hover:bg-white/15 hover:text-white"
+              onClick={() => setSearch('')}
+            >
+              <X size={14} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          )}
           {terms.length > 0 && (
-            <div className="results absolute top-full right-0 max-h-[65dvh] w-[max(100%,285px)] overflow-auto border border-[#bfccbd] bg-[#fffef8] p-[0.55rem] text-[#233b31] shadow-[0_12px_30px_#17392630]">
+            <div className="results absolute top-full right-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-lg border border-[#bfccbd] bg-[#fffef8] p-1.5 text-[#233b31] shadow-[0_14px_34px_rgba(23,57,38,0.18)]">
               {searchLoading || (!docs && !searchError) ? (
                 <p
-                  className="search-status mx-[0.3rem] my-[0.6rem] text-[0.85rem] text-[#6a796b]"
+                  className="search-status mx-2 my-2.5 text-[0.84rem] text-[#6a796b]"
                   role="status"
                   aria-live="polite"
                 >
                   {m.ui_search_index_loading({}, { locale: lang })}
                 </p>
               ) : searchError ? (
-                <p className="empty mx-[0.3rem] my-[0.6rem] text-[0.85rem] text-[#6a796b]" role="alert">
+                <p className="empty mx-2 my-2.5 text-[0.84rem] text-[#a02c35]" role="alert">
                   {m.ui_search_index_error({}, { locale: lang })}
                 </p>
               ) : (
-                <small className="block text-[0.73rem] tracking-[0.07em]" role="status" aria-live="polite">
+                <small
+                  className="mb-1 block border-b border-[#e4e9db] px-2.5 py-1.5 text-[0.74rem] text-muted-foreground"
+                  role="status"
+                  aria-live="polite"
+                >
                   {m.ui_results_count({ count: matched.length }, { locale: lang })}
                   {matched.length > results.length
                     ? m.ui_results_cap({ count: results.length }, { locale: lang })
@@ -412,18 +457,18 @@ export function Guide({
                 </small>
               )}
               {docs && matched.length === 0 && (
-                <p className="empty mx-[0.3rem] my-[0.6rem] text-[0.85rem] text-[#6a796b]">
+                <p className="empty mx-2 my-2.5 text-[0.84rem] text-[#6a796b]">
                   {m.ui_no_results({}, { locale: lang })}
                 </p>
               )}
               {results.map((r) => (
                 <button
                   key={r.sectionId + '/' + r.nodeId}
-                  className="block w-full rounded-none border-0 border-b border-[#e4e9db] bg-transparent px-2 py-1.5 text-left text-[#233b31] hover:bg-[#ecefdf]"
+                  className="block w-full rounded-md border-0 bg-transparent px-2.5 py-2 text-left text-[0.88rem] text-[#233b31] transition-colors hover:bg-[#eef2e4]"
                   onClick={() => navigateTo(r.sectionId, r.nodeId)}
                 >
-                  <span className="result-text line-clamp-2">{r.text}</span>
-                  <small className="block text-[0.73rem] tracking-[0.07em] text-muted-foreground">
+                  <span className="result-text line-clamp-2 font-medium">{r.text}</span>
+                  <small className="mt-0.5 block text-[0.72rem] text-muted-foreground">
                     {r.sectionTitle}
                   </small>
                 </button>
@@ -435,7 +480,7 @@ export function Guide({
           <span className="sr-only">{m.ui_language({}, { locale: lang })}</span>
           <NativeSelect
             tone="mast"
-            className="max-[760px]:max-w-[5.2rem] max-[760px]:px-1 max-[760px]:py-1 max-[760px]:text-[0.72rem] [&_option]:bg-[#fffef8] [&_option]:text-[#233b31]"
+            className="max-[760px]:h-8 max-[760px]:max-w-[5rem] max-[760px]:px-1.5 max-[760px]:text-[0.74rem] [&_option]:bg-[#fffef8] [&_option]:text-[#233b31]"
             aria-label={m.ui_language({}, { locale: lang })}
             value={pendingLang ?? lang}
             disabled={!!pendingLang}
@@ -450,7 +495,8 @@ export function Guide({
         </label>
         <Button
           variant="mast"
-          className="guide-help-btn mast-btn whitespace-nowrap max-[760px]:px-1.5 max-[760px]:py-1 max-[760px]:text-[0.78rem]"
+          className="guide-help-btn mast-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
+          title={m.ui_guide_overlay_btn({}, { locale: lang })}
           aria-expanded={guideOpen}
           aria-haspopup="dialog"
           onClick={() => {
@@ -459,11 +505,12 @@ export function Guide({
           }}
         >
           <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_guide_overlay_btn({}, { locale: lang })}</span>
+          <span className="max-[760px]:sr-only">{m.ui_guide_overlay_btn({}, { locale: lang })}</span>
         </Button>
         <Button
           variant="mast"
-          className="mast-btn progress-btn whitespace-nowrap max-[760px]:px-1.5 max-[760px]:py-1 max-[760px]:text-[0.78rem]"
+          className="mast-btn progress-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
+          title={m.ui_progress({}, { locale: lang })}
           onClick={() => {
             setProgress(!progress)
             setMenu(false)
@@ -471,26 +518,45 @@ export function Guide({
           }}
         >
           <ListChecks size={15} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_progress({}, { locale: lang })}</span>
+          <span className="max-[760px]:sr-only">{m.ui_progress({}, { locale: lang })}</span>
         </Button>
       </header>
+      {menu && (
+        <div
+          className="fixed inset-0 z-[15] hidden bg-black/35 backdrop-blur-[1px] max-[760px]:block"
+          aria-hidden="true"
+          onClick={() => setMenu(false)}
+        />
+      )}
       <aside
         className={cn(
           'nav flex flex-col gap-0.5 overflow-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] px-3 py-4 max-[760px]:hidden',
           menu &&
-            'open max-[760px]:fixed max-[760px]:top-[104px] max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:z-[4] max-[760px]:flex max-[760px]:w-[min(80vw,280px)] max-[760px]:shadow-[4px_0_20px_#253d3733]',
+            'open max-[760px]:fixed max-[760px]:inset-y-0 max-[760px]:left-0 max-[760px]:z-[20] max-[760px]:flex max-[760px]:w-[min(82vw,290px)] max-[760px]:shadow-[6px_0_28px_rgba(18,40,33,0.28)]',
         )}
         aria-label={m.ui_routes({}, { locale: lang })}
       >
-        <h2 className="mt-0 mb-2 ml-2 text-[0.72rem] font-semibold tracking-[0.18em] uppercase text-[var(--ink-muted)]">
-          {m.ui_routes({}, { locale: lang })}
-        </h2>
+        <div className="mb-2 flex items-center justify-between px-2">
+          <h2 className="m-0 text-[0.72rem] font-semibold tracking-[0.18em] uppercase text-[var(--ink-muted)]">
+            {m.ui_routes({}, { locale: lang })}
+          </h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden h-7 w-7 p-0 text-muted-foreground max-[760px]:inline-flex"
+            aria-label={m.ui_close({}, { locale: lang })}
+            onClick={() => setMenu(false)}
+          >
+            <X size={16} strokeWidth={2} aria-hidden="true" />
+          </Button>
+        </div>
         {manifest.routes.map((r) =>
           r.sections.length === 1 ? (
             <Link
               key={r.id}
               to="/guide/$route/$page"
               params={sectionRoute(r.sections[0].sectionId)}
+              title={lookup(r.labelId, r.label)}
               aria-current={r.sections[0].sectionId === currentSection ? 'page' : undefined}
               className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] font-medium text-[var(--ink-primary)] no-underline transition-colors hover:bg-[#e5eadb] aria-[current=page]:border-l-[3px] aria-[current=page]:border-[var(--accent-pine)] aria-[current=page]:bg-[#dce6d2] aria-[current=page]:font-semibold aria-[current=page]:text-[#163329]"
               onClick={() => {
@@ -507,9 +573,14 @@ export function Guide({
             <details
               className="group"
               key={r.id}
-              open={r.id === (data?.route || 'public') || undefined}
+              open={
+                r.id === data?.route || (!isAbout && !data && r.id === 'public') || undefined
+              }
             >
-              <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[#e5eadb]">
+              <summary
+                title={lookup(r.labelId, r.label)}
+                className="flex cursor-pointer list-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[#e5eadb]"
+              >
                 <RouteIcon routeId={r.id} size={19} className="shrink-0" />
                 <span className="truncate">{lookup(r.labelId, r.label)}</span>
                 <span className="ml-auto rounded-full bg-[#e2e7d7] px-1.5 py-px text-[10px] font-medium text-[#546658]">
@@ -528,8 +599,9 @@ export function Guide({
                     key={s.sectionId}
                     to="/guide/$route/$page"
                     params={sectionRoute(s.sectionId)}
+                    title={lookup(s.titleId, s.title || s.sectionId)}
                     aria-current={s.sectionId === currentSection ? 'page' : undefined}
-                    className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.84rem] text-[#354c42] no-underline transition-colors hover:bg-[#e5eadb] aria-[current=page]:bg-[#dce6d2] aria-[current=page]:font-semibold aria-[current=page]:text-[#163329]"
+                    className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.84rem] text-[#354c42] no-underline transition-colors hover:bg-[#e5eadb] aria-[current=page]:border-l-[3px] aria-[current=page]:border-[var(--accent-pine)] aria-[current=page]:bg-[#dce6d2] aria-[current=page]:font-semibold aria-[current=page]:text-[#163329]"
                     onClick={() => {
                       setSearch('')
                       setMenu(false)
@@ -561,39 +633,56 @@ export function Guide({
       </aside>
       <main className="book flex min-h-0 min-w-0 flex-col" id="main">
         {isAbout ? (
-          <article className="about max-w-[52rem] overflow-auto px-[clamp(1.2rem,6vw,5.5rem)] pt-[2.2rem] pb-12 leading-[1.85]">
-            <h1 id="entry-about" className="mt-0 mb-1.5 text-[1.65rem] font-semibold text-[var(--ink-primary)]">
+          <article className="about max-w-[48rem] overflow-auto px-[clamp(1.2rem,5vw,4rem)] pt-8 pb-12 leading-[1.75]">
+            <h1 id="entry-about" className="mt-0 mb-2 text-[1.6rem] font-bold tracking-[-0.015em] text-[#1a332b]">
               {m.ui_about_title({}, { locale: lang })}
             </h1>
-            <h2 className="mt-[1.4rem] mb-3 border-b border-[var(--border-soft)] pb-1.5 text-[1.05rem] font-semibold text-[var(--ink-muted)]">
+            <p className="editorial-notice my-4 rounded-lg border border-[#e5d2a3] bg-[#fdf8ea] px-3.5 py-2.5 text-[0.85rem] leading-relaxed text-[#5c4a26]">
+              {m.ui_editorial_notice({}, { locale: lang })}
+            </p>
+            <h2 className="mt-6 mb-3.5 border-b border-[var(--border-soft)] pb-1.5 text-[1rem] font-semibold text-[var(--ink-muted)]">
               {m.ui_credits({}, { locale: lang })}
             </h2>
             {about?.credits && (
-              <div className="credits" id={'entry-' + about.credits.id}>
-                {creditLines.map((line, index) => {
-                  const logos = creditLogos.filter(
-                    (logo) => !placedCreditLogos.has(logo.key) && logo.match.test(line),
+              <dl
+                className="credits m-0 grid grid-cols-1 gap-y-2.5 rounded-xl border border-[#dfe5d7] bg-card p-5 text-[0.9rem] sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-4"
+                id={'entry-' + about.credits.id}
+              >
+                {creditRows.map((row, index) => {
+                  const rowLogos = creditLogos.filter(
+                    (logo) =>
+                      !placedCreditLogos.has(logo.key) &&
+                      row.members.some((member) => logo.match.test(member)),
                   )
-                  for (const logo of logos) placedCreditLogos.add(logo.key)
+                  for (const logo of rowLogos) placedCreditLogos.add(logo.key)
                   return (
-                    <p key={index} className="my-[0.28rem] whitespace-pre-wrap">
-                      {linkify(line)}
-                      {logos.length > 0 && (
-                        <span className="credit-logos ml-2.5 inline-flex gap-2 align-middle">
-                          {logos.map((logo) => (
-                            <img
-                              key={logo.key}
-                              className="h-7 w-auto"
-                              src={logo.src}
-                              alt={creditLogoAlt[logo.key as keyof typeof creditLogoAlt]}
-                            />
-                          ))}
-                        </span>
-                      )}
-                    </p>
+                    <div key={index} className="contents">
+                      <dt className="text-[0.82rem] font-semibold text-muted-foreground sm:pt-0.5">
+                        {row.role}
+                      </dt>
+                      <dd className="m-0 flex flex-col gap-1">
+                        {row.members.map((member, mIdx) => (
+                          <span key={mIdx} className="flex flex-wrap items-center gap-2">
+                            <span>{linkify(member)}</span>
+                            {mIdx === 0 && rowLogos.length > 0 && (
+                              <span className="credit-logos inline-flex items-center gap-2 align-middle">
+                                {rowLogos.map((logo) => (
+                                  <img
+                                    key={logo.key}
+                                    className="h-6 w-auto"
+                                    src={logo.src}
+                                    alt={creditLogoAlt[logo.key as keyof typeof creditLogoAlt]}
+                                  />
+                                ))}
+                              </span>
+                            )}
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
                   )
                 })}
-              </div>
+              </dl>
             )}
           </article>
         ) : data ? (
@@ -607,7 +696,7 @@ export function Guide({
                 <h1 className="my-0.5 text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.22] font-bold tracking-[-0.015em] text-[#1a332b]">
                   {data.title}
                 </h1>
-                {data.subtitle && (
+                {data.subtitle && lang !== 'en' && (
                   <p
                     className="m-0 text-[0.84rem] font-medium tracking-[0.03em] text-[#556a5a] max-[760px]:text-[0.78rem]"
                     lang="en"
@@ -705,7 +794,7 @@ export function Guide({
           ) : (
             n && (
               <>
-                <small className="drawer-eyebrow inline-flex items-center gap-1.5 text-[0.78rem] text-[var(--ink-muted)]">
+                <small className="drawer-eyebrow inline-flex items-center gap-1.5 pr-9 text-[0.78rem] text-[var(--ink-muted)]">
                   <span>{data?.title}</span>
                   {c && (
                     <>
@@ -716,7 +805,7 @@ export function Guide({
                 </small>
                 <h2
                   id="drawer-title"
-                  className="mt-1.5 mb-2 text-[1.22rem] leading-[1.3] font-bold tracking-[-0.01em] text-[#1a332b]"
+                  className="mt-1 mb-2 pr-9 text-[1.22rem] leading-[1.3] font-bold tracking-[-0.01em] text-[#1a332b]"
                 >
                   {c?.title ? c.title : localizedText(n)}
                 </h2>
@@ -724,6 +813,36 @@ export function Guide({
                   <p className="mt-0 mb-2.5 inline-flex max-w-full rounded-md border border-[#dde3d4] bg-[#f4f6ee] px-2.5 py-1 text-[0.8rem] text-[#4c6153]">
                     <span>{n.text}</span>
                   </p>
+                )}
+                {!!n.routeBadges?.length && (
+                  <div className="mb-2.5 flex flex-wrap gap-1.5">
+                    {n.routeBadges.map((badge, badgeIndex) => {
+                      const effect =
+                        badge.effect === 'enter'
+                          ? m.ui_enter({}, { locale: lang })
+                          : badge.effect === 'exit'
+                            ? m.ui_exit({}, { locale: lang })
+                            : m.ui_untrigger({}, { locale: lang })
+                      const variant =
+                        badge.effect === 'enter'
+                          ? 'enter'
+                          : badge.effect === 'exit'
+                            ? 'exit'
+                            : 'untrigger'
+                      return (
+                        <Badge key={badgeIndex} variant={variant}>
+                          {badge.effect === 'enter' ? (
+                            <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
+                          ) : badge.effect === 'exit' ? (
+                            <Minus size={10} strokeWidth={2.6} aria-hidden="true" />
+                          ) : (
+                            <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
+                          )}
+                          <span>{badge.label || effect}</span>
+                        </Badge>
+                      )
+                    })}
+                  </div>
                 )}
                 <label
                   className={cn(

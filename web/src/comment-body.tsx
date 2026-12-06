@@ -9,35 +9,35 @@ type Comment = NonNullable<GraphNode['comment']>
 const marks = manifest.assets?.eventMarks ?? []
 
 function EventFlags({ flags, note, lang }: { flags: boolean[]; note: string; lang: Lang }) {
+  const activeMarks = marks.filter((_, i) => Boolean(flags[i]))
+  if (!activeMarks.length && !note) return null
   return (
     <div
-      className="eventflags grid grid-cols-2 gap-1.5"
+      className="eventflags flex flex-col gap-2"
       role="group"
       aria-label={m.ui_event_flags_label({}, { locale: lang })}
     >
-      {marks.map((mark, i) => {
-        const label = coreValue(lang, 'event.' + mark + '.label', mark)
-        const state = flags[i]
-          ? m.ui_event_active({}, { locale: lang })
-          : m.ui_event_inactive({}, { locale: lang })
-        return (
-          <span
-            key={mark}
-            className={cn(
-              'flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs leading-snug transition-colors',
-              flags[i]
-                ? 'active border-[#9fb89f] bg-[#edf3e7] font-semibold text-foreground'
-                : 'border-[#e4e8dc] bg-[#f7f8f1] text-[#7a897c]',
-            )}
-            role="img"
-            aria-label={label + ' — ' + state}
-          >
-            <EventIcon mark={mark} active={flags[i]} size={20} className="shrink-0" />
-            <span aria-hidden="true">{label}</span>
-          </span>
-        )
-      })}
-      {note && <p className="col-span-full mt-1 mb-0 text-xs text-muted-foreground">{note}</p>}
+      {activeMarks.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {activeMarks.map((mark) => {
+            const label = coreValue(lang, 'event.' + mark + '.label', mark)
+            return (
+              <span
+                key={mark}
+                className="active inline-flex items-center gap-1.5 rounded-full border border-[#dfd0a2] bg-[#fdf7e7] px-2.5 py-1 text-xs font-medium leading-snug text-[#5c4516]"
+                role="img"
+                aria-label={label}
+              >
+                <EventIcon mark={mark} active size={16} className="shrink-0" />
+                <span aria-hidden="true">{label}</span>
+              </span>
+            )
+          })}
+        </div>
+      )}
+      {note && (
+        <p className="m-0 text-[0.84rem] leading-[1.6] text-muted-foreground">{note}</p>
+      )}
     </div>
   )
 }
@@ -66,7 +66,7 @@ export function OptionEventSection({
     <>
       {groups.map((g, i) => (
         <section className={sectionClass} key={i}>
-          <h3 className={headingClass}>{m.ui_choice_path({}, { locale: lang })}</h3>
+          <h3 className={headingClass}>{m.ui_affected_events({}, { locale: lang })}</h3>
           {g.events.some(Boolean) ? (
             <EventFlags flags={g.events} note={g.eventNote} lang={lang} />
           ) : (

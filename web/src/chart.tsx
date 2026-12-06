@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
+import { Maximize2, Minus, Plus } from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
 import { coreValue, m, type Lang } from './i18n'
 import { FlowchartNodeCard } from './flowchart-node-card'
@@ -311,7 +311,7 @@ export function Chart({
         <div
           style={{
             width: layout.width * zoom + 56,
-            height: layout.height * zoom + 80,
+            height: layout.height * zoom + 160,
             position: 'relative',
           }}
         >
@@ -447,7 +447,7 @@ export function Chart({
             onZoomChange(prev ?? ZOOM_STOPS[0])
           }}
         >
-          <ZoomOut size={15} strokeWidth={2} aria-hidden="true" />
+          <Minus size={14} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <button
           className={'zoom-reset ' + zoomBtnClass}
@@ -464,7 +464,7 @@ export function Chart({
             onZoomChange(next ?? ZOOM_STOPS[ZOOM_STOPS.length - 1])
           }}
         >
-          <ZoomIn size={15} strokeWidth={2} aria-hidden="true" />
+          <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <button
           className={'zoom-fit ' + zoomBtnClass}

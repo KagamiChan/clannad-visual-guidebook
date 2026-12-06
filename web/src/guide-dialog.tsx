@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  BadgeCheck,
   Check,
   Circle,
   GitBranch,
@@ -67,6 +68,12 @@ export function GuideDialog({
                 <span>{m.ui_guide_node_condition({}, { locale: lang })}</span>
               </div>
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
+                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd] px-2 py-1 text-center text-[0.74rem] font-semibold text-foreground shadow-[var(--shadow-card)]">
+                  {m.ui_kinds_title_badge({}, { locale: lang })}
+                </span>
+                <span>{m.ui_guide_node_event({}, { locale: lang })}</span>
+              </div>
+              <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
                 <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#4e1c22] border-l-4 border-l-[#e0a64b] bg-[linear-gradient(135deg,#6d2c33_0%,#541f25_100%)] px-2 py-1 text-center text-[0.74rem] font-semibold text-[#fffaf5] shadow-[var(--shadow-card)]">
                   {m.ui_kinds_quit({}, { locale: lang })}
                 </span>
@@ -105,13 +112,31 @@ export function GuideDialog({
                 {m.ui_badge_untrigger_desc({}, { locale: lang })}
               </span>
               <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#dfd0a2] bg-[#fdf7e7] px-2 py-0.5 text-[11px] font-medium text-[#5c4516]">
+                  <EventIcon mark="Basketball" active size={12} className="shrink-0" />
+                  <span>{lookup('event.Basketball.label', 'Basketball')}</span>
+                </span>
+                {m.ui_guide_event_pill_desc({}, { locale: lang })}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
                 <Badge variant="note">
                   <MessageSquareText size={10} strokeWidth={2.2} aria-hidden="true" />
                   {m.ui_note_short({}, { locale: lang })}
                 </Badge>
                 {m.ui_guide_note_desc({}, { locale: lang })}
               </span>
-              <span className="text-muted-foreground">{m.ui_arrows_desc({}, { locale: lang })}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3c7c4c]">
+                  <Check size={13} strokeWidth={2.5} aria-hidden="true" />
+                </span>
+                {m.ui_visited({}, { locale: lang }).replace(/^✓\s*/, '')}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex h-[17px] w-[17px] items-center justify-center rounded-full border border-[#d6a84f] bg-[#f8e7bd] text-[#8a5b12]">
+                  <BadgeCheck size={12} strokeWidth={2.3} aria-hidden="true" />
+                </span>
+                {m.ui_progress_met({}, { locale: lang })}
+              </span>
             </div>
           </section>
 
@@ -126,10 +151,9 @@ export function GuideDialog({
               {marks.map((mark) => (
                 <div
                   key={mark}
-                  className="flex items-center gap-1.5 rounded-[7px] border border-[#dfe5d7] bg-card px-2.5 py-1.5"
+                  className="flex items-center gap-2 rounded-[7px] border border-[#e3d9b8] bg-[#fffdf5] px-2.5 py-1.5"
                 >
-                  <EventIcon mark={mark} active={true} size={20} className="shrink-0" />
-                  <EventIcon mark={mark} active={false} size={20} className="shrink-0" />
+                  <EventIcon mark={mark} active={true} size={18} className="shrink-0" />
                   <span>{lookup('event.' + mark + '.legendLabel', mark)}</span>
                 </div>
               ))}
@@ -165,7 +189,7 @@ export function GuideDialog({
               </div>
               <div className="anatomy-row grid grid-cols-1 items-center sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
                 <div className="border-x border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb] px-3 py-1.5">
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
                     <Badge variant="enter">
                       <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
                       <span>{m.ui_anatomy_sample_badge({}, { locale: lang })}</span>
@@ -174,6 +198,10 @@ export function GuideDialog({
                       <Minus size={10} strokeWidth={2.6} aria-hidden="true" />
                       <span>{m.ui_badge_exit({}, { locale: lang })}</span>
                     </Badge>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#dfd0a2] bg-[#fdf7e7] px-[7px] py-px text-[11px] font-medium text-[#5c4516]">
+                      <EventIcon mark="Basketball" active size={12} className="shrink-0" />
+                      <span>{lookup('event.Basketball.label', 'Basketball')}</span>
+                    </span>
                   </span>
                 </div>
                 <div className="flex items-center gap-2 py-1 pl-2.5 text-[0.79rem] text-muted-foreground sm:py-0 sm:pl-0">
