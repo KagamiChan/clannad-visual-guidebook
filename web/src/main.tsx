@@ -187,25 +187,36 @@ function EventFlags({
   lang: Lang
   editorial: Editorial
 }) {
+  const ui = UI[lang]
   return (
-    <div className="eventflags">
-      {events.map((name, i) => (
-        <span key={name} className={flags[i] ? 'active' : ''}>
-          <img
-            alt=""
-            src={
-              icons[
-                '../../guidebook/Ori/Comment/Comment_Mark_' +
-                  marks[i] +
-                  '[' +
-                  (flags[i] ? 'A' : 'B') +
-                  '].png'
-              ]
-            }
-          />
-          {tr(name, lang, editorial)}
-        </span>
-      ))}
+    <div className="eventflags" role="group" aria-label={ui.eventFlagsLabel}>
+      {events.map((name, i) => {
+        const label = tr(name, lang, editorial)
+        const state = flags[i] ? ui.eventActive : ui.eventInactive
+        return (
+          <span
+            key={name}
+            className={flags[i] ? 'active' : ''}
+            role="img"
+            aria-label={label + ' — ' + state}
+          >
+            <img
+              alt=""
+              aria-hidden="true"
+              src={
+                icons[
+                  '../../guidebook/Ori/Comment/Comment_Mark_' +
+                    marks[i] +
+                    '[' +
+                    (flags[i] ? 'A' : 'B') +
+                    '].png'
+                ]
+              }
+            />
+            <span aria-hidden="true">{label}</span>
+          </span>
+        )
+      })}
       {note && <p>{tr(note, lang, editorial)}</p>}
     </div>
   )

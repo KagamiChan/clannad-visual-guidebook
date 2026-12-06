@@ -161,7 +161,11 @@ fragments are joined. Trim only for emptiness checks and lookup keys.
    choice must use its own occurrence’s tree, never the first occurrence.
 6. **P23** keeps the existing terminal override and disabled P51 jump; the
    original label/tooltip/jump remain in `generated/pages/23.json`.
-7. **B02** remains retained (`01100001`); do not change it.
+7. **B02** is partially corrected: `01100001` → `11110001` for the
+   independently confirmed FakeGF and 64HIT bits; the other six bits remain
+   manuscript values because their intent is not independently established.
+   The 64HIT evidence shows the option affects the combo; it does not show that
+   it alone triggers the full 64-hit result or that Nagisa herself attacks.
 
 ## Regenerating the artifacts
 

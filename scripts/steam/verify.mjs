@@ -251,6 +251,19 @@ assert.ok(
   Object.values(editorial.entries).some((value) => value.en !== value.en.trim() || value.ja !== value.ja.trim()),
   'Editorial spelling must preserve token-edge whitespace',
 )
+const bits = (flags) => flags.map((flag) => (flag ? 1 : 0)).join('')
+const p2Page = pageById.get(2).nodes.find((node) => node.id === 'p2_box_17_0').comment
+assert.equal(bits(p2Page.events), '11110001')
+assert.equal(bits(p2Page.optionGroups[0].events), '11110001')
+assert.match(p2Page.eventNote, /64HIT连击/)
+assert.match(p2Page.eventNote, /并非渚攻击/)
+assert.match(p2Page.optionGroups[0].eventNote, /64HIT连击/)
+const public2 = read('generated/guide/sections/public/2.json')
+const p2Section = public2.nodes.find((node) => node.id === 'p2_box_17_0').comment
+assert.equal(bits(p2Section.events), '11110001')
+assert.equal(bits(p2Section.optionGroups[0].events), '11110001')
+assert.match(p2Section.eventNote, /并非渚攻击/)
+assert.match(p2Section.optionGroups[0].eventNote, /并非渚攻击/)
 
 const compact43 = read('generated/steam/ui/pages/43.json')
 assert.equal(compact43.referencedMenus[0].scriptMenuId, '1006:52')

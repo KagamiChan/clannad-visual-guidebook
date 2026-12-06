@@ -72,6 +72,9 @@ export type Copy = {
   progressCount: (count: number) => string
   lightOrbs: string
   specialEvents: string
+  eventFlagsLabel: string
+  eventActive: string
+  eventInactive: string
   walkedNode: string
   locateAttached: string
   goTo: (text: string, page: number) => string
@@ -175,6 +178,9 @@ export const UI: Record<Lang, Copy> = {
     progressCount: (count) => `已走过 ${count} 个节点`,
     lightOrbs: '光玉',
     specialEvents: '特殊事件',
+    eventFlagsLabel: '特殊事件标志',
+    eventActive: '已点亮',
+    eventInactive: '未点亮',
     walkedNode: '已走过这个节点',
     locateAttached: '定位关联节点',
     goTo: (text, page) => `前往 ${text} · P${page} →`,
@@ -291,6 +297,9 @@ export const UI: Record<Lang, Copy> = {
     progressCount: (count) => `${count} nodes visited`,
     lightOrbs: 'Orbs of light',
     specialEvents: 'Special events',
+    eventFlagsLabel: 'Special event flags',
+    eventActive: 'lit',
+    eventInactive: 'not lit',
     walkedNode: 'Visited this node',
     locateAttached: 'Locate linked node',
     goTo: (text, page) => `Go to ${text} · p.${page} →`,
@@ -409,6 +418,9 @@ export const UI: Record<Lang, Copy> = {
     progressCount: (count) => `${count} ノード訪問済み`,
     lightOrbs: '光の玉',
     specialEvents: '特殊イベント',
+    eventFlagsLabel: '特殊イベントのフラグ',
+    eventActive: '点灯',
+    eventInactive: '消灯',
     walkedNode: 'このノードを訪問済み',
     locateAttached: '関連ノードへ',
     goTo: (text, page) => `${text}・P${page} へ →`,

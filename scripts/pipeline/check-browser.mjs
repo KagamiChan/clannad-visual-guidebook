@@ -442,6 +442,30 @@ try {
     '興味ない',
   )
   await setLang('zh-CN')
+  // P02 event flags: the eight non-interactive marks expose their lit/unlit
+  // state through localised accessible names while keeping the bright/gray art.
+  await page.goto(url + '/#section=public%2F2&node=p2_box_17_0')
+  await page.locator('.drawer').waitFor()
+  await page.waitForTimeout(800)
+  const p02Flags = page.locator('.drawer .eventflags').first()
+  assert.equal(await p02Flags.locator('span[role="img"]').count(), 8)
+  async function flagState(name) {
+    const flag = p02Flags.locator('span[role="img"]').filter({ hasText: name }).first()
+    return flag.getAttribute('aria-label')
+  }
+  assert.match(await flagState('智代64HIT'), /已点亮/)
+  assert.match(await flagState('伪女友事件'), /已点亮/)
+  assert.match(await flagState('风子大师'), /未点亮/)
+  assert.equal(await p02Flags.locator('img[alt=""]').count(), 8)
+  await setLang('en')
+  assert.match(await flagState('Tomoyo’s 64-hit combo'), /lit$/)
+  assert.match(await flagState('The fake girlfriend event'), /lit$/)
+  assert.match(await flagState('Fuko Master'), /not lit$/)
+  await setLang('ja')
+  assert.match(await flagState('智代の64HIT'), /点灯$/)
+  assert.match(await flagState('偽彼女イベント'), /点灯$/)
+  assert.match(await flagState('風子マスター'), /消灯$/)
+  await setLang('zh-CN')
   // P49: one parallel menu, game order, retry and exit outcomes. A failed
   // result card deep link must return to its parent menu without history.
   await page.goto(url + '/#section=events%2F48&node=p49_box_18_0')

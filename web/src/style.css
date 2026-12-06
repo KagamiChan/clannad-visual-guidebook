@@ -468,7 +468,7 @@ a:focus-visible {
   flex-wrap: wrap;
   gap: 3px;
 }
-.eventflags span {
+.eventflags > span {
   width: 48%;
   font-size: 0.75rem;
   color: #70776e;
@@ -477,7 +477,7 @@ a:focus-visible {
   width: 24px;
   vertical-align: middle;
 }
-.eventflags .active {
+.eventflags > span.active {
   color: #344b25;
   font-weight: 700;
 }

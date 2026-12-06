@@ -1149,16 +1149,16 @@
         "caution": "",
         "selectTokens": [],
         "events": [
-          false,
           true,
           true,
-          false,
+          true,
+          true,
           false,
           false,
           false,
           true
         ],
-        "eventNote": "渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件",
+        "eventNote": "4月15日的相遇影响64HIT连击（该段由智代出招，并非渚攻击）与渚的伪女友候选资格；渚参与有纪宁的咒语；有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件",
         "optionGroups": [
           {
             "choices": [
@@ -1168,16 +1168,16 @@
               }
             ],
             "events": [
-              false,
               true,
               true,
-              false,
+              true,
+              true,
               false,
               false,
               false,
               true
             ],
-            "eventNote": "渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件"
+            "eventNote": "4月15日的相遇影响64HIT连击（该段由智代出招，并非渚攻击）与渚的伪女友候选资格；渚参与有纪宁的咒语；有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件"
           }
         ]
       },
@@ -4604,6 +4604,44 @@
   "continuations": [],
   "nodeOverrides": [],
   "errata": [
+    {
+      "id": "B02",
+      "page": 2,
+      "nodeId": "p2_box_17_0",
+      "path": "comment.events",
+      "original": "01100001",
+      "corrected": "11110001",
+      "evidence": "page2.js:156–157; seen0415.ss:2015; seen7400.ss:670; seen2511.ss:983–1016"
+    },
+    {
+      "id": "B02",
+      "page": 2,
+      "nodeId": "p2_box_17_0",
+      "path": "comment.optionGroups[0].events",
+      "original": "01100001",
+      "corrected": "11110001",
+      "evidence": "page2.js:156–157; seen0415.ss:2015; seen7400.ss:670; seen2511.ss:983–1016"
+    },
+    {
+      "id": "B02",
+      "page": 2,
+      "nodeId": "p2_box_17_0",
+      "path": "comment.eventNote",
+      "original": "渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件",
+      "corrected": "4月15日的相遇影响64HIT连击（该段由智代出招，并非渚攻击）与渚的伪女友候选资格；渚参与有纪宁的咒语；有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件",
+      "count": 1,
+      "evidence": "page2.js:156–157; seen0415.ss:2015; seen7400.ss:670; seen2511.ss:983–1016"
+    },
+    {
+      "id": "B02",
+      "page": 2,
+      "nodeId": "p2_box_17_0",
+      "path": "comment.optionGroups[0].eventNote",
+      "original": "渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件",
+      "corrected": "4月15日的相遇影响64HIT连击（该段由智代出招，并非渚攻击）与渚的伪女友候选资格；渚参与有纪宁的咒语；有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件",
+      "count": 1,
+      "evidence": "page2.js:156–157; seen0415.ss:2015; seen7400.ss:670; seen2511.ss:983–1016"
+    },
     {
       "id": "B03",
       "page": 2,

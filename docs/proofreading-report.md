@@ -10,7 +10,7 @@ The original visible geometry yields 2,115 page edges. The modern graph has 2,11
 
 The source contains 126 numbered comment markers, including P01’s demonstration and two P53 references to shared notes. Reviewers checked the option rows, all eight event positions per event row, highlight boundaries, badges, and the 26 attached side notes on P48–P50. For manuscript ambiguities we consulted third-party walkthroughs and recorded the editions where known. No game executable was examined.
 
-The pilot surfaced the P01 legend discrepancies and the P23 conditional ending. Extending the audit to Tiers B and C exposed the P00 credits loss and the two P53 blank drawers. Thirty-three of the 34 Table B items are now corrected in the modern logical layer (B02 retained; B11 partial); the original manuscript, labels and jumps remain in the audit trail.
+The pilot surfaced the P01 legend discrepancies and the P23 conditional ending. Extending the audit to Tiers B and C exposed the P00 credits loss and the two P53 blank drawers. All 34 Table B items now have a modern disposition: B02 adds the independently confirmed FakeGF and 64HIT bits and keeps the other six manuscript bits; B11 is partial; the rest are corrected. The original manuscript, labels and jumps remain in the audit trail.
 
 To reproduce local evidence, start the development server with `yarn dev`, then run `node scripts/audit/prepare-bundles.mjs --server http://127.0.0.1:5173`. For a focused comparison, append `--pages 1,23,53`. Each page directory under `tmp/audit-bundles/` contains the original DOM dump, source references, page and section data, and viewport-sized image segments.
 
@@ -46,17 +46,17 @@ Decision — Corrected in the modern edition: “Lenged” → “Legend” in t
 
 ### B02 · P02 · `p2_box_17_0`
 
-Event mask selects spell, basketball and graduation; note describes 64HIT, spell/warehouse and fake girlfriend.
+Event mask selects 64HIT, spell, basketball and graduation; note describes 64HIT, spell/warehouse and fake girlfriend.
 
 Original evidence — guidebook/Data/page2.js:156–157 and cvg.js:406–414.
 
-Conversion baseline — generated/pages/2.json nodes[p2_box_17_0].comment.optionGroups[0] preserves both.
+Conversion baseline — generated/pages/2.json nodes[p2_box_17_0].comment.optionGroups[0] and .comment both originally preserve `01100001` and the event note “渚参与64HIT、有纪宁的咒语…”. The modern layer now uses `11110001` and the corrected note: “4月15日的相遇影响64HIT连击（该段由智代出招，并非渚攻击）与渚的伪女友候选资格…”, matching the section and accessibility data.
 
 The April 15 curiosity option makes Nagisa selectable for the April 24 fake-girlfriend event; her eligibility can later be removed/regained. This corroborates the association with FakeGF absent in source mask 01100001, but does not establish all eight flags. [Nishinado, Sunohara siblings completion guide, Nagisa candidate section. Published 2007-09-24; revised 2011-08-11. The guide explicitly credits a PC Full Voice condition tester and distinguishes PS2/PSP dialogue differences.](https://clannad247.cloudfree.jp/guide/complete/sunoharasp.html)
 
 Its Sunohara siblings chapter also lists April 15 在意 as a Nagisa candidate prerequisite. [Leyou bilingual PC-era walkthrough, published 2012-03-03. Exact tested build unspecified.](https://www.962.net/gl/30267_all.html)
 
-Decision — Retained the manuscript’s 01100001. The walkthroughs support a link to the fake-girlfriend event. They do not establish which of the other icons the author intended to light, so the complete replacement is uncertain.
+Decision — Corrected the independently confirmed FakeGF and 64HIT bits: `01100001` → `11110001`. Bit 3 (FakeGF) must be lit because April 15 “在意” sets the Nagisa meeting flag (`seen0415.ss:2015`), read for the April 24 fake-girlfriend offer (`seen7400.ss:670–682`). Bit 0 (64HIT) must be lit because the same flag is read in the 64HIT scene (`seen2511.ss:983`) and triggers real combo/attack calls (`seen2511.ss:997–1016`). This confirms that the option affects the combo; it does **not** establish that the option alone triggers the full 64-hit result, and the on-screen combatant in that segment is Tomoyo, not Nagisa. The other six bits are retained exactly as manuscript: Spell `1`, Basketball `1`, Master `0`, Impression `0`, Baseball `0`, Graduation `1`. No unconfirmed bit was changed; the original `guidebook/` files remain untouched.
 
 ### B03 · P02 · `p2_box_11_0`
 

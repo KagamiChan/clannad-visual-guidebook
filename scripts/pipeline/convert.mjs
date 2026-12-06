@@ -141,7 +141,7 @@ assert.equal(
 const errata = pages.flatMap((page) => page.errata)
 const errataIds = [...new Set(errata.map((item) => item.id))].sort()
 assert.deepEqual(errataIds, [
-  'B01', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09', 'B10', 'B11',
+  'B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09', 'B10', 'B11',
   'B12', 'B13', 'B14', 'B15', 'B16', 'B17', 'B19', 'B20', 'B21', 'B22',
   'B23', 'B24', 'B25', 'B26', 'B27', 'B28', 'B29', 'B30', 'B31', 'B32',
   'B33', 'B34',
@@ -161,11 +161,9 @@ assert.equal(
   'P18 second injection row must stay unchanged',
 )
 assert.equal(bits(p18Events.events), '01010000')
-assert.equal(
-  bits(pages[2].nodes.find((node) => node.id === 'p2_box_17_0').comment.events),
-  '01100001',
-  'B02 is retained',
-)
+const p2Events = pages[2].nodes.find((node) => node.id === 'p2_box_17_0').comment
+assert.equal(bits(p2Events.events), '11110001', 'B02 FakeGF and 64HIT bits corrected')
+assert.equal(bits(p2Events.optionGroups[0].events), '11110001', 'B02 option-group FakeGF and 64HIT bits corrected')
 const p6Comment = pages[6].nodes.find((node) => node.id === 'p6_box_14_1').comment
 assert.deepEqual(
   p6Comment.optionGroups[0].choices.map((choice) => choice.style + choice.text),
