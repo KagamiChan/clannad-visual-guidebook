@@ -25,14 +25,14 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SideSheet } from '@/components/ui/sheet'
-import type { Section, GraphNode } from './types'
+import type { CommentTokenRef, Section, GraphNode } from './types'
 import { Chart } from './chart'
 import { EventIcon, RouteIcon } from './icons'
 import './style.css'
 import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
 import type { ManualData, SteamMenu, SteamOutcome, SteamPage } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
-import { manifest, sectionRoute } from './manifest'
+import { manifest, routeEntry, sectionRoute } from './manifest'
 import {
   applySaveImport,
   countOrbs,
@@ -148,6 +148,13 @@ function EventFlags({ flags, note, lang }: { flags: boolean[]; note: string; lan
     </div>
   )
 }
+function commentRefTarget(ref: CommentTokenRef): { sectionId: string; node: string } | null {
+  if (ref.kind === 'node') {
+    return ref.sectionId && ref.nodeId ? { sectionId: ref.sectionId, node: ref.nodeId } : null
+  }
+  const sectionId = routeEntry(ref.routeId)
+  return sectionId ? { sectionId, node: '' } : null
+}
 function CommentBody({ comment, lang }: { comment: Comment; lang: Lang }) {
   return (
     <>
@@ -160,11 +167,25 @@ function CommentBody({ comment, lang }: { comment: Comment; lang: Lang }) {
         <section>
           <h3>{m.ui_choice_hint({}, { locale: lang })}</h3>
           <p>
-            {comment.selectTokens.map((token, i) => (
-              <span key={i} className={token.color}>
-                {token.text}
-              </span>
-            ))}
+            {comment.selectTokens.map((token, i) => {
+              const target = token.ref ? commentRefTarget(token.ref) : null
+              const className = [token.color, target ? 'token-ref' : ''].filter(Boolean).join(' ')
+              return target ? (
+                <Link
+                  key={i}
+                  to="/guide/$route/$page"
+                  params={sectionRoute(target.sectionId)}
+                  search={target.node ? { node: target.node } : {}}
+                  className={className}
+                >
+                  {token.text}
+                </Link>
+              ) : (
+                <span key={i} className={token.color}>
+                  {token.text}
+                </span>
+              )
+            })}
           </p>
         </section>
       )}

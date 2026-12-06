@@ -220,6 +220,7 @@ export function localizeComment(
     selectTokens: comment.selectTokens.map((token) => ({
       text: text(values, token.textId),
       color: token.color,
+      ref: token.ref,
     })),
     events: comment.events,
     eventNote: text(values, comment.eventNoteId),

@@ -5,6 +5,9 @@ export type PageJump = {
   clickLine?: number
   internal?: boolean
 }
+export type CommentTokenRef =
+  | { kind: 'node'; sectionId: string; nodeId: string }
+  | { kind: 'route'; routeId: string }
 export type GraphNode = {
   id: string
   kind: string
@@ -23,7 +26,7 @@ export type GraphNode = {
     title: string
     summary: string
     caution: string
-    selectTokens: { text: string; color?: string }[]
+    selectTokens: { text: string; color?: string; ref?: CommentTokenRef }[]
     events: boolean[]
     eventNote: string
     sharedFrom?: string
@@ -58,7 +61,7 @@ export type NeutralComment = {
   summaryId: string
   cautionId: string
   eventNoteId: string
-  selectTokens: { color?: string; textId: string }[]
+  selectTokens: { color?: string; textId: string; ref?: CommentTokenRef }[]
   events: boolean[]
   optionGroups: {
     choices: { style: string; textId: string }[]

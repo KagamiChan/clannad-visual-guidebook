@@ -132,6 +132,10 @@ const manualEntryIds = new Set(
 )
 let totalNodes = 0
 let totalEdges = 0
+let totalCommentRefs = 0
+let totalNodeRefs = 0
+let totalRouteRefs = 0
+const routeIds = new Set(manifest.routes.map((route) => route.id))
 const nodeIndex = new Map() // nodeId -> { sectionId, node }
 for (const [sectionId, section] of sections) {
   check(section.route === sectionId.split('/')[0], 'route/section mismatch ' + sectionId)
@@ -277,6 +281,64 @@ for (const [sectionId, section] of sections) {
   }
   for (const node of section.nodes || []) {
     if (node.boardId) check(boardByNode.has(node.id), `node ${node.id} has unknown boardId ${node.boardId}`)
+  }
+}
+
+// Commentary token references. Targets are checked only after every section has
+// been indexed, so a token may point forward to a section loaded later.
+// Branch labels are occasionally modelled as `option` nodes in the canonical
+// graph; commentary blue text may point at those labels as well as selections.
+const blueRefKinds = new Set(['selection', 'condition', 'title_badge', 'option'])
+for (const [sectionId, section] of sections) {
+  for (const node of section.nodes || []) {
+    for (const [index, token] of (node.comment?.selectTokens || []).entries()) {
+      if (!token.ref) continue
+      totalCommentRefs++
+      check(
+        token.color === 'blue' || token.color === 'red',
+        `comment ref on uncolored token ${sectionId}/${node.id}[${index}]`,
+      )
+      const ref = token.ref
+      check(!!ref && typeof ref === 'object', `comment ref shape ${sectionId}/${node.id}[${index}]`)
+      if (ref?.kind === 'node') {
+        totalNodeRefs++
+        check(
+          typeof ref.sectionId === 'string' && ref.sectionId.length > 0,
+          `comment ref sectionId ${sectionId}/${node.id}[${index}]`,
+        )
+        check(
+          typeof ref.nodeId === 'string' && ref.nodeId.length > 0,
+          `comment ref nodeId ${sectionId}/${node.id}[${index}]`,
+        )
+        const target = nodeIndex.get(ref.nodeId)
+        check(!!target, `comment ref missing node ${ref.nodeId} from ${sectionId}/${node.id}[${index}]`)
+        if (!target) continue
+        check(
+          target.sectionId === ref.sectionId,
+          `comment ref section mismatch ${ref.sectionId}/${ref.nodeId} from ${sectionId}/${node.id}[${index}]`,
+        )
+        if (token.color === 'red') {
+          check(
+            target.node.kind === 'option',
+            `red comment ref must target option, got ${target.node.kind} ${ref.nodeId}`,
+          )
+        } else {
+          check(
+            blueRefKinds.has(target.node.kind),
+            `blue comment ref must target selection/condition/title_badge/option, got ${target.node.kind} ${ref.nodeId}`,
+          )
+        }
+      } else if (ref?.kind === 'route') {
+        totalRouteRefs++
+        check(token.color === 'blue', `route comment ref must be blue ${sectionId}/${node.id}[${index}]`)
+        check(
+          typeof ref.routeId === 'string' && routeIds.has(ref.routeId),
+          `comment ref unknown route ${ref.routeId} from ${sectionId}/${node.id}[${index}]`,
+        )
+      } else {
+        check(false, `comment ref kind ${sectionId}/${node.id}[${index}]`)
+      }
+    }
   }
 }
 
@@ -772,5 +834,6 @@ if (errors.length) {
 }
 console.log(
   `OK: ${manifest.routes.length} routes, ${sections.size} sections, ${totalNodes} nodes, ${totalEdges} edges, ` +
-    `${serials.size} Steam choices.`,
+    `${serials.size} Steam choices, ${totalCommentRefs} comment refs ` +
+    `(${totalNodeRefs} node, ${totalRouteRefs} route).`,
 )

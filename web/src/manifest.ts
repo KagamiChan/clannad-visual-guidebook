@@ -16,3 +16,7 @@ export function sectionRoute(sectionId: string): { route: string; page: string }
     page: separator < 0 ? '' : sectionId.slice(separator + 1),
   }
 }
+
+export function routeEntry(routeId: string): string | undefined {
+  return manifest.routes.find((route) => route.id === routeId)?.sections[0]?.sectionId
+}

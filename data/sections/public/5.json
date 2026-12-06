@@ -182,7 +182,12 @@
           },
           {
             "color": "red",
-            "textId": "node.p5_box_7_0.comment.token.1"
+            "textId": "node.p5_box_7_0.comment.token.1",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/5",
+              "nodeId": "p5_box_8_1"
+            }
           },
           {
             "textId": "node.p5_box_7_0.comment.token.2"
@@ -292,28 +297,48 @@
           },
           {
             "color": "blue",
-            "textId": "node.p5_box_9_0.comment.token.2"
+            "textId": "node.p5_box_9_0.comment.token.2",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/2",
+              "nodeId": "p2_box_3_0"
+            }
           },
           {
             "textId": "node.p5_box_9_0.comment.token.3"
           },
           {
             "color": "red",
-            "textId": "node.p5_box_9_0.comment.token.4"
+            "textId": "node.p5_box_9_0.comment.token.4",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/2",
+              "nodeId": "p2_box_4_0"
+            }
           },
           {
             "textId": "node.p5_box_9_0.comment.token.5"
           },
           {
             "color": "blue",
-            "textId": "node.p5_box_9_0.comment.token.6"
+            "textId": "node.p5_box_9_0.comment.token.6",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/3",
+              "nodeId": "p3_box_17_0"
+            }
           },
           {
             "textId": "node.p5_box_9_0.comment.token.7"
           },
           {
             "color": "red",
-            "textId": "node.p5_box_9_0.comment.token.8"
+            "textId": "node.p5_box_9_0.comment.token.8",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/3",
+              "nodeId": "p3_box_18_0"
+            }
           },
           {
             "textId": "node.p5_box_9_0.comment.token.9"
@@ -824,35 +849,60 @@
           },
           {
             "color": "blue",
-            "textId": "node.p6_box_8_1.comment.token.1"
+            "textId": "node.p6_box_8_1.comment.token.1",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/3",
+              "nodeId": "p4_box_6_0"
+            }
           },
           {
             "textId": "node.p6_box_8_1.comment.token.2"
           },
           {
             "color": "red",
-            "textId": "node.p6_box_8_1.comment.token.3"
+            "textId": "node.p6_box_8_1.comment.token.3",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/3",
+              "nodeId": "p4_box_7_1"
+            }
           },
           {
             "textId": "node.p6_box_8_1.comment.token.4"
           },
           {
             "color": "red",
-            "textId": "node.p6_box_8_1.comment.token.5"
+            "textId": "node.p6_box_8_1.comment.token.5",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/5",
+              "nodeId": "p6_box_9_0"
+            }
           },
           {
             "textId": "node.p6_box_8_1.comment.token.6"
           },
           {
             "color": "red",
-            "textId": "node.p6_box_8_1.comment.token.7"
+            "textId": "node.p6_box_8_1.comment.token.7",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/5",
+              "nodeId": "p6_box_11_0"
+            }
           },
           {
             "textId": "node.p6_box_8_1.comment.token.8"
           },
           {
             "color": "red",
-            "textId": "node.p6_box_8_1.comment.token.9"
+            "textId": "node.p6_box_8_1.comment.token.9",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/5",
+              "nodeId": "p6_box_13_0"
+            }
           },
           {
             "textId": "node.p6_box_8_1.comment.token.10"
@@ -1087,28 +1137,48 @@
           },
           {
             "color": "blue",
-            "textId": "node.p6_box_14_1.comment.token.1"
+            "textId": "node.p6_box_14_1.comment.token.1",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/3",
+              "nodeId": "p4_box_6_0"
+            }
           },
           {
             "textId": "node.p6_box_14_1.comment.token.2"
           },
           {
             "color": "red",
-            "textId": "node.p6_box_14_1.comment.token.3"
+            "textId": "node.p6_box_14_1.comment.token.3",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/5",
+              "nodeId": "p6_box_15_0"
+            }
           },
           {
             "textId": "node.p6_box_14_1.comment.token.4"
           },
           {
             "color": "red",
-            "textId": "node.p6_box_14_1.comment.token.5"
+            "textId": "node.p6_box_14_1.comment.token.5",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/5",
+              "nodeId": "p6_box_17_0"
+            }
           },
           {
             "textId": "node.p6_box_14_1.comment.token.6"
           },
           {
             "color": "red",
-            "textId": "node.p6_box_14_1.comment.token.7"
+            "textId": "node.p6_box_14_1.comment.token.7",
+            "ref": {
+              "kind": "node",
+              "sectionId": "public/5",
+              "nodeId": "p6_box_19_0"
+            }
           },
           {
             "textId": "node.p6_box_14_1.comment.token.8"
