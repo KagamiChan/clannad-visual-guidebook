@@ -46,7 +46,7 @@ Decision — Corrected in the modern edition: “Lenged” → “Legend” in t
 
 ### B02 · P02 · `p2_box_17_0`
 
-Event mask selects 64HIT, spell, basketball and graduation; note describes 64HIT, spell/warehouse and fake girlfriend.
+Original mask `01100001` lit only Spell, Basketball and Graduation. The modern mask `11110001` additionally lights 64HIT and FakeGF; the note now distinguishes the April 15 combo influence (Tomoyo attacks) from Nagisa’s fake-girlfriend candidacy and preserves the spell/warehouse information.
 
 Original evidence — guidebook/Data/page2.js:156–157 and cvg.js:406–414.
 
