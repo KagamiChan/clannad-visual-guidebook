@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Browser-side chart regression checks against the real Vite app.
+// Browser-side chart regression checks against the built Workers app.
 //
 //   node scripts/check-chart.mjs           # all sections x 3 locales x desktop/mobile
 //   node scripts/check-chart.mjs --quick   # representative sections only
+//   node scripts/check-chart.mjs http://127.0.0.1:4321  # use an existing preview
 //
 // For every run it reads the rendered DOM and verifies card/edge geometry,
 // canonical source/menu order, text containment and minimap interaction
@@ -10,12 +11,13 @@
 // bounded list of failures.
 import fs from 'node:fs'
 import path from 'node:path'
-import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-chromium'
+import { startLocalWorker } from './local-worker.mjs'
 
 const ROOT = process.cwd()
 const quick = process.argv.includes('--quick')
+const externalUrl = process.argv
+  .find((argument) => argument.startsWith('http://') || argument.startsWith('https://'))
 const namedSections = [
   'public/7',
   'public/10',
@@ -65,19 +67,14 @@ const problems = []
 const fail = (section, lang, viewport, kind, detail) =>
   problems.push({ section, lang, viewport, kind, detail })
 
-let server
+let worker
 let browser
 try {
-  const web = new URL('../web/', import.meta.url)
-  const requireWeb = createRequire(new URL('package.json', web))
-  const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href)
-  server = await createServer({
-    root: fileURLToPath(web),
-    server: { host: '127.0.0.1', port: 0 },
-    logLevel: 'error',
-  })
-  await server.listen()
-  const baseUrl = 'http://127.0.0.1:' + server.httpServer.address().port
+  let baseUrl = externalUrl
+  if (!baseUrl) {
+    worker = await startLocalWorker()
+    baseUrl = worker.baseUrl
+  }
 
   browser = await chromium.launch()
   const results = []
@@ -92,19 +89,22 @@ try {
         isMobile: viewport.touch,
         reducedMotion: 'reduce',
       })
-      await context.addInitScript(
-        ({ lang }) => {
-          localStorage.setItem('clannad:lang', lang)
-          localStorage.removeItem('clannad:layout')
+      await context.addCookies([
+        {
+          name: 'clannad:lang',
+          value: lang,
+          url: baseUrl,
         },
-        { lang },
-      )
+      ])
+      await context.addInitScript(() => {
+        localStorage.removeItem('clannad:layout')
+      })
       const page = await context.newPage()
       page.on('pageerror', (error) => fail('*', lang, viewport.name, 'pageerror', String(error)))
 
       for (const section of sections) {
         const started = Date.now()
-        await page.goto(baseUrl + '/#section=' + encodeURIComponent(section), { waitUntil: 'load' })
+        await page.goto(baseUrl + '/guide/' + section, { waitUntil: 'load' })
         await page.waitForSelector('.chart-shell[data-engine="custom"] .node', { timeout: 20000 })
         await page.evaluate(() => document.fonts?.ready)
         await page.waitForTimeout(100)
@@ -398,5 +398,5 @@ try {
   if (problems.length) process.exitCode = 1
 } finally {
   await browser?.close()
-  await server?.close()
+  worker?.stop()
 }

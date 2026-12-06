@@ -2,26 +2,40 @@
   "name": "clannad-visual-guidebook",
   "version": "1.0.0",
   "description": "A guidebook for Visual Novel game CLANNAD, originally created by Kamikey/KeyFC",
-  "main": "index.js",
   "repository": "git@github.com:KagamiChan/clannad-visual-guidebook.git",
   "author": "Kagami <moe.pascal@gmail.com>",
   "license": "MIT",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": "^22.18.0 || >=24.0.0"
+  },
   "scripts": {
-    "dev": "yarn workspace web dev",
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "preview": "pnpm --filter web preview",
+    "deploy": "pnpm --filter web run deploy",
+    "deploy:dry-run": "pnpm --filter web run deploy:dry-run",
+    "typecheck": "pnpm --filter web typecheck",
+    "lint": "eslint .",
+    "i18n:compile": "pnpm --filter web i18n:compile",
     "validate": "node scripts/validate.mjs",
-    "i18n:compile": "yarn workspace web i18n:compile",
     "check:geometry": "node scripts/check-geometry.mjs",
-    "build": "yarn workspace web build",
-    "check": "yarn validate && yarn check:geometry && yarn build",
     "check:browser": "node scripts/check-browser.mjs",
-    "check:chart": "node scripts/check-chart.mjs"
+    "check:chart": "node scripts/check-chart.mjs",
+    "check:http": "node scripts/check-http.mjs",
+    "check": "pnpm validate && pnpm check:geometry && pnpm lint && pnpm build"
   },
   "devDependencies": {
-    "playwright-chromium": "1.65.2"
-  },
-  "packageManager": "yarn@4.19.0",
-  "workspaces": [
-    "web"
-  ]
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "typescript-native": "npm:typescript@7.0.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "playwright-chromium": "1.65.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.74.0"
+  }
 }

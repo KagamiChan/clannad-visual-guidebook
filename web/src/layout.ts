@@ -266,8 +266,6 @@ export function defaultCardContent(node: GraphNode): CardContent {
  * Small helpers
  * ------------------------------------------------------------------ */
 
-const key = (a: string, b: string) => a + '\u0000' + b
-
 function mean(values: number[]): number {
   if (!values.length) return 0
   let sum = 0
@@ -435,7 +433,7 @@ function routeComponent(
   let maxLayer = 0
   for (const id of mainIds) maxLayer = Math.max(maxLayer, layer.get(id) ?? 0)
   for (const label of labelIds) {
-    const target = nodeById.get(label)?.attachedTo!
+    const target = nodeById.get(label)?.attachedTo ?? ''
     const targetLayer = layer.get(target)
     if (targetLayer === undefined) maxLayer = Math.max(maxLayer, 0)
     else {
@@ -562,7 +560,6 @@ function routeComponent(
   }
 
   const boundaryX = (boundary: number) => boundary * pitch + cardWidth + CARD_GAP_X / 2
-  const slotCenter = (id: string) => ((slots.get(id) ?? 0) * pitch + cardWidth / 2)
   const rectX = (id: string) => (slots.get(id) ?? 0) * pitch
 
   // Distinct connection ports inside every card edge. Source ports sit on the

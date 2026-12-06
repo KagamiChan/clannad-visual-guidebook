@@ -19,7 +19,12 @@
           "toPage": 1,
           "line": 29,
           "clickLine": 29,
-          "title": "点击转到第1页"
+          "title": "点击转到第1页",
+          "target": {
+            "sectionId": "manual",
+            "nodeId": "",
+            "page": 0
+          }
         }
       ]
     },
@@ -35,7 +40,12 @@
           "toAnchor": "p1_header2",
           "line": 39,
           "clickLine": 39,
-          "title": "点击转到第1页"
+          "title": "点击转到第1页",
+          "target": {
+            "sectionId": "public/1",
+            "nodeId": "p1_box_6_0",
+            "page": 1
+          }
         }
       ]
     },
@@ -50,7 +60,12 @@
           "toPage": 24,
           "line": 48,
           "clickLine": 48,
-          "title": "点击转到第24页"
+          "title": "点击转到第24页",
+          "target": {
+            "sectionId": "events/24",
+            "nodeId": "p24_box_0_0",
+            "page": 24
+          }
         }
       ]
     },
@@ -65,7 +80,12 @@
           "toPage": 25,
           "line": 59,
           "clickLine": 59,
-          "title": "点击转到第25页"
+          "title": "点击转到第25页",
+          "target": {
+            "sectionId": "events/25",
+            "nodeId": "p25_box_0_0",
+            "page": 25
+          }
         }
       ]
     },
@@ -80,7 +100,12 @@
           "toPage": 26,
           "line": 71,
           "clickLine": 71,
-          "title": "点击转到第26页"
+          "title": "点击转到第26页",
+          "target": {
+            "sectionId": "misae/26",
+            "nodeId": "p26_box_0_0",
+            "page": 26
+          }
         }
       ]
     },
@@ -95,7 +120,12 @@
           "toPage": 26,
           "line": 80,
           "clickLine": 80,
-          "title": "点击转到第26页"
+          "title": "点击转到第26页",
+          "target": {
+            "sectionId": "misae/26",
+            "nodeId": "p26_box_0_0",
+            "page": 26
+          }
         }
       ]
     },
@@ -110,7 +140,12 @@
           "toPage": 27,
           "line": 91,
           "clickLine": 91,
-          "title": "点击转到第27页"
+          "title": "点击转到第27页",
+          "target": {
+            "sectionId": "tomoyo/27",
+            "nodeId": "p27_box_0_0",
+            "page": 27
+          }
         }
       ]
     },
@@ -125,7 +160,12 @@
           "toPage": 30,
           "line": 102,
           "clickLine": 102,
-          "title": "点击转到第30页"
+          "title": "点击转到第30页",
+          "target": {
+            "sectionId": "events/30",
+            "nodeId": "p30_box_0_0",
+            "page": 30
+          }
         }
       ]
     },
@@ -140,7 +180,12 @@
           "toPage": 31,
           "line": 113,
           "clickLine": 113,
-          "title": "点击转到第31页"
+          "title": "点击转到第31页",
+          "target": {
+            "sectionId": "yukine/31",
+            "nodeId": "p31_box_0_0",
+            "page": 31
+          }
         }
       ]
     },
@@ -155,7 +200,12 @@
           "toPage": 32,
           "line": 124,
           "clickLine": 124,
-          "title": "点击转到第32页"
+          "title": "点击转到第32页",
+          "target": {
+            "sectionId": "events/32",
+            "nodeId": "p32_box_0_0",
+            "page": 32
+          }
         }
       ]
     },
@@ -170,7 +220,12 @@
           "toPage": 33,
           "line": 135,
           "clickLine": 135,
-          "title": "点击转到第33页"
+          "title": "点击转到第33页",
+          "target": {
+            "sectionId": "events/33",
+            "nodeId": "p33_box_0_0",
+            "page": 33
+          }
         }
       ]
     },
@@ -185,7 +240,12 @@
           "toPage": 34,
           "line": 146,
           "clickLine": 146,
-          "title": "点击转到第34页"
+          "title": "点击转到第34页",
+          "target": {
+            "sectionId": "fujibayashi/34",
+            "nodeId": "p34_box_0_0",
+            "page": 34
+          }
         }
       ]
     },
@@ -200,7 +260,12 @@
           "toPage": 37,
           "line": 157,
           "clickLine": 157,
-          "title": "点击转到第37页"
+          "title": "点击转到第37页",
+          "target": {
+            "sectionId": "kappei/37",
+            "nodeId": "p37_box_0_0",
+            "page": 37
+          }
         }
       ]
     },
@@ -215,7 +280,12 @@
           "toPage": 38,
           "line": 168,
           "clickLine": 168,
-          "title": "点击转到第38页"
+          "title": "点击转到第38页",
+          "target": {
+            "sectionId": "sunohara/38",
+            "nodeId": "p38_box_0_0",
+            "page": 38
+          }
         }
       ]
     },
@@ -230,7 +300,12 @@
           "toPage": 39,
           "line": 179,
           "clickLine": 179,
-          "title": "点击转到第39页"
+          "title": "点击转到第39页",
+          "target": {
+            "sectionId": "events/39",
+            "nodeId": "p39_box_0_0",
+            "page": 39
+          }
         }
       ]
     },
@@ -245,7 +320,12 @@
           "toPage": 40,
           "line": 190,
           "clickLine": 190,
-          "title": "点击转到第40页"
+          "title": "点击转到第40页",
+          "target": {
+            "sectionId": "kotomi/40",
+            "nodeId": "p40_box_0_0",
+            "page": 40
+          }
         }
       ]
     },
@@ -260,7 +340,12 @@
           "toPage": 43,
           "line": 201,
           "clickLine": 201,
-          "title": "点击转到第43页"
+          "title": "点击转到第43页",
+          "target": {
+            "sectionId": "fuuko/43",
+            "nodeId": "p43_box_0_0",
+            "page": 43
+          }
         }
       ]
     },
@@ -275,7 +360,12 @@
           "toPage": 47,
           "line": 212,
           "clickLine": 212,
-          "title": "点击转到第47页"
+          "title": "点击转到第47页",
+          "target": {
+            "sectionId": "events/47",
+            "nodeId": "p47_box_0_0",
+            "page": 47
+          }
         }
       ]
     },
@@ -290,7 +380,12 @@
           "toPage": 48,
           "line": 223,
           "clickLine": 223,
-          "title": "点击转到第48页"
+          "title": "点击转到第48页",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p48_box_0_0",
+            "page": 48
+          }
         }
       ]
     },
@@ -305,7 +400,12 @@
           "toPage": 51,
           "line": 234,
           "clickLine": 234,
-          "title": "点击转到第51页"
+          "title": "点击转到第51页",
+          "target": {
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_0_0",
+            "page": 51
+          }
         }
       ]
     },
@@ -320,7 +420,12 @@
           "toPage": 56,
           "line": 245,
           "clickLine": 245,
-          "title": "点击转到第56页"
+          "title": "点击转到第56页",
+          "target": {
+            "sectionId": "events/56",
+            "nodeId": "p56_box_0_0",
+            "page": 56
+          }
         }
       ]
     },
@@ -335,7 +440,12 @@
           "toPage": 59,
           "line": 256,
           "clickLine": 256,
-          "title": "点击转到第59页"
+          "title": "点击转到第59页",
+          "target": {
+            "sectionId": "gunfight/59",
+            "nodeId": "p59_box_0_0",
+            "page": 59
+          }
         }
       ]
     },
@@ -350,7 +460,12 @@
           "toPage": 62,
           "line": 268,
           "clickLine": 268,
-          "title": "点击转到第62页"
+          "title": "点击转到第62页",
+          "target": {
+            "sectionId": "after-story/62",
+            "nodeId": "p62_box_0_0",
+            "page": 62
+          }
         }
       ]
     },
@@ -365,7 +480,12 @@
           "toPage": 68,
           "line": 277,
           "clickLine": 277,
-          "title": "点击转到第68页"
+          "title": "点击转到第68页",
+          "target": {
+            "sectionId": "after-story/68",
+            "nodeId": "p68_box_0_0",
+            "page": 68
+          }
         }
       ]
     },

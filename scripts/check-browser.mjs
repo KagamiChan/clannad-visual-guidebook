@@ -1,30 +1,16 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-chromium'
+import { startLocalWorker } from './local-worker.mjs'
 
-let server
+let worker
 let browser
 try {
   let url = process.argv[2]
   if (!url) {
-    const web = new URL('../web/', import.meta.url)
-    const requireWeb = createRequire(new URL('package.json', web))
-    const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href)
-    server = await createServer({
-      root: fileURLToPath(web),
-      server: {
-        host: '127.0.0.1',
-        port: 0,
-        fs: { strict: false, allow: [path.resolve(fileURLToPath(web), '..')] },
-      },
-      logLevel: 'error',
-    })
-    await server.listen()
-    url = 'http://127.0.0.1:' + server.httpServer.address().port
+    worker = await startLocalWorker()
+    url = worker.baseUrl
   }
   console.log('Browser checks against ' + url)
   browser = await chromium.launch()
@@ -33,12 +19,45 @@ try {
     reducedMotion: 'reduce',
   })
   const errors = []
+  const consoleErrors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text())
+  })
+  async function waitChecked(label) {
+    await page.waitForFunction((text) => {
+      const labels = [...document.querySelectorAll('label.check')]
+      const target = labels.find((entry) => entry.textContent?.includes(text))
+      return target?.querySelector('input')?.checked === true
+    }, label)
+  }
+
+  // Canonical SSR entry: / redirects to the prologue and the first HTML
+  // already contains the localized chapter and chart cards.
   await page.goto(url)
   await page.locator('.node').first().waitFor()
+  assert.match(page.url(), /\/guide\/public\/1$/)
   assert.equal(await page.locator('.nav details').count(), 13, 'Route catalogue')
   assert.ok((await page.locator('.node').count()) > 0)
+  assert.ok((await page.locator('.chapter h1').innerText()).length > 0)
 
+  // The back control is router-reactive and absent for a first-time visitor.
+  const backButton = page.locator('.tools button').filter({ hasText: '返回上一处' })
+  assert.equal(await backButton.count(), 0, 'First visit must not offer browser back')
+  await page
+    .locator('.nav details')
+    .first()
+    .locator('a')
+    .filter({ hasText: '4月21日' })
+    .click()
+  await page.locator('.chapter h1').filter({ hasText: '4月21日' }).waitFor()
+  await backButton.waitFor()
+  await backButton.click()
+  await page.locator('.chapter h1').filter({ hasText: '4月14日' }).waitFor()
+  assert.equal(await backButton.count(), 0, 'Back state must update after returning')
+
+  // Hydration is active: a search performed immediately after the cards
+  // appear opens a drawer without waiting for a client-side data fetch.
   const input = page.getByRole('textbox', { name: '搜索攻略' })
   await input.fill('杏抓朋也跟她出去谈话')
   await page.locator('.results > button').first().click()
@@ -59,30 +78,36 @@ try {
   })
   assert.deepEqual(brokenIcons, [], 'Icon images must decode')
 
-  // Progress + language persistence.
+  // Progress survives reloads and stays in the current storage format.
   await page.getByLabel('已走过这个节点').check()
+  const visitedUrl = page.url()
+  await page.waitForFunction(
+    () => (JSON.parse(localStorage.getItem('clannad:progress') || '[]')).length > 0,
+  )
   await page.reload()
   await page.getByLabel('已走过这个节点').waitFor()
+  assert.equal(page.url(), visitedUrl)
+  await waitChecked('已走过这个节点')
   assert.ok(await page.getByLabel('已走过这个节点').isChecked())
   await page.getByLabel('关闭详情').click()
   await page.getByRole('button', { name: '游玩记录' }).click()
   await page.getByLabel('光玉 1', { exact: true }).check()
   await page.getByLabel('关闭详情').click()
 
-  // Board/subgraph navigation after block inlining (block nodes are gone).
-  await page.goto(url + '/#section=public%2F12')
+  // Board/subgraph navigation.
+  await page.goto(url + '/guide/public/12')
   await page.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
   await page.getByLabel('跳转到区块').selectOption({ index: 1 })
-  await page.waitForTimeout(300)
-  assert.match(await page.evaluate(() => location.hash), /node=p12_box_/)
+  await page.waitForFunction(() => new URL(location.href).searchParams.has('node'))
+  assert.match(new URL(page.url()).searchParams.get('node'), /^p12_box_/)
   if (await page.getByLabel('关闭详情').count()) await page.getByLabel('关闭详情').click()
 
-  await page.goto(url + '/#section=public%2F12')
+  await page.goto(url + '/guide/public/12')
   await page.locator('.node').first().waitFor()
   await page.getByLabel('路线高亮').selectOption({ index: 1 })
   assert.ok((await page.locator('.node.muted').count()) > 0)
   await page.getByRole('button', { name: '全图', exact: true }).click()
-  await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-v2-chart.png') })
+  await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-chart.png') })
 
   // Search: case-insensitive, multi-term, cap and empty state.
   await input.fill('true ending')
@@ -105,8 +130,8 @@ try {
   assert.equal(await page.locator('.choice b').nth(1).innerText(), '↓')
   await page.getByLabel('关闭详情').click()
 
-  // Manual: contents entries, legend, credits and search anchors.
-  await page.locator('.nav .manual-link').click()
+  // Manual: contents links, legend, credits and search links.
+  await page.goto(url + '/manual')
   await page.locator('.manual h1').waitFor()
   const tocCount = await page.locator('.toc-entry').count()
   assert.equal(tocCount, 24, 'Original contents entries')
@@ -114,10 +139,14 @@ try {
     const entry = page.locator('.toc-entry').nth(i)
     const label = await entry.locator('span').innerText()
     await entry.click()
-    const hash = await page.evaluate(() => location.hash)
-    assert.ok(hash.includes('section='), 'Contents entry has no target: ' + label)
-    assert.ok(!hash.includes('undefined'), 'Contents entry target is undefined: ' + label)
-    await page.goto(url + '/#section=manual')
+    await page.waitForURL((next) => /\/guide\/|\/manual/.test(next.pathname))
+    const address = new URL(page.url())
+    assert.ok(
+      address.pathname.startsWith('/guide/') || address.pathname === '/manual',
+      'Contents entry has no target: ' + label,
+    )
+    assert.ok(!address.href.includes('undefined'), 'Contents entry target is undefined: ' + label)
+    await page.goto(url + '/manual')
     await page.locator('.manual h1').waitFor()
   }
   for (const [query, id] of [
@@ -126,10 +155,11 @@ try {
     ['原版目录', 'entry-manual'],
   ]) {
     await input.fill(query)
+    await page.locator('.results > button').first().waitFor()
     assert.equal(await page.locator('.results > button').count(), 1, query + ' must match once')
     await page.locator('.results > button').first().click()
     await page.locator('#' + id).waitFor({ state: 'visible' })
-    await page.goto(url + '/#section=manual')
+    await page.goto(url + '/manual')
     await page.locator('.manual h1').waitFor()
   }
   assert.equal(await page.locator('.legend-comment').count(), 1)
@@ -154,13 +184,13 @@ try {
   )
 
   // Shared comments and the P23 judge override.
-  await page.goto(url + '/#section=nagisa%2F53&node=p53_box_7_0')
+  await page.goto(url + '/guide/nagisa/51?node=p53_box_7_0')
   await page.getByRole('heading', { name: '符合风子“光”消失事件触发条件' }).waitFor()
   await page.getByLabel('关闭详情').click()
-  await page.goto(url + '/#section=nagisa%2F53&node=p53_box_9_0')
+  await page.goto(url + '/guide/nagisa/51?node=p53_box_9_0')
   await page.getByRole('heading', { name: '风子“光”消失事件' }).waitFor()
   await page.getByLabel('关闭详情').click()
-  await page.goto(url + '/#section=public%2F23')
+  await page.goto(url + '/guide/public/23')
   await page.locator('.node').first().waitFor()
   const badEnding = page.locator('[data-node="p23_box_17_3"]')
   assert.match(await badEnding.locator('.node-main strong').innerText(), /渚 BAD ENDING/)
@@ -177,7 +207,7 @@ try {
   )
 
   // Corrected manuscript copy and option arrows.
-  await page.goto(url + '/#section=public%2F5&node=p6_box_14_1')
+  await page.goto(url + '/guide/public/5?node=p6_box_14_1')
   await page.getByRole('heading', { name: '与风子相遇（风子线未进入版）' }).waitFor()
   const errataChoices = page.locator('.drawer .choice')
   assert.deepEqual(await errataChoices.locator('b').allInnerTexts(), ['→', '→', '↓'])
@@ -188,7 +218,7 @@ try {
   await page.getByLabel('关闭详情').click()
 
   // A node with both a comment and a jump exposes both actions.
-  await page.goto(url + '/#section=public%2F12')
+  await page.goto(url + '/guide/public/12?node=p12_box_22_0')
   await page.locator('.node').first().waitFor()
   const both = page.locator('[data-node="p12_box_22_0"]')
   assert.equal(await both.locator('.node-actions .comment').count(), 1)
@@ -198,32 +228,38 @@ try {
   await page.getByLabel('关闭详情').click()
   await both.locator('.node-actions .node-jump').click()
   await page.locator('h1').filter({ hasText: '心跳☆高中' }).waitFor()
-  assert.match(await page.evaluate(() => location.hash), /section=events%2F24/)
+  assert.match(new URL(page.url()).pathname, /\/guide\/events\/24$/)
 
-  // Retired public URLs and anchors.
-  await page.goto(url + '/day/04-20')
-  await page.locator('h1').filter({ hasText: '4月20日' }).waitFor()
-  assert.equal(await page.evaluate(() => location.pathname + location.search), '/')
-  assert.match(await page.evaluate(() => location.hash), /section=public%2F12/)
-  assert.equal(await page.locator('.legacy').count(), 1)
-  await page.goto(url + '/day/04-27?anchor=p43_retKFMT6')
-  await page.getByRole('heading', { name: '风子大师（六）' }).waitFor()
-  assert.match(await page.evaluate(() => location.hash), /section=fuuko%2F43&node=p43_box_9_1/)
-  await page.goto(url + '/day/04-14?anchor=p1_header')
-  await page.locator('#entry-p1_box_0_1').waitFor({ state: 'visible' })
-  assert.match(await page.evaluate(() => location.hash), /section=manual/)
+  // Browser back/forward returns to the previous canonical chapter URL.
+  const beforeBack = page.url()
+  await page.goBack()
+  await page.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
+  assert.match(page.url(), /\/guide\/public\/12/)
+  await page.goForward()
+  await page.locator('h1').filter({ hasText: '心跳☆高中' }).waitFor()
+  assert.equal(page.url(), beforeBack)
 
-  // Language switching preserves hash/progress and localized search/menus.
+  // Language switching preserves the route and progress, and loads localized
+  // search/menus on demand.
   async function setLang(value) {
     await page.locator('.lang select').selectOption(value)
-    await page.waitForTimeout(700)
+    await page.waitForFunction(
+      (next) => {
+        const select = document.querySelector('.lang select')
+        return select instanceof HTMLSelectElement && select.value === next && !select.disabled
+      },
+      value,
+      { timeout: 30000 },
+    )
+    await page.waitForTimeout(200)
   }
-  await page.goto(url + '/#section=public%2F12&node=p12_box_22_0')
+  await page.goto(url + '/guide/public/12?node=p12_box_22_0')
   await page.locator('.node').first().waitFor()
   await page.getByLabel('已走过这个节点').check()
-  const beforeHash = await page.evaluate(() => location.hash)
+  const beforeLangUrl = page.url()
   await setLang('en')
-  assert.equal(await page.evaluate(() => location.hash), beforeHash)
+  assert.equal(page.url(), beforeLangUrl)
+  await waitChecked('Visited this node')
   assert.ok(await page.getByLabel('Visited this node').isChecked())
   assert.match(await page.locator('.chapter h1').innerText(), /April 20/)
   await page.getByLabel('Close details').click()
@@ -242,6 +278,7 @@ try {
   assert.match(await page.locator('.chapter h1').innerText(), /4月20日/)
   await page.locator('[data-node="p12_box_22_0"] .node-main').click()
   await page.getByLabel('このノードを訪問済み').waitFor()
+  await waitChecked('このノードを訪問済み')
   assert.ok(await page.getByLabel('このノードを訪問済み').isChecked())
   await page.getByLabel('詳細を閉じる').click()
   const jaSearch = page.getByRole('textbox', { name: '攻略を検索' })
@@ -253,7 +290,7 @@ try {
   await setLang('zh-CN')
 
   // P49 live menu, retry and exit outcomes.
-  await page.goto(url + '/#section=events%2F48&node=p49_box_18_0')
+  await page.goto(url + '/guide/events/48?node=p49_box_18_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.drawer .menu-choice').first().waitFor()
   assert.equal(await page.locator('.drawer .menu-choice').count(), 5)
@@ -263,15 +300,14 @@ try {
   assert.doesNotMatch(await p49Choices.nth(2).innerText(), /前进\/达成/)
   assert.match(await p49Choices.nth(2).innerText(), /重试：返回本菜单/)
   assert.match(await p49Choices.nth(4).innerText(), /离开菜单/)
-  await page.goto(url + '/#section=events%2F48&node=p49_box_21_0')
+  await page.goto(url + '/guide/events/48?node=p49_box_21_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.drawer .retry-parent').waitFor()
   await page.locator('.drawer .retry-parent').click()
-  await page.waitForTimeout(300)
-  assert.match(await page.evaluate(() => location.hash), /node=p49_box_18_0/)
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('node') === 'p49_box_18_0')
 
   // P50 titles, prerequisites and referenced conditional menus.
-  await page.goto(url + '/#section=events%2F48&node=p50_box_20_1')
+  await page.goto(url + '/guide/events/48?node=p50_box_20_1')
   await page.locator('.node').first().waitFor()
   const p50Text = await page.locator('.drawer').innerText()
   assert.match(p50Text, /风子使/)
@@ -279,7 +315,7 @@ try {
   assert.match(p50Text, /4月27日/)
   assert.match(p50Text, /4月30日/)
   assert.match(p50Text, /捏捏鼻子/)
-  await page.goto(url + '/#section=fuuko%2F43&node=p43_box_6_0')
+  await page.goto(url + '/guide/fuuko/43?node=p43_box_6_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.script-note').waitFor()
   assert.match(await page.locator('.script-note').innerText(), /4月24日/)
@@ -297,7 +333,7 @@ try {
   await setLang('zh-CN')
 
   // P53 all final-shot variants stay visible.
-  await page.goto(url + '/#section=nagisa%2F53&node=p53_box_17_0')
+  await page.goto(url + '/guide/nagisa/51?node=p53_box_17_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.menu-variants').waitFor()
   await setLang('en')
@@ -317,7 +353,7 @@ try {
   assert.match(variantsZh, /当前攻略图/)
 
   // P61 terminal results remain distinct in English.
-  await page.goto(url + '/#section=gunfight%2F61')
+  await page.goto(url + '/guide/gunfight/59')
   await page.locator('.node').first().waitFor()
   await setLang('en')
   const p61Cards = await page.locator('.node-main strong').allInnerTexts()
@@ -330,41 +366,33 @@ try {
     assert.ok(p61Cards.some((text) => text.includes(ending)), 'P61 terminal missing: ' + ending)
   await setLang('zh-CN')
 
-  const manifest = JSON.parse(fs.readFileSync('data/manifest.json', 'utf8'))
-  for (const [from, target] of Object.entries(manifest.legacyRedirects.sections)) {
-    await page.goto(url + '/#section=' + encodeURIComponent(from))
-    await page.locator('[data-node="' + target.nodeId + '"].focused').waitFor({ state: 'attached' })
-    const address = new URLSearchParams(new URL(page.url()).hash.slice(1))
-    assert.equal(address.get('section'), target.sectionId, from)
-    assert.equal(address.get('node'), target.nodeId, from)
-  }
-
-  for (const [bookmark, node] of [
-    ['/#p14_A', 'p14_box_0_1'],
-    ['/?section=public%2F23&node=p23_box_9_0', 'p23_box_10_0'],
-    ['/#section=public%2F23&node=p23_box_9_0', 'p23_box_10_0'],
-  ]) {
-    await page.goto(url + bookmark)
-    await page.locator('[data-node="' + node + '"].focused').waitFor({ state: 'attached' })
-    assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('node'), node)
-  }
-  await page.evaluate(() => localStorage.setItem('clannad:progress', JSON.stringify([
-    'p23_box_9_0', 'p23_box_10_0', 'p14_box_0_0', '光玉 1', '伪女友事件',
-  ])))
+  // Current progress keys survive a reload without compatibility migration.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'clannad:progress',
+      JSON.stringify(['p23_box_10_0', 'p14_box_0_1', '光玉 1', 'FakeGF']),
+    ),
+  )
   await page.reload()
   await page.waitForFunction(() => {
     const saved = JSON.parse(localStorage.getItem('clannad:progress') || '[]')
-    return saved.includes('p14_box_0_1') && !saved.includes('p23_box_9_0')
+    return saved.includes('p14_box_0_1') && saved.includes('p23_box_10_0')
   })
-  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress'))),
-    ['p23_box_10_0', 'p14_box_0_1', '光玉 1', 'FakeGF'])
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress'))), [
+    'p23_box_10_0',
+    'p14_box_0_1',
+    '光玉 1',
+    'FakeGF',
+  ])
   await page.getByRole('button', { name: '游玩记录' }).click()
+  await waitChecked('光玉 1')
+  await waitChecked('伪女友事件')
   assert.ok(await page.getByLabel('光玉 1', { exact: true }).isChecked())
   assert.ok(await page.getByLabel('伪女友事件', { exact: true }).isChecked())
   await page.getByLabel('关闭详情').click()
 
   // Route highlight is stored by semantic badge key, not translated text.
-  await page.goto(url + '/#section=public%2F12')
+  await page.goto(url + '/guide/public/12')
   await page.locator('.node').first().waitFor()
   const highlightZh = page.getByLabel('路线高亮')
   await highlightZh.selectOption('tomoyo')
@@ -384,20 +412,9 @@ try {
     return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === '智代'
   })
 
-  // The legacy multiple-route banner translates its label at render time.
-  await page.goto(url + '/day/04-27')
-  await page.locator('.legacy').waitFor()
-  assert.match(await page.locator('.legacy').innerText(), /4月27日/)
-  await setLang('en')
-  await page.waitForFunction(() => document.querySelector('.legacy')?.textContent?.includes('April 27'))
-  assert.doesNotMatch(await page.locator('.legacy').innerText(), /4月27日/)
-  assert.match(await page.locator('.legacy').innerText(), /Fuko/)
-  await setLang('zh-CN')
-  await page.waitForFunction(() => document.querySelector('.legacy')?.textContent?.includes('4月27日'))
-
   // Mobile layout and localized controls.
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto(url + '/#section=public%2F12')
+  await page.goto(url + '/guide/public/12')
   await page.locator('.node').first().waitFor()
   const mobile = await page.evaluate(() => {
     const mast = document.querySelector('.mast')
@@ -424,120 +441,54 @@ try {
   await setLang('en')
   assert.equal(await page.locator('.zoom button').last().innerText(), 'Fit')
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390)
-  await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-v2-mobile-en.png') })
+  await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-mobile-en.png') })
 
-  // Transient data failures must not be memoised. Each fresh context starts
-  // with an empty loader cache, then fails one request and recovers on the next
-  // navigation to the same data.
-  async function recoveryPage() {
+  // A rejected detail resource must surface a localized error, and retrying by
+  // full reload must recover at the same URL including the node search.
+  {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       reducedMotion: 'reduce',
     })
-    await context.addInitScript(() => {
-      window.__unhandled = []
-      window.addEventListener('unhandledrejection', (event) => {
-        window.__unhandled.push(String(event.reason))
+    const retryPage = await context.newPage()
+    const retryErrors = []
+    retryPage.on('pageerror', (error) => retryErrors.push(error.message))
+    try {
+      await retryPage.goto(url + '/guide/public/12')
+      await retryPage.locator('.node').first().waitFor()
+      let failed = false
+      const nodeIndexChunk = /\/assets\/node-index-[^/]+\.js/
+      await retryPage.route(nodeIndexChunk, async (route) => {
+        if (failed) return route.continue()
+        failed = true
+        await route.abort('failed')
       })
-    })
-    const page = await context.newPage()
-    return { context, page }
-  }
-
-  {
-    const { context, page: retry } = await recoveryPage()
-    let failed = false
-    await retry.route(
-      /(\/data\/locales\/en\/sections\/public\/12\.json|\/assets\/12-[^/]*\.js)/,
-      async (route) => {
-        if (failed) return route.continue()
-        failed = true
-        await route.abort('failed')
-      },
-    )
-    // Seed the locale/progress fixture exactly once, before the intentional
-    // navigation. An init script would run again on "Reload page" and hide
-    // whether state actually survived the failed load.
-    await retry.goto(url + '/')
-    await retry.locator('.node').first().waitFor()
-    await retry.evaluate(() => {
-      localStorage.setItem('clannad:lang', 'en')
-      localStorage.setItem('clannad:progress', JSON.stringify(['p12_box_3_0']))
-    })
-    assert.equal(failed, false, 'Seeding must not request the failing section')
-    await retry.goto(url + '/?section=public%2F12')
-    await retry.getByRole('alert').waitFor()
-    assert.match(await retry.getByRole('alert').innerText(), /Could not load/)
-    assert.ok(failed, 'The section locale request must fail once')
-    const failedHash = await retry.evaluate(() => location.hash)
-    await retry.getByRole('button', { name: 'Reload page' }).click()
-    await retry.locator('.chapter h1').filter({ hasText: 'April 20' }).waitFor()
-    assert.equal(await retry.evaluate(() => location.hash), failedHash)
-    assert.equal(await retry.locator('.lang select').inputValue(), 'en')
-    assert.equal(await retry.evaluate(() => document.documentElement.lang), 'en')
-    assert.ok(
-      (await retry.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress') || '[]')))
-        .includes('p12_box_3_0'),
-    )
-    assert.equal(await retry.getByRole('alert').count(), 0)
-    assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
-    await context.close()
-  }
-
-  {
-    const { context, page: retry } = await recoveryPage()
-    let failed = false
-    await retry.route(
-      /(\/data\/locales\/zh\/manual\.json|\/assets\/manual-[^/]*\.js)/,
-      async (route) => {
-        if (failed) return route.continue()
-        failed = true
-        await route.abort('failed')
-      },
-    )
-    await retry.goto(url + '/#section=manual')
-    await retry.locator('.manual .load-error').waitFor()
-    assert.ok(failed, 'The manual locale request must fail once')
-    const failedHash = await retry.evaluate(() => location.hash)
-    await retry.locator('.manual .load-error button').click()
-    await retry.locator('.manual h1').waitFor()
-    await retry.locator('.toc-entry').first().waitFor()
-    assert.equal(await retry.evaluate(() => location.hash), failedHash)
-    assert.equal(await retry.locator('.manual .load-error').count(), 0)
-    assert.ok((await retry.locator('.toc-entry').count()) > 0)
-    assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
-    await context.close()
-  }
-
-  {
-    const { context, page: retry } = await recoveryPage()
-    let failed = false
-    await retry.route(
-      /(\/data\/locales\/zh\/node-index\.json|\/assets\/node-index-[^/]*\.js)/,
-      async (route) => {
-        if (failed) return route.continue()
-        failed = true
-        await route.abort('failed')
-      },
-    )
-    await retry.goto(url + '/#section=public%2F12&node=p12_box_22_0')
-    await retry.locator('.drawer .load-error').waitFor()
-    assert.ok(failed, 'The node-index request must fail once')
-    const failedHash = await retry.evaluate(() => location.hash)
-    await retry.locator('.drawer .load-error button').click()
-    await retry.locator('.drawer .jump').first().waitFor()
-    assert.equal(await retry.evaluate(() => location.hash), failedHash)
-    assert.equal(await retry.locator('.drawer .load-error').count(), 0)
-    assert.match(await retry.locator('.drawer .jump').first().innerText(), /心跳☆高中/)
-    assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
-    await context.close()
+      await retryPage.locator('[data-node="p12_box_22_0"] .node-main').click()
+      await retryPage.locator('.load-error').waitFor()
+      assert.ok(failed, 'The node index chunk must fail once')
+      const failedUrl = retryPage.url()
+      assert.match(failedUrl, /node=p12_box_22_0/)
+      assert.match(await retryPage.locator('.load-error').innerText(), /载入失败/)
+      await retryPage.unroute(nodeIndexChunk)
+      await retryPage.locator('.load-error button').click()
+      await retryPage.getByRole('heading', { name: '心跳☆高中' }).waitFor()
+      assert.equal(retryPage.url(), failedUrl)
+      assert.equal(await retryPage.locator('.load-error').count(), 0)
+      assert.deepEqual(retryErrors, [])
+    } finally {
+      await context.close()
+    }
   }
 
   assert.deepEqual(errors, [])
+  assert.ok(
+    !consoleErrors.some((message) => /hydrat/i.test(message)),
+    'Hydration errors: ' + consoleErrors.filter((message) => /hydrat/i.test(message)).join('\n'),
+  )
   console.log(
-    'Normal flows passed: routing, deep links, legacy day/anchor links, search, progress, language switch, comments, options, menus/variants, assets and mobile layout.',
+    'Normal flows passed: SSR entry, hydration, routing, search, progress, language switch, comments, options, menus/variants, assets, browser back/forward and mobile layout.',
   )
 } finally {
   await browser?.close()
-  await server?.close()
+  worker?.stop()
 }

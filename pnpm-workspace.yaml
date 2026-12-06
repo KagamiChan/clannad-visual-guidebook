@@ -1,0 +1,22 @@
+packages:
+  - web
+
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  playwright-chromium: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - '@tanstack/react-router@1.171.0'
+  - '@tanstack/react-start-client@1.168.46'
+  - '@tanstack/react-start-rsc@0.1.70'
+  - '@tanstack/react-start-server@1.167.53'
+  - '@tanstack/react-start@1.170.1'
+  - '@tanstack/router-core@1.172.0'
+  - '@tanstack/router-generator@1.169.1'
+  - '@tanstack/router-plugin@1.170.1'
+  - '@tanstack/start-client-core@1.170.40'
+  - '@tanstack/start-plugin-core@1.173.1'
+  - '@tanstack/start-server-core@1.169.46'
+  - '@tanstack/start-storage-context@1.167.42'

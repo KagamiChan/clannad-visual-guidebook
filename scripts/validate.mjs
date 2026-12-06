@@ -34,42 +34,6 @@ const CANONICAL = {
 const CANONICAL_IDS = Object.values(CANONICAL).flat()
 const CANONICAL_SET = new Set(CANONICAL_IDS)
 
-const RETIRED_SECTIONS = [
-  'tomoyo/28', 'tomoyo/29', 'fujibayashi/35', 'fujibayashi/36', 'kotomi/41', 'kotomi/42',
-  'fuuko/44', 'fuuko/45', 'nagisa/52', 'nagisa/53', 'nagisa/54', 'nagisa/55',
-  'gunfight/60', 'gunfight/61', 'after-story/63', 'after-story/64', 'after-story/67',
-]
-
-const BLOCK_NODE_IDS = [
-  'p10_box_9_0', 'p11_box_0_0', 'p12_box_14_0', 'p12_box_16_0', 'p13_box_18_0', 'p13_box_3_1',
-  'p14_box_0_0', 'p14_box_10_0', 'p15_box_18_0', 'p15_box_3_1', 'p15_box_9_0', 'p16_box_0_0',
-  'p17_box_0_0', 'p17_box_8_0', 'p21_box_20_0', 'p21_box_3_0', 'p21_box_9_0', 'p22_box_0_0',
-  'p25_box_13_0', 'p25_box_14_0', 'p25_box_16_0', 'p25_box_8_0', 'p25_box_8_1', 'p25_box_8_2',
-  'p56_box_4_0', 'p56_box_4_1', 'p56_box_4_2', 'p56_box_4_3', 'p56_box_5_0', 'p57_box_0_0',
-  'p57_box_10_0', 'p58_box_0_0', 'p63_box_11_0', 'p63_box_7_0', 'p63_box_7_1', 'p63_box_9_0',
-  'p6_box_14_0', 'p6_box_2_1', 'p6_box_4_0', 'p6_box_8_0', 'p7_box_19_0', 'p7_box_21_0',
-  'p9_box_0_0', 'p9_box_12_0',
-]
-const BLOCK_ANCHOR_IDS = [
-  'p10_retA', 'p11_A', 'p12_A', 'p12_retA', 'p13_retA', 'p13_retB', 'p14_A', 'p14_B',
-  'p15_retA', 'p15_retB', 'p15_retC', 'p16_A', 'p17_B', 'p17_C', 'p21_A', 'p21_retA',
-  'p21_retB', 'p22_B', 'p25_A', 'p25_B', 'p25_retA', 'p25_retB', 'p56_A', 'p56_retA',
-  'p56_retB', 'p56_retC', 'p56_retD', 'p57_B', 'p57_C', 'p58_D', 'p63_A', 'p63_B',
-  'p63_retA', 'p63_retB', 'p6_A', 'p6_B', 'p6_retA', 'p6_retB', 'p7_retA', 'p7_retB',
-  'p9_A', 'p9_B',
-]
-const FUSED_DATE_IDS = [
-  'p23_box_9_0', 'p27_box_13_0', 'p27_box_3_0', 'p27_box_7_0', 'p28_box_13_0', 'p28_box_17_0',
-  'p28_box_7_0', 'p29_box_7_0', 'p31_box_4_0', 'p34_box_15_0', 'p34_box_19_0', 'p34_box_5_0',
-  'p34_box_9_0', 'p35_box_18_0', 'p35_box_3_0', 'p35_box_7_0', 'p37_box_6_0', 'p38_box_2_0',
-  'p40_box_17_0', 'p40_box_21_0', 'p40_box_3_0', 'p41_box_11_0', 'p41_box_15_0', 'p41_box_22_0',
-  'p41_box_3_0', 'p41_box_7_0', 'p42_box_14_0', 'p42_box_8_0', 'p43_box_10_0', 'p43_box_18_0',
-  'p44_box_11_0', 'p44_box_18_0', 'p44_box_6_0', 'p45_box_3_0', 'p45_box_8_0', 'p51_box_18_0',
-  'p51_box_9_0', 'p52_box_15_0', 'p53_box_12_0', 'p53_box_19_0', 'p54_box_16_0', 'p54_box_3_0',
-  'p54_box_9_0', 'p59_box_17_0', 'p60_box_13_0', 'p60_box_9_0', 'p61_box_11_0', 'p62_box_12_0',
-  'p62_box_18_0', 'p62_box_2_0', 'p62_box_6_0', 'p63_box_16_0', 'p63_box_3_0', 'p63_box_8_0',
-  'p66_box_9_0', 'p67_box_8_1',
-]
 const TERMINAL_ROUTE_EXITS = ['p14_box_14_1', 'p14_box_16_0', 'p22_box_4_0', 'p22_box_9_0', 'p22_box_14_0']
 const EXPLICIT_DATE_EDGE = ['p54_box_12_0', 'p54_box_13_0']
 
@@ -155,6 +119,16 @@ for (const id of sections.keys()) check(CANONICAL_SET.has(id), 'unexpected secti
 // ---------------------------------------------------------------------------
 // Per-section structure
 // ---------------------------------------------------------------------------
+const manual = readJson('data/manual.json')
+const manualEntryIds = new Set(
+  [
+    'manual',
+    ...manual.contents.map((entry) => entry.id),
+    ...manual.legendText.map((entry) => entry.id),
+    ...manual.legendComments.map((entry) => entry.id),
+    manual.credits?.id,
+  ].filter(Boolean),
+)
 let totalNodes = 0
 let totalEdges = 0
 const nodeIndex = new Map() // nodeId -> { sectionId, node }
@@ -225,7 +199,13 @@ for (const [sectionId, section] of sections) {
   for (const node of section.nodes || []) {
     for (const jump of node.jumps || []) {
       const targetSection = sections.get(jump.target.sectionId)
-      if (jump.target.sectionId === 'manual') continue
+      if (jump.target.sectionId === 'manual') {
+        check(
+          jump.target.nodeId === '' || manualEntryIds.has(jump.target.nodeId),
+          `jump to unknown manual entry ${jump.target.nodeId} from ${node.id}`,
+        )
+        continue
+      }
       check(!!targetSection, `jump to unknown section ${jump.target.sectionId} from ${node.id}`)
       if (!targetSection) continue
       const target = targetSection.nodes.find((item) => item.id === jump.target.nodeId)
@@ -379,72 +359,26 @@ check(
 )
 
 // ---------------------------------------------------------------------------
-// Legacy redirects / indexes
+// Canonical jump targets
 // ---------------------------------------------------------------------------
-const redirects = manifest.legacyRedirects || {}
-check(!!redirects.sections && !!redirects.nodes && !!redirects.anchors, 'legacyRedirects triple missing')
-const redirectSections = Object.keys(redirects.sections || {}).sort()
-check(
-  JSON.stringify(redirectSections) === JSON.stringify([...RETIRED_SECTIONS].sort()),
-  `legacyRedirects.sections coverage: ${redirectSections.length}`,
-)
-for (const [from, target] of Object.entries(redirects.sections || {})) {
-  const page = Number(from.split('/')[1])
-  check(target?.sectionId === manifest.pageIndex[page], `retired section ${from} -> wrong section`)
-  check(target?.nodeId === manifest.pageEntry[page], `retired section ${from} -> wrong page entry`)
-}
-
-const redirectNodes = Object.keys(redirects.nodes || {})
-check(
-  JSON.stringify(redirectNodes.sort()) === JSON.stringify([...BLOCK_NODE_IDS, ...FUSED_DATE_IDS].sort()),
-  `legacyRedirects.nodes coverage: ${redirectNodes.length} (expected 100)`,
-)
-for (const [from, target] of Object.entries(redirects.nodes || {})) {
-  check(CANONICAL_SET.has(target.sectionId), `node redirect ${from} -> unknown section ${target.sectionId}`)
-  const section = sections.get(target.sectionId)
-  check(!!section?.nodes.find((node) => node.id === target.nodeId), `node redirect ${from} -> missing node`)
-}
-
-const redirectAnchors = Object.keys(redirects.anchors || {})
-check(
-  JSON.stringify(redirectAnchors.sort()) === JSON.stringify([...BLOCK_ANCHOR_IDS].sort()),
-  `legacyRedirects.anchors coverage: ${redirectAnchors.length} (expected 42)`,
-)
-for (const [from, target] of Object.entries(redirects.anchors || {})) {
-  check(CANONICAL_SET.has(target.sectionId), `anchor redirect ${from} -> unknown section`)
-  const section = sections.get(target.sectionId)
-  check(!!section?.nodes.find((node) => node.id === target.nodeId), `anchor redirect ${from} -> missing node`)
-}
-
-// Retired progress values for the eight event flags map to current mark keys.
-const progressRedirects = redirects.progress || {}
-check(Object.keys(progressRedirects).length > 0, 'legacyRedirects.progress missing')
-for (const [from, to] of Object.entries(progressRedirects)) {
-  check(typeof from === 'string' && from.length > 0, 'legacy progress key empty')
-  check(eventMarks.includes(to), `legacy progress ${from} -> unknown event mark ${to}`)
-}
-for (const mark of eventMarks) check(Object.values(progressRedirects).includes(mark), `event mark ${mark} has no legacy progress alias`)
-
-check(Object.keys(manifest.pageIndex || {}).length === 68, 'pageIndex must cover pages 1..68')
-for (const page of Array.from({ length: 68 }, (_, i) => i + 1))
-  check(CANONICAL_SET.has(manifest.pageIndex?.[page]), `pageIndex ${page} -> unknown section`)
-for (const [page, nodeId] of Object.entries(manifest.pageEntry || {})) {
-  if (!nodeId || Number(page) < 2) continue
-  const target = nodeIndex.get(nodeId)
-  check(!!target, `pageEntry ${page} -> missing node ${nodeId}`)
-  if (target) check(manifest.pageIndex[page] === target.sectionId, `pageEntry ${page} section mismatch`)
-}
-check(Object.keys(manifest.anchorIndex || {}).length === 86, 'anchorIndex must keep 86 anchors')
-for (const [anchor, target] of Object.entries(manifest.anchorIndex || {})) {
-  if (target.sectionId === 'manual') continue
-  const section = sections.get(target.sectionId)
-  check(!!section, `anchorIndex ${anchor} -> unknown section`)
-  check(!!section?.nodes.find((node) => node.id === target.nodeId), `anchorIndex ${anchor} -> missing node`)
-}
-for (const [day, entry] of Object.entries(manifest.legacyDays || {})) {
-  check(typeof entry.labelId === 'string', `legacyDays ${day} labelId`)
-  check(Array.isArray(entry.candidates) && entry.candidates.length > 0, `legacyDays ${day} candidates`)
-  for (const id of entry.candidates) check(CANONICAL_SET.has(id), `legacyDays ${day} -> unknown ${id}`)
+for (const entry of manual.contents) {
+  for (const jump of entry.jumps) {
+    check(!!jump.target, `manual contents ${entry.id} jump has no target`)
+    if (!jump.target) continue
+    if (jump.target.sectionId === 'manual') {
+      check(
+        jump.target.nodeId === '' || manualEntryIds.has(jump.target.nodeId),
+        `manual contents ${entry.id} -> unknown manual entry ${jump.target.nodeId}`,
+      )
+      continue
+    }
+    const section = sections.get(jump.target.sectionId)
+    check(!!section, `manual contents ${entry.id} -> unknown section ${jump.target.sectionId}`)
+    check(
+      !!section?.nodes.find((node) => node.id === jump.target.nodeId),
+      `manual contents ${entry.id} -> missing node ${jump.target.nodeId}`,
+    )
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -598,8 +532,6 @@ if (localePresent) {
     referenced.add(route.labelId)
     for (const section of route.sections) referenced.add(section.titleId)
   }
-  for (const entry of Object.values(manifest.legacyDays)) referenced.add(entry.labelId)
-
   const localeKeys = {}
   const values = {}
   for (const lang of LANGS) {
@@ -656,7 +588,6 @@ if (localePresent) {
   }
 
   // Manual page.
-  const manual = readJson('data/manual.json')
   const manualKeys = new Set()
   if (manual.header) manualKeys.add(manual.header.dateId)
   for (const entry of manual.contents) manualKeys.add(entry.labelId)
@@ -799,7 +730,7 @@ if (messageCatalogs.size === LANGS.length) {
   }
 
   // UI chrome must have exactly one home: the message catalogs. The domain
-  // core carries route/section/event/legacy identities only.
+  // core carries route/section/event identities only.
   for (const lang of LANGS) {
     const core = readJson('data/locales/' + lang + '/core.json')
     for (const key of Object.keys(core.values)) {
@@ -810,8 +741,19 @@ if (messageCatalogs.size === LANGS.length) {
     }
   }
 
-  // Every compiled message referenced by the app must exist in the catalogs.
-  for (const relative of ['web/src/i18n.ts', 'web/src/main.tsx', 'web/src/chart.tsx']) {
+  // Every compiled message referenced by the maintained app must exist in the
+  // catalogs. Scan the current Guide and route modules, not the retired entry.
+  const uiSources = [
+    'web/src/i18n.ts',
+    'web/src/chart.tsx',
+    'web/src/Guide.tsx',
+    ...fs
+      .readdirSync(path.join(ROOT, 'web/src/routes'), { recursive: true })
+      .map((entry) => 'web/src/routes/' + String(entry).replace(/\\/g, '/'))
+      .filter((entry) => entry.endsWith('.tsx')),
+  ]
+  for (const relative of uiSources) {
+    check(fs.existsSync(path.join(ROOT, relative)), `missing maintained UI source ${relative}`)
     if (!fs.existsSync(path.join(ROOT, relative))) continue
     const source = fs.readFileSync(path.join(ROOT, relative), 'utf8')
     for (const match of source.matchAll(/\bm\.([a-z0-9_]+)\s*\(/g))
@@ -828,9 +770,6 @@ if (errors.length) {
   process.exit(1)
 }
 console.log(
-  `OK: 13 routes, 34 sections, ${totalNodes} nodes, ${totalEdges} edges, 0 block nodes, ` +
-    `${Object.keys(manifest.legacyRedirects.sections).length} section + ` +
-    `${Object.keys(manifest.legacyRedirects.nodes).length} node + ` +
-    `${Object.keys(manifest.legacyRedirects.anchors).length} anchor redirects, ` +
+  `OK: 13 routes, 34 sections, ${totalNodes} nodes, ${totalEdges} edges, ` +
     `${serials.size} Steam choices.`,
 )

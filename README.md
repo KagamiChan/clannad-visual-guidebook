@@ -6,37 +6,78 @@ An interactive edition of Kamikey / KeyFC’s 2008 CLANNAD guide. Follow a route
 
 The common route has one chart per day. Personal routes continue across the original page boundaries. Special events, Fuko’s ending conditions and After Story’s graduation ceremony have their own charts. Use the contents or search to jump to a scene. A node’s detail panel includes its notes, options, conditions and links where applicable.
 
-A bookmark can identify a section and node, for example `/#section=public%2F12&node=p12_box_3_0`. Links to older sections, block anchors and `/day/04-20?anchor=p12_A` resolve to the corresponding place in the current guide. Reading progress is stored in the browser.
+Routes are canonical, server-visible and shareable:
+
+| URL | Contents |
+| --- | --- |
+| `/` | Redirects to the prologue. |
+| `/guide/public/12` | The April 20 chapter, rendered on the server. |
+| `/guide/public/12?node=p12_box_22_0` | The same chapter with a node detail panel. |
+| `/manual` | The original manual, legend and credits. |
+| `/manual?node=p1_box_0_1` | The manual focused on a specific entry. |
+
+The guide has no locale prefix in the URL. The active language is stored in the `clannad:lang` cookie, which the server reads before SSR and the client reads after hydration. Reading progress is stored in `clannad:progress` in the browser.
+
+## Requirements
+
+- Node.js `^22.18.0` or `>=24.0.0` (native TypeScript execution for the geometry check, and the range supported by ESLint 10).
+- pnpm 12.26.0 (pinned by `packageManager`).
+- A Chromium browser for the browser and chart checks (installed by `playwright-chromium`).
 
 ## Development
 
 ```sh
-yarn install
-yarn dev             # Vite development server (compiles messages on demand)
-yarn i18n:compile    # regenerate web/src/paraglide from web/messages
-yarn validate        # validate guide data, locale chunks and UI messages
-yarn check:geometry  # verify chart card/edge/order geometry for all sections
-yarn build           # compile messages, type-check and build the web app
-yarn check           # validate data, verify chart geometry and build
-yarn check:browser   # run Playwright user-flow checks
-yarn check:chart     # run rendered card/edge/order and minimap checks
+pnpm install --frozen-lockfile
+pnpm dev             # Vite + Cloudflare Workers development server
+pnpm i18n:compile    # regenerate web/src/paraglide from web/messages
+pnpm lint            # ESLint on maintained scripts and web/src TypeScript/TSX
+pnpm typecheck       # native TypeScript check of the web app
+pnpm validate        # validate guide data, locale chunks and UI messages
+pnpm check:geometry  # verify chart card/edge/order geometry for all sections
+pnpm build           # compile messages, build client/server bundles and type-check
+pnpm check           # validate data, verify geometry, lint and build
+pnpm check:browser   # run Playwright user-flow checks against Vite
+pnpm check:chart     # run rendered card/edge/order and minimap checks
+pnpm check:http      # build, start the local Workers preview and fetch SSR HTML
 ```
 
-UI chrome is compiled by [Paraglide JS](https://paraglidejs.com) from
-`web/messages/*.json` through `web/project.inlang`. The generated
-`web/src/paraglide/` directory is not edited by hand. Locale selection is
-explicit: components pass the active `lang` to each compiled message function
-and to the guide-data loaders. There are no locale prefixes in the URL; the
-existing `/#section=…&node=…` bookmarks and `/day/…` redirects are unchanged.
-Only the active language's UI catalog and guide chunks are fetched at runtime.
-Each locale's UI chrome is its own chunk; switching language fetches only the
-new catalog before re-rendering.
+`check:browser`, `check:chart` and `check:http` start the built app in the local Workers runtime. Run `pnpm build` first, or pass an existing preview base URL:
+
+```sh
+pnpm build
+pnpm --filter web exec vite preview --host 127.0.0.1 --port 4321
+# in another terminal
+node scripts/check-browser.mjs http://127.0.0.1:4321
+node scripts/check-chart.mjs --quick http://127.0.0.1:4321
+node scripts/check-http.mjs http://127.0.0.1:4321
+```
+
+`node scripts/check-http.mjs` without a URL starts its own Worker preview on a free local port.
+
+## Cloudflare Workers
+
+The app uses TanStack Start SSR with the official Cloudflare Vite plugin.
+
+```sh
+pnpm build
+pnpm preview                    # local workerd preview of the built Worker
+pnpm run deploy:dry-run         # wrangler deploy --dry-run, no upload
+pnpm run deploy                 # deploy to the configured Cloudflare account
+```
+
+`web/wrangler.jsonc` declares the Worker name, `compatibility_date`, `nodejs_compat` and `@tanstack/react-start/server-entry`. No secrets or bindings are required. The build output is written by the Cloudflare Vite plugin; do not deploy `dist/` manually.
+
+## UI chrome and data
+
+UI chrome is compiled by [Paraglide JS](https://paraglidejs.com) from `web/messages/*.json` through `web/project.inlang`. The generated `web/src/paraglide/` directory is not edited by hand. The server loader loads only the active locale’s UI catalog, and the client entry waits for that catalog before hydrating. Switching language re-runs the route loader, which loads the new catalog and guide chunks. There is no mutable global “active locale”, so concurrent server requests in different languages stay isolated.
+
+Guide data is loaded lazily by route loaders on the client and directly during SSR. Only the requested section, its locale chunk, and (when a node is open) its Steam page and node index are sent to the browser.
 
 ## Editing the guide
 
 | Path | Contents |
 | --- | --- |
-| `data/manifest.json` | Route and section index, navigation targets and legacy redirects. |
+| `data/manifest.json` | Route and section index, navigation targets and counts. |
 | `data/sections/` | Language-independent charts, identified by route and section. |
 | `data/menus/pages/` | Choices in game order, their script serials, conditions, outcomes and variants. |
 | `data/provenance/` | Evidence for manuscript corrections and the audited Steam build. |
@@ -44,9 +85,10 @@ new catalog before re-rendering.
 | `web/messages/` | Chinese, English and Japanese UI chrome catalogs compiled by Paraglide. |
 | `web/project.inlang/` | Inlang project settings for the message catalogs. |
 | `web/src/paraglide/` | Generated message functions and runtime; do not edit. |
-| `web/` | React and Vite application, chart layout and reader assets. |
+| `web/src/routes/` | TanStack Start file-based routes. |
+| `web/` | React, TanStack Start, chart layout and reader assets. |
 | `docs/` | English proofreading reports, game-script evidence and historical design notes. |
 
 Keep node IDs stable when changing a chart. They identify translations, bookmarks and saved progress. Record evidence for corrections to the walkthrough in the English audit documentation.
 
-The [Steam script audit](docs/steam-script-audit.md) identifies the editions, message serials and route conditions used to check the guide. The [proofreading report](docs/proofreading-report.md) records discrepancies found in the manuscript and the decisions made about them. Original author credits appear in the in-app guide. The original 2008 manuscript is retained locally as a legacy archive at [guidebook/index.html](guidebook/index.html); `archive/` keeps the later experimental copies and conversion scripts. The modern `data/` and `web/` build is independent of both and does not load them at runtime. The retired conversion pipeline and its generated files remain in [Git history](https://github.com/KagamiChan/clannad-visual-guidebook/tree/e77e6a657469445f8b8a3e8018171bbaa7261aed).
+The [Steam script audit](docs/steam-script-audit.md) identifies the editions, message serials and route conditions used to check the guide. The [proofreading report](docs/proofreading-report.md) records discrepancies found in the manuscript and the decisions made about them. Original author credits appear in the in-app guide. The original 2008 manuscript is retained locally as a legacy archive at [guidebook/index.html](guidebook/index.html); `archive/` keeps the later experimental copies and conversion scripts. The modern `data/` and `web/` build is independent of both and does not load them at runtime.
