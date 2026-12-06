@@ -119,6 +119,16 @@ for (const id of sections.keys()) check(CANONICAL_SET.has(id), 'unexpected secti
 // ---------------------------------------------------------------------------
 // Per-section structure
 // ---------------------------------------------------------------------------
+const manual = readJson('data/manual.json')
+const manualEntryIds = new Set(
+  [
+    'manual',
+    ...manual.contents.map((entry) => entry.id),
+    ...manual.legendText.map((entry) => entry.id),
+    ...manual.legendComments.map((entry) => entry.id),
+    manual.credits?.id,
+  ].filter(Boolean),
+)
 let totalNodes = 0
 let totalEdges = 0
 const nodeIndex = new Map() // nodeId -> { sectionId, node }
@@ -189,7 +199,13 @@ for (const [sectionId, section] of sections) {
   for (const node of section.nodes || []) {
     for (const jump of node.jumps || []) {
       const targetSection = sections.get(jump.target.sectionId)
-      if (jump.target.sectionId === 'manual') continue
+      if (jump.target.sectionId === 'manual') {
+        check(
+          jump.target.nodeId === '' || manualEntryIds.has(jump.target.nodeId),
+          `jump to unknown manual entry ${jump.target.nodeId} from ${node.id}`,
+        )
+        continue
+      }
       check(!!targetSection, `jump to unknown section ${jump.target.sectionId} from ${node.id}`)
       if (!targetSection) continue
       const target = targetSection.nodes.find((item) => item.id === jump.target.nodeId)
@@ -345,12 +361,17 @@ check(
 // ---------------------------------------------------------------------------
 // Canonical jump targets
 // ---------------------------------------------------------------------------
-const manual = readJson('data/manual.json')
 for (const entry of manual.contents) {
   for (const jump of entry.jumps) {
     check(!!jump.target, `manual contents ${entry.id} jump has no target`)
     if (!jump.target) continue
-    if (jump.target.sectionId === 'manual') continue
+    if (jump.target.sectionId === 'manual') {
+      check(
+        jump.target.nodeId === '' || manualEntryIds.has(jump.target.nodeId),
+        `manual contents ${entry.id} -> unknown manual entry ${jump.target.nodeId}`,
+      )
+      continue
+    }
     const section = sections.get(jump.target.sectionId)
     check(!!section, `manual contents ${entry.id} -> unknown section ${jump.target.sectionId}`)
     check(
@@ -567,7 +588,6 @@ if (localePresent) {
   }
 
   // Manual page.
-  const manual = readJson('data/manual.json')
   const manualKeys = new Set()
   if (manual.header) manualKeys.add(manual.header.dateId)
   for (const entry of manual.contents) manualKeys.add(entry.labelId)

@@ -45,12 +45,14 @@ pnpm check:http      # build, start the local Workers preview and fetch SSR HTML
 
 ```sh
 pnpm build
-pnpm preview --port 4321
+pnpm --filter web exec vite preview --host 127.0.0.1 --port 4321
 # in another terminal
 node scripts/check-browser.mjs http://127.0.0.1:4321
 node scripts/check-chart.mjs --quick http://127.0.0.1:4321
 node scripts/check-http.mjs http://127.0.0.1:4321
 ```
+
+`node scripts/check-http.mjs` without a URL starts its own Worker preview on port 4321.
 
 ## Cloudflare Workers
 
