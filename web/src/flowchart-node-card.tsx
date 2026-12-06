@@ -197,7 +197,8 @@ export function FlowchartNodeCard({
 }: FlowchartNodeCardProps) {
   const hasActions = Boolean(commentNumber) || (!dateExit && jumps.length > 0)
   const isDarkSurface = kind === 'date' || kind === 'quit'
-  const isPositiveEnding = kind === 'quit' && /\b(good|true)\b/i.test(title)
+  const isPositiveEnding =
+    kind === 'quit' && !/\bbad\b/i.test(title) && /\b(good|true|ending)\b/i.test(title)
   const cardKind: NodeCardKind = KNOWN_KINDS.has(kind) ? (kind as NodeCardKind) : 'option'
 
   return (

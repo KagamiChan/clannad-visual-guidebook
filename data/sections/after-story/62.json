@@ -2507,7 +2507,7 @@
     },
     {
       "id": "p67_box_19_0",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p67_box_19_0.text",
       "anchors": [],
       "jumps": [],
@@ -3390,6 +3390,13 @@
       "from": "p67_box_0_0",
       "to": "p67_box_1_0",
       "source": "direct"
+    },
+    {
+      "id": "p67_edge_light13_yes",
+      "from": "p67_box_1_0",
+      "to": "p67_box_2_0",
+      "kind": "flow",
+      "source": "wire_network"
     },
     {
       "id": "p67_box_1_0-p67_box_2_1",

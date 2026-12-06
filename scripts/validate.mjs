@@ -343,7 +343,7 @@ for (const [sectionId, section] of sections) {
 }
 
 check(totalNodes === 1847, `expected 1847 nodes, got ${totalNodes}`)
-check(totalEdges === 2199, `expected 2199 edges, got ${totalEdges}`)
+check(totalEdges === 2200, `expected 2200 edges, got ${totalEdges}`)
 check(manifest.counts?.sections === 35, 'manifest.counts.sections')
 check(manifest.counts?.nodes === totalNodes, 'manifest.counts.nodes')
 check(manifest.counts?.edges === totalEdges, 'manifest.counts.edges')
