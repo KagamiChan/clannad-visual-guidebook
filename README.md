@@ -13,8 +13,9 @@ Routes are canonical, server-visible and shareable:
 | `/` | Redirects to the prologue. |
 | `/guide/public/12` | The April 20 chapter, rendered on the server. |
 | `/guide/public/12?node=p12_box_22_0` | The same chapter with a node detail panel. |
-| `/manual` | The original manual, legend and credits. |
-| `/manual?node=p1_box_0_1` | The manual focused on a specific entry. |
+| `/about` | Credits and copyright. |
+
+The topbar **Guide** dialog on any chapter explains the chart cards, badges and event icons.
 
 The guide has no locale prefix in the URL. The active language is stored in the `clannad:lang` cookie, which the server reads before SSR and the client reads after hydration. Reading progress is stored in `clannad:progress` in the browser.
 
@@ -91,4 +92,4 @@ Guide data is loaded lazily by route loaders on the client and directly during S
 
 Keep node IDs stable when changing a chart. They identify translations, bookmarks and saved progress. Record evidence for corrections to the walkthrough in the English audit documentation.
 
-The [Steam script audit](docs/steam-script-audit.md) identifies the editions, message serials and route conditions used to check the guide. The [proofreading report](docs/proofreading-report.md) records discrepancies found in the manuscript and the decisions made about them. Original author credits appear in the in-app guide. The original 2008 manuscript is retained locally as a legacy archive at [guidebook/index.html](guidebook/index.html); `archive/` keeps the later experimental copies and conversion scripts. The modern `data/` and `web/` build is independent of both and does not load them at runtime.
+The [Steam script audit](docs/steam-script-audit.md) identifies the editions, message serials and route conditions used to check the guide. The [proofreading report](docs/proofreading-report.md) records discrepancies found in the manuscript and the decisions made about them. Original author credits appear on `/about`. The original 2008 manuscript is retained locally as a legacy archive at [guidebook/index.html](guidebook/index.html); `archive/` keeps the later experimental copies and conversion scripts. The modern `data/` and `web/` build is independent of both and does not load them at runtime.

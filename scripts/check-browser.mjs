@@ -105,7 +105,7 @@ try {
   await page.goto(url + '/guide/public/12')
   await page.locator('.node').first().waitFor()
   await page.getByLabel('路线高亮').selectOption({ index: 1 })
-  assert.ok((await page.locator('.node.muted').count()) > 0)
+  await page.locator('.node.muted').first().waitFor()
   await page.getByRole('button', { name: '全图', exact: true }).click()
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-chart.png') })
 
@@ -174,7 +174,7 @@ try {
   assert.equal(await nagisaEntry.locator('.node-actions .node-jump').count(), 1)
   assert.match(
     await nagisaEntry.locator('.node-actions .node-jump').getAttribute('aria-label'),
-    /古河渚/,
+    /古河\s*渚/,
   )
 
   // Corrected manuscript copy and option arrows.
@@ -292,14 +292,14 @@ try {
   assert.match(await page.locator('.script-note').innerText(), /4月24日/)
   assert.equal(await page.locator('.game-menu.current').count(), 0)
   assert.equal(await page.locator('.game-menu.referenced').count(), 1)
-  assert.match(await page.locator('.game-menu.referenced').innerText(), /引用的条件菜单/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /相关条件选项/)
   assert.match(await page.locator('.game-menu.referenced').innerText(), /条件性返回/)
   assert.equal(await page.locator('.game-menu.referenced .menu-choice').count(), 5)
   await setLang('en')
-  assert.match(await page.locator('.game-menu.referenced').innerText(), /Referenced conditional menu/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /Related condition choices/)
   assert.match(await page.locator('.game-menu.referenced').innerText(), /Make her drink juice/)
   await setLang('ja')
-  assert.match(await page.locator('.game-menu.referenced').innerText(), /参照された条件メニュー/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /関連する条件選択肢/)
   assert.match(await page.locator('.game-menu.referenced').innerText(), /鼻からジュースを飲ませる/)
   await setLang('zh-CN')
 
@@ -394,14 +394,14 @@ try {
     const skip = document.querySelector('.skip-link')
     const zoomFit = [...document.querySelectorAll('.zoom button')].at(-1)
     return {
-      mastBg: getComputedStyle(mast).backgroundColor,
+      mastBg: getComputedStyle(mast).backgroundImage,
       brandColor: getComputedStyle(brand).color,
       searchWidth: search.clientWidth,
       skip: skip.getBoundingClientRect().toJSON(),
       zoomFit: zoomFit?.textContent,
     }
   })
-  assert.equal(mobile.mastBg, 'rgb(38, 73, 63)')
+  assert.match(mobile.mastBg, /linear-gradient\(rgb\(35, 71, 61\)/)
   assert.equal(mobile.brandColor, 'rgb(255, 253, 242)')
   assert.ok(mobile.searchWidth > 200, 'Mobile search field must be usable')
   assert.ok(mobile.skip.top < 0, 'Skip link stays out of the layout until focused')

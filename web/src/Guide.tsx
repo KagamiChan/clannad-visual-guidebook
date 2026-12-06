@@ -414,6 +414,10 @@ export function Guide({
     [lang],
   )
   const localizedText = useCallback((node: GraphNode) => node.text, [])
+  const jumpLabel = useCallback(
+    (j: GraphNode['jumps'][number]) => jumpTargetTitle(j.target.sectionId, lang),
+    [lang],
+  )
 
   function changeLang(next: Lang) {
     if (next === lang || pendingLang) return
@@ -813,7 +817,7 @@ export function Guide({
               filter={filter}
               visited={value}
               onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
-              jumpLabel={(j) => jumpTargetTitle(j.target.sectionId, lang)}
+              jumpLabel={jumpLabel}
               textOf={localizedText}
               lang={lang}
             />
