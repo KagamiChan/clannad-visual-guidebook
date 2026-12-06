@@ -105,7 +105,7 @@ try {
   await page.goto(url + '/guide/public/12')
   await page.locator('.node').first().waitFor()
   await page.getByLabel('路线高亮').selectOption({ index: 1 })
-  assert.ok((await page.locator('.node.muted').count()) > 0)
+  await page.locator('.node.muted').first().waitFor()
   await page.getByRole('button', { name: '全图', exact: true }).click()
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-chart.png') })
 
@@ -130,46 +130,17 @@ try {
   assert.equal(await page.locator('.choice b').nth(1).innerText(), '↓')
   await page.getByLabel('关闭详情').click()
 
-  // Manual: contents links, legend, credits and search links.
-  await page.goto(url + '/manual')
-  await page.locator('.manual h1').waitFor()
-  const tocCount = await page.locator('.toc-entry').count()
-  assert.equal(tocCount, 24, 'Original contents entries')
-  for (let i = 0; i < tocCount; i++) {
-    const entry = page.locator('.toc-entry').nth(i)
-    const label = await entry.locator('span').innerText()
-    await entry.click()
-    await page.waitForURL((next) => /\/guide\/|\/manual/.test(next.pathname))
-    const address = new URL(page.url())
-    assert.ok(
-      address.pathname.startsWith('/guide/') || address.pathname === '/manual',
-      'Contents entry has no target: ' + label,
-    )
-    assert.ok(!address.href.includes('undefined'), 'Contents entry target is undefined: ' + label)
-    await page.goto(url + '/manual')
-    await page.locator('.manual h1').waitFor()
-  }
-  for (const [query, id] of [
-    ['绿色角标', 'entry-p1_box_0_1'],
-    ['制作人员', 'entry-p0_box_25_0'],
-    ['原版目录', 'entry-manual'],
-  ]) {
-    await input.fill(query)
-    await page.locator('.results > button').first().waitFor()
-    assert.equal(await page.locator('.results > button').count(), 1, query + ' must match once')
-    await page.locator('.results > button').first().click()
-    await page.locator('#' + id).waitFor({ state: 'visible' })
-    await page.goto(url + '/manual')
-    await page.locator('.manual h1').waitFor()
-  }
-  assert.equal(await page.locator('.legend-comment').count(), 1)
-  const example = page.locator('.legend-comment').first()
-  assert.match(await example.locator('h3').first().innerText(), /图例示例注释 0 · 标题/)
-  await example.getByText('特殊事件注释', { exact: false }).first().waitFor()
-  assert.equal(await example.locator('.eventflags img').count(), 8)
-  assert.equal(await page.locator('.event-legend img').count(), 16)
-  assert.equal(await example.locator('.choice b').first().innerText(), '→')
-  assert.equal(await example.locator('.choice b').nth(1).innerText(), '↓')
+  // Guide overlay: node swatches, event icons, 1:1 flowchart card anatomy, accessible from anywhere.
+  await page.locator('.guide-help-btn').click()
+  await page.locator('.guide-dialog').waitFor({ state: 'visible' })
+  assert.equal(await page.locator('.guide-dialog .event-legend svg').count(), 16)
+  assert.equal(await page.locator('.guide-dialog .anatomy-row').count(), 3)
+  await page.getByLabel('关闭使用指南').click()
+  await page.locator('.guide-dialog').waitFor({ state: 'hidden' })
+
+  // About page: credits and authentic historical logos.
+  await page.goto(url + '/about')
+  await page.locator('.about h1').waitFor()
   const creditsText = await page.locator('.credits').innerText()
   assert.match(creditsText, /©/)
   assert.match(creditsText, /Hæleth/)
@@ -190,7 +161,7 @@ try {
   await page.goto(url + '/guide/nagisa/51?node=p53_box_9_0')
   await page.getByRole('heading', { name: '风子“光”消失事件' }).waitFor()
   await page.getByLabel('关闭详情').click()
-  await page.goto(url + '/guide/public/23')
+  await page.goto(url + '/guide/public/23b')
   await page.locator('.node').first().waitFor()
   const badEnding = page.locator('[data-node="p23_box_17_3"]')
   assert.match(await badEnding.locator('.node-main strong').innerText(), /渚 BAD ENDING/)
@@ -203,7 +174,7 @@ try {
   assert.equal(await nagisaEntry.locator('.node-actions .node-jump').count(), 1)
   assert.match(
     await nagisaEntry.locator('.node-actions .node-jump').getAttribute('aria-label'),
-    /第51页/,
+    /古河\s*渚/,
   )
 
   // Corrected manuscript copy and option arrows.
@@ -321,14 +292,14 @@ try {
   assert.match(await page.locator('.script-note').innerText(), /4月24日/)
   assert.equal(await page.locator('.game-menu.current').count(), 0)
   assert.equal(await page.locator('.game-menu.referenced').count(), 1)
-  assert.match(await page.locator('.game-menu.referenced').innerText(), /引用的条件菜单/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /相关条件选项/)
   assert.match(await page.locator('.game-menu.referenced').innerText(), /条件性返回/)
   assert.equal(await page.locator('.game-menu.referenced .menu-choice').count(), 5)
   await setLang('en')
-  assert.match(await page.locator('.game-menu.referenced').innerText(), /Referenced conditional menu/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /Related condition choices/)
   assert.match(await page.locator('.game-menu.referenced').innerText(), /Make her drink juice/)
   await setLang('ja')
-  assert.match(await page.locator('.game-menu.referenced').innerText(), /参照された条件メニュー/)
+  assert.match(await page.locator('.game-menu.referenced').innerText(), /関連する条件選択肢/)
   assert.match(await page.locator('.game-menu.referenced').innerText(), /鼻からジュースを飲ませる/)
   await setLang('zh-CN')
 
@@ -423,14 +394,14 @@ try {
     const skip = document.querySelector('.skip-link')
     const zoomFit = [...document.querySelectorAll('.zoom button')].at(-1)
     return {
-      mastBg: getComputedStyle(mast).backgroundColor,
+      mastBg: getComputedStyle(mast).backgroundImage,
       brandColor: getComputedStyle(brand).color,
       searchWidth: search.clientWidth,
       skip: skip.getBoundingClientRect().toJSON(),
       zoomFit: zoomFit?.textContent,
     }
   })
-  assert.equal(mobile.mastBg, 'rgb(38, 73, 63)')
+  assert.match(mobile.mastBg, /linear-gradient\(rgb\(35, 71, 61\)/)
   assert.equal(mobile.brandColor, 'rgb(255, 253, 242)')
   assert.ok(mobile.searchWidth > 200, 'Mobile search field must be usable')
   assert.ok(mobile.skip.top < 0, 'Skip link stays out of the layout until focused')

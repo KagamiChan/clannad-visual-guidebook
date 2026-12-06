@@ -38,7 +38,7 @@ try {
   expect(root.response.url.endsWith('/guide/public/1'), '/ did not redirect to the prologue: ' + root.response.url)
   expect(root.text.includes('class="app"'), 'prologue HTML has no app tree')
   expect(root.text.includes('data-node="p1_'), 'prologue HTML has no guide cards')
-  expect(root.text.includes('href="/manual"'), 'prologue HTML has no manual link')
+  expect(root.text.includes('href="/about"'), 'prologue HTML has no about link')
   expect(root.text.includes('href="/guide/public/12"'), 'prologue HTML has no chapter link')
   expect(!root.text.includes('<div id="root">'), 'prologue HTML is still the old empty SPA shell')
 
@@ -53,12 +53,10 @@ try {
   expect(node.text.includes('心跳☆高中'), 'requested node heading missing from SSR drawer')
   expect(node.text.includes('class="drawer"'), 'requested node drawer missing from SSR HTML')
 
-  const manual = await get(baseUrl, '/manual')
-  expect(manual.response.ok, 'manual returned HTTP ' + manual.response.status)
-  expect(manual.text.includes('class="manual"'), 'manual body missing from SSR HTML')
-  expect(manual.text.includes('原版目录'), 'manual contents missing from SSR HTML')
-  expect(manual.text.includes('制作人员'), 'manual credits missing from SSR HTML')
-  expect(manual.text.includes('href="/guide/events/24"'), 'manual contents are not SSR links')
+  const about = await get(baseUrl, '/about')
+  expect(about.response.ok, 'about returned HTTP ' + about.response.status)
+  expect(about.text.includes('class="about"'), 'about body missing from SSR HTML')
+  expect(about.text.includes('制作人员'), 'about credits missing from SSR HTML')
 
   const english = await get(baseUrl, '/guide/public/12', 'clannad:lang=en')
   expect(english.text.includes('<html lang="en">'), 'English cookie did not localize the document')
@@ -82,7 +80,7 @@ try {
   )
 
   console.log(
-    'Raw Worker HTTP passed: redirect, SSR prologue/chapter/node/manual content, cookie-localized English and Japanese HTML, 404, and client asset serving.',
+    'Raw Worker HTTP passed: redirect, SSR prologue/chapter/node/about content, cookie-localized English and Japanese HTML, 404, and client asset serving.',
   )
 } finally {
   worker?.stop()

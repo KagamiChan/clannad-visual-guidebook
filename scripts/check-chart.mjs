@@ -109,7 +109,10 @@ try {
         await page.evaluate(() => document.fonts?.ready)
         await page.waitForTimeout(100)
 
-        const check = await page.evaluate((menuOrders) => {
+        const sectionEdges = JSON.parse(
+          fs.readFileSync(path.join(ROOT, 'data/sections', section + '.json'), 'utf8'),
+        ).edges
+        const check = await page.evaluate(({ menuOrders, sectionEdges }) => {
           const canvas = document.querySelector('.canvas')
           if (!canvas) return { error: 'no canvas' }
           const cards = [...document.querySelectorAll('.node')].map((element) => ({
@@ -247,21 +250,36 @@ try {
             }
           }
 
-          const layers = new Map()
+          // Match the geometry invariant: only siblings sharing the exact same
+          // parent set on the same layer must keep canonical order. The
+          // parent-barycenter pass may reorder unrelated subtrees in a layer.
+          const layerKeys = new Set()
+          const parentsByNode = new Map()
+          for (const edge of sectionEdges) {
+            const list = parentsByNode.get(edge.to) ?? []
+            if (!list.includes(edge.from)) list.push(edge.from)
+            parentsByNode.set(edge.to, list)
+          }
+          const bySiblingGroup = new Map()
           for (const card of cards) {
             if (card.label) continue
-            const key = card.component + ':' + card.layer
-            const list = layers.get(key) || []
+            layerKeys.add(card.component + ':' + card.layer)
+            const pars = [...(parentsByNode.get(card.id) ?? [])].sort().join(',')
+            if (!pars) continue
+            const key = card.component + ':' + card.layer + ':' + pars
+            const list = bySiblingGroup.get(key) ?? []
             list.push(card)
-            layers.set(key, list)
+            bySiblingGroup.set(key, list)
           }
-          for (const [key, list] of layers) {
+          for (const [key, list] of bySiblingGroup) {
             list.sort((a, b) => a.x - b.x)
             for (let index = 1; index < list.length; index += 1) {
               if (list[index].order < list[index - 1].order)
                 issues.push({
                   kind: 'order',
-                  detail: key + ' ' + list[index - 1].id + ' before ' + list[index].id,
+                  detail:
+                    key + ' ' + list[index - 1].id + ' before ' + list[index].id +
+                    ' in x order',
                 })
             }
           }
@@ -293,10 +311,10 @@ try {
             engine,
             cardCount: cards.length,
             edgeCount: edges.length,
-            layerCount: layers.size,
+            layerCount: layerKeys.size,
             issues,
           }
-        }, menuOrders)
+        }, { menuOrders, sectionEdges })
 
         if (check.error) fail(section, lang, viewport.name, 'dom', check.error)
         for (const issue of check.issues || [])

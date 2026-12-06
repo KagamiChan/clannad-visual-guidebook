@@ -187,10 +187,11 @@ export function measureCardHeight(
 ): number {
   const width = options.width ?? CARD_W
   const measure = options.measureText ?? fallbackMeasure
-  const inner = width - CARD_PAD_X * 2 - 2 // borders
+  const inner = width - CARD_PAD_X * 2 - 6 // left accent bar + borders
 
-  const metaLines = measureLines(content.meta ?? '', 11, inner, measure).length
-  const titleLines = Math.max(1, measureLines(content.title ?? '', 16, inner, measure, 600).length)
+  const metaLines = content.meta ? measureLines(content.meta, 11, inner, measure).length : 0
+  const titleInner = Math.max(80, inner - 18) // room for micro kind icon / exit arrow
+  const titleLines = Math.max(1, measureLines(content.title ?? '', 15, titleInner, measure, 600).length)
   const asides = (content.asides ?? []).map(
     (text) => measureLines(text, 11, inner, measure).length,
   )
@@ -200,7 +201,7 @@ export function measureCardHeight(
     badgeRows = 1
     let rowWidth = 0
     for (const badge of content.badges) {
-      const badgeWidth = Math.min(inner, measure(badge, 11, 400) + 10)
+      const badgeWidth = Math.min(inner, measure(badge, 11, 500) + 12)
       if (rowWidth === 0) rowWidth = badgeWidth
       else if (rowWidth + 4 + badgeWidth <= inner) rowWidth += 4 + badgeWidth
       else {
@@ -215,9 +216,9 @@ export function measureCardHeight(
     actionRows = 1
     let rowWidth = 0
     for (const action of content.actions) {
-      const actionWidth = Math.min(inner, measure(action, 10, 400) + 14)
+      const actionWidth = Math.min(inner, measure(action, 11, 500) + 16)
       if (rowWidth === 0) rowWidth = actionWidth
-      else if (rowWidth + 4 + actionWidth <= inner) rowWidth += 4 + actionWidth
+      else if (rowWidth + 5 + actionWidth <= inner) rowWidth += 5 + actionWidth
       else {
         actionRows += 1
         rowWidth = actionWidth
@@ -225,39 +226,40 @@ export function measureCardHeight(
     }
   }
 
-  // border-top 4 + border-bottom 1 + padding 9*2
-  let height = 23
-  height += metaLines * 14.85 + titleLines * 21.6
-  let children = 2
+  // border-top 1 + border-bottom 1 + padding 9*2
+  let height = 20
+  height += metaLines * 14.5 + titleLines * 20.5
+  let children = metaLines ? 2 : 1
   if (badgeRows) {
-    height += badgeRows * 18.85
+    height += badgeRows * 19
     children += 1
   }
   for (const lines of asides) {
     height += lines * 14.85
     children += 1
   }
-  height += (children - 1) * 3
+  height += Math.max(0, children - 1) * 4
   if (actionRows) {
-    height += 3 + 3 + actionRows * 19 + (actionRows - 1) * 4
+    height += 6 + actionRows * 21 + (actionRows - 1) * 4
   }
   return Math.ceil(height + 2)
 }
 
 export function defaultCardContent(node: GraphNode): CardContent {
-  const badgeEffect = (effect: string) =>
-    effect === 'enter' ? 'enter' : effect === 'exit' ? 'exit' : 'untrigger'
+  const badgePrefix = (effect: string) =>
+    effect === 'enter' ? '+ ' : effect === 'exit' ? '− ' : '○ '
+  const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
   return {
-    meta: node.kind,
+    meta: '',
     title: node.text ?? '',
     badges: (node.routeBadges ?? []).map((badge) => {
-      const effect = badgeEffect(badge.effect)
-      return effect + (badge.label && badge.label !== effect ? ' · ' + badge.label : '')
+      const label = badge.label || badge.effect
+      return badgePrefix(badge.effect) + label
     }),
     asides: node.asideNotes ?? [],
     actions: [
-      ...(node.comment ? ['note ' + node.comment.number] : []),
-      ...(node.jumps ?? []).map((jump) => '→ P' + jump.target.page),
+      ...(node.comment ? ['注 ' + node.comment.number] : []),
+      ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jump.target.sectionId + ' ↗')),
     ],
   }
 }
@@ -458,6 +460,37 @@ function routeComponent(
   for (const id of mainIds) mainByLayer[layer.get(id) ?? 0].push(id)
   for (const idsInLayer of mainByLayer) idsInLayer.sort((a, b) => order.get(a)! - order.get(b)!)
 
+  // Order nodes within each layer top-down by their parents' horizontal order
+  // so children always sit underneath their own parent subtree rather than
+  // crossing across unrelated branches due to legacy page-row numbering.
+  // Siblings sharing the exact same parent set remain locked in canonical order
+  // (preserving all Steam menu choice.index and semantic left-to-right order).
+  const parentPos = new Map<string, number>()
+  mainByLayer[0]?.forEach((id, idx) => parentPos.set(id, idx))
+  for (let li = 1; li <= maxLayer; li += 1) {
+    const idsInLayer = mainByLayer[li]
+    const bary = new Map<string, number>()
+    for (const id of idsInLayer) {
+      const pars = parents.get(id) ?? []
+      const coords = pars
+        .map((p) => parentPos.get(p))
+        .filter((v): v is number => v !== undefined)
+      bary.set(id, coords.length ? mean(coords) : order.get(id)!)
+    }
+    idsInLayer.sort((a, b) => {
+      const pa = parents.get(a) ?? []
+      const pb = parents.get(b) ?? []
+      // Lock siblings with identical parents in canonical order.
+      if (pa.length === pb.length && pa.every((p, i) => p === pb[i])) {
+        return order.get(a)! - order.get(b)!
+      }
+      const diff = (bary.get(a) ?? 0) - (bary.get(b) ?? 0)
+      if (Math.abs(diff) > 1e-6) return diff
+      return order.get(a)! - order.get(b)!
+    })
+    idsInLayer.forEach((id, idx) => parentPos.set(id, idx))
+  }
+
   const layerIds: string[][] = Array.from({ length: maxLayer + 1 }, () => [])
   for (let li = 0; li <= maxLayer; li += 1) {
     for (const id of mainByLayer[li]) {
@@ -475,35 +508,84 @@ function routeComponent(
 
   const targetOfLabel = (id: string) => nodeById.get(id)?.attachedTo ?? ''
 
-  const desiredFrom = (useChildren: boolean) => (id: string) => {
+  const desiredFrom = (useChildren: boolean, preserveMultiParents: boolean) => (id: string) => {
     if (isLabel(id)) {
       const target = targetOfLabel(id)
       return (slots.get(target) ?? 0) + 1
     }
+    if (!useChildren && preserveMultiParents && (children.get(id)?.length ?? 0) >= 2) {
+      return slots.get(id) ?? 0
+    }
     const neighbours = (useChildren ? children.get(id) : parents.get(id)) ?? []
     if (!neighbours.length) return slots.get(id) ?? 0
-    const positions = neighbours.map(neighbour => slots.get(neighbour) ?? 0)
+    const li = layer.get(id) ?? 0
+    const direct = neighbours.filter((n) => Math.abs((layer.get(n) ?? 0) - li) === 1)
+    const active = direct.length ? direct : neighbours
+    if (!useChildren && active.length === 1) {
+      // Top-down single-parent expansion: fan siblings symmetrically around
+      // their parent so consecutive diamonds stay on a vertical spine with zero
+      // diagonal rightward drift.
+      const p = active[0]
+      const pSlot = slots.get(p) ?? 0
+      const pKids = (children.get(p) ?? []).filter((c) => (layer.get(c) ?? 0) === li)
+      const idx = pKids.indexOf(id)
+      if (idx >= 0) return pSlot + idx - (pKids.length - 1) / 2
+    }
+    if (!useChildren && direct.length > 0 && neighbours.length > direct.length) {
+      // At merge nodes, blend direct parents (weight 1.0) with rejoining
+      // long-edge parents (weight 0.35) so the spine re-centers instead of
+      // ratcheting rightward over long routes.
+      let wSum = 0
+      let totalW = 0
+      for (const n of neighbours) {
+        const w = Math.abs((layer.get(n) ?? 0) - li) === 1 ? 1 : 0.35
+        wSum += (slots.get(n) ?? 0) * w
+        totalW += w
+      }
+      return wSum / totalW
+    }
+    const positions = active.map((neighbour) => slots.get(neighbour) ?? 0)
     return useChildren ? (Math.min(...positions) + Math.max(...positions)) / 2 : mean(positions)
   }
 
-  // Bottom-up (children -> parent), top-down (parent -> children), bottom-up.
-  // Rows crossed by a bypass retain full columns so their intervening rails
-  // stay clear. Other rows may centre a parent on the finer 16px grid.
-  const bypassRows = new Set<number>()
-  for (const edge of edges) {
-    for (let row = layer.get(edge.from)! + 1; row < layer.get(edge.to)!; row++) bypassRows.add(row)
-  }
-  const passes: ('up' | 'down')[] = ['up', 'down', 'up']
-  for (const direction of passes) {
-    const desiredOf = desiredFrom(direction === 'up')
+  // Top-down first so roots stay anchored near the left edge, then bottom-up
+  // to center parents over their subtrees, then a final top-down pass that
+  // settles single-child/leaf nodes without undoing multi-child parent centering.
+  // Use consistent half-slot precision (divisions = 2) on all rows so 1-to-1
+  // continuations never suffer +0.5 upward rounding drift on bypass rows.
+  const passes: ('up' | 'down')[] = ['down', 'up', 'down']
+  passes.forEach((direction, passIdx) => {
+    const desiredOf = desiredFrom(direction === 'up', passIdx === 2)
     const layersToVisit =
       direction === 'up'
         ? Array.from({ length: maxLayer + 1 }, (_, index) => maxLayer - index)
         : Array.from({ length: maxLayer + 1 }, (_, index) => index)
     for (const li of layersToVisit) {
       const idsInLayer = layerIds[li]
-      const placed = placeSlots([idsInLayer], desiredOf, bypassRows.has(li) ? 1 : pitch / 16)
+      const placed = placeSlots([idsInLayer], desiredOf, 2)
       for (const [id, slot] of placed) slots.set(id, slot)
+    }
+  })
+
+  // Pull pure 1-to-1 single-parent/single-child chains straight vertically
+  // when their target sits in a clean column (fixes sideways 1-to-1 steps
+  // caused by preserving multi-child parents in the final down pass).
+  for (let li = maxLayer - 1; li >= 0; li -= 1) {
+    const idsInLayer = layerIds[li]
+    for (let idx = 0; idx < idsInLayer.length; idx += 1) {
+      const id = idsInLayer[idx]
+      if (isLabel(id)) continue
+      const kids = children.get(id) ?? []
+      if (kids.length !== 1) continue
+      const kid = kids[0]
+      if ((parents.get(kid)?.length ?? 0) !== 1) continue
+      const targetSlot = slots.get(kid)
+      if (targetSlot === undefined) continue
+      const leftBound = idx > 0 ? (slots.get(idsInLayer[idx - 1]) ?? -Infinity) + 1 : -Infinity
+      const rightBound = idx + 1 < idsInLayer.length ? (slots.get(idsInLayer[idx + 1]) ?? Infinity) - 1 : Infinity
+      if (targetSlot >= leftBound && targetSlot <= rightBound) {
+        slots.set(id, targetSlot)
+      }
     }
   }
 
@@ -552,6 +634,7 @@ function routeComponent(
     tx: number
     fromLayer: number
     toLayer: number
+    directRailX?: number
     railBoundary?: number
     railLane?: number
     railOffset?: number
@@ -576,89 +659,322 @@ function routeComponent(
     incoming.push(index)
     incomingByNode.set(edge.to, incoming)
   })
+  // Sort outgoing ports left-to-right by target X (tie-break by span so shorter
+  // inner branches stay inside longer outer bypasses), and incoming ports by
+  // source X, preventing sibling edges from crossing immediately outside a card.
+  for (const list of outgoingByNode.values()) {
+    list.sort((a, b) => {
+      const ea = edges[a]
+      const eb = edges[b]
+      const dx = rectX(ea.to) - rectX(eb.to)
+      if (Math.abs(dx) > 0.5) return dx
+      return (layer.get(ea.to) ?? 0) - (layer.get(eb.to) ?? 0) || a - b
+    })
+  }
+  for (const list of incomingByNode.values()) {
+    list.sort((a, b) => {
+      const ea = edges[a]
+      const eb = edges[b]
+      const dx = rectX(ea.from) - rectX(eb.from)
+      if (Math.abs(dx) > 0.5) return dx
+      return (layer.get(eb.from) ?? 0) - (layer.get(ea.from) ?? 0) || a - b
+    })
+  }
+  const isVerticalXClear = (x: number, fromL: number, toL: number) => {
+    for (let li = fromL + 1; li < toL; li += 1) {
+      for (const id of layerIds[li]) {
+        const left = rectX(id) - 2
+        const right = left + cardWidth + 4
+        if (x > left && x < right) return false
+      }
+    }
+    return true
+  }
   const portOffset = (node: string, edgeIndex: number, isSource: boolean) => {
     const list = (isSource ? outgoingByNode : incomingByNode).get(node) ?? [edgeIndex]
     const position = Math.max(0, list.indexOf(edgeIndex))
+    const step = list.length <= 1 ? 0 : Math.min(18, Math.floor(140 / (list.length - 1)))
     const base = isSource ? 3 : -3
-    const raw = base + (position - (list.length - 1) / 2) * 8
-    return Math.max(-100, Math.min(100, raw))
+    const raw = base + (position - (list.length - 1) / 2) * step
+    return Math.max(-96, Math.min(96, raw))
   }
 
-  const routes: Route[] = edges.map((edge, index) => ({
-    index,
-    edge,
-    from: edge.from,
-    to: edge.to,
-    sx: rectX(edge.from) + cardWidth / 2 + portOffset(edge.from, index, true),
-    tx: rectX(edge.to) + cardWidth / 2 + portOffset(edge.to, index, false),
-    fromLayer: layer.get(edge.from) ?? 0,
-    toLayer: layer.get(edge.to) ?? 0,
-  }))
+  // For any edge whose source and target sit in the same column with zero
+  // obstructing cards between them, align sx === tx on the target's (or
+  // source's) exact uniform port X so straight arrows stay both dead-straight
+  // AND evenly spaced among sibling incoming/outgoing arrows.
+  const alignedX = new Map<number, number>()
+  const usedVerticalSpans: { x: number; start: number; end: number; from: string; to: string }[] = []
+  edges.forEach((edge, index) => {
+    const fromL = layer.get(edge.from) ?? 0
+    const toL = layer.get(edge.to) ?? 0
+    if (toL < fromL + 1) return
+    if ((slots.get(edge.from) ?? 0) !== (slots.get(edge.to) ?? 0)) return
+    const cx = rectX(edge.from) + cardWidth / 2
+    const outList = outgoingByNode.get(edge.from) ?? []
+    const inList = incomingByNode.get(edge.to) ?? []
+    // Prefer the busier side's exact uniform port so multi-edge fan-in/fan-out
+    // stays perfectly evenly distributed.
+    const preferTarget = inList.length >= outList.length
+    const primary = preferTarget
+      ? cx + portOffset(edge.to, index, false)
+      : cx + portOffset(edge.from, index, true)
+    const secondary = preferTarget
+      ? cx + portOffset(edge.from, index, true)
+      : cx + portOffset(edge.to, index, false)
+    const candidates = [primary]
+    if (preferTarget && inList.length === 1) candidates.push(secondary, cx)
+    else if (!preferTarget && outList.length === 1) candidates.push(secondary, cx)
+    for (const candidateX of candidates) {
+      if (!isVerticalXClear(candidateX, fromL, toL)) continue
+      const clash = usedVerticalSpans.some(
+        (s) =>
+          Math.abs(s.x - candidateX) < 4 &&
+          s.from !== edge.from &&
+          s.to !== edge.to &&
+          fromL <= s.end &&
+          toL - 1 >= s.start,
+      )
+      if (!clash) {
+        alignedX.set(index, candidateX)
+        usedVerticalSpans.push({ x: candidateX, start: fromL, end: toL - 1, from: edge.from, to: edge.to })
+        break
+      }
+    }
+  })
+
+  const routes: Route[] = edges.map((edge, index) => {
+    const aligned = alignedX.get(index)
+    return {
+      index,
+      edge,
+      from: edge.from,
+      to: edge.to,
+      sx: aligned ?? rectX(edge.from) + cardWidth / 2 + portOffset(edge.from, index, true),
+      tx: aligned ?? rectX(edge.to) + cardWidth / 2 + portOffset(edge.to, index, false),
+      fromLayer: layer.get(edge.from) ?? 0,
+      toLayer: layer.get(edge.to) ?? 0,
+    }
+  })
 
   /* -------- Stage 4: rails for multi-layer bypass edges -------- */
 
+  // Track active card slot bounds per layer so long bypass rails route around
+  // intermediate subtrees rather than slicing vertically through the middle.
+  const layerMinSlot = new Map<number, number>()
+  const layerMaxSlot = new Map<number, number>()
+  for (const id of [...mainIds, ...labelIds]) {
+    const li = layer.get(id)
+    const s = slots.get(id)
+    if (li === undefined || s === undefined) continue
+    layerMinSlot.set(li, Math.min(layerMinSlot.get(li) ?? Infinity, s))
+    layerMaxSlot.set(li, Math.max(layerMaxSlot.get(li) ?? -Infinity, s))
+  }
+
+  // Precompute actual 1-layer horizontal edge spans AND vertical stems per gap
+  // so bypass rail scoring counts both intermediate horizontal crossings AND
+  // vertical stems crossed by top/bottom horizontal detour bars.
+  const oneLayerSpansByGap = new Map<number, [number, number][]>()
+  const oneLayerStemsByGap = new Map<number, number[]>()
+  for (const route of routes) {
+    if (route.toLayer === route.fromLayer + 1) {
+      if (Math.abs(route.sx - route.tx) > 0.5) {
+        const list = oneLayerSpansByGap.get(route.fromLayer) ?? []
+        list.push([Math.min(route.sx, route.tx), Math.max(route.sx, route.tx)])
+        oneLayerSpansByGap.set(route.fromLayer, list)
+      }
+      const stems = oneLayerStemsByGap.get(route.fromLayer) ?? []
+      stems.push(route.sx)
+      if (Math.abs(route.tx - route.sx) > 0.5) stems.push(route.tx)
+      oneLayerStemsByGap.set(route.fromLayer, stems)
+    }
+  }
+  const countHorizCrossings = (rx: number, fromL: number, toL: number) => {
+    let count = 0
+    for (let g = fromL; g < toL; g += 1) {
+      const spans = oneLayerSpansByGap.get(g)
+      if (!spans) continue
+      for (const [x1, x2] of spans) {
+        if (rx > x1 + 1 && rx < x2 - 1) count += 1
+      }
+    }
+    return count
+  }
+  const countDetourStemCrossings = (x1: number, x2: number, gap: number) => {
+    const lo = Math.min(x1, x2)
+    const hi = Math.max(x1, x2)
+    if (hi - lo <= 2) return 0
+    const stems = oneLayerStemsByGap.get(gap)
+    if (!stems) return 0
+    let count = 0
+    for (const sx of stems) {
+      if (sx > lo + 1 && sx < hi - 1) count += 1
+    }
+    return count
+  }
+
   const railUsage = new Map<number, { start: number; end: number }[]>()
+  const directRailSpans: { x: number; start: number; end: number; from: string; to: string }[] = [
+    ...usedVerticalSpans,
+  ]
   const longRoutes = routes.filter((route) => route.toLayer > route.fromLayer + 1)
   for (const route of longRoutes) {
     const center = (route.sx + route.tx) / 2
-    const candidates: number[] = []
-    for (let boundary = -1; boundary <= maxSlot; boundary += 1) candidates.push(boundary)
-    candidates.sort((a, b) => {
-      const da = Math.abs(boundaryX(a) - center)
-      const db = Math.abs(boundaryX(b) - center)
-      return da - db || a - b
-    })
-    let chosen = candidates[0]
+    const minEnd = Math.min(route.sx, route.tx)
+    const maxEnd = Math.max(route.sx, route.tx)
+
     let bestScore = Infinity
-    for (const boundary of candidates) {
+    let bestDirectX: number | undefined
+    let bestBoundary: number | undefined
+
+    // Evaluate sx (L-turn) and tx (Γ-turn) in the SAME scored candidate pool
+    // as gutter boundaries so straight drops win when clean, but step aside
+    // when they would slice through multiple intermediate horizontal edges.
+    for (const directX of [route.sx, route.tx]) {
+      if (!isVerticalXClear(directX, route.fromLayer, route.toLayer)) continue
+      const clash = directRailSpans.some(
+        (s) =>
+          Math.abs(s.x - directX) < 4 &&
+          s.from !== route.from &&
+          s.to !== route.to &&
+          route.fromLayer <= s.end &&
+          route.toLayer - 1 >= s.start,
+      )
+      if (clash) continue
+      const hCross = countHorizCrossings(directX, route.fromLayer, route.toLayer)
+      const score = hCross * 200 - 160
+      if (score < bestScore) {
+        bestScore = score
+        bestDirectX = directX
+        bestBoundary = undefined
+      }
+    }
+
+    for (let boundary = -1; boundary <= maxSlot; boundary += 0.5) {
+      const rx = boundaryX(boundary)
+      if (!isVerticalXClear(rx, route.fromLayer, route.toLayer)) continue
+      const hCross = countHorizCrossings(rx, route.fromLayer, route.toLayer)
       const usage = railUsage.get(boundary) ?? []
       let overlap = 0
       for (const span of usage) {
         if (route.fromLayer <= span.end && route.toLayer - 1 >= span.start) overlap += 1
       }
-      const score = overlap * 100000 + Math.abs(boundaryX(boundary) - center)
+      const detour = Math.abs(rx - route.sx) + Math.abs(rx - route.tx) - Math.abs(route.sx - route.tx)
+      const topStemCross = countDetourStemCrossings(route.sx, rx, route.fromLayer)
+      const botStemCross = countDetourStemCrossings(rx, route.tx, route.toLayer - 1)
+      const outsideEndpoints = rx < minEnd - 1 || rx > maxEnd + 1 ? 1 : 0
+      const overlapPenalty = overlap < 3 ? overlap * 45 : overlap * 500
+      const score =
+        hCross * 200 +
+        (topStemCross + botStemCross) * 150 +
+        overlapPenalty +
+        outsideEndpoints * 60 +
+        detour * 1.4 +
+        Math.abs(rx - center) * 0.15
       if (score < bestScore) {
         bestScore = score
-        chosen = boundary
+        bestDirectX = undefined
+        bestBoundary = boundary
       }
-      if (overlap === 0) break
     }
-    const usage = railUsage.get(chosen) ?? []
-    usage.push({ start: route.fromLayer, end: route.toLayer - 1 })
-    railUsage.set(chosen, usage)
-    route.railBoundary = chosen
+
+    if (bestDirectX !== undefined) {
+      route.directRailX = bestDirectX
+      directRailSpans.push({
+        x: bestDirectX,
+        start: route.fromLayer,
+        end: route.toLayer - 1,
+        from: route.from,
+        to: route.to,
+      })
+    } else {
+      const chosen = bestBoundary ?? maxSlot
+      const usage = railUsage.get(chosen) ?? []
+      usage.push({ start: route.fromLayer, end: route.toLayer - 1 })
+      railUsage.set(chosen, usage)
+      route.railBoundary = chosen
+    }
   }
 
   // Interval-colour rail spans that share a gutter boundary.
+  // Order longer / earlier-starting spans first so they occupy the OUTER side
+  // of the gutter (nested like concentric rainbows with zero departure/entry
+  // crossings between parallel bypasses).
   const maxLaneByBoundary = new Map<number, number>()
-  for (const [boundary, spans] of railUsage) {
+  const gutterIsRight = new Map<number, boolean>()
+  for (const boundary of railUsage.keys()) {
+    const sharing = longRoutes.filter(
+      (r) => r.directRailX === undefined && r.railBoundary === boundary,
+    )
+    const rx = boundaryX(boundary)
+    const avgEndpoint = mean(sharing.map((r) => (r.sx + r.tx) / 2))
+    gutterIsRight.set(boundary, rx >= avgEndpoint)
+    sharing.sort(
+      (a, b) =>
+        b.toLayer - b.fromLayer - (a.toLayer - a.fromLayer) ||
+        a.fromLayer - b.fromLayer ||
+        a.index - b.index,
+    )
     const laneEnds: number[] = []
-    const laneBySpan: number[] = []
     let maxLane = 0
-    spans.forEach((span) => {
+    for (const r of sharing) {
       let lane = 0
-      while (lane < laneEnds.length && laneEnds[lane] > span.start) lane += 1
-      laneEnds[lane] = span.end
-      laneBySpan.push(lane)
+      while (lane < laneEnds.length && laneEnds[lane] >= r.fromLayer) lane += 1
+      laneEnds[lane] = r.toLayer - 1
+      r.railLane = lane
       maxLane = Math.max(maxLane, lane)
-    })
-    maxLaneByBoundary.set(boundary, maxLane)
-    let cursor = 0
-    for (const route of longRoutes) {
-      if (route.railBoundary !== boundary) continue
-      route.railLane = laneBySpan[cursor++] ?? 0
     }
+    maxLaneByBoundary.set(boundary, maxLane)
   }
 
   for (const route of longRoutes) {
+    if (route.directRailX !== undefined) continue
     const boundary = route.railBoundary ?? 0
     const maxLane = maxLaneByBoundary.get(boundary) ?? 0
     const spread = Math.min(CARD_GAP_X - 8, maxLane * 5)
-    route.railOffset =
-      maxLane === 0 ? 0 : ((route.railLane ?? 0) / maxLane - 0.5) * spread
+    // lane 0 is the OUTERMOST span: push right on right-hand gutters, left on
+    // left-hand gutters so shorter inner spans nest cleanly inside.
+    const isRight = gutterIsRight.get(boundary) ?? true
+    const t = maxLane === 0 ? 0 : (route.railLane ?? 0) / maxLane - 0.5
+    route.railOffset = isRight ? -t * spread : t * spread
   }
   const railXOf = (route: Route) =>
-    boundaryX(route.railBoundary ?? 0) + (route.railOffset ?? 0)
+    route.directRailX ?? boundaryX(route.railBoundary ?? 0) + (route.railOffset ?? 0)
+
+  // Re-sort incoming ports AFTER Stage 4 rail selection using each edge's
+  // actual approach X (railX for long edges, sx for 1-layer edges) so long
+  // edges arriving from the opposite side of their source never cross siblings.
+  for (const [node, list] of incomingByNode) {
+    if (list.length <= 1) continue
+    const targetCx = rectX(node) + cardWidth / 2
+    list.sort((a, b) => {
+      const ra = routes[a]
+      const rb = routes[b]
+      const ax = ra.toLayer > ra.fromLayer + 1 ? railXOf(ra) : ra.sx
+      const bx = rb.toLayer > rb.fromLayer + 1 ? railXOf(rb) : rb.sx
+      if (Math.abs(ax - bx) > 0.5) return ax - bx
+      const aRight = ax >= targetCx ? 1 : -1
+      return aRight * (rb.fromLayer - ra.fromLayer || a - b)
+    })
+    for (const idx of list) {
+      const r = routes[idx]
+      const oldTx = r.tx
+      const newTx = rectX(node) + cardWidth / 2 + portOffset(node, idx, false)
+      if (alignedX.has(idx)) {
+        if (isVerticalXClear(newTx, r.fromLayer, r.toLayer)) {
+          r.sx = newTx
+          r.tx = newTx
+          if (r.directRailX !== undefined) r.directRailX = newTx
+        }
+      } else {
+        const wasGamma = r.directRailX !== undefined && Math.abs(r.directRailX - oldTx) < 0.5
+        r.tx = newTx
+        if (wasGamma && isVerticalXClear(newTx, r.fromLayer, r.toLayer)) {
+          r.directRailX = newTx
+        }
+      }
+    }
+  }
 
   /* -------- Stage 5a: interval-coloured horizontal tracks -------- */
 
@@ -710,7 +1026,39 @@ function routeComponent(
     segmentsByGap.set(segment.gap, list)
   }
   for (const [gap, list] of segmentsByGap) {
-    list.sort((a, b) => a.x1 - b.x1 || a.x2 - b.x2 || a.route.index - b.route.index)
+    // Direction-aware track ordering:
+    // - Fan-out / departing long rails: put LONGER outer branches on HIGHER
+    //   tracks so inner drops don't cross outer bars.
+    // - Fan-in (converging into a target): sort by distance from target center
+    //   to approach X (innermost rail = Track 0 on top, outermost rail below)
+    //   so nested rails never cross each other even when tx step > railOffset!
+    const isFanOutSeg = (seg: TrackSegment) => {
+      const r = seg.route
+      if (seg !== r.sourceSeg) return false
+      if (r.toLayer > r.fromLayer + 1) return true
+      const outDeg = outgoingByNode.get(r.from)?.length ?? 1
+      const inDeg = incomingByNode.get(r.to)?.length ?? 1
+      return outDeg > inDeg
+    }
+    const fanInDist = (seg: TrackSegment) => {
+      const r = seg.route
+      const approachX = r.toLayer > r.fromLayer + 1 ? railXOf(r) : r.sx
+      const targetCx = rectX(r.to) + cardWidth / 2
+      return Math.abs(approachX - targetCx)
+    }
+    list.sort((a, b) => {
+      const aOut = isFanOutSeg(a)
+      const bOut = isFanOutSeg(b)
+      if (aOut !== bOut) return aOut ? -1 : 1
+      if (aOut) {
+        const spanDiff = b.x2 - b.x1 - (a.x2 - a.x1)
+        if (Math.abs(spanDiff) > 0.5) return spanDiff
+      } else {
+        const distDiff = fanInDist(a) - fanInDist(b)
+        if (Math.abs(distDiff) > 0.5) return distDiff
+      }
+      return a.x1 - b.x1 || a.route.index - b.route.index
+    })
     const occupied: [number, number][][] = []
     for (const segment of list) {
       let track = 0
@@ -813,14 +1161,25 @@ function routeComponent(
       const railX = railXOf(route)
       const sourceY = trackY(route.fromLayer, route.sourceSeg?.track ?? 0)
       const targetY = trackY(route.toLayer - 1, route.targetSeg?.track ?? 0)
-      points = [
-        start,
-        { x: sx, y: sourceY },
-        { x: railX, y: sourceY },
-        { x: railX, y: targetY },
-        { x: tx, y: targetY },
-        end,
-      ]
+      if (Math.abs(sx - railX) <= 0.5) {
+        // Pure L-shaped vertical drop: straight down from source, one clean turn!
+        points =
+          Math.abs(railX - tx) <= 0.5
+            ? [start, end]
+            : [start, { x: railX, y: targetY }, { x: tx, y: targetY }, end]
+      } else if (Math.abs(tx - railX) <= 0.5) {
+        // Pure Γ-shaped vertical drop: one clean turn at top, straight down into target!
+        points = [start, { x: sx, y: sourceY }, { x: railX, y: sourceY }, end]
+      } else {
+        points = [
+          start,
+          { x: sx, y: sourceY },
+          { x: railX, y: sourceY },
+          { x: railX, y: targetY },
+          { x: tx, y: targetY },
+          end,
+        ]
+      }
     }
     paths.push({ id: route.edge.id, from: route.from, to: route.to, kind: 'flow', points })
   }
