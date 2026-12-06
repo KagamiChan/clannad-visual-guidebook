@@ -31,7 +31,7 @@ async function waitFor(baseUrl) {
   let lastError
   for (let attempt = 0; attempt < 120; attempt += 1) {
     try {
-      const response = await fetch(baseUrl + '/guide/public/1', { redirect: 'follow' })
+      const response = await fetch(baseUrl + '/guide/public/apr-14', { redirect: 'follow' })
       if (response.ok) return
       lastError = new Error('HTTP ' + response.status)
     } catch (error) {

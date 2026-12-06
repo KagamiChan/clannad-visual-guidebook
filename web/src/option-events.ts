@@ -13,9 +13,11 @@ export type OptionAttribution = {
 
 /**
  * Attributes each comment optionGroup (its active special-event marks and
- * eventNote) directly to the matching child `option` node(s) in the section
- * graph. Groups that cannot be matched to a direct child remain on their
- * parent node as fallback.
+ * eventNote) to a child `option` node only when the group is a single step
+ * naming exactly one direct child. A group with several choices is an ordered
+ * path through several cards, so it stays on its parent and keeps its complete
+ * sequence visible instead of implying that the first child is sufficient.
+ * Unmatched and ambiguous groups also remain on their parent as fallback.
  */
 export function hasRemainingCommentBody(
   node: GraphNode,
@@ -67,6 +69,12 @@ export function buildOptionAttribution(data: Section): OptionAttribution {
 
     for (const group of groups) {
       const marks = EVENT_MARKS.filter((_, i) => Boolean(group.events?.[i]))
+      if (group.choices.length > 1) {
+        addGroup(unmatchedGroupsByParent, node.id, group)
+        for (const mark of marks) addMark(node.id, mark)
+        continue
+      }
+
       const matchedChildren = new Set<GraphNode>()
       for (const ch of group.choices) {
         const chText = ch.text.trim()
@@ -76,12 +84,11 @@ export function buildOptionAttribution(data: Section): OptionAttribution {
         }
       }
 
-      if (matchedChildren.size > 0) {
+      if (matchedChildren.size === 1) {
         attributedAnyGroup = true
-        for (const child of matchedChildren) {
-          addGroup(optionGroupsByNode, child.id, group)
-          for (const mark of marks) addMark(child.id, mark)
-        }
+        const [child] = matchedChildren
+        addGroup(optionGroupsByNode, child.id, group)
+        for (const mark of marks) addMark(child.id, mark)
       } else {
         addGroup(unmatchedGroupsByParent, node.id, group)
         for (const mark of marks) addMark(node.id, mark)

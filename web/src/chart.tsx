@@ -474,7 +474,7 @@ export function Chart({
               const content = contentOf(node)
               const primary = () => {
                 const jump = node.jumps?.[0]
-                if (jump && !node.comment) onJump(jump)
+                if (jump && !node.comment && !eventReturnIds.has(node.id)) onJump(jump)
                 else onSelect(node)
               }
               const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
