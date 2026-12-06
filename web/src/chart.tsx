@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus } from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
 import { coreValue, m, type Lang } from './i18n'
@@ -115,6 +115,7 @@ export function Chart({
   met,
   textOf,
   lang,
+  embedded = false,
 }: {
   data: Section
   focus: string
@@ -130,7 +131,10 @@ export function Chart({
   met: string[]
   textOf: (node: GraphNode) => string
   lang: Lang
+  embedded?: boolean
 }) {
+  const markerPrefix = useId().replace(/:/g, '')
+  const effectiveZoom = embedded ? 1 : zoom
   const [hovered, setHovered] = useState('')
   const [measureEpoch, setMeasureEpoch] = useState(0)
   const [view, setView] = useState({ x: 0, y: 0, width: 0, height: 0 })
@@ -264,6 +268,7 @@ export function Chart({
   const lastScrolledKey = useRef('')
 
   useLayoutEffect(() => {
+    if (embedded) return
     const element = pane.current
     if (!element || !layout) return
     const targetId = focus || data.nodes[0]?.id || ''
@@ -295,9 +300,10 @@ export function Chart({
       top: Math.max(0, node.y * zoom - 32),
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
-  }, [focus, layout, data, zoom])
+  }, [focus, layout, data, zoom, embedded])
 
   useLayoutEffect(() => {
+    if (embedded) return
     const element = pane.current
     if (!element || !layout) return
     const update = () => {
@@ -329,7 +335,7 @@ export function Chart({
       element.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [layout, zoom])
+  }, [layout, zoom, embedded])
 
   const focusMinimap = (clientX: number, clientY: number) => {
     const svg = minimap.current
@@ -350,15 +356,25 @@ export function Chart({
     'inline-flex items-center justify-center gap-1 rounded-md border-0 bg-transparent px-2 py-[0.34rem] transition-colors hover:bg-[#e9eee0]'
 
   if (!layout) return <p role="alert">{m.ui_load_failed({}, { locale: lang })}</p>
+  const arrowId = markerPrefix + '-arrow'
+  const arrowActiveId = markerPrefix + '-arrow-active'
   return (
-    <div className="chart-shell relative min-h-0 flex-1" data-engine="custom">
+    <div
+      className={embedded ? 'chart-shell relative w-full' : 'chart-shell relative min-h-0 flex-1'}
+      data-engine="custom"
+    >
       <div
-        className="viewport size-full cursor-grab overflow-auto overscroll-contain bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]"
+        className={
+          embedded
+            ? 'viewport w-full overflow-x-auto bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]'
+            : 'viewport size-full cursor-grab overflow-auto overscroll-contain bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]'
+        }
         ref={pane}
         aria-label={m.ui_chart_aria({}, { locale: lang })}
-        tabIndex={0}
+        tabIndex={embedded ? undefined : 0}
         onPointerDown={(e) => {
           if (
+            embedded ||
             e.pointerType !== 'mouse' ||
             e.button !== 0 ||
             (e.target as Element).closest('.node, button')
@@ -386,8 +402,8 @@ export function Chart({
       >
         <div
           style={{
-            width: layout.width * zoom + 56,
-            height: layout.height * zoom + 160,
+            width: layout.width * effectiveZoom + 56,
+            height: embedded ? layout.height + 40 : layout.height * effectiveZoom + 160,
             position: 'relative',
           }}
         >
@@ -396,7 +412,7 @@ export function Chart({
             style={{
               width: layout.width,
               height: layout.height,
-              transform: 'scale(' + zoom + ')',
+              transform: 'scale(' + effectiveZoom + ')',
             }}
           >
             <svg
@@ -406,10 +422,10 @@ export function Chart({
               aria-hidden="true"
             >
               <defs>
-                <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <marker id={arrowId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                   <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#7c9385" />
                 </marker>
-                <marker id="arrow-active" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <marker id={arrowActiveId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                   <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#c17a25" />
                 </marker>
               </defs>
@@ -447,7 +463,7 @@ export function Chart({
                     strokeDasharray={labelEdge ? '4 4' : undefined}
                     strokeWidth={highlighted ? '2.2' : '1.65'}
                     fill="none"
-                    markerEnd={highlighted ? 'url(#arrow-active)' : 'url(#arrow)'}
+                    markerEnd={highlighted ? `url(#${arrowActiveId})` : `url(#${arrowId})`}
                   />
                 )
               })}
@@ -524,7 +540,8 @@ export function Chart({
           </div>
         </div>
       </div>
-      <div className="zoom absolute bottom-5 left-[18px] flex items-center gap-1 rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 px-[7px] py-[5px] text-[0.82rem] shadow-[var(--shadow-float)] backdrop-blur-md">
+      {!embedded && (
+        <div className="zoom absolute bottom-5 left-[18px] flex items-center gap-1 rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 px-[7px] py-[5px] text-[0.82rem] shadow-[var(--shadow-float)] backdrop-blur-md">
         <button
           className={zoomBtnClass}
           aria-label={m.ui_zoom_out({}, { locale: lang })}
@@ -570,6 +587,8 @@ export function Chart({
           <span>{m.ui_fit({}, { locale: lang })}</span>
         </button>
       </div>
+      )}
+      {!embedded && (
       <div
         className="minimap absolute right-4 bottom-4 z-[2] h-[142px] w-[186px] cursor-crosshair touch-none rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#c17a25] max-[760px]:right-2.5 max-[760px]:bottom-2.5 max-[760px]:h-[104px] max-[760px]:w-[132px]"
         role="group"
@@ -652,6 +671,7 @@ export function Chart({
           />
         </svg>
       </div>
+      )}
     </div>
   )
 }

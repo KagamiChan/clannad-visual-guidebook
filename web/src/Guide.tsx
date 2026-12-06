@@ -37,7 +37,8 @@ import './style.css'
 import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
 import type { ManualData, SteamPage } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
-import { manifest, sectionLink } from './manifest'
+import { computeEventStages, filterStageSection } from './event-stages'
+import { manifest, sectionLink, stageLink } from './manifest'
 import { ProgressPanel, type LoadedSaveReport } from './progress-panel'
 import {
   applySaveImport,
@@ -72,6 +73,7 @@ const marks = assets.eventMarks ?? []
 export function Guide({
   lang,
   section: data,
+  stage,
   about,
   node: focus,
   steamPage: selectedPage,
@@ -79,6 +81,7 @@ export function Guide({
 }: {
   lang: Lang
   section?: Section
+  stage?: string
   about?: ManualData
   node: string
   steamPage?: SteamPage | null
@@ -200,8 +203,10 @@ export function Guide({
       void navigate({ to: '/about' })
       return
     }
+    const target =
+      data && section === data.sectionId && stage ? stageLink(section, stage) : sectionLink(section)
     void navigate({
-      ...sectionLink(section),
+      ...target,
       search: node ? { node } : {},
     })
   }
@@ -212,11 +217,12 @@ export function Guide({
   const close = useCallback(() => {
     setProgress(false)
     if (!data) return
+    const target = stage ? stageLink(data.sectionId, stage) : sectionLink(data.sectionId)
     void navigate({
-      ...sectionLink(data.sectionId),
+      ...target,
       search: {},
     })
-  }, [data, navigate])
+  }, [data, stage, navigate])
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -265,80 +271,19 @@ export function Guide({
     return parent?.kind === 'condition' ? parent : undefined
   }, [n, data])
   const activeConditionRef = n?.conditionRef ?? parentCondition?.conditionRef
-  const eventStages = useMemo(() => {
-    if (!data || data.route !== 'events') return []
-    const badges = data.nodes.filter((node) => node.kind === 'title_badge')
-    if (badges.length <= 1) return []
-    const outMap = new Map<string, string[]>()
-    for (const edge of data.edges) {
-      const list = outMap.get(edge.from)
-      if (list) list.push(edge.to)
-      else outMap.set(edge.from, [edge.to])
-    }
-    return badges.map((badge, index) => {
-      const nodeIds = new Set<string>([badge.id])
-      const queue = [badge.id]
-      while (queue.length > 0) {
-        const cur = queue.shift()!
-        for (const next of outMap.get(cur) ?? []) {
-          if (!nodeIds.has(next)) {
-            nodeIds.add(next)
-            queue.push(next)
-          }
-        }
-      }
-      const returnSectionId = badge.jumps[0]?.target.sectionId ?? ''
-      return {
-        index,
-        badgeId: badge.id,
-        title: badge.text,
-        returnSectionId,
-        nodeIds,
-      }
-    })
-  }, [data])
-
-  const [stageSelection, setStageSelection] = useState<{
-    sectionId: string
-    stage: number | 'all'
-  }>({ sectionId: '', stage: 0 })
+  const eventStages = useMemo(() => (data ? computeEventStages(data) : []), [data])
 
   const activeStage: number | 'all' = useMemo(() => {
-    if (eventStages.length <= 1 || !data) return 'all'
-    if (stageSelection.sectionId === data.sectionId) {
-      if (stageSelection.stage === 'all') return 'all'
-      if (focus) {
-        const current = eventStages[stageSelection.stage]
-        if (current && current.nodeIds.has(focus)) return stageSelection.stage
-        const matching = eventStages.find((st) => st.nodeIds.has(focus))
-        if (matching) return matching.index
-      }
-      return stageSelection.stage
-    }
-    if (focus) {
-      const matching = eventStages.find((st) => st.nodeIds.has(focus))
-      if (matching) return matching.index
-    }
-    return 0
-  }, [eventStages, data, stageSelection, focus])
+    if (eventStages.length <= 1) return 'all'
+    if (stage === 'all') return 'all'
+    const matched = eventStages.find((st) => st.slug === stage)
+    return matched ? matched.index : 0
+  }, [eventStages, stage])
 
   const chartData = useMemo(() => {
     if (!data || eventStages.length <= 1 || activeStage === 'all') return data
-    const stage = eventStages[activeStage]
-    if (!stage) return data
-    const nodes = data.nodes
-      .filter((node) => stage.nodeIds.has(node.id))
-      .map((node) => {
-        if (stage.returnSectionId && node.jumps.length > 1) {
-          const matching = node.jumps.filter((j) => j.target.sectionId === stage.returnSectionId)
-          if (matching.length > 0) return { ...node, jumps: matching }
-        }
-        return node
-      })
-    const edges = data.edges.filter(
-      (edge) => stage.nodeIds.has(edge.from) && stage.nodeIds.has(edge.to),
-    )
-    return { ...data, nodes, edges }
+    const active = eventStages[activeStage]
+    return active ? filterStageSection(data, active) : data
   }, [data, eventStages, activeStage])
   const conditionRefLabel = useCallback(
     (ref: { sectionId: string; nodeId: string }) => {
@@ -767,54 +712,105 @@ export function Guide({
               </div>
             </div>
             {eventStages.length > 1 && (
-              <div
+              <nav
                 className="stage-tabs flex items-center gap-1.5 overflow-x-auto border-b border-[#d4dccb] bg-[#f5f7f0] px-7 py-2 max-[760px]:px-4"
-                role="tablist"
                 aria-label={data.title}
               >
-                {eventStages.map((stage) => {
-                  const selected = activeStage === stage.index
-                  const shortLabel =
-                    eventStages.length <= 4 ? stage.title : String(stage.index + 1)
+                {eventStages.map((st) => {
+                  const selected = activeStage === st.index
+                  const shortLabel = eventStages.length <= 4 ? st.title : st.slug
                   return (
-                    <button
-                      key={stage.badgeId}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      title={stage.title}
-                      aria-label={stage.title}
+                    <Link
+                      key={st.badgeId}
+                      {...stageLink(data.sectionId, st.slug)}
+                      aria-current={selected ? 'page' : undefined}
+                      title={st.title}
+                      aria-label={st.title}
                       className={cn(
-                        'shrink-0 cursor-pointer rounded-full border px-3 py-1 text-[0.78rem] font-medium transition-colors',
+                        'shrink-0 rounded-full border px-3 py-1 text-[0.78rem] font-medium no-underline transition-colors',
                         selected
                           ? 'border-[#255447] bg-[#255447] text-[#fffef9] shadow-[0_1px_3px_rgba(27,66,55,0.2)]'
                           : 'border-[#cfd8c5] bg-[#fffef9] text-[#3d5244] hover:border-[#9eb39d] hover:bg-[#edf3e7]',
                       )}
-                      onClick={() => {
-                        setStageSelection({ sectionId: data.sectionId, stage: stage.index })
-                        if (focus && !stage.nodeIds.has(focus)) navigateTo(data.sectionId, '')
-                      }}
                     >
                       {shortLabel}
-                    </button>
+                    </Link>
                   )
                 })}
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeStage === 'all'}
+                <Link
+                  {...stageLink(data.sectionId, 'all')}
+                  aria-current={activeStage === 'all' ? 'page' : undefined}
                   className={cn(
-                    'ml-1 shrink-0 cursor-pointer rounded-full border px-3 py-1 text-[0.78rem] font-medium transition-colors',
+                    'ml-1 shrink-0 rounded-full border px-3 py-1 text-[0.78rem] font-medium no-underline transition-colors',
                     activeStage === 'all'
                       ? 'border-[#255447] bg-[#255447] text-[#fffef9] shadow-[0_1px_3px_rgba(27,66,55,0.2)]'
                       : 'border-[#cfd8c5] bg-transparent text-[#576a5c] hover:border-[#9eb39d] hover:bg-[#edf3e7]',
                   )}
-                  onClick={() => setStageSelection({ sectionId: data.sectionId, stage: 'all' })}
                 >
                   {m.ui_all({}, { locale: lang })}
-                </button>
-              </div>
+                </Link>
+              </nav>
             )}
+            {eventStages.length > 1 && activeStage === 'all' ? (
+              <div className="stage-gallery min-h-0 flex-1 overflow-auto bg-[var(--bg-canvas)] px-7 py-6 max-[760px]:px-3.5 max-[760px]:py-4">
+                <div className="mx-auto flex max-w-[1360px] flex-col gap-6">
+                  {eventStages.map((st) => {
+                    const stageSec = filterStageSection(data, st)
+                    return (
+                      <section
+                        key={st.badgeId}
+                        className="stage-block overflow-hidden rounded-xl border border-[#cfd8c5] bg-[#fffef9] shadow-[0_2px_10px_rgba(27,59,49,0.06)]"
+                      >
+                        <header className="flex items-center justify-between gap-3 border-b border-[#dde4d4] bg-[#f4f7ef] px-4 py-2.5">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#255447] px-2 text-[0.74rem] font-semibold text-[#fffef9]">
+                              {st.slug}
+                            </span>
+                            <h2 className="m-0 truncate text-[0.95rem] font-semibold text-[#1d3930]">
+                              {st.title}
+                            </h2>
+                            {st.returnSectionId && (
+                              <span className="hidden rounded-full border border-[#d4decb] bg-[#fffef9] px-2 py-0.5 text-[0.72rem] text-[#556a5a] sm:inline-block">
+                                {jumpTargetTitle(st.returnSectionId, lang)}
+                              </span>
+                            )}
+                          </div>
+                          <Link
+                            {...stageLink(data.sectionId, st.slug)}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#c6d3bc] bg-[#fffef9] px-2.5 py-1 text-[0.75rem] font-medium text-[#2c5244] no-underline transition-colors hover:bg-[#e8f0e2]"
+                          >
+                            <span>{st.slug} / {eventStages.length}</span>
+                            <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
+                          </Link>
+                        </header>
+                        <Chart
+                          key={data.sectionId + ':block:' + st.slug}
+                          data={stageSec}
+                          focus={focus}
+                          zoom={1}
+                          onZoomChange={setZoom}
+                          onSelect={(node: GraphNode) => {
+                            const j = node.jumps[0]
+                            if (j && !node.comment) navigateTo(j.target.sectionId, j.target.nodeId)
+                            else navigateTo(data.sectionId, node.id)
+                          }}
+                          filter={filter}
+                          visited={value}
+                          met={met}
+                          onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
+                          jumpLabel={jumpLabel}
+                          onConditionRef={(ref) => navigateTo(ref.sectionId, ref.nodeId)}
+                          conditionRefLabel={conditionRefLabel}
+                          textOf={localizedText}
+                          lang={lang}
+                          embedded
+                        />
+                      </section>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : (
             <Chart
               key={data.sectionId + ':' + String(activeStage)}
               data={chartData ?? data}
@@ -836,6 +832,7 @@ export function Guide({
               textOf={localizedText}
               lang={lang}
             />
+            )}
           </>
         ) : null}
       </main>

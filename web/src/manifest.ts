@@ -53,6 +53,7 @@ export function sectionExists(sectionId: string): boolean {
 export type SectionLinkTarget =
   | { to: '/guide/$route'; params: { route: string } }
   | { to: '/guide/$route/$page'; params: { route: string; page: string } }
+  | { to: '/guide/$route/$page/$stage'; params: { route: string; page: string; stage: string } }
 
 /**
  * Returns the canonical semantic TanStack Router link target for a sectionId:
@@ -68,6 +69,16 @@ export function sectionLink(sectionId: string): SectionLinkTarget {
   const routeId = separator < 0 ? sectionId : sectionId.slice(0, separator)
   const slug = MULTI_SECTION_SLUGS[sectionId] ?? (separator < 0 ? '' : sectionId.slice(separator + 1))
   return { to: '/guide/$route/$page', params: { route: routeId, page: slug } }
+}
+
+export function stageLink(
+  sectionId: string,
+  stage: string,
+): { to: '/guide/$route/$page/$stage'; params: { route: string; page: string; stage: string } } {
+  const separator = sectionId.indexOf('/')
+  const routeId = separator < 0 ? sectionId : sectionId.slice(0, separator)
+  const slug = MULTI_SECTION_SLUGS[sectionId] ?? (separator < 0 ? '' : sectionId.slice(separator + 1))
+  return { to: '/guide/$route/$page/$stage', params: { route: routeId, page: slug, stage } }
 }
 
 /**
