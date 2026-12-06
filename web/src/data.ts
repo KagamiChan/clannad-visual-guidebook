@@ -175,6 +175,26 @@ const manualCache = new Map<LangKey, Promise<ManualData>>()
 const nodeIndexCache = new Map<LangKey, Promise<Map<string, { sectionId: string; text: string }>>>()
 const searchCache = new Map<LangKey, Promise<SearchDoc[]>>()
 
+/**
+ * Deduplicate an in-flight load but never memoise a failure. A transient
+ * network/parse error evicts its promise so the next navigation or render can
+ * retry the same key.
+ */
+function cachedLoad<K, V>(
+  cache: Map<K, Promise<V>>,
+  key: K,
+  load: () => Promise<V> | V,
+): Promise<V> {
+  const cached = cache.get(key)
+  if (cached) return cached
+  const promise = Promise.resolve().then(load)
+  cache.set(key, promise)
+  promise.catch(() => {
+    if (cache.get(key) === promise) cache.delete(key)
+  })
+  return promise
+}
+
 function keyFor(sectionId: string): string | undefined {
   const key = '../../data/sections/' + sectionId + '.json'
   return sectionLoaders[key] ? key : undefined
@@ -232,6 +252,7 @@ export function localizeSection(
       routeBadges: node.routeBadges.map((badge) => ({
         side: badge.side,
         effect: badge.effect,
+        key: badge.key,
         label: text(values, badge.labelId),
       })),
       comment: localizeComment(node.comment, values),
@@ -248,17 +269,14 @@ export function localizeSection(
 
 export function loadSection(sectionId: string, lang: Lang): Promise<Section | undefined> {
   const cacheKey = LANG_KEY[lang] + ':' + sectionId
-  const cached = sectionCache.get(cacheKey)
-  if (cached) return cached
   const key = keyFor(sectionId)
   const localeLoader = sectionLocaleLoaders[localeKey(lang, sectionId)]
-  if (!key || !localeLoader)
-    return Promise.resolve(undefined)
-  const promise = Promise.all([sectionLoaders[key](), localeLoader()]).then(([section, locale]) =>
-    localizeSection(section, locale.values),
+  if (!key || !localeLoader) return Promise.resolve(undefined)
+  return cachedLoad(sectionCache, cacheKey, () =>
+    Promise.all([sectionLoaders[key](), localeLoader()]).then(([section, locale]) =>
+      localizeSection(section, locale.values),
+    ),
   )
-  sectionCache.set(cacheKey, promise)
-  return promise
 }
 
 function localizeMenu(menu: NeutralMenu, values: Record<string, string>): SteamMenu {
@@ -323,86 +341,75 @@ function localizeMenuPage(
 
 export function loadSteamPage(page: number, lang: Lang): Promise<SteamPage | undefined> {
   const cacheKey = LANG_KEY[lang] + ':' + page
-  const cached = menuPageCache.get(cacheKey)
-  if (cached) return cached
   const loader = menuPageLoaders['../../data/menus/pages/' + page + '.json']
   const localeLoader =
     menuLocaleLoaders['../../data/locales/' + LANG_KEY[lang] + '/menus/pages/' + page + '.json']
   if (!loader || !localeLoader) return Promise.resolve(undefined)
-  const promise = Promise.all([loader(), localeLoader()]).then(([neutral, locale]) =>
-    localizeMenuPage(neutral, locale.values),
+  return cachedLoad(menuPageCache, cacheKey, () =>
+    Promise.all([loader(), localeLoader()]).then(([neutral, locale]) =>
+      localizeMenuPage(neutral, locale.values),
+    ),
   )
-  menuPageCache.set(cacheKey, promise)
-  return promise
 }
 
-export async function loadManual(lang: Lang): Promise<ManualData> {
+export function loadManual(lang: Lang): Promise<ManualData> {
   const key = LANG_KEY[lang]
-  const cached = manualCache.get(key)
-  if (cached) return cached
-  const neutralLoader = manualLoader['../../data/manual.json']
-  const localeLoader = manualLocaleLoaders['../../data/locales/' + key + '/manual.json']
-  if (!neutralLoader || !localeLoader) throw Error('Canonical manual data is missing')
-  const promise = Promise.all([neutralLoader(), localeLoader()]).then(([manual, locale]) => {
-    const values = locale.values
-    return {
-      header: manual.header
-        ? {
-            route: manual.header.route,
-            routeC: manual.header.routeC,
-            routeE: manual.header.routeE,
-            date: text(values, manual.header.dateId),
-            dateE: manual.header.dateE,
-          }
-        : null,
-      contents: manual.contents.map((entry) => ({
-        id: entry.id,
-        label: text(values, entry.labelId),
-        labelE: entry.labelE,
-        pageNumber: entry.pageNumber,
-        jumps: entry.jumps,
-      })),
-      legendText: manual.legendText.map((entry) => ({
-        id: entry.id,
-        text: text(values, entry.textId),
-      })),
-      legendComments: manual.legendComments.map((entry) => ({
-        id: entry.id,
-        text: text(values, entry.textId),
-        comment: localizeComment(entry.comment, values)!,
-      })),
-      credits: manual.credits
-        ? { id: manual.credits.id, text: text(values, manual.credits.textId) }
-        : null,
-    }
+  return cachedLoad(manualCache, key, () => {
+    const neutralLoader = manualLoader['../../data/manual.json']
+    const localeLoader = manualLocaleLoaders['../../data/locales/' + key + '/manual.json']
+    if (!neutralLoader || !localeLoader) throw Error('Canonical manual data is missing')
+    return Promise.all([neutralLoader(), localeLoader()]).then(([manual, locale]) => {
+      const values = locale.values
+      return {
+        header: manual.header
+          ? {
+              route: manual.header.route,
+              routeC: manual.header.routeC,
+              routeE: manual.header.routeE,
+              date: text(values, manual.header.dateId),
+              dateE: manual.header.dateE,
+            }
+          : null,
+        contents: manual.contents.map((entry) => ({
+          id: entry.id,
+          label: text(values, entry.labelId),
+          labelE: entry.labelE,
+          pageNumber: entry.pageNumber,
+          jumps: entry.jumps,
+        })),
+        legendText: manual.legendText.map((entry) => ({
+          id: entry.id,
+          text: text(values, entry.textId),
+        })),
+        legendComments: manual.legendComments.map((entry) => ({
+          id: entry.id,
+          text: text(values, entry.textId),
+          comment: localizeComment(entry.comment, values)!,
+        })),
+        credits: manual.credits
+          ? { id: manual.credits.id, text: text(values, manual.credits.textId) }
+          : null,
+      }
+    })
   })
-  manualCache.set(key, promise)
-  return promise
 }
 
-export async function loadNodeIndex(
+export function loadNodeIndex(
   lang: Lang,
 ): Promise<Map<string, { sectionId: string; text: string }>> {
   const key = LANG_KEY[lang]
-  const cached = nodeIndexCache.get(key)
-  if (cached) return cached
-  const loader = nodeIndexLoaders['../../data/locales/' + key + '/node-index.json']
-  const promise = (loader
-    ? loader()
-    : Promise.resolve({} as Record<string, { sectionId: string; text: string }>)
-  ).then((entries) => new Map(Object.entries(entries)))
-  nodeIndexCache.set(key, promise)
-  return promise
+  return cachedLoad(nodeIndexCache, key, () => {
+    const loader = nodeIndexLoaders['../../data/locales/' + key + '/node-index.json']
+    if (!loader) throw Error('Missing node index')
+    return loader().then((entries) => new Map(Object.entries(entries)))
+  })
 }
 
-export async function loadSearchDocs(lang: Lang): Promise<SearchDoc[]> {
+export function loadSearchDocs(lang: Lang): Promise<SearchDoc[]> {
   const key = LANG_KEY[lang]
-  const cached = searchCache.get(key)
-  if (cached) return cached
-  const loader = searchLoaders['../../data/locales/' + key + '/search.json']
-  const promise = (loader ? loader() : Promise.reject(Error('Missing search index'))).then(
-    (module) => module.docs,
-  )
-  searchCache.set(key, promise)
-  return promise
+  return cachedLoad(searchCache, key, () => {
+    const loader = searchLoaders['../../data/locales/' + key + '/search.json']
+    if (!loader) throw Error('Missing search index')
+    return loader().then((module) => module.docs)
+  })
 }

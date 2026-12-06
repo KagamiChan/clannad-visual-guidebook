@@ -646,7 +646,8 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p64_box_2_1.badge.0.label"
+          "labelId": "node.p64_box_2_1.badge.0.label",
+          "key": "akio"
         }
       ],
       "asideNoteIds": []
@@ -666,7 +667,8 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p64_box_2_0.badge.0.label"
+          "labelId": "node.p64_box_2_0.badge.0.label",
+          "key": "akio"
         }
       ],
       "asideNoteIds": []
@@ -1060,7 +1062,8 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p64_box_16_0.badge.0.label"
+          "labelId": "node.p64_box_16_0.badge.0.label",
+          "key": "yoshino"
         }
       ],
       "asideNoteIds": []
@@ -1080,7 +1083,8 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p64_box_16_1.badge.0.label"
+          "labelId": "node.p64_box_16_1.badge.0.label",
+          "key": "yoshino"
         }
       ],
       "asideNoteIds": []
@@ -1114,7 +1118,8 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p64_box_18_1.badge.0.label"
+          "labelId": "node.p64_box_18_1.badge.0.label",
+          "key": "yoshino"
         }
       ],
       "asideNoteIds": []
@@ -1134,7 +1139,8 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p64_box_18_0.badge.0.label"
+          "labelId": "node.p64_box_18_0.badge.0.label",
+          "key": "yoshino"
         }
       ],
       "asideNoteIds": []
@@ -1168,7 +1174,8 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p64_box_20_1.badge.0.label"
+          "labelId": "node.p64_box_20_1.badge.0.label",
+          "key": "yoshino"
         }
       ],
       "asideNoteIds": []
@@ -1188,7 +1195,8 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p64_box_20_0.badge.0.label"
+          "labelId": "node.p64_box_20_0.badge.0.label",
+          "key": "yoshino"
         }
       ],
       "asideNoteIds": []
@@ -1303,22 +1311,26 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p65_box_1_1.badge.0.label"
+          "labelId": "node.p65_box_1_1.badge.0.label",
+          "key": "kouko"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p65_box_1_1.badge.1.label"
+          "labelId": "node.p65_box_1_1.badge.1.label",
+          "key": "naoyuki"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p65_box_1_1.badge.2.label"
+          "labelId": "node.p65_box_1_1.badge.2.label",
+          "key": "ushio"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p65_box_1_1.badge.3.label"
+          "labelId": "node.p65_box_1_1.badge.3.label",
+          "key": "fuko"
         }
       ],
       "asideNoteIds": []
@@ -1338,22 +1350,26 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p65_box_1_0.badge.0.label"
+          "labelId": "node.p65_box_1_0.badge.0.label",
+          "key": "naoyuki"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p65_box_1_0.badge.1.label"
+          "labelId": "node.p65_box_1_0.badge.1.label",
+          "key": "ushio"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p65_box_1_0.badge.2.label"
+          "labelId": "node.p65_box_1_0.badge.2.label",
+          "key": "fuko"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p65_box_1_0.badge.3.label"
+          "labelId": "node.p65_box_1_0.badge.3.label",
+          "key": "kouko"
         }
       ],
       "asideNoteIds": []
@@ -1387,22 +1403,26 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p65_box_3_0.badge.0.label"
+          "labelId": "node.p65_box_3_0.badge.0.label",
+          "key": "kouko"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p65_box_3_0.badge.1.label"
+          "labelId": "node.p65_box_3_0.badge.1.label",
+          "key": "naoyuki-minus"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p65_box_3_0.badge.2.label"
+          "labelId": "node.p65_box_3_0.badge.2.label",
+          "key": "ushio"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p65_box_3_0.badge.3.label"
+          "labelId": "node.p65_box_3_0.badge.3.label",
+          "key": "fuko"
         }
       ],
       "asideNoteIds": []
@@ -1422,22 +1442,26 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p65_box_3_1.badge.0.label"
+          "labelId": "node.p65_box_3_1.badge.0.label",
+          "key": "fuko"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p65_box_3_1.badge.1.label"
+          "labelId": "node.p65_box_3_1.badge.1.label",
+          "key": "kouko"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p65_box_3_1.badge.2.label"
+          "labelId": "node.p65_box_3_1.badge.2.label",
+          "key": "naoyuki"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p65_box_3_1.badge.3.label"
+          "labelId": "node.p65_box_3_1.badge.3.label",
+          "key": "ushio"
         }
       ],
       "asideNoteIds": []
@@ -1597,7 +1621,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p65_box_11_1.badge.0.label"
+          "labelId": "node.p65_box_11_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -1771,7 +1796,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p65_box_18_1.badge.0.label"
+          "labelId": "node.p65_box_18_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -1889,7 +1915,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p66_box_1_0.badge.0.label"
+          "labelId": "node.p66_box_1_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -2190,17 +2217,20 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p67_box_6_0.badge.0.label"
+          "labelId": "node.p67_box_6_0.badge.0.label",
+          "key": "ushio"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p67_box_6_0.badge.1.label"
+          "labelId": "node.p67_box_6_0.badge.1.label",
+          "key": "fuko"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p67_box_6_0.badge.2.label"
+          "labelId": "node.p67_box_6_0.badge.2.label",
+          "key": "kouko"
         }
       ],
       "asideNoteIds": []
@@ -2220,17 +2250,20 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p67_box_6_1.badge.0.label"
+          "labelId": "node.p67_box_6_1.badge.0.label",
+          "key": "ushio"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p67_box_6_1.badge.1.label"
+          "labelId": "node.p67_box_6_1.badge.1.label",
+          "key": "fuko"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p67_box_6_1.badge.2.label"
+          "labelId": "node.p67_box_6_1.badge.2.label",
+          "key": "kouko"
         }
       ],
       "asideNoteIds": []
@@ -2391,12 +2424,14 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p67_box_15_0.badge.0.label"
+          "labelId": "node.p67_box_15_0.badge.0.label",
+          "key": "fuko"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p67_box_15_0.badge.1.label"
+          "labelId": "node.p67_box_15_0.badge.1.label",
+          "key": "kouko"
         }
       ],
       "asideNoteIds": []
@@ -2416,12 +2451,14 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p67_box_15_1.badge.0.label"
+          "labelId": "node.p67_box_15_1.badge.0.label",
+          "key": "fuko"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p67_box_15_1.badge.1.label"
+          "labelId": "node.p67_box_15_1.badge.1.label",
+          "key": "kouko"
         }
       ],
       "asideNoteIds": []

@@ -184,6 +184,7 @@ for (const [sectionId, section] of sections) {
     check(Array.isArray(node.routeBadges), `routeBadges missing on ${node.id}`)
     for (const [i, badge] of node.routeBadges.entries()) {
       check(typeof badge.labelId === 'string', `badge.labelId ${node.id}[${i}]`)
+      check(typeof badge.key === 'string' && badge.key.length > 0, `badge.key ${node.id}[${i}]`)
       check(badge.label === undefined, `raw badge label leaked ${node.id}[${i}]`)
     }
     for (const [i, jump] of node.jumps.entries()) {
@@ -618,6 +619,40 @@ if (localePresent) {
     }
     if (key.endsWith('.text'))
       for (const lang of LANGS) check((values[lang][key] || '').length > 0, `locale ${lang} empty node text ${key}`)
+  }
+
+  // Route-highlight badge identities. Neutral sections carry the semantic key;
+  // every occurrence of a key must have the same localized label in each
+  // language, and a label must not collapse two different keys.
+  const labelsByKey = new Map()
+  const keysByLabel = { zh: new Map(), en: new Map(), ja: new Map() }
+  let badgeOccurrences = 0
+  for (const section of sections.values()) {
+    for (const node of section.nodes) {
+      for (const badge of node.routeBadges) {
+        badgeOccurrences++
+        const entry = labelsByKey.get(badge.key) ?? { zh: new Set(), en: new Set(), ja: new Set() }
+        labelsByKey.set(badge.key, entry)
+        for (const lang of LANGS) {
+          const label = values[lang][badge.labelId]
+          check(!!label, `badge label missing ${lang}/${badge.labelId}`)
+          if (!label) continue
+          entry[lang].add(label)
+          const known = keysByLabel[lang].get(label)
+          check(
+            known === undefined || known === badge.key,
+            `badge label ${lang}/${JSON.stringify(label)} maps to ${known} and ${badge.key}`,
+          )
+          keysByLabel[lang].set(label, badge.key)
+        }
+      }
+    }
+  }
+  check(badgeOccurrences > 0, 'no route badges found for the highlight filter')
+  for (const [key, entry] of labelsByKey) {
+    for (const lang of LANGS) {
+      check(entry[lang].size === 1, `badge key ${key} has multiple ${lang} labels: ${[...entry[lang]].join(', ')}`)
+    }
   }
 
   // Manual page.

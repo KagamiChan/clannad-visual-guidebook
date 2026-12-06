@@ -17,7 +17,7 @@ export type GraphNode = {
   attachedTo?: string
   asideNotes?: string[]
   anchors: string[]
-  routeBadges: { side: string; label: string; effect: string }[]
+  routeBadges: { side: string; key: string; label: string; effect: string }[]
   jumps: (PageJump & { target: { sectionId: string; nodeId: string; page: number } })[]
   terminal?: boolean
   comment?: {
@@ -71,7 +71,7 @@ export type NeutralComment = {
 }
 export type NeutralNode = Omit<GraphNode, 'text' | 'asideNotes' | 'routeBadges' | 'comment'> & {
   textId: string
-  routeBadges: { side: string; effect: string; labelId: string }[]
+  routeBadges: { side: string; effect: string; labelId: string; key: string }[]
   asideNoteIds: string[]
   comment?: NeutralComment
 }

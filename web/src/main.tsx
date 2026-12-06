@@ -34,7 +34,7 @@ const sectionMeta = new Map(
   ),
 )
 type Comment = NonNullable<GraphNode['comment']>
-type Legacy = { label: string; candidates: string[] }
+type Legacy = { labelId: string; candidates: string[] }
 
 const assets = manifestData.assets
 const marks = assets.eventMarks
@@ -442,10 +442,13 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
   const [back, setBack] = useState<string[]>([])
   const [legacy, setLegacy] = useState<Legacy>()
   const [manual, setManual] = useState<ManualData>()
+  const [manualError, setManualError] = useState('')
+  const [pageError, setPageError] = useState('')
   const [selectedPage, setSelectedPage] = useState<SteamPage>()
   const [nodeIndex, setNodeIndex] = useState<Map<string, { sectionId: string; text: string }>>(
     new Map(),
   )
+  const [nodeIndexError, setNodeIndexError] = useState('')
   const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
@@ -493,7 +496,7 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
     if (!entry || !entry.candidates.length) return canonical('manual')
     canonical(entry.candidates[0])
     if (entry.candidates.length > 1)
-      setLegacy({ label: lookup(entry.labelId), candidates: entry.candidates })
+      setLegacy({ labelId: entry.labelId || 'legacy.' + day + '.label', candidates: entry.candidates })
   }, [lookup])
   useEffect(() => {
     const update = () => {
@@ -535,7 +538,8 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
         }
       })
       .catch((e) => {
-        if (live) setError(String(e))
+        console.error(e)
+        if (live) setError('load')
       })
     return () => {
       live = false
@@ -545,23 +549,33 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
   const selectedPageNumber = n?.page
   useEffect(() => {
     setSelectedPage(undefined)
+    setPageError('')
     if (selectedPageNumber === undefined) return
     let live = true
-    loadSteamPage(selectedPageNumber, lang).then((page) => {
-      if (live) setSelectedPage(page)
-    }).catch((cause) => {
-      if (live) setError(String(cause))
-    })
+    loadSteamPage(selectedPageNumber, lang)
+      .then((page) => {
+        if (live) setSelectedPage(page)
+      })
+      .catch((cause) => {
+        console.error(cause)
+        if (live) setPageError('load')
+      })
     return () => {
       live = false
     }
-  }, [selectedPageNumber, lang])
+  }, [selectedPageNumber, lang, loc.node])
   useEffect(() => {
     if (!loc.node) return
     let live = true
-    loadNodeIndex(lang).then((index) => {
-      if (live) setNodeIndex(index)
-    })
+    setNodeIndexError('')
+    loadNodeIndex(lang)
+      .then((index) => {
+        if (live) setNodeIndex(index)
+      })
+      .catch((cause) => {
+        console.error(cause)
+        if (live) setNodeIndexError('load')
+      })
     return () => {
       live = false
     }
@@ -569,15 +583,36 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
   useEffect(() => {
     if (loc.section !== 'manual') return
     let live = true
-    loadManual(lang).then((value) => {
-      if (live) setManual(value)
-    })
+    setManual(undefined)
+    setManualError('')
+    loadManual(lang)
+      .then((value) => {
+        if (live) setManual(value)
+      })
+      .catch((cause) => {
+        console.error(cause)
+        if (live) setManualError('load')
+      })
     return () => {
       live = false
     }
-  }, [loc.section, lang])
+  }, [loc.section, loc.node, lang])
   const c = n?.comment
   const branch = manifest.routes.find((r) => r.id === data?.route)
+  const routeFilterOptions = useMemo(() => {
+    const options = new Map<string, string>()
+    for (const node of data?.nodes ?? []) {
+      for (const badge of node.routeBadges ?? []) {
+        if (badge.key && !options.has(badge.key)) options.set(badge.key, badge.label)
+      }
+    }
+    return [...options.entries()].sort((a, b) => a[1].localeCompare(b[1], lang))
+  }, [data, lang])
+  useEffect(() => {
+    if (!filter || !data) return
+    if (!data.nodes.some((node) => (node.routeBadges ?? []).some((badge) => badge.key === filter)))
+      setFilter('')
+  }, [data, filter])
   const selectedSteam = n ? selectedPage?.nodes[n.id] : undefined
   const scriptNoteText = selectedSteam?.scriptNote || ''
   const referencedMenus = useMemo(() => {
@@ -774,6 +809,11 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
         {loc.section === 'manual' ? (
           <article className="manual">
             <h1 id="entry-manual">{m.ui_manual_title({}, { locale: lang })}</h1>
+            {manualError && (
+              <p className="load-error" role="alert">
+                {m.ui_load_failed({}, { locale: lang })}
+              </p>
+            )}
             {manual?.header && (
               <p>
                 {manual.header.date} · <span lang="en">{manual.header.dateE}</span>
@@ -877,7 +917,11 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
           </article>
         ) : error ? (
           <p role="alert">
-            {error === 'notfound' ? m.ui_not_found({}, { locale: lang }) : error}{' '}
+            {error === 'notfound'
+              ? m.ui_not_found({}, { locale: lang })
+              : error === 'load'
+                ? m.ui_load_failed({}, { locale: lang })
+                : error}{' '}
             <a href="/">
               {m.ui_back_to_prologue({}, { locale: lang })}
             </a>
@@ -910,18 +954,11 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
                   {m.ui_route_highlight({}, { locale: lang })}{' '}
                   <select value={filter} onChange={(e) => setFilter(e.target.value)}>
                     <option value="">{m.ui_all({}, { locale: lang })}</option>
-                    {Array.from(
-                      new Set([
-                        ...data.nodes.flatMap((node) => node.routeBadges.map((badge) => badge.label)),
-                        ...(filter ? [filter] : []),
-                      ]),
-                    )
-                      .sort()
-                      .map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
+                    {routeFilterOptions.map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 {data.subgraphs.length > 0 && (
@@ -945,7 +982,7 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
             </div>
             {legacy && (
               <div className="legacy" role="note">
-                <span>{m.ui_legacy_opened({ label: legacy.label }, { locale: lang })}</span>
+                <span>{m.ui_legacy_opened({ label: lookup(legacy.labelId) }, { locale: lang })}</span>
                 {legacy.candidates.map((id) => (
                   <button
                     key={id}
@@ -1083,6 +1120,16 @@ function Guide({ initialLang: startLang }: { initialLang: Lang }) {
                   <button onClick={() => navigate(loc.section, n.attachedTo!)}>
                     {m.ui_locate_attached({}, { locale: lang })}
                   </button>
+                )}
+                {nodeIndexError && (
+                  <p className="load-error" role="alert">
+                    {m.ui_load_failed({}, { locale: lang })}
+                  </p>
+                )}
+                {pageError && (
+                  <p className="load-error" role="alert">
+                    {m.ui_load_failed({}, { locale: lang })}
+                  </p>
                 )}
                 {n.jumps.map((j, i) => (
                   <button

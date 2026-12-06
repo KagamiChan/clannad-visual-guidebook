@@ -68,7 +68,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p32_box_1_1.badge.0.label"
+          "labelId": "node.p32_box_1_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -144,7 +145,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p32_box_4_1.badge.0.label"
+          "labelId": "node.p32_box_4_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -178,7 +180,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p32_box_6_0.badge.0.label"
+          "labelId": "node.p32_box_6_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -254,7 +257,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p32_box_9_0.badge.0.label"
+          "labelId": "node.p32_box_9_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -316,7 +320,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p32_box_11_1.badge.0.label"
+          "labelId": "node.p32_box_11_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []

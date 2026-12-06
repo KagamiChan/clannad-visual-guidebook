@@ -138,7 +138,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p33_box_3_1.badge.0.label"
+          "labelId": "node.p33_box_3_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -339,7 +340,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p33_box_9_0.badge.0.label"
+          "labelId": "node.p33_box_9_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -443,7 +445,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p33_box_13_0.badge.0.label"
+          "labelId": "node.p33_box_13_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -673,7 +676,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p33_box_25_0.badge.0.label"
+          "labelId": "node.p33_box_25_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []

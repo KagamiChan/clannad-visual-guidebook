@@ -68,7 +68,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p18_box_2_1.badge.0.label"
+          "labelId": "node.p18_box_2_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -158,7 +159,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p18_box_6_1.badge.0.label"
+          "labelId": "node.p18_box_6_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -262,7 +264,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p18_box_10_1.badge.0.label"
+          "labelId": "node.p18_box_10_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -296,7 +299,8 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p18_box_12_1.badge.0.label"
+          "labelId": "node.p18_box_12_1.badge.0.label",
+          "key": "nagisa"
         }
       ],
       "asideNoteIds": []
@@ -316,7 +320,8 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p18_box_12_0.badge.0.label"
+          "labelId": "node.p18_box_12_0.badge.0.label",
+          "key": "nagisa"
         }
       ],
       "asideNoteIds": []
@@ -364,7 +369,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p18_box_13_1.badge.0.label"
+          "labelId": "node.p18_box_13_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -456,12 +462,14 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p18_box_15_1.badge.0.label"
+          "labelId": "node.p18_box_15_1.badge.0.label",
+          "key": "kyou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p18_box_15_1.badge.1.label"
+          "labelId": "node.p18_box_15_1.badge.1.label",
+          "key": "ryou"
         }
       ],
       "asideNoteIds": []
@@ -481,12 +489,14 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p18_box_15_0.badge.0.label"
+          "labelId": "node.p18_box_15_0.badge.0.label",
+          "key": "kyou"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p18_box_15_0.badge.1.label"
+          "labelId": "node.p18_box_15_0.badge.1.label",
+          "key": "ryou"
         }
       ],
       "asideNoteIds": []
@@ -550,7 +560,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p19_box_1_0.badge.0.label"
+          "labelId": "node.p19_box_1_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -1058,7 +1069,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p19_box_10_0.badge.0.label"
+          "labelId": "node.p19_box_10_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -1250,7 +1262,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p19_box_15_1.badge.0.label"
+          "labelId": "node.p19_box_15_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -1437,7 +1450,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p20_box_1_0.badge.0.label"
+          "labelId": "node.p20_box_1_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -1543,7 +1557,8 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p20_box_3_0.badge.0.label"
+          "labelId": "node.p20_box_3_0.badge.0.label",
+          "key": "mei"
         }
       ],
       "asideNoteIds": []
@@ -1563,7 +1578,8 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p20_box_3_1.badge.0.label"
+          "labelId": "node.p20_box_3_1.badge.0.label",
+          "key": "mei"
         }
       ],
       "asideNoteIds": []
@@ -1597,7 +1613,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p20_box_5_0.badge.0.label"
+          "labelId": "node.p20_box_5_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -1645,7 +1662,8 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p20_box_7_1.badge.0.label"
+          "labelId": "node.p20_box_7_1.badge.0.label",
+          "key": "tomoyo"
         }
       ],
       "asideNoteIds": []
@@ -1665,7 +1683,8 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p20_box_7_0.badge.0.label"
+          "labelId": "node.p20_box_7_0.badge.0.label",
+          "key": "tomoyo"
         }
       ],
       "asideNoteIds": []
@@ -1685,7 +1704,8 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p20_box_7_2.badge.0.label"
+          "labelId": "node.p20_box_7_2.badge.0.label",
+          "key": "tomoyo"
         }
       ],
       "asideNoteIds": []

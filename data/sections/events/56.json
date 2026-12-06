@@ -400,7 +400,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p56_box_8_1.badge.0.label"
+          "labelId": "node.p56_box_8_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -948,7 +949,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p57_box_13_1.badge.0.label"
+          "labelId": "node.p57_box_13_1.badge.0.label",
+          "key": "leave"
         }
       ],
       "asideNoteIds": []
@@ -1455,7 +1457,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p58_box_13_1.badge.0.label"
+          "labelId": "node.p58_box_13_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -1503,7 +1506,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p58_box_15_1.badge.0.label"
+          "labelId": "node.p58_box_15_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []

@@ -16,7 +16,11 @@ try {
     const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href)
     server = await createServer({
       root: fileURLToPath(web),
-      server: { host: '127.0.0.1', port: 0 },
+      server: {
+        host: '127.0.0.1',
+        port: 0,
+        fs: { strict: false, allow: [path.resolve(fileURLToPath(web), '..')] },
+      },
       logLevel: 'error',
     })
     await server.listen()
@@ -359,6 +363,38 @@ try {
   assert.ok(await page.getByLabel('伪女友事件', { exact: true }).isChecked())
   await page.getByLabel('关闭详情').click()
 
+  // Route highlight is stored by semantic badge key, not translated text.
+  await page.goto(url + '/#section=public%2F12')
+  await page.locator('.node').first().waitFor()
+  const highlightZh = page.getByLabel('路线高亮')
+  await highlightZh.selectOption('tomoyo')
+  assert.equal(await highlightZh.inputValue(), 'tomoyo')
+  assert.equal(await highlightZh.locator('option:checked').innerText(), '智代')
+  const mutedZh = await page.locator('.node.muted').count()
+  assert.ok(mutedZh > 0, 'Selected route must mute unrelated cards')
+  await setLang('en')
+  await page.waitForFunction(() => {
+    const select = document.querySelector('.tools select')
+    return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === 'Tomoyo'
+  })
+  assert.equal(await page.locator('.node.muted').count(), mutedZh, 'Highlight survives language switch')
+  await setLang('zh-CN')
+  await page.waitForFunction(() => {
+    const select = document.querySelector('.tools select')
+    return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === '智代'
+  })
+
+  // The legacy multiple-route banner translates its label at render time.
+  await page.goto(url + '/day/04-27')
+  await page.locator('.legacy').waitFor()
+  assert.match(await page.locator('.legacy').innerText(), /4月27日/)
+  await setLang('en')
+  await page.waitForFunction(() => document.querySelector('.legacy')?.textContent?.includes('April 27'))
+  assert.doesNotMatch(await page.locator('.legacy').innerText(), /4月27日/)
+  assert.match(await page.locator('.legacy').innerText(), /Fuko/)
+  await setLang('zh-CN')
+  await page.waitForFunction(() => document.querySelector('.legacy')?.textContent?.includes('4月27日'))
+
   // Mobile layout and localized controls.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(url + '/#section=public%2F12')
@@ -389,6 +425,97 @@ try {
   assert.equal(await page.locator('.zoom button').last().innerText(), 'Fit')
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390)
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-v2-mobile-en.png') })
+
+  // Transient data failures must not be memoised. Each fresh context starts
+  // with an empty loader cache, then fails one request and recovers on the next
+  // navigation to the same data.
+  async function recoveryPage() {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: 'reduce',
+    })
+    await context.addInitScript(() => {
+      window.__unhandled = []
+      window.addEventListener('unhandledrejection', (event) => {
+        window.__unhandled.push(String(event.reason))
+      })
+    })
+    const page = await context.newPage()
+    return { context, page }
+  }
+
+  {
+    const { context, page: retry } = await recoveryPage()
+    let failed = false
+    await retry.route(
+      /(\/data\/locales\/zh\/sections\/public\/12\.json|\/assets\/12-[^/]*\.js)/,
+      async (route) => {
+        if (failed) return route.continue()
+        failed = true
+        await route.abort('failed')
+      },
+    )
+    await retry.goto(url + '/#section=public%2F12')
+    await retry.getByRole('alert').waitFor()
+    assert.match(await retry.getByRole('alert').innerText(), /载入失败/)
+    assert.ok(failed, 'The section locale request must fail once')
+    await retry.goto(url + '/#section=public%2F13')
+    await retry.locator('.node').first().waitFor()
+    await retry.goto(url + '/#section=public%2F12')
+    await retry.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
+    assert.equal(await retry.getByRole('alert').count(), 0)
+    assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
+    await context.close()
+  }
+
+  {
+    const { context, page: retry } = await recoveryPage()
+    let failed = false
+    await retry.route(
+      /(\/data\/locales\/zh\/manual\.json|\/assets\/manual-[^/]*\.js)/,
+      async (route) => {
+        if (failed) return route.continue()
+        failed = true
+        await route.abort('failed')
+      },
+    )
+    await retry.goto(url + '/#section=manual')
+    await retry.locator('.manual .load-error').waitFor()
+    assert.ok(failed, 'The manual locale request must fail once')
+    await retry.goto(url + '/#section=public%2F13')
+    await retry.locator('.node').first().waitFor()
+    await retry.goto(url + '/#section=manual')
+    await retry.locator('.manual h1').waitFor()
+    await retry.locator('.toc-entry').first().waitFor()
+    assert.equal(await retry.locator('.manual .load-error').count(), 0)
+    assert.ok((await retry.locator('.toc-entry').count()) > 0)
+    assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
+    await context.close()
+  }
+
+  {
+    const { context, page: retry } = await recoveryPage()
+    let failed = false
+    await retry.route(
+      /(\/data\/locales\/zh\/node-index\.json|\/assets\/node-index-[^/]*\.js)/,
+      async (route) => {
+        if (failed) return route.continue()
+        failed = true
+        await route.abort('failed')
+      },
+    )
+    await retry.goto(url + '/#section=public%2F12&node=p12_box_22_0')
+    await retry.locator('.drawer .load-error').waitFor()
+    assert.ok(failed, 'The node-index request must fail once')
+    await retry.goto(url + '/#section=public%2F12&node=p12_box_3_0')
+    await retry.locator('.drawer').waitFor()
+    await retry.locator('.drawer .load-error').waitFor({ state: 'detached' })
+    await retry.goto(url + '/#section=public%2F12&node=p12_box_22_0')
+    await retry.locator('.drawer .jump').first().waitFor()
+    assert.match(await retry.locator('.drawer .jump').first().innerText(), /心跳☆高中/)
+    assert.deepEqual(await retry.evaluate(() => window.__unhandled), [])
+    await context.close()
+  }
 
   assert.deepEqual(errors, [])
   console.log(

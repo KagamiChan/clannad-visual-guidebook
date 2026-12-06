@@ -581,6 +581,14 @@ a:focus-visible {
   color: #6b5b40;
   font-size: 0.78rem;
 }
+.load-error {
+  margin: 12px 0;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid #a02c35;
+  background: #fff2ef;
+  color: #7e2c31;
+  font-size: 0.82rem;
+}
 .game-menu.referenced {
   border: 1px dashed #9d8bb5;
   border-radius: 6px;

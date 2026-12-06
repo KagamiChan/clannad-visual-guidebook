@@ -96,7 +96,8 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p43_box_4_0.badge.0.label"
+          "labelId": "node.p43_box_4_0.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -186,7 +187,8 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p43_box_8_1.badge.0.label"
+          "labelId": "node.p43_box_8_1.badge.0.label",
+          "key": "fuko"
         }
       ],
       "asideNoteIds": []
@@ -206,7 +208,8 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p43_box_8_0.badge.0.label"
+          "labelId": "node.p43_box_8_0.badge.0.label",
+          "key": "fuko"
         }
       ],
       "asideNoteIds": []
@@ -976,7 +979,8 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p45_box_11_1.badge.0.label"
+          "labelId": "node.p45_box_11_1.badge.0.label",
+          "key": "fuko"
         }
       ],
       "asideNoteIds": []
@@ -996,7 +1000,8 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p45_box_11_0.badge.0.label"
+          "labelId": "node.p45_box_11_0.badge.0.label",
+          "key": "fuko"
         }
       ],
       "asideNoteIds": []

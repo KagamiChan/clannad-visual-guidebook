@@ -169,7 +169,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p25_box_3_1.badge.0.label"
+          "labelId": "node.p25_box_3_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []
@@ -360,7 +361,8 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p25_box_10_1.badge.0.label"
+          "labelId": "node.p25_box_10_1.badge.0.label",
+          "key": "not-triggered"
         }
       ],
       "asideNoteIds": []

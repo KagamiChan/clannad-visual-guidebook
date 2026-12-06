@@ -353,7 +353,8 @@ export function Chart({
                     'node ' +
                     node.kind +
                     (focus === node.id ? ' focused' : '') +
-                    (filter && !(node.routeBadges ?? []).some((badge) => badge.label === filter)
+                    (filter &&
+                    !(node.routeBadges ?? []).some((badge) => badge.key === filter)
                       ? ' muted'
                       : '')
                   }
