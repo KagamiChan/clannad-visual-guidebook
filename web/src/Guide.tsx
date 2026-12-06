@@ -637,9 +637,6 @@ export function Guide({
             <h1 id="entry-about" className="mt-0 mb-2 text-[1.6rem] font-bold tracking-[-0.015em] text-[#1a332b]">
               {m.ui_about_title({}, { locale: lang })}
             </h1>
-            <p className="editorial-notice my-4 rounded-lg border border-[#e5d2a3] bg-[#fdf8ea] px-3.5 py-2.5 text-[0.85rem] leading-relaxed text-[#5c4a26]">
-              {m.ui_editorial_notice({}, { locale: lang })}
-            </p>
             <h2 className="mt-6 mb-3.5 border-b border-[var(--border-soft)] pb-1.5 text-[1rem] font-semibold text-[var(--ink-muted)]">
               {m.ui_credits({}, { locale: lang })}
             </h2>
