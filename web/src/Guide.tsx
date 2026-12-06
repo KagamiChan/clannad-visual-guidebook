@@ -1,4 +1,18 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  Circle,
+  GitBranch,
+  Info,
+  ListChecks,
+  Menu,
+  MessageSquareText,
+  Minus,
+  Plus,
+  Search,
+} from 'lucide-react'
 import {
   Link,
   useCanGoBack,
@@ -6,8 +20,14 @@ import {
   useNavigate,
   useRouter,
 } from '@tanstack/react-router'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SideSheet } from '@/components/ui/sheet'
 import type { Section, GraphNode } from './types'
 import { Chart } from './chart'
+import { EventIcon, RouteIcon } from './icons'
 import './style.css'
 import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
 import type { ManualData, SteamMenu, SteamOutcome, SteamPage } from './data'
@@ -17,18 +37,22 @@ import { manifest, sectionRoute } from './manifest'
 type Comment = NonNullable<GraphNode['comment']>
 type NodeIndex = Record<string, { sectionId: string; text: string }>
 
+const sectionLookup = new Map(
+  manifest.routes.flatMap((r) =>
+    r.sections.map((s) => [
+      s.sectionId,
+      { routeId: r.id, routeCount: r.sections.length, titleId: s.titleId, title: s.title },
+    ] as const),
+  ),
+)
+function jumpTargetTitle(sectionId: string, lang: Lang) {
+  const info = sectionLookup.get(sectionId)
+  if (!info) return sectionId
+  if (info.routeCount === 1) return routeLabel(lang, info.routeId)
+  return info.titleId ? coreValue(lang, info.titleId, info.title || sectionId) : info.title || sectionId
+}
 const assets = manifest.assets!
 const marks = assets.eventMarks ?? []
-const icons = import.meta.glob('./assets/guidebook/Ori/Comment/Comment_Mark_*.png', {
-  query: '?url',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
-const routeIcons = import.meta.glob('./assets/guidebook/Ori/Title/Title_Mark_*.png', {
-  query: '?url',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
 const miscLogos = import.meta.glob('./assets/guidebook/Ori/Misc/Misc_Logo_*.png', {
   query: '?url',
   import: 'default',
@@ -50,14 +74,6 @@ function linkify(line: string) {
       part
     ),
   )
-}
-function routeIcon(id: string) {
-  return routeIcons['./assets/guidebook/Ori/' + (assets.routeIcons as Record<string, string>)[id]]
-}
-function eventIcon(mark: string, active: boolean) {
-  return icons[
-    './assets/guidebook/Ori/Comment/Comment_Mark_' + mark + '[' + (active ? 'A' : 'B') + '].png'
-  ]
 }
 function readProgress(): string[] {
   try {
@@ -109,7 +125,7 @@ function EventFlags({ flags, note, lang }: { flags: boolean[]; note: string; lan
             role="img"
             aria-label={label + ' — ' + state}
           >
-            <img alt="" aria-hidden="true" src={eventIcon(mark, flags[i])} />
+            <EventIcon mark={mark} active={flags[i]} size={20} />
             <span aria-hidden="true">{label}</span>
           </span>
         )
@@ -179,43 +195,7 @@ function CommentBody({ comment, lang }: { comment: Comment; lang: Lang }) {
 function outcomeKind(choice: { outcome?: SteamOutcome | null }) {
   return choice.outcome?.kind ?? ''
 }
-type JumpTarget = GraphNode['jumps'][number]['target']
 
-function ContentsLink({
-  target,
-  className,
-  id,
-  children,
-}: {
-  target: JumpTarget
-  className?: string
-  id?: string
-  children: ReactNode
-}) {
-  if (target.sectionId === 'manual') {
-    return (
-      <Link
-        className={className}
-        id={id}
-        to="/manual"
-        search={target.nodeId ? { node: target.nodeId } : {}}
-      >
-        {children}
-      </Link>
-    )
-  }
-  return (
-    <Link
-      className={className}
-      id={id}
-      to="/guide/$route/$page"
-      params={sectionRoute(target.sectionId)}
-      search={target.nodeId ? { node: target.nodeId } : {}}
-    >
-      {children}
-    </Link>
-  )
-}
 function GameMenu({
   menus,
   lang,
@@ -240,23 +220,7 @@ function GameMenu({
     const choices = [...menu.choices].sort((a, b) => a.index - b.index)
     return (
       <div className={'menu-block ' + kindOfMenu} key={menu.id}>
-        <p className="menu-note">
-          {menu.note
-            ? menu.note
-            : currentMenu
-              ? m.ui_game_menu_order({}, { locale: lang })
-              : kindOfMenu === 'referenced'
-                ? m.ui_referenced_menu_hint({}, { locale: lang })
-                : m.ui_historical_menu_hint({}, { locale: lang })}
-        </p>
-        {menu.scene && (
-          <small className="menu-meta">
-            {m.ui_menu_scene(
-              { scene: menu.scene, line: menu.menuLine ?? 0 },
-              { locale: lang },
-            )}
-          </small>
-        )}
+        {menu.note && <p className="menu-note">{menu.note}</p>}
         <ol className="menu-choices">
           {choices.map((choice) => {
             const kind = outcomeKind(choice)
@@ -326,12 +290,6 @@ function GameMenu({
                         {m.ui_continue_chapter({}, { locale: lang })}
                       </button>
                     )}
-                    {!choice.nodeId &&
-                      kind !== 'retry' &&
-                      kind !== 'conditional-retry' &&
-                      kind !== 'exit' && (
-                        <span className="menu-no-target">{m.ui_menu_no_target({}, { locale: lang })}</span>
-                      )}
                   </span>
                 )}
               </li>
@@ -353,10 +311,7 @@ function GameMenu({
                     {[...variant.choices]
                       .sort((a, b) => a.index - b.index)
                       .map((choice) => (
-                        <li key={choice.serial ?? choice.index}>
-                          {choice.text}
-                          {choice.serial && <small> · {choice.serial}</small>}
-                        </li>
+                        <li key={choice.serial ?? choice.index}>{choice.text}</li>
                       ))}
                   </ol>
                 </li>
@@ -373,11 +328,7 @@ function GameMenu({
         className="game-menu referenced"
         aria-label={m.ui_referenced_menu_title({}, { locale: lang })}
       >
-        <h3>
-          {m.ui_referenced_menu_title({}, { locale: lang })}{' '}
-          <small>{m.ui_referenced_menu_source({}, { locale: lang })}</small>
-        </h3>
-        <p className="menu-reference-hint">{m.ui_referenced_menu_hint({}, { locale: lang })}</p>
+        <h3>{m.ui_referenced_menu_title({}, { locale: lang })}</h3>
         {menus.map((menu) => renderMenu(menu, 'referenced'))}
       </section>
     )
@@ -388,20 +339,13 @@ function GameMenu({
           className="game-menu current"
           aria-label={m.ui_game_menu_title({}, { locale: lang })}
         >
-          <h3>
-            {m.ui_game_menu_title({}, { locale: lang })}{' '}
-            <small>{m.ui_game_menu_source({}, { locale: lang })}</small>
-            <span className="menu-tag current">{m.ui_current_menu_tag({}, { locale: lang })}</span>
-          </h3>
+          <h3>{m.ui_game_menu_title({}, { locale: lang })}</h3>
           {current.map((menu) => renderMenu(menu, 'current'))}
         </section>
       )}
       {historical.length > 0 && (
         <details className="game-menu historical">
-          <summary>
-            {m.ui_historical_menu_title({}, { locale: lang })}{' '}
-            <small>{m.ui_historical_menu_hint({}, { locale: lang })}</small>
-          </summary>
+          <summary>{m.ui_historical_menu_title({}, { locale: lang })}</summary>
           {historical.map((menu) => renderMenu(menu, 'historical'))}
         </details>
       )}
@@ -411,14 +355,14 @@ function GameMenu({
 export function Guide({
   lang,
   section: data,
-  manual,
+  about,
   node: focus,
   steamPage: selectedPage,
   nodeIndex: nodeIndexData,
 }: {
   lang: Lang
   section?: Section
-  manual?: ManualData
+  about?: ManualData
   node: string
   steamPage?: SteamPage | null
   nodeIndex?: NodeIndex | null
@@ -429,17 +373,38 @@ export function Guide({
   const canGoBack = useCanGoBack()
   const canBack = hydrated && canGoBack
   const [pendingLang, setPendingLang] = useState<Lang | null>(null)
+  const [zoom, setZoomState] = useState(1)
   const [search, setSearch] = useState(''),
     [filter, setFilter] = useState(''),
     [menu, setMenu] = useState(false),
-    [progress, setProgress] = useState(false)
+    [progress, setProgress] = useState(false),
+    [guideOpen, setGuideOpen] = useState(false)
   const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
   const { value, toggle } = useProgress()
 
-  const isManual = !data && !!manual
-  const currentSection = data?.sectionId ?? (isManual ? 'manual' : '')
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem('clannad:zoom'))
+      if (Number.isFinite(saved) && saved >= 0.15 && saved <= 2) setZoomState(saved)
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
+
+  const setZoom = useCallback((next: number) => {
+    const clamped = Math.min(2, Math.max(0.15, Math.round(next * 100) / 100))
+    setZoomState(clamped)
+    try {
+      localStorage.setItem('clannad:zoom', String(clamped))
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
+
+  const isAbout = !data && !!about
+  const currentSection = data?.sectionId ?? (isAbout ? 'about' : '')
   const nodeIndex = useMemo(
     () => new Map(Object.entries(nodeIndexData ?? {})),
     [nodeIndexData],
@@ -449,11 +414,6 @@ export function Guide({
     [lang],
   )
   const localizedText = useCallback((node: GraphNode) => node.text, [])
-
-  useEffect(() => {
-    if (!manual || !focus) return
-    document.getElementById('entry-' + focus)?.scrollIntoView({ block: 'center' })
-  }, [manual, focus])
 
   function changeLang(next: Lang) {
     if (next === lang || pendingLang) return
@@ -478,8 +438,13 @@ export function Guide({
     setSearch('')
     setMenu(false)
     setProgress(false)
-    if (section === 'manual') {
-      void navigate({ to: '/manual', search: node ? { node } : {} })
+    if (section === 'guide') {
+      setGuideOpen(true)
+      return
+    }
+    setGuideOpen(false)
+    if (section === 'about') {
+      void navigate({ to: '/about' })
       return
     }
     void navigate({
@@ -505,6 +470,10 @@ export function Guide({
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (guideOpen) {
+          setGuideOpen(false)
+          return
+        }
         setSearch('')
         setMenu(false)
         close()
@@ -512,7 +481,7 @@ export function Guide({
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [close])
+  }, [close, guideOpen])
 
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean)
   useEffect(() => {
@@ -591,8 +560,8 @@ export function Guide({
   const docs = searchCache[lang]
   const matched = docs ? searchDocs(docs, search) : []
   const results = matched.slice(0, resultLimit)
-  const creditLines = manual?.credits
-    ? manual.credits.text.split('\n').filter((line) => line.trim())
+  const creditLines = about?.credits
+    ? about.credits.text.split('\n').filter((line) => line.trim())
     : []
   const placedCreditLogos = new Set<string>()
   const creditLogoAlt = {
@@ -607,13 +576,21 @@ export function Guide({
         {m.ui_skip({}, { locale: lang })}
       </a>
       <header className="mast">
-        <button className="menu" onClick={() => setMenu(!menu)} aria-expanded={menu}>
-          {m.ui_menu({}, { locale: lang })}
-        </button>
+        <Button
+          variant="mast"
+          size="sm"
+          className="menu"
+          onClick={() => setMenu(!menu)}
+          aria-expanded={menu}
+        >
+          <Menu size={16} strokeWidth={2} aria-hidden="true" />
+          <span>{m.ui_menu({}, { locale: lang })}</span>
+        </Button>
         <Link to="/" className="brand">
           CLANNAD <span>{m.ui_brand_subtitle({}, { locale: lang })}</span>
         </Link>
         <div className="search" role="search">
+          <Search className="search-ico" size={15} strokeWidth={2} aria-hidden="true" />
           <input
             aria-label={m.ui_search_label({}, { locale: lang })}
             placeholder={m.ui_search_placeholder({}, { locale: lang })}
@@ -650,7 +627,7 @@ export function Guide({
                   onClick={() => navigateTo(r.sectionId, r.nodeId)}
                 >
                   <span className="result-text">{r.text}</span>
-                  <small>{r.sectionTitle || m.ui_manual_in_results({}, { locale: lang })}</small>
+                  <small>{r.sectionTitle}</small>
                 </button>
               ))}
             </div>
@@ -658,7 +635,8 @@ export function Guide({
         </div>
         <label className="lang">
           <span className="sr-only">{m.ui_language({}, { locale: lang })}</span>
-          <select
+          <NativeSelect
+            tone="mast"
             aria-label={m.ui_language({}, { locale: lang })}
             value={pendingLang ?? lang}
             disabled={!!pendingLang}
@@ -669,35 +647,41 @@ export function Guide({
                 {LANG_LABEL[value]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
-        <button
+        <Button
+          variant="mast"
+          className="guide-help-btn mast-btn"
+          aria-expanded={guideOpen}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setGuideOpen((open) => !open)
+            setMenu(false)
+          }}
+        >
+          <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
+          <span>{m.ui_guide_overlay_btn({}, { locale: lang })}</span>
+        </Button>
+        <Button
+          variant="mast"
+          className="mast-btn"
           onClick={() => {
             setProgress(!progress)
             setMenu(false)
+            setGuideOpen(false)
           }}
         >
-          {m.ui_progress({}, { locale: lang })}
-        </button>
+          <ListChecks size={15} strokeWidth={2} aria-hidden="true" />
+          <span>{m.ui_progress({}, { locale: lang })}</span>
+        </Button>
       </header>
       <aside className={'nav ' + (menu ? 'open' : '')} aria-label={m.ui_routes({}, { locale: lang })}>
         <h2>{m.ui_routes({}, { locale: lang })}</h2>
-        <Link
-          className="manual-link"
-          to="/manual"
-          onClick={() => {
-            setSearch('')
-            setMenu(false)
-            setProgress(false)
-          }}
-        >
-          {m.ui_manual_link({}, { locale: lang })}
-        </Link>
         {manifest.routes.map((r) => (
           <details key={r.id} open={r.id === (data?.route || 'public') || undefined}>
             <summary>
-              <img src={routeIcon(r.id)} alt="" width="23" height="23" />{' '}
-              {lookup(r.labelId, r.label)}
+              <RouteIcon routeId={r.id} size={20} />
+              <span>{lookup(r.labelId, r.label)}</span>
             </summary>
             {r.sections.map((s) => (
               <Link
@@ -709,6 +693,7 @@ export function Guide({
                   setSearch('')
                   setMenu(false)
                   setProgress(false)
+                  setGuideOpen(false)
                 }}
               >
                 {lookup(s.titleId, s.title || s.sectionId)}
@@ -716,82 +701,28 @@ export function Guide({
             ))}
           </details>
         ))}
+        <Link
+          className="about-link"
+          to="/about"
+          aria-current={isAbout ? 'page' : undefined}
+          onClick={() => {
+            setSearch('')
+            setMenu(false)
+            setProgress(false)
+            setGuideOpen(false)
+          }}
+        >
+          <Info size={15} strokeWidth={2} aria-hidden="true" />
+          <span>{m.ui_about_title({}, { locale: lang })}</span>
+        </Link>
       </aside>
       <main className="book" id="main">
-        {isManual ? (
-          <article className="manual">
-            <h1 id="entry-manual">{m.ui_manual_title({}, { locale: lang })}</h1>
-            {manual?.header && (
-              <p>
-                {manual.header.date} · <span lang="en">{manual.header.dateE}</span>
-              </p>
-            )}
-            {(manual?.legendText ?? []).map((node) => (
-              <p key={node.id} id={'entry-' + node.id}>
-                <span>{node.text}</span>
-              </p>
-            ))}
-            <div className="legend-key" aria-label={m.ui_legend_key_label({}, { locale: lang })}>
-              <span>
-                <b className="badge enter">{m.ui_badge_enter({}, { locale: lang })}</b>{' '}
-                {m.ui_badge_enter_desc({}, { locale: lang })}
-              </span>
-              <span>
-                <b className="badge exit">{m.ui_badge_exit({}, { locale: lang })}</b>{' '}
-                {m.ui_badge_exit_desc({}, { locale: lang })}
-              </span>
-              <span>
-                <b className="badge untrigger">{m.ui_badge_untrigger({}, { locale: lang })}</b>{' '}
-                {m.ui_badge_untrigger_desc({}, { locale: lang })}
-              </span>
-              <span>{m.ui_arrows_desc({}, { locale: lang })}</span>
-              <span>{m.ui_board_desc({}, { locale: lang })}</span>
-            </div>
-            <div className="event-legend" aria-label={m.ui_event_legend_label({}, { locale: lang })}>
-              {marks.map((mark) => (
-                <div key={mark}>
-                  <img src={eventIcon(mark, true)} alt="" />
-                  <img src={eventIcon(mark, false)} alt="" />
-                  <span>{lookup('event.' + mark + '.legendLabel', mark)}</span>
-                </div>
-              ))}
-            </div>
-            <p className="editorial-notice">{m.ui_editorial_notice({}, { locale: lang })}</p>
-            {(manual?.legendComments ?? []).map((node) => (
-              <section className="legend-comment" id={'entry-' + node.id} key={node.id}>
-                <h3>
-                  {m.ui_legend_example({}, { locale: lang })} {node.comment.number}
-                  {node.comment.title ? ' · ' + node.comment.title : ''}
-                </h3>
-                <CommentBody comment={node.comment} lang={lang} />
-              </section>
-            ))}
-            <h2>{m.ui_original_contents({}, { locale: lang })}</h2>
-            {(manual?.contents ?? [])
-              .filter((node) => node.jumps.length)
-              .map((node) => {
-                const j = node.jumps[0]
-                return (
-                  <ContentsLink
-                    className="toc-entry"
-                    id={'entry-' + node.id}
-                    key={node.id}
-                    target={j.target}
-                  >
-                    <span>{node.label}</span>
-                    {lang !== 'en' && node.labelE && <small lang="en">{node.labelE}</small>}
-                    {node.pageNumber && (
-                      <b>
-                        {node.pageNumber}
-                        {m.ui_page_suffix({}, { locale: lang })}
-                      </b>
-                    )}
-                  </ContentsLink>
-                )
-              })}
+        {isAbout ? (
+          <article className="about">
+            <h1 id="entry-about">{m.ui_about_title({}, { locale: lang })}</h1>
             <h2>{m.ui_credits({}, { locale: lang })}</h2>
-            {manual?.credits && (
-              <div className="credits" id={'entry-' + manual.credits.id}>
+            {about?.credits && (
+              <div className="credits" id={'entry-' + about.credits.id}>
                 {creditLines.map((line, index) => {
                   const logos = creditLogos.filter(
                     (logo) => !placedCreditLogos.has(logo.key) && logo.match.test(line),
@@ -821,36 +752,39 @@ export function Guide({
           <>
             <div className="chapter">
               <div className="chapter-title">
-                <small>
-                  {branch ? routeLabel(lang, branch.id) : ''}　 /　P{data.sourcePages.join(' · ')}
+                <small className="chapter-eyebrow">
+                  {branch && <RouteIcon routeId={branch.id} size={18} />}
+                  <span>{branch ? routeLabel(lang, branch.id) : ''}</span>
                 </small>
                 <h1>{data.title}</h1>
                 <p lang="en">{data.subtitle}</p>
               </div>
               <div className="tools">
                 {canBack && (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       router.history.back()
                       setProgress(false)
                     }}
                   >
                     {m.ui_back({}, { locale: lang })}
-                  </button>
+                  </Button>
                 )}
-                <label>
-                  {m.ui_route_highlight({}, { locale: lang })}{' '}
-                  <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+                <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  {m.ui_route_highlight({}, { locale: lang })}
+                  <NativeSelect value={filter} onChange={(e) => setFilter(e.target.value)}>
                     <option value="">{m.ui_all({}, { locale: lang })}</option>
                     {routeFilterOptions.map(([key, label]) => (
                       <option key={key} value={key}>
                         {label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 {data.subgraphs.length > 0 && (
-                  <select
+                  <NativeSelect
                     aria-label={m.ui_jump_block_aria({}, { locale: lang })}
                     value=""
                     onChange={(e) => navigateTo(data.sectionId, e.target.value)}
@@ -861,7 +795,7 @@ export function Guide({
                         {b.label || b.boardId}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 )}
               </div>
             </div>
@@ -869,6 +803,8 @@ export function Guide({
               key={data.sectionId}
               data={data}
               focus={focus}
+              zoom={zoom}
+              onZoomChange={setZoom}
               onSelect={(node: GraphNode) => {
                 const j = node.jumps[0]
                 if (j && !node.comment) navigateTo(j.target.sectionId, j.target.nodeId)
@@ -877,6 +813,7 @@ export function Guide({
               filter={filter}
               visited={value}
               onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
+              jumpLabel={(j) => jumpTargetTitle(j.target.sectionId, lang)}
               textOf={localizedText}
               lang={lang}
             />
@@ -884,19 +821,15 @@ export function Guide({
         ) : null}
       </main>
       {(progress || n) && (
-        <aside
-          className="drawer"
-          role="dialog"
-          aria-modal="false"
-          aria-label={
+        <SideSheet
+          label={
             progress
               ? m.ui_progress_label({}, { locale: lang })
               : m.ui_drawer_label({}, { locale: lang })
           }
+          closeLabel={m.ui_close({}, { locale: lang })}
+          onClose={close}
         >
-          <button className="close" aria-label={m.ui_close({}, { locale: lang })} onClick={close}>
-            ×
-          </button>
           {progress ? (
             <>
               <small>{m.ui_progress({}, { locale: lang })}</small>
@@ -942,7 +875,7 @@ export function Guide({
             n && (
               <>
                 <small>
-                  P{n.page}
+                  {data?.title}
                   {c ? '　 /　' + m.ui_note_label({ number: c.number }, { locale: lang }) : ''}
                 </small>
                 <h2 id="drawer-title">{c?.title ? c.title : localizedText(n)}</h2>
@@ -959,13 +892,6 @@ export function Guide({
                   />
                   {m.ui_walked_node({}, { locale: lang })}
                 </label>
-                {selectedSteam && (
-                  <p className="node-source">
-                    {selectedSteam.status === 'confirmed' || selectedSteam.status === 'ambiguous'
-                      ? m.ui_official_choice({}, { locale: lang })
-                      : m.ui_author_note({}, { locale: lang })}
-                  </p>
-                )}
                 {parentRetry && (
                   <button
                     className="retry-parent"
@@ -978,10 +904,7 @@ export function Guide({
                 )}
                 {scriptNoteText && (
                   <section className="script-note">
-                    <h3>
-                      {m.ui_script_note_title({}, { locale: lang })}{' '}
-                      <small>{m.ui_script_note_source({}, { locale: lang })}</small>
-                    </h3>
+                    <h3>{m.ui_script_note_title({}, { locale: lang })}</h3>
                     <p>{scriptNoteText}</p>
                   </section>
                 )}
@@ -996,21 +919,21 @@ export function Guide({
                     {m.ui_locate_attached({}, { locale: lang })}
                   </button>
                 )}
-                {n.jumps.map((j, i) => (
-                  <button
-                    className="jump"
-                    key={i}
-                    onClick={() => navigateTo(j.target.sectionId, j.target.nodeId)}
-                  >
-                    {m.ui_go_to(
-                      {
-                        text: nodeIndex.get(j.target.nodeId)?.text || '',
-                        page: j.target.page,
-                      },
-                      { locale: lang },
-                    )}
-                  </button>
-                ))}
+                {n.jumps.map((j, i) => {
+                  const secName = jumpTargetTitle(j.target.sectionId, lang)
+                  const nodeText = nodeIndex.get(j.target.nodeId)?.text || ''
+                  const target =
+                    nodeText && nodeText !== secName ? nodeText + ' · ' + secName : secName
+                  return (
+                    <button
+                      className="jump"
+                      key={i}
+                      onClick={() => navigateTo(j.target.sectionId, j.target.nodeId)}
+                    >
+                      {m.ui_go_to({ target }, { locale: lang })}
+                    </button>
+                  )
+                })}
                 {selectedMenus.length > 0 && (
                   <GameMenu
                     menus={selectedMenus}
@@ -1039,8 +962,170 @@ export function Guide({
               </>
             )
           )}
-        </aside>
+        </SideSheet>
       )}
+      <Dialog open={guideOpen} onOpenChange={setGuideOpen}>
+        <DialogContent
+          className="guide-dialog"
+          closeLabel={m.ui_guide_overlay_close({}, { locale: lang })}
+        >
+          <DialogHeader>
+            <DialogTitle id="guide-overlay-title">
+              {m.ui_manual_title({}, { locale: lang })}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="guide-dialog-body">
+            <section className="guide-section">
+              <h3>{m.ui_guide_nodes_title({}, { locale: lang })}</h3>
+              <div className="guide-node-grid">
+                <div className="guide-node-item">
+                  <span className="guide-swatch swatch-date">
+                    {m.ui_kinds_date({}, { locale: lang })}
+                  </span>
+                  <span>{m.ui_guide_node_date({}, { locale: lang })}</span>
+                </div>
+                <div className="guide-node-item">
+                  <span className="guide-swatch swatch-selection">
+                    {m.ui_kinds_selection({}, { locale: lang })}
+                  </span>
+                  <span>{m.ui_guide_node_selection({}, { locale: lang })}</span>
+                </div>
+                <div className="guide-node-item">
+                  <span className="guide-swatch swatch-option">
+                    {m.ui_kinds_option({}, { locale: lang })}
+                  </span>
+                  <span>{m.ui_guide_node_option({}, { locale: lang })}</span>
+                </div>
+                <div className="guide-node-item">
+                  <span className="guide-swatch swatch-condition">
+                    {m.ui_kinds_condition({}, { locale: lang })}
+                  </span>
+                  <span>{m.ui_guide_node_condition({}, { locale: lang })}</span>
+                </div>
+                <div className="guide-node-item">
+                  <span className="guide-swatch swatch-quit">
+                    {m.ui_kinds_quit({}, { locale: lang })}
+                  </span>
+                  <span>{m.ui_guide_node_quit({}, { locale: lang })}</span>
+                </div>
+              </div>
+            </section>
+
+            <section className="guide-section">
+              <h3>{m.ui_guide_badges_title({}, { locale: lang })}</h3>
+              <div className="legend-key" aria-label={m.ui_legend_key_label({}, { locale: lang })}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Badge variant="enter">
+                    <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
+                    {m.ui_badge_enter({}, { locale: lang })}
+                  </Badge>
+                  {m.ui_badge_enter_desc({}, { locale: lang })}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Badge variant="exit">
+                    <Minus size={10} strokeWidth={2.6} aria-hidden="true" />
+                    {m.ui_badge_exit({}, { locale: lang })}
+                  </Badge>
+                  {m.ui_badge_exit_desc({}, { locale: lang })}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Badge variant="untrigger">
+                    <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
+                    {m.ui_badge_untrigger({}, { locale: lang })}
+                  </Badge>
+                  {m.ui_badge_untrigger_desc({}, { locale: lang })}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Badge variant="note">
+                    <MessageSquareText size={10} strokeWidth={2.2} aria-hidden="true" />
+                    {m.ui_note_short({}, { locale: lang })}
+                  </Badge>
+                  {m.ui_guide_note_desc({}, { locale: lang })}
+                </span>
+                <span className="legend-arrows">{m.ui_arrows_desc({}, { locale: lang })}</span>
+              </div>
+            </section>
+
+            <section className="guide-section">
+              <h3>{m.ui_guide_events_title({}, { locale: lang })}</h3>
+              <div
+                className="event-legend"
+                aria-label={m.ui_event_legend_label({}, { locale: lang })}
+              >
+                {marks.map((mark) => (
+                  <div key={mark}>
+                    <EventIcon mark={mark} active={true} size={20} />
+                    <EventIcon mark={mark} active={false} size={20} />
+                    <span>{lookup('event.' + mark + '.legendLabel', mark)}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <details className="guide-example" open>
+              <summary>{m.ui_guide_example_toggle({}, { locale: lang })}</summary>
+              <div className="guide-anatomy">
+                <div className="anatomy-row anatomy-row-first">
+                  <div className="anatomy-card-part anatomy-part-head">
+                    <span className="anatomy-title-line">
+                      <GitBranch
+                        className="node-kind-ico"
+                        size={13}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                      <strong>{m.ui_anatomy_sample_branch({}, { locale: lang })}</strong>
+                      <span className="node-visited-mark" aria-hidden="true">
+                        <Check size={13} strokeWidth={2.5} />
+                      </span>
+                    </span>
+                  </div>
+                  <div className="anatomy-callout">
+                    <span className="anatomy-leader" aria-hidden="true" />
+                    <span>{m.ui_guide_node_selection({}, { locale: lang })}</span>
+                  </div>
+                </div>
+                <div className="anatomy-row">
+                  <div className="anatomy-card-part anatomy-part-badges">
+                    <span className="anatomy-badges">
+                      <Badge variant="enter">
+                        <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
+                        <span>{m.ui_anatomy_sample_badge({}, { locale: lang })}</span>
+                      </Badge>
+                      <Badge variant="exit">
+                        <Minus size={10} strokeWidth={2.6} aria-hidden="true" />
+                        <span>{m.ui_badge_exit({}, { locale: lang })}</span>
+                      </Badge>
+                    </span>
+                  </div>
+                  <div className="anatomy-callout">
+                    <span className="anatomy-leader" aria-hidden="true" />
+                    <span>{m.ui_anatomy_call_badge({}, { locale: lang })}</span>
+                  </div>
+                </div>
+                <div className="anatomy-row anatomy-row-last">
+                  <div className="anatomy-card-part anatomy-part-actions">
+                    <span className="anatomy-action-pills">
+                      <span className="pill-note">
+                        <MessageSquareText size={11} strokeWidth={2} aria-hidden="true" />
+                        <span>{m.ui_note_short({}, { locale: lang })} 8</span>
+                      </span>
+                      <span className="pill-jump">
+                        <span>{m.ui_anatomy_sample_opt2({}, { locale: lang })}</span>
+                        <ArrowUpRight size={11} strokeWidth={2.2} aria-hidden="true" />
+                      </span>
+                    </span>
+                  </div>
+                  <div className="anatomy-callout">
+                    <span className="anatomy-leader" aria-hidden="true" />
+                    <span>{m.ui_guide_note_desc({}, { locale: lang })}</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

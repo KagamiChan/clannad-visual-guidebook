@@ -1,6 +1,23 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  Check,
+  Circle,
+  Diamond,
+  Flag,
+  GitBranch,
+  Maximize2,
+  MessageSquareText,
+  Minus,
+  Plus,
+  Sparkles,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
-import { kindLabel, m, type Lang } from './i18n'
+import { m, type Lang } from './i18n'
 import {
   computeLayout,
   roundedPath,
@@ -39,19 +56,38 @@ type Layout = {
 
 const CANVAS_LEFT = 28
 const CANVAS_TOP = 18
+const ZOOM_STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 
 const KIND_FILL: Record<string, string> = {
-  date: '#2b5045',
-  quit: '#2b5045',
-  condition: '#f3e3bd',
+  date: '#21473c',
+  quit: '#7c3238',
+  condition: '#f5e1b5',
   block: '#e6ddf0',
   title_badge: '#e6ddf0',
-  selection: '#dcecf0',
-  option: '#eef3e6',
+  selection: '#d5eaf0',
+  option: '#e5efe0',
 }
 
 function minimapFill(kind: string): string {
   return KIND_FILL[kind] ?? '#e8eedf'
+}
+
+function NodeKindIcon({ kind }: { kind: string }) {
+  const props = { className: 'node-kind-ico', size: 13, strokeWidth: 2, 'aria-hidden': true as const }
+  switch (kind) {
+    case 'selection':
+      return <GitBranch {...props} />
+    case 'condition':
+      return <Diamond {...props} />
+    case 'date':
+      return <Calendar {...props} />
+    case 'quit':
+      return <Flag {...props} />
+    case 'title_badge':
+      return <Sparkles {...props} />
+    default:
+      return null
+  }
 }
 
 function toChartLayout(layout: ReturnType<typeof computeLayout>, data: Section): Layout {
@@ -88,8 +124,11 @@ function toChartLayout(layout: ReturnType<typeof computeLayout>, data: Section):
 export function Chart({
   data,
   focus,
+  zoom,
+  onZoomChange,
   onSelect,
   onJump,
+  jumpLabel,
   filter,
   visited,
   textOf,
@@ -97,14 +136,17 @@ export function Chart({
 }: {
   data: Section
   focus: string
+  zoom: number
+  onZoomChange: (next: number) => void
   onSelect: (n: GraphNode) => void
   onJump: (j: GraphNode['jumps'][number]) => void
+  jumpLabel: (j: GraphNode['jumps'][number]) => string
   filter: string
   visited: string[]
   textOf: (node: GraphNode) => string
   lang: Lang
 }) {
-  const [zoom, setZoom] = useState(0.85)
+  const [hovered, setHovered] = useState('')
   const [measureEpoch, setMeasureEpoch] = useState(0)
   const [view, setView] = useState({ x: 0, y: 0, width: 0, height: 0 })
   const pane = useRef<HTMLDivElement>(null)
@@ -149,32 +191,25 @@ export function Chart({
 
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
-      const blockLabel = node.boardId
-        ? data.subgraphs?.find((board) => board.boardId === node.boardId)?.label || ''
-        : ''
-      const meta =
-        kindLabel(lang, node.kind) +
-        (node.boardId ? ' · ' + m.ui_block_label({}, { locale: lang }) + ' ' + blockLabel : '') +
-        (visited.includes(node.id) ? '　' + m.ui_visited({}, { locale: lang }) : '') +
-        (node.comment ? '　' + m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number : '')
       const badges = (node.routeBadges ?? []).map((badge) => {
-        const effect =
+        const prefix = badge.effect === 'enter' ? '+ ' : badge.effect === 'exit' ? '− ' : '○ '
+        const fallback =
           badge.effect === 'enter'
             ? m.ui_enter({}, { locale: lang })
             : badge.effect === 'exit'
               ? m.ui_exit({}, { locale: lang })
               : m.ui_untrigger({}, { locale: lang })
-        const label = badge.label
-        return effect + (label && label !== effect ? ' · ' + label : '')
+        return prefix + (badge.label || fallback)
       })
       const asides = node.asideNotes ?? []
+      const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
       const actions = [
         ...(node.comment ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number] : []),
-        ...(node.jumps ?? []).map((jump) => '→ P' + jump.target.page),
+        ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jumpLabel(jump) + ' ↗')),
       ]
-      return { meta, title: textOf(node), badges, asides, actions }
+      return { meta: '', title: textOf(node), badges, asides, actions }
     },
-    [data.subgraphs, visited, lang, textOf],
+    [lang, textOf, jumpLabel],
   )
 
   const layout = useMemo(() => {
@@ -305,12 +340,20 @@ export function Chart({
           >
             <svg width={layout.width} height={layout.height} aria-hidden="true">
               <defs>
-                <marker id="arrow" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
-                  <path d="M0 0 L6 3 L0 6" fill="#7f9384" />
+                <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#7c9385" />
+                </marker>
+                <marker id="arrow-active" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#c17a25" />
                 </marker>
               </defs>
               {layout.paths.map((edge, index) => {
                 const labelEdge = edge.kind ? edge.kind === 'label' : edge.id.startsWith('label-')
+                const activeNode = hovered || focus
+                const highlighted =
+                  !labelEdge &&
+                  !!activeNode &&
+                  (edge.from === activeNode || edge.to === activeNode)
                 return (
                   <path
                     key={edge.id + '-' + index}
@@ -329,11 +372,12 @@ export function Chart({
                         : undefined
                     }
                     d={edge.d}
-                    stroke={labelEdge ? '#a07a4a' : '#7f9384'}
+                    className={highlighted ? 'edge-path is-highlighted' : 'edge-path'}
+                    stroke={highlighted ? '#c17a25' : labelEdge ? '#a07a4a' : '#7c9385'}
                     strokeDasharray={labelEdge ? '4 4' : undefined}
-                    strokeWidth="1.6"
+                    strokeWidth={highlighted ? '2.2' : '1.65'}
                     fill="none"
-                    markerEnd="url(#arrow)"
+                    markerEnd={highlighted ? 'url(#arrow-active)' : 'url(#arrow)'}
                   />
                 )
               })}
@@ -347,6 +391,9 @@ export function Chart({
                 if (jump && !node.comment) onJump(jump)
                 else onSelect(node)
               }
+              const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
+              const isVisited = visited.includes(node.id)
+              const hasActions = Boolean(node.comment) || (!isDateExit && (node.jumps?.length ?? 0) > 0)
               return (
                 <div
                   key={node.id}
@@ -355,10 +402,14 @@ export function Chart({
                   data-order={point.order}
                   data-component={point.component}
                   data-label={point.label ? 'true' : undefined}
+                  onMouseEnter={() => setHovered(node.id)}
+                  onMouseLeave={() => setHovered((cur) => (cur === node.id ? '' : cur))}
                   className={
                     'node ' +
                     node.kind +
+                    (isDateExit ? ' date-exit' : '') +
                     (focus === node.id ? ' focused' : '') +
+                    (isVisited ? ' visited' : '') +
                     (filter &&
                     !(node.routeBadges ?? []).some((badge) => badge.key === filter)
                       ? ' muted'
@@ -372,10 +423,26 @@ export function Chart({
                   }}
                 >
                   <button className="node-main" onClick={primary}>
-                    <small>{content.meta}</small>
-                    <strong>{content.title}</strong>
+                    <span className="node-title-row">
+                      <NodeKindIcon kind={node.kind} />
+                      <strong>{content.title}</strong>
+                      {isDateExit && (
+                        <span className="node-exit-arrow" aria-hidden="true">
+                          <ArrowRight size={14} strokeWidth={2.2} />
+                        </span>
+                      )}
+                      {isVisited && (
+                        <span
+                          className="node-visited-mark"
+                          title={m.ui_visited({}, { locale: lang })}
+                          aria-label={m.ui_visited({}, { locale: lang })}
+                        >
+                          <Check size={13} strokeWidth={2.5} />
+                        </span>
+                      )}
+                    </span>
                     {!!node.routeBadges?.length && (
-                      <span>
+                      <span className="node-badges">
                         {node.routeBadges.map((badge, badgeIndex) => {
                           const effect =
                             badge.effect === 'enter'
@@ -383,11 +450,21 @@ export function Chart({
                               : badge.effect === 'exit'
                                 ? m.ui_exit({}, { locale: lang })
                                 : m.ui_untrigger({}, { locale: lang })
-                          const label = badge.label
+                          const label = badge.label || effect
                           return (
-                            <i className={badge.effect} key={badgeIndex}>
-                              {effect}
-                              {label && label !== effect ? ' · ' + label : ''}
+                            <i
+                              className={badge.effect}
+                              key={badgeIndex}
+                              title={effect + (badge.label && badge.label !== effect ? ' · ' + badge.label : '')}
+                            >
+                              {badge.effect === 'enter' ? (
+                                <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
+                              ) : badge.effect === 'exit' ? (
+                                <Minus size={10} strokeWidth={2.6} aria-hidden="true" />
+                              ) : (
+                                <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
+                              )}
+                              <span>{label}</span>
                             </i>
                           )
                         })}
@@ -397,7 +474,7 @@ export function Chart({
                       <em key={note}>{note}</em>
                     ))}
                   </button>
-                  {(node.comment || (node.jumps?.length ?? 0) > 0) && (
+                  {hasActions && (
                     <span className="node-actions">
                       {node.comment && (
                         <button
@@ -405,22 +482,27 @@ export function Chart({
                           aria-label={m.ui_open_comment({}, { locale: lang }) + ' ' + node.comment.number}
                           onClick={() => onSelect(node)}
                         >
-                          {m.ui_note_short({}, { locale: lang })} {node.comment.number}
+                          <MessageSquareText size={11} strokeWidth={2} aria-hidden="true" />
+                          <span>
+                            {m.ui_note_short({}, { locale: lang })} {node.comment.number}
+                          </span>
                         </button>
                       )}
-                      {(node.jumps ?? []).map((jump, jumpIndex) => (
-                        <button
-                          className="node-jump"
-                          key={jumpIndex}
-                          aria-label={m.ui_jump_to_page(
-                            { page: jump.target.page },
-                            { locale: lang },
-                          )}
-                          onClick={() => onJump(jump)}
-                        >
-                          → P{jump.target.page}
-                        </button>
-                      ))}
+                      {!isDateExit &&
+                        (node.jumps ?? []).map((jump, jumpIndex) => {
+                          const target = jumpLabel(jump)
+                          return (
+                            <button
+                              className="node-jump"
+                              key={jumpIndex}
+                              aria-label={m.ui_jump_to_page({ target }, { locale: lang })}
+                              onClick={() => onJump(jump)}
+                            >
+                              <span>{target}</span>
+                              <ArrowUpRight size={11} strokeWidth={2.2} aria-hidden="true" />
+                            </button>
+                          )
+                        })}
                     </span>
                   )}
                 </div>
@@ -432,22 +514,35 @@ export function Chart({
       <div className="zoom">
         <button
           aria-label={m.ui_zoom_out({}, { locale: lang })}
-          onClick={() => setZoom((value) => Math.max(0.15, value - 0.1))}
+          onClick={() => {
+            const prev = [...ZOOM_STOPS].reverse().find((s) => s < zoom - 0.01)
+            onZoomChange(prev ?? ZOOM_STOPS[0])
+          }}
         >
-          −
+          <ZoomOut size={15} strokeWidth={2} aria-hidden="true" />
         </button>
-        <span>{Math.round(zoom * 100)}%</span>
+        <button
+          className="zoom-reset"
+          title="100%"
+          onClick={() => onZoomChange(1)}
+        >
+          {Math.round(zoom * 100)}%
+        </button>
         <button
           aria-label={m.ui_zoom_in({}, { locale: lang })}
-          onClick={() => setZoom((value) => Math.min(1.8, value + 0.1))}
+          onClick={() => {
+            const next = ZOOM_STOPS.find((s) => s > zoom + 0.01)
+            onZoomChange(next ?? ZOOM_STOPS[ZOOM_STOPS.length - 1])
+          }}
         >
-          ＋
+          <ZoomIn size={15} strokeWidth={2} aria-hidden="true" />
         </button>
         <button
+          className="zoom-fit"
           onClick={() => {
             const element = pane.current
             if (element)
-              setZoom(
+              onZoomChange(
                 Math.min(
                   (element.clientWidth - 64) / layout.width,
                   (element.clientHeight - 64) / layout.height,
@@ -456,7 +551,8 @@ export function Chart({
               )
           }}
         >
-          {m.ui_fit({}, { locale: lang })}
+          <Maximize2 size={13} strokeWidth={2} aria-hidden="true" />
+          <span>{m.ui_fit({}, { locale: lang })}</span>
         </button>
       </div>
       <div
