@@ -3,9 +3,8 @@ import assert from 'node:assert/strict'
 // Confirmed manuscript errata applied to the modern logical layer only. The
 // original guidebook files stay untouched; every replacement is recorded under
 // page.errata with its B identifier, source line and original/corrected text.
-// B02 lights 64HIT/Spell/FakeGF directly and keeps Basketball/Graduation lit
-// through the only Nagisa-route entry chain; Master/Impression/Baseball remain
-// off because only ordinary dialogue changes, not event role or gate.
+// B02 includes the direct 64HIT, Spell and FakeGF checks and the route prerequisites
+// for Basketball, Fuko Master and Graduation. Impression and Baseball stay unlit.
 // B04/B10/B11 carry the arbitrated event-bit corrections.
 
 const rules = [
