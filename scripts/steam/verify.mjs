@@ -14,6 +14,7 @@ const pageFiles = fs
   .map((name) => readJson(path.join(root, 'generated', 'pages', name)))
 const pageById = new Map(pageFiles.map((page) => [page.page, page]))
 const pages = [42, 25, 29, 26, 39, 43].map((page) => pageById.get(page))
+const bits = (flags) => flags.map((flag) => (flag ? 1 : 0)).join('')
 
 assert.equal(bindings.schemaVersion, 1)
 assert.equal(bindings.edition.appId, '324160')
@@ -204,6 +205,7 @@ for (const [page, id] of [
   [12, 'p12_box_7_0'],
   [19, 'p19_box_2_0'],
   [19, 'p19_box_7_0'],
+  [18, 'p18_box_14_0'],
 ]) {
   const data = pageById.get(page)
   const node = [...data.metadataNodes, ...data.nodes].find((item) => item.id === id)
@@ -243,6 +245,16 @@ assert.match(
   pageById.get(12).nodes.find((node) => node.id === 'p12_box_7_0').comment.selectTokens.map((t) => t.text).join(''),
   /帮助芳野是柊胜平 GOOD ENDING 的前提/,
 )
+const p18 = pageById.get(18).nodes.find((node) => node.id === 'p18_box_14_0').comment
+assert.equal(bits(p18.events), '01010000')
+assert.equal(bits(p18.optionGroups[0].events), '01010000')
+assert.equal(bits(p18.optionGroups[1].events), '01010000')
+const p33 = pageById.get(33)
+const p33Edges = new Set(p33.edges.map((edge) => edge.id))
+assert.ok(p33Edges.has('p33_box_25_0-p33_box_26_0'))
+assert.ok(p33Edges.has('p33_box_25_1-p33_box_26_1'))
+assert.match(p33.nodes.find((node) => node.id === 'p33_box_26_0').text, /A/)
+assert.match(p33.nodes.find((node) => node.id === 'p33_box_26_1').text, /B/)
 assert.equal(
   pageById.get(50).nodes.find((node) => node.id === 'p50_box_20_1').text,
   '已获得“风子使”且4月27日捏过鼻子',
@@ -251,19 +263,19 @@ assert.ok(
   Object.values(editorial.entries).some((value) => value.en !== value.en.trim() || value.ja !== value.ja.trim()),
   'Editorial spelling must preserve token-edge whitespace',
 )
-const bits = (flags) => flags.map((flag) => (flag ? 1 : 0)).join('')
 const p2Page = pageById.get(2).nodes.find((node) => node.id === 'p2_box_17_0').comment
-assert.equal(bits(p2Page.events), '11110001')
-assert.equal(bits(p2Page.optionGroups[0].events), '11110001')
+assert.equal(bits(p2Page.events), '11111001')
+assert.equal(bits(p2Page.optionGroups[0].events), '11111001')
 assert.match(p2Page.eventNote, /64HIT连击/)
 assert.match(p2Page.eventNote, /并非渚攻击/)
+assert.match(p2Page.eventNote, /风子大师/)
 assert.match(p2Page.optionGroups[0].eventNote, /64HIT连击/)
 const public2 = read('generated/guide/sections/public/2.json')
 const p2Section = public2.nodes.find((node) => node.id === 'p2_box_17_0').comment
-assert.equal(bits(p2Section.events), '11110001')
-assert.equal(bits(p2Section.optionGroups[0].events), '11110001')
+assert.equal(bits(p2Section.events), '11111001')
+assert.equal(bits(p2Section.optionGroups[0].events), '11111001')
 assert.match(p2Section.eventNote, /并非渚攻击/)
-assert.match(p2Section.optionGroups[0].eventNote, /并非渚攻击/)
+assert.match(p2Section.optionGroups[0].eventNote, /风子大师/)
 
 const compact43 = read('generated/steam/ui/pages/43.json')
 assert.equal(compact43.referencedMenus[0].scriptMenuId, '1006:52')

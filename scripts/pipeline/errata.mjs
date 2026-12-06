@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 // Confirmed manuscript errata applied to the modern logical layer only. The
 // original guidebook files stay untouched; every replacement is recorded under
 // page.errata with its B identifier, source line and original/corrected text.
-// B02 corrects the independently confirmed FakeGF and 64HIT bits; the other
-// six bits stay as manuscript because their intent is not independently established.
+// B02 lights 64HIT/Spell/FakeGF directly and keeps Basketball/Graduation lit
+// through the only Nagisa-route entry chain; Master/Impression/Baseball remain
+// off because only ordinary dialogue changes, not event role or gate.
 // B04/B10/B11 carry the arbitrated event-bit corrections.
 
 const rules = [
@@ -17,12 +18,12 @@ const rules = [
       {
         path: 'comment.events',
         from: [false, true, true, false, false, false, false, true],
-        to: [true, true, true, true, false, false, false, true],
+        to: [true, true, true, true, true, false, false, true],
       },
       {
         path: 'comment.optionGroups[0].events',
         from: [false, true, true, false, false, false, false, true],
-        to: [true, true, true, true, false, false, false, true],
+        to: [true, true, true, true, true, false, false, true],
       },
     ],
     evidence: 'page2.js:156–157; seen0415.ss:2015; seen7400.ss:670; seen2511.ss:983–1016',
@@ -33,7 +34,7 @@ const rules = [
     node: 'p2_box_17_0',
     find: '渚参与64HIT、有纪宁的咒语，有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件',
     replace:
-      '4月15日的相遇影响64HIT连击（该段由智代出招，并非渚攻击）与渚的伪女友候选资格；渚参与有纪宁的咒语；有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件',
+      '4月15日的相遇影响64HIT连击（该段由智代出招，并非渚攻击）与渚的伪女友候选资格；该相遇也是进入渚线的前置，因此3对3篮球、风子大师与AFTER STORY毕业典礼为路线前置关联（不表示渚本人在篮球中出场或决定毕业典礼出席）。渚参与有纪宁的咒语；有条件参与体育仓库事件、伪女友事件；秋生参与体育仓库事件',
     count: 2,
     evidence: 'page2.js:156–157; seen0415.ss:2015; seen7400.ss:670; seen2511.ss:983–1016',
   },

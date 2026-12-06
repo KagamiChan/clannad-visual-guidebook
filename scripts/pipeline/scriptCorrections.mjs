@@ -668,6 +668,19 @@ const rules = [
     evidence: 'seen1009.ss:173–324',
     reason: 'Sync the parent option’s copied aside note with the April 29 advance behaviour.',
   },
+  {
+    id: 'S53',
+    page: 18,
+    nodes: ['p18_box_14_0'],
+    note: {
+      zh: '进入与杏共处的体育仓库后：A（普通版）杏说怕黑，想靠近；B（特殊版）杏谈起椋，并试探“如果喜欢你的是我”。走 B 需次日拒绝杏的便当并继续仓库咒语；若逃跑、且没有发生这段谈话而仍遇到杏，则走 A。',
+      en: 'Inside the gym storeroom with Kyou: A (ordinary) has Kyou saying she is afraid of the dark and wants to stay close; B (special) has her talk about Ryou and test “what if the one who liked you was me?”. B requires refusing Kyou’s bento the next day and continuing the storeroom spell; escaping, or reaching Kyou without that talk, gives A.',
+      ja: '杏と体育倉庫に閉じ込められた後：A（通常版）は杏が暗闇を怖がり、近くにいたがる内容。B（特殊版）は杏が椋の話をし、「もし好きなのが私だったら」と試す内容。Bには翌日杏の弁当を断り、倉庫のおまじないを続ける必要がある。逃げた場合、またはその会話がなく杏と出会った場合はA。',
+    },
+    evidence: 'seen3423.ss:403,747; seen5424.ss:1887; page33.js:163–186',
+    reason:
+      'The P18/P33 graph already maps Escape→A and Follow→B; the flag writer confirms the variant gate. Both rows retain the Spell/warehouse bit.',
+  },
 ]
 
 const edgeRules = [
