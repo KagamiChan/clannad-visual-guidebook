@@ -25,6 +25,8 @@
     "check:browser": "node scripts/check-browser.mjs",
     "check:chart": "node scripts/check-chart.mjs",
     "check:http": "node scripts/check-http.mjs",
+    "check:save": "node scripts/check-save.mjs",
+    "check:save:browser": "node scripts/check-save-browser.mjs",
     "check": "pnpm validate && pnpm check:geometry && pnpm lint && pnpm build"
   },
   "devDependencies": {
