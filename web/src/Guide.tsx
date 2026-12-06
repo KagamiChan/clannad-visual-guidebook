@@ -14,6 +14,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { SideSheet } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import type { Section, GraphNode } from './types'
+import { AboutPage } from './about-page'
 import { Chart } from './chart'
 import { CommentBody, OptionEventSection } from './comment-body'
 import { GameMenu, outcomeKind } from './game-menu'
@@ -55,60 +56,6 @@ function jumpTargetTitle(sectionId: string, lang: Lang) {
 }
 const assets = manifest.assets!
 const marks = assets.eventMarks ?? []
-const miscLogos = import.meta.glob('./assets/guidebook/Ori/Misc/Misc_Logo_*.png', {
-  query: '?url',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
-const creditLogos = (assets.creditLogos ?? []).map(logo => ({
-  key: logo.key,
-  src: miscLogos['./assets/guidebook/Ori/' + logo.file],
-  match: new RegExp(logo.match, 'i'),
-}))
-
-function linkify(line: string) {
-  return line.split(/(https?:\/\/[^\s]+)/g).map((part, index) =>
-    /^https?:\/\//.test(part) ? (
-      <a
-        key={index}
-        href={part}
-        target="_blank"
-        rel="noreferrer"
-        className="break-words text-[#2d6a86] underline-offset-2 hover:underline"
-      >
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  )
-}
-function parseCreditRows(lines: string[]): { role: string; members: string[] }[] {
-  const rows: { role: string; members: string[] }[] = []
-  for (const raw of lines) {
-    const trimmed = raw.trim()
-    if (!trimmed) continue
-    if (/^[\u4e00-\u9fff]\s+[\u4e00-\u9fff]$/.test(trimmed)) {
-      rows.push({ role: trimmed.replace(/\s+/g, ''), members: [] })
-      continue
-    }
-    if (/^\s{4,}/.test(raw) && rows.length > 0 && !/[\u3000\s]{2,}/.test(trimmed)) {
-      rows[rows.length - 1].members.push(trimmed)
-      continue
-    }
-    const match = trimmed.match(/^([^\s]+(?:\s+[^\s]+)?)\s{2,}(.+)$/)
-    if (match && !/^https?:\/\//.test(trimmed)) {
-      rows.push({ role: match[1].replace(/\s+/g, ''), members: [match[2].trim()] })
-    } else if (rows.length > 0 && /^https?:\/\//.test(trimmed)) {
-      rows[rows.length - 1].members.push(trimmed)
-    } else if (rows.length > 0 && /^\s+/.test(raw)) {
-      rows[rows.length - 1].members.push(trimmed)
-    } else {
-      rows.push({ role: '', members: [trimmed] })
-    }
-  }
-  return rows
-}
 
 export function Guide({
   lang,
@@ -367,18 +314,6 @@ export function Guide({
   const docs = searchCache[lang]
   const matched = docs ? searchDocs(docs, search) : []
   const results = matched.slice(0, resultLimit)
-  const creditRows = useMemo(() => {
-    const lines = about?.credits
-      ? about.credits.text.split('\n').filter((line) => line.trim())
-      : []
-    return parseCreditRows(lines)
-  }, [about])
-  const placedCreditLogos = new Set<string>()
-  const creditLogoAlt = {
-    kami: m.ui_credits_logos_kami({}, { locale: lang }),
-    keyfc: m.ui_credits_logos_keyfc({}, { locale: lang }),
-    clannad: m.ui_credits_logos_clannad({}, { locale: lang }),
-  }
 
   return (
     <div className="app grid h-dvh grid-cols-[248px_minmax(0,1fr)] grid-rows-[62px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(365px,34vw)] max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:grid-rows-[auto_minmax(0,1fr)]">
@@ -671,57 +606,7 @@ export function Guide({
       </aside>
       <main className="book flex min-h-0 min-w-0 flex-col" id="main">
         {isAbout ? (
-          <div className="min-h-0 flex-1 overflow-auto">
-            <article className="about mx-auto max-w-4xl px-[clamp(1.2rem,5vw,4rem)] pt-8 pb-12 leading-[1.75]">
-            <h1 id="entry-about" className="mt-0 mb-2 text-[1.6rem] font-bold tracking-[-0.015em] text-[#1a332b]">
-              {m.ui_about_title({}, { locale: lang })}
-            </h1>
-            <h2 className="mt-6 mb-3.5 border-b border-[var(--border-soft)] pb-1.5 text-[1rem] font-semibold text-[var(--ink-muted)]">
-              {m.ui_credits({}, { locale: lang })}
-            </h2>
-            {about?.credits && (
-              <dl
-                className="credits m-0 grid grid-cols-1 gap-y-2.5 rounded-xl border border-[#dfe5d7] bg-card p-5 text-[0.9rem] sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-4"
-                id={'entry-' + about.credits.id}
-              >
-                {creditRows.map((row, index) => {
-                  const rowLogos = creditLogos.filter(
-                    (logo) =>
-                      !placedCreditLogos.has(logo.key) &&
-                      row.members.some((member) => logo.match.test(member)),
-                  )
-                  for (const logo of rowLogos) placedCreditLogos.add(logo.key)
-                  return (
-                    <div key={index} className="contents">
-                      <dt className="text-[0.82rem] font-semibold text-muted-foreground sm:pt-0.5">
-                        {row.role}
-                      </dt>
-                      <dd className="m-0 flex flex-col gap-1">
-                        {row.members.map((member, mIdx) => (
-                          <span key={mIdx} className="flex flex-wrap items-center gap-2">
-                            <span>{linkify(member)}</span>
-                            {mIdx === 0 && rowLogos.length > 0 && (
-                              <span className="credit-logos inline-flex items-center gap-2 align-middle">
-                                {rowLogos.map((logo) => (
-                                  <img
-                                    key={logo.key}
-                                    className="h-6 w-auto"
-                                    src={logo.src}
-                                    alt={creditLogoAlt[logo.key as keyof typeof creditLogoAlt]}
-                                  />
-                                ))}
-                              </span>
-                            )}
-                          </span>
-                        ))}
-                      </dd>
-                    </div>
-                  )
-                })}
-              </dl>
-            )}
-            </article>
-          </div>
+          <AboutPage lang={lang} />
         ) : data ? (
           <>
             <div className="chapter rapeseed-banner flex items-center justify-between gap-4 border-b border-[#c3cdb9] px-7 py-4 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3">
