@@ -3,6 +3,7 @@ import { cva } from 'class-variance-authority'
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
   BadgeCheck,
   Calendar,
   Check,
@@ -136,7 +137,7 @@ const KIND_ICON_COLOR: Record<string, string> = {
   title_badge: 'text-[#7b629b]',
 }
 
-function NodeKindIcon({ kind }: { kind: string }) {
+function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?: boolean }) {
   const props = {
     className: cn('mt-[3px] shrink-0 opacity-88', KIND_ICON_COLOR[kind]),
     size: 13,
@@ -151,7 +152,16 @@ function NodeKindIcon({ kind }: { kind: string }) {
     case 'date':
       return <Calendar {...props} />
     case 'quit':
-      return <Flag {...props} />
+      return positiveEnding ? (
+        <Award
+          className="mt-[2px] shrink-0 text-[#f3ca63]"
+          size={14}
+          strokeWidth={2.1}
+          aria-hidden="true"
+        />
+      ) : (
+        <Flag {...props} />
+      )
     case 'title_badge':
       return <Sparkles {...props} />
     default:
@@ -187,6 +197,7 @@ export function FlowchartNodeCard({
 }: FlowchartNodeCardProps) {
   const hasActions = Boolean(commentNumber) || (!dateExit && jumps.length > 0)
   const isDarkSurface = kind === 'date' || kind === 'quit'
+  const isPositiveEnding = kind === 'quit' && /\b(good|true)\b/i.test(title)
   const cardKind: NodeCardKind = KNOWN_KINDS.has(kind) ? (kind as NodeCardKind) : 'option'
 
   return (
@@ -211,6 +222,8 @@ export function FlowchartNodeCard({
           focused,
           muted,
         }),
+        isPositiveEnding &&
+          'border-[#1b4638] border-l-[#f0c351] bg-[linear-gradient(135deg,#255c4a_0%,#1b4537_100%)] text-[#fffdf4] shadow-[0_3px_12px_rgba(27,69,55,0.24)]',
         kind,
         dateExit && 'date-exit',
         focused && 'focused',
@@ -231,7 +244,7 @@ export function FlowchartNodeCard({
             kind === 'date' ? 'items-center' : 'items-start',
           )}
         >
-          <NodeKindIcon kind={kind} />
+          <NodeKindIcon kind={kind} positiveEnding={isPositiveEnding} />
           <strong className="flex-1 text-[14px] leading-[1.38] font-semibold tracking-[-0.005em] [overflow-wrap:anywhere]">
             {title}
           </strong>
