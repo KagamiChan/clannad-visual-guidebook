@@ -204,11 +204,10 @@ export function Chart({
         (jump) => !jump.target.sectionId.startsWith('events/'),
       )
       if (!returnsToMain) continue
-      if (/\bgame\s*over\b/i.test(textOf(node))) continue
       result.add(node.id)
     }
     return result
-  }, [data, textOf])
+  }, [data])
 
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
