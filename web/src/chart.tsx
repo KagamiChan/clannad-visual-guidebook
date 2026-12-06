@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Maximize2, Minus, Plus } from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
-import { m, type Lang } from './i18n'
+import { coreValue, m, type Lang } from './i18n'
 import { FlowchartNodeCard } from './flowchart-node-card'
+import { buildOptionAttribution, hasRemainingCommentBody } from './option-events'
 import {
   computeLayout,
   roundedPath,
@@ -46,7 +47,9 @@ const ZOOM_STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 const KIND_FILL: Record<string, string> = {
   date: '#21473c',
   quit: '#7c3238',
+  event_return: '#255447',
   condition: '#f5e1b5',
+  condition_branch: '#f7efd9',
   block: '#e6ddf0',
   title_badge: '#e6ddf0',
   selection: '#d5eaf0',
@@ -57,7 +60,12 @@ function minimapFill(kind: string): string {
   return KIND_FILL[kind] ?? '#e8eedf'
 }
 
-function toChartLayout(layout: ReturnType<typeof computeLayout>, data: Section): Layout {
+function toChartLayout(
+  layout: ReturnType<typeof computeLayout>,
+  data: Section,
+  conditionBranchIds: Set<string>,
+  eventReturnIds: Set<string>,
+): Layout {
   const nodes: Layout['nodes'] = {}
   const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
   for (const node of Object.values(layout.nodes) as PlacedNode[]) {
@@ -70,7 +78,11 @@ function toChartLayout(layout: ReturnType<typeof computeLayout>, data: Section):
       order: node.order,
       label: node.label,
       component: node.component,
-      kind: kindById.get(node.id),
+      kind: eventReturnIds.has(node.id)
+        ? 'event_return'
+        : conditionBranchIds.has(node.id)
+          ? 'condition_branch'
+          : kindById.get(node.id),
     }
   }
   return {
@@ -96,11 +108,14 @@ export function Chart({
   onSelect,
   onJump,
   jumpLabel,
+  onConditionRef,
+  conditionRefLabel,
   filter,
   visited,
   met,
   textOf,
   lang,
+  embedded = false,
 }: {
   data: Section
   focus: string
@@ -109,12 +124,17 @@ export function Chart({
   onSelect: (n: GraphNode) => void
   onJump: (j: GraphNode['jumps'][number]) => void
   jumpLabel: (j: GraphNode['jumps'][number]) => string
+  onConditionRef?: (ref: { sectionId: string; nodeId: string }) => void
+  conditionRefLabel?: (ref: { sectionId: string; nodeId: string }) => string
   filter: string
   visited: string[]
   met: string[]
   textOf: (node: GraphNode) => string
   lang: Lang
+  embedded?: boolean
 }) {
+  const markerPrefix = useId().replace(/:/g, '')
+  const effectiveZoom = embedded ? 1 : zoom
   const [hovered, setHovered] = useState('')
   const [measureEpoch, setMeasureEpoch] = useState(0)
   const [view, setView] = useState({ x: 0, y: 0, width: 0, height: 0 })
@@ -135,7 +155,7 @@ export function Chart({
       const key = weight + '|' + fontPx + '|' + text
       const cached = cache.get(key)
       if (cached !== undefined) return cached
-      context.font = `${weight} ${fontPx}px 'Source Sans 3', 'Microsoft YaHei', system-ui, sans-serif`
+      context.font = `${weight} ${fontPx}px 'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, sans-serif`
       const width = context.measureText(text).width
       cache.set(key, width)
       return width
@@ -158,6 +178,41 @@ export function Chart({
     }
   }, [])
 
+  const attribution = useMemo(() => buildOptionAttribution(data), [data])
+  const nodeEvents = attribution.eventMarksByNode
+
+  const conditionBranchIds = useMemo(() => {
+    const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
+    const incoming = new Map<string, string[]>()
+    for (const edge of data.edges) {
+      const list = incoming.get(edge.to)
+      if (list) list.push(edge.from)
+      else incoming.set(edge.to, [edge.from])
+    }
+    const result = new Set<string>()
+    for (const [nodeId, parents] of incoming) {
+      if (parents.length > 0 && parents.every((p) => kindById.get(p) === 'condition')) {
+        result.add(nodeId)
+      }
+    }
+    return result
+  }, [data])
+
+  const eventReturnIds = useMemo(() => {
+    const result = new Set<string>()
+    if (data.route !== 'events') return result
+    const hasOut = new Set(data.edges.map((edge) => edge.from))
+    for (const node of data.nodes) {
+      if (node.kind === 'title_badge' || hasOut.has(node.id)) continue
+      const returnsToMain = (node.jumps ?? []).some(
+        (jump) => !jump.target.sectionId.startsWith('events/'),
+      )
+      if (!returnsToMain) continue
+      result.add(node.id)
+    }
+    return result
+  }, [data])
+
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
       const badges = (node.routeBadges ?? []).map((badge) => {
@@ -170,15 +225,27 @@ export function Chart({
               : m.ui_untrigger({}, { locale: lang })
         return prefix + (badge.label || fallback)
       })
+      const eventLabels = (nodeEvents.get(node.id) ?? []).map(
+        (mark) => '★ ' + coreValue(lang, 'event.' + mark + '.label', mark),
+      )
       const asides = node.asideNotes ?? []
       const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
+      const showComment = hasRemainingCommentBody(
+        node,
+        attribution.unmatchedGroupsByParent.get(node.id) ?? [],
+      )
       const actions = [
-        ...(node.comment ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number] : []),
+        ...(showComment && node.comment
+          ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number]
+          : []),
+        ...(node.conditionRef && conditionRefLabel
+          ? [conditionRefLabel(node.conditionRef) + ' ↗']
+          : []),
         ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jumpLabel(jump) + ' ↗')),
       ]
-      return { meta: '', title: textOf(node), badges, asides, actions }
+      return { meta: '', title: textOf(node), badges: [...badges, ...eventLabels], asides, actions }
     },
-    [lang, textOf, jumpLabel],
+    [lang, textOf, jumpLabel, conditionRefLabel, nodeEvents, attribution],
   )
 
   const layout = useMemo(() => {
@@ -189,26 +256,54 @@ export function Chart({
           measureText,
         }),
         data,
+        conditionBranchIds,
+        eventReturnIds,
       )
     } catch (cause) {
       console.error('custom layout failed', cause)
       return null
     }
-  }, [data, contentOf, measureText])
+  }, [data, contentOf, measureText, conditionBranchIds, eventReturnIds])
+
+  const lastScrolledKey = useRef('')
 
   useLayoutEffect(() => {
+    if (embedded) return
     const element = pane.current
     if (!element || !layout) return
-    const node = layout.nodes[focus] || layout.nodes[data.nodes[0]?.id]
+    const targetId = focus || data.nodes[0]?.id || ''
+    const scrollKey = data.sectionId + '|' + targetId
+    if (!targetId || lastScrolledKey.current === scrollKey) return
+    const node = layout.nodes[targetId]
     if (!node) return
+    lastScrolledKey.current = scrollKey
+
+    // If the clicked node is already comfortably inside the visible viewport,
+    // don't yank the canvas around under the user's cursor.
+    if (focus) {
+      const cardLeft = node.x * zoom + CANVAS_LEFT
+      const cardRight = (node.x + node.width) * zoom + CANVAS_LEFT
+      const cardTop = node.y * zoom + CANVAS_TOP
+      const cardBottom = (node.y + node.height) * zoom + CANVAS_TOP
+      const pad = 32
+      const visibleX =
+        cardLeft >= element.scrollLeft + pad &&
+        cardRight <= element.scrollLeft + element.clientWidth - pad
+      const visibleY =
+        cardTop >= element.scrollTop + pad &&
+        cardBottom <= element.scrollTop + element.clientHeight - pad
+      if (visibleX && visibleY) return
+    }
+
     element.scrollTo({
-      left: (node.x + node.width / 2) * zoom + 28 - element.clientWidth / 2,
-      top: node.y * zoom - 32,
+      left: (node.x + node.width / 2) * zoom + CANVAS_LEFT - element.clientWidth / 2,
+      top: Math.max(0, node.y * zoom - 32),
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
-  }, [focus, layout, data, zoom])
+  }, [focus, layout, data, zoom, embedded])
 
   useLayoutEffect(() => {
+    if (embedded) return
     const element = pane.current
     if (!element || !layout) return
     const update = () => {
@@ -240,7 +335,7 @@ export function Chart({
       element.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [layout, zoom])
+  }, [layout, zoom, embedded])
 
   const focusMinimap = (clientX: number, clientY: number) => {
     const svg = minimap.current
@@ -257,19 +352,32 @@ export function Chart({
     })
   }
 
+  const zoomBtnClass =
+    'inline-flex items-center justify-center gap-1 rounded-md border-0 bg-transparent px-2 py-[0.34rem] transition-colors hover:bg-[#e9eee0]'
+
   if (!layout) return <p role="alert">{m.ui_load_failed({}, { locale: lang })}</p>
+  const arrowId = markerPrefix + '-arrow'
+  const arrowActiveId = markerPrefix + '-arrow-active'
   return (
-    <div className="chart-shell" data-engine="custom">
+    <div
+      className={embedded ? 'chart-shell relative w-full' : 'chart-shell relative min-h-0 flex-1'}
+      data-engine="custom"
+    >
       <div
-        className="viewport"
+        className={
+          embedded
+            ? 'viewport w-full overflow-x-auto bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]'
+            : 'viewport size-full cursor-grab overflow-auto overscroll-contain bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]'
+        }
         ref={pane}
         aria-label={m.ui_chart_aria({}, { locale: lang })}
-        tabIndex={0}
+        tabIndex={embedded ? undefined : 0}
         onPointerDown={(e) => {
           if (
+            embedded ||
             e.pointerType !== 'mouse' ||
             e.button !== 0 ||
-            (e.target as Element).closest('button')
+            (e.target as Element).closest('.node, button')
           )
             return
           const element = e.currentTarget
@@ -294,25 +402,30 @@ export function Chart({
       >
         <div
           style={{
-            width: layout.width * zoom + 56,
-            height: layout.height * zoom + 80,
+            width: layout.width * effectiveZoom + 56,
+            height: embedded ? layout.height + 40 : layout.height * effectiveZoom + 160,
             position: 'relative',
           }}
         >
           <div
-            className="canvas"
+            className="canvas absolute top-[18px] left-[28px] origin-top-left"
             style={{
               width: layout.width,
               height: layout.height,
-              transform: 'scale(' + zoom + ')',
+              transform: 'scale(' + effectiveZoom + ')',
             }}
           >
-            <svg width={layout.width} height={layout.height} aria-hidden="true">
+            <svg
+              className="pointer-events-none absolute inset-0 overflow-visible"
+              width={layout.width}
+              height={layout.height}
+              aria-hidden="true"
+            >
               <defs>
-                <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <marker id={arrowId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                   <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#7c9385" />
                 </marker>
-                <marker id="arrow-active" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <marker id={arrowActiveId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                   <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#c17a25" />
                 </marker>
               </defs>
@@ -341,12 +454,16 @@ export function Chart({
                         : undefined
                     }
                     d={edge.d}
-                    className={highlighted ? 'edge-path is-highlighted' : 'edge-path'}
+                    className={
+                      (highlighted ? 'edge-path is-highlighted' : 'edge-path') +
+                      ' transition-[stroke,stroke-width] duration-150'
+                    }
+                    shapeRendering="geometricPrecision"
                     stroke={highlighted ? '#c17a25' : labelEdge ? '#a07a4a' : '#7c9385'}
                     strokeDasharray={labelEdge ? '4 4' : undefined}
                     strokeWidth={highlighted ? '2.2' : '1.65'}
                     fill="none"
-                    markerEnd={highlighted ? 'url(#arrow-active)' : 'url(#arrow)'}
+                    markerEnd={highlighted ? `url(#${arrowActiveId})` : `url(#${arrowId})`}
                   />
                 )
               })}
@@ -363,12 +480,18 @@ export function Chart({
               const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
               const isVisited = visited.includes(node.id)
               const isMet = met.includes(node.id)
+              const showComment = hasRemainingCommentBody(
+                node,
+                attribution.unmatchedGroupsByParent.get(node.id) ?? [],
+              )
               return (
                 <FlowchartNodeCard
                   key={node.id}
                   title={content.title}
                   kind={node.kind}
                   lang={lang}
+                  conditionBranch={conditionBranchIds.has(node.id)}
+                  eventReturn={eventReturnIds.has(node.id)}
                   dateExit={isDateExit}
                   visited={isVisited}
                   met={isMet}
@@ -378,14 +501,23 @@ export function Chart({
                     !(node.routeBadges ?? []).some((badge) => badge.key === filter)
                   }
                   badges={node.routeBadges}
+                  events={nodeEvents.get(node.id)}
                   asideNotes={node.asideNotes}
-                  commentNumber={node.comment?.number}
+                  commentNumber={showComment ? node.comment?.number : undefined}
+                  sourceLink={
+                    node.conditionRef && onConditionRef && conditionRefLabel
+                      ? {
+                          label: conditionRefLabel(node.conditionRef),
+                          onJump: () => onConditionRef(node.conditionRef!),
+                        }
+                      : undefined
+                  }
                   jumps={(node.jumps ?? []).map((jump) => ({
                     label: jumpLabel(jump),
                     onJump: () => onJump(jump),
                   }))}
                   onPrimary={primary}
-                  onComment={node.comment ? () => onSelect(node) : undefined}
+                  onComment={showComment && node.comment ? () => onSelect(node) : undefined}
                   onMouseEnter={() => setHovered(node.id)}
                   onMouseLeave={() => setHovered((cur) => (cur === node.id ? '' : cur))}
                   style={{
@@ -408,34 +540,37 @@ export function Chart({
           </div>
         </div>
       </div>
-      <div className="zoom">
+      {!embedded && (
+        <div className="zoom absolute bottom-5 left-[18px] flex items-center gap-1 rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 px-[7px] py-[5px] text-[0.82rem] shadow-[var(--shadow-float)] backdrop-blur-md">
         <button
+          className={zoomBtnClass}
           aria-label={m.ui_zoom_out({}, { locale: lang })}
           onClick={() => {
             const prev = [...ZOOM_STOPS].reverse().find((s) => s < zoom - 0.01)
             onZoomChange(prev ?? ZOOM_STOPS[0])
           }}
         >
-          <ZoomOut size={15} strokeWidth={2} aria-hidden="true" />
+          <Minus size={14} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <button
-          className="zoom-reset"
+          className={'zoom-reset ' + zoomBtnClass}
           title="100%"
           onClick={() => onZoomChange(1)}
         >
           {Math.round(zoom * 100)}%
         </button>
         <button
+          className={zoomBtnClass}
           aria-label={m.ui_zoom_in({}, { locale: lang })}
           onClick={() => {
             const next = ZOOM_STOPS.find((s) => s > zoom + 0.01)
             onZoomChange(next ?? ZOOM_STOPS[ZOOM_STOPS.length - 1])
           }}
         >
-          <ZoomIn size={15} strokeWidth={2} aria-hidden="true" />
+          <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <button
-          className="zoom-fit"
+          className={'zoom-fit ' + zoomBtnClass}
           onClick={() => {
             const element = pane.current
             if (element)
@@ -452,8 +587,10 @@ export function Chart({
           <span>{m.ui_fit({}, { locale: lang })}</span>
         </button>
       </div>
+      )}
+      {!embedded && (
       <div
-        className="minimap"
+        className="minimap absolute right-4 bottom-4 z-[2] h-[142px] w-[186px] cursor-crosshair touch-none rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#c17a25] max-[760px]:right-2.5 max-[760px]:bottom-2.5 max-[760px]:h-[104px] max-[760px]:w-[132px]"
         role="group"
         aria-label={m.ui_minimap_label({}, { locale: lang })}
         tabIndex={0}
@@ -491,6 +628,7 @@ export function Chart({
       >
         <svg
           ref={minimap}
+          className="block size-full rounded-[5px]"
           viewBox={'0 0 ' + layout.width + ' ' + layout.height}
           preserveAspectRatio="none"
           aria-hidden="true"
@@ -526,9 +664,14 @@ export function Chart({
             y={view.y}
             width={view.width}
             height={view.height}
+            fill="#c1873922"
+            stroke="#b06f1f"
+            strokeWidth="1.6"
+            vectorEffect="non-scaling-stroke"
           />
         </svg>
       </div>
+      )}
     </div>
   )
 }

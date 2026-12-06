@@ -37,7 +37,11 @@
       },
       "page": 59,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/5",
+        "nodeId": "p5_box_7_0"
+      }
     },
     {
       "id": "p59_box_2_0",
@@ -86,7 +90,11 @@
       },
       "page": 59,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/15",
+        "nodeId": "p15_box_7_0"
+      }
     },
     {
       "id": "p59_box_4_0",
@@ -402,7 +410,11 @@
       },
       "page": 59,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p59_box_9_0"
+      }
     },
     {
       "id": "p59_box_14_0",
@@ -557,7 +569,11 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/18",
+        "nodeId": "p20_box_2_0"
+      }
     },
     {
       "id": "p60_box_4_1",
@@ -599,7 +615,11 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p59_box_5_0"
+      }
     },
     {
       "id": "p60_box_6_1",
@@ -648,7 +668,11 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p59_box_15_1"
+      }
     },
     {
       "id": "p60_box_8_0",
@@ -680,7 +704,7 @@
     },
     {
       "id": "p60_box_10_0",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p60_box_10_0.text",
       "anchors": [],
       "jumps": [],
@@ -748,7 +772,11 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p7_box_19_1"
+      }
     },
     {
       "id": "p61_box_2_1",
@@ -881,7 +909,11 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/12",
+        "nodeId": "p12_box_12_0"
+      }
     },
     {
       "id": "p61_box_8_0",
@@ -987,7 +1019,11 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p61_box_5_0"
+      }
     },
     {
       "id": "p61_box_14_0",
@@ -1036,7 +1072,11 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p61_box_9_0"
+      }
     },
     {
       "id": "p61_box_15_1",
@@ -1050,7 +1090,11 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight/59",
+        "nodeId": "p61_box_9_0"
+      }
     },
     {
       "id": "p61_box_16_0",
@@ -1124,7 +1168,7 @@
     },
     {
       "id": "p61_box_17_0",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p61_box_17_0.text",
       "anchors": [],
       "jumps": [],
@@ -1138,7 +1182,7 @@
     },
     {
       "id": "p61_box_17_1",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p61_box_17_1.text",
       "anchors": [],
       "jumps": [],
@@ -1152,7 +1196,7 @@
     },
     {
       "id": "p61_box_17_2",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p61_box_17_2.text",
       "anchors": [],
       "jumps": [],
@@ -1166,7 +1210,7 @@
     },
     {
       "id": "p61_box_17_3",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p61_box_17_3.text",
       "anchors": [],
       "jumps": [],

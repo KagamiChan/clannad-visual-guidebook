@@ -35,7 +35,11 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_17_0"
+      }
     },
     {
       "id": "p23_box_12_0",
@@ -84,7 +88,11 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p7_box_19_1"
+      }
     },
     {
       "id": "p23_box_13_1",
@@ -98,7 +106,11 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p7_box_19_1"
+      }
     },
     {
       "id": "p23_box_14_0",
@@ -357,7 +369,7 @@
     },
     {
       "id": "p23_box_15_3",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p23_box_15_3.text",
       "anchors": [],
       "jumps": [],

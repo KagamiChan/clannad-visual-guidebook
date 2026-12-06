@@ -51,7 +51,11 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p29_box_1_0"
+      }
     },
     {
       "id": "p30_box_1_1",
@@ -107,7 +111,11 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p7_box_19_1"
+      }
     },
     {
       "id": "p30_box_4_1",
@@ -170,7 +178,11 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/5",
+        "nodeId": "p6_box_4_1"
+      }
     },
     {
       "id": "p30_box_7_0",
@@ -233,7 +245,11 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_12_1"
+      }
     },
     {
       "id": "p30_box_10_0",
@@ -282,7 +298,11 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/10",
+        "nodeId": "p11_box_4_0"
+      }
     },
     {
       "id": "p30_box_12_1",
@@ -359,7 +379,11 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/2",
+        "nodeId": "p2_box_17_0"
+      }
     },
     {
       "id": "p30_box_15_0",
@@ -422,7 +446,11 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "tomoyo/27",
+        "nodeId": "p27_box_5_0"
+      }
     },
     {
       "id": "p30_box_18_1",
@@ -464,7 +492,11 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p53_box_23_0"
+      }
     },
     {
       "id": "p30_box_20_0",
@@ -500,6 +532,34 @@
       "textId": "node.p30_box_21_0.text",
       "anchors": [],
       "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 30,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p30_return",
+      "kind": "quit",
+      "textId": "node.p30_return.text",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 29,
+          "toAnchor": "p29_retTY64",
+          "line": 11,
+          "clickLine": 11,
+          "target": {
+            "sectionId": "tomoyo/27",
+            "nodeId": "p29_box_12_0",
+            "page": 29
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -731,6 +791,27 @@
       "from": "p30_box_20_0",
       "to": "p30_box_21_0",
       "source": "direct"
+    },
+    {
+      "id": "p30_box_18_1_to_p30_return",
+      "from": "p30_box_18_1",
+      "to": "p30_return",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p30_box_20_1_to_p30_return",
+      "from": "p30_box_20_1",
+      "to": "p30_return",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p30_box_21_0_to_p30_return",
+      "from": "p30_box_21_0",
+      "to": "p30_return",
+      "kind": "flow",
+      "source": "wire_network"
     }
   ],
   "subgraphs": [],

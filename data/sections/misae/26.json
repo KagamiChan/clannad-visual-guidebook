@@ -277,20 +277,6 @@
       "asideNoteIds": []
     },
     {
-      "id": "p26_box_3_0",
-      "kind": "quit",
-      "textId": "node.p26_box_3_0.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 26,
-      "routeBadges": [],
-      "asideNoteIds": []
-    },
-    {
       "id": "p26_box_4_0",
       "kind": "selection",
       "textId": "node.p26_box_4_0.text",
@@ -365,20 +351,6 @@
           "key": "misae"
         }
       ],
-      "asideNoteIds": []
-    },
-    {
-      "id": "p26_box_6_0",
-      "kind": "quit",
-      "textId": "node.p26_box_6_0.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 26,
-      "routeBadges": [],
       "asideNoteIds": []
     },
     {
@@ -521,13 +493,13 @@
     {
       "id": "p26_box_2_1-p26_box_3_0",
       "from": "p26_box_2_1",
-      "to": "p26_box_3_0",
+      "to": "p26_box_10_0",
       "source": "direct"
     },
     {
       "id": "p26_box_2_2-p26_box_3_0",
       "from": "p26_box_2_2",
-      "to": "p26_box_3_0",
+      "to": "p26_box_10_0",
       "source": "direct"
     },
     {
@@ -557,13 +529,13 @@
     {
       "id": "p26_box_5_1-p26_box_6_0",
       "from": "p26_box_5_1",
-      "to": "p26_box_6_0",
+      "to": "p26_box_10_0",
       "source": "direct"
     },
     {
       "id": "p26_box_5_2-p26_box_6_0",
       "from": "p26_box_5_2",
-      "to": "p26_box_6_0",
+      "to": "p26_box_10_0",
       "source": "direct"
     },
     {

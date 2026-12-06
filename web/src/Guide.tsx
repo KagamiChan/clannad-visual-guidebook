@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAtom } from 'jotai'
-import { BookOpen, Info, ListChecks, Menu, Search } from 'lucide-react'
+import {
+  ArrowUpRight,
+  BookOpen,
+  ChevronRight,
+  Circle,
+  Info,
+  ListChecks,
+  Menu,
+  Minus,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react'
 import {
   Link,
   useCanGoBack,
@@ -8,19 +20,26 @@ import {
   useNavigate,
   useRouter,
 } from '@tanstack/react-router'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SideSheet } from '@/components/ui/sheet'
+import { cn } from '@/lib/utils'
 import type { Section, GraphNode } from './types'
+import { AboutPage } from './about-page'
 import { Chart } from './chart'
-import { CommentBody } from './comment-body'
+import { CommentBody, OptionEventSection } from './comment-body'
+import { GameMenu, outcomeKind } from './game-menu'
 import { GuideDialog } from './guide-dialog'
 import { RouteIcon } from './icons'
+import { buildOptionAttribution } from './option-events'
 import './style.css'
 import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
-import type { ManualData, SteamMenu, SteamOutcome, SteamPage } from './data'
+import type { ManualData, SteamPage } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
-import { manifest, sectionRoute } from './manifest'
+import { computeEventStages, filterStageSection } from './event-stages'
+import { manifest, sectionLink, stageLink } from './manifest'
+import { ProgressPanel, type LoadedSaveReport } from './progress-panel'
 import {
   applySaveImport,
   countOrbs,
@@ -28,8 +47,6 @@ import {
   isSaveFileName,
   parseSaveBuffer,
   setOrbCount,
-  type SaveFactKey,
-  type SaveReport,
 } from './save'
 import { metNodeIds } from './progress'
 import { progressAtom, ZOOM_MAX, ZOOM_MIN, zoomAtom } from './state'
@@ -52,209 +69,11 @@ function jumpTargetTitle(sectionId: string, lang: Lang) {
 }
 const assets = manifest.assets!
 const marks = assets.eventMarks ?? []
-const miscLogos = import.meta.glob('./assets/guidebook/Ori/Misc/Misc_Logo_*.png', {
-  query: '?url',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
-const creditLogos = (assets.creditLogos ?? []).map(logo => ({
-  key: logo.key,
-  src: miscLogos['./assets/guidebook/Ori/' + logo.file],
-  match: new RegExp(logo.match, 'i'),
-}))
 
-function linkify(line: string) {
-  return line.split(/(https?:\/\/[^\s]+)/g).map((part, index) =>
-    /^https?:\/\//.test(part) ? (
-      <a key={index} href={part} target="_blank" rel="noreferrer">
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  )
-}
-function outcomeKind(choice: { outcome?: SteamOutcome | null }) {
-  return choice.outcome?.kind ?? ''
-}
-
-function saveFactLabel(lang: Lang, key: SaveFactKey): string {
-  if (key === 'orbs') return m.ui_save_fact_orbs({}, { locale: lang })
-  if (key === 'master') return m.ui_save_fact_master({}, { locale: lang })
-  if (key === 'hit64') return m.ui_save_fact_hit64({}, { locale: lang })
-  if (key === 'savedAt') return m.ui_save_fact_saved_at({}, { locale: lang })
-  if (key === 'title') return m.ui_save_fact_title({}, { locale: lang })
-  return m.ui_save_fact_scene({}, { locale: lang })
-}
-
-function saveFactValue(lang: Lang, key: SaveFactKey, value: string): string {
-  if ((key === 'master' || key === 'hit64') && (value === 'true' || value === 'false')) {
-    return value === 'true'
-      ? m.ui_save_yes({}, { locale: lang })
-      : m.ui_save_no({}, { locale: lang })
-  }
-  return value
-}
-
-function GameMenu({
-  menus,
-  lang,
-  onNavigate,
-  onClose,
-  onRetry,
-  mode = 'current',
-}: {
-  menus: SteamMenu[]
-  lang: Lang
-  onNavigate: (nodeId: string) => void
-  onClose: () => void
-  onRetry: () => void
-  mode?: 'current' | 'referenced'
-}) {
-  const current = mode === 'current' ? menus.filter((menu) => menu.role === 'live-choice') : []
-  const historical =
-    mode === 'current' ? menus.filter((menu) => menu.role !== 'live-choice') : []
-  if (!menus.length) return null
-  function renderMenu(menu: SteamMenu, kindOfMenu: 'current' | 'historical' | 'referenced') {
-    const currentMenu = kindOfMenu === 'current'
-    const choices = [...menu.choices].sort((a, b) => a.index - b.index)
-    return (
-      <div className={'menu-block ' + kindOfMenu} key={menu.id}>
-        {menu.note && <p className="menu-note">{menu.note}</p>}
-        <ol className="menu-choices">
-          {choices.map((choice) => {
-            const kind = outcomeKind(choice)
-            const accessible = [
-              choice.text,
-              choice.extra ? m.ui_choice_extra({}, { locale: lang }) : '',
-              kind === 'exit' ? m.ui_choice_exit({}, { locale: lang }) : '',
-              kind === 'retry' ? m.ui_choice_retry({}, { locale: lang }) : '',
-              kind === 'conditional-retry'
-                ? m.ui_choice_conditional({}, { locale: lang })
-                : '',
-              choice.outcome?.text ?? '',
-            ]
-              .filter(Boolean)
-              .join(' · ')
-            return (
-              <li
-                className={'menu-choice' + (choice.extra ? ' extra' : '')}
-                key={choice.index}
-                aria-label={accessible}
-              >
-                <div className="menu-choice-text">
-                  <b aria-hidden="true">{choice.index + 1}.</b> <span>{choice.text}</span>
-                  {choice.extra && (
-                    <>
-                      {' '}
-                      <span className="menu-tag">{m.ui_choice_extra({}, { locale: lang })}</span>
-                    </>
-                  )}
-                  {kind === 'exit' && (
-                    <>
-                      {' '}
-                      <span className="menu-tag exit">{m.ui_choice_exit({}, { locale: lang })}</span>
-                    </>
-                  )}
-                  {kind === 'retry' && (
-                    <>
-                      {' '}
-                      <span className="menu-tag retry">{m.ui_choice_retry({}, { locale: lang })}</span>
-                    </>
-                  )}
-                  {kind === 'conditional-retry' && (
-                    <>
-                      {' '}
-                      <span className="menu-tag retry">{m.ui_choice_conditional({}, { locale: lang })}</span>
-                    </>
-                  )}
-                </div>
-                {choice.outcome && <small>{choice.outcome.text}</small>}
-                {currentMenu && (
-                  <span className="menu-actions">
-                    {choice.nodeId && (
-                      <button onClick={() => onNavigate(choice.nodeId!)}>
-                        {m.ui_choice_target({}, { locale: lang })}
-                      </button>
-                    )}
-                    {kind === 'retry' && (
-                      <button onClick={onRetry}>{m.ui_retry_menu({}, { locale: lang })}</button>
-                    )}
-                    {kind === 'conditional-retry' && (
-                      <button onClick={onRetry}>
-                        {m.ui_conditional_retry({}, { locale: lang })}
-                      </button>
-                    )}
-                    {kind === 'exit' && (
-                      <button onClick={onClose}>
-                        {m.ui_continue_chapter({}, { locale: lang })}
-                      </button>
-                    )}
-                  </span>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-        {!!menu.variants?.length && (
-          <details className="menu-variants" open>
-            <summary>{m.ui_variants_title({}, { locale: lang })}</summary>
-            <p>{menu.variantNote ?? m.ui_variant_reference({}, { locale: lang })}</p>
-            <ul>
-              {menu.variants.map((variant) => (
-                <li className={variant.active ? 'active' : ''} key={variant.id}>
-                  <strong>
-                    {variant.partner}
-                    {variant.active ? ' · ' + m.ui_variant_active({}, { locale: lang }) : ''}
-                  </strong>
-                  <ol>
-                    {[...variant.choices]
-                      .sort((a, b) => a.index - b.index)
-                      .map((choice) => (
-                        <li key={choice.serial ?? choice.index}>{choice.text}</li>
-                      ))}
-                  </ol>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </div>
-    )
-  }
-  if (mode === 'referenced')
-    return (
-      <section
-        className="game-menu referenced"
-        aria-label={m.ui_referenced_menu_title({}, { locale: lang })}
-      >
-        <h3>{m.ui_referenced_menu_title({}, { locale: lang })}</h3>
-        {menus.map((menu) => renderMenu(menu, 'referenced'))}
-      </section>
-    )
-  return (
-    <>
-      {current.length > 0 && (
-        <section
-          className="game-menu current"
-          aria-label={m.ui_game_menu_title({}, { locale: lang })}
-        >
-          <h3>{m.ui_game_menu_title({}, { locale: lang })}</h3>
-          {current.map((menu) => renderMenu(menu, 'current'))}
-        </section>
-      )}
-      {historical.length > 0 && (
-        <details className="game-menu historical">
-          <summary>{m.ui_historical_menu_title({}, { locale: lang })}</summary>
-          {historical.map((menu) => renderMenu(menu, 'historical'))}
-        </details>
-      )}
-    </>
-  )
-}
 export function Guide({
   lang,
   section: data,
+  stage,
   about,
   node: focus,
   steamPage: selectedPage,
@@ -262,6 +81,7 @@ export function Guide({
 }: {
   lang: Lang
   section?: Section
+  stage?: string
   about?: ManualData
   node: string
   steamPage?: SteamPage | null
@@ -279,10 +99,18 @@ export function Guide({
     [menu, setMenu] = useState(false),
     [progress, setProgress] = useState(false),
     [guideOpen, setGuideOpen] = useState(false)
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
+    data?.route ? { [data.route]: true } : {},
+  )
+  const activeRouteId = data?.route ?? ''
+  useEffect(() => {
+    if (!activeRouteId) return
+    setOpenGroups((prev) => (prev[activeRouteId] ? prev : { ...prev, [activeRouteId]: true }))
+  }, [activeRouteId])
   const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
-  const [saveReport, setSaveReport] = useState<(SaveReport & { fileName: string }) | null>(null)
+  const [saveReport, setSaveReport] = useState<LoadedSaveReport | null>(null)
   const [saveError, setSaveError] = useState(false)
   const [saveBusy, setSaveBusy] = useState(false)
   const [value, setValue] = useAtom(progressAtom)
@@ -375,9 +203,10 @@ export function Guide({
       void navigate({ to: '/about' })
       return
     }
+    const target =
+      data && section === data.sectionId && stage ? stageLink(section, stage) : sectionLink(section)
     void navigate({
-      to: '/guide/$route/$page',
-      params: sectionRoute(section),
+      ...target,
       search: node ? { node } : {},
     })
   }
@@ -388,12 +217,12 @@ export function Guide({
   const close = useCallback(() => {
     setProgress(false)
     if (!data) return
+    const target = stage ? stageLink(data.sectionId, stage) : sectionLink(data.sectionId)
     void navigate({
-      to: '/guide/$route/$page',
-      params: sectionRoute(data.sectionId),
+      ...target,
       search: {},
     })
-  }, [data, navigate])
+  }, [data, stage, navigate])
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -434,6 +263,44 @@ export function Guide({
 
   const n = data?.nodes.find((node) => node.id === focus)
   const c = n?.comment
+  const parentCondition = useMemo(() => {
+    if (!n || !data) return undefined
+    const parents = data.edges.filter((edge) => edge.to === n.id).map((edge) => edge.from)
+    if (parents.length !== 1) return undefined
+    const parent = data.nodes.find((node) => node.id === parents[0])
+    return parent?.kind === 'condition' ? parent : undefined
+  }, [n, data])
+  const activeConditionRef = n?.conditionRef ?? parentCondition?.conditionRef
+  const eventStages = useMemo(() => (data ? computeEventStages(data) : []), [data])
+
+  const activeStage: number | 'all' = useMemo(() => {
+    if (eventStages.length <= 1) return 'all'
+    if (stage === 'all') return 'all'
+    const matched = eventStages.find((st) => st.slug === stage)
+    return matched ? matched.index : 0
+  }, [eventStages, stage])
+
+  const chartData = useMemo(() => {
+    if (!data || eventStages.length <= 1 || activeStage === 'all') return data
+    const active = eventStages[activeStage]
+    return active ? filterStageSection(data, active) : data
+  }, [data, eventStages, activeStage])
+  const conditionRefLabel = useCallback(
+    (ref: { sectionId: string; nodeId: string }) => {
+      const prefix = m.ui_condition_source_short({}, { locale: lang })
+      if (data && ref.sectionId === data.sectionId) return prefix
+      return prefix + ' · ' + jumpTargetTitle(ref.sectionId, lang)
+    },
+    [data, lang],
+  )
+  const optionAttribution = useMemo(
+    () => (data ? buildOptionAttribution(data) : null),
+    [data],
+  )
+  const attributedOptionGroups = n ? (optionAttribution?.optionGroupsByNode.get(n.id) ?? []) : []
+  const parentUnmatchedGroups = n
+    ? (optionAttribution?.unmatchedGroupsByParent.get(n.id) ?? [])
+    : []
   const met = useMemo(
     () => (data ? metNodeIds(data.sectionId, data.nodes, value) : []),
     [data, value],
@@ -493,38 +360,47 @@ export function Guide({
   const docs = searchCache[lang]
   const matched = docs ? searchDocs(docs, search) : []
   const results = matched.slice(0, resultLimit)
-  const creditLines = about?.credits
-    ? about.credits.text.split('\n').filter((line) => line.trim())
-    : []
-  const placedCreditLogos = new Set<string>()
-  const creditLogoAlt = {
-    kami: m.ui_credits_logos_kami({}, { locale: lang }),
-    keyfc: m.ui_credits_logos_keyfc({}, { locale: lang }),
-    clannad: m.ui_credits_logos_clannad({}, { locale: lang }),
-  }
 
   return (
-    <div className="app">
-      <a className="skip-link" href="#main">
+    <div className="app grid h-dvh grid-cols-[248px_minmax(0,1fr)] grid-rows-[62px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(365px,34vw)] max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:grid-rows-[auto_minmax(0,1fr)]">
+      <a
+        className="skip-link fixed top-2 left-2 z-50 -translate-y-[200%] rounded border border-[#c5cfc1] bg-[#fffdf2] px-3 py-[7px] text-[#233b31] no-underline focus:translate-y-0"
+        href="#main"
+      >
         {m.ui_skip({}, { locale: lang })}
       </a>
-      <header className="mast">
+      <header className="mast z-[4] col-span-full flex items-center gap-4 border-b border-[#d6ad56]/35 bg-[linear-gradient(180deg,#23473d_0%,var(--bg-mast)_100%)] px-6 text-[#fffdf2] shadow-[0_2px_10px_rgba(18,40,33,0.14)] max-[760px]:flex-wrap max-[760px]:gap-x-2 max-[760px]:gap-y-2 max-[760px]:px-3 max-[760px]:py-2.5">
         <Button
           variant="mast"
           size="sm"
-          className="menu"
+          className="menu hidden max-[760px]:inline-flex max-[760px]:h-8 max-[760px]:px-2 max-[760px]:text-[0.78rem]"
           onClick={() => setMenu(!menu)}
           aria-expanded={menu}
         >
           <Menu size={16} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_menu({}, { locale: lang })}</span>
+          <span className="max-[420px]:sr-only">{m.ui_menu({}, { locale: lang })}</span>
         </Button>
-        <Link to="/" className="brand">
-          CLANNAD <span>{m.ui_brand_subtitle({}, { locale: lang })}</span>
+        <Link
+          to="/"
+          className="brand whitespace-nowrap font-[Georgia,serif] text-[1.6rem] font-semibold tracking-[0.08em] no-underline max-[760px]:mr-auto max-[760px]:text-[1.15rem]"
+        >
+          CLANNAD{' '}
+          <span className="text-[0.85rem] tracking-[0.14em] max-[760px]:hidden">
+            {m.ui_brand_subtitle({}, { locale: lang })}
+          </span>
         </Link>
-        <div className="search" role="search">
-          <Search className="search-ico" size={15} strokeWidth={2} aria-hidden="true" />
+        <div
+          className="search relative ml-auto w-[min(330px,35vw)] max-[760px]:order-10 max-[760px]:ml-0 max-[760px]:w-full max-[760px]:min-w-0 max-[760px]:flex-[1_1_100%]"
+          role="search"
+        >
+          <Search
+            className="search-ico pointer-events-none absolute top-1/2 left-[0.72rem] -translate-y-1/2 text-[#c8d8c5]"
+            size={15}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
           <input
+            className="w-full rounded-md border border-[#698577] bg-[#335749] py-[0.46rem] pr-8 pl-[2.15rem] text-sm text-white placeholder:text-[#d2ddcc] max-[760px]:py-[0.42rem] max-[760px]:pl-[2.05rem] max-[760px]:text-[0.84rem]"
             aria-label={m.ui_search_label({}, { locale: lang })}
             placeholder={m.ui_search_placeholder({}, { locale: lang })}
             value={search}
@@ -533,18 +409,36 @@ export function Guide({
               if (e.key === 'Enter' && results[0]) navigateTo(results[0].sectionId, results[0].nodeId)
             }}
           />
+          {search.length > 0 && (
+            <button
+              type="button"
+              aria-label={m.ui_clear_search({}, { locale: lang })}
+              className="absolute top-1/2 right-1.5 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded border-0 bg-transparent p-0 text-[#c8d8c5] transition-colors hover:bg-white/15 hover:text-white"
+              onClick={() => setSearch('')}
+            >
+              <X size={14} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          )}
           {terms.length > 0 && (
-            <div className="results">
+            <div className="results absolute top-full right-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-lg border border-[#bfccbd] bg-[#fffef8] p-1.5 text-[#233b31] shadow-[0_14px_34px_rgba(23,57,38,0.18)]">
               {searchLoading || (!docs && !searchError) ? (
-                <p className="search-status" role="status" aria-live="polite">
+                <p
+                  className="search-status mx-2 my-2.5 text-[0.84rem] text-[#6a796b]"
+                  role="status"
+                  aria-live="polite"
+                >
                   {m.ui_search_index_loading({}, { locale: lang })}
                 </p>
               ) : searchError ? (
-                <p className="empty" role="alert">
+                <p className="empty mx-2 my-2.5 text-[0.84rem] text-[#a02c35]" role="alert">
                   {m.ui_search_index_error({}, { locale: lang })}
                 </p>
               ) : (
-                <small role="status" aria-live="polite">
+                <small
+                  className="mb-1 block border-b border-[#e4e9db] px-2.5 py-1.5 text-[0.74rem] text-muted-foreground"
+                  role="status"
+                  aria-live="polite"
+                >
                   {m.ui_results_count({ count: matched.length }, { locale: lang })}
                   {matched.length > results.length
                     ? m.ui_results_cap({ count: results.length }, { locale: lang })
@@ -552,24 +446,30 @@ export function Guide({
                 </small>
               )}
               {docs && matched.length === 0 && (
-                <p className="empty">{m.ui_no_results({}, { locale: lang })}</p>
+                <p className="empty mx-2 my-2.5 text-[0.84rem] text-[#6a796b]">
+                  {m.ui_no_results({}, { locale: lang })}
+                </p>
               )}
               {results.map((r) => (
                 <button
                   key={r.sectionId + '/' + r.nodeId}
+                  className="block w-full rounded-md border-0 bg-transparent px-2.5 py-2 text-left text-[0.88rem] text-[#233b31] transition-colors hover:bg-[#eef2e4]"
                   onClick={() => navigateTo(r.sectionId, r.nodeId)}
                 >
-                  <span className="result-text">{r.text}</span>
-                  <small>{r.sectionTitle}</small>
+                  <span className="result-text line-clamp-2 font-medium">{r.text}</span>
+                  <small className="mt-0.5 block text-[0.72rem] text-muted-foreground">
+                    {r.sectionTitle}
+                  </small>
                 </button>
               ))}
             </div>
           )}
         </div>
-        <label className="lang">
+        <label className="lang flex items-center">
           <span className="sr-only">{m.ui_language({}, { locale: lang })}</span>
           <NativeSelect
             tone="mast"
+            className="max-[760px]:h-8 max-[760px]:max-w-[5rem] max-[760px]:px-1.5 max-[760px]:text-[0.74rem] [&_option]:bg-[#fffef8] [&_option]:text-[#233b31]"
             aria-label={m.ui_language({}, { locale: lang })}
             value={pendingLang ?? lang}
             disabled={!!pendingLang}
@@ -584,7 +484,8 @@ export function Guide({
         </label>
         <Button
           variant="mast"
-          className="guide-help-btn mast-btn"
+          className="guide-help-btn mast-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
+          title={m.ui_guide_overlay_btn({}, { locale: lang })}
           aria-expanded={guideOpen}
           aria-haspopup="dialog"
           onClick={() => {
@@ -593,11 +494,12 @@ export function Guide({
           }}
         >
           <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_guide_overlay_btn({}, { locale: lang })}</span>
+          <span className="max-[760px]:sr-only">{m.ui_guide_overlay_btn({}, { locale: lang })}</span>
         </Button>
         <Button
           variant="mast"
-          className="mast-btn progress-btn"
+          className="mast-btn progress-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
+          title={m.ui_progress({}, { locale: lang })}
           onClick={() => {
             setProgress(!progress)
             setMenu(false)
@@ -605,23 +507,53 @@ export function Guide({
           }}
         >
           <ListChecks size={15} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_progress({}, { locale: lang })}</span>
+          <span className="max-[760px]:sr-only">{m.ui_progress({}, { locale: lang })}</span>
         </Button>
       </header>
-      <aside className={'nav ' + (menu ? 'open' : '')} aria-label={m.ui_routes({}, { locale: lang })}>
-        <h2>{m.ui_routes({}, { locale: lang })}</h2>
-        {manifest.routes.map((r) => (
-          <details key={r.id} open={r.id === (data?.route || 'public') || undefined}>
-            <summary>
-              <RouteIcon routeId={r.id} size={20} />
-              <span>{lookup(r.labelId, r.label)}</span>
-            </summary>
-            {r.sections.map((s) => (
+      {menu && (
+        <div
+          className="fixed inset-0 z-[15] hidden bg-black/35 backdrop-blur-[1px] max-[760px]:block"
+          aria-hidden="true"
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <aside
+        className={cn(
+          'nav flex flex-col gap-0.5 overflow-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] px-3 py-4 max-[760px]:hidden',
+          menu &&
+            'open max-[760px]:fixed max-[760px]:inset-y-0 max-[760px]:left-0 max-[760px]:z-[20] max-[760px]:flex max-[760px]:w-[min(82vw,290px)] max-[760px]:shadow-[6px_0_28px_rgba(18,40,33,0.28)]',
+        )}
+        aria-label={m.ui_routes({}, { locale: lang })}
+      >
+        <div className="mb-2 flex items-center justify-between px-2">
+          <h2 className="m-0 text-[0.72rem] font-semibold tracking-[0.18em] uppercase text-[var(--ink-muted)]">
+            {m.ui_routes({}, { locale: lang })}
+          </h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden h-7 w-7 p-0 text-muted-foreground max-[760px]:inline-flex"
+            aria-label={m.ui_close({}, { locale: lang })}
+            onClick={() => setMenu(false)}
+          >
+            <X size={16} strokeWidth={2} aria-hidden="true" />
+          </Button>
+        </div>
+        {manifest.routes.map((r) => {
+          if (r.sections.length === 1) {
+            const isCurrent = r.sections[0].sectionId === currentSection
+            return (
               <Link
-                key={s.sectionId}
-                to="/guide/$route/$page"
-                params={sectionRoute(s.sectionId)}
-                aria-current={s.sectionId === currentSection ? 'page' : undefined}
+                key={r.id}
+                {...sectionLink(r.sections[0].sectionId)}
+                title={lookup(r.labelId, r.label)}
+                aria-current={isCurrent ? 'page' : undefined}
+                className={cn(
+                  'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] no-underline transition-colors',
+                  isCurrent
+                    ? 'bg-[#dce6d2] font-semibold text-[#163329] shadow-[inset_0_0_0_1px_rgba(47,94,78,0.18)]'
+                    : 'font-medium text-[var(--ink-primary)] hover:bg-[#e5eadb]',
+                )}
                 onClick={() => {
                   setSearch('')
                   setMenu(false)
@@ -629,13 +561,80 @@ export function Guide({
                   setGuideOpen(false)
                 }}
               >
-                {lookup(s.titleId, s.title || s.sectionId)}
+                <RouteIcon routeId={r.id} size={19} className="shrink-0" />
+                <span className="truncate">{lookup(r.labelId, r.label)}</span>
               </Link>
-            ))}
-          </details>
-        ))}
+            )
+          }
+          const isGroupOpen = Boolean(openGroups[r.id])
+          const hasActiveChild = r.id === data?.route
+          return (
+            <div key={r.id} className="flex flex-col">
+              <button
+                type="button"
+                aria-expanded={isGroupOpen}
+                title={lookup(r.labelId, r.label)}
+                className={cn(
+                  'flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 px-2.5 py-2 text-left text-[0.88rem] font-semibold transition-colors',
+                  hasActiveChild && !isGroupOpen
+                    ? 'bg-[#dce6d2] text-[#163329] shadow-[inset_0_0_0_1px_rgba(47,94,78,0.18)]'
+                    : hasActiveChild
+                      ? 'bg-transparent text-[#163329] hover:bg-[#e5eadb]'
+                      : 'bg-transparent text-[var(--ink-primary)] hover:bg-[#e5eadb]',
+                )}
+                onClick={() =>
+                  setOpenGroups((prev) => ({ ...prev, [r.id]: !prev[r.id] }))
+                }
+              >
+                <RouteIcon routeId={r.id} size={19} className="shrink-0" />
+                <span className="truncate">{lookup(r.labelId, r.label)}</span>
+                <span className="ml-auto rounded-full bg-[#e2e7d7] px-1.5 py-px text-[10px] font-medium text-[#546658]">
+                  {r.sections.length}
+                </span>
+                <ChevronRight
+                  size={14}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className={cn(
+                    'shrink-0 text-[var(--ink-muted)] transition-transform duration-150',
+                    isGroupOpen && 'rotate-90',
+                  )}
+                />
+              </button>
+              {isGroupOpen && (
+                <div className="my-1 ml-[19px] flex flex-col gap-0.5 border-l border-[#cfd8c6] pl-2.5">
+                  {r.sections.map((s) => {
+                    const isCurrent = s.sectionId === currentSection
+                    return (
+                      <Link
+                        key={s.sectionId}
+                        {...sectionLink(s.sectionId)}
+                        title={lookup(s.titleId, s.title || s.sectionId)}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        className={cn(
+                          'block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.84rem] no-underline transition-colors',
+                          isCurrent
+                            ? 'bg-[#dce6d2] font-semibold text-[#163329] shadow-[inset_0_0_0_1px_rgba(47,94,78,0.18)]'
+                            : 'text-[#354c42] hover:bg-[#e5eadb]',
+                        )}
+                        onClick={() => {
+                          setSearch('')
+                          setMenu(false)
+                          setProgress(false)
+                          setGuideOpen(false)
+                        }}
+                      >
+                        {lookup(s.titleId, s.title || s.sectionId)}
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })}
         <Link
-          className="about-link"
+          className="about-link mt-auto flex items-center gap-2 border-t border-[var(--border-soft)] px-2.5 pt-3 pb-1 text-[0.82rem] text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-primary)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--ink-primary)]"
           to="/about"
           aria-current={isAbout ? 'page' : undefined}
           onClick={() => {
@@ -649,50 +648,30 @@ export function Guide({
           <span>{m.ui_about_title({}, { locale: lang })}</span>
         </Link>
       </aside>
-      <main className="book" id="main">
+      <main className="book flex min-h-0 min-w-0 flex-col" id="main">
         {isAbout ? (
-          <article className="about">
-            <h1 id="entry-about">{m.ui_about_title({}, { locale: lang })}</h1>
-            <h2>{m.ui_credits({}, { locale: lang })}</h2>
-            {about?.credits && (
-              <div className="credits" id={'entry-' + about.credits.id}>
-                {creditLines.map((line, index) => {
-                  const logos = creditLogos.filter(
-                    (logo) => !placedCreditLogos.has(logo.key) && logo.match.test(line),
-                  )
-                  for (const logo of logos) placedCreditLogos.add(logo.key)
-                  return (
-                    <p key={index}>
-                      {linkify(line)}
-                      {logos.length > 0 && (
-                        <span className="credit-logos">
-                          {logos.map((logo) => (
-                            <img
-                              key={logo.key}
-                              src={logo.src}
-                              alt={creditLogoAlt[logo.key as keyof typeof creditLogoAlt]}
-                            />
-                          ))}
-                        </span>
-                      )}
-                    </p>
-                  )
-                })}
-              </div>
-            )}
-          </article>
+          <AboutPage lang={lang} />
         ) : data ? (
           <>
-            <div className="chapter">
-              <div className="chapter-title">
-                <small className="chapter-eyebrow">
-                  {branch && <RouteIcon routeId={branch.id} size={18} />}
+            <div className="chapter rapeseed-banner flex items-center justify-between gap-4 border-b border-[#c3cdb9] px-7 py-4 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3">
+              <div className="chapter-title min-w-0">
+                <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.75rem] font-medium tracking-[0.04em] text-[var(--ink-muted)] max-[760px]:text-[11px]">
+                  {branch && <RouteIcon routeId={branch.id} size={17} />}
                   <span>{branch ? routeLabel(lang, branch.id) : ''}</span>
                 </small>
-                <h1>{data.title}</h1>
-                <p lang="en">{data.subtitle}</p>
+                <h1 className="my-0.5 text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.22] font-bold tracking-[-0.015em] text-[#1a332b]">
+                  {data.title}
+                </h1>
+                {data.subtitle && lang !== 'en' && (
+                  <p
+                    className="m-0 text-[0.84rem] font-medium tracking-[0.03em] text-[#556a5a] max-[760px]:text-[0.78rem]"
+                    lang="en"
+                  >
+                    {data.subtitle}
+                  </p>
+                )}
               </div>
-              <div className="tools">
+              <div className="tools flex flex-wrap items-center gap-2 rounded-lg border border-[#cbd3c2]/75 bg-[#fffef9]/80 px-2.5 py-1.5 backdrop-blur-sm">
                 {canBack && (
                   <Button
                     variant="outline"
@@ -732,9 +711,109 @@ export function Guide({
                 )}
               </div>
             </div>
+            {eventStages.length > 1 && (
+              <nav
+                className="stage-tabs flex items-center gap-1.5 overflow-x-auto border-b border-[#d4dccb] bg-[#f5f7f0] px-7 py-2 max-[760px]:px-4"
+                aria-label={data.title}
+              >
+                {eventStages.map((st) => {
+                  const selected = activeStage === st.index
+                  const shortLabel = eventStages.length <= 4 ? st.title : st.slug
+                  return (
+                    <Link
+                      key={st.badgeId}
+                      {...stageLink(data.sectionId, st.slug)}
+                      aria-current={selected ? 'page' : undefined}
+                      title={st.title}
+                      aria-label={st.title}
+                      className={cn(
+                        'shrink-0 rounded-full border px-3 py-1 text-[0.78rem] font-medium no-underline transition-colors',
+                        selected
+                          ? 'border-[#255447] bg-[#255447] text-[#fffef9] shadow-[0_1px_3px_rgba(27,66,55,0.2)]'
+                          : 'border-[#cfd8c5] bg-[#fffef9] text-[#3d5244] hover:border-[#9eb39d] hover:bg-[#edf3e7]',
+                      )}
+                    >
+                      {shortLabel}
+                    </Link>
+                  )
+                })}
+                <Link
+                  {...stageLink(data.sectionId, 'all')}
+                  aria-current={activeStage === 'all' ? 'page' : undefined}
+                  className={cn(
+                    'ml-1 shrink-0 rounded-full border px-3 py-1 text-[0.78rem] font-medium no-underline transition-colors',
+                    activeStage === 'all'
+                      ? 'border-[#255447] bg-[#255447] text-[#fffef9] shadow-[0_1px_3px_rgba(27,66,55,0.2)]'
+                      : 'border-[#cfd8c5] bg-transparent text-[#576a5c] hover:border-[#9eb39d] hover:bg-[#edf3e7]',
+                  )}
+                >
+                  {m.ui_all({}, { locale: lang })}
+                </Link>
+              </nav>
+            )}
+            {eventStages.length > 1 && activeStage === 'all' ? (
+              <div className="stage-gallery min-h-0 flex-1 overflow-auto bg-[var(--bg-canvas)] px-7 py-6 max-[760px]:px-3.5 max-[760px]:py-4">
+                <div className="mx-auto flex max-w-[1360px] flex-col gap-6">
+                  {eventStages.map((st) => {
+                    const stageSec = filterStageSection(data, st)
+                    return (
+                      <section
+                        key={st.badgeId}
+                        className="stage-block overflow-hidden rounded-xl border border-[#cfd8c5] bg-[#fffef9] shadow-[0_2px_10px_rgba(27,59,49,0.06)]"
+                      >
+                        <header className="flex items-center justify-between gap-3 border-b border-[#dde4d4] bg-[#f4f7ef] px-4 py-2.5">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#255447] px-2 text-[0.74rem] font-semibold text-[#fffef9]">
+                              {st.slug}
+                            </span>
+                            <h2 className="m-0 truncate text-[0.95rem] font-semibold text-[#1d3930]">
+                              {st.title}
+                            </h2>
+                            {st.returnSectionId && (
+                              <span className="hidden rounded-full border border-[#d4decb] bg-[#fffef9] px-2 py-0.5 text-[0.72rem] text-[#556a5a] sm:inline-block">
+                                {jumpTargetTitle(st.returnSectionId, lang)}
+                              </span>
+                            )}
+                          </div>
+                          <Link
+                            {...stageLink(data.sectionId, st.slug)}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#c6d3bc] bg-[#fffef9] px-2.5 py-1 text-[0.75rem] font-medium text-[#2c5244] no-underline transition-colors hover:bg-[#e8f0e2]"
+                          >
+                            <span>{st.slug} / {eventStages.length}</span>
+                            <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
+                          </Link>
+                        </header>
+                        <Chart
+                          key={data.sectionId + ':block:' + st.slug}
+                          data={stageSec}
+                          focus={focus}
+                          zoom={1}
+                          onZoomChange={setZoom}
+                          onSelect={(node: GraphNode) => {
+                            const j = node.jumps[0]
+                            if (j && !node.comment) navigateTo(j.target.sectionId, j.target.nodeId)
+                            else navigateTo(data.sectionId, node.id)
+                          }}
+                          filter={filter}
+                          visited={value}
+                          met={met}
+                          onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
+                          jumpLabel={jumpLabel}
+                          onConditionRef={(ref) => navigateTo(ref.sectionId, ref.nodeId)}
+                          conditionRefLabel={conditionRefLabel}
+                          textOf={localizedText}
+                          lang={lang}
+                          embedded
+                        />
+                      </section>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : (
             <Chart
-              key={data.sectionId}
-              data={data}
+              key={data.sectionId + ':' + String(activeStage)}
+              data={chartData ?? data}
               focus={focus}
               zoom={zoom}
               onZoomChange={setZoom}
@@ -748,9 +827,12 @@ export function Guide({
               met={met}
               onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
               jumpLabel={jumpLabel}
+              onConditionRef={(ref) => navigateTo(ref.sectionId, ref.nodeId)}
+              conditionRefLabel={conditionRefLabel}
               textOf={localizedText}
               lang={lang}
             />
+            )}
           </>
         ) : null}
       </main>
@@ -765,160 +847,135 @@ export function Guide({
           onClose={close}
         >
           {progress ? (
-            <>
-              <small>{m.ui_progress({}, { locale: lang })}</small>
-              <h2>{m.ui_progress_title({}, { locale: lang })}</h2>
-              <p>
-                {m.ui_progress_count(
-                  { count: value.filter((k) => k.startsWith('p')).length },
-                  { locale: lang },
-                )}
-              </p>
-              <section className="save-import">
-                <h3>{m.ui_save_import_title({}, { locale: lang })}</h3>
-                <p>{m.ui_save_import_hint({}, { locale: lang })}</p>
-                <label className="save-file">
-                  <span>{m.ui_save_import_button({}, { locale: lang })}</span>
-                  <input
-                    type="file"
-                    accept=".sav"
-                    aria-label={m.ui_save_import_button({}, { locale: lang })}
-                    disabled={saveBusy}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0]
-                      event.target.value = ''
-                      if (file) void importSave(file)
-                    }}
-                  />
-                </label>
-                {saveBusy && (
-                  <p className="save-status" role="status">
-                    {m.ui_save_import_reading({}, { locale: lang })}
-                  </p>
-                )}
-                {saveError && (
-                  <p className="save-error" role="alert">
-                    {m.ui_save_import_error({}, { locale: lang })}
-                  </p>
-                )}
-                {saveReport && (
-                  <div
-                    className="save-result"
-                    data-kind={saveReport.kind}
-                    data-file={saveReport.fileName}
-                  >
-                    <h4>{m.ui_save_import_result({}, { locale: lang })}</h4>
-                    <p className="save-file-name">
-                      {m.ui_save_import_file({}, { locale: lang })}: {saveReport.fileName}
-                    </p>
-                    <p className="save-kind">
-                      {saveReport.kind === 'global'
-                        ? m.ui_save_import_kind_global({}, { locale: lang })
-                        : m.ui_save_import_kind_slot({}, { locale: lang })}
-                    </p>
-                    <dl className="save-facts">
-                      {saveReport.facts.map((fact) => (
-                        <div key={fact.key} data-fact={fact.key} data-value={fact.value}>
-                          <dt>{saveFactLabel(lang, fact.key)}</dt>
-                          <dd>{saveFactValue(lang, fact.key, fact.value)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <h5>{m.ui_save_import_applied({}, { locale: lang })}</h5>
-                    {saveReport.import.inspectOnly ? (
-                      <p>{m.ui_save_import_inspect_only({}, { locale: lang })}</p>
-                    ) : (
-                      <>
-                        {saveReport.import.orbs !== undefined && (
-                          <p>
-                            {m.ui_save_import_applied_orbs(
-                              { count: saveReport.import.orbs },
-                              { locale: lang },
-                            )}
-                          </p>
-                        )}
-                        {saveReport.import.events.map((event) => (
-                          <p key={event}>
-                            {m.ui_save_import_applied_event(
-                              { event: lookup('event.' + event + '.label', event) },
-                              { locale: lang },
-                            )}
-                          </p>
-                        ))}
-                        {saveReport.import.orbs === undefined &&
-                          saveReport.import.events.length === 0 && (
-                            <p>{m.ui_save_import_none({}, { locale: lang })}</p>
-                          )}
-                        <p className="save-note">
-                          {m.ui_save_import_merge_note({}, { locale: lang })}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                )}
-              </section>
-              <section>
-                <h3>{m.ui_light_orbs({}, { locale: lang })}</h3>
-                <label className="orb-count">
-                  <span>{m.ui_light_orbs_count_label({}, { locale: lang })}</span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={13}
-                    step={1}
-                    value={orbCount}
-                    aria-label={m.ui_light_orbs_count_label({}, { locale: lang })}
-                    aria-describedby="orb-count-hint"
-                    onChange={(event) => {
-                      const next = Number(event.currentTarget.value)
-                      if (Number.isFinite(next)) replace((old) => setOrbCount(old, next))
-                    }}
-                  />
-                  <span aria-hidden="true">/ 13</span>
-                </label>
-                <p className="orb-count-hint" id="orb-count-hint">
-                  {m.ui_light_orbs_count_hint({}, { locale: lang })}
-                </p>
-              </section>
-              <section>
-                <h3>{m.ui_special_events({}, { locale: lang })}</h3>
-                {marks.map((mark) => (
-                  <label className="check" key={mark}>
-                    <input
-                      type="checkbox"
-                      checked={value.includes(mark)}
-                      onChange={() => toggle(mark)}
-                    />
-                    {lookup('event.' + mark + '.label', mark)}
-                  </label>
-                ))}
-              </section>
-            </>
+            <ProgressPanel
+              lang={lang}
+              visitedCount={value.filter((k) => k.startsWith('p')).length}
+              orbCount={orbCount}
+              onOrbCountChange={(next) => replace((old) => setOrbCount(old, next))}
+              marks={marks}
+              checkedKeys={value}
+              onToggleEvent={toggle}
+              saveBusy={saveBusy}
+              saveError={saveError}
+              saveReport={saveReport}
+              onImportSave={importSave}
+            />
           ) : (
             n && (
               <>
-                <small>
-                  {data?.title}
-                  {c ? '　 /　' + m.ui_note_label({ number: c.number }, { locale: lang }) : ''}
+                <small className="drawer-eyebrow inline-flex items-center gap-1.5 pr-9 text-[0.78rem] text-[var(--ink-muted)]">
+                  <span>{data?.title}</span>
+                  {c && (
+                    <>
+                      <span aria-hidden="true">/</span>
+                      <span>{m.ui_note_label({ number: c.number }, { locale: lang })}</span>
+                    </>
+                  )}
                 </small>
-                <h2 id="drawer-title">{c?.title ? c.title : localizedText(n)}</h2>
+                <h2
+                  id="drawer-title"
+                  className="mt-1 mb-2 pr-9 text-[1.22rem] leading-[1.3] font-bold tracking-[-0.01em] text-[#1a332b]"
+                >
+                  {c?.title ? c.title : localizedText(n)}
+                </h2>
                 {c?.title && c.title !== localizedText(n) && (
-                  <p>
+                  <p className="mt-0 mb-2.5 inline-flex max-w-full rounded-md border border-[#dde3d4] bg-[#f4f6ee] px-2.5 py-1 text-[0.8rem] text-[#4c6153]">
                     <span>{n.text}</span>
                   </p>
                 )}
-                <label className="check">
+                {parentCondition && (
+                  <p className="mt-0 mb-2.5 flex flex-wrap items-center gap-1.5 text-[0.8rem] text-[#6d5932]">
+                    <span className="rounded bg-[#f7ebd1] px-1.5 py-0.5 text-[0.72rem] font-medium text-[#7a5414]">
+                      {m.ui_condition_branch_of({}, { locale: lang })}
+                    </span>
+                    <button
+                      type="button"
+                      className="cursor-pointer border-0 bg-transparent p-0 text-left text-[0.82rem] font-medium text-[#6b4f1d] underline decoration-[#d6b779] underline-offset-2 hover:text-[#4c3712]"
+                      onClick={() => navigateTo(data!.sectionId, parentCondition.id)}
+                    >
+                      {localizedText(parentCondition)}
+                    </button>
+                  </p>
+                )}
+                {activeConditionRef && (
+                  <div className="my-2.5 rounded-lg border border-[#e3cf9d] bg-[#fffaf0] px-3 py-2.5">
+                    <div className="mb-1 text-[0.72rem] font-semibold tracking-[0.03em] text-[#8a611b]">
+                      {m.ui_condition_source({}, { locale: lang })}
+                    </div>
+                    <button
+                      type="button"
+                      className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-[#dfca97] bg-[#fffdf7] px-2.5 py-1.5 text-left text-[0.84rem] font-medium text-[#3d311a] transition-colors hover:bg-[#fdf2d6]"
+                      onClick={() =>
+                        navigateTo(activeConditionRef.sectionId, activeConditionRef.nodeId)
+                      }
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">
+                          {nodeIndex.get(activeConditionRef.nodeId)?.text ||
+                            activeConditionRef.nodeId}
+                        </span>
+                        <span className="block text-[0.74rem] font-normal text-[#7a643b]">
+                          {jumpTargetTitle(activeConditionRef.sectionId, lang)}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        size={15}
+                        strokeWidth={2.2}
+                        className="shrink-0 text-[#9c6f21]"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                )}
+                {!!n.routeBadges?.length && (
+                  <div className="mb-2.5 flex flex-wrap gap-1.5">
+                    {n.routeBadges.map((badge, badgeIndex) => {
+                      const effect =
+                        badge.effect === 'enter'
+                          ? m.ui_enter({}, { locale: lang })
+                          : badge.effect === 'exit'
+                            ? m.ui_exit({}, { locale: lang })
+                            : m.ui_untrigger({}, { locale: lang })
+                      const variant =
+                        badge.effect === 'enter'
+                          ? 'enter'
+                          : badge.effect === 'exit'
+                            ? 'exit'
+                            : 'untrigger'
+                      return (
+                        <Badge key={badgeIndex} variant={variant}>
+                          {badge.effect === 'enter' ? (
+                            <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
+                          ) : badge.effect === 'exit' ? (
+                            <Minus size={10} strokeWidth={2.6} aria-hidden="true" />
+                          ) : (
+                            <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
+                          )}
+                          <span>{badge.label || effect}</span>
+                        </Badge>
+                      )
+                    })}
+                  </div>
+                )}
+                <label
+                  className={cn(
+                    'check my-2.5 flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-[0.85rem] font-medium transition-colors',
+                    value.includes(n.id)
+                      ? 'border-[#9ec2a4] bg-[#edf6eb] text-[#1c4b2b]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[#f2f5eb]',
+                  )}
+                >
                   <input
                     type="checkbox"
+                    className="h-[15px] w-[15px] shrink-0 accent-[#2f5e4e]"
                     checked={value.includes(n.id)}
                     onChange={() => toggle(n.id)}
                   />
-                  {m.ui_walked_node({}, { locale: lang })}
+                  <span>{m.ui_walked_node({}, { locale: lang })}</span>
                 </label>
                 {parentRetry && (
                   <button
-                    className="retry-parent"
+                    className="retry-parent my-2 inline-flex items-center rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm hover:bg-[#ecefdf]"
                     onClick={() => navigateTo(data!.sectionId, parentRetry.menu.parentId)}
                   >
                     {parentRetry.kind === 'conditional-retry'
@@ -927,19 +984,31 @@ export function Guide({
                   </button>
                 )}
                 {scriptNoteText && (
-                  <section className="script-note">
-                    <h3>{m.ui_script_note_title({}, { locale: lang })}</h3>
-                    <p>{scriptNoteText}</p>
+                  <section className="script-note my-3.5 rounded border-l-[3px] border-[#8a6b39] bg-[#fff8e8] px-3 py-2">
+                    <h3 className="mb-1 flex flex-wrap items-baseline gap-1.5 text-[0.95rem] font-semibold text-[#6b5129]">
+                      {m.ui_script_note_title({}, { locale: lang })}
+                    </h3>
+                    <p className="m-0 text-[0.86rem] leading-[1.6] whitespace-pre-line text-[#4f4739]">
+                      {scriptNoteText}
+                    </p>
                   </section>
                 )}
-                {c && <CommentBody comment={c} lang={lang} />}
+                {c && (
+                  <CommentBody comment={c} lang={lang} optionGroups={parentUnmatchedGroups} />
+                )}
+                {attributedOptionGroups.length > 0 && (
+                  <OptionEventSection groups={attributedOptionGroups} lang={lang} />
+                )}
                 {n.asideNotes?.map((note) => (
-                  <p key={note}>
+                  <p key={note} className="mt-0 mb-2.5 text-[0.9rem] whitespace-pre-line">
                     <span>{note}</span>
                   </p>
                 ))}
                 {n.attachedTo && (
-                  <button onClick={() => navigateTo(data!.sectionId, n.attachedTo!)}>
+                  <button
+                    className="my-2 inline-flex items-center rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm hover:bg-[#ecefdf]"
+                    onClick={() => navigateTo(data!.sectionId, n.attachedTo!)}
+                  >
                     {m.ui_locate_attached({}, { locale: lang })}
                   </button>
                 )}
@@ -950,7 +1019,7 @@ export function Guide({
                     nodeText && nodeText !== secName ? nodeText + ' · ' + secName : secName
                   return (
                     <button
-                      className="jump"
+                      className="jump my-3 block rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-left text-sm hover:bg-[#ecefdf]"
                       key={i}
                       onClick={() => navigateTo(j.target.sectionId, j.target.nodeId)}
                     >
@@ -978,7 +1047,7 @@ export function Guide({
                   />
                 )}
                 {!referencedMenus.length && !!selectedSteam?.menuRefs?.length && (
-                  <p className="referenced-missing">
+                  <p className="referenced-missing my-3 rounded-[5px] border border-dashed border-[#c9bda6] bg-[#fffaf0] px-2.5 py-[0.45rem] text-[0.78rem] text-[#6b5b40]">
                     {m.ui_referenced_menu_missing({}, { locale: lang })}{' '}
                     <code>{selectedSteam.menuRefs.join(', ')}</code>
                   </p>

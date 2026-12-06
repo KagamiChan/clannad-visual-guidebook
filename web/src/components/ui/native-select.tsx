@@ -2,26 +2,31 @@ import * as React from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export interface NativeSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+export interface NativeSelectProps
+  extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   wrapperClassName?: string
   tone?: 'surface' | 'mast'
+  size?: 'default' | 'sm'
 }
 
 export function NativeSelect({
   className,
   wrapperClassName,
   tone = 'surface',
+  size,
   children,
   ...props
 }: NativeSelectProps) {
+  const resolvedSize = size ?? (tone === 'mast' ? 'default' : 'sm')
   return (
     <span className={cn('relative inline-flex items-center', wrapperClassName)}>
       <select
         className={cn(
-          'appearance-none rounded-md border text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50',
+          'appearance-none rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50',
+          resolvedSize === 'default' ? 'h-9 py-1 pl-2.5 pr-7 text-sm' : 'h-8 py-1 pl-2.5 pr-7 text-xs',
           tone === 'mast'
-            ? 'h-9 border-[#698577] bg-[#335749] py-1 pl-2.5 pr-7 text-[#fffdf2] hover:bg-[#3b5f52]'
-            : 'h-8 border-border bg-card py-1 pl-2.5 pr-7 text-xs text-foreground shadow-xs hover:bg-muted',
+            ? 'border-[#698577] bg-[#335749] text-[#fffdf2] hover:bg-[#3b5f52]'
+            : 'border-border bg-card text-foreground shadow-xs hover:bg-muted',
           className,
         )}
         {...props}

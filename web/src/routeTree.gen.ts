@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as GuideRouteIndexRouteImport } from './routes/guide/$route/index'
 import { Route as GuideRoutePageRouteImport } from './routes/guide/$route/$page'
+import { Route as GuideRoutePageStageRouteImport } from './routes/guide/$route/$page_.$stage'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,9 +25,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuideRouteIndexRoute = GuideRouteIndexRouteImport.update({
+  id: '/guide/$route/',
+  path: '/guide/$route/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuideRoutePageRoute = GuideRoutePageRouteImport.update({
   id: '/guide/$route/$page',
   path: '/guide/$route/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoutePageStageRoute = GuideRoutePageStageRouteImport.update({
+  id: '/guide/$route/$page_/$stage',
+  path: '/guide/$route/$page/$stage',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -33,30 +45,54 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
+  '/guide/$route/': typeof GuideRouteIndexRoute
+  '/guide/$route/$page/$stage': typeof GuideRoutePageStageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
+  '/guide/$route': typeof GuideRouteIndexRoute
+  '/guide/$route/$page/$stage': typeof GuideRoutePageStageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
+  '/guide/$route/': typeof GuideRouteIndexRoute
+  '/guide/$route/$page_/$stage': typeof GuideRoutePageStageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/guide/$route/$page'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/guide/$route/$page'
+    | '/guide/$route/'
+    | '/guide/$route/$page/$stage'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/guide/$route/$page'
-  id: '__root__' | '/' | '/about' | '/guide/$route/$page'
+  to:
+    | '/'
+    | '/about'
+    | '/guide/$route/$page'
+    | '/guide/$route'
+    | '/guide/$route/$page/$stage'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/guide/$route/$page'
+    | '/guide/$route/'
+    | '/guide/$route/$page_/$stage'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   GuideRoutePageRoute: typeof GuideRoutePageRoute
+  GuideRouteIndexRoute: typeof GuideRouteIndexRoute
+  GuideRoutePageStageRoute: typeof GuideRoutePageStageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +111,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guide/$route/': {
+      id: '/guide/$route/'
+      path: '/guide/$route'
+      fullPath: '/guide/$route/'
+      preLoaderRoute: typeof GuideRouteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guide/$route/$page': {
       id: '/guide/$route/$page'
       path: '/guide/$route/$page'
       fullPath: '/guide/$route/$page'
       preLoaderRoute: typeof GuideRoutePageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide/$route/$page_/$stage': {
+      id: '/guide/$route/$page_/$stage'
+      path: '/guide/$route/$page/$stage'
+      fullPath: '/guide/$route/$page/$stage'
+      preLoaderRoute: typeof GuideRoutePageStageRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -89,6 +139,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   GuideRoutePageRoute: GuideRoutePageRoute,
+  GuideRouteIndexRoute: GuideRouteIndexRoute,
+  GuideRoutePageStageRoute: GuideRoutePageStageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -93,14 +93,32 @@
       },
       "page": 33,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/2",
+        "nodeId": "p2_box_17_0"
+      }
     },
     {
       "id": "p33_box_2_1",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p33_box_2_1.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 31,
+          "toAnchor": "p31_retGYM",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "yukine/31",
+            "nodeId": "p31_box_3_0",
+            "page": 31
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -268,6 +286,10 @@
           false
         ],
         "optionGroups": []
+      },
+      "conditionRef": {
+        "sectionId": "events/32",
+        "nodeId": "p32_box_10_1"
       }
     },
     {
@@ -300,10 +322,24 @@
     },
     {
       "id": "p33_box_8_0",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p33_box_8_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 31,
+          "toAnchor": "p31_retGYM",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "yukine/31",
+            "nodeId": "p31_box_3_0",
+            "page": 31
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -314,10 +350,24 @@
     },
     {
       "id": "p33_box_8_1",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p33_box_8_1.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 31,
+          "toAnchor": "p31_retGYM",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "yukine/31",
+            "nodeId": "p31_box_3_0",
+            "page": 31
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -338,7 +388,11 @@
       },
       "page": 33,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p7_box_19_1"
+      }
     },
     {
       "id": "p33_box_9_0",
@@ -429,7 +483,11 @@
       },
       "page": 33,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p8_box_2_0"
+      }
     },
     {
       "id": "p33_box_13_1",
@@ -552,10 +610,24 @@
     },
     {
       "id": "p33_box_18_0",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p33_box_18_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 31,
+          "toAnchor": "p31_retGYM",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "yukine/31",
+            "nodeId": "p31_box_3_0",
+            "page": 31
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -660,14 +732,32 @@
       },
       "page": 33,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/18",
+        "nodeId": "p18_box_14_0"
+      }
     },
     {
       "id": "p33_box_24_0",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p33_box_24_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 31,
+          "toAnchor": "p31_retGYM",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "yukine/31",
+            "nodeId": "p31_box_3_0",
+            "page": 31
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -713,10 +803,24 @@
     },
     {
       "id": "p33_box_26_0",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p33_box_26_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 31,
+          "toAnchor": "p31_retGYM",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "yukine/31",
+            "nodeId": "p31_box_3_0",
+            "page": 31
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -727,10 +831,24 @@
     },
     {
       "id": "p33_box_26_1",
-      "kind": "condition",
+      "kind": "quit",
       "textId": "node.p33_box_26_1.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 31,
+          "toAnchor": "p31_retGYM",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "yukine/31",
+            "nodeId": "p31_box_3_0",
+            "page": 31
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0

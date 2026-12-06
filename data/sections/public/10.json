@@ -36,7 +36,11 @@
       },
       "page": 10,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p8_box_2_0"
+      }
     },
     {
       "id": "p10_box_2_0",
@@ -570,6 +574,10 @@
           false
         ],
         "optionGroups": []
+      },
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p8_box_9_1"
       }
     },
     {
@@ -845,7 +853,11 @@
       },
       "page": 11,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_12_1"
+      }
     },
     {
       "id": "p11_box_1_0",
@@ -897,7 +909,11 @@
       },
       "page": 11,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_14_0"
+      }
     },
     {
       "id": "p11_box_3_0",
@@ -1107,7 +1123,11 @@
       },
       "page": 11,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p9_box_12_1"
+      }
     },
     {
       "id": "p11_box_7_0",

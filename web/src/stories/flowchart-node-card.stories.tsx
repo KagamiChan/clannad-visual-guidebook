@@ -119,7 +119,7 @@ export const BadgesAndActions: Story = {
   render: (_args, { globals }) => {
     const lang = storyLocale(globals)
     return (
-      <CardFrame width={300} height={190}>
+      <CardFrame width={300} height={265}>
         <SampleCard
           lang={lang}
           kind="selection"
@@ -129,6 +129,7 @@ export const BadgesAndActions: Story = {
             { effect: 'exit', label: 'Ryou' },
             { effect: 'untrigger', label: 'Hidden route' },
           ]}
+          events={['Basketball', '64HIT']}
           asideNotes={['Only appears after the baseball scene.']}
           commentNumber="8"
           jumps={[

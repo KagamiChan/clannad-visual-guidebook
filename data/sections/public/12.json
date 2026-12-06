@@ -366,6 +366,10 @@
           false
         ],
         "optionGroups": []
+      },
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p8_box_9_1"
       }
     },
     {
@@ -890,7 +894,11 @@
       },
       "page": 12,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p8_box_12_0"
+      }
     },
     {
       "id": "p12_box_17_0",

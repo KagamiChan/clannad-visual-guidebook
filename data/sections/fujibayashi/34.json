@@ -108,20 +108,6 @@
       "asideNoteIds": []
     },
     {
-      "id": "p34_box_3_1",
-      "kind": "quit",
-      "textId": "node.p34_box_3_1.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 34,
-      "routeBadges": [],
-      "asideNoteIds": []
-    },
-    {
       "id": "p34_box_4_0",
       "kind": "option",
       "textId": "node.p34_box_4_0.text",
@@ -244,20 +230,6 @@
           "key": "ryou"
         }
       ],
-      "asideNoteIds": []
-    },
-    {
-      "id": "p34_box_9_1",
-      "kind": "quit",
-      "textId": "node.p34_box_9_1.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 34,
-      "routeBadges": [],
       "asideNoteIds": []
     },
     {
@@ -761,7 +733,11 @@
       },
       "page": 35,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p34_box_13_0"
+      }
     },
     {
       "id": "p35_box_14_1",
@@ -803,7 +779,11 @@
       },
       "page": 35,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_5_0"
+      }
     },
     {
       "id": "p35_box_16_0",
@@ -977,7 +957,11 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p34_box_13_0"
+      }
     },
     {
       "id": "p36_box_4_0",
@@ -1061,7 +1045,11 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_5_0"
+      }
     },
     {
       "id": "p36_box_8_1",
@@ -1103,7 +1091,11 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_11_0"
+      }
     },
     {
       "id": "p36_box_10_0",
@@ -1204,7 +1196,7 @@
     {
       "id": "p34_box_2_1-p34_box_3_1",
       "from": "p34_box_2_1",
-      "to": "p34_box_3_1",
+      "to": "p36_box_12_0",
       "source": "direct"
     },
     {
@@ -1246,7 +1238,7 @@
     {
       "id": "p34_box_8_1-p34_box_9_1",
       "from": "p34_box_8_1",
-      "to": "p34_box_9_1",
+      "to": "p36_box_12_0",
       "source": "direct"
     },
     {

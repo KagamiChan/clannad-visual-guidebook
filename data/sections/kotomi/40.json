@@ -287,7 +287,11 @@
       },
       "page": 40,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/10",
+        "nodeId": "p10_box_3_0"
+      }
     },
     {
       "id": "p40_box_12_0",
@@ -757,20 +761,6 @@
       "asideNoteIds": []
     },
     {
-      "id": "p41_box_11_1",
-      "kind": "quit",
-      "textId": "node.p41_box_11_1.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 41,
-      "routeBadges": [],
-      "asideNoteIds": []
-    },
-    {
       "id": "p41_box_12_0",
       "kind": "date",
       "textId": "node.p41_box_12_0.text",
@@ -839,20 +829,6 @@
           "key": "kotomi"
         }
       ],
-      "asideNoteIds": []
-    },
-    {
-      "id": "p41_box_15_1",
-      "kind": "quit",
-      "textId": "node.p41_box_15_1.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 41,
-      "routeBadges": [],
       "asideNoteIds": []
     },
     {
@@ -966,20 +942,6 @@
           "key": "kotomi"
         }
       ],
-      "asideNoteIds": []
-    },
-    {
-      "id": "p41_box_21_0",
-      "kind": "quit",
-      "textId": "node.p41_box_21_0.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 41,
-      "routeBadges": [],
       "asideNoteIds": []
     },
     {
@@ -1368,20 +1330,6 @@
       "asideNoteIds": []
     },
     {
-      "id": "p42_box_7_0",
-      "kind": "quit",
-      "textId": "node.p42_box_7_0.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 42,
-      "routeBadges": [],
-      "asideNoteIds": []
-    },
-    {
       "id": "p42_box_9_0",
       "kind": "date",
       "textId": "node.p42_box_9_0.text",
@@ -1408,7 +1356,11 @@
       },
       "page": 42,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "kotomi/40",
+        "nodeId": "p40_box_19_0"
+      }
     },
     {
       "id": "p42_box_11_0",
@@ -1974,7 +1926,7 @@
     {
       "id": "p41_box_10_1-p41_box_11_1",
       "from": "p41_box_10_1",
-      "to": "p41_box_11_1",
+      "to": "p42_box_23_0",
       "source": "direct"
     },
     {
@@ -1998,7 +1950,7 @@
     {
       "id": "p41_box_14_1-p41_box_15_1",
       "from": "p41_box_14_1",
-      "to": "p41_box_15_1",
+      "to": "p42_box_23_0",
       "source": "direct"
     },
     {
@@ -2040,7 +1992,7 @@
     {
       "id": "p41_box_20_0-p41_box_21_0",
       "from": "p41_box_20_0",
-      "to": "p41_box_21_0",
+      "to": "p42_box_23_0",
       "source": "direct"
     },
     {
@@ -2094,7 +2046,7 @@
     {
       "id": "p42_box_6_0-p42_box_7_0",
       "from": "p42_box_6_0",
-      "to": "p42_box_7_0",
+      "to": "p42_box_23_0",
       "source": "direct"
     },
     {

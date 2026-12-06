@@ -221,6 +221,15 @@ for (const [sectionId, section] of sections) {
         `jump internal flag wrong ${node.id}`,
       )
     }
+    if (node.conditionRef) {
+      check(node.kind === 'condition', `conditionRef on non-condition node ${node.id}`)
+      const targetSection = sections.get(node.conditionRef.sectionId)
+      check(!!targetSection, `conditionRef to unknown section ${node.conditionRef.sectionId} from ${node.id}`)
+      if (targetSection) {
+        const target = targetSection.nodes.find((item) => item.id === node.conditionRef.nodeId)
+        check(!!target, `conditionRef to unknown node ${node.conditionRef.nodeId} in ${node.conditionRef.sectionId}`)
+      }
+    }
   }
   for (const jump of section.externalJumps || []) {
     check(local.has(jump.from), `externalJump from missing node ${jump.from} in ${sectionId}`)
@@ -342,8 +351,8 @@ for (const [sectionId, section] of sections) {
   }
 }
 
-check(totalNodes === 1863, `expected 1863 nodes, got ${totalNodes}`)
-check(totalEdges === 2199, `expected 2199 edges, got ${totalEdges}`)
+check(totalNodes === 1838, `expected 1838 nodes, got ${totalNodes}`)
+check(totalEdges === 2275, `expected 2275 edges, got ${totalEdges}`)
 check(manifest.counts?.sections === 35, 'manifest.counts.sections')
 check(manifest.counts?.nodes === totalNodes, 'manifest.counts.nodes')
 check(manifest.counts?.edges === totalEdges, 'manifest.counts.edges')
