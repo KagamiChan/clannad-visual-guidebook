@@ -794,9 +794,20 @@
   font-weight: 700;
   cursor: pointer;
 }
+.save-file:focus-within {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
 .save-file input {
-  max-width: 100%;
-  font-size: 0.74rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 .save-status {
   color: #526b50;

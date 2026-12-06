@@ -66,7 +66,7 @@
   "ui_legend_key_label": "角標と矢印の凡例",
   "ui_light_orbs": "光の玉",
   "ui_light_orbs_count_label": "現在の光の玉数",
-  "ui_light_orbs_count_hint": "ゲーム内の現在の所持数（0–13）。global.sav を読み込むと G[0] の値に置き換わり、訪問済みとイベントのチェックは保持されます。",
+  "ui_light_orbs_count_hint": "global.sav を読み込むと現在の数に反映され、訪問済みとイベントのチェックは保持されます。",
   "ui_load_failed": "読み込みに失敗しました",
   "ui_loading_layout": "フローチャートを配置中…",
   "ui_loading_page": "ページを読み込み中…",

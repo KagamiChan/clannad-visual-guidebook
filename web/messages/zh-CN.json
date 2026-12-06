@@ -66,7 +66,7 @@
   "ui_legend_key_label": "角标与箭头图例",
   "ui_light_orbs": "光玉",
   "ui_light_orbs_count_label": "当前光玉数",
-  "ui_light_orbs_count_hint": "游戏当前持有数，0–13。导入 global.sav 时以 G[0] 为准，已走节点与事件勾选会保留。",
+  "ui_light_orbs_count_hint": "导入 global.sav 会更新当前数量，并保留已走节点和事件勾选。",
   "ui_load_failed": "载入失败",
   "ui_loading_layout": "正在排列流程图…",
   "ui_loading_page": "正在载入页面…",
