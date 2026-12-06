@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useAtom } from 'jotai'
 import { BookOpen, Info, ListChecks, Menu, Search } from 'lucide-react'
 import {
   Link,
@@ -31,6 +32,7 @@ import {
   type SaveReport,
 } from './save'
 import { metNodeIds } from './progress'
+import { progressAtom, ZOOM_MAX, ZOOM_MIN, zoomAtom } from './state'
 
 type NodeIndex = Record<string, { sectionId: string; text: string }>
 
@@ -71,40 +73,6 @@ function linkify(line: string) {
       part
     ),
   )
-}
-function readProgress(): string[] {
-  try {
-    const stored = JSON.parse(localStorage.getItem('clannad:progress') || '[]')
-    if (!Array.isArray(stored)) return []
-    return stored.filter((value): value is string => typeof value === 'string')
-  } catch {
-    return []
-  }
-}
-function useProgress() {
-  // Start empty on both the server and the first client render so hydration is
-  // deterministic, then load the browser's saved progress after mounting.
-  const [value, setValue] = useState<string[]>([])
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    setValue(readProgress())
-    setReady(true)
-  }, [])
-  useEffect(() => {
-    if (!ready) return
-    try {
-      localStorage.setItem('clannad:progress', JSON.stringify(value))
-    } catch {
-      // Storage can be unavailable in private/embedded contexts.
-    }
-  }, [value, ready])
-  function toggle(key: string) {
-    setValue((old) => (old.includes(key) ? old.filter((k) => k !== key) : [...old, key]))
-  }
-  function replace(update: (old: string[]) => string[]) {
-    setValue(update)
-  }
-  return { value, toggle, replace }
 }
 function outcomeKind(choice: { outcome?: SteamOutcome | null }) {
   return choice.outcome?.kind ?? ''
@@ -305,7 +273,7 @@ export function Guide({
   const canGoBack = useCanGoBack()
   const canBack = hydrated && canGoBack
   const [pendingLang, setPendingLang] = useState<Lang | null>(null)
-  const [zoom, setZoomState] = useState(1)
+  const [zoom, setZoomAtom] = useAtom(zoomAtom)
   const [search, setSearch] = useState(''),
     [filter, setFilter] = useState(''),
     [menu, setMenu] = useState(false),
@@ -317,26 +285,23 @@ export function Guide({
   const [saveReport, setSaveReport] = useState<(SaveReport & { fileName: string }) | null>(null)
   const [saveError, setSaveError] = useState(false)
   const [saveBusy, setSaveBusy] = useState(false)
-  const { value, toggle, replace } = useProgress()
+  const [value, setValue] = useAtom(progressAtom)
 
-  useEffect(() => {
-    try {
-      const saved = Number(localStorage.getItem('clannad:zoom'))
-      if (Number.isFinite(saved) && saved >= 0.15 && saved <= 2) setZoomState(saved)
-    } catch {
-      // ignore storage errors
-    }
-  }, [])
+  function toggle(key: string) {
+    setValue((old) => (old.includes(key) ? old.filter((k) => k !== key) : [...old, key]))
+  }
 
-  const setZoom = useCallback((next: number) => {
-    const clamped = Math.min(2, Math.max(0.15, Math.round(next * 100) / 100))
-    setZoomState(clamped)
-    try {
-      localStorage.setItem('clannad:zoom', String(clamped))
-    } catch {
-      // ignore storage errors
-    }
-  }, [])
+  function replace(update: (old: string[]) => string[]) {
+    setValue(update)
+  }
+
+  const setZoom = useCallback(
+    (next: number) => {
+      const clamped = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
+      setZoomAtom(clamped)
+    },
+    [setZoomAtom],
+  )
 
   async function importSave(file: File) {
     if (!isSaveFileName(file.name)) {

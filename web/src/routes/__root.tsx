@@ -1,10 +1,12 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { Provider } from 'jotai'
 import type { ReactNode } from 'react'
 import { requestLanguage } from '../request-language'
 import '../style.css'
 
 export const Route = createRootRoute({
   loader: () => ({ lang: requestLanguage() }),
+  component: RootComponent,
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -34,6 +36,14 @@ export const Route = createRootRoute({
     </main>
   ),
 })
+
+function RootComponent() {
+  return (
+    <Provider>
+      <Outlet />
+    </Provider>
+  )
+}
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   const { lang } = Route.useLoaderData()
