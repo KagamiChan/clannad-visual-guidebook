@@ -27,11 +27,22 @@ export const Playground: Story = {}
 export const Variants: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-      {(['default', 'secondary', 'outline', 'ghost', 'mast', 'link'] as const).map((variant) => (
+      {(['default', 'secondary', 'outline', 'ghost', 'link'] as const).map((variant) => (
         <Button key={variant} variant={variant}>
           {variant}
         </Button>
       ))}
+      <div
+        style={{
+          padding: '8px 12px',
+          borderRadius: 8,
+          background: 'var(--bg-mast)',
+          display: 'inline-flex',
+          alignItems: 'center',
+        }}
+      >
+        <Button variant="mast">mast</Button>
+      </div>
     </div>
   ),
 }

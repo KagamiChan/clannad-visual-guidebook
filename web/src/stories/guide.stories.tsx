@@ -58,17 +58,15 @@ export const CommentBodyStory: Story = {
   render: (_args, { globals }) => {
     const lang = storyLocale(globals)
     return (
-      <div className="drawer" style={{
-        position: 'relative',
-        inset: 'auto',
-        width: 'min(420px, 100%)',
-        height: 'auto',
-        boxShadow: 'none',
-        border: '1px solid var(--border-soft)',
-        borderRadius: 12,
-      }}>
-        <small>April 21　 /　 Note 8</small>
-        <h2>{comment.title}</h2>
+      <div className="drawer w-[min(420px,100%)] rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-5 leading-[1.65]">
+        <small className="inline-flex items-center gap-1.5 text-[0.78rem] text-[var(--ink-muted)]">
+          <span>April 21</span>
+          <span aria-hidden="true">/</span>
+          <span>Note 8</span>
+        </small>
+        <h2 className="mt-1.5 mb-2 text-[1.22rem] leading-[1.3] font-bold tracking-[-0.01em] text-[#1a332b]">
+          {comment.title}
+        </h2>
         <CommentBody comment={comment} lang={lang} />
       </div>
     )

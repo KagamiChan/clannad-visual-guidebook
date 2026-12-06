@@ -18,6 +18,14 @@ export const Route = createRootRoute({
           'An interactive edition of the 2008 CLANNAD guide with routes, choices, conditions and progress tracking.',
       },
     ],
+    links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=IBM+Plex+Sans+SC:wght@400;500;600;700&display=swap',
+      },
+    ],
   }),
   shellComponent: RootDocument,
   notFoundComponent: () => (

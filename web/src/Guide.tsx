@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAtom } from 'jotai'
-import { BookOpen, Info, ListChecks, Menu, Search } from 'lucide-react'
+import { BookOpen, ChevronRight, Info, ListChecks, Menu, Search } from 'lucide-react'
 import {
   Link,
   useCanGoBack,
@@ -11,16 +11,20 @@ import {
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SideSheet } from '@/components/ui/sheet'
+import { cn } from '@/lib/utils'
 import type { Section, GraphNode } from './types'
 import { Chart } from './chart'
-import { CommentBody } from './comment-body'
+import { CommentBody, OptionEventSection } from './comment-body'
+import { GameMenu, outcomeKind } from './game-menu'
 import { GuideDialog } from './guide-dialog'
 import { RouteIcon } from './icons'
+import { buildOptionAttribution } from './option-events'
 import './style.css'
 import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
-import type { ManualData, SteamMenu, SteamOutcome, SteamPage } from './data'
+import type { ManualData, SteamPage } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
 import { manifest, sectionRoute } from './manifest'
+import { ProgressPanel, type LoadedSaveReport } from './progress-panel'
 import {
   applySaveImport,
   countOrbs,
@@ -28,8 +32,6 @@ import {
   isSaveFileName,
   parseSaveBuffer,
   setOrbCount,
-  type SaveFactKey,
-  type SaveReport,
 } from './save'
 import { metNodeIds } from './progress'
 import { progressAtom, ZOOM_MAX, ZOOM_MIN, zoomAtom } from './state'
@@ -66,190 +68,18 @@ const creditLogos = (assets.creditLogos ?? []).map(logo => ({
 function linkify(line: string) {
   return line.split(/(https?:\/\/[^\s]+)/g).map((part, index) =>
     /^https?:\/\//.test(part) ? (
-      <a key={index} href={part} target="_blank" rel="noreferrer">
+      <a
+        key={index}
+        href={part}
+        target="_blank"
+        rel="noreferrer"
+        className="break-words text-[#2d6a86] underline-offset-2 hover:underline"
+      >
         {part}
       </a>
     ) : (
       part
     ),
-  )
-}
-function outcomeKind(choice: { outcome?: SteamOutcome | null }) {
-  return choice.outcome?.kind ?? ''
-}
-
-function saveFactLabel(lang: Lang, key: SaveFactKey): string {
-  if (key === 'orbs') return m.ui_save_fact_orbs({}, { locale: lang })
-  if (key === 'master') return m.ui_save_fact_master({}, { locale: lang })
-  if (key === 'hit64') return m.ui_save_fact_hit64({}, { locale: lang })
-  if (key === 'savedAt') return m.ui_save_fact_saved_at({}, { locale: lang })
-  if (key === 'title') return m.ui_save_fact_title({}, { locale: lang })
-  return m.ui_save_fact_scene({}, { locale: lang })
-}
-
-function saveFactValue(lang: Lang, key: SaveFactKey, value: string): string {
-  if ((key === 'master' || key === 'hit64') && (value === 'true' || value === 'false')) {
-    return value === 'true'
-      ? m.ui_save_yes({}, { locale: lang })
-      : m.ui_save_no({}, { locale: lang })
-  }
-  return value
-}
-
-function GameMenu({
-  menus,
-  lang,
-  onNavigate,
-  onClose,
-  onRetry,
-  mode = 'current',
-}: {
-  menus: SteamMenu[]
-  lang: Lang
-  onNavigate: (nodeId: string) => void
-  onClose: () => void
-  onRetry: () => void
-  mode?: 'current' | 'referenced'
-}) {
-  const current = mode === 'current' ? menus.filter((menu) => menu.role === 'live-choice') : []
-  const historical =
-    mode === 'current' ? menus.filter((menu) => menu.role !== 'live-choice') : []
-  if (!menus.length) return null
-  function renderMenu(menu: SteamMenu, kindOfMenu: 'current' | 'historical' | 'referenced') {
-    const currentMenu = kindOfMenu === 'current'
-    const choices = [...menu.choices].sort((a, b) => a.index - b.index)
-    return (
-      <div className={'menu-block ' + kindOfMenu} key={menu.id}>
-        {menu.note && <p className="menu-note">{menu.note}</p>}
-        <ol className="menu-choices">
-          {choices.map((choice) => {
-            const kind = outcomeKind(choice)
-            const accessible = [
-              choice.text,
-              choice.extra ? m.ui_choice_extra({}, { locale: lang }) : '',
-              kind === 'exit' ? m.ui_choice_exit({}, { locale: lang }) : '',
-              kind === 'retry' ? m.ui_choice_retry({}, { locale: lang }) : '',
-              kind === 'conditional-retry'
-                ? m.ui_choice_conditional({}, { locale: lang })
-                : '',
-              choice.outcome?.text ?? '',
-            ]
-              .filter(Boolean)
-              .join(' · ')
-            return (
-              <li
-                className={'menu-choice' + (choice.extra ? ' extra' : '')}
-                key={choice.index}
-                aria-label={accessible}
-              >
-                <div className="menu-choice-text">
-                  <b aria-hidden="true">{choice.index + 1}.</b> <span>{choice.text}</span>
-                  {choice.extra && (
-                    <>
-                      {' '}
-                      <span className="menu-tag">{m.ui_choice_extra({}, { locale: lang })}</span>
-                    </>
-                  )}
-                  {kind === 'exit' && (
-                    <>
-                      {' '}
-                      <span className="menu-tag exit">{m.ui_choice_exit({}, { locale: lang })}</span>
-                    </>
-                  )}
-                  {kind === 'retry' && (
-                    <>
-                      {' '}
-                      <span className="menu-tag retry">{m.ui_choice_retry({}, { locale: lang })}</span>
-                    </>
-                  )}
-                  {kind === 'conditional-retry' && (
-                    <>
-                      {' '}
-                      <span className="menu-tag retry">{m.ui_choice_conditional({}, { locale: lang })}</span>
-                    </>
-                  )}
-                </div>
-                {choice.outcome && <small>{choice.outcome.text}</small>}
-                {currentMenu && (
-                  <span className="menu-actions">
-                    {choice.nodeId && (
-                      <button onClick={() => onNavigate(choice.nodeId!)}>
-                        {m.ui_choice_target({}, { locale: lang })}
-                      </button>
-                    )}
-                    {kind === 'retry' && (
-                      <button onClick={onRetry}>{m.ui_retry_menu({}, { locale: lang })}</button>
-                    )}
-                    {kind === 'conditional-retry' && (
-                      <button onClick={onRetry}>
-                        {m.ui_conditional_retry({}, { locale: lang })}
-                      </button>
-                    )}
-                    {kind === 'exit' && (
-                      <button onClick={onClose}>
-                        {m.ui_continue_chapter({}, { locale: lang })}
-                      </button>
-                    )}
-                  </span>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-        {!!menu.variants?.length && (
-          <details className="menu-variants" open>
-            <summary>{m.ui_variants_title({}, { locale: lang })}</summary>
-            <p>{menu.variantNote ?? m.ui_variant_reference({}, { locale: lang })}</p>
-            <ul>
-              {menu.variants.map((variant) => (
-                <li className={variant.active ? 'active' : ''} key={variant.id}>
-                  <strong>
-                    {variant.partner}
-                    {variant.active ? ' · ' + m.ui_variant_active({}, { locale: lang }) : ''}
-                  </strong>
-                  <ol>
-                    {[...variant.choices]
-                      .sort((a, b) => a.index - b.index)
-                      .map((choice) => (
-                        <li key={choice.serial ?? choice.index}>{choice.text}</li>
-                      ))}
-                  </ol>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </div>
-    )
-  }
-  if (mode === 'referenced')
-    return (
-      <section
-        className="game-menu referenced"
-        aria-label={m.ui_referenced_menu_title({}, { locale: lang })}
-      >
-        <h3>{m.ui_referenced_menu_title({}, { locale: lang })}</h3>
-        {menus.map((menu) => renderMenu(menu, 'referenced'))}
-      </section>
-    )
-  return (
-    <>
-      {current.length > 0 && (
-        <section
-          className="game-menu current"
-          aria-label={m.ui_game_menu_title({}, { locale: lang })}
-        >
-          <h3>{m.ui_game_menu_title({}, { locale: lang })}</h3>
-          {current.map((menu) => renderMenu(menu, 'current'))}
-        </section>
-      )}
-      {historical.length > 0 && (
-        <details className="game-menu historical">
-          <summary>{m.ui_historical_menu_title({}, { locale: lang })}</summary>
-          {historical.map((menu) => renderMenu(menu, 'historical'))}
-        </details>
-      )}
-    </>
   )
 }
 export function Guide({
@@ -282,7 +112,7 @@ export function Guide({
   const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
-  const [saveReport, setSaveReport] = useState<(SaveReport & { fileName: string }) | null>(null)
+  const [saveReport, setSaveReport] = useState<LoadedSaveReport | null>(null)
   const [saveError, setSaveError] = useState(false)
   const [saveBusy, setSaveBusy] = useState(false)
   const [value, setValue] = useAtom(progressAtom)
@@ -434,6 +264,14 @@ export function Guide({
 
   const n = data?.nodes.find((node) => node.id === focus)
   const c = n?.comment
+  const optionAttribution = useMemo(
+    () => (data ? buildOptionAttribution(data) : null),
+    [data],
+  )
+  const attributedOptionGroups = n ? (optionAttribution?.optionGroupsByNode.get(n.id) ?? []) : []
+  const parentUnmatchedGroups = n
+    ? (optionAttribution?.unmatchedGroupsByParent.get(n.id) ?? [])
+    : []
   const met = useMemo(
     () => (data ? metNodeIds(data.sectionId, data.nodes, value) : []),
     [data, value],
@@ -504,27 +342,45 @@ export function Guide({
   }
 
   return (
-    <div className="app">
-      <a className="skip-link" href="#main">
+    <div className="app grid h-dvh grid-cols-[248px_minmax(0,1fr)] grid-rows-[62px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(365px,34vw)] max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:grid-rows-[104px_minmax(0,1fr)]">
+      <a
+        className="skip-link fixed top-2 left-2 z-50 -translate-y-[200%] rounded border border-[#c5cfc1] bg-[#fffdf2] px-3 py-[7px] text-[#233b31] no-underline focus:translate-y-0"
+        href="#main"
+      >
         {m.ui_skip({}, { locale: lang })}
       </a>
-      <header className="mast">
+      <header className="mast z-[4] col-span-full flex items-center gap-5 border-b border-[#d6ad56]/35 bg-[linear-gradient(180deg,#23473d_0%,var(--bg-mast)_100%)] px-6 text-[#fffdf2] shadow-[0_2px_10px_rgba(18,40,33,0.14)] max-[760px]:h-[104px] max-[760px]:flex-wrap max-[760px]:content-center max-[760px]:gap-x-2 max-[760px]:gap-y-1.5 max-[760px]:px-2.5 max-[760px]:py-1.5">
         <Button
           variant="mast"
           size="sm"
-          className="menu"
+          className="menu hidden max-[760px]:inline-flex max-[760px]:px-1.5 max-[760px]:py-1 max-[760px]:text-[0.78rem]"
           onClick={() => setMenu(!menu)}
           aria-expanded={menu}
         >
           <Menu size={16} strokeWidth={2} aria-hidden="true" />
           <span>{m.ui_menu({}, { locale: lang })}</span>
         </Button>
-        <Link to="/" className="brand">
-          CLANNAD <span>{m.ui_brand_subtitle({}, { locale: lang })}</span>
+        <Link
+          to="/"
+          className="brand whitespace-nowrap font-[Georgia,serif] text-[1.65rem] font-semibold tracking-[0.08em] no-underline max-[760px]:text-[1.05rem]"
+        >
+          CLANNAD{' '}
+          <span className="text-[0.85rem] tracking-[0.14em] max-[760px]:hidden">
+            {m.ui_brand_subtitle({}, { locale: lang })}
+          </span>
         </Link>
-        <div className="search" role="search">
-          <Search className="search-ico" size={15} strokeWidth={2} aria-hidden="true" />
+        <div
+          className="search relative ml-auto w-[min(330px,35vw)] max-[760px]:order-10 max-[760px]:ml-0 max-[760px]:w-full max-[760px]:min-w-0 max-[760px]:flex-[1_1_100%]"
+          role="search"
+        >
+          <Search
+            className="search-ico pointer-events-none absolute top-1/2 left-[0.72rem] -translate-y-1/2 text-[#c8d8c5]"
+            size={15}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
           <input
+            className="w-full rounded-md border border-[#698577] bg-[#335749] py-[0.48rem] pr-[0.8rem] pl-[2.15rem] text-white placeholder:text-[#d2ddcc] max-[760px]:py-[0.42rem] max-[760px]:pr-[0.7rem] max-[760px]:pl-[2.05rem] max-[760px]:text-[0.8rem]"
             aria-label={m.ui_search_label({}, { locale: lang })}
             placeholder={m.ui_search_placeholder({}, { locale: lang })}
             value={search}
@@ -534,17 +390,21 @@ export function Guide({
             }}
           />
           {terms.length > 0 && (
-            <div className="results">
+            <div className="results absolute top-full right-0 max-h-[65dvh] w-[max(100%,285px)] overflow-auto border border-[#bfccbd] bg-[#fffef8] p-[0.55rem] text-[#233b31] shadow-[0_12px_30px_#17392630]">
               {searchLoading || (!docs && !searchError) ? (
-                <p className="search-status" role="status" aria-live="polite">
+                <p
+                  className="search-status mx-[0.3rem] my-[0.6rem] text-[0.85rem] text-[#6a796b]"
+                  role="status"
+                  aria-live="polite"
+                >
                   {m.ui_search_index_loading({}, { locale: lang })}
                 </p>
               ) : searchError ? (
-                <p className="empty" role="alert">
+                <p className="empty mx-[0.3rem] my-[0.6rem] text-[0.85rem] text-[#6a796b]" role="alert">
                   {m.ui_search_index_error({}, { locale: lang })}
                 </p>
               ) : (
-                <small role="status" aria-live="polite">
+                <small className="block text-[0.73rem] tracking-[0.07em]" role="status" aria-live="polite">
                   {m.ui_results_count({ count: matched.length }, { locale: lang })}
                   {matched.length > results.length
                     ? m.ui_results_cap({ count: results.length }, { locale: lang })
@@ -552,24 +412,30 @@ export function Guide({
                 </small>
               )}
               {docs && matched.length === 0 && (
-                <p className="empty">{m.ui_no_results({}, { locale: lang })}</p>
+                <p className="empty mx-[0.3rem] my-[0.6rem] text-[0.85rem] text-[#6a796b]">
+                  {m.ui_no_results({}, { locale: lang })}
+                </p>
               )}
               {results.map((r) => (
                 <button
                   key={r.sectionId + '/' + r.nodeId}
+                  className="block w-full rounded-none border-0 border-b border-[#e4e9db] bg-transparent px-2 py-1.5 text-left text-[#233b31] hover:bg-[#ecefdf]"
                   onClick={() => navigateTo(r.sectionId, r.nodeId)}
                 >
-                  <span className="result-text">{r.text}</span>
-                  <small>{r.sectionTitle}</small>
+                  <span className="result-text line-clamp-2">{r.text}</span>
+                  <small className="block text-[0.73rem] tracking-[0.07em] text-muted-foreground">
+                    {r.sectionTitle}
+                  </small>
                 </button>
               ))}
             </div>
           )}
         </div>
-        <label className="lang">
+        <label className="lang flex items-center">
           <span className="sr-only">{m.ui_language({}, { locale: lang })}</span>
           <NativeSelect
             tone="mast"
+            className="max-[760px]:max-w-[5.2rem] max-[760px]:px-1 max-[760px]:py-1 max-[760px]:text-[0.72rem] [&_option]:bg-[#fffef8] [&_option]:text-[#233b31]"
             aria-label={m.ui_language({}, { locale: lang })}
             value={pendingLang ?? lang}
             disabled={!!pendingLang}
@@ -584,7 +450,7 @@ export function Guide({
         </label>
         <Button
           variant="mast"
-          className="guide-help-btn mast-btn"
+          className="guide-help-btn mast-btn whitespace-nowrap max-[760px]:px-1.5 max-[760px]:py-1 max-[760px]:text-[0.78rem]"
           aria-expanded={guideOpen}
           aria-haspopup="dialog"
           onClick={() => {
@@ -597,7 +463,7 @@ export function Guide({
         </Button>
         <Button
           variant="mast"
-          className="mast-btn progress-btn"
+          className="mast-btn progress-btn whitespace-nowrap max-[760px]:px-1.5 max-[760px]:py-1 max-[760px]:text-[0.78rem]"
           onClick={() => {
             setProgress(!progress)
             setMenu(false)
@@ -608,34 +474,78 @@ export function Guide({
           <span>{m.ui_progress({}, { locale: lang })}</span>
         </Button>
       </header>
-      <aside className={'nav ' + (menu ? 'open' : '')} aria-label={m.ui_routes({}, { locale: lang })}>
-        <h2>{m.ui_routes({}, { locale: lang })}</h2>
-        {manifest.routes.map((r) => (
-          <details key={r.id} open={r.id === (data?.route || 'public') || undefined}>
-            <summary>
-              <RouteIcon routeId={r.id} size={20} />
-              <span>{lookup(r.labelId, r.label)}</span>
-            </summary>
-            {r.sections.map((s) => (
-              <Link
-                key={s.sectionId}
-                to="/guide/$route/$page"
-                params={sectionRoute(s.sectionId)}
-                aria-current={s.sectionId === currentSection ? 'page' : undefined}
-                onClick={() => {
-                  setSearch('')
-                  setMenu(false)
-                  setProgress(false)
-                  setGuideOpen(false)
-                }}
-              >
-                {lookup(s.titleId, s.title || s.sectionId)}
-              </Link>
-            ))}
-          </details>
-        ))}
+      <aside
+        className={cn(
+          'nav flex flex-col gap-0.5 overflow-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] px-3 py-4 max-[760px]:hidden',
+          menu &&
+            'open max-[760px]:fixed max-[760px]:top-[104px] max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:z-[4] max-[760px]:flex max-[760px]:w-[min(80vw,280px)] max-[760px]:shadow-[4px_0_20px_#253d3733]',
+        )}
+        aria-label={m.ui_routes({}, { locale: lang })}
+      >
+        <h2 className="mt-0 mb-2 ml-2 text-[0.72rem] font-semibold tracking-[0.18em] uppercase text-[var(--ink-muted)]">
+          {m.ui_routes({}, { locale: lang })}
+        </h2>
+        {manifest.routes.map((r) =>
+          r.sections.length === 1 ? (
+            <Link
+              key={r.id}
+              to="/guide/$route/$page"
+              params={sectionRoute(r.sections[0].sectionId)}
+              aria-current={r.sections[0].sectionId === currentSection ? 'page' : undefined}
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] font-medium text-[var(--ink-primary)] no-underline transition-colors hover:bg-[#e5eadb] aria-[current=page]:border-l-[3px] aria-[current=page]:border-[var(--accent-pine)] aria-[current=page]:bg-[#dce6d2] aria-[current=page]:font-semibold aria-[current=page]:text-[#163329]"
+              onClick={() => {
+                setSearch('')
+                setMenu(false)
+                setProgress(false)
+                setGuideOpen(false)
+              }}
+            >
+              <RouteIcon routeId={r.id} size={19} className="shrink-0" />
+              <span className="truncate">{lookup(r.labelId, r.label)}</span>
+            </Link>
+          ) : (
+            <details
+              className="group"
+              key={r.id}
+              open={r.id === (data?.route || 'public') || undefined}
+            >
+              <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[#e5eadb]">
+                <RouteIcon routeId={r.id} size={19} className="shrink-0" />
+                <span className="truncate">{lookup(r.labelId, r.label)}</span>
+                <span className="ml-auto rounded-full bg-[#e2e7d7] px-1.5 py-px text-[10px] font-medium text-[#546658]">
+                  {r.sections.length}
+                </span>
+                <ChevronRight
+                  size={14}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--ink-muted)] transition-transform duration-150 group-open:rotate-90"
+                />
+              </summary>
+              <div className="my-1 ml-[19px] flex flex-col gap-0.5 border-l border-[#cfd8c6] pl-2.5">
+                {r.sections.map((s) => (
+                  <Link
+                    key={s.sectionId}
+                    to="/guide/$route/$page"
+                    params={sectionRoute(s.sectionId)}
+                    aria-current={s.sectionId === currentSection ? 'page' : undefined}
+                    className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.84rem] text-[#354c42] no-underline transition-colors hover:bg-[#e5eadb] aria-[current=page]:bg-[#dce6d2] aria-[current=page]:font-semibold aria-[current=page]:text-[#163329]"
+                    onClick={() => {
+                      setSearch('')
+                      setMenu(false)
+                      setProgress(false)
+                      setGuideOpen(false)
+                    }}
+                  >
+                    {lookup(s.titleId, s.title || s.sectionId)}
+                  </Link>
+                ))}
+              </div>
+            </details>
+          ),
+        )}
         <Link
-          className="about-link"
+          className="about-link mt-auto flex items-center gap-2 border-t border-[var(--border-soft)] px-2.5 pt-3 pb-1 text-[0.82rem] text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-primary)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--ink-primary)]"
           to="/about"
           aria-current={isAbout ? 'page' : undefined}
           onClick={() => {
@@ -649,11 +559,15 @@ export function Guide({
           <span>{m.ui_about_title({}, { locale: lang })}</span>
         </Link>
       </aside>
-      <main className="book" id="main">
+      <main className="book flex min-h-0 min-w-0 flex-col" id="main">
         {isAbout ? (
-          <article className="about">
-            <h1 id="entry-about">{m.ui_about_title({}, { locale: lang })}</h1>
-            <h2>{m.ui_credits({}, { locale: lang })}</h2>
+          <article className="about max-w-[52rem] overflow-auto px-[clamp(1.2rem,6vw,5.5rem)] pt-[2.2rem] pb-12 leading-[1.85]">
+            <h1 id="entry-about" className="mt-0 mb-1.5 text-[1.65rem] font-semibold text-[var(--ink-primary)]">
+              {m.ui_about_title({}, { locale: lang })}
+            </h1>
+            <h2 className="mt-[1.4rem] mb-3 border-b border-[var(--border-soft)] pb-1.5 text-[1.05rem] font-semibold text-[var(--ink-muted)]">
+              {m.ui_credits({}, { locale: lang })}
+            </h2>
             {about?.credits && (
               <div className="credits" id={'entry-' + about.credits.id}>
                 {creditLines.map((line, index) => {
@@ -662,13 +576,14 @@ export function Guide({
                   )
                   for (const logo of logos) placedCreditLogos.add(logo.key)
                   return (
-                    <p key={index}>
+                    <p key={index} className="my-[0.28rem] whitespace-pre-wrap">
                       {linkify(line)}
                       {logos.length > 0 && (
-                        <span className="credit-logos">
+                        <span className="credit-logos ml-2.5 inline-flex gap-2 align-middle">
                           {logos.map((logo) => (
                             <img
                               key={logo.key}
+                              className="h-7 w-auto"
                               src={logo.src}
                               alt={creditLogoAlt[logo.key as keyof typeof creditLogoAlt]}
                             />
@@ -683,16 +598,25 @@ export function Guide({
           </article>
         ) : data ? (
           <>
-            <div className="chapter">
-              <div className="chapter-title">
-                <small className="chapter-eyebrow">
-                  {branch && <RouteIcon routeId={branch.id} size={18} />}
+            <div className="chapter rapeseed-banner flex items-center justify-between gap-4 border-b border-[#c3cdb9] px-7 py-4 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3">
+              <div className="chapter-title min-w-0">
+                <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.75rem] font-medium tracking-[0.04em] text-[var(--ink-muted)] max-[760px]:text-[11px]">
+                  {branch && <RouteIcon routeId={branch.id} size={17} />}
                   <span>{branch ? routeLabel(lang, branch.id) : ''}</span>
                 </small>
-                <h1>{data.title}</h1>
-                <p lang="en">{data.subtitle}</p>
+                <h1 className="my-0.5 text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.22] font-bold tracking-[-0.015em] text-[#1a332b]">
+                  {data.title}
+                </h1>
+                {data.subtitle && (
+                  <p
+                    className="m-0 text-[0.84rem] font-medium tracking-[0.03em] text-[#556a5a] max-[760px]:text-[0.78rem]"
+                    lang="en"
+                  >
+                    {data.subtitle}
+                  </p>
+                )}
               </div>
-              <div className="tools">
+              <div className="tools flex flex-wrap items-center gap-2 rounded-lg border border-[#cbd3c2]/75 bg-[#fffef9]/80 px-2.5 py-1.5 backdrop-blur-sm">
                 {canBack && (
                   <Button
                     variant="outline"
@@ -765,160 +689,61 @@ export function Guide({
           onClose={close}
         >
           {progress ? (
-            <>
-              <small>{m.ui_progress({}, { locale: lang })}</small>
-              <h2>{m.ui_progress_title({}, { locale: lang })}</h2>
-              <p>
-                {m.ui_progress_count(
-                  { count: value.filter((k) => k.startsWith('p')).length },
-                  { locale: lang },
-                )}
-              </p>
-              <section className="save-import">
-                <h3>{m.ui_save_import_title({}, { locale: lang })}</h3>
-                <p>{m.ui_save_import_hint({}, { locale: lang })}</p>
-                <label className="save-file">
-                  <span>{m.ui_save_import_button({}, { locale: lang })}</span>
-                  <input
-                    type="file"
-                    accept=".sav"
-                    aria-label={m.ui_save_import_button({}, { locale: lang })}
-                    disabled={saveBusy}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0]
-                      event.target.value = ''
-                      if (file) void importSave(file)
-                    }}
-                  />
-                </label>
-                {saveBusy && (
-                  <p className="save-status" role="status">
-                    {m.ui_save_import_reading({}, { locale: lang })}
-                  </p>
-                )}
-                {saveError && (
-                  <p className="save-error" role="alert">
-                    {m.ui_save_import_error({}, { locale: lang })}
-                  </p>
-                )}
-                {saveReport && (
-                  <div
-                    className="save-result"
-                    data-kind={saveReport.kind}
-                    data-file={saveReport.fileName}
-                  >
-                    <h4>{m.ui_save_import_result({}, { locale: lang })}</h4>
-                    <p className="save-file-name">
-                      {m.ui_save_import_file({}, { locale: lang })}: {saveReport.fileName}
-                    </p>
-                    <p className="save-kind">
-                      {saveReport.kind === 'global'
-                        ? m.ui_save_import_kind_global({}, { locale: lang })
-                        : m.ui_save_import_kind_slot({}, { locale: lang })}
-                    </p>
-                    <dl className="save-facts">
-                      {saveReport.facts.map((fact) => (
-                        <div key={fact.key} data-fact={fact.key} data-value={fact.value}>
-                          <dt>{saveFactLabel(lang, fact.key)}</dt>
-                          <dd>{saveFactValue(lang, fact.key, fact.value)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <h5>{m.ui_save_import_applied({}, { locale: lang })}</h5>
-                    {saveReport.import.inspectOnly ? (
-                      <p>{m.ui_save_import_inspect_only({}, { locale: lang })}</p>
-                    ) : (
-                      <>
-                        {saveReport.import.orbs !== undefined && (
-                          <p>
-                            {m.ui_save_import_applied_orbs(
-                              { count: saveReport.import.orbs },
-                              { locale: lang },
-                            )}
-                          </p>
-                        )}
-                        {saveReport.import.events.map((event) => (
-                          <p key={event}>
-                            {m.ui_save_import_applied_event(
-                              { event: lookup('event.' + event + '.label', event) },
-                              { locale: lang },
-                            )}
-                          </p>
-                        ))}
-                        {saveReport.import.orbs === undefined &&
-                          saveReport.import.events.length === 0 && (
-                            <p>{m.ui_save_import_none({}, { locale: lang })}</p>
-                          )}
-                        <p className="save-note">
-                          {m.ui_save_import_merge_note({}, { locale: lang })}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                )}
-              </section>
-              <section>
-                <h3>{m.ui_light_orbs({}, { locale: lang })}</h3>
-                <label className="orb-count">
-                  <span>{m.ui_light_orbs_count_label({}, { locale: lang })}</span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={13}
-                    step={1}
-                    value={orbCount}
-                    aria-label={m.ui_light_orbs_count_label({}, { locale: lang })}
-                    aria-describedby="orb-count-hint"
-                    onChange={(event) => {
-                      const next = Number(event.currentTarget.value)
-                      if (Number.isFinite(next)) replace((old) => setOrbCount(old, next))
-                    }}
-                  />
-                  <span aria-hidden="true">/ 13</span>
-                </label>
-                <p className="orb-count-hint" id="orb-count-hint">
-                  {m.ui_light_orbs_count_hint({}, { locale: lang })}
-                </p>
-              </section>
-              <section>
-                <h3>{m.ui_special_events({}, { locale: lang })}</h3>
-                {marks.map((mark) => (
-                  <label className="check" key={mark}>
-                    <input
-                      type="checkbox"
-                      checked={value.includes(mark)}
-                      onChange={() => toggle(mark)}
-                    />
-                    {lookup('event.' + mark + '.label', mark)}
-                  </label>
-                ))}
-              </section>
-            </>
+            <ProgressPanel
+              lang={lang}
+              visitedCount={value.filter((k) => k.startsWith('p')).length}
+              orbCount={orbCount}
+              onOrbCountChange={(next) => replace((old) => setOrbCount(old, next))}
+              marks={marks}
+              checkedKeys={value}
+              onToggleEvent={toggle}
+              saveBusy={saveBusy}
+              saveError={saveError}
+              saveReport={saveReport}
+              onImportSave={importSave}
+            />
           ) : (
             n && (
               <>
-                <small>
-                  {data?.title}
-                  {c ? '　 /　' + m.ui_note_label({ number: c.number }, { locale: lang }) : ''}
+                <small className="drawer-eyebrow inline-flex items-center gap-1.5 text-[0.78rem] text-[var(--ink-muted)]">
+                  <span>{data?.title}</span>
+                  {c && (
+                    <>
+                      <span aria-hidden="true">/</span>
+                      <span>{m.ui_note_label({ number: c.number }, { locale: lang })}</span>
+                    </>
+                  )}
                 </small>
-                <h2 id="drawer-title">{c?.title ? c.title : localizedText(n)}</h2>
+                <h2
+                  id="drawer-title"
+                  className="mt-1.5 mb-2 text-[1.22rem] leading-[1.3] font-bold tracking-[-0.01em] text-[#1a332b]"
+                >
+                  {c?.title ? c.title : localizedText(n)}
+                </h2>
                 {c?.title && c.title !== localizedText(n) && (
-                  <p>
+                  <p className="mt-0 mb-2.5 inline-flex max-w-full rounded-md border border-[#dde3d4] bg-[#f4f6ee] px-2.5 py-1 text-[0.8rem] text-[#4c6153]">
                     <span>{n.text}</span>
                   </p>
                 )}
-                <label className="check">
+                <label
+                  className={cn(
+                    'check my-2.5 flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-[0.85rem] font-medium transition-colors',
+                    value.includes(n.id)
+                      ? 'border-[#9ec2a4] bg-[#edf6eb] text-[#1c4b2b]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[#f2f5eb]',
+                  )}
+                >
                   <input
                     type="checkbox"
+                    className="h-[15px] w-[15px] shrink-0 accent-[#2f5e4e]"
                     checked={value.includes(n.id)}
                     onChange={() => toggle(n.id)}
                   />
-                  {m.ui_walked_node({}, { locale: lang })}
+                  <span>{m.ui_walked_node({}, { locale: lang })}</span>
                 </label>
                 {parentRetry && (
                   <button
-                    className="retry-parent"
+                    className="retry-parent my-2 inline-flex items-center rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm hover:bg-[#ecefdf]"
                     onClick={() => navigateTo(data!.sectionId, parentRetry.menu.parentId)}
                   >
                     {parentRetry.kind === 'conditional-retry'
@@ -927,19 +752,31 @@ export function Guide({
                   </button>
                 )}
                 {scriptNoteText && (
-                  <section className="script-note">
-                    <h3>{m.ui_script_note_title({}, { locale: lang })}</h3>
-                    <p>{scriptNoteText}</p>
+                  <section className="script-note my-3.5 rounded border-l-[3px] border-[#8a6b39] bg-[#fff8e8] px-3 py-2">
+                    <h3 className="mb-1 flex flex-wrap items-baseline gap-1.5 text-[0.95rem] font-semibold text-[#6b5129]">
+                      {m.ui_script_note_title({}, { locale: lang })}
+                    </h3>
+                    <p className="m-0 text-[0.86rem] leading-[1.6] whitespace-pre-line text-[#4f4739]">
+                      {scriptNoteText}
+                    </p>
                   </section>
                 )}
-                {c && <CommentBody comment={c} lang={lang} />}
+                {c && (
+                  <CommentBody comment={c} lang={lang} optionGroups={parentUnmatchedGroups} />
+                )}
+                {attributedOptionGroups.length > 0 && (
+                  <OptionEventSection groups={attributedOptionGroups} lang={lang} />
+                )}
                 {n.asideNotes?.map((note) => (
-                  <p key={note}>
+                  <p key={note} className="mt-0 mb-2.5 text-[0.9rem] whitespace-pre-line">
                     <span>{note}</span>
                   </p>
                 ))}
                 {n.attachedTo && (
-                  <button onClick={() => navigateTo(data!.sectionId, n.attachedTo!)}>
+                  <button
+                    className="my-2 inline-flex items-center rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm hover:bg-[#ecefdf]"
+                    onClick={() => navigateTo(data!.sectionId, n.attachedTo!)}
+                  >
                     {m.ui_locate_attached({}, { locale: lang })}
                   </button>
                 )}
@@ -950,7 +787,7 @@ export function Guide({
                     nodeText && nodeText !== secName ? nodeText + ' · ' + secName : secName
                   return (
                     <button
-                      className="jump"
+                      className="jump my-3 block rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-left text-sm hover:bg-[#ecefdf]"
                       key={i}
                       onClick={() => navigateTo(j.target.sectionId, j.target.nodeId)}
                     >
@@ -978,7 +815,7 @@ export function Guide({
                   />
                 )}
                 {!referencedMenus.length && !!selectedSteam?.menuRefs?.length && (
-                  <p className="referenced-missing">
+                  <p className="referenced-missing my-3 rounded-[5px] border border-dashed border-[#c9bda6] bg-[#fffaf0] px-2.5 py-[0.45rem] text-[0.78rem] text-[#6b5b40]">
                     {m.ui_referenced_menu_missing({}, { locale: lang })}{' '}
                     <code>{selectedSteam.menuRefs.join(', ')}</code>
                   </p>

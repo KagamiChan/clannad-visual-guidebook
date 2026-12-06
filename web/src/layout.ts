@@ -201,7 +201,7 @@ export function measureCardHeight(
     badgeRows = 1
     let rowWidth = 0
     for (const badge of content.badges) {
-      const badgeWidth = Math.min(inner, measure(badge, 11, 500) + 12)
+      const badgeWidth = Math.min(inner, measure(badge, 11, 500) + 22)
       if (rowWidth === 0) rowWidth = badgeWidth
       else if (rowWidth + 4 + badgeWidth <= inner) rowWidth += 4 + badgeWidth
       else {
@@ -231,7 +231,7 @@ export function measureCardHeight(
   height += metaLines * 14.5 + titleLines * 20.5
   let children = metaLines ? 2 : 1
   if (badgeRows) {
-    height += badgeRows * 19
+    height += badgeRows * 19 + (badgeRows - 1) * 4
     children += 1
   }
   for (const lines of asides) {

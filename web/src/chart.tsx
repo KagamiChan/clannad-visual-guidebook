@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
-import { m, type Lang } from './i18n'
+import { coreValue, m, type Lang } from './i18n'
 import { FlowchartNodeCard } from './flowchart-node-card'
+import { buildOptionAttribution, hasRemainingCommentBody } from './option-events'
 import {
   computeLayout,
   roundedPath,
@@ -135,7 +136,7 @@ export function Chart({
       const key = weight + '|' + fontPx + '|' + text
       const cached = cache.get(key)
       if (cached !== undefined) return cached
-      context.font = `${weight} ${fontPx}px 'Source Sans 3', 'Microsoft YaHei', system-ui, sans-serif`
+      context.font = `${weight} ${fontPx}px 'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, sans-serif`
       const width = context.measureText(text).width
       cache.set(key, width)
       return width
@@ -158,6 +159,9 @@ export function Chart({
     }
   }, [])
 
+  const attribution = useMemo(() => buildOptionAttribution(data), [data])
+  const nodeEvents = attribution.eventMarksByNode
+
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
       const badges = (node.routeBadges ?? []).map((badge) => {
@@ -170,15 +174,24 @@ export function Chart({
               : m.ui_untrigger({}, { locale: lang })
         return prefix + (badge.label || fallback)
       })
+      const eventLabels = (nodeEvents.get(node.id) ?? []).map(
+        (mark) => '★ ' + coreValue(lang, 'event.' + mark + '.label', mark),
+      )
       const asides = node.asideNotes ?? []
       const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
+      const showComment = hasRemainingCommentBody(
+        node,
+        attribution.unmatchedGroupsByParent.get(node.id) ?? [],
+      )
       const actions = [
-        ...(node.comment ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number] : []),
+        ...(showComment && node.comment
+          ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number]
+          : []),
         ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jumpLabel(jump) + ' ↗')),
       ]
-      return { meta: '', title: textOf(node), badges, asides, actions }
+      return { meta: '', title: textOf(node), badges: [...badges, ...eventLabels], asides, actions }
     },
-    [lang, textOf, jumpLabel],
+    [lang, textOf, jumpLabel, nodeEvents, attribution],
   )
 
   const layout = useMemo(() => {
@@ -257,11 +270,14 @@ export function Chart({
     })
   }
 
+  const zoomBtnClass =
+    'inline-flex items-center justify-center gap-1 rounded-md border-0 bg-transparent px-2 py-[0.34rem] transition-colors hover:bg-[#e9eee0]'
+
   if (!layout) return <p role="alert">{m.ui_load_failed({}, { locale: lang })}</p>
   return (
-    <div className="chart-shell" data-engine="custom">
+    <div className="chart-shell relative min-h-0 flex-1" data-engine="custom">
       <div
-        className="viewport"
+        className="viewport size-full cursor-grab overflow-auto overscroll-contain bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]"
         ref={pane}
         aria-label={m.ui_chart_aria({}, { locale: lang })}
         tabIndex={0}
@@ -300,14 +316,19 @@ export function Chart({
           }}
         >
           <div
-            className="canvas"
+            className="canvas absolute top-[18px] left-[28px] origin-top-left"
             style={{
               width: layout.width,
               height: layout.height,
               transform: 'scale(' + zoom + ')',
             }}
           >
-            <svg width={layout.width} height={layout.height} aria-hidden="true">
+            <svg
+              className="pointer-events-none absolute inset-0 overflow-visible"
+              width={layout.width}
+              height={layout.height}
+              aria-hidden="true"
+            >
               <defs>
                 <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                   <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#7c9385" />
@@ -341,7 +362,11 @@ export function Chart({
                         : undefined
                     }
                     d={edge.d}
-                    className={highlighted ? 'edge-path is-highlighted' : 'edge-path'}
+                    className={
+                      (highlighted ? 'edge-path is-highlighted' : 'edge-path') +
+                      ' transition-[stroke,stroke-width] duration-150'
+                    }
+                    shapeRendering="geometricPrecision"
                     stroke={highlighted ? '#c17a25' : labelEdge ? '#a07a4a' : '#7c9385'}
                     strokeDasharray={labelEdge ? '4 4' : undefined}
                     strokeWidth={highlighted ? '2.2' : '1.65'}
@@ -363,6 +388,10 @@ export function Chart({
               const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
               const isVisited = visited.includes(node.id)
               const isMet = met.includes(node.id)
+              const showComment = hasRemainingCommentBody(
+                node,
+                attribution.unmatchedGroupsByParent.get(node.id) ?? [],
+              )
               return (
                 <FlowchartNodeCard
                   key={node.id}
@@ -378,14 +407,15 @@ export function Chart({
                     !(node.routeBadges ?? []).some((badge) => badge.key === filter)
                   }
                   badges={node.routeBadges}
+                  events={nodeEvents.get(node.id)}
                   asideNotes={node.asideNotes}
-                  commentNumber={node.comment?.number}
+                  commentNumber={showComment ? node.comment?.number : undefined}
                   jumps={(node.jumps ?? []).map((jump) => ({
                     label: jumpLabel(jump),
                     onJump: () => onJump(jump),
                   }))}
                   onPrimary={primary}
-                  onComment={node.comment ? () => onSelect(node) : undefined}
+                  onComment={showComment && node.comment ? () => onSelect(node) : undefined}
                   onMouseEnter={() => setHovered(node.id)}
                   onMouseLeave={() => setHovered((cur) => (cur === node.id ? '' : cur))}
                   style={{
@@ -408,8 +438,9 @@ export function Chart({
           </div>
         </div>
       </div>
-      <div className="zoom">
+      <div className="zoom absolute bottom-5 left-[18px] flex items-center gap-1 rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 px-[7px] py-[5px] text-[0.82rem] shadow-[var(--shadow-float)] backdrop-blur-md">
         <button
+          className={zoomBtnClass}
           aria-label={m.ui_zoom_out({}, { locale: lang })}
           onClick={() => {
             const prev = [...ZOOM_STOPS].reverse().find((s) => s < zoom - 0.01)
@@ -419,13 +450,14 @@ export function Chart({
           <ZoomOut size={15} strokeWidth={2} aria-hidden="true" />
         </button>
         <button
-          className="zoom-reset"
+          className={'zoom-reset ' + zoomBtnClass}
           title="100%"
           onClick={() => onZoomChange(1)}
         >
           {Math.round(zoom * 100)}%
         </button>
         <button
+          className={zoomBtnClass}
           aria-label={m.ui_zoom_in({}, { locale: lang })}
           onClick={() => {
             const next = ZOOM_STOPS.find((s) => s > zoom + 0.01)
@@ -435,7 +467,7 @@ export function Chart({
           <ZoomIn size={15} strokeWidth={2} aria-hidden="true" />
         </button>
         <button
-          className="zoom-fit"
+          className={'zoom-fit ' + zoomBtnClass}
           onClick={() => {
             const element = pane.current
             if (element)
@@ -453,7 +485,7 @@ export function Chart({
         </button>
       </div>
       <div
-        className="minimap"
+        className="minimap absolute right-4 bottom-4 z-[2] h-[142px] w-[186px] cursor-crosshair touch-none rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#c17a25] max-[760px]:right-2.5 max-[760px]:bottom-2.5 max-[760px]:h-[104px] max-[760px]:w-[132px]"
         role="group"
         aria-label={m.ui_minimap_label({}, { locale: lang })}
         tabIndex={0}
@@ -491,6 +523,7 @@ export function Chart({
       >
         <svg
           ref={minimap}
+          className="block size-full rounded-[5px]"
           viewBox={'0 0 ' + layout.width + ' ' + layout.height}
           preserveAspectRatio="none"
           aria-hidden="true"
@@ -526,6 +559,10 @@ export function Chart({
             y={view.y}
             width={view.width}
             height={view.height}
+            fill="#c1873922"
+            stroke="#b06f1f"
+            strokeWidth="1.6"
+            vectorEffect="non-scaling-stroke"
           />
         </svg>
       </div>
