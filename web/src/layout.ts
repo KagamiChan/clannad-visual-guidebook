@@ -224,7 +224,9 @@ export function measureCardHeight(
     actionRows = 1
     let rowWidth = 0
     for (const action of content.actions) {
-      const actionWidth = Math.min(inner, measure(action, 11, 500) + 16)
+      // Action pills render an 11px icon, a 4px gap, 8px side padding and a
+      // 1px border around the measured label (33px of chrome in total).
+      const actionWidth = Math.min(inner, measure(action, 11, 500) + 33)
       if (rowWidth === 0) rowWidth = actionWidth
       else if (rowWidth + 5 + actionWidth <= inner) rowWidth += 5 + actionWidth
       else {
@@ -267,7 +269,7 @@ export function defaultCardContent(node: GraphNode): CardContent {
     asides: node.asideNotes ?? [],
     actions: [
       ...(node.comment ? ['注 ' + node.comment.number] : []),
-      ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jump.target.sectionId + ' ↗')),
+      ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jump.target.sectionId)),
     ],
   }
 }

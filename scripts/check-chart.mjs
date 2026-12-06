@@ -339,8 +339,16 @@ try {
           fail(section, lang, viewport.name, 'minimap', 'minimap has no box')
         } else if (scrollable) {
           const before = await scrollOf()
-          const x = minimapBox.x + minimapBox.width * 0.82
-          const y = minimapBox.y + minimapBox.height * 0.82
+          const room = await viewportLocator.evaluate((element) => ({
+            left: Math.max(0, element.scrollWidth - element.clientWidth),
+            top: Math.max(0, element.scrollHeight - element.clientHeight),
+          }))
+          // Tap the quadrant opposite the current view: a fixed corner can map
+          // back to the current clamped scroll position on short/wide boards.
+          const fraction = (position, max) =>
+            max <= 1 ? 0.5 : position > max / 2 ? 0.18 : 0.82
+          const x = minimapBox.x + minimapBox.width * fraction(before.left, room.left)
+          const y = minimapBox.y + minimapBox.height * fraction(before.top, room.top)
           if (viewport.touch) await page.touchscreen.tap(x, y)
           else await page.mouse.click(x, y)
           await page.waitForTimeout(80)

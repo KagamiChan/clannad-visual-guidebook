@@ -20,6 +20,8 @@ pnpm check:save:browser # browser save import and progress
 
 The browser and HTTP checks run the built app in the local Cloudflare Workers runtime, so run `pnpm build` first. Deploy with `pnpm deploy`.
 
+GitHub Actions runs the same checks on pull requests and pushes to `master` (`.github/workflows/check.yml`).
+
 ## Links
 
 - [Original 2008 guidebook](guidebook/index.html)
