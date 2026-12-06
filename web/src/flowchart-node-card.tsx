@@ -294,7 +294,7 @@ export function FlowchartNodeCard({
               {met && (
                 <span
                   className={cn(
-                    'inline-flex h-[17px] w-[17px] items-center justify-center rounded-full border',
+                    'node-met-mark inline-flex h-[17px] w-[17px] items-center justify-center rounded-full border',
                     isDarkSurface
                       ? 'border-[#f0c979]/55 bg-[#f0c979]/22 text-[#fff5df]'
                       : 'border-[#d6a84f] bg-[#f8e7bd] text-[#8a5b12]',

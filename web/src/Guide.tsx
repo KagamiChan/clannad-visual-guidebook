@@ -789,11 +789,7 @@ export function Guide({
                           focus={focus}
                           zoom={1}
                           onZoomChange={setZoom}
-                          onSelect={(node: GraphNode) => {
-                            const j = node.jumps[0]
-                            if (j && !node.comment) navigateTo(j.target.sectionId, j.target.nodeId)
-                            else navigateTo(data.sectionId, node.id)
-                          }}
+                          onSelect={(node: GraphNode) => navigateTo(data.sectionId, node.id)}
                           filter={filter}
                           visited={value}
                           met={met}
@@ -817,11 +813,7 @@ export function Guide({
               focus={focus}
               zoom={zoom}
               onZoomChange={setZoom}
-              onSelect={(node: GraphNode) => {
-                const j = node.jumps[0]
-                if (j && !node.comment) navigateTo(j.target.sectionId, j.target.nodeId)
-                else navigateTo(data.sectionId, node.id)
-              }}
+              onSelect={(node: GraphNode) => navigateTo(data.sectionId, node.id)}
               filter={filter}
               visited={value}
               met={met}

@@ -36,20 +36,21 @@ try {
   // already contains the localized chapter and chart cards.
   await page.goto(url)
   await page.locator('.node').first().waitFor()
-  assert.match(page.url(), /\/guide\/public\/1$/)
-  assert.equal(await page.locator('.nav details').count(), 13, 'Route catalogue')
+  assert.match(page.url(), /\/guide\/public\/apr-14$/)
+  assert.equal(await page.locator('.nav button[aria-expanded]').count(), 4, 'Route groups')
+  assert.equal(await page.locator('.nav > a:not(.about-link)').count(), 9, 'Single-section routes')
+  assert.equal(
+    await page.locator('.nav button[aria-expanded="true"]').count(),
+    1,
+    'Current route group is open',
+  )
   assert.ok((await page.locator('.node').count()) > 0)
   assert.ok((await page.locator('.chapter h1').innerText()).length > 0)
 
   // The back control is router-reactive and absent for a first-time visitor.
   const backButton = page.locator('.tools button').filter({ hasText: '返回上一处' })
   assert.equal(await backButton.count(), 0, 'First visit must not offer browser back')
-  await page
-    .locator('.nav details')
-    .first()
-    .locator('a')
-    .filter({ hasText: '4月21日' })
-    .click()
+  await page.locator('.nav a').filter({ hasText: '4月21日' }).click()
   await page.locator('.chapter h1').filter({ hasText: '4月21日' }).waitFor()
   await backButton.waitFor()
   await backButton.click()
@@ -59,9 +60,9 @@ try {
   // Hydration is active: a search performed immediately after the cards
   // appear opens a drawer without waiting for a client-side data fetch.
   const input = page.getByRole('textbox', { name: '搜索攻略' })
-  await input.fill('杏抓朋也跟她出去谈话')
+  await input.fill('寻找范围的确定（一）')
   await page.locator('.results > button').first().click()
-  await page.getByRole('heading', { name: '杏抓朋也跟她出去谈话' }).waitFor()
+  await page.getByRole('heading', { name: '寻找范围的确定' }).waitFor()
   assert.equal(await page.locator('.eventflags').count(), 2)
   const brokenIcons = await page.evaluate(async () => {
     const results = await Promise.all(
@@ -89,20 +90,20 @@ try {
   assert.equal(page.url(), visitedUrl)
   await waitChecked('已走过这个节点')
   assert.ok(await page.getByLabel('已走过这个节点').isChecked())
-  await page.getByLabel('关闭详情').click()
+  await page.locator('.drawer .close').click()
   await page.getByRole('button', { name: '游玩记录' }).click()
   await page.getByLabel('当前光玉数', { exact: true }).fill('1')
-  await page.getByLabel('关闭详情').click()
+  await page.locator('.drawer .close').click()
 
   // Board/subgraph navigation.
-  await page.goto(url + '/guide/public/12')
+  await page.goto(url + '/guide/public/apr-20')
   await page.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
   await page.getByLabel('跳转到区块').selectOption({ index: 1 })
   await page.waitForFunction(() => new URL(location.href).searchParams.has('node'))
   assert.match(new URL(page.url()).searchParams.get('node'), /^p12_box_/)
-  if (await page.getByLabel('关闭详情').count()) await page.getByLabel('关闭详情').click()
+  if (await page.locator('.drawer .close').count()) await page.locator('.drawer .close').click()
 
-  await page.goto(url + '/guide/public/12')
+  await page.goto(url + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   await page.getByLabel('路线高亮').selectOption({ index: 1 })
   await page.locator('.node.muted').first().waitFor()
@@ -121,19 +122,61 @@ try {
   await input.fill('zzzz-no-match')
   await page.locator('.results .empty').waitFor()
 
-  // Option-path arrows must keep original directions.
+  // An ordered multi-step path keeps every step on its openable parent.
   await input.fill('寻找范围的确定（一）')
   await page.locator('.results > button').first().click()
   await page.locator('.choice').first().waitFor()
-  assert.equal(await page.locator('.choice').count(), 4)
-  assert.equal(await page.locator('.choice b').first().innerText(), '→')
-  assert.equal(await page.locator('.choice b').nth(1).innerText(), '↓')
-  await page.getByLabel('关闭详情').click()
+  assert.equal(await page.locator('.drawer .choice').count(), 4)
+  assert.deepEqual(await page.locator('.drawer .choice b').allInnerTexts(), ['→', '↓', '→', '↓'])
+  assert.equal(await page.locator('.drawer .eventflags').count(), 2)
+  assert.match(await page.locator('.drawer').innerText(), /智代有条件参与毕业典礼/)
+  await page.locator('.drawer .close').click()
+  const p56Parent = page.locator('[data-node="p56_box_0_1"]')
+  await p56Parent.waitFor()
+  assert.equal(
+    await p56Parent.locator('.node-actions .comment').count(),
+    1,
+    'A multi-step path keeps its note on the parent',
+  )
+  assert.equal(
+    await p56Parent.locator('.node-event').count(),
+    1,
+    'A multi-step event badge stays on the parent',
+  )
+
+  // The other multi-step groups named in review keep the same complete path.
+  for (const [path, heading, labels, note] of [
+    ['/guide/public/apr-15?node=p2_box_7_0', '庭院中孤单的少女', ['前往中庭', '继续听下去'], '64HIT'],
+    ['/guide/public/apr-15?node=p2_box_11_0', '校门前的骚动，平息骚动的神秘女生', ['看热闹', '兴趣十足'], '业余棒球'],
+    ['/guide/events/basketball/1?node=p56_box_9_0', '考虑邀请智代', ['能行的', '最后疯狂一次'], '智代参与毕业典礼'],
+  ]) {
+    await page.goto(url + path)
+    await page.getByRole('heading', { name: heading }).waitFor()
+    assert.deepEqual(await page.locator('.drawer .choice b').allInnerTexts(), ['→', '↓'], heading)
+    assert.deepEqual(
+      (await page.locator('.drawer .choice').allInnerTexts()).map((text) =>
+        text.replace(/^[→↓]\s*/, ''),
+      ),
+      labels,
+      heading,
+    )
+    assert.equal(await page.locator('.drawer .eventflags').count(), 1, heading)
+    assert.match(await page.locator('.drawer').innerText(), new RegExp(note), heading)
+    await page.locator('.drawer .close').click()
+  }
+  await page.goto(url + '/guide/public/apr-15')
+  await page.locator('[data-node="p2_box_7_0"]').waitFor()
+  assert.ok((await page.locator('[data-node="p2_box_7_0"] .node-event').count()) > 0)
+  assert.equal(
+    await page.locator('[data-node="p2_box_8_0"] .node-event').count(),
+    0,
+    'The first step alone must not carry the path badges',
+  )
 
   // Guide overlay: node swatches, event icons, 1:1 flowchart card anatomy, accessible from anywhere.
   await page.locator('.guide-help-btn').click()
   await page.locator('.guide-dialog').waitFor({ state: 'visible' })
-  assert.equal(await page.locator('.guide-dialog .event-legend svg').count(), 16)
+  assert.equal(await page.locator('.guide-dialog .event-legend svg').count(), 8)
   assert.equal(await page.locator('.guide-dialog .anatomy-row').count(), 3)
   await page.getByLabel('关闭使用指南').click()
   await page.locator('.guide-dialog').waitFor({ state: 'hidden' })
@@ -141,27 +184,27 @@ try {
   // About page: credits and authentic historical logos.
   await page.goto(url + '/about')
   await page.locator('.about h1').waitFor()
-  const creditsText = await page.locator('.credits').innerText()
+  const creditsText = await page.locator('.about').innerText()
   assert.match(creditsText, /©/)
   assert.match(creditsText, /Hæleth/)
   assert.ok(!creditsText.includes('&copy;') && !creditsText.includes('&aelig;'))
-  assert.ok((await page.locator('.credits a[href="http://www.kamikey.com"]').count()) > 0)
-  assert.equal(await page.locator('.credits img').count(), 3, 'Exactly three credit logos')
+  assert.ok((await page.locator('.about a[href="http://www.kamikey.com"]').count()) > 0)
+  assert.equal(await page.locator('.credit-logos img').count(), 3, 'Exactly three credit logos')
   assert.deepEqual(
-    await page.locator('.credits img').evaluateAll((images) =>
+    await page.locator('.credit-logos img').evaluateAll((images) =>
       images.map((image) => image.getAttribute('alt')),
     ),
     ['神创工程组标志', 'Key Fans Club 标志', 'CLANNAD 中文化标志'],
   )
 
   // Shared comments and the P23 judge override.
-  await page.goto(url + '/guide/nagisa/51?node=p53_box_7_0')
+  await page.goto(url + '/guide/nagisa?node=p53_box_7_0')
   await page.getByRole('heading', { name: '符合风子“光”消失事件触发条件' }).waitFor()
-  await page.getByLabel('关闭详情').click()
-  await page.goto(url + '/guide/nagisa/51?node=p53_box_9_0')
+  await page.locator('.drawer .close').click()
+  await page.goto(url + '/guide/nagisa?node=p53_box_9_0')
   await page.getByRole('heading', { name: '风子“光”消失事件' }).waitFor()
-  await page.getByLabel('关闭详情').click()
-  await page.goto(url + '/guide/public/23b')
+  await page.locator('.drawer .close').click()
+  await page.goto(url + '/guide/public/apr-26')
   await page.locator('.node').first().waitFor()
   const badEnding = page.locator('[data-node="p23_box_17_3"]')
   assert.match(await badEnding.locator('.node-main strong').innerText(), /渚 BAD ENDING/)
@@ -169,7 +212,7 @@ try {
   await badEnding.locator('.node-main').click()
   await page.getByRole('heading', { name: '渚 BAD ENDING' }).waitFor()
   assert.equal(await page.locator('.drawer .jump').count(), 0)
-  await page.getByLabel('关闭详情').click()
+  await page.locator('.drawer .close').click()
   const nagisaEntry = page.locator('[data-node="p23_box_17_1"]')
   assert.equal(await nagisaEntry.locator('.node-actions .node-jump').count(), 1)
   assert.match(
@@ -178,7 +221,7 @@ try {
   )
 
   // Corrected manuscript copy and option arrows.
-  await page.goto(url + '/guide/public/5?node=p6_box_14_1')
+  await page.goto(url + '/guide/public/apr-17?node=p6_box_14_1')
   await page.getByRole('heading', { name: '与风子相遇（风子线未进入版）' }).waitFor()
   const errataChoices = page.locator('.drawer .choice')
   assert.deepEqual(await errataChoices.locator('b').allInnerTexts(), ['→', '→', '↓'])
@@ -186,29 +229,57 @@ try {
     (await errataChoices.allInnerTexts()).map((text) => text.replace(/[→↓]\s*/, '')),
     ['在校内玩', '睡一会', '向她搭话'],
   )
-  await page.getByLabel('关闭详情').click()
+  await page.locator('.drawer .close').click()
 
   // A node with both a comment and a jump exposes both actions.
-  await page.goto(url + '/guide/public/12?node=p12_box_22_0')
+  await page.goto(url + '/guide/public/apr-20?node=p12_box_22_0')
   await page.locator('.node').first().waitFor()
   const both = page.locator('[data-node="p12_box_22_0"]')
   assert.equal(await both.locator('.node-actions .comment').count(), 1)
   assert.equal(await both.locator('.node-actions .node-jump').count(), 1)
   await both.locator('.node-actions .comment').click()
   await page.getByRole('heading', { name: '心跳☆高中' }).waitFor()
-  await page.getByLabel('关闭详情').click()
+  await page.locator('.drawer .close').click()
   await both.locator('.node-actions .node-jump').click()
   await page.locator('h1').filter({ hasText: '心跳☆高中' }).waitFor()
-  assert.match(new URL(page.url()).pathname, /\/guide\/events\/24$/)
+  assert.match(new URL(page.url()).pathname, /\/guide\/events\/heartbeat-high$/)
 
   // Browser back/forward returns to the previous canonical chapter URL.
   const beforeBack = page.url()
   await page.goBack()
   await page.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
-  assert.match(page.url(), /\/guide\/public\/12/)
+  assert.match(page.url(), /\/guide\/public\/apr-20/)
   await page.goForward()
   await page.locator('h1').filter({ hasText: '心跳☆高中' }).waitFor()
   assert.equal(page.url(), beforeBack)
+
+  // A return card opens its details as the primary action; the jump is explicit.
+  await page.goto(url + '/guide/events/basketball/1')
+  const returnCard = page.locator('[data-node="p57_box_4_0"]')
+  await returnCard.waitFor()
+  assert.equal(await returnCard.locator('.node-actions .node-jump').count(), 1)
+  await returnCard.locator('.node-main').click()
+  await page.getByLabel('已走过这个节点').waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('node'), 'p57_box_4_0')
+  await page.getByLabel('已走过这个节点').check()
+  assert.ok((await returnCard.getAttribute('class')).includes('visited'))
+  await page.locator('.drawer .close').click()
+  await returnCard.locator('.node-actions .node-jump').click()
+  await page.waitForFunction(
+    () =>
+      new URL(location.href).pathname === '/guide/nagisa' &&
+      new URL(location.href).searchParams.get('node') === 'p52_box_1_0',
+  )
+
+  // Event stages render one stage, and /all keeps every stage visible.
+  await page.goto(url + '/guide/events/basketball/2')
+  await page.locator('.stage-tabs').waitFor()
+  assert.ok((await page.locator('[data-node="p58_box_10_0"]').count()) > 0)
+  assert.equal(await page.locator('[data-node="p56_box_0_1"]').count(), 0, 'Stage 2 hides earlier cards')
+  await page.goto(url + '/guide/events/basketball/all')
+  await page.locator('.stage-gallery').waitFor()
+  assert.equal(await page.locator('.stage-block').count(), 2)
+  await page.locator('.stage-block .node').first().waitFor()
 
   // Language switching preserves the route and progress, and loads localized
   // search/menus on demand.
@@ -224,7 +295,7 @@ try {
     )
     await page.waitForTimeout(200)
   }
-  await page.goto(url + '/guide/public/12?node=p12_box_22_0')
+  await page.goto(url + '/guide/public/apr-20?node=p12_box_22_0')
   await page.locator('.node').first().waitFor()
   await page.getByLabel('已走过这个节点').check()
   const beforeLangUrl = page.url()
@@ -233,7 +304,7 @@ try {
   await waitChecked('Visited this node')
   assert.ok(await page.getByLabel('Visited this node').isChecked())
   assert.match(await page.locator('.chapter h1').innerText(), /April 20/)
-  await page.getByLabel('Close details').click()
+  await page.locator('.drawer .close').click()
   const enSearch = page.getByRole('textbox', { name: 'Search the guide' })
   for (const [query, expected] of [
     ['Fuko', 'Fuko'],
@@ -251,7 +322,7 @@ try {
   await page.getByLabel('このノードを訪問済み').waitFor()
   await waitChecked('このノードを訪問済み')
   assert.ok(await page.getByLabel('このノードを訪問済み').isChecked())
-  await page.getByLabel('詳細を閉じる').click()
+  await page.locator('.drawer .close').click()
   const jaSearch = page.getByRole('textbox', { name: '攻略を検索' })
   for (const query of ['風子', '鼻を揉む']) {
     await jaSearch.fill(query)
@@ -261,7 +332,7 @@ try {
   await setLang('zh-CN')
 
   // P49 live menu, retry and exit outcomes.
-  await page.goto(url + '/guide/events/48?node=p49_box_18_0')
+  await page.goto(url + '/guide/events/fuko-master?node=p49_box_18_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.drawer .menu-choice').first().waitFor()
   assert.equal(await page.locator('.drawer .menu-choice').count(), 5)
@@ -271,14 +342,14 @@ try {
   assert.doesNotMatch(await p49Choices.nth(2).innerText(), /前进\/达成/)
   assert.match(await p49Choices.nth(2).innerText(), /重试：返回本菜单/)
   assert.match(await p49Choices.nth(4).innerText(), /离开菜单/)
-  await page.goto(url + '/guide/events/48?node=p49_box_21_0')
+  await page.goto(url + '/guide/events/fuko-master?node=p49_box_21_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.drawer .retry-parent').waitFor()
   await page.locator('.drawer .retry-parent').click()
   await page.waitForFunction(() => new URL(location.href).searchParams.get('node') === 'p49_box_18_0')
 
   // P50 titles, prerequisites and referenced conditional menus.
-  await page.goto(url + '/guide/events/48?node=p50_box_20_1')
+  await page.goto(url + '/guide/events/fuko-master?node=p50_box_20_1')
   await page.locator('.node').first().waitFor()
   const p50Text = await page.locator('.drawer').innerText()
   assert.match(p50Text, /风子使/)
@@ -286,7 +357,7 @@ try {
   assert.match(p50Text, /4月27日/)
   assert.match(p50Text, /4月30日/)
   assert.match(p50Text, /捏捏鼻子/)
-  await page.goto(url + '/guide/fuuko/43?node=p43_box_6_0')
+  await page.goto(url + '/guide/fuuko/main?node=p43_box_6_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.script-note').waitFor()
   assert.match(await page.locator('.script-note').innerText(), /4月24日/)
@@ -304,7 +375,7 @@ try {
   await setLang('zh-CN')
 
   // P53 all final-shot variants stay visible.
-  await page.goto(url + '/guide/nagisa/51?node=p53_box_17_0')
+  await page.goto(url + '/guide/nagisa?node=p53_box_17_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.menu-variants').waitFor()
   await setLang('en')
@@ -324,7 +395,7 @@ try {
   assert.match(variantsZh, /当前攻略图/)
 
   // P61 terminal results remain distinct in English.
-  await page.goto(url + '/guide/gunfight/59')
+  await page.goto(url + '/guide/gunfight')
   await page.locator('.node').first().waitFor()
   await setLang('en')
   const p61Cards = await page.locator('.node-main strong').allInnerTexts()
@@ -360,10 +431,10 @@ try {
   assert.equal(await page.getByLabel('当前光玉数', { exact: true }).inputValue(), '1')
   await waitChecked('伪女友事件')
   assert.ok(await page.getByLabel('伪女友事件', { exact: true }).isChecked())
-  await page.getByLabel('关闭详情').click()
+  await page.locator('.drawer .close').click()
 
   // Route highlight is stored by semantic badge key, not translated text.
-  await page.goto(url + '/guide/public/12')
+  await page.goto(url + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   const highlightZh = page.getByLabel('路线高亮')
   await highlightZh.selectOption('tomoyo')
@@ -385,7 +456,7 @@ try {
 
   // Mobile layout and localized controls.
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto(url + '/guide/public/12')
+  await page.goto(url + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   const mobile = await page.evaluate(() => {
     const mast = document.querySelector('.mast')
@@ -425,7 +496,7 @@ try {
     const retryErrors = []
     retryPage.on('pageerror', (error) => retryErrors.push(error.message))
     try {
-      await retryPage.goto(url + '/guide/public/12')
+      await retryPage.goto(url + '/guide/public/apr-20')
       await retryPage.locator('.node').first().waitFor()
       let failed = false
       const nodeIndexChunk = /\/assets\/node-index-[^/]+\.js/

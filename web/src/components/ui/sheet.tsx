@@ -38,7 +38,7 @@ export function SideSheet({
       <Button
         variant="outline"
         size="icon"
-        className="absolute top-3 right-3.5 z-[2] h-7 w-7 rounded-md bg-[var(--bg-surface)]/95 p-0 text-muted-foreground shadow-xs hover:text-foreground"
+        className="close absolute top-3 right-3.5 z-[2] h-7 w-7 rounded-md bg-[var(--bg-surface)]/95 p-0 text-muted-foreground shadow-xs hover:text-foreground"
         aria-label={closeLabel}
         onClick={onClose}
       >

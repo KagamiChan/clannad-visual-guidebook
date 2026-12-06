@@ -35,35 +35,58 @@ try {
   const root = await get(baseUrl, '/')
   expect(root.response.ok, '/ returned HTTP ' + root.response.status)
   expect(root.response.headers.get('content-type')?.includes('text/html'), '/ is not HTML')
-  expect(root.response.url.endsWith('/guide/public/1'), '/ did not redirect to the prologue: ' + root.response.url)
-  expect(root.text.includes('class="app"'), 'prologue HTML has no app tree')
+  expect(
+    root.response.url.endsWith('/guide/public/apr-14'),
+    '/ did not redirect to the semantic prologue: ' + root.response.url,
+  )
+  expect(root.text.includes('class="app '), 'prologue HTML has no app tree')
   expect(root.text.includes('data-node="p1_'), 'prologue HTML has no guide cards')
   expect(root.text.includes('href="/about"'), 'prologue HTML has no about link')
-  expect(root.text.includes('href="/guide/public/12"'), 'prologue HTML has no chapter link')
+  expect(root.text.includes('href="/guide/public/apr-20"'), 'prologue HTML has no canonical chapter link')
   expect(!root.text.includes('<div id="root">'), 'prologue HTML is still the old empty SPA shell')
 
-  const chapter = await get(baseUrl, '/guide/public/12')
+  const legacyChapter = await get(baseUrl, '/guide/public/12')
+  expect(
+    legacyChapter.response.url.endsWith('/guide/public/apr-20'),
+    'numeric chapter URL did not redirect to its canonical path: ' + legacyChapter.response.url,
+  )
+
+  const chapter = await get(baseUrl, '/guide/public/apr-20')
   expect(chapter.response.ok, 'chapter returned HTTP ' + chapter.response.status)
   expect(chapter.text.includes('<html lang="zh-CN">'), 'chapter is not marked zh-CN')
   expect(chapter.text.includes('4月20日'), 'chapter title missing from SSR HTML')
   expect(chapter.text.includes('p12_box_'), 'chapter cards missing from SSR HTML')
-  expect(chapter.text.includes('class="chart-shell"'), 'chart missing from SSR HTML')
+  expect(chapter.text.includes('class="chart-shell '), 'chart missing from SSR HTML')
 
-  const node = await get(baseUrl, '/guide/public/12?node=p12_box_22_0')
+  const node = await get(baseUrl, '/guide/public/apr-20?node=p12_box_22_0')
   expect(node.text.includes('心跳☆高中'), 'requested node heading missing from SSR drawer')
-  expect(node.text.includes('class="drawer"'), 'requested node drawer missing from SSR HTML')
+  expect(node.text.includes('class="drawer '), 'requested node drawer missing from SSR HTML')
+
+  const stage = await get(baseUrl, '/guide/events/basketball/2')
+  expect(stage.response.ok, 'stage returned HTTP ' + stage.response.status)
+  expect(stage.text.includes('class="stage-tabs '), 'stage tabs missing from SSR HTML')
+  expect(stage.text.includes('data-node="p58_box_10_0"'), 'stage cards missing from SSR HTML')
+  expect(!stage.text.includes('data-node="p56_box_0_1"'), 'inactive stage leaked earlier cards')
+
+  const allStages = await get(baseUrl, '/guide/events/basketball/all')
+  expect(allStages.response.ok, '/all returned HTTP ' + allStages.response.status)
+  expect(allStages.text.includes('class="stage-gallery '), '/all gallery missing from SSR HTML')
+  expect(
+    (allStages.text.match(/class="stage-block/g) ?? []).length === 2,
+    '/all did not render both stage blocks',
+  )
 
   const about = await get(baseUrl, '/about')
   expect(about.response.ok, 'about returned HTTP ' + about.response.status)
-  expect(about.text.includes('class="about"'), 'about body missing from SSR HTML')
+  expect(about.text.includes('class="about '), 'about body missing from SSR HTML')
   expect(about.text.includes('制作人员'), 'about credits missing from SSR HTML')
 
-  const english = await get(baseUrl, '/guide/public/12', 'clannad:lang=en')
+  const english = await get(baseUrl, '/guide/public/apr-20', 'clannad:lang=en')
   expect(english.text.includes('<html lang="en">'), 'English cookie did not localize the document')
   expect(english.text.includes('April 20'), 'English chapter title missing from SSR HTML')
   expect(!english.text.includes('4月20日</h1>'), 'English SSR leaked the Chinese chapter title')
 
-  const japanese = await get(baseUrl, '/guide/public/12', 'clannad:lang=ja')
+  const japanese = await get(baseUrl, '/guide/public/apr-20', 'clannad:lang=ja')
   expect(japanese.text.includes('<html lang="ja">'), 'Japanese cookie did not localize the document')
   expect(japanese.text.includes('4月20日'), 'Japanese chapter title missing from SSR HTML')
 
@@ -80,7 +103,7 @@ try {
   )
 
   console.log(
-    'Raw Worker HTTP passed: redirect, SSR prologue/chapter/node/about content, cookie-localized English and Japanese HTML, 404, and client asset serving.',
+    'Raw Worker HTTP passed: root and numeric redirects, SSR prologue/chapter/node/about content, event stages and /all, cookie-localized English and Japanese HTML, 404, and client asset serving.',
   )
 } finally {
   worker?.stop()

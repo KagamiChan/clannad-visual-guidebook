@@ -63,8 +63,10 @@ async function waitOrbValue(page, value) {
   )
 }
 
-async function gotoSection(page, baseUrl, sectionId, lang, orbs) {
-  await page.goto(baseUrl + '/guide/' + sectionId, { waitUntil: 'load' })
+async function gotoSection(page, baseUrl, sectionId, lang, orbs, node = '') {
+  await page.goto(baseUrl + '/guide/' + sectionId + (node ? '?node=' + node : ''), {
+    waitUntil: 'load',
+  })
   await page.locator('.node').first().waitFor({ timeout: 20000 })
   await openProgress(page)
   assert.equal(
@@ -120,7 +122,7 @@ let worker
 let browser
 try {
   worker = await startLocalWorker()
-  const ssr = await fetch(worker.baseUrl + '/guide/after-story/62', {
+  const ssr = await fetch(worker.baseUrl + '/guide/after-story/main', {
     headers: { Cookie: 'clannad:lang=en' },
   }).then((response) => response.text())
   assert.ok(ssr.includes('data-node="p64_box_3_0"'), 'SSR chart has the P64 condition')
@@ -142,7 +144,7 @@ try {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
 
-  await page.goto(worker.baseUrl + '/guide/public/12')
+  await page.goto(worker.baseUrl + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   const manual = ['p23_box_10_0', ...FULL_ORBS, 'Master', '64HIT', 'FakeGF']
   await seedProgress(page, manual)
@@ -152,19 +154,19 @@ try {
     await context.addCookies([{ name: 'clannad:lang', value: lang.code, url: worker.baseUrl }])
     await page.reload()
     await page.locator('.node').first().waitFor()
-    await gotoSection(page, worker.baseUrl, 'after-story/62', lang, 13)
+    await gotoSection(page, worker.baseUrl, 'after-story/main', lang, 13)
     await assertNodeMet(page, 'p64_box_3_0', true, lang.met)
     await assertNodeMet(page, 'p67_box_1_0', true, lang.met)
-    await gotoSection(page, worker.baseUrl, 'events/48', lang, 13)
+    await gotoSection(page, worker.baseUrl, 'events/fuko-master', lang, 13, 'p50_box_22_0')
     await assertNodeMet(page, 'p50_box_22_0', true, lang.met)
-    await gotoSection(page, worker.baseUrl, 'events/30', lang, 13)
+    await gotoSection(page, worker.baseUrl, 'events/64hit', lang, 13)
     await assertNodeMet(page, 'p30_box_0_0', true, lang.met)
   }
 
   // File picker: invalid .sav reads bytes; a wrong extension is rejected first.
   const fileTestManual = ['p23_box_10_0', ...FULL_ORBS, 'FakeGF']
   await context.addCookies([{ name: 'clannad:lang', value: 'en', url: worker.baseUrl }])
-  await page.goto(worker.baseUrl + '/guide/public/12')
+  await page.goto(worker.baseUrl + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   await seedProgress(page, fileTestManual)
   await openProgress(page)
@@ -225,7 +227,7 @@ try {
   assert.equal(countOrbs(afterLower), lowerReport.import.orbs)
   await closeDrawer(page)
 
-  await gotoSection(page, worker.baseUrl, 'after-story/62', LANGS[1], 4)
+  await gotoSection(page, worker.baseUrl, 'after-story/main', LANGS[1], 4)
   await assertNodeMet(page, 'p64_box_3_0', false, LANGS[1].met)
   await assertNodeMet(page, 'p67_box_1_0', false, LANGS[1].met)
 
@@ -245,9 +247,9 @@ try {
   await assertNodeMet(page, 'p67_box_1_0', true, LANGS[1].met)
 
   // Imported events use the same chart outcomes as manual checks.
-  await gotoSection(page, worker.baseUrl, 'events/48', LANGS[1], 13)
+  await gotoSection(page, worker.baseUrl, 'events/fuko-master', LANGS[1], 13, 'p50_box_22_0')
   await assertNodeMet(page, 'p50_box_22_0', true, LANGS[1].met)
-  await gotoSection(page, worker.baseUrl, 'events/30', LANGS[1], 13)
+  await gotoSection(page, worker.baseUrl, 'events/64hit', LANGS[1], 13)
   await assertNodeMet(page, 'p30_box_0_0', true, LANGS[1].met)
 
   // A real copied global.sav sets the exact current count and keeps events.
@@ -287,7 +289,7 @@ try {
       'global import keeps visited and manual event marks',
     )
     await closeDrawer(page)
-    await gotoSection(page, worker.baseUrl, 'after-story/62', LANGS[1], currentOrbs)
+    await gotoSection(page, worker.baseUrl, 'after-story/main', LANGS[1], currentOrbs)
     await assertNodeMet(page, 'p64_box_3_0', currentOrbs >= 11, LANGS[1].met)
     await assertNodeMet(page, 'p67_box_1_0', currentOrbs === 13, LANGS[1].met)
   }
