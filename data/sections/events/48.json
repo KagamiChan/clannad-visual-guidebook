@@ -372,7 +372,11 @@
       },
       "page": 48,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "events/48",
+        "nodeId": "p48_box_3_1"
+      }
     },
     {
       "id": "p48_box_9_0",
@@ -620,7 +624,11 @@
       },
       "page": 49,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "events/48",
+        "nodeId": "p48_box_10_0"
+      }
     },
     {
       "id": "p49_box_1_0",
@@ -813,7 +821,11 @@
       },
       "page": 49,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "events/48",
+        "nodeId": "p49_box_2_0"
+      }
     },
     {
       "id": "p49_box_10_0",
@@ -971,7 +983,11 @@
       },
       "page": 49,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "events/48",
+        "nodeId": "p49_box_2_0"
+      }
     },
     {
       "id": "p49_box_17_0",
@@ -1176,7 +1192,11 @@
       },
       "page": 50,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "events/48",
+        "nodeId": "p49_box_2_0"
+      }
     },
     {
       "id": "p50_box_1_0",
@@ -1935,18 +1955,6 @@
       "source": "direct"
     },
     {
-      "id": "p48_box_5_0-p48_box_6_0",
-      "from": "p48_box_5_0",
-      "to": "p48_box_6_0",
-      "source": "direct"
-    },
-    {
-      "id": "p48_box_6_0-p48_box_7_0",
-      "from": "p48_box_6_0",
-      "to": "p48_box_7_0",
-      "source": "direct"
-    },
-    {
       "id": "p48_box_8_1-p48_box_9_1",
       "from": "p48_box_8_1",
       "to": "p48_box_9_1",
@@ -1980,24 +1988,6 @@
       "id": "p48_box_11_0-p48_box_12_0",
       "from": "p48_box_11_0",
       "to": "p48_box_12_0",
-      "source": "direct"
-    },
-    {
-      "id": "p48_box_12_0-p48_box_13_0",
-      "from": "p48_box_12_0",
-      "to": "p48_box_13_0",
-      "source": "direct"
-    },
-    {
-      "id": "p48_box_13_0-p48_box_14_0",
-      "from": "p48_box_13_0",
-      "to": "p48_box_14_0",
-      "source": "direct"
-    },
-    {
-      "id": "p48_box_14_0-p48_box_15_0",
-      "from": "p48_box_14_0",
-      "to": "p48_box_15_0",
       "source": "direct"
     },
     {
@@ -2037,30 +2027,6 @@
       "source": "direct"
     },
     {
-      "id": "p49_box_4_0-p49_box_5_0",
-      "from": "p49_box_4_0",
-      "to": "p49_box_5_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_5_0-p49_box_6_0",
-      "from": "p49_box_5_0",
-      "to": "p49_box_6_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_6_0-p49_box_7_0",
-      "from": "p49_box_6_0",
-      "to": "p49_box_7_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_7_0-p49_box_8_0",
-      "from": "p49_box_7_0",
-      "to": "p49_box_8_0",
-      "source": "direct"
-    },
-    {
       "id": "p49_box_9_1-p49_box_10_1",
       "from": "p49_box_9_1",
       "to": "p49_box_10_1",
@@ -2079,30 +2045,6 @@
       "source": "direct"
     },
     {
-      "id": "p49_box_11_0-p49_box_12_0",
-      "from": "p49_box_11_0",
-      "to": "p49_box_12_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_12_0-p49_box_13_0",
-      "from": "p49_box_12_0",
-      "to": "p49_box_13_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_13_0-p49_box_14_0",
-      "from": "p49_box_13_0",
-      "to": "p49_box_14_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_14_0-p49_box_15_0",
-      "from": "p49_box_14_0",
-      "to": "p49_box_15_0",
-      "source": "direct"
-    },
-    {
       "id": "p49_box_16_1-p49_box_17_1",
       "from": "p49_box_16_1",
       "to": "p49_box_17_1",
@@ -2118,30 +2060,6 @@
       "id": "p49_box_17_0-p49_box_18_0",
       "from": "p49_box_17_0",
       "to": "p49_box_18_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_18_0-p49_box_19_0",
-      "from": "p49_box_18_0",
-      "to": "p49_box_19_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_19_0-p49_box_20_0",
-      "from": "p49_box_19_0",
-      "to": "p49_box_20_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_20_0-p49_box_21_0",
-      "from": "p49_box_20_0",
-      "to": "p49_box_21_0",
-      "source": "direct"
-    },
-    {
-      "id": "p49_box_21_0-p49_box_22_0",
-      "from": "p49_box_21_0",
-      "to": "p49_box_22_0",
       "source": "direct"
     },
     {
@@ -2178,36 +2096,6 @@
       "id": "p50_box_3_0-p50_box_4_0",
       "from": "p50_box_3_0",
       "to": "p50_box_4_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_4_0-p50_box_5_0",
-      "from": "p50_box_4_0",
-      "to": "p50_box_5_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_5_0-p50_box_6_0",
-      "from": "p50_box_5_0",
-      "to": "p50_box_6_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_6_0-p50_box_7_0",
-      "from": "p50_box_6_0",
-      "to": "p50_box_7_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_7_0-p50_box_8_0",
-      "from": "p50_box_7_0",
-      "to": "p50_box_8_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_8_0-p50_box_9_0",
-      "from": "p50_box_8_0",
-      "to": "p50_box_9_0",
       "source": "direct"
     },
     {
@@ -2253,36 +2141,6 @@
       "source": "direct"
     },
     {
-      "id": "p50_box_14_0-p50_box_15_0",
-      "from": "p50_box_14_0",
-      "to": "p50_box_15_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_15_0-p50_box_16_0",
-      "from": "p50_box_15_0",
-      "to": "p50_box_16_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_16_0-p50_box_17_0",
-      "from": "p50_box_16_0",
-      "to": "p50_box_17_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_17_0-p50_box_18_0",
-      "from": "p50_box_17_0",
-      "to": "p50_box_18_0",
-      "source": "direct"
-    },
-    {
-      "id": "p50_box_18_0-p50_box_19_0",
-      "from": "p50_box_18_0",
-      "to": "p50_box_19_0",
-      "source": "direct"
-    },
-    {
       "id": "p50_box_20_1-p50_box_21_0",
       "from": "p50_box_20_1",
       "to": "p50_box_21_0",
@@ -2299,6 +2157,258 @@
       "from": "p50_box_21_0",
       "to": "p50_box_22_0",
       "source": "direct"
+    },
+    {
+      "id": "p48_box_5_0_to_p48_box_6_0",
+      "from": "p48_box_5_0",
+      "to": "p48_box_6_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_5_0_to_p48_box_7_0",
+      "from": "p48_box_5_0",
+      "to": "p48_box_7_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_12_0_to_p48_box_13_0",
+      "from": "p48_box_12_0",
+      "to": "p48_box_13_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_12_0_to_p48_box_14_0",
+      "from": "p48_box_12_0",
+      "to": "p48_box_14_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_12_0_to_p48_box_15_0",
+      "from": "p48_box_12_0",
+      "to": "p48_box_15_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_4_0_to_p49_box_5_0",
+      "from": "p49_box_4_0",
+      "to": "p49_box_5_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_4_0_to_p49_box_6_0",
+      "from": "p49_box_4_0",
+      "to": "p49_box_6_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_4_0_to_p49_box_7_0",
+      "from": "p49_box_4_0",
+      "to": "p49_box_7_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_4_0_to_p49_box_8_0",
+      "from": "p49_box_4_0",
+      "to": "p49_box_8_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_11_0_to_p49_box_12_0",
+      "from": "p49_box_11_0",
+      "to": "p49_box_12_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_11_0_to_p49_box_13_0",
+      "from": "p49_box_11_0",
+      "to": "p49_box_13_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_11_0_to_p49_box_14_0",
+      "from": "p49_box_11_0",
+      "to": "p49_box_14_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_11_0_to_p49_box_15_0",
+      "from": "p49_box_11_0",
+      "to": "p49_box_15_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_18_0_to_p49_box_19_0",
+      "from": "p49_box_18_0",
+      "to": "p49_box_19_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_18_0_to_p49_box_20_0",
+      "from": "p49_box_18_0",
+      "to": "p49_box_20_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_18_0_to_p49_box_21_0",
+      "from": "p49_box_18_0",
+      "to": "p49_box_21_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_18_0_to_p49_box_22_0",
+      "from": "p49_box_18_0",
+      "to": "p49_box_22_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_4_0_to_p50_box_5_0",
+      "from": "p50_box_4_0",
+      "to": "p50_box_5_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_4_0_to_p50_box_6_0",
+      "from": "p50_box_4_0",
+      "to": "p50_box_6_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_4_0_to_p50_box_7_0",
+      "from": "p50_box_4_0",
+      "to": "p50_box_7_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_4_0_to_p50_box_8_0",
+      "from": "p50_box_4_0",
+      "to": "p50_box_8_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_4_0_to_p50_box_9_0",
+      "from": "p50_box_4_0",
+      "to": "p50_box_9_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_14_0_to_p50_box_15_0",
+      "from": "p50_box_14_0",
+      "to": "p50_box_15_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_14_0_to_p50_box_16_0",
+      "from": "p50_box_14_0",
+      "to": "p50_box_16_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_14_0_to_p50_box_17_0",
+      "from": "p50_box_14_0",
+      "to": "p50_box_17_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_14_0_to_p50_box_18_0",
+      "from": "p50_box_14_0",
+      "to": "p50_box_18_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_14_0_to_p50_box_19_0",
+      "from": "p50_box_14_0",
+      "to": "p50_box_19_0",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_0_0_to_p48_box_0_1",
+      "from": "p48_box_0_0",
+      "to": "p48_box_0_1",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_3_0_to_p48_box_3_1",
+      "from": "p48_box_3_0",
+      "to": "p48_box_3_1",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p48_box_8_0_to_p48_box_8_1",
+      "from": "p48_box_8_0",
+      "to": "p48_box_8_1",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_0_0_to_p49_box_0_1",
+      "from": "p49_box_0_0",
+      "to": "p49_box_0_1",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_9_0_to_p49_box_9_1",
+      "from": "p49_box_9_0",
+      "to": "p49_box_9_1",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p49_box_16_0_to_p49_box_16_1",
+      "from": "p49_box_16_0",
+      "to": "p49_box_16_1",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_0_0_to_p50_box_0_1",
+      "from": "p50_box_0_0",
+      "to": "p50_box_0_1",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_10_0_to_p50_box_10_1",
+      "from": "p50_box_10_0",
+      "to": "p50_box_10_1",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p50_box_20_0_to_p50_box_20_1",
+      "from": "p50_box_20_0",
+      "to": "p50_box_20_1",
+      "kind": "flow",
+      "source": "wire_network"
     }
   ],
   "subgraphs": [],

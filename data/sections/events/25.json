@@ -138,7 +138,11 @@
       },
       "page": 25,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/13",
+        "nodeId": "p13_box_14_0"
+      }
     },
     {
       "id": "p25_box_3_0",
@@ -243,7 +247,11 @@
       },
       "page": 25,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_0_1"
+      }
     },
     {
       "id": "p25_box_7_1",
@@ -379,7 +387,11 @@
       },
       "page": 25,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "events/25",
+        "nodeId": "p25_box_4_0"
+      }
     },
     {
       "id": "p25_box_12_1",

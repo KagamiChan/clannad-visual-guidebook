@@ -40,7 +40,9 @@ export function GameMenu({
       ? menus.filter((menu) => menu.role === 'live-choice' && hasExtraScriptInfo(menu))
       : []
   const historical =
-    mode === 'current' ? menus.filter((menu) => menu.role !== 'live-choice') : []
+    mode === 'current'
+      ? menus.filter((menu) => menu.role !== 'live-choice' && hasExtraScriptInfo(menu))
+      : []
   if (!menus.length || (mode === 'current' && !current.length && !historical.length)) return null
 
   function renderMenu(menu: SteamMenu, kindOfMenu: 'current' | 'historical' | 'referenced') {

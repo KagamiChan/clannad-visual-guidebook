@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAtom } from 'jotai'
-import { BookOpen, ChevronRight, Circle, Info, ListChecks, Menu, Minus, Plus, Search, X } from 'lucide-react'
+import {
+  ArrowUpRight,
+  BookOpen,
+  ChevronRight,
+  Circle,
+  Info,
+  ListChecks,
+  Menu,
+  Minus,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react'
 import {
   Link,
   useCanGoBack,
@@ -245,6 +257,22 @@ export function Guide({
 
   const n = data?.nodes.find((node) => node.id === focus)
   const c = n?.comment
+  const parentCondition = useMemo(() => {
+    if (!n || !data) return undefined
+    const parents = data.edges.filter((edge) => edge.to === n.id).map((edge) => edge.from)
+    if (parents.length !== 1) return undefined
+    const parent = data.nodes.find((node) => node.id === parents[0])
+    return parent?.kind === 'condition' ? parent : undefined
+  }, [n, data])
+  const activeConditionRef = n?.conditionRef ?? parentCondition?.conditionRef
+  const conditionRefLabel = useCallback(
+    (ref: { sectionId: string; nodeId: string }) => {
+      const prefix = m.ui_condition_source_short({}, { locale: lang })
+      if (data && ref.sectionId === data.sectionId) return prefix
+      return prefix + ' · ' + jumpTargetTitle(ref.sectionId, lang)
+    },
+    [data, lang],
+  )
   const optionAttribution = useMemo(
     () => (data ? buildOptionAttribution(data) : null),
     [data],
@@ -679,6 +707,8 @@ export function Guide({
               met={met}
               onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
               jumpLabel={jumpLabel}
+              onConditionRef={(ref) => navigateTo(ref.sectionId, ref.nodeId)}
+              conditionRefLabel={conditionRefLabel}
               textOf={localizedText}
               lang={lang}
             />
@@ -731,6 +761,50 @@ export function Guide({
                   <p className="mt-0 mb-2.5 inline-flex max-w-full rounded-md border border-[#dde3d4] bg-[#f4f6ee] px-2.5 py-1 text-[0.8rem] text-[#4c6153]">
                     <span>{n.text}</span>
                   </p>
+                )}
+                {parentCondition && (
+                  <p className="mt-0 mb-2.5 flex flex-wrap items-center gap-1.5 text-[0.8rem] text-[#6d5932]">
+                    <span className="rounded bg-[#f7ebd1] px-1.5 py-0.5 text-[0.72rem] font-medium text-[#7a5414]">
+                      {m.ui_condition_branch_of({}, { locale: lang })}
+                    </span>
+                    <button
+                      type="button"
+                      className="cursor-pointer border-0 bg-transparent p-0 text-left text-[0.82rem] font-medium text-[#6b4f1d] underline decoration-[#d6b779] underline-offset-2 hover:text-[#4c3712]"
+                      onClick={() => navigateTo(data!.sectionId, parentCondition.id)}
+                    >
+                      {localizedText(parentCondition)}
+                    </button>
+                  </p>
+                )}
+                {activeConditionRef && (
+                  <div className="my-2.5 rounded-lg border border-[#e3cf9d] bg-[#fffaf0] px-3 py-2.5">
+                    <div className="mb-1 text-[0.72rem] font-semibold tracking-[0.03em] text-[#8a611b]">
+                      {m.ui_condition_source({}, { locale: lang })}
+                    </div>
+                    <button
+                      type="button"
+                      className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-[#dfca97] bg-[#fffdf7] px-2.5 py-1.5 text-left text-[0.84rem] font-medium text-[#3d311a] transition-colors hover:bg-[#fdf2d6]"
+                      onClick={() =>
+                        navigateTo(activeConditionRef.sectionId, activeConditionRef.nodeId)
+                      }
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">
+                          {nodeIndex.get(activeConditionRef.nodeId)?.text ||
+                            activeConditionRef.nodeId}
+                        </span>
+                        <span className="block text-[0.74rem] font-normal text-[#7a643b]">
+                          {jumpTargetTitle(activeConditionRef.sectionId, lang)}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        size={15}
+                        strokeWidth={2.2}
+                        className="shrink-0 text-[#9c6f21]"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
                 )}
                 {!!n.routeBadges?.length && (
                   <div className="mb-2.5 flex flex-wrap gap-1.5">

@@ -48,6 +48,7 @@ const KIND_FILL: Record<string, string> = {
   date: '#21473c',
   quit: '#7c3238',
   condition: '#f5e1b5',
+  condition_branch: '#f7efd9',
   block: '#e6ddf0',
   title_badge: '#e6ddf0',
   selection: '#d5eaf0',
@@ -58,7 +59,11 @@ function minimapFill(kind: string): string {
   return KIND_FILL[kind] ?? '#e8eedf'
 }
 
-function toChartLayout(layout: ReturnType<typeof computeLayout>, data: Section): Layout {
+function toChartLayout(
+  layout: ReturnType<typeof computeLayout>,
+  data: Section,
+  conditionBranchIds: Set<string>,
+): Layout {
   const nodes: Layout['nodes'] = {}
   const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
   for (const node of Object.values(layout.nodes) as PlacedNode[]) {
@@ -71,7 +76,7 @@ function toChartLayout(layout: ReturnType<typeof computeLayout>, data: Section):
       order: node.order,
       label: node.label,
       component: node.component,
-      kind: kindById.get(node.id),
+      kind: conditionBranchIds.has(node.id) ? 'condition_branch' : kindById.get(node.id),
     }
   }
   return {
@@ -97,6 +102,8 @@ export function Chart({
   onSelect,
   onJump,
   jumpLabel,
+  onConditionRef,
+  conditionRefLabel,
   filter,
   visited,
   met,
@@ -110,6 +117,8 @@ export function Chart({
   onSelect: (n: GraphNode) => void
   onJump: (j: GraphNode['jumps'][number]) => void
   jumpLabel: (j: GraphNode['jumps'][number]) => string
+  onConditionRef?: (ref: { sectionId: string; nodeId: string }) => void
+  conditionRefLabel?: (ref: { sectionId: string; nodeId: string }) => string
   filter: string
   visited: string[]
   met: string[]
@@ -162,6 +171,23 @@ export function Chart({
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
   const nodeEvents = attribution.eventMarksByNode
 
+  const conditionBranchIds = useMemo(() => {
+    const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
+    const incoming = new Map<string, string[]>()
+    for (const edge of data.edges) {
+      const list = incoming.get(edge.to)
+      if (list) list.push(edge.from)
+      else incoming.set(edge.to, [edge.from])
+    }
+    const result = new Set<string>()
+    for (const [nodeId, parents] of incoming) {
+      if (parents.length > 0 && parents.every((p) => kindById.get(p) === 'condition')) {
+        result.add(nodeId)
+      }
+    }
+    return result
+  }, [data])
+
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
       const badges = (node.routeBadges ?? []).map((badge) => {
@@ -187,11 +213,14 @@ export function Chart({
         ...(showComment && node.comment
           ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number]
           : []),
+        ...(node.conditionRef && conditionRefLabel
+          ? [conditionRefLabel(node.conditionRef) + ' ↗']
+          : []),
         ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jumpLabel(jump) + ' ↗')),
       ]
       return { meta: '', title: textOf(node), badges: [...badges, ...eventLabels], asides, actions }
     },
-    [lang, textOf, jumpLabel, nodeEvents, attribution],
+    [lang, textOf, jumpLabel, conditionRefLabel, nodeEvents, attribution],
   )
 
   const layout = useMemo(() => {
@@ -202,12 +231,13 @@ export function Chart({
           measureText,
         }),
         data,
+        conditionBranchIds,
       )
     } catch (cause) {
       console.error('custom layout failed', cause)
       return null
     }
-  }, [data, contentOf, measureText])
+  }, [data, contentOf, measureText, conditionBranchIds])
 
   const lastScrolledKey = useRef('')
 
@@ -422,6 +452,7 @@ export function Chart({
                   title={content.title}
                   kind={node.kind}
                   lang={lang}
+                  conditionBranch={conditionBranchIds.has(node.id)}
                   dateExit={isDateExit}
                   visited={isVisited}
                   met={isMet}
@@ -434,6 +465,14 @@ export function Chart({
                   events={nodeEvents.get(node.id)}
                   asideNotes={node.asideNotes}
                   commentNumber={showComment ? node.comment?.number : undefined}
+                  sourceLink={
+                    node.conditionRef && onConditionRef && conditionRefLabel
+                      ? {
+                          label: conditionRefLabel(node.conditionRef),
+                          onJump: () => onConditionRef(node.conditionRef!),
+                        }
+                      : undefined
+                  }
                   jumps={(node.jumps ?? []).map((jump) => ({
                     label: jumpLabel(jump),
                     onJump: () => onJump(jump),
