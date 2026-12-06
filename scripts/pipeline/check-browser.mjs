@@ -455,16 +455,22 @@ try {
   }
   assert.match(await flagState('智代64HIT'), /已点亮/)
   assert.match(await flagState('伪女友事件'), /已点亮/)
-  assert.match(await flagState('风子大师'), /未点亮/)
+  assert.match(await flagState('风子大师'), /已点亮/)
+  assert.match(await flagState('枪战游戏/业余棒球'), /未点亮/)
   assert.equal(await p02Flags.locator('img[alt=""]').count(), 8)
   await setLang('en')
   assert.equal(await flagState('Tomoyo’s 64-hit combo'), 'Tomoyo’s 64-hit combo — lit')
   assert.equal(await flagState('The fake girlfriend event'), 'The fake girlfriend event — lit')
-  assert.equal(await flagState('Fuko Master'), 'Fuko Master — not lit')
+  assert.equal(await flagState('Fuko Master'), 'Fuko Master — lit')
+  assert.equal(
+    await flagState('Gunfight Game / Amateur Baseball'),
+    'Gunfight Game / Amateur Baseball — not lit',
+  )
   await setLang('ja')
   assert.match(await flagState('智代の64HIT'), /点灯$/)
   assert.match(await flagState('偽彼女イベント'), /点灯$/)
-  assert.match(await flagState('風子マスター'), /消灯$/)
+  assert.match(await flagState('風子マスター'), /点灯$/)
+  assert.match(await flagState('銃撃戦ゲーム／草野球'), /消灯$/)
   await setLang('zh-CN')
   // P49: one parallel menu, game order, retry and exit outcomes. A failed
   // result card deep link must return to its parent menu without history.

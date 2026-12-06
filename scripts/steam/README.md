@@ -161,11 +161,15 @@ fragments are joined. Trim only for emptiness checks and lookup keys.
    choice must use its own occurrence’s tree, never the first occurrence.
 6. **P23** keeps the existing terminal override and disabled P51 jump; the
    original label/tooltip/jump remain in `generated/pages/23.json`.
-7. **B02** is partially corrected: `01100001` → `11110001` for the
-   independently confirmed FakeGF and 64HIT bits; the other six bits remain
-   manuscript values because their intent is not independently established.
-   The 64HIT evidence shows the option affects the combo; it does not show that
-   it alone triggers the full 64-hit result or that Nagisa herself attacks.
+7. **B02** is corrected to `11111001`: 64HIT, Spell, Basketball, FakeGF,
+   Master and Graduation are lit. Basketball/Graduation are route-gated by the
+   only Nagisa-route entry chain; Fuuko Master has one story entry
+   (`seen6444.ss:470` / `SEEN6444.org:1514`), reached from `seen6426.ss:38,554`
+   or `seen6445.ss:409` (from `seen6430.ss:5247`), while ordinary `seen0426.ss`
+   never jumps to `seen1426.ss`. Impression and Baseball stay off because the
+   flag only changes ordinary dialogue there. The 64HIT evidence shows the
+   option affects the combo; it does not show that it alone triggers the full
+   64-hit result or that Nagisa attacks.
 
 ## Regenerating the artifacts
 

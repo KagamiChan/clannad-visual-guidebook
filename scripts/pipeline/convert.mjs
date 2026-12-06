@@ -162,8 +162,8 @@ assert.equal(
 )
 assert.equal(bits(p18Events.events), '01010000')
 const p2Events = pages[2].nodes.find((node) => node.id === 'p2_box_17_0').comment
-assert.equal(bits(p2Events.events), '11110001', 'B02 FakeGF and 64HIT bits corrected')
-assert.equal(bits(p2Events.optionGroups[0].events), '11110001', 'B02 option-group FakeGF and 64HIT bits corrected')
+assert.equal(bits(p2Events.events), '11111001', 'B02 event bits')
+assert.equal(bits(p2Events.optionGroups[0].events), '11111001', 'B02 option-group event bits')
 const p6Comment = pages[6].nodes.find((node) => node.id === 'p6_box_14_1').comment
 assert.deepEqual(
   p6Comment.optionGroups[0].choices.map((choice) => choice.style + choice.text),
@@ -240,7 +240,7 @@ assert.deepEqual(scriptIds, [
   'S01', 'S02', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14',
   'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26', 'S27',
   'S28', 'S29', 'S30', 'S31', 'S32', 'S33', 'S34', 'S35', 'S36', 'S37', 'S38', 'S39', 'S40',
-  'S41', 'S42', 'S43', 'S44', 'S45', 'S46', 'S47', 'S48', 'S49', 'S50', 'S51', 'S52',
+  'S41', 'S42', 'S43', 'S44', 'S45', 'S46', 'S47', 'S48', 'S49', 'S50', 'S51', 'S52', 'S53',
 ])
 for (const [page, id, text] of [
   [11, 'p11_box_11_2', '回家'],
