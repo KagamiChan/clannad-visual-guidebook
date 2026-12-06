@@ -44,11 +44,11 @@ pnpm check           # validate data, verify geometry, lint and build
 pnpm check:browser   # run Playwright user-flow checks against Vite
 pnpm check:chart     # run rendered card/edge/order and minimap checks
 pnpm check:http      # build, start the local Workers preview and fetch SSR HTML
-pnpm check:save      # verify save parsing and additive import rules
-pnpm check:save:browser # narrow save-import browser check
+pnpm check:save      # verify save parsing, current-count replacement and additive import rules
+pnpm check:save:browser # verify browser save import, orb counts, chart thresholds and localized progress
 ```
 
-`check:browser`, `check:chart` and `check:http` start the built app in the local Workers runtime. Run `pnpm build` first, or pass an existing preview base URL:
+`check:browser`, `check:chart`, `check:http` and `check:save:browser` start the built app in the local Workers runtime. Run `pnpm build` first. The first three also accept an existing preview base URL:
 
 ```sh
 pnpm build

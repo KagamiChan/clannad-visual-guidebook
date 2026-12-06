@@ -267,36 +267,29 @@ try {
     await assertFacts(globalResult, globalReport)
     if (globalReport.import.orbs !== undefined) {
       await waitOrbValue(page, globalReport.import.orbs)
-      const afterGlobal = await readProgress(page)
-      assert.equal(countOrbs(afterGlobal), globalReport.import.orbs)
-      assert.ok(
-        isSubset(
-          beforeGlobal.filter((key) => !key.startsWith('光玉 ')),
-          afterGlobal,
-        ),
-        'global import keeps visited and manual event marks',
+    }
+    const afterGlobal = await readProgress(page)
+    const currentOrbs = countOrbs(afterGlobal)
+    if (globalReport.import.orbs !== undefined) {
+      assert.equal(currentOrbs, globalReport.import.orbs)
+    } else {
+      assert.equal(
+        currentOrbs,
+        countOrbs(beforeGlobal),
+        'an unknown global orb count keeps the current count',
       )
     }
+    assert.ok(
+      isSubset(
+        beforeGlobal.filter((key) => !key.startsWith('光玉 ')),
+        afterGlobal,
+      ),
+      'global import keeps visited and manual event marks',
+    )
     await closeDrawer(page)
-    await gotoSection(
-      page,
-      worker.baseUrl,
-      'after-story/62',
-      LANGS[1],
-      globalReport.import.orbs ?? 13,
-    )
-    await assertNodeMet(
-      page,
-      'p64_box_3_0',
-      (globalReport.import.orbs ?? 0) >= 11,
-      LANGS[1].met,
-    )
-    await assertNodeMet(
-      page,
-      'p67_box_1_0',
-      globalReport.import.orbs === 13,
-      LANGS[1].met,
-    )
+    await gotoSection(page, worker.baseUrl, 'after-story/62', LANGS[1], currentOrbs)
+    await assertNodeMet(page, 'p64_box_3_0', currentOrbs >= 11, LANGS[1].met)
+    await assertNodeMet(page, 'p67_box_1_0', currentOrbs === 13, LANGS[1].met)
   }
 
   assert.deepEqual(errors, [])
