@@ -137,6 +137,14 @@ export function Guide({
     [menu, setMenu] = useState(false),
     [progress, setProgress] = useState(false),
     [guideOpen, setGuideOpen] = useState(false)
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
+    data?.route ? { [data.route]: true } : {},
+  )
+  const activeRouteId = data?.route ?? ''
+  useEffect(() => {
+    if (!activeRouteId) return
+    setOpenGroups((prev) => (prev[activeRouteId] ? prev : { ...prev, [activeRouteId]: true }))
+  }, [activeRouteId])
   const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
@@ -550,36 +558,53 @@ export function Guide({
             <X size={16} strokeWidth={2} aria-hidden="true" />
           </Button>
         </div>
-        {manifest.routes.map((r) =>
-          r.sections.length === 1 ? (
-            <Link
-              key={r.id}
-              to="/guide/$route/$page"
-              params={sectionRoute(r.sections[0].sectionId)}
-              title={lookup(r.labelId, r.label)}
-              aria-current={r.sections[0].sectionId === currentSection ? 'page' : undefined}
-              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] font-medium text-[var(--ink-primary)] no-underline transition-colors hover:bg-[#e5eadb] aria-[current=page]:border-l-[3px] aria-[current=page]:border-[var(--accent-pine)] aria-[current=page]:bg-[#dce6d2] aria-[current=page]:font-semibold aria-[current=page]:text-[#163329]"
-              onClick={() => {
-                setSearch('')
-                setMenu(false)
-                setProgress(false)
-                setGuideOpen(false)
-              }}
-            >
-              <RouteIcon routeId={r.id} size={19} className="shrink-0" />
-              <span className="truncate">{lookup(r.labelId, r.label)}</span>
-            </Link>
-          ) : (
-            <details
-              className="group"
-              key={r.id}
-              open={
-                r.id === data?.route || (!isAbout && !data && r.id === 'public') || undefined
-              }
-            >
-              <summary
+        {manifest.routes.map((r) => {
+          if (r.sections.length === 1) {
+            const isCurrent = r.sections[0].sectionId === currentSection
+            return (
+              <Link
+                key={r.id}
+                to="/guide/$route/$page"
+                params={sectionRoute(r.sections[0].sectionId)}
                 title={lookup(r.labelId, r.label)}
-                className="flex cursor-pointer list-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[#e5eadb]"
+                aria-current={isCurrent ? 'page' : undefined}
+                className={cn(
+                  'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem] no-underline transition-colors',
+                  isCurrent
+                    ? 'bg-[#dce6d2] font-semibold text-[#163329] shadow-[inset_0_0_0_1px_rgba(47,94,78,0.18)]'
+                    : 'font-medium text-[var(--ink-primary)] hover:bg-[#e5eadb]',
+                )}
+                onClick={() => {
+                  setSearch('')
+                  setMenu(false)
+                  setProgress(false)
+                  setGuideOpen(false)
+                }}
+              >
+                <RouteIcon routeId={r.id} size={19} className="shrink-0" />
+                <span className="truncate">{lookup(r.labelId, r.label)}</span>
+              </Link>
+            )
+          }
+          const isGroupOpen = Boolean(openGroups[r.id])
+          const hasActiveChild = r.id === data?.route
+          return (
+            <div key={r.id} className="flex flex-col">
+              <button
+                type="button"
+                aria-expanded={isGroupOpen}
+                title={lookup(r.labelId, r.label)}
+                className={cn(
+                  'flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 px-2.5 py-2 text-left text-[0.88rem] font-semibold transition-colors',
+                  hasActiveChild && !isGroupOpen
+                    ? 'bg-[#dce6d2] text-[#163329] shadow-[inset_0_0_0_1px_rgba(47,94,78,0.18)]'
+                    : hasActiveChild
+                      ? 'bg-transparent text-[#163329] hover:bg-[#e5eadb]'
+                      : 'bg-transparent text-[var(--ink-primary)] hover:bg-[#e5eadb]',
+                )}
+                onClick={() =>
+                  setOpenGroups((prev) => ({ ...prev, [r.id]: !prev[r.id] }))
+                }
               >
                 <RouteIcon routeId={r.id} size={19} className="shrink-0" />
                 <span className="truncate">{lookup(r.labelId, r.label)}</span>
@@ -590,32 +615,45 @@ export function Guide({
                   size={14}
                   strokeWidth={2}
                   aria-hidden="true"
-                  className="shrink-0 text-[var(--ink-muted)] transition-transform duration-150 group-open:rotate-90"
+                  className={cn(
+                    'shrink-0 text-[var(--ink-muted)] transition-transform duration-150',
+                    isGroupOpen && 'rotate-90',
+                  )}
                 />
-              </summary>
-              <div className="my-1 ml-[19px] flex flex-col gap-0.5 border-l border-[#cfd8c6] pl-2.5">
-                {r.sections.map((s) => (
-                  <Link
-                    key={s.sectionId}
-                    to="/guide/$route/$page"
-                    params={sectionRoute(s.sectionId)}
-                    title={lookup(s.titleId, s.title || s.sectionId)}
-                    aria-current={s.sectionId === currentSection ? 'page' : undefined}
-                    className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.84rem] text-[#354c42] no-underline transition-colors hover:bg-[#e5eadb] aria-[current=page]:border-l-[3px] aria-[current=page]:border-[var(--accent-pine)] aria-[current=page]:bg-[#dce6d2] aria-[current=page]:font-semibold aria-[current=page]:text-[#163329]"
-                    onClick={() => {
-                      setSearch('')
-                      setMenu(false)
-                      setProgress(false)
-                      setGuideOpen(false)
-                    }}
-                  >
-                    {lookup(s.titleId, s.title || s.sectionId)}
-                  </Link>
-                ))}
-              </div>
-            </details>
-          ),
-        )}
+              </button>
+              {isGroupOpen && (
+                <div className="my-1 ml-[19px] flex flex-col gap-0.5 border-l border-[#cfd8c6] pl-2.5">
+                  {r.sections.map((s) => {
+                    const isCurrent = s.sectionId === currentSection
+                    return (
+                      <Link
+                        key={s.sectionId}
+                        to="/guide/$route/$page"
+                        params={sectionRoute(s.sectionId)}
+                        title={lookup(s.titleId, s.title || s.sectionId)}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        className={cn(
+                          'block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.84rem] no-underline transition-colors',
+                          isCurrent
+                            ? 'bg-[#dce6d2] font-semibold text-[#163329] shadow-[inset_0_0_0_1px_rgba(47,94,78,0.18)]'
+                            : 'text-[#354c42] hover:bg-[#e5eadb]',
+                        )}
+                        onClick={() => {
+                          setSearch('')
+                          setMenu(false)
+                          setProgress(false)
+                          setGuideOpen(false)
+                        }}
+                      >
+                        {lookup(s.titleId, s.title || s.sectionId)}
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })}
         <Link
           className="about-link mt-auto flex items-center gap-2 border-t border-[var(--border-soft)] px-2.5 pt-3 pb-1 text-[0.82rem] text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-primary)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--ink-primary)]"
           to="/about"

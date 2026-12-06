@@ -111,11 +111,6 @@
     url('./rapeseed.jpg') center 54% / cover;
 }
 
-/* Hide default WebKit disclosure triangle on route groups */
-.nav summary::-webkit-details-marker {
-  display: none;
-}
-
 /* GuideDialog card anatomy leader line + dot */
 .anatomy-leader {
   position: relative;
