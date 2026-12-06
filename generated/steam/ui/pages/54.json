@@ -1,0 +1,638 @@
+{
+  "page": 54,
+  "nodes": {
+    "p54_box_0_0": {
+      "guide": "5月1日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 1",
+          "ja": "5月1日"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_1_0": {
+      "guide": "提升好感的方法",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How to win her affection",
+          "ja": "好感度を上げる方法"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_10_0": {
+      "guide": "5月5日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 5",
+          "ja": "5月5日"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_11_0": {
+      "guide": "幻想世界（九）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Illusionary World (9)",
+          "ja": "幻想世界（九）"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_12_0": {
+      "guide": "5月6日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 6",
+          "ja": "5月6日"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_13_0": {
+      "guide": "5月10日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 10",
+          "ja": "5月10日"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_14_0": {
+      "guide": "陷入剧本中的渚",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Nagisa loses herself in the script",
+          "ja": "台本にのめり込む渚"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_15_0": {
+      "guide": "夺走剧本",
+      "zh": "抢走她的台本",
+      "ja": "台本を奪う",
+      "en": "Steal her script",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 54,
+      "scene": "seen6510.ss",
+      "line": 92,
+      "serial": "18136520",
+      "index": 0,
+      "parentId": "p54_box_14_0",
+      "menuId": "54:p54_box_14_0:6510:91",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p54_box_15_1": {
+      "guide": "夺走双唇",
+      "zh": "强吻她的嘴唇",
+      "ja": "唇を奪う",
+      "en": "Steal a kiss",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 54,
+      "scene": "seen6510.ss",
+      "line": 93,
+      "serial": "18136530",
+      "index": 1,
+      "parentId": "p54_box_14_0",
+      "menuId": "54:p54_box_14_0:6510:91",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p54_box_15_2": {
+      "guide": "夺走心",
+      "zh": "夺走她的心",
+      "ja": "心を奪う",
+      "en": "Steal her heart",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 54,
+      "scene": "seen6510.ss",
+      "line": 94,
+      "serial": "18136540",
+      "index": 2,
+      "parentId": "p54_box_14_0",
+      "menuId": "54:p54_box_14_0:6510:91",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p54_box_16_0": {
+      "guide": "5月11日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 11",
+          "ja": "5月11日"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_2_0": {
+      "guide": "送礼物",
+      "zh": "送礼物",
+      "ja": "プレゼントをする",
+      "en": "Giving her a present",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 54,
+      "scene": "seen6501.ss",
+      "line": 958,
+      "serial": "18114770",
+      "index": 0,
+      "parentId": "p54_box_1_0",
+      "menuId": "54:p54_box_1_0:6501:957",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p54_box_2_1": {
+      "guide": "邀请她约会",
+      "zh": "邀请约会",
+      "ja": "デートに誘う",
+      "en": "Inviting her on a date",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 54,
+      "scene": "seen6501.ss",
+      "line": 959,
+      "serial": "18114780",
+      "index": 1,
+      "parentId": "p54_box_1_0",
+      "menuId": "54:p54_box_1_0:6501:957",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p54_box_2_2": {
+      "guide": "在耳边诉说爱意",
+      "zh": "一直在她耳边说情话",
+      "ja": "耳元で愛を囁き続ける",
+      "en": "Whispering sweet nothings into her ear",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 54,
+      "scene": "seen6501.ss",
+      "line": 960,
+      "serial": "18114790",
+      "index": 2,
+      "parentId": "p54_box_1_0",
+      "menuId": "54:p54_box_1_0:6501:957",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p54_box_3_0": {
+      "guide": "5月2日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 2",
+          "ja": "5月2日"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_4_0": {
+      "guide": "5月2日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 2",
+          "ja": "5月2日"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_5_0": {
+      "guide": "对待早苗的心情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Feelings for Sanae",
+          "ja": "早苗に対する気持ち"
+        },
+        "comment": {
+          "title": {
+            "en": "Feelings for Sanae",
+            "ja": "早苗に対する気持ち"
+          },
+          "summary": {
+            "en": "Sanae’s warm greeting leaves Tomoya flustered. He’s clearly not used to this kind of welcome.",
+            "ja": "早苗に親しげに迎えられ、朋也は慣れない様子で照れてしまう。"
+          },
+          "caution": null,
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p54_box_6_0": {
+      "guide": "喜欢",
+      "zh": "喜欢",
+      "ja": "好き",
+      "en": "I like her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 54,
+      "scene": "seen6502.ss",
+      "line": 726,
+      "serial": "18120510",
+      "index": 0,
+      "parentId": "p54_box_5_0",
+      "menuId": "54:p54_box_5_0:6502:725",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I like her",
+          "ja": "好き"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_6_1": {
+      "guide": "我已经有渚了",
+      "zh": "我已经有渚了",
+      "ja": "俺には渚がいる",
+      "en": "I have Nagisa",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 54,
+      "scene": "seen6502.ss",
+      "line": 727,
+      "serial": "18120520",
+      "index": 1,
+      "parentId": "p54_box_5_0",
+      "menuId": "54:p54_box_5_0:6502:725",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p54_box_7_0": {
+      "guide": "开场动画",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Opening movie",
+          "ja": "オープニングムービー"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_8_0": {
+      "guide": "幻想世界（八）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Illusionary World (8)",
+          "ja": "幻想世界（8）"
+        },
+        "comment": null
+      }
+    },
+    "p54_box_9_0": {
+      "guide": "5月5日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 54,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 5",
+          "ja": "5月5日"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "54:p54_box_14_0:6510:91",
+      "scriptMenuId": "6510:91",
+      "page": 54,
+      "parentId": "p54_box_14_0",
+      "scene": "seen6510.ss",
+      "menuLine": 91,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p54_box_15_0",
+          "guide": "夺走剧本",
+          "serial": "18136520",
+          "index": 0,
+          "zh": "抢走她的台本",
+          "ja": "台本を奪う",
+          "en": "Steal her script",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p54_box_15_1",
+          "guide": "夺走双唇",
+          "serial": "18136530",
+          "index": 1,
+          "zh": "强吻她的嘴唇",
+          "ja": "唇を奪う",
+          "en": "Steal a kiss",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p54_box_15_2",
+          "guide": "夺走心",
+          "serial": "18136540",
+          "index": 2,
+          "zh": "夺走她的心",
+          "ja": "心を奪う",
+          "en": "Steal her heart",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "54:p54_box_5_0:6502:725",
+      "scriptMenuId": "6502:725",
+      "page": 54,
+      "parentId": "p54_box_5_0",
+      "scene": "seen6502.ss",
+      "menuLine": 725,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p54_box_6_0",
+          "guide": "喜欢",
+          "serial": "18120510",
+          "index": 0,
+          "zh": "喜欢",
+          "ja": "好き",
+          "en": "I like her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p54_box_6_1",
+          "guide": "我已经有渚了",
+          "serial": "18120520",
+          "index": 1,
+          "zh": "我已经有渚了",
+          "ja": "俺には渚がいる",
+          "en": "I have Nagisa",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "54:p54_box_1_0:6501:957",
+      "scriptMenuId": "6501:957",
+      "page": 54,
+      "parentId": "p54_box_1_0",
+      "scene": "seen6501.ss",
+      "menuLine": 957,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p54_box_2_0",
+          "guide": "送礼物",
+          "serial": "18114770",
+          "index": 0,
+          "zh": "送礼物",
+          "ja": "プレゼントをする",
+          "en": "Giving her a present",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p54_box_2_1",
+          "guide": "邀请她约会",
+          "serial": "18114780",
+          "index": 1,
+          "zh": "邀请约会",
+          "ja": "デートに誘う",
+          "en": "Inviting her on a date",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p54_box_2_2",
+          "guide": "在耳边诉说爱意",
+          "serial": "18114790",
+          "index": 2,
+          "zh": "一直在她耳边说情话",
+          "ja": "耳元で愛を囁き続ける",
+          "en": "Whispering sweet nothings into her ear",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

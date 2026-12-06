@@ -165,7 +165,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
+        "en": "Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. The confession itself counts toward affection; there is no “confession does not count” exception. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.",
+        "ja": "Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。告白自体も好感度上昇に数えられ、「告白は加点なし」という例外はありません。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。"
+      }
     },
     {
       "id": "p42_box_3_0",
@@ -292,7 +297,7 @@
             "text": "告白"
           },
           {
-            "text": "。\n此处实际参与判定的只有6次，即除了最后一次以外，抓住了所有提升好感度的机会的话，就不会出现下面可能导致BAD ENDING的分支。"
+            "text": "。\n此处判定的是告白使好感度+1后的当前数值；告白本身也计入这7次机会，不存在“告白不计点”的例外。"
           }
         ],
         "events": [
@@ -312,7 +317,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
+        "en": "Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. The confession itself counts toward affection; there is no “confession does not count” exception. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.",
+        "ja": "Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。告白自体も好感度上昇に数えられ、「告白は加点なし」という例外はありません。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。"
+      }
     },
     {
       "id": "p42_box_4_0",
@@ -2805,54 +2815,6 @@
       ]
     },
     {
-      "id": "p42_box_2_0-p42_box_3_0",
-      "from": "p42_box_2_0",
-      "to": "p42_box_3_0",
-      "source": "direct",
-      "legacySegments": [
-        {
-          "x": 800,
-          "y": 370
-        },
-        {
-          "x": 800,
-          "y": 400
-        }
-      ]
-    },
-    {
-      "id": "p42_box_2_1-p42_box_8_0",
-      "from": "p42_box_2_1",
-      "to": "p42_box_8_0",
-      "source": "direct",
-      "legacySegments": [
-        {
-          "x": 1200,
-          "y": 370
-        },
-        {
-          "x": 1200,
-          "y": 550
-        },
-        {
-          "x": 1200,
-          "y": 580
-        },
-        {
-          "x": 1200,
-          "y": 700
-        },
-        {
-          "x": 1000,
-          "y": 700
-        },
-        {
-          "x": 1000,
-          "y": 730
-        }
-      ]
-    },
-    {
       "id": "p42_box_3_0-p42_box_4_0",
       "from": "p42_box_3_0",
       "to": "p42_box_4_0",
@@ -3571,6 +3533,50 @@
           "y": 2020
         }
       ]
+    },
+    {
+      "id": "p42_box_2_0-p42_box_5_0",
+      "from": "p42_box_2_0",
+      "to": "p42_box_5_0",
+      "source": "direct",
+      "adjudicated": true,
+      "correction": "Declining the confession goes directly to the gentleman sequence; confessing adds affection before the >5 branch test.",
+      "legacySegments": [
+        {
+          "x": 800,
+          "y": 370
+        },
+        {
+          "x": 800,
+          "y": 550
+        },
+        {
+          "x": 600,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "id": "p42_box_2_1-p42_box_3_0",
+      "from": "p42_box_2_1",
+      "to": "p42_box_3_0",
+      "source": "direct",
+      "adjudicated": true,
+      "correction": "Declining the confession goes directly to the gentleman sequence; confessing adds affection before the >5 branch test.",
+      "legacySegments": [
+        {
+          "x": 1200,
+          "y": 370
+        },
+        {
+          "x": 1200,
+          "y": 400
+        },
+        {
+          "x": 800,
+          "y": 400
+        }
+      ]
     }
   ],
   "continuations": [],
@@ -3602,6 +3608,88 @@
       "corrected": "ENDING",
       "count": 1,
       "evidence": "page42.js:60,153,160"
+    }
+  ],
+  "scriptCorrections": [
+    {
+      "id": "S24",
+      "page": 42,
+      "nodeId": "p42_box_2_1",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
+      "note": {
+        "zh": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
+        "en": "Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. The confession itself counts toward affection; there is no “confession does not count” exception. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.",
+        "ja": "Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。告白自体も好感度上昇に数えられ、「告白は加点なし」という例外はありません。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。"
+      },
+      "evidence": "seen4505.ss:184–186,300,753; page42.js:18–48",
+      "reason": "The modern graph must follow the script order: decline goes straight to the gentleman sequence; confession increments affection before the >5 test."
+    },
+    {
+      "id": "S24",
+      "page": 42,
+      "nodeId": "p42_box_3_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
+      "note": {
+        "zh": "Steam 脚本：选择“告白”先使琴美好感度 +1，再判定当前好感度是否大于 5；告白本身计入好感度提升，不存在“告白不计点”的例外。选择“还是算了”直接进入绅士的嘱托。低好感度告白并不保证安全。",
+        "en": "Steam script: “Confess” first adds 1 to Kotomi’s affection, then tests whether the current affection is greater than 5. The confession itself counts toward affection; there is no “confession does not count” exception. “Never mind” goes directly to the gentleman’s request. A low-affection confession is not guaranteed safe.",
+        "ja": "Steam スクリプト：「告白する」はまず琴美の好感度を +1 してから、現在の好感度が 5 より大きいかを判定します。告白自体も好感度上昇に数えられ、「告白は加点なし」という例外はありません。「やめておく」は直接「紳士の頼み」へ進みます。好感度が低い状態での告白は安全とは限りません。"
+      },
+      "evidence": "seen4505.ss:184–186,300,753; page42.js:18–48",
+      "reason": "The modern graph must follow the script order: decline goes straight to the gentleman sequence; confession increments affection before the >5 test."
+    },
+    {
+      "id": "S40",
+      "page": 42,
+      "nodeId": "p42_box_3_0",
+      "path": "comment.selectTokens[28].text",
+      "original": "。\n此处实际参与判定的只有6次，即除了最后一次以外，抓住了所有提升好感度的机会的话，就不会出现下面可能导致BAD ENDING的分支。",
+      "corrected": "。\n此处判定的是告白使好感度+1后的当前数值；告白本身也计入这7次机会，不存在“告白不计点”的例外。",
+      "evidence": "seen4505.ss:300,753",
+      "reason": "The confession itself adds one affection point before the >5 test; the old “only six chances / confession does not count” residual hint is wrong."
+    },
+    {
+      "id": "S25",
+      "page": 42,
+      "nodeId": "p42_box_2_0",
+      "path": "edges",
+      "original": "p42_box_2_0-p42_box_3_0",
+      "corrected": null,
+      "evidence": "seen4505.ss:184–186,300,753; page42.js:23–48",
+      "reason": "Declining the confession goes directly to the gentleman sequence; confessing adds affection before the >5 branch test."
+    },
+    {
+      "id": "S25",
+      "page": 42,
+      "nodeId": "p42_box_2_1",
+      "path": "edges",
+      "original": "p42_box_2_1-p42_box_8_0",
+      "corrected": null,
+      "evidence": "seen4505.ss:184–186,300,753; page42.js:23–48",
+      "reason": "Declining the confession goes directly to the gentleman sequence; confessing adds affection before the >5 branch test."
+    },
+    {
+      "id": "S25",
+      "page": 42,
+      "nodeId": "p42_box_2_0",
+      "path": "edges",
+      "original": null,
+      "corrected": "p42_box_2_0-p42_box_5_0",
+      "evidence": "seen4505.ss:184–186,300,753; page42.js:23–48",
+      "reason": "Declining the confession goes directly to the gentleman sequence; confessing adds affection before the >5 branch test."
+    },
+    {
+      "id": "S25",
+      "page": 42,
+      "nodeId": "p42_box_2_1",
+      "path": "edges",
+      "original": null,
+      "corrected": "p42_box_2_1-p42_box_3_0",
+      "evidence": "seen4505.ss:184–186,300,753; page42.js:23–48",
+      "reason": "Declining the confession goes directly to the gentleman sequence; confessing adds affection before the >5 branch test."
     }
   ]
 }

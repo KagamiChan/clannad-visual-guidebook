@@ -1,0 +1,577 @@
+{
+  "page": 31,
+  "nodes": {
+    "p31_box_0_0": {
+      "guide": "4月24日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 24",
+          "ja": "4月24日"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_1_0": {
+      "guide": "有纪宁的仓库咒语",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yukine’s storeroom spell",
+          "ja": "有紀寧の体育倉庫のおまじない"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_10_0": {
+      "guide": "复杂的心情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Mixed feelings",
+          "ja": "複雑な気持ち"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_11_0": {
+      "guide": "让她继续睡下去",
+      "zh": "让她继续睡",
+      "ja": "このまま寝かす",
+      "en": "Let her sleep",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 31,
+      "scene": "seen5430.ss",
+      "line": 4098,
+      "serial": "08043440",
+      "index": 1,
+      "parentId": "p31_box_10_0",
+      "menuId": "31:p31_box_10_0:5430:4096",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p31_box_11_1": {
+      "guide": "叫醒她",
+      "zh": "叫醒她",
+      "ja": "起こす",
+      "en": "Wake her up",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 31,
+      "scene": "seen5430.ss",
+      "line": 4097,
+      "serial": "08043430",
+      "index": 0,
+      "parentId": "p31_box_10_0",
+      "menuId": "31:p31_box_10_0:5430:4096",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p31_box_12_0": {
+      "guide": "有纪宁“光”获得",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Obtain Yukine’s light",
+          "ja": "有紀寧の「光」を獲得"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_13_0": {
+      "guide": "公共 Bad Ending",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Common Route Bad Ending",
+          "ja": "共通ルート Bad Ending"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_14_0": {
+      "guide": "有纪宁 Good Ending",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yukine’s Good Ending",
+          "ja": "有紀寧グッドエンド"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_2_0": {
+      "guide": "玩",
+      "zh": "玩",
+      "ja": "する",
+      "en": "Do it",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 31,
+      "scene": "seen5424.ss",
+      "line": 177,
+      "serial": "08011790",
+      "index": 0,
+      "parentId": "p31_box_1_0",
+      "menuId": "31:p31_box_1_0:5424:176",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p31_box_2_1": {
+      "guide": "不玩",
+      "zh": "不玩",
+      "ja": "しない",
+      "en": "Don't do it",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 31,
+      "scene": "seen5424.ss",
+      "line": 178,
+      "serial": "08011800",
+      "index": 1,
+      "parentId": "p31_box_1_0",
+      "menuId": "31:p31_box_1_0:5424:176",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p31_box_3_0": {
+      "guide": "体育仓库事件",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Gym Storeroom Event",
+          "ja": "体育倉庫イベント"
+        },
+        "comment": {
+          "title": {
+            "en": "Gym Storeroom Event",
+            "ja": "体育倉庫イベント"
+          },
+          "summary": null,
+          "caution": {
+            "en": "This special event takes place at noon on the 24th, midway through Yukine Miyazawa’s route. Its scenes and choices depend on your path through the common route, earlier choices, and what happened during Yukine’s spell. Highlighted spell / gym storeroom icons mark the relevant branches. See p. 33 for the gym storeroom walkthrough.",
+            "ja": "宮沢有紀寧ルート中盤、24日の昼の特殊イベント。共通ルートの進行、それまでの選択、有紀寧のおまじないで見た場面によって、内容や選択肢が変わる。関連する分岐ではおまじない／体育倉庫のアイコンが点灯する。体育倉庫の攻略はP33参照。"
+          },
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p31_box_4_0": {
+      "guide": "有纪宁",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yukine",
+          "ja": "有紀寧"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_5_0": {
+      "guide": "有纪宁",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yukine",
+          "ja": "有紀寧"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_6_0": {
+      "guide": "消除疲劳的咒语",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "A spell to relieve fatigue",
+          "ja": "疲れを取るおまじない"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_7_0": {
+      "guide": "就这样吧",
+      "zh": "维持现状",
+      "ja": "そのままにしておく",
+      "en": "Let her sleep",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 31,
+      "scene": "seen5430.ss",
+      "line": 2443,
+      "serial": "08037200",
+      "index": 1,
+      "parentId": "p31_box_6_0",
+      "menuId": "31:p31_box_6_0:5430:2441",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p31_box_7_1": {
+      "guide": "叫醒她",
+      "zh": "叫醒她",
+      "ja": "起こす",
+      "en": "Wake her up",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 31,
+      "scene": "seen5430.ss",
+      "line": 2442,
+      "serial": "08037190",
+      "index": 0,
+      "parentId": "p31_box_6_0",
+      "menuId": "31:p31_box_6_0:5430:2441",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p31_box_8_0": {
+      "guide": "能够依靠的场所",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 31,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Somewhere to turn for help",
+          "ja": "頼りにできる場所"
+        },
+        "comment": null
+      }
+    },
+    "p31_box_9_0": {
+      "guide": "好",
+      "zh": "是",
+      "ja": "いい",
+      "en": "It's all right",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 31,
+      "scene": "seen5430.ss",
+      "line": 3353,
+      "serial": "08040560",
+      "index": 0,
+      "parentId": "p31_box_8_0",
+      "menuId": "31:p31_box_8_0:5430:3352",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p31_box_9_1": {
+      "guide": "不好",
+      "zh": "不是",
+      "ja": "よくない",
+      "en": "It's not all right",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 31,
+      "scene": "seen5430.ss",
+      "line": 3354,
+      "serial": "08040570",
+      "index": 1,
+      "parentId": "p31_box_8_0",
+      "menuId": "31:p31_box_8_0:5430:3352",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    }
+  },
+  "menus": [
+    {
+      "id": "31:p31_box_1_0:5424:176",
+      "scriptMenuId": "5424:176",
+      "page": 31,
+      "parentId": "p31_box_1_0",
+      "scene": "seen5424.ss",
+      "menuLine": 176,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p31_box_2_0",
+          "guide": "玩",
+          "serial": "08011790",
+          "index": 0,
+          "zh": "玩",
+          "ja": "する",
+          "en": "Do it",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p31_box_2_1",
+          "guide": "不玩",
+          "serial": "08011800",
+          "index": 1,
+          "zh": "不玩",
+          "ja": "しない",
+          "en": "Don't do it",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "31:p31_box_6_0:5430:2441",
+      "scriptMenuId": "5430:2441",
+      "page": 31,
+      "parentId": "p31_box_6_0",
+      "scene": "seen5430.ss",
+      "menuLine": 2441,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p31_box_7_1",
+          "guide": "叫醒她",
+          "serial": "08037190",
+          "index": 0,
+          "zh": "叫醒她",
+          "ja": "起こす",
+          "en": "Wake her up",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p31_box_7_0",
+          "guide": "就这样吧",
+          "serial": "08037200",
+          "index": 1,
+          "zh": "维持现状",
+          "ja": "そのままにしておく",
+          "en": "Let her sleep",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "31:p31_box_8_0:5430:3352",
+      "scriptMenuId": "5430:3352",
+      "page": 31,
+      "parentId": "p31_box_8_0",
+      "scene": "seen5430.ss",
+      "menuLine": 3352,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p31_box_9_0",
+          "guide": "好",
+          "serial": "08040560",
+          "index": 0,
+          "zh": "是",
+          "ja": "いい",
+          "en": "It's all right",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p31_box_9_1",
+          "guide": "不好",
+          "serial": "08040570",
+          "index": 1,
+          "zh": "不是",
+          "ja": "よくない",
+          "en": "It's not all right",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "31:p31_box_10_0:5430:4096",
+      "scriptMenuId": "5430:4096",
+      "page": 31,
+      "parentId": "p31_box_10_0",
+      "scene": "seen5430.ss",
+      "menuLine": 4096,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p31_box_11_1",
+          "guide": "叫醒她",
+          "serial": "08043430",
+          "index": 0,
+          "zh": "叫醒她",
+          "ja": "起こす",
+          "en": "Wake her up",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p31_box_11_0",
+          "guide": "让她继续睡下去",
+          "serial": "08043440",
+          "index": 1,
+          "zh": "让她继续睡",
+          "ja": "このまま寝かす",
+          "en": "Let her sleep",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

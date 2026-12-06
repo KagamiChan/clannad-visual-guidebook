@@ -2,7 +2,14 @@
 
 An interactive, searchable edition of the 2008 CLANNAD visual guidebook by
 Kamikey / KeyFC. The original DHTML guide is preserved byte-for-byte under
-`guidebook/`; the modern app is rebuilt from its data rather than re-authored.
+`guidebook/`. The modern guide combines the original charts and editorial notes
+with verified choices from the Steam release. Readers can switch between
+Simplified Chinese, English and Japanese. The Japanese choice text comes from
+the Japanese column included in the Simplified Chinese Steam release.
+
+See the [Steam script audit](docs/steam-script-audit.md) for the editions,
+evidence and route corrections, and the [proofreading report](docs/proofreading-report.md)
+for the original manuscript audit.
 
 ## Layout
 
@@ -12,6 +19,7 @@ Kamikey / KeyFC. The original DHTML guide is preserved byte-for-byte under
 | `scripts/pipeline/` | VM extractor (`extract.mjs`), wire-network reconstruction, route/section assembly, validation and browser checks. |
 | `generated/pages/` | Per-page `VerifiedPageGraph` (nodes, edges, raw legacy geometry, corrections). |
 | `generated/guide/` | `manifest.json` (routes, indexes, search, legacy days) and `sections/*.json`. |
+| `generated/steam/` | Official choice bindings, editorial translations and localized menu data for each page. |
 | `web/` | React 19 + Vite front end. |
 
 ## Commands
@@ -51,8 +59,8 @@ geometry overlay for the complex pages. Run it against the Vite **dev** server
   (`stats`). All 14 continuation ports are checked for unique reverse pairing
   and for exact agreement with the final section stitching edges.
 - Visible geometry is re-audited from `Lines`: 2115 manuscript edges (5709
-  orthogonal segments) versus 2118 converted edges. Exactly two manuscript-only
-  links (P57 originals) and five converted-only links (P21, P22, P57×2, P61)
+  orthogonal segments) versus 2118 converted edges. Four manuscript-only
+  links (P42 and P57) and seven converted-only links (P21, P22, P42×2, P57×2, P61)
   are allowed; P46/P59/P64 corrections already match the drawing.
 - The development overlay draws in-page `gotolink` dashed targets, links every
   cross-page target/port in both directions with its target node, resolves an

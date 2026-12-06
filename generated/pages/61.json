@@ -787,7 +787,7 @@
     {
       "id": "p61_box_17_1",
       "kind": "condition",
-      "text": "2分败北（业余棒球 BAD ENDING）",
+      "text": "1分败北（业余棒球 BAD ENDING）",
       "legacyRect": {
         "x": 419,
         "y": 1654,
@@ -813,7 +813,7 @@
     {
       "id": "p61_box_17_2",
       "kind": "condition",
-      "text": "1分败北（业余棒球 BAD ENDING）",
+      "text": "2分败北（业余棒球 BAD ENDING）",
       "legacyRect": {
         "x": 819,
         "y": 1654,
@@ -3265,6 +3265,28 @@
       "corrected": "春原",
       "count": 1,
       "evidence": "page61.js:36,86"
+    }
+  ],
+  "scriptCorrections": [
+    {
+      "id": "S08",
+      "page": 61,
+      "nodeId": "p61_box_17_1",
+      "path": "text",
+      "original": "2分败北（业余棒球 BAD ENDING）",
+      "corrected": "1分败北（业余棒球 BAD ENDING）",
+      "evidence": "seen0428.ss:918,1362,1601–1639; seen0429.ss:924–1073,4257–4436,4495–4510,4780–4835",
+      "reason": "The manuscript reverses the two defeat margins; this branch loses by one run."
+    },
+    {
+      "id": "S09",
+      "page": 61,
+      "nodeId": "p61_box_17_2",
+      "path": "text",
+      "original": "1分败北（业余棒球 BAD ENDING）",
+      "corrected": "2分败北（业余棒球 BAD ENDING）",
+      "evidence": "seen0428.ss:918,1362,1601–1639; seen0429.ss:924–1073,4257–4436,4495–4510,4780–4835",
+      "reason": "The manuscript reverses the two defeat margins; this branch loses by two runs."
     }
   ]
 }

@@ -1,0 +1,1600 @@
+{
+  "page": 39,
+  "nodes": {
+    "p39_box_0_0": {
+      "guide": "伪女友事件",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The fake girlfriend event",
+          "ja": "偽彼女イベント"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_0_1": {
+      "guide": "考虑藤林姐妹",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Consider the Fujibayashi sisters",
+          "ja": "藤林姉妹を候補にする"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_1_0": {
+      "guide": "藤林姐妹",
+      "zh": "藤林姐妹",
+      "ja": "藤林姉妹",
+      "en": "Go with the Fujibayashi twins",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 184,
+      "serial": "07000550",
+      "index": 0,
+      "parentId": "p39_box_0_1",
+      "menuId": "39:p39_box_0_1:7400:183",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_1_1": {
+      "guide": "除此之外",
+      "zh": "找其他人",
+      "ja": "それ以外",
+      "en": "Go with someone else",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 185,
+      "serial": "07000560",
+      "index": 1,
+      "parentId": "p39_box_0_1",
+      "menuId": "39:p39_box_0_1:7400:183",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_10_0": {
+      "guide": "考虑古河",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Consider Furukawa",
+          "ja": "古河を候補にする"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_11_0": {
+      "guide": "除此之外",
+      "zh": "找其他人",
+      "ja": "それ以外",
+      "en": "Go with someone else",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 684,
+      "serial": "07002240",
+      "index": 1,
+      "parentId": "p39_box_10_0",
+      "menuId": "39:p39_box_10_0:7400:682",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_11_1": {
+      "guide": "拜托古河",
+      "zh": "就找古河",
+      "ja": "古河にする",
+      "en": "Let's go with Furukawa",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 683,
+      "serial": "07002230",
+      "index": 0,
+      "parentId": "p39_box_10_0",
+      "menuId": "39:p39_box_10_0:7400:682",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_12_0": {
+      "guide": "渚伪女友剧情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Nagisa’s fake girlfriend scene",
+          "ja": "渚の偽の彼女イベント"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_13_0": {
+      "guide": "17日，春原挑战智代（四回目）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "17th: Sunohara challenges Tomoyo (round 4)",
+          "ja": "17日：春原、智代に挑む（4回目）"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_13_1": {
+      "guide": "17日，春原挑战智代（四回目）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "17th: Sunohara challenges Tomoyo (round 4)",
+          "ja": "17日：春原、智代に挑む（4回目）"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_14_0": {
+      "guide": "不去管他",
+      "zh": "还是算了",
+      "ja": "放っておく",
+      "en": "Do nothing",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen0417.ss",
+      "line": 927,
+      "serial": "00024740",
+      "index": 1,
+      "parentId": "p39_box_13_0",
+      "menuId": "39:p39_box_13_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave him alone",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_14_1": {
+      "guide": "跟着他去",
+      "zh": "跟过去",
+      "ja": "ついていく",
+      "en": "Follow him",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen0417.ss",
+      "line": 926,
+      "serial": "00024730",
+      "index": 0,
+      "parentId": "p39_box_13_0",
+      "menuId": "39:p39_box_13_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow him",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_14_2": {
+      "guide": "跟着他去",
+      "zh": "跟过去",
+      "ja": "",
+      "en": "",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen0417.ss",
+      "line": 926,
+      "serial": "00024730",
+      "index": 0,
+      "parentId": "p39_box_13_0",
+      "menuId": "39:p39_box_13_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow him",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_14_3": {
+      "guide": "不去管他",
+      "zh": "还是算了",
+      "ja": "",
+      "en": "",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen0417.ss",
+      "line": 927,
+      "serial": "00024740",
+      "index": 1,
+      "parentId": "p39_box_13_0",
+      "menuId": "39:p39_box_13_0:0417:925",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave him alone",
+          "ja": "放っておく"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_15_0": {
+      "guide": "考虑智代",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Consider Tomoyo",
+          "ja": "智代を候補にする"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_16_0": {
+      "guide": "除此之外",
+      "zh": "找其他人",
+      "ja": "それ以外",
+      "en": "Go with someone else",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 1074,
+      "serial": "07003500",
+      "index": 1,
+      "parentId": "p39_box_15_0",
+      "menuId": "39:p39_box_15_0:7400:1072",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_16_1": {
+      "guide": "拜托智代",
+      "zh": "就找智代",
+      "ja": "智代にする",
+      "en": "Let's go with Tomoyo",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 1073,
+      "serial": "07003490",
+      "index": 0,
+      "parentId": "p39_box_15_0",
+      "menuId": "39:p39_box_15_0:7400:1072",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_17_0": {
+      "guide": "智代伪女友剧情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Tomoyo’s fake girlfriend scene",
+          "ja": "智代の偽の彼女イベント"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_18_0": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_18_1": {
+      "guide": "18日，独自雕刻的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "18th: Fuko carves alone",
+          "ja": "18日、ひとりで彫刻する風子"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_19_0": {
+      "guide": "离开",
+      "zh": "转身离开",
+      "ja": "立ち去る",
+      "en": "Leave",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen1418.ss",
+      "line": 289,
+      "serial": "04021140",
+      "index": 0,
+      "parentId": "p39_box_18_0",
+      "menuId": "39:p39_box_18_0:1418:288",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave",
+          "ja": "立ち去る"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_19_1": {
+      "guide": "再看一会儿",
+      "zh": "再看一下",
+      "ja": "もう少し見ている",
+      "en": "I'll watch her just a bit more",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen1418.ss",
+      "line": 290,
+      "serial": "04021150",
+      "index": 1,
+      "parentId": "p39_box_18_0",
+      "menuId": "39:p39_box_18_0:1418:288",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I'll watch her just a bit more",
+          "ja": "もう少し見ている"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_19_2": {
+      "guide": "再看一会儿",
+      "zh": "再看一下",
+      "ja": "",
+      "en": "",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen1418.ss",
+      "line": 290,
+      "serial": "04021150",
+      "index": 1,
+      "parentId": "p39_box_18_0",
+      "menuId": "39:p39_box_18_0:1418:288",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I'll watch her just a bit more",
+          "ja": "もう少し見ている"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_19_3": {
+      "guide": "离开",
+      "zh": "转身离开",
+      "ja": "",
+      "en": "",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen1418.ss",
+      "line": 289,
+      "serial": "04021140",
+      "index": 0,
+      "parentId": "p39_box_18_0",
+      "menuId": "39:p39_box_18_0:1418:288",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Leave",
+          "ja": "立ち去る"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_2_0": {
+      "guide": "选择姐姐还是妹妹",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Choose the older or the younger sister",
+          "ja": "姉を選ぶか、妹を選ぶか"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_2_1": {
+      "guide": "15日,回想起中午庭院中的女生",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "15th: Remembering the girl from the courtyard at lunch",
+          "ja": "15日、昼に中庭で会った少女を思い出す"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_20_0": {
+      "guide": "考虑风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Consider Fuko",
+          "ja": "風子を候補に考える"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_21_0": {
+      "guide": "拜托风子",
+      "zh": "就找风子",
+      "ja": "風子にする",
+      "en": "Let's go with Fuko",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 1406,
+      "serial": "07004450",
+      "index": 0,
+      "parentId": "p39_box_20_0",
+      "menuId": "39:p39_box_20_0:7400:1405",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_21_1": {
+      "guide": "除此之外",
+      "zh": "找其他人",
+      "ja": "それ以外",
+      "en": "Go with someone else",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 1407,
+      "serial": "07004460",
+      "index": 1,
+      "parentId": "p39_box_20_0",
+      "menuId": "39:p39_box_20_0:7400:1405",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_22_0": {
+      "guide": "风子伪女友剧情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko’s fake girlfriend scene",
+          "ja": "風子の偽彼女イベント"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_23_0": {
+      "guide": "恶搞春原",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Play a prank on Sunohara",
+          "ja": "春原をからかう"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_24_0": {
+      "guide": "我来假扮",
+      "zh": "献祭自己",
+      "ja": "俺にする",
+      "en": "Let's go with me",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 1713,
+      "serial": "07005580",
+      "index": 0,
+      "parentId": "p39_box_23_0",
+      "menuId": "39:p39_box_23_0:7400:1712",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_24_1": {
+      "guide": "除此之外",
+      "zh": "找其他人",
+      "ja": "それ以外",
+      "en": "Go with someone else",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 1714,
+      "serial": "07005590",
+      "index": 1,
+      "parentId": "p39_box_23_0",
+      "menuId": "39:p39_box_23_0:7400:1712",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_25_0": {
+      "guide": "伪女友事件",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The fake girlfriend event",
+          "ja": "偽彼女イベント"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_3_0": {
+      "guide": "妹妹",
+      "zh": "妹妹",
+      "ja": "妹",
+      "en": "The younger sister",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 194,
+      "serial": "07000620",
+      "index": 1,
+      "parentId": "p39_box_2_0",
+      "menuId": "39:p39_box_2_0:7400:192",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_3_1": {
+      "guide": "姐姐",
+      "zh": "姐姐",
+      "ja": "姉",
+      "en": "The older sister",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 39,
+      "scene": "seen7400.ss",
+      "line": 193,
+      "serial": "07000610",
+      "index": 0,
+      "parentId": "p39_box_2_0",
+      "menuId": "39:p39_box_2_0:7400:192",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p39_box_3_2": {
+      "guide": "在意",
+      "zh": "很在意",
+      "ja": "気になる",
+      "en": "I feel concerned",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen0415.ss",
+      "line": 1797,
+      "serial": "00009450",
+      "index": 0,
+      "parentId": "p39_box_2_1",
+      "menuId": "39:p39_box_2_1:0415:1796",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I feel concerned",
+          "ja": "気になる"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_3_3": {
+      "guide": "不在意",
+      "zh": "不在意",
+      "ja": "気にならない",
+      "en": "I don't feel concerned",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen0415.ss",
+      "line": 1798,
+      "serial": "00009460",
+      "index": 1,
+      "parentId": "p39_box_2_1",
+      "menuId": "39:p39_box_2_1:0415:1796",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I don't feel concerned",
+          "ja": "気にならない"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_4_0": {
+      "guide": "23日,杏抓朋也出去跟她谈话",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "23rd: Kyou takes Tomoya outside to talk",
+          "ja": "23日：杏が朋也を話しに連れ出す"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_4_1": {
+      "guide": "杏伪女友剧情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kyou’s fake girlfriend scene",
+          "ja": "杏の偽彼女イベント"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_5_0": {
+      "guide": "跟着去",
+      "zh": "跟她过去",
+      "ja": "ついていく",
+      "en": "Follow her",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen3423.ss",
+      "line": 292,
+      "serial": "02022360",
+      "index": 1,
+      "parentId": "p39_box_4_0",
+      "menuId": "39:p39_box_4_0:3423:290",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Follow her",
+          "ja": "ついていく"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_5_1": {
+      "guide": "逃跑",
+      "zh": "逃走",
+      "ja": "逃げる",
+      "en": "Run",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen3423.ss",
+      "line": 291,
+      "serial": "02022350",
+      "index": 0,
+      "parentId": "p39_box_4_0",
+      "menuId": "39:p39_box_4_0:3423:290",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Run",
+          "ja": "逃げる"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_6_0": {
+      "guide": "伪女友事件",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The fake girlfriend event",
+          "ja": "偽彼女イベント"
+        },
+        "comment": {
+          "title": {
+            "en": "The fake girlfriend event",
+            "ja": "偽彼女イベント"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": {
+            "en": "Return to the start of the fake girlfriend event, where you consider the Fujibayashi sisters on the 24th.",
+            "ja": "偽の彼女イベントの最初、24日の「藤林姉妹を候補にする」に戻る。"
+          }
+        }
+      }
+    },
+    "p39_box_6_1": {
+      "guide": "椋伪女友剧情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Ryou as the fake girlfriend",
+          "ja": "椋の偽彼女イベント"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_6_2": {
+      "guide": "21日,迟到后的午间",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": {
+        "zh": "4月21日去学生食堂并不会永久失去渚的伪女友候选；4月23日有纪宁的咒语中若实际遇到渚，候选可以恢复。若智代抢先，则不会恢复。",
+        "en": "Choosing the cafeteria on April 21 does not permanently remove Nagisa’s fake-girlfriend candidacy. If you actually meet Nagisa during Yukine’s April 23 spell, the candidacy can be restored. If Tomoyo appears first, it is not restored.",
+        "ja": "4月21日に学生食堂へ行っても、渚の偽彼女候補を永久に失うわけではありません。4月23日の有紀寧のおまじないで実際に渚と出会えば候補は回復します。智代が先に現れた場合は回復しません。"
+      },
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "21st: lunchtime after arriving late",
+          "ja": "21日、遅刻した日の昼休み"
+        },
+        "comment": {
+          "title": {
+            "en": "21st: lunchtime after arriving late",
+            "ja": "21日、遅刻した日の昼休み"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": {
+            "en": "On April 21, choosing “Look out the window” at lunch puts you on Nagisa and Fuko’s story before the fake girlfriend event on the 24th. If you hurry to the cafeteria instead, you can still ask Nagisa to pose as a girlfriend if you meet her during Yukine’s spell on the 23rd. You can therefore reach “Consider Furukawa” even if you saw the April 21 lunch menu (seen6421.ss:238, seen5423.ss:694 and 752, seen7400.ss:670–682).",
+            "ja": "4月21日の昼休みに「窓の外を見る」を選ぶと、24日は偽の彼女イベントより先に渚・風子のシナリオへ進む。一方、「急いで学食へ」を選んでも、23日の有紀寧のおまじないで渚に会えば、偽の彼女を頼む相手として古河を選べる。つまり、21日の昼の分岐が発生していても「古河を候補にする」へ進める（seen6421.ss:238、seen5423.ss:694・752、seen7400.ss:670–682）。"
+          }
+        }
+      }
+    },
+    "p39_box_7_0": {
+      "guide": "赶去学生食堂",
+      "zh": "抓紧去食堂",
+      "ja": "急いで学食へ",
+      "en": "Hurry to the cafeteria",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen6421.ss",
+      "line": 105,
+      "serial": "18026430",
+      "index": 0,
+      "parentId": "p39_box_6_2",
+      "menuId": "39:p39_box_6_2:6421:104",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Hurry to the cafeteria",
+          "ja": "学生食堂へ急ぐ"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_7_1": {
+      "guide": "看看窗外",
+      "zh": "看一下窗外",
+      "ja": "窓の外を見る",
+      "en": "Look out the window",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 39,
+      "scene": "seen6421.ss",
+      "line": 106,
+      "serial": "18026440",
+      "index": 1,
+      "parentId": "p39_box_6_2",
+      "menuId": "39:p39_box_6_2:6421:104",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Look out the window",
+          "ja": "窓の外を見る"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_8_0": {
+      "guide": "23日，咒语游戏中遇到渚",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "23rd: encountered Nagisa during the charm game",
+          "ja": "23日、おまじないで渚に会ったか"
+        },
+        "comment": {
+          "title": {
+            "en": "23rd: encountered Nagisa during the charm game",
+            "ja": "23日、おまじないで渚に会ったか"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": null,
+          "selectText": {
+            "en": "Answer Yes if you actually met Nagisa during Yukine’s spell on the 23rd. For Yukine’s spell, see p. 32.",
+            "ja": "23日に有紀寧のおまじないで実際に渚に会っていれば「はい」。おまじないの攻略はP32参照。"
+          }
+        }
+      }
+    },
+    "p39_box_9_0": {
+      "guide": "否",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "No",
+          "ja": "いいえ"
+        },
+        "comment": null
+      }
+    },
+    "p39_box_9_1": {
+      "guide": "是",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 39,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yes",
+          "ja": "はい"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "39:p39_box_6_2:6421:104",
+      "scriptMenuId": "6421:104",
+      "page": 39,
+      "parentId": "p39_box_6_2",
+      "scene": "seen6421.ss",
+      "menuLine": 104,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_7_0",
+          "guide": "赶去学生食堂",
+          "serial": "18026430",
+          "index": 0,
+          "zh": "抓紧去食堂",
+          "ja": "急いで学食へ",
+          "en": "Hurry to the cafeteria",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_7_1",
+          "guide": "看看窗外",
+          "serial": "18026440",
+          "index": 1,
+          "zh": "看一下窗外",
+          "ja": "窓の外を見る",
+          "en": "Look out the window",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_0_1:7400:183",
+      "scriptMenuId": "7400:183",
+      "page": 39,
+      "parentId": "p39_box_0_1",
+      "scene": "seen7400.ss",
+      "menuLine": 183,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_1_0",
+          "guide": "藤林姐妹",
+          "serial": "07000550",
+          "index": 0,
+          "zh": "藤林姐妹",
+          "ja": "藤林姉妹",
+          "en": "Go with the Fujibayashi twins",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_1_1",
+          "guide": "除此之外",
+          "serial": "07000560",
+          "index": 1,
+          "zh": "找其他人",
+          "ja": "それ以外",
+          "en": "Go with someone else",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_2_0:7400:192",
+      "scriptMenuId": "7400:192",
+      "page": 39,
+      "parentId": "p39_box_2_0",
+      "scene": "seen7400.ss",
+      "menuLine": 192,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_3_1",
+          "guide": "姐姐",
+          "serial": "07000610",
+          "index": 0,
+          "zh": "姐姐",
+          "ja": "姉",
+          "en": "The older sister",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_3_0",
+          "guide": "妹妹",
+          "serial": "07000620",
+          "index": 1,
+          "zh": "妹妹",
+          "ja": "妹",
+          "en": "The younger sister",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_18_0:1418:288",
+      "scriptMenuId": "1418:288",
+      "page": 39,
+      "parentId": "p39_box_18_0",
+      "scene": "seen1418.ss",
+      "menuLine": 288,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_19_0",
+          "guide": "离开",
+          "serial": "04021140",
+          "index": 0,
+          "zh": "转身离开",
+          "ja": "立ち去る",
+          "en": "Leave",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_19_1",
+          "guide": "再看一会儿",
+          "serial": "04021150",
+          "index": 1,
+          "zh": "再看一下",
+          "ja": "もう少し見ている",
+          "en": "I'll watch her just a bit more",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_4_0:3423:290",
+      "scriptMenuId": "3423:290",
+      "page": 39,
+      "parentId": "p39_box_4_0",
+      "scene": "seen3423.ss",
+      "menuLine": 290,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_5_1",
+          "guide": "逃跑",
+          "serial": "02022350",
+          "index": 0,
+          "zh": "逃走",
+          "ja": "逃げる",
+          "en": "Run",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_5_0",
+          "guide": "跟着去",
+          "serial": "02022360",
+          "index": 1,
+          "zh": "跟她过去",
+          "ja": "ついていく",
+          "en": "Follow her",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_10_0:7400:682",
+      "scriptMenuId": "7400:682",
+      "page": 39,
+      "parentId": "p39_box_10_0",
+      "scene": "seen7400.ss",
+      "menuLine": 682,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_11_1",
+          "guide": "拜托古河",
+          "serial": "07002230",
+          "index": 0,
+          "zh": "就找古河",
+          "ja": "古河にする",
+          "en": "Let's go with Furukawa",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_11_0",
+          "guide": "除此之外",
+          "serial": "07002240",
+          "index": 1,
+          "zh": "找其他人",
+          "ja": "それ以外",
+          "en": "Go with someone else",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_13_0:0417:925",
+      "scriptMenuId": "0417:925",
+      "page": 39,
+      "parentId": "p39_box_13_0",
+      "scene": "seen0417.ss",
+      "menuLine": 925,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_14_1",
+          "guide": "跟着他去",
+          "serial": "00024730",
+          "index": 0,
+          "zh": "跟过去",
+          "ja": "ついていく",
+          "en": "Follow him",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_14_0",
+          "guide": "不去管他",
+          "serial": "00024740",
+          "index": 1,
+          "zh": "还是算了",
+          "ja": "放っておく",
+          "en": "Do nothing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_15_0:7400:1072",
+      "scriptMenuId": "7400:1072",
+      "page": 39,
+      "parentId": "p39_box_15_0",
+      "scene": "seen7400.ss",
+      "menuLine": 1072,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_16_1",
+          "guide": "拜托智代",
+          "serial": "07003490",
+          "index": 0,
+          "zh": "就找智代",
+          "ja": "智代にする",
+          "en": "Let's go with Tomoyo",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_16_0",
+          "guide": "除此之外",
+          "serial": "07003500",
+          "index": 1,
+          "zh": "找其他人",
+          "ja": "それ以外",
+          "en": "Go with someone else",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_20_0:7400:1405",
+      "scriptMenuId": "7400:1405",
+      "page": 39,
+      "parentId": "p39_box_20_0",
+      "scene": "seen7400.ss",
+      "menuLine": 1405,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_21_0",
+          "guide": "拜托风子",
+          "serial": "07004450",
+          "index": 0,
+          "zh": "就找风子",
+          "ja": "風子にする",
+          "en": "Let's go with Fuko",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_21_1",
+          "guide": "除此之外",
+          "serial": "07004460",
+          "index": 1,
+          "zh": "找其他人",
+          "ja": "それ以外",
+          "en": "Go with someone else",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_23_0:7400:1712",
+      "scriptMenuId": "7400:1712",
+      "page": 39,
+      "parentId": "p39_box_23_0",
+      "scene": "seen7400.ss",
+      "menuLine": 1712,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_24_0",
+          "guide": "我来假扮",
+          "serial": "07005580",
+          "index": 0,
+          "zh": "献祭自己",
+          "ja": "俺にする",
+          "en": "Let's go with me",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_24_1",
+          "guide": "除此之外",
+          "serial": "07005590",
+          "index": 1,
+          "zh": "找其他人",
+          "ja": "それ以外",
+          "en": "Go with someone else",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "39:p39_box_2_1:0415:1796",
+      "scriptMenuId": "0415:1796",
+      "page": 39,
+      "parentId": "p39_box_2_1",
+      "scene": "seen0415.ss",
+      "menuLine": 1796,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p39_box_3_2",
+          "guide": "在意",
+          "serial": "00009450",
+          "index": 0,
+          "zh": "很在意",
+          "ja": "気になる",
+          "en": "I feel concerned",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p39_box_3_3",
+          "guide": "不在意",
+          "serial": "00009460",
+          "index": 1,
+          "zh": "不在意",
+          "ja": "気にならない",
+          "en": "I don't feel concerned",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

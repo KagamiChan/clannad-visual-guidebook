@@ -1,0 +1,582 @@
+{
+  "page": 26,
+  "nodes": {
+    "p26_box_0_0": {
+      "guide": "4月21日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 26,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 21",
+          "ja": "4月21日"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_1_0": {
+      "guide": "喜欢美佐枝的理由（一）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 26,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Why you like Misae (1)",
+          "ja": "美佐枝を好きな理由（一）"
+        },
+        "comment": {
+          "title": {
+            "en": "Why you like Misae (1–3)",
+            "ja": "美佐枝を好きな理由（一）～（三）"
+          },
+          "summary": {
+            "en": "Tomoya visits Misae’s room again, determined to face his feelings.",
+            "ja": "再び美佐枝の部屋を訪れた朋也は、自分の気持ちと向き合おうと決める。"
+          },
+          "caution": null,
+          "eventNote": null,
+          "selectText": {
+            "en": "There are five possible answers across these three menus. To reach Misae’s Good Ending, pick the following answers in order: how she scolds you, how she worries about you, and the scent of her bedding. If you choose her strength or kindness at either of the first two menus, you still get the remaining choices. After each pick, that answer disappears and the next new answer takes its place. Any sequence other than the winning one leads to the Bad Ending after the third choice.",
+            "ja": "3回の選択に登場する答えは全部で5種類。美佐枝のGood Endingに進むには「叱ってくれるところ」「心配してくれるところ」「布団がいい匂いするところ」の順に選ぶ。最初の2回で戦闘力や優しさを選んでも、図とは違い、残りの選択肢は現れる。選んだ項目が消え、そこに次の新しい項目が入る。正解以外の組み合わせは3回目の選択後にBad Endingとなる。"
+          }
+        }
+      }
+    },
+    "p26_box_10_0": {
+      "guide": "公共 Bad Ending",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 26,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Common Route Bad Ending",
+          "ja": "共通ルート Bad Ending"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_2_0": {
+      "guide": "严厉",
+      "zh": "喜欢你会训斥别人",
+      "ja": "叱ってくれるところ",
+      "en": "How you scold",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1244,
+      "serial": "10004090",
+      "index": 0,
+      "parentId": "p26_box_1_0",
+      "menuId": "26:p26_box_1_0:7500:1243",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How you scold",
+          "ja": "叱ってくれるところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_2_1": {
+      "guide": "战斗力很高",
+      "zh": "喜欢你战斗力强",
+      "ja": "戦闘力が高いところ",
+      "en": "How you have a high power level",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1246,
+      "serial": "10004110",
+      "index": 2,
+      "parentId": "p26_box_1_0",
+      "menuId": "26:p26_box_1_0:7500:1243",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How you have a high power level",
+          "ja": "戦闘力が高いところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_2_2": {
+      "guide": "温柔",
+      "zh": "喜欢你的温柔",
+      "ja": "優しいところ",
+      "en": "How you're kind",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1245,
+      "serial": "10004100",
+      "index": 1,
+      "parentId": "p26_box_1_0",
+      "menuId": "26:p26_box_1_0:7500:1243",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How you're kind",
+          "ja": "優しいところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_3_0": {
+      "guide": "公共 Bad Ending",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 26,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Common Route Bad Ending",
+          "ja": "共通ルート Bad Ending"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_4_0": {
+      "guide": "喜欢美佐枝的理由（二）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 26,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "What I like about Misae (2)",
+          "ja": "美佐枝を好きな理由（2）"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_5_0": {
+      "guide": "为我操心",
+      "zh": "喜欢你会关心别人",
+      "ja": "心配してくれるところ",
+      "en": "How you worry",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1253,
+      "serial": "10004150",
+      "index": 0,
+      "parentId": "p26_box_4_0",
+      "menuId": "26:p26_box_4_0:7500:1252",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How you worry",
+          "ja": "心配してくれるところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_5_1": {
+      "guide": "战斗力很高",
+      "zh": "喜欢你战斗力强",
+      "ja": "戦闘力が高いところ",
+      "en": "How you have a high power level",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1255,
+      "serial": "10004170",
+      "index": 2,
+      "parentId": "p26_box_4_0",
+      "menuId": "26:p26_box_4_0:7500:1252",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How you have a high power level",
+          "ja": "戦闘力が高いところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_5_2": {
+      "guide": "温柔",
+      "zh": "喜欢你的温柔",
+      "ja": "優しいところ",
+      "en": "How you're kind",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1254,
+      "serial": "10004160",
+      "index": 1,
+      "parentId": "p26_box_4_0",
+      "menuId": "26:p26_box_4_0:7500:1252",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How you're kind",
+          "ja": "優しいところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_6_0": {
+      "guide": "公共 Bad Ending",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 26,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Common Route Bad Ending",
+          "ja": "共通ルート Bad Ending"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_7_0": {
+      "guide": "喜欢美佐枝的理由（三）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 26,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Why you like Misae (3)",
+          "ja": "美佐枝を好きな理由（3）"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_8_0": {
+      "guide": "被窝中的味道很香",
+      "zh": "喜欢你被子的香味",
+      "ja": "布団がいい匂いするところ",
+      "en": "How your futon smells nice",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1262,
+      "serial": "10004210",
+      "index": 0,
+      "parentId": "p26_box_7_0",
+      "menuId": "26:p26_box_7_0:7500:1261",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How your futon smells nice",
+          "ja": "布団がいい匂いするところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_8_1": {
+      "guide": "战斗力很高",
+      "zh": "喜欢你战斗力强",
+      "ja": "戦闘力が高いところ",
+      "en": "How you have a high power level",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1264,
+      "serial": "10004230",
+      "index": 2,
+      "parentId": "p26_box_7_0",
+      "menuId": "26:p26_box_7_0:7500:1261",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How you have a high power level",
+          "ja": "戦闘力が高いところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_8_2": {
+      "guide": "温柔",
+      "zh": "喜欢你的温柔",
+      "ja": "優しいところ",
+      "en": "How you're kind",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 26,
+      "scene": "seen7500.ss",
+      "line": 1263,
+      "serial": "10004220",
+      "index": 1,
+      "parentId": "p26_box_7_0",
+      "menuId": "26:p26_box_7_0:7500:1261",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "How you're kind",
+          "ja": "優しいところ"
+        },
+        "comment": null
+      }
+    },
+    "p26_box_9_0": {
+      "guide": "美佐枝 Good Ending",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 26,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Misae Good Ending",
+          "ja": "美佐枝 Good Ending"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "26:p26_box_1_0:7500:1243",
+      "scriptMenuId": "7500:1243",
+      "page": 26,
+      "parentId": "p26_box_1_0",
+      "scene": "seen7500.ss",
+      "menuLine": 1243,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p26_box_2_0",
+          "guide": "严厉",
+          "serial": "10004090",
+          "index": 0,
+          "zh": "喜欢你会训斥别人",
+          "ja": "叱ってくれるところ",
+          "en": "How you scold",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p26_box_2_2",
+          "guide": "温柔",
+          "serial": "10004100",
+          "index": 1,
+          "zh": "喜欢你的温柔",
+          "ja": "優しいところ",
+          "en": "How you're kind",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p26_box_2_1",
+          "guide": "战斗力很高",
+          "serial": "10004110",
+          "index": 2,
+          "zh": "喜欢你战斗力强",
+          "ja": "戦闘力が高いところ",
+          "en": "How you have a high power level",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "26:p26_box_4_0:7500:1252",
+      "scriptMenuId": "7500:1252",
+      "page": 26,
+      "parentId": "p26_box_4_0",
+      "scene": "seen7500.ss",
+      "menuLine": 1252,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p26_box_5_0",
+          "guide": "为我操心",
+          "serial": "10004150",
+          "index": 0,
+          "zh": "喜欢你会关心别人",
+          "ja": "心配してくれるところ",
+          "en": "How you worry",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p26_box_5_2",
+          "guide": "温柔",
+          "serial": "10004160",
+          "index": 1,
+          "zh": "喜欢你的温柔",
+          "ja": "優しいところ",
+          "en": "How you're kind",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p26_box_5_1",
+          "guide": "战斗力很高",
+          "serial": "10004170",
+          "index": 2,
+          "zh": "喜欢你战斗力强",
+          "ja": "戦闘力が高いところ",
+          "en": "How you have a high power level",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "26:p26_box_7_0:7500:1261",
+      "scriptMenuId": "7500:1261",
+      "page": 26,
+      "parentId": "p26_box_7_0",
+      "scene": "seen7500.ss",
+      "menuLine": 1261,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p26_box_8_0",
+          "guide": "被窝中的味道很香",
+          "serial": "10004210",
+          "index": 0,
+          "zh": "喜欢你被子的香味",
+          "ja": "布団がいい匂いするところ",
+          "en": "How your futon smells nice",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p26_box_8_2",
+          "guide": "温柔",
+          "serial": "10004220",
+          "index": 1,
+          "zh": "喜欢你的温柔",
+          "ja": "優しいところ",
+          "en": "How you're kind",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p26_box_8_1",
+          "guide": "战斗力很高",
+          "serial": "10004230",
+          "index": 2,
+          "zh": "喜欢你战斗力强",
+          "ja": "戦闘力が高いところ",
+          "en": "How you have a high power level",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

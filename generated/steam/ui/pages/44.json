@@ -1,0 +1,778 @@
+{
+  "page": 44,
+  "nodes": {
+    "p44_box_0_0": {
+      "guide": "4月28日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 28",
+          "ja": "4月28日"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_1_0": {
+      "guide": "赠礼的选择",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Choosing a gift",
+          "ja": "贈り物を選ぶ"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_10_0": {
+      "guide": "风子大师（八）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko Master (8)",
+          "ja": "風子マスター（八）"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_11_0": {
+      "guide": "4月30日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 30",
+          "ja": "4月30日"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_12_0": {
+      "guide": "4月30日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 30",
+          "ja": "4月30日"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_13_0": {
+      "guide": "他人的意见",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Other people’s opinions",
+          "ja": "ほかの人の意見"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_14_0": {
+      "guide": "新校舍的一楼走廊",
+      "zh": "新教学楼一楼的走廊",
+      "ja": "新校舎一階の廊下",
+      "en": "The corridor on the 1st floor of the new building",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1430.ss",
+      "line": 154,
+      "serial": "04057040",
+      "index": 0,
+      "parentId": "p44_box_13_0",
+      "menuId": "44:p44_box_13_0:1430:153",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_14_1": {
+      "guide": "新校舍的三楼走廊",
+      "zh": "新教学楼三楼的走廊",
+      "ja": "新校舎三階の廊下",
+      "en": "The corridor on the 3rd floor of the new building",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1430.ss",
+      "line": 155,
+      "serial": "04057050",
+      "index": 1,
+      "parentId": "p44_box_13_0",
+      "menuId": "44:p44_box_13_0:1430:153",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_14_2": {
+      "guide": "资料室",
+      "zh": "资料室",
+      "ja": "資料室",
+      "en": "Reference room",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1430.ss",
+      "line": 156,
+      "serial": "04057060",
+      "index": 2,
+      "parentId": "p44_box_13_0",
+      "menuId": "44:p44_box_13_0:1430:153",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_15_0": {
+      "guide": "累了的风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "An exhausted Fuko",
+          "ja": "疲れた風子"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_16_0": {
+      "guide": "揉肩膀",
+      "zh": "捏捏肩膀",
+      "ja": "肩を揉む",
+      "en": "Massage her shoulders",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1430.ss",
+      "line": 1723,
+      "serial": "04061490",
+      "index": 0,
+      "parentId": "p44_box_15_0",
+      "menuId": "44:p44_box_15_0:1430:1722",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_16_1": {
+      "guide": "揉鼻子",
+      "zh": "捏捏鼻子",
+      "ja": "鼻を揉む",
+      "en": "Massage her nose",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1430.ss",
+      "line": 1724,
+      "serial": "04061500",
+      "index": 1,
+      "parentId": "p44_box_15_0",
+      "menuId": "44:p44_box_15_0:1430:1722",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Massage her nose",
+          "ja": "鼻を揉む"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_17_0": {
+      "guide": "风子大师（九）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko Master (9)",
+          "ja": "風子マスター（9）"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_18_0": {
+      "guide": "5月2日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 2",
+          "ja": "5月2日"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_2_0": {
+      "guide": "不求人",
+      "zh": "痒痒挠",
+      "ja": "孫の手",
+      "en": "Back-scratching hand",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1428.ss",
+      "line": 2096,
+      "serial": "04047790",
+      "index": 0,
+      "parentId": "p44_box_1_0",
+      "menuId": "44:p44_box_1_0:1428:2095",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_2_1": {
+      "guide": "长寿筷",
+      "zh": "长寿筷",
+      "ja": "長寿箸",
+      "en": "Longevity chopsticks",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1428.ss",
+      "line": 2097,
+      "serial": "04047800",
+      "index": 1,
+      "parentId": "p44_box_1_0",
+      "menuId": "44:p44_box_1_0:1428:2095",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_2_2": {
+      "guide": "叼着鱼的熊",
+      "zh": "叼着鲑鱼的熊",
+      "ja": "鮭をくわえた熊",
+      "en": "Carving of a bear with a salmon in its mouth",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1428.ss",
+      "line": 2098,
+      "serial": "04047810",
+      "index": 2,
+      "parentId": "p44_box_1_0",
+      "menuId": "44:p44_box_1_0:1428:2095",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_3_0": {
+      "guide": "讨论的参与",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Joining the discussion",
+          "ja": "話し合いへの参加"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_4_0": {
+      "guide": "让她也来参加讨论",
+      "zh": "让她参加讨论",
+      "ja": "話し合いに参加させる",
+      "en": "Make her join in the conversation",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1428.ss",
+      "line": 3034,
+      "serial": "04051060",
+      "index": 0,
+      "parentId": "p44_box_3_0",
+      "menuId": "44:p44_box_3_0:1428:3033",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_4_1": {
+      "guide": "休息一会儿",
+      "zh": "休息一下",
+      "ja": "一息いれる",
+      "en": "Take a break",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1428.ss",
+      "line": 3035,
+      "serial": "04051070",
+      "index": 1,
+      "parentId": "p44_box_3_0",
+      "menuId": "44:p44_box_3_0:1428:3033",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_5_0": {
+      "guide": "风子大师（七）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko Master (7)",
+          "ja": "風子マスター（7）"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_6_0": {
+      "guide": "4月29日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 29",
+          "ja": "4月29日"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_7_0": {
+      "guide": "4月29日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 29",
+          "ja": "4月29日"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_8_0": {
+      "guide": "面包店的打理",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 44,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Looking after the bakery",
+          "ja": "パン屋の店番"
+        },
+        "comment": null
+      }
+    },
+    "p44_box_9_0": {
+      "guide": "跟着渚一起去",
+      "zh": "跟着渚过去",
+      "ja": "渚についていく",
+      "en": "Follow Nagisa",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1429.ss",
+      "line": 196,
+      "serial": "04053430",
+      "index": 0,
+      "parentId": "p44_box_8_0",
+      "menuId": "44:p44_box_8_0:1429:195",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p44_box_9_1": {
+      "guide": "留在这里",
+      "zh": "留在这里",
+      "ja": "ここに残る",
+      "en": "Stay here",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 44,
+      "scene": "seen1429.ss",
+      "line": 197,
+      "serial": "04053440",
+      "index": 1,
+      "parentId": "p44_box_8_0",
+      "menuId": "44:p44_box_8_0:1429:195",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    }
+  },
+  "menus": [
+    {
+      "id": "44:p44_box_13_0:1430:153",
+      "scriptMenuId": "1430:153",
+      "page": 44,
+      "parentId": "p44_box_13_0",
+      "scene": "seen1430.ss",
+      "menuLine": 153,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p44_box_14_0",
+          "guide": "新校舍的一楼走廊",
+          "serial": "04057040",
+          "index": 0,
+          "zh": "新教学楼一楼的走廊",
+          "ja": "新校舎一階の廊下",
+          "en": "The corridor on the 1st floor of the new building",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p44_box_14_1",
+          "guide": "新校舍的三楼走廊",
+          "serial": "04057050",
+          "index": 1,
+          "zh": "新教学楼三楼的走廊",
+          "ja": "新校舎三階の廊下",
+          "en": "The corridor on the 3rd floor of the new building",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p44_box_14_2",
+          "guide": "资料室",
+          "serial": "04057060",
+          "index": 2,
+          "zh": "资料室",
+          "ja": "資料室",
+          "en": "Reference room",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "44:p44_box_8_0:1429:195",
+      "scriptMenuId": "1429:195",
+      "page": 44,
+      "parentId": "p44_box_8_0",
+      "scene": "seen1429.ss",
+      "menuLine": 195,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p44_box_9_0",
+          "guide": "跟着渚一起去",
+          "serial": "04053430",
+          "index": 0,
+          "zh": "跟着渚过去",
+          "ja": "渚についていく",
+          "en": "Follow Nagisa",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p44_box_9_1",
+          "guide": "留在这里",
+          "serial": "04053440",
+          "index": 1,
+          "zh": "留在这里",
+          "ja": "ここに残る",
+          "en": "Stay here",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "44:p44_box_15_0:1430:1722",
+      "scriptMenuId": "1430:1722",
+      "page": 44,
+      "parentId": "p44_box_15_0",
+      "scene": "seen1430.ss",
+      "menuLine": 1722,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p44_box_16_0",
+          "guide": "揉肩膀",
+          "serial": "04061490",
+          "index": 0,
+          "zh": "捏捏肩膀",
+          "ja": "肩を揉む",
+          "en": "Massage her shoulders",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p44_box_16_1",
+          "guide": "揉鼻子",
+          "serial": "04061500",
+          "index": 1,
+          "zh": "捏捏鼻子",
+          "ja": "鼻を揉む",
+          "en": "Massage her nose",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "44:p44_box_1_0:1428:2095",
+      "scriptMenuId": "1428:2095",
+      "page": 44,
+      "parentId": "p44_box_1_0",
+      "scene": "seen1428.ss",
+      "menuLine": 2095,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p44_box_2_0",
+          "guide": "不求人",
+          "serial": "04047790",
+          "index": 0,
+          "zh": "痒痒挠",
+          "ja": "孫の手",
+          "en": "Back-scratching hand",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p44_box_2_1",
+          "guide": "长寿筷",
+          "serial": "04047800",
+          "index": 1,
+          "zh": "长寿筷",
+          "ja": "長寿箸",
+          "en": "Longevity chopsticks",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p44_box_2_2",
+          "guide": "叼着鱼的熊",
+          "serial": "04047810",
+          "index": 2,
+          "zh": "叼着鲑鱼的熊",
+          "ja": "鮭をくわえた熊",
+          "en": "Carving of a bear with a salmon in its mouth",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "44:p44_box_3_0:1428:3033",
+      "scriptMenuId": "1428:3033",
+      "page": 44,
+      "parentId": "p44_box_3_0",
+      "scene": "seen1428.ss",
+      "menuLine": 3033,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p44_box_4_0",
+          "guide": "让她也来参加讨论",
+          "serial": "04051060",
+          "index": 0,
+          "zh": "让她参加讨论",
+          "ja": "話し合いに参加させる",
+          "en": "Make her join in the conversation",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p44_box_4_1",
+          "guide": "休息一会儿",
+          "serial": "04051070",
+          "index": 1,
+          "zh": "休息一下",
+          "ja": "一息いれる",
+          "en": "Take a break",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

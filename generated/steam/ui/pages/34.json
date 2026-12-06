@@ -1,0 +1,894 @@
+{
+  "page": 34,
+  "nodes": {
+    "p34_box_0_0": {
+      "guide": "4月25日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 25",
+          "ja": "4月25日"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_1_0": {
+      "guide": "校门口的约定",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "A promise at the school gate",
+          "ja": "校門前の約束"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_10_0": {
+      "guide": "4月28日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 28",
+          "ja": "4月28日"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_11_0": {
+      "guide": "通学路上碰见牡丹",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Meeting Botan on the way to school",
+          "ja": "通学途中でボタンに会う"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_12_0": {
+      "guide": "就这样离开",
+      "zh": "直接走掉",
+      "ja": "このまま立ち去る",
+      "en": "Just walk away",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3428.ss",
+      "line": 79,
+      "serial": "02043980",
+      "index": 0,
+      "parentId": "p34_box_11_0",
+      "menuId": "34:p34_box_11_0:3428:78",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_12_1": {
+      "guide": "还是抱到学校去吧",
+      "zh": "先抱到学校再说",
+      "ja": "とりあえず抱いて学校まで",
+      "en": "Bring him along to school",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3428.ss",
+      "line": 80,
+      "serial": "02043990",
+      "index": 1,
+      "parentId": "p34_box_11_0",
+      "menuId": "34:p34_box_11_0:3428:78",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_12_2": {
+      "guide": "把这当作悲剧来演",
+      "zh": "尝试沉浸在悲伤中",
+      "ja": "悲劇に酔いしれてみる",
+      "en": "Act like it's a tragedy",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3428.ss",
+      "line": 81,
+      "serial": "02044000",
+      "index": 2,
+      "parentId": "p34_box_11_0",
+      "menuId": "34:p34_box_11_0:3428:78",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_13_0": {
+      "guide": "喜欢女孩的类型",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Your type of girl",
+          "ja": "好きな女の子のタイプ"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_14_0": {
+      "guide": "喜欢长头发",
+      "zh": "喜欢长发",
+      "ja": "長い髪が好き",
+      "en": "Long hair",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3428.ss",
+      "line": 727,
+      "serial": "02046180",
+      "index": 0,
+      "parentId": "p34_box_13_0",
+      "menuId": "34:p34_box_13_0:3428:726",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_14_1": {
+      "guide": "喜欢短头发",
+      "zh": "喜欢短发",
+      "ja": "短い髪が好き",
+      "en": "Short hair",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3428.ss",
+      "line": 728,
+      "serial": "02046190",
+      "index": 1,
+      "parentId": "p34_box_13_0",
+      "menuId": "34:p34_box_13_0:3428:726",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_15_0": {
+      "guide": "5月1日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 1",
+          "ja": "5月1日"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_16_0": {
+      "guide": "5月1日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 1",
+          "ja": "5月1日"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_17_0": {
+      "guide": "椋做的便当",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Ryou’s homemade lunch",
+          "ja": "椋の手作り弁当"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_18_0": {
+      "guide": "很好吃啊...",
+      "zh": "很好吃哦…",
+      "ja": "うまかったぞ…",
+      "en": "It's good...",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3501.ss",
+      "line": 456,
+      "serial": "02055710",
+      "index": 0,
+      "parentId": "p34_box_17_0",
+      "menuId": "34:p34_box_17_0:3501:455",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_18_1": {
+      "guide": "很难吃啊...",
+      "zh": "很难吃哦…",
+      "ja": "まずかったぞ…",
+      "en": "It's terrible...",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3501.ss",
+      "line": 457,
+      "serial": "02055720",
+      "index": 1,
+      "parentId": "p34_box_17_0",
+      "menuId": "34:p34_box_17_0:3501:455",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_19_0": {
+      "guide": "5月3日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 3",
+          "ja": "5月3日"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_2_0": {
+      "guide": "老老实实地去校门口",
+      "zh": "直接走向校门",
+      "ja": "素直に校門へ向かう",
+      "en": "Just go to the school gate",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3425.ss",
+      "line": 486,
+      "serial": "02031760",
+      "index": 1,
+      "parentId": "p34_box_1_0",
+      "menuId": "34:p34_box_1_0:3425:484",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_2_1": {
+      "guide": "找个地方消磨时间",
+      "zh": "找个地方消磨时间",
+      "ja": "どこかで時間をつぶす",
+      "en": "Kill time somewhere",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3425.ss",
+      "line": 485,
+      "serial": "02031750",
+      "index": 0,
+      "parentId": "p34_box_1_0",
+      "menuId": "34:p34_box_1_0:3425:484",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_3_0": {
+      "guide": "朋也和椋的关系（一）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Tomoya and Ryou’s relationship (1)",
+          "ja": "朋也と椋の関係（1）"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_3_1": {
+      "guide": "公共 BAD ENDING",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Common Route Bad Ending",
+          "ja": "共通ルート・バッドエンド"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_4_0": {
+      "guide": "朋友",
+      "zh": "朋友",
+      "ja": "友達",
+      "en": "Friends",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3425.ss",
+      "line": 1535,
+      "serial": "02035670",
+      "index": 0,
+      "parentId": "p34_box_3_0",
+      "menuId": "34:p34_box_3_0:3425:1534",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_4_1": {
+      "guide": "恋人",
+      "zh": "恋人",
+      "ja": "恋人",
+      "en": "Lovers",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3425.ss",
+      "line": 1536,
+      "serial": "02035680",
+      "index": 1,
+      "parentId": "p34_box_3_0",
+      "menuId": "34:p34_box_3_0:3425:1534",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_4_2": {
+      "guide": "夫妇",
+      "zh": "夫妻",
+      "ja": "夫婦",
+      "en": "Married",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3425.ss",
+      "line": 1537,
+      "serial": "02035690",
+      "index": 2,
+      "parentId": "p34_box_3_0",
+      "menuId": "34:p34_box_3_0:3425:1534",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_5_0": {
+      "guide": "4月26日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 26",
+          "ja": "4月26日"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_6_0": {
+      "guide": "4月26日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 26",
+          "ja": "4月26日"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_7_0": {
+      "guide": "面对椋的主动告白",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Ryou confesses her feelings",
+          "ja": "椋からの告白を受けて"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_8_0": {
+      "guide": "如果这样也没关系的话...",
+      "zh": "如果这样都没问题的话…",
+      "ja": "それでも良かったら…",
+      "en": "Let's give it a try",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3426.ss",
+      "line": 1168,
+      "serial": "02041680",
+      "index": 0,
+      "parentId": "p34_box_7_0",
+      "menuId": "34:p34_box_7_0:3426:1167",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_8_1": {
+      "guide": "所以交往的事还是...",
+      "zh": "所以恐怕我不能答应你…",
+      "ja": "だから付き合うのは…",
+      "en": "It'd honestly be difficult",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 34,
+      "scene": "seen3426.ss",
+      "line": 1169,
+      "serial": "02041690",
+      "index": 1,
+      "parentId": "p34_box_7_0",
+      "menuId": "34:p34_box_7_0:3426:1167",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p34_box_9_0": {
+      "guide": "4月28日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 28",
+          "ja": "4月28日"
+        },
+        "comment": null
+      }
+    },
+    "p34_box_9_1": {
+      "guide": "公共 BAD ENDING",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 34,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Common Route Bad Ending",
+          "ja": "共通ルート・バッドエンド"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "34:p34_box_11_0:3428:78",
+      "scriptMenuId": "3428:78",
+      "page": 34,
+      "parentId": "p34_box_11_0",
+      "scene": "seen3428.ss",
+      "menuLine": 78,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p34_box_12_0",
+          "guide": "就这样离开",
+          "serial": "02043980",
+          "index": 0,
+          "zh": "直接走掉",
+          "ja": "このまま立ち去る",
+          "en": "Just walk away",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p34_box_12_1",
+          "guide": "还是抱到学校去吧",
+          "serial": "02043990",
+          "index": 1,
+          "zh": "先抱到学校再说",
+          "ja": "とりあえず抱いて学校まで",
+          "en": "Bring him along to school",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p34_box_12_2",
+          "guide": "把这当作悲剧来演",
+          "serial": "02044000",
+          "index": 2,
+          "zh": "尝试沉浸在悲伤中",
+          "ja": "悲劇に酔いしれてみる",
+          "en": "Act like it's a tragedy",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "34:p34_box_17_0:3501:455",
+      "scriptMenuId": "3501:455",
+      "page": 34,
+      "parentId": "p34_box_17_0",
+      "scene": "seen3501.ss",
+      "menuLine": 455,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p34_box_18_0",
+          "guide": "很好吃啊...",
+          "serial": "02055710",
+          "index": 0,
+          "zh": "很好吃哦…",
+          "ja": "うまかったぞ…",
+          "en": "It's good...",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p34_box_18_1",
+          "guide": "很难吃啊...",
+          "serial": "02055720",
+          "index": 1,
+          "zh": "很难吃哦…",
+          "ja": "まずかったぞ…",
+          "en": "It's terrible...",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "34:p34_box_1_0:3425:484",
+      "scriptMenuId": "3425:484",
+      "page": 34,
+      "parentId": "p34_box_1_0",
+      "scene": "seen3425.ss",
+      "menuLine": 484,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p34_box_2_1",
+          "guide": "找个地方消磨时间",
+          "serial": "02031750",
+          "index": 0,
+          "zh": "找个地方消磨时间",
+          "ja": "どこかで時間をつぶす",
+          "en": "Kill time somewhere",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p34_box_2_0",
+          "guide": "老老实实地去校门口",
+          "serial": "02031760",
+          "index": 1,
+          "zh": "直接走向校门",
+          "ja": "素直に校門へ向かう",
+          "en": "Just go to the school gate",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "34:p34_box_13_0:3428:726",
+      "scriptMenuId": "3428:726",
+      "page": 34,
+      "parentId": "p34_box_13_0",
+      "scene": "seen3428.ss",
+      "menuLine": 726,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p34_box_14_0",
+          "guide": "喜欢长头发",
+          "serial": "02046180",
+          "index": 0,
+          "zh": "喜欢长发",
+          "ja": "長い髪が好き",
+          "en": "Long hair",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p34_box_14_1",
+          "guide": "喜欢短头发",
+          "serial": "02046190",
+          "index": 1,
+          "zh": "喜欢短发",
+          "ja": "短い髪が好き",
+          "en": "Short hair",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "34:p34_box_7_0:3426:1167",
+      "scriptMenuId": "3426:1167",
+      "page": 34,
+      "parentId": "p34_box_7_0",
+      "scene": "seen3426.ss",
+      "menuLine": 1167,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p34_box_8_0",
+          "guide": "如果这样也没关系的话...",
+          "serial": "02041680",
+          "index": 0,
+          "zh": "如果这样都没问题的话…",
+          "ja": "それでも良かったら…",
+          "en": "Let's give it a try",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p34_box_8_1",
+          "guide": "所以交往的事还是...",
+          "serial": "02041690",
+          "index": 1,
+          "zh": "所以恐怕我不能答应你…",
+          "ja": "だから付き合うのは…",
+          "en": "It'd honestly be difficult",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "34:p34_box_3_0:3425:1534",
+      "scriptMenuId": "3425:1534",
+      "page": 34,
+      "parentId": "p34_box_3_0",
+      "scene": "seen3425.ss",
+      "menuLine": 1534,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p34_box_4_0",
+          "guide": "朋友",
+          "serial": "02035670",
+          "index": 0,
+          "zh": "朋友",
+          "ja": "友達",
+          "en": "Friends",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p34_box_4_1",
+          "guide": "恋人",
+          "serial": "02035680",
+          "index": 1,
+          "zh": "恋人",
+          "ja": "恋人",
+          "en": "Lovers",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p34_box_4_2",
+          "guide": "夫妇",
+          "serial": "02035690",
+          "index": 2,
+          "zh": "夫妻",
+          "ja": "夫婦",
+          "en": "Married",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

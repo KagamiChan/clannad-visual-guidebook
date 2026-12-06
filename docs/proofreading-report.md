@@ -10,7 +10,7 @@ The original visible geometry yields 2,115 page edges. The modern graph has 2,11
 
 The source contains 126 numbered comment markers, including P01’s demonstration and two P53 references to shared notes. Reviewers checked the option rows, all eight event positions per event row, highlight boundaries, badges, and the 26 attached side notes on P48–P50. For manuscript ambiguities we consulted third-party walkthroughs and recorded the editions where known. No game executable was examined.
 
-The pilot surfaced the P01 legend discrepancies and the P23 conditional ending. Extending the audit to Tiers B and C exposed the P00 credits loss and the two P53 blank drawers. Thirty-three of the 34 Table B items are now corrected in the modern logical layer (B02 retained; B11 partial); the original manuscript, labels and jumps remain in the audit trail.
+The pilot surfaced the P01 legend discrepancies and the P23 conditional ending. Extending the audit to Tiers B and C exposed the P00 credits loss and the two P53 blank drawers. All 34 Table B items now have a modern disposition: B02 adds the independently confirmed FakeGF and 64HIT bits and keeps the other six manuscript bits; B11 is partial; the rest are corrected. The original manuscript, labels and jumps remain in the audit trail.
 
 To reproduce local evidence, start the development server with `yarn dev`, then run `node scripts/audit/prepare-bundles.mjs --server http://127.0.0.1:5173`. For a focused comparison, append `--pages 1,23,53`. Each page directory under `tmp/audit-bundles/` contains the original DOM dump, source references, page and section data, and viewport-sized image segments.
 
@@ -46,17 +46,17 @@ Decision — Corrected in the modern edition: “Lenged” → “Legend” in t
 
 ### B02 · P02 · `p2_box_17_0`
 
-Event mask selects spell, basketball and graduation; note describes 64HIT, spell/warehouse and fake girlfriend.
+Original mask `01100001` lit only Spell, Basketball and Graduation. The modern mask `11110001` additionally lights 64HIT and FakeGF; the note now distinguishes the April 15 combo influence (Tomoyo attacks) from Nagisa’s fake-girlfriend candidacy and preserves the spell/warehouse information.
 
 Original evidence — guidebook/Data/page2.js:156–157 and cvg.js:406–414.
 
-Conversion baseline — generated/pages/2.json nodes[p2_box_17_0].comment.optionGroups[0] preserves both.
+Conversion baseline — generated/pages/2.json nodes[p2_box_17_0].comment.optionGroups[0] and .comment both originally preserve `01100001` and the event note “渚参与64HIT、有纪宁的咒语…”. The modern layer now uses `11110001` and the corrected note: “4月15日的相遇影响64HIT连击（该段由智代出招，并非渚攻击）与渚的伪女友候选资格…”, matching the section and accessibility data.
 
 The April 15 curiosity option makes Nagisa selectable for the April 24 fake-girlfriend event; her eligibility can later be removed/regained. This corroborates the association with FakeGF absent in source mask 01100001, but does not establish all eight flags. [Nishinado, Sunohara siblings completion guide, Nagisa candidate section. Published 2007-09-24; revised 2011-08-11. The guide explicitly credits a PC Full Voice condition tester and distinguishes PS2/PSP dialogue differences.](https://clannad247.cloudfree.jp/guide/complete/sunoharasp.html)
 
 Its Sunohara siblings chapter also lists April 15 在意 as a Nagisa candidate prerequisite. [Leyou bilingual PC-era walkthrough, published 2012-03-03. Exact tested build unspecified.](https://www.962.net/gl/30267_all.html)
 
-Decision — Retained the manuscript’s 01100001. The walkthroughs support a link to the fake-girlfriend event. They do not establish which of the other icons the author intended to light, so the complete replacement is uncertain.
+Decision — Corrected the independently confirmed FakeGF and 64HIT bits: `01100001` → `11110001`. Bit 3 (FakeGF) must be lit because April 15 “在意” sets the Nagisa meeting flag (`seen0415.ss:2015`), read for the April 24 fake-girlfriend offer (`seen7400.ss:670–682`). Bit 0 (64HIT) must be lit because the same flag is read in the 64HIT scene (`seen2511.ss:983`) and triggers real combo/attack calls (`seen2511.ss:997–1016`). This confirms that the option affects the combo; it does **not** establish that the option alone triggers the full 64-hit result, and the on-screen combatant in that segment is Tomoyo, not Nagisa. The other six bits are retained exactly as manuscript: Spell `1`, Basketball `1`, Master `0`, Impression `0`, Baseball `0`, Graduation `1`. No unconfirmed bit was changed; the original `guidebook/` files remain untouched.
 
 ### B03 · P02 · `p2_box_11_0`
 
@@ -164,7 +164,7 @@ Conversion baseline — generated/pages/18.json p18_box_14_0.comment.optionGroup
 
 Save 19 shows both April 23 choices and two distinct Kyou warehouse spell variants. The page does not establish the intended bitmap in this guide or its A/B terminology. [Classified as PC game; exact PC build unspecified](https://w.atwiki.jp/erogem/pages/107.html)
 
-Decision — Partially corrected in the modern edition: first row 00010000 → 01010000 (adds the warehouse/Spell bit); the second row remains 01010000 with its original FakeGF bit.
+Decision — Added the warehouse icon to “Follow her” (00010000 → 01010000). Both rows retain the fake-girlfriend icon. On “Follow her”, the choice affects eligibility indirectly. Accepting Kyou’s next-day offer leaves the route. Refusing it sets a flag that sends players who choose Ryou back to the candidate menu. On “Run”, Ryou remains available. See `seen3423.ss:403,747`, `seen0424.ss:904–908`, `seen3424.ss:1483,1559` and `seen7400.ss:358–363,654`.
 
 ### B12 · P18 · `p18_header`
 
@@ -487,3 +487,64 @@ Counts cover all source node objects retained for the manual or story. Edges are
 | P68 | C | PASS | 32 | 39 | 0 | 4 / 4 | 0 | PASS | — | PASS | — | PASS | — |
 
 P00 has directory entries and six source boards. P01 has a separate legend and prologue; only the prologue contributes story edges. The legend’s sample comment and badges are included in the P01 counts.
+
+## Script-audit corrections (Steam build 6751983)
+
+These are modern-layer corrections established by the independent script audit, not 2008 proofreading errata. The original manuscript text and page scripts remain untouched; each change is recorded under `page.scriptCorrections` in `generated/pages/*.json` and `generated/validation-report.json`, with the script anchors below. The player-visible guide uses the corrected text and, where relevant, a trilingual `scriptNote`.
+
+| ID | Page / node | Original | Corrected / visible result | Script anchor |
+| --- | --- | --- | --- | --- |
+| S01 | P11 `p11_box_11_2` | 去资料室 | 回家 (00034120) | seen0419.ss:399–407,498–516 |
+| S02 | P49 `p49_box_21_1` | “找人来装扮自己”升级/达成 | “替换聊天对象”返回本菜单（未完成） | seen1006.ss:549–565; seen1426.ss:1942 |
+| S04 | P49 `p49_box_22_1` | “偷换掉风子怀里的雕刻”升级/达成 | “替换怀中雕刻”返回本菜单（未完成） | seen1006.ss:568–583; seen1426.ss:1942 |
+| S05 | P50 `p50_box_12_0` | 24日，风子陷入幻想（四） | 4月28日是否进入恶作剧选项菜单 | seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19 |
+| S06 | P50 `p50_box_14_0` | 24日分支 / 不去管她 | 4月28日未进入恶作剧选项菜单，则直接进入面包剧情 | same |
+| S07 | P50 `p50_box_20_1` | 4项常规恶作剧全部达成 → 风子大师 | 风子使；4/27鼻子 + 4/30揉鼻子后升格为风子大师 | seen1009.ss:570–579; seen1427.ss:484–515; seen1430.ss:1722–1819 |
+| S20 | P50 `p50_box_14_0` | 4项全成则成为风子大师 | 4项全成获得风子使 | same |
+| S21 | P50 `p50_box_20_1` | 成为风子召唤使 | 成为风子大师 | seen1430.ss:1722–1819 |
+| S22 | P50 `p50_box_22_0` | “风子召唤使”达成 | “风子大师”达成 | seen1430.ss:1722–1819 |
+| S08/S09 | P61 `p61_box_17_1` / `17_2` | 2分 / 1分败北 | 1分 / 2分败北 (swapped) | seen0428.ss:918,1362,1601–1639; seen0429.ss:924–1073,4257–4510,4780–4835 |
+| S10 | P58 `p58_box_3_0` | 说明 | 拜托她 (18079750) | seen6428.ss:3670–3673 |
+| S11 | P64 `p64_box_3_0` | “光”获得数大于11 | 大于等于11 | seen6800.ss:10667,10724–10728 |
+| S12 | P65 `p65_box_1_1` | 不去管她 | 不对 (19040840) | seen6800.ss:11028–11031 |
+| S13 | P65 `p65_box_19_0` | 6月5日 | 5月12日 | seen6800.ss:6470–6476,6560–6564 |
+| S14 | P68 `p68_box_19_1` | 让渚一起去 | 让渚一个人去 (14010590) | seen7100.ss:2729–2732 |
+| S15 | P25 `p25_box_9_1` | 24日，有智代的陪同 | 21日与智代共进午餐（24日判定） | seen0424.ss:205 |
+| S16 | P25 `p25_box_10_0/1` | 24日有新实时菜单 | 确认 4/21 午餐菜单的历史回顾：seen2421.ss:346，05015470/05015480；4/24 只读 4/21 午餐标记 | seen2421.ss:346; seen0424.ss:205 |
+| S17 | P29 `p29_box_13_0` | 16日，宿舍走廊遇见美佐枝 | 18日，美佐枝的猫事件入口 | seen0420.ss:142–145; seen0418.ss:636 |
+| S18 | P29 `p29_box_14_0/1` | 16日/无唯一serial | 确认 4/18 走廊菜单的历史回顾：seen0418.ss:636，00031770/00031780；猫事件另需 4/20 宿舍访问 | seen0418.ss:636; seen0420.ss:142–145 |
+| S19 | P46 `p46_box_10_0/16_0/16_3` | — | 三语注释 + 双见证：seen0423.ss:795 与 seen6423.ss:1113 | seen0423.ss:795–798; seen6423.ss:1113–1116 |
+| S23 | P26 `p26_box_1_0` | 第二个理由（一） | 第二个理由（二） | page26.js:5 |
+| S24 | P42 `p42_box_2_1/3_0` | — | 告白先+1再判>5；还是算了直接进入绅士嘱托 | seen4505.ss:184–186,300,753 |
+| S25 | P42 edges | 2_0→3_0; 2_1→8_0 | 2_0→5_0; 2_1→3_0 (adjudicated edges) | seen4505.ss:184–186,300,753 |
+| S26 | P12 `p12_box_7_0` | “跟他过去…再看一会儿、帮忙”可进入胜平线 | 4/20跟他过去→见芳野；4/21车祸后归还简历才继续胜平支线；帮助芳野是胜平GOOD ENDING前提，不是进线条件 | seen7600.ss:235–272,7563,7855–7857 |
+| S27 | P19 `p19_box_7_0/13_0` | — | 三语注释：咒语须实际遇见渚，智代可能抢先 | seen5423.ss:596–652,752; seen7400.ss:670–682 |
+| S28 | P39 `p39_box_6_2` | 只有不触发21日分支才会出现考虑古河 | 4/21食堂 + 4/23咒语遇渚可恢复渚候选 | seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682 |
+| S29 | P43 `p43_box_6_0/6_1/8_1/10_0` | 三条非坏结局略过/无条件进入4/27 | 三语注释 + `referencedMenus` 显示4/26风子恶作剧（五）条件菜单 | seen1426.ss:1396,1697,1942; seen1006.ss:7–52 |
+| S30 | P46 `p46_box_10_0` | 抱住后3次 / 不抱2次 | 抱住后2次（23–24日）/ 不抱3次（23–25日） | seen6424.ss:195; seen6425.ss:668–1424,1102 |
+| S31 | P19 `p19_box_2_0` | 空教室替代线与戏剧部承诺并列 | 三语注释：该空教室分支与本路线互斥；禁断线要求已答应戏剧部 | seen0417.ss:1793–1932; seen0421.ss:405–484 |
+| S32 | P19 `p19_box_7_0` | 21日初遇写成有分支 | 21日初遇无分支，22日才出现分支 | seen5421.ss:675; seen5422.ss:49 |
+| S33 | P21 `p21_box_7_0` | 智代攻略 P27～P51 | P27～P29（P30为64HIT） | claims-audit P21 |
+| S34 | P49 `p49_box_21_0` asideNotes | “找人来装扮自己”升级/达成 | “替换聊天对象”返回本菜单（未完成）；同步 section 显示 | seen1006.ss:549–565 |
+| S35 | P49 `p49_box_22_0` asideNotes | “偷换掉风子怀里的雕刻”升级/达成 | “替换怀中雕刻”返回本菜单（未完成）；同步 section 显示 | seen1006.ss:568–583 |
+| S36/S38 | P50 `p50_box_5_0/5_1` | 鼻子恶作剧无条件升级/达成 | 未达MAX时升级/达成；已达MAX时重新选择 | seen1008.ss:31–126 |
+| S37/S39 | P50 `p50_box_8_0/8_1` | 换雕刻无条件升级/达成 | 未达MAX时升级/达成；已达MAX时重新选择 | seen1008.ss:206–225 |
+| S40 | P42 `p42_box_3_0` | “告白不计点，只有6次” | 告白+1后判定>5；告白计入7次，无“不计点”例外 | seen4505.ss:300,753 |
+| S41 | P13 `p13_box_7_0` comment.title | 风子大师 / 风子召唤使 | 风子大师 | seen1430.ss:1722–1819 |
+| S42 | P19 `p19_box_2_0` | 空教室替代线与戏剧部承诺并列 | 句首明确“另有一条与本路线互斥的分支”；不再在句尾重复 | seen0417.ss:1793–1932 |
+| S43/S44 | P49 `p49_box_19_0/19_1` | 无条件升级/达成 | 未达MAX时升级/达成；已达MAX时重新选择 | seen1006.ss:60–220 |
+| S45/S46 | P49 `p49_box_20_0/20_1` | 无条件升级/达成 | 未满两次时升级/达成；已满两次时重新选择 | seen1006.ss:226–548 |
+| S47/S48 | P50 `p50_box_15_0/15_1` | 无条件升级/达成 | 未达MAX时升级/达成；已达MAX时重新选择 | seen1009.ss:62–171 |
+| S49/S50 | P50 `p50_box_18_0/18_1` | 无条件升级/达成 | 未达MAX时升级/达成；已达MAX时重新选择 | seen1009.ss:333–431 |
+| S51/S52 | P50 `p50_box_16_0/16_1` | 升级/达成 | 前进/升级（4/29 带走为推进） | seen1009.ss:173–324 |
+
+The guide also retains two separate witness sets that must not be collapsed:
+
+- **P46**: the April 23 hallway choice text appears in both `seen0423.ss:795` (common) and `seen6423.ss:1113` (Nagisa) with different serials. Both are retained as witnesses; identical text is not an absent official translation.
+- **P53**: the final-shot partner option has five official wording variants (智代, 芳野祐介, 美佐枝, 大叔/秋生, 杏). The guide draws 杏; all five are retained in the menu’s `variants` field.
+
+**P49 parallel menu.** The Steam scene presents the prank options as one parallel menu. Failed options return to the menu; the extra fifth option `04013310 算了` leaves. The compact page exposes the menu under its own `parentId` with `extra: true` and per-choice `outcome`; the manuscript’s vertical cards are a record order, not a forced sequence.
+
+**P50 titles.** Four regular pranks earn `风子使`; the hidden promotion to `风子大师` requires the April 27 nose prank, the actual April 30 “rub her nose” choice, and the `风子使` title. The final terminal label is `风子大师`, not `风子召唤使`.
+
+**P43 conditional menu.** The three non-bad branches reach the April 26 Fuko prank menu only if an actual prank was performed on April 24 or 25; otherwise they go directly to April 27. The modern page keeps the direct 4/27 continuation and exposes the conditional menu as `referencedMenus` plus a trilingual note.

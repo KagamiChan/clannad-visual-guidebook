@@ -1,0 +1,877 @@
+{
+  "edition": {
+    "appId": "324160",
+    "buildId": "6751983",
+    "sourceLocale": "zh-CN",
+    "japaneseSource": "same-build SceneZH text column 0",
+    "englishSource": "official Steam English depot",
+    "note": "Choice text is official game text. Japanese is a game-text column only; Steam does not expose a Japanese in-game UI."
+  },
+  "coverage": {
+    "pages": {
+      "bound": 68,
+      "total": 69
+    },
+    "menus": {
+      "total": 393,
+      "scriptMenus": 288,
+      "live": 288,
+      "historical": 33,
+      "liveOccurrences": 301,
+      "historicalOccurrences": 47,
+      "other": 45
+    },
+    "nodes": {
+      "total": 2028,
+      "bound": 1750,
+      "occurrences": 1766,
+      "parents": 905,
+      "confirmed": 957,
+      "authorOnly": 793,
+      "ambiguous": 0
+    },
+    "choices": {
+      "total": 606,
+      "occurrences": 846,
+      "zh": 606,
+      "ja": 606,
+      "en": 606,
+      "enVerified": 606
+    },
+    "pilotPages": [
+      2,
+      18,
+      23
+    ],
+    "pilotReady": true,
+    "english": {
+      "shapeCandidates": 818,
+      "dynamicChoices": 27,
+      "extraChoices": 1,
+      "missing": 0
+    },
+    "sources": {
+      "shards": [
+        "bindings-01-23.json",
+        "bindings-24-46.json",
+        "bindings-47-68.json"
+      ],
+      "englishShapeCandidates": true,
+      "englishDynamicEvidence": true,
+      "importedTables": 103478
+    }
+  },
+  "pages": [
+    {
+      "page": 1,
+      "sequenceReview": "",
+      "nodes": 7,
+      "parents": 3,
+      "menus": 2,
+      "liveMenus": 2,
+      "historicalMenus": 0,
+      "choices": 4,
+      "english": 4
+    },
+    {
+      "page": 2,
+      "sequenceReview": "",
+      "nodes": 28,
+      "parents": 10,
+      "menus": 10,
+      "liveMenus": 10,
+      "historicalMenus": 0,
+      "choices": 20,
+      "english": 20
+    },
+    {
+      "page": 3,
+      "sequenceReview": "",
+      "nodes": 22,
+      "parents": 10,
+      "menus": 6,
+      "liveMenus": 6,
+      "historicalMenus": 0,
+      "choices": 12,
+      "english": 12
+    },
+    {
+      "page": 4,
+      "sequenceReview": "",
+      "nodes": 11,
+      "parents": 5,
+      "menus": 3,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 6,
+      "english": 6
+    },
+    {
+      "page": 5,
+      "sequenceReview": "",
+      "nodes": 21,
+      "parents": 9,
+      "menus": 6,
+      "liveMenus": 6,
+      "historicalMenus": 0,
+      "choices": 12,
+      "english": 12
+    },
+    {
+      "page": 6,
+      "sequenceReview": "",
+      "nodes": 26,
+      "parents": 9,
+      "menus": 8,
+      "liveMenus": 8,
+      "historicalMenus": 0,
+      "choices": 17,
+      "english": 17
+    },
+    {
+      "page": 7,
+      "sequenceReview": "",
+      "nodes": 26,
+      "parents": 11,
+      "menus": 9,
+      "liveMenus": 9,
+      "historicalMenus": 0,
+      "choices": 19,
+      "english": 19
+    },
+    {
+      "page": 8,
+      "sequenceReview": "",
+      "nodes": 17,
+      "parents": 8,
+      "menus": 4,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 9,
+      "english": 9
+    },
+    {
+      "page": 9,
+      "sequenceReview": "",
+      "nodes": 26,
+      "parents": 9,
+      "menus": 8,
+      "liveMenus": 8,
+      "historicalMenus": 0,
+      "choices": 17,
+      "english": 17
+    },
+    {
+      "page": 10,
+      "sequenceReview": "",
+      "nodes": 19,
+      "parents": 9,
+      "menus": 5,
+      "liveMenus": 5,
+      "historicalMenus": 0,
+      "choices": 10,
+      "english": 10
+    },
+    {
+      "page": 11,
+      "sequenceReview": "",
+      "nodes": 14,
+      "parents": 6,
+      "menus": 3,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 8,
+      "english": 8
+    },
+    {
+      "page": 12,
+      "sequenceReview": "",
+      "nodes": 25,
+      "parents": 11,
+      "menus": 7,
+      "liveMenus": 7,
+      "historicalMenus": 0,
+      "choices": 14,
+      "english": 14
+    },
+    {
+      "page": 13,
+      "sequenceReview": "",
+      "nodes": 19,
+      "parents": 9,
+      "menus": 5,
+      "liveMenus": 5,
+      "historicalMenus": 0,
+      "choices": 10,
+      "english": 10
+    },
+    {
+      "page": 14,
+      "sequenceReview": "",
+      "nodes": 22,
+      "parents": 9,
+      "menus": 7,
+      "liveMenus": 7,
+      "historicalMenus": 0,
+      "choices": 15,
+      "english": 15
+    },
+    {
+      "page": 15,
+      "sequenceReview": "",
+      "nodes": 16,
+      "parents": 8,
+      "menus": 4,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 8,
+      "english": 8
+    },
+    {
+      "page": 16,
+      "sequenceReview": "",
+      "nodes": 19,
+      "parents": 8,
+      "menus": 5,
+      "liveMenus": 5,
+      "historicalMenus": 0,
+      "choices": 11,
+      "english": 11
+    },
+    {
+      "page": 17,
+      "sequenceReview": "",
+      "nodes": 17,
+      "parents": 8,
+      "menus": 6,
+      "liveMenus": 6,
+      "historicalMenus": 0,
+      "choices": 13,
+      "english": 13
+    },
+    {
+      "page": 18,
+      "sequenceReview": "",
+      "nodes": 17,
+      "parents": 8,
+      "menus": 4,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 9,
+      "english": 9
+    },
+    {
+      "page": 19,
+      "sequenceReview": "",
+      "nodes": 17,
+      "parents": 9,
+      "menus": 6,
+      "liveMenus": 6,
+      "historicalMenus": 0,
+      "choices": 12,
+      "english": 12
+    },
+    {
+      "page": 20,
+      "sequenceReview": "",
+      "nodes": 9,
+      "parents": 4,
+      "menus": 2,
+      "liveMenus": 2,
+      "historicalMenus": 0,
+      "choices": 5,
+      "english": 5
+    },
+    {
+      "page": 21,
+      "sequenceReview": "",
+      "nodes": 18,
+      "parents": 10,
+      "menus": 4,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 8,
+      "english": 8
+    },
+    {
+      "page": 22,
+      "sequenceReview": "",
+      "nodes": 14,
+      "parents": 8,
+      "menus": 3,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 6,
+      "english": 6
+    },
+    {
+      "page": 23,
+      "sequenceReview": "",
+      "nodes": 14,
+      "parents": 8,
+      "menus": 3,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 6,
+      "english": 6
+    },
+    {
+      "page": 24,
+      "sequenceReview": "Ten successive gamebook menus and branch order verified in seen0555. The guide compresses terminal/retry handling: seen0555:283 explicitly offers retry or give up; missing replay affordance is not a mistranslated option on a represented menu.",
+      "nodes": 43,
+      "parents": 22,
+      "menus": 10,
+      "liveMenus": 10,
+      "historicalMenus": 0,
+      "choices": 21,
+      "english": 21
+    },
+    {
+      "page": 25,
+      "sequenceReview": "April 22/23 first-level jokes distinguish self-introduction/greeting/reaction. The greeting punishment occurs in both seen0423:353 and seen0424:249; the shared Board label cannot have one serial. Historical reference after correcting the manuscript date: the April 24 scenario reads the April 21 lunch-with-Tomoyo flag (seen0424:205). The pair reprises the April 21 menu in seen2421:346, not a new April 24 menu.",
+      "nodes": 39,
+      "parents": 17,
+      "menus": 8,
+      "liveMenus": 4,
+      "historicalMenus": 4,
+      "choices": 22,
+      "english": 22
+    },
+    {
+      "page": 26,
+      "sequenceReview": "seen7500:1241–1276 documents removal/replacement after each selection. The 0,0,0 path sets the correct-preference flag. The guide collapses failures directly to an ending; the game still presents alternate second/third menus, including seen7500:1299,1334,1365,1374,1410,1445,1478,1487,1521,1552.",
+      "nodes": 17,
+      "parents": 8,
+      "menus": 3,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 9,
+      "english": 9
+    },
+    {
+      "page": 27,
+      "sequenceReview": "Date-specific Tomoyo sequence and option order matched. The follow-up May 2 menu is nested in the first response of seen2502:122. Later ending consequences were not traced here.",
+      "nodes": 18,
+      "parents": 10,
+      "menus": 4,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 8,
+      "english": 8
+    },
+    {
+      "page": 28,
+      "sequenceReview": "The two identically worded May 3 invitations are distinct calls. The two final cards identify the May 5 menu; downstream flag use is recorded on P29.",
+      "nodes": 24,
+      "parents": 12,
+      "menus": 6,
+      "liveMenus": 5,
+      "historicalMenus": 1,
+      "choices": 12,
+      "english": 12
+    },
+    {
+      "page": 29,
+      "sequenceReview": "The 5 May choice seen2505:47 is tested by the dated Tomoyo relationship predicate in seen2506. The May 6 quarrel is a distinct decision. Historical reference after correcting the guide's April 16 date to April 18. Talking to Misae in seen0418:636 sets the April 18 advice flag at line 728; the cat event then needs the April 20 dorm visit (seen0420:142–145). The May help menu and the previous-clear condition for the light are separate. The guide’s completion and orb outcomes are not menu captions. seen2511:1445 tests finding the cat on April 20, seen7500:786 sets that flag, and seen0420:142–145 calls 7500 after April 18 advice. The guide’s April 16 hallway shortcut misdates or compresses those prerequisites.",
+      "nodes": 29,
+      "parents": 17,
+      "menus": 6,
+      "liveMenus": 4,
+      "historicalMenus": 2,
+      "choices": 12,
+      "english": 12
+    },
+    {
+      "page": 30,
+      "sequenceReview": "Historical flags for the combo chart are distinguished from selectable scenes. The April 17 speaker immediately before the hallway menu is Misae. Hit counts are editorial outcomes.",
+      "nodes": 32,
+      "parents": 17,
+      "menus": 7,
+      "liveMenus": 0,
+      "historicalMenus": 7,
+      "choices": 15,
+      "english": 15
+    },
+    {
+      "page": 31,
+      "sequenceReview": "The first selection is in the April 24 scene; the remaining represented selections occur in the April 30 scene in this order.",
+      "nodes": 19,
+      "parents": 11,
+      "menus": 4,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 8,
+      "english": 8
+    },
+    {
+      "page": 32,
+      "sequenceReview": "The guide recaps earlier events. The April 18 hallway menu immediately follows dialogue by Misae.",
+      "nodes": 21,
+      "parents": 11,
+      "menus": 5,
+      "liveMenus": 0,
+      "historicalMenus": 5,
+      "choices": 10,
+      "english": 10
+    },
+    {
+      "page": 33,
+      "sequenceReview": "April 24 menus and historical recaps were matched separately. Ending and condition captions are guide annotations.",
+      "nodes": 44,
+      "parents": 26,
+      "menus": 9,
+      "liveMenus": 5,
+      "historicalMenus": 4,
+      "choices": 18,
+      "english": 18
+    },
+    {
+      "page": 34,
+      "sequenceReview": "Menu sequences correspond to the April 25, 26, 28 and May 1 scenario scripts.",
+      "nodes": 30,
+      "parents": 16,
+      "menus": 6,
+      "liveMenus": 6,
+      "historicalMenus": 0,
+      "choices": 14,
+      "english": 14
+    },
+    {
+      "page": 35,
+      "sequenceReview": "May 3–5 choices include retrospective references to the April 28 and May 4 menus.",
+      "nodes": 26,
+      "parents": 13,
+      "menus": 6,
+      "liveMenus": 4,
+      "historicalMenus": 2,
+      "choices": 13,
+      "english": 13
+    },
+    {
+      "page": 36,
+      "sequenceReview": "The first menu is live in May 7; later option-text references recap the menu for each earlier date.",
+      "nodes": 19,
+      "parents": 9,
+      "menus": 5,
+      "liveMenus": 1,
+      "historicalMenus": 4,
+      "choices": 10,
+      "english": 10
+    },
+    {
+      "page": 37,
+      "sequenceReview": "The housing and Yoshino-assistance menus are distinct. The common and Nagisa April 23/25 scenes repeat the Fuko encounter and cannot share a single message ID. Kappei uses the common scenario: seen0423:25 sends the Kappei event to the common Fuko section; seen0425:207 tests the April 23 outing, and seen0425:326 transfers into Kappei. These distinguish the two represented menus from the Nagisa copies.",
+      "nodes": 19,
+      "parents": 11,
+      "menus": 4,
+      "liveMenus": 2,
+      "historicalMenus": 2,
+      "choices": 8,
+      "english": 8
+    },
+    {
+      "page": 38,
+      "sequenceReview": "The Yoshino helping predicate refers to the paid work request in scene 7100; the Mei decision occurs separately in 7400.",
+      "nodes": 12,
+      "parents": 8,
+      "menus": 2,
+      "liveMenus": 1,
+      "historicalMenus": 1,
+      "choices": 4,
+      "english": 4
+    },
+    {
+      "page": 39,
+      "sequenceReview": "Candidate-selection menus occur in scene 7400; historical branches refer to the candidate-specific scenes. The fourth challenge is the final April 17 class-break choice: option 0 calls seen2417 entry 02 at seen0417:953, setting the student-council knowledge flag at seen2417:1279. seen7400:1068 also requires staying on the Tomoyo path on April 24.",
+      "nodes": 50,
+      "parents": 24,
+      "menus": 11,
+      "liveMenus": 6,
+      "historicalMenus": 5,
+      "choices": 22,
+      "english": 22
+    },
+    {
+      "page": 40,
+      "sequenceReview": "The guide interleaves the common morning, accident, and candidate-specific lunch events. The April 19 choices are historical.",
+      "nodes": 34,
+      "parents": 15,
+      "menus": 9,
+      "liveMenus": 8,
+      "historicalMenus": 1,
+      "choices": 19,
+      "english": 19
+    },
+    {
+      "page": 41,
+      "sequenceReview": "Date-specific Kotomi scene sequence and the two closely related May 4 choices are distinguished.",
+      "nodes": 31,
+      "parents": 19,
+      "menus": 6,
+      "liveMenus": 6,
+      "historicalMenus": 0,
+      "choices": 12,
+      "english": 12
+    },
+    {
+      "page": 42,
+      "sequenceReview": "seen4505:753 gates the gentleman sequence on declining to confess OR affection <= 5. After confessing, an affection value > 5 skips this sequence, matching the guide threshold.",
+      "nodes": 33,
+      "parents": 19,
+      "menus": 7,
+      "liveMenus": 6,
+      "historicalMenus": 1,
+      "choices": 14,
+      "english": 14
+    },
+    {
+      "page": 43,
+      "sequenceReview": "The guide distinguishes two April 26 help menus and refers back to the April 24 embrace. The April 27 menus are in source order.",
+      "nodes": 27,
+      "parents": 13,
+      "menus": 7,
+      "liveMenus": 6,
+      "historicalMenus": 1,
+      "choices": 14,
+      "english": 14
+    },
+    {
+      "page": 44,
+      "sequenceReview": "The consecutive April 28–30 gift, shop and school selections have date-specific message serials.",
+      "nodes": 26,
+      "parents": 14,
+      "menus": 5,
+      "liveMenus": 5,
+      "historicalMenus": 0,
+      "choices": 12,
+      "english": 12
+    },
+    {
+      "page": 45,
+      "sequenceReview": "The May 2 decision is recalled later; the May 11 option belongs to a distinct Fuko scene.",
+      "nodes": 16,
+      "parents": 10,
+      "menus": 3,
+      "liveMenus": 2,
+      "historicalMenus": 1,
+      "choices": 6,
+      "english": 6
+    },
+    {
+      "page": 46,
+      "sequenceReview": "May 16 has distinct menus depending on the earlier embrace. The April 23–25 encounter text repeats in common and Nagisa scenarios; equivalent variants are listed separately where applicable. The Fuko route enters from seen6444:470 after the Nagisa scenario; seen0424:34,43 calls 6424 and transfers to 6425. The April 25 call at seen6425:1102 is inside the not-dating-Nagisa branch (668–1424), verifying the guide omission of April 25 after embracing Nagisa. seen1517:200 combines carry, push-away and zero previous hallway contacts as the bad-end test. Nagisa bread and Kappei entry are mutually exclusive. seen0421:24,35 calls 6421 (bread flag set at 379) and skips the call to 3421 at 74, the only entry to the Kappei introduction. The April 23 hallway therefore uses 6423:1113.",
+      "nodes": 54,
+      "parents": 26,
+      "menus": 8,
+      "liveMenus": 2,
+      "historicalMenus": 6,
+      "choices": 16,
+      "english": 16
+    },
+    {
+      "page": 47,
+      "sequenceReview": "",
+      "nodes": 58,
+      "parents": 30,
+      "menus": 10,
+      "liveMenus": 10,
+      "historicalMenus": 0,
+      "choices": 28,
+      "english": 28
+    },
+    {
+      "page": 48,
+      "sequenceReview": "",
+      "nodes": 28,
+      "parents": 15,
+      "menus": 6,
+      "liveMenus": 5,
+      "historicalMenus": 0,
+      "choices": 13,
+      "english": 13
+    },
+    {
+      "page": 49,
+      "sequenceReview": "",
+      "nodes": 42,
+      "parents": 22,
+      "menus": 7,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 21,
+      "english": 21
+    },
+    {
+      "page": 50,
+      "sequenceReview": "",
+      "nodes": 41,
+      "parents": 23,
+      "menus": 6,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 18,
+      "english": 18
+    },
+    {
+      "page": 51,
+      "sequenceReview": "",
+      "nodes": 29,
+      "parents": 13,
+      "menus": 8,
+      "liveMenus": 6,
+      "historicalMenus": 0,
+      "choices": 16,
+      "english": 16
+    },
+    {
+      "page": 52,
+      "sequenceReview": "",
+      "nodes": 24,
+      "parents": 14,
+      "menus": 5,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 10,
+      "english": 10
+    },
+    {
+      "page": 53,
+      "sequenceReview": "",
+      "nodes": 40,
+      "parents": 28,
+      "menus": 6,
+      "liveMenus": 2,
+      "historicalMenus": 0,
+      "choices": 12,
+      "english": 12
+    },
+    {
+      "page": 54,
+      "sequenceReview": "",
+      "nodes": 22,
+      "parents": 14,
+      "menus": 3,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 8,
+      "english": 8
+    },
+    {
+      "page": 55,
+      "sequenceReview": "",
+      "nodes": 10,
+      "parents": 6,
+      "menus": 2,
+      "liveMenus": 2,
+      "historicalMenus": 0,
+      "choices": 4,
+      "english": 4
+    },
+    {
+      "page": 56,
+      "sequenceReview": "",
+      "nodes": 30,
+      "parents": 17,
+      "menus": 6,
+      "liveMenus": 5,
+      "historicalMenus": 0,
+      "choices": 13,
+      "english": 13
+    },
+    {
+      "page": 57,
+      "sequenceReview": "",
+      "nodes": 28,
+      "parents": 18,
+      "menus": 5,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 10,
+      "english": 10
+    },
+    {
+      "page": 58,
+      "sequenceReview": "",
+      "nodes": 35,
+      "parents": 21,
+      "menus": 7,
+      "liveMenus": 2,
+      "historicalMenus": 0,
+      "choices": 14,
+      "english": 14
+    },
+    {
+      "page": 59,
+      "sequenceReview": "",
+      "nodes": 29,
+      "parents": 12,
+      "menus": 7,
+      "liveMenus": 4,
+      "historicalMenus": 0,
+      "choices": 17,
+      "english": 17
+    },
+    {
+      "page": 60,
+      "sequenceReview": "",
+      "nodes": 18,
+      "parents": 12,
+      "menus": 3,
+      "liveMenus": 1,
+      "historicalMenus": 0,
+      "choices": 6,
+      "english": 6
+    },
+    {
+      "page": 61,
+      "sequenceReview": "",
+      "nodes": 31,
+      "parents": 15,
+      "menus": 8,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 16,
+      "english": 16
+    },
+    {
+      "page": 62,
+      "sequenceReview": "",
+      "nodes": 24,
+      "parents": 14,
+      "menus": 5,
+      "liveMenus": 5,
+      "historicalMenus": 0,
+      "choices": 10,
+      "english": 10
+    },
+    {
+      "page": 63,
+      "sequenceReview": "",
+      "nodes": 28,
+      "parents": 15,
+      "menus": 5,
+      "liveMenus": 5,
+      "historicalMenus": 0,
+      "choices": 13,
+      "english": 13
+    },
+    {
+      "page": 64,
+      "sequenceReview": "",
+      "nodes": 37,
+      "parents": 17,
+      "menus": 10,
+      "liveMenus": 8,
+      "historicalMenus": 0,
+      "choices": 20,
+      "english": 20
+    },
+    {
+      "page": 65,
+      "sequenceReview": "",
+      "nodes": 35,
+      "parents": 12,
+      "menus": 11,
+      "liveMenus": 7,
+      "historicalMenus": 0,
+      "choices": 23,
+      "english": 23
+    },
+    {
+      "page": 66,
+      "sequenceReview": "",
+      "nodes": 15,
+      "parents": 7,
+      "menus": 4,
+      "liveMenus": 3,
+      "historicalMenus": 0,
+      "choices": 8,
+      "english": 8
+    },
+    {
+      "page": 67,
+      "sequenceReview": "",
+      "nodes": 27,
+      "parents": 23,
+      "menus": 2,
+      "liveMenus": 2,
+      "historicalMenus": 0,
+      "choices": 4,
+      "english": 4
+    },
+    {
+      "page": 68,
+      "sequenceReview": "",
+      "nodes": 32,
+      "parents": 20,
+      "menus": 6,
+      "liveMenus": 0,
+      "historicalMenus": 0,
+      "choices": 12,
+      "english": 12
+    }
+  ],
+  "issues": [],
+  "findings": [
+    {
+      "node": "p64_box_3_0",
+      "finding": "The manuscript requires more than 11 lights. Exactly 11 satisfies the scripted light threshold for the Akio scene.",
+      "evidence": "seen6800.ss:10667,10724–10727"
+    },
+    {
+      "node": "p65_box_1_1",
+      "finding": "The guide describes ignoring Nagisa. This choice verbally disagrees with her.",
+      "evidence": "seen6800.ss:11028–11043"
+    },
+    {
+      "node": "p65_box_19_0",
+      "finding": "The television/cupboard choice occurs on May 12, not June 5 as this retrospective label says.",
+      "evidence": "seen6800.ss:6476,6560–6564"
+    },
+    {
+      "node": "p68_box_19_1",
+      "finding": "The guide says Nagisa goes along. The game explicitly sends Nagisa alone.",
+      "evidence": "seen7100.ss:2729–2732"
+    },
+    {
+      "node": "p58_box_3_0",
+      "finding": "The guide says to explain. The actual option asks Yukine for help.",
+      "evidence": "seen6428.ss:3670–3674"
+    },
+    {
+      "node": "p49_box_18_0",
+      "finding": "The manuscript omits the fifth option, quit. Its own note correctly warns that two other options return to this menu.",
+      "evidence": "seen1006.ss:52–57,549–586"
+    },
+    {
+      "node": "p49_box_21_1",
+      "finding": "The visible outcome says this prank advances or completes. The manuscript note and Steam script both return to the menu here.",
+      "evidence": "seen1006.ss:549–565"
+    },
+    {
+      "node": "p49_box_22_1",
+      "finding": "The visible outcome says this prank advances or completes. The manuscript note and Steam script both return to the menu here.",
+      "evidence": "seen1006.ss:568–583"
+    },
+    {
+      "node": "p50_box_12_0",
+      "finding": "The April 29 bread shortcut tests entry into the April 28 prank menu. The April 24 choice given in the manuscript cannot distinguish players who declined on April 28.",
+      "evidence": "seen1428.ss:3217–3241; seen1008.ss:17; seen1009.ss:15–19"
+    },
+    {
+      "node": "p50_box_20_1",
+      "finding": "The four-prank title is Fuko User (风子使); the final title is Fuko Master (风子大师). The hidden promotion requires the April 27 nose prank, the April 30 nose choice and the earlier four-prank title.",
+      "evidence": "seen1009.ss:570–579 (04018190); seen1427.ss:484–486,515; seen1430.ss:1722–1725,1802–1819 (04061820)"
+    },
+    {
+      "node": "p61_box_17_1",
+      "finding": "The manuscript reverses the two defeat margins. This branch loses by 1 run(s).",
+      "evidence": "seen0428.ss:918,1362,1601–1639; seen0429.ss:924–1073,4257–4436,4495–4510,4780–4835"
+    },
+    {
+      "node": "p61_box_17_2",
+      "finding": "The manuscript reverses the two defeat margins. This branch loses by 2 run(s).",
+      "evidence": "seen0428.ss:918,1362,1601–1639; seen0429.ss:924–1073,4257–4436,4495–4510,4780–4835"
+    }
+  ]
+}

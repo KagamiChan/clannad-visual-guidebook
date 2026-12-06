@@ -5,6 +5,7 @@ import { extract } from './extract.mjs'
 import { buildNetwork } from './wireNetwork.mjs'
 import { applyNodeOverrides, restoreMissingExit } from './corrections.mjs'
 import { applyErrata } from './errata.mjs'
+import { applyScriptCorrections, applyScriptEdgeCorrections } from './scriptCorrections.mjs'
 import { assemble } from './routeCatalog.mjs'
 import { assertNoEmptyComments, assertNoEntityLeaks, checkTerminalOutcomes, unexplainedStops } from './validate.mjs'
 import { assertStats, buildStats } from './stats.mjs'
@@ -14,6 +15,8 @@ import { validateJumpTargets } from './jumps.mjs'
 const pages = Array.from({ length: 69 }, (_, i) => buildNetwork(extract(i)))
 for (const page of pages) applyNodeOverrides(page)
 for (const page of pages) applyErrata(page)
+for (const page of pages) applyScriptCorrections(page)
+for (const page of pages) applyScriptEdgeCorrections(page)
 for (const page of pages) restoreMissingExit(page)
 const jumpAudit = validateJumpTargets(pages)
 const { manifest, sections } = assemble(pages)
@@ -138,7 +141,7 @@ assert.equal(
 const errata = pages.flatMap((page) => page.errata)
 const errataIds = [...new Set(errata.map((item) => item.id))].sort()
 assert.deepEqual(errataIds, [
-  'B01', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09', 'B10', 'B11',
+  'B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09', 'B10', 'B11',
   'B12', 'B13', 'B14', 'B15', 'B16', 'B17', 'B19', 'B20', 'B21', 'B22',
   'B23', 'B24', 'B25', 'B26', 'B27', 'B28', 'B29', 'B30', 'B31', 'B32',
   'B33', 'B34',
@@ -158,11 +161,9 @@ assert.equal(
   'P18 second injection row must stay unchanged',
 )
 assert.equal(bits(p18Events.events), '01010000')
-assert.equal(
-  bits(pages[2].nodes.find((node) => node.id === 'p2_box_17_0').comment.events),
-  '01100001',
-  'B02 is retained',
-)
+const p2Events = pages[2].nodes.find((node) => node.id === 'p2_box_17_0').comment
+assert.equal(bits(p2Events.events), '11110001', 'B02 FakeGF and 64HIT bits corrected')
+assert.equal(bits(p2Events.optionGroups[0].events), '11110001', 'B02 option-group FakeGF and 64HIT bits corrected')
 const p6Comment = pages[6].nodes.find((node) => node.id === 'p6_box_14_1').comment
 assert.deepEqual(
   p6Comment.optionGroups[0].choices.map((choice) => choice.style + choice.text),
@@ -231,6 +232,151 @@ assert.ok(
 )
 assert.ok(
   manifest.searchIndex.some((row) => row.nodeId === 'p66_box_0_0' && row.text.includes('反应')),
+)
+
+const scriptCorrections = pages.flatMap((page) => page.scriptCorrections)
+const scriptIds = [...new Set(scriptCorrections.map((item) => item.id))].sort()
+assert.deepEqual(scriptIds, [
+  'S01', 'S02', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14',
+  'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26', 'S27',
+  'S28', 'S29', 'S30', 'S31', 'S32', 'S33', 'S34', 'S35', 'S36', 'S37', 'S38', 'S39', 'S40',
+  'S41', 'S42', 'S43', 'S44', 'S45', 'S46', 'S47', 'S48', 'S49', 'S50', 'S51', 'S52',
+])
+for (const [page, id, text] of [
+  [11, 'p11_box_11_2', '回家'],
+  [49, 'p49_box_21_1', '“替换聊天对象”返回本菜单（未完成）'],
+  [49, 'p49_box_22_1', '“替换怀中雕刻”返回本菜单（未完成）'],
+  [50, 'p50_box_12_0', '4月28日是否进入恶作剧选项菜单'],
+  [50, 'p50_box_20_1', '已获得“风子使”且4月27日捏过鼻子'],
+  [25, 'p25_box_9_1', '21日与智代共进午餐（24日判定）'],
+  [29, 'p29_box_13_0', '18日，美佐枝的猫事件入口'],
+  [58, 'p58_box_3_0', '拜托她'],
+  [61, 'p61_box_17_1', '1分败北（业余棒球 BAD ENDING）'],
+  [61, 'p61_box_17_2', '2分败北（业余棒球 BAD ENDING）'],
+  [64, 'p64_box_3_0', '“光”获得数大于等于11'],
+  [65, 'p65_box_1_1', '不对'],
+  [65, 'p65_box_19_0', '5月12日,独自打发闲暇时间'],
+  [68, 'p68_box_19_1', '让渚一个人去'],
+]) {
+  const node = [...pages[page].metadataNodes, ...pages[page].nodes].find((item) => item.id === id)
+  assert.equal(node?.text, text, 'Script correction text ' + id)
+}
+const p50Note = pages[50].nodes.find((node) => node.id === 'p50_box_14_0').comment.selectTokens
+  .map((token) => token.text)
+  .join('')
+assert.match(p50Note, /若4月28日未进入恶作剧选项菜单，则直接进入/)
+const p50Master = pages[50].nodes.find((node) => node.id === 'p50_box_20_1')
+assert.equal(p50Master.comment.title, '已获得“风子使”且4月27日捏过鼻子')
+assert.match(
+  p50Master.comment.selectTokens.map((token) => token.text).join(''),
+  /获得称号“风子使”.*升格为“风子大师”/,
+)
+assert.match(
+  p50Master.comment.selectTokens.map((token) => token.text).join(''),
+  /成为“风子大师”/,
+)
+assert.doesNotMatch(
+  p50Master.comment.selectTokens.map((token) => token.text).join(''),
+  /风子召唤使/,
+)
+assert.match(
+  pages[50].nodes.find((node) => node.id === 'p50_box_14_0').comment.selectTokens
+    .map((token) => token.text)
+    .join(''),
+  /如果4项常规恶作剧全部达成，则获得称号“风子使”/,
+)
+assert.equal(pages[50].nodes.find((node) => node.id === 'p50_box_22_0').text, '“风子大师”达成')
+for (const [page, id] of [
+  [25, 'p25_box_10_0'],
+  [25, 'p25_box_10_1'],
+  [29, 'p29_box_14_0'],
+  [29, 'p29_box_14_1'],
+  [46, 'p46_box_10_0'],
+  [46, 'p46_box_10_0'],
+  [46, 'p46_box_16_0'],
+  [46, 'p46_box_16_3'],
+  [12, 'p12_box_7_0'],
+  [19, 'p19_box_7_0'],
+  [19, 'p19_box_13_0'],
+  [19, 'p19_box_2_0'],
+  [39, 'p39_box_6_2'],
+  [43, 'p43_box_6_0'],
+  [43, 'p43_box_6_1'],
+  [43, 'p43_box_8_1'],
+  [43, 'p43_box_10_0'],
+]) {
+  const node = [...pages[page].metadataNodes, ...pages[page].nodes].find((item) => item.id === id)
+  assert.ok(node?.scriptNote?.zh && node.scriptNote.en && node.scriptNote.ja, 'Script note ' + id)
+}
+for (const page of [42]) {
+  const p = pages[page]
+  for (const id of ['p42_box_2_1', 'p42_box_3_0']) {
+    const node = [...p.metadataNodes, ...p.nodes].find((item) => item.id === id)
+    assert.ok(node?.scriptNote?.zh && node.scriptNote.en && node.scriptNote.ja, 'Script note ' + id)
+  }
+  const edges = new Set(p.edges.map((edge) => edge.id))
+  assert.ok(edges.has('p42_box_2_0-p42_box_5_0'))
+  assert.ok(edges.has('p42_box_2_1-p42_box_3_0'))
+  assert.ok(!edges.has('p42_box_2_0-p42_box_3_0'))
+  assert.ok(!edges.has('p42_box_2_1-p42_box_8_0'))
+}
+assert.match(
+  pages[26].nodes.find((node) => node.id === 'p26_box_1_0').comment.selectTokens.map((t) => t.text).join(''),
+  /喜欢美佐枝的理由（一）和喜欢美佐枝的理由（二）/,
+)
+assert.match(
+  pages[39].nodes.find((node) => node.id === 'p39_box_6_2').comment.selectTokens.map((t) => t.text).join(''),
+  /赶去学生食堂.*恢复渚的伪女友候选/,
+)
+assert.match(
+  pages[46].nodes.find((node) => node.id === 'p46_box_10_0').comment.selectTokens.map((t) => t.text).join(''),
+  /23日至24日只有2次.*23日至25日最多可能3次/s,
+)
+assert.match(
+  pages[21].nodes.find((node) => node.id === 'p21_box_7_0').comment.selectTokens.map((t) => t.text).join(''),
+  /P27～P29（P30为64HIT）/,
+)
+assert.deepEqual(
+  pages[49].nodes.find((node) => node.id === 'p49_box_21_0').asideNotes,
+  ['“替换聊天对象”返回本菜单（未完成）'],
+)
+assert.deepEqual(
+  pages[49].nodes.find((node) => node.id === 'p49_box_22_0').asideNotes,
+  ['“替换怀中雕刻”返回本菜单（未完成）'],
+)
+assert.deepEqual(pages[50].nodes.find((node) => node.id === 'p50_box_6_0').asideNotes, ['重新选择'])
+assert.match(pages[50].nodes.find((node) => node.id === 'p50_box_5_0').asideNotes[0], /MAX/)
+assert.match(pages[50].nodes.find((node) => node.id === 'p50_box_8_0').asideNotes[0], /MAX/)
+for (const [page, id, pattern] of [
+  [49, 'p49_box_19_0', /MAX/],
+  [49, 'p49_box_20_0', /两次/],
+  [50, 'p50_box_15_0', /MAX/],
+  [50, 'p50_box_18_0', /MAX/],
+  [50, 'p50_box_16_0', /前进\/升级/],
+]) {
+  assert.match(pages[page].nodes.find((node) => node.id === id).asideNotes[0], pattern, id)
+}
+for (const [page, id, pattern] of [
+  [49, 'p49_box_19_1', /MAX/],
+  [49, 'p49_box_20_1', /两次/],
+  [50, 'p50_box_15_1', /MAX/],
+  [50, 'p50_box_18_1', /MAX/],
+  [50, 'p50_box_16_1', /前进\/升级/],
+]) {
+  assert.match(pages[page].nodes.find((node) => node.id === id).text, pattern, id)
+}
+assert.match(
+  pages[42].nodes.find((node) => node.id === 'p42_box_3_0').comment.selectTokens.map((t) => t.text).join(''),
+  /不存在“告白不计点”的例外/,
+)
+assert.equal(pages[13].nodes.find((node) => node.id === 'p13_box_7_0').comment.title, '风子大师')
+assert.match(
+  pages[19].nodes.find((node) => node.id === 'p19_box_2_0').comment.selectTokens.map((t) => t.text).join(''),
+  /另有一条与本路线互斥的分支：/,
+)
+assert.doesNotMatch(
+  pages[19].nodes.find((node) => node.id === 'p19_box_2_0').comment.selectTokens.map((t) => t.text).join(''),
+  /不能同时成立/,
 )
 
 // Rebuild the manuscript's visible edge set from Linkline.Lines and compare
@@ -462,6 +608,7 @@ const report = {
   sharedComments,
   nodeOverrides,
   errata,
+  scriptCorrections: pages.flatMap((p) => p.scriptCorrections),
   ports: portChecks,
   jumps: {
     total: jumpAudit.total,

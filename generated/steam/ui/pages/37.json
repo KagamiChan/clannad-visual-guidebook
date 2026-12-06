@@ -1,0 +1,595 @@
+{
+  "page": 37,
+  "nodes": {
+    "p37_box_0_0": {
+      "guide": "4月25日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 25",
+          "ja": "4月25日"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_1_0": {
+      "guide": "23日，无聊的午后时光",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "23rd: A dull afternoon",
+          "ja": "23日：退屈な午後"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_10_0": {
+      "guide": "20日，芳野寻求帮手",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "20th: Yoshino asks for help",
+          "ja": "20日、芳野が手伝いを求める"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_11_0": {
+      "guide": "帮忙",
+      "zh": "帮忙",
+      "ja": "手伝う",
+      "en": "Help",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 37,
+      "scene": "seen7100.ss",
+      "line": 271,
+      "serial": "14001000",
+      "index": 0,
+      "parentId": "p37_box_10_0",
+      "menuId": "37:p37_box_10_0:7100:270",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Help",
+          "ja": "手伝う"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_11_1": {
+      "guide": "拒绝",
+      "zh": "拒绝",
+      "ja": "断る",
+      "en": "Refuse",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 37,
+      "scene": "seen7100.ss",
+      "line": 272,
+      "serial": "14001010",
+      "index": 1,
+      "parentId": "p37_box_10_0",
+      "menuId": "37:p37_box_10_0:7100:270",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Refuse",
+          "ja": "断る"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_12_0": {
+      "guide": "胜平“光”获得",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Obtain Kappei’s light",
+          "ja": "勝平の「光」を獲得"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_13_0": {
+      "guide": "公共 BAD ENDING",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Common Route Bad Ending",
+          "ja": "共通ルート・バッドエンド"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_14_0": {
+      "guide": "胜平 GOOD ENDING",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kappei GOOD ENDING",
+          "ja": "勝平 GOOD ENDING"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_2_0": {
+      "guide": "转换一下心情",
+      "zh": "散散心",
+      "ja": "気分転換",
+      "en": "Go for a walk",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 37,
+      "scene": "seen0423.ss",
+      "line": 758,
+      "serial": "00047390",
+      "index": 1,
+      "parentId": "p37_box_1_0",
+      "menuId": "37:p37_box_1_0:0423:756",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Go for a walk",
+          "ja": "気分転換"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_2_1": {
+      "guide": "睡觉",
+      "zh": "睡觉",
+      "ja": "眠る",
+      "en": "Sleep",
+      "status": "confirmed",
+      "role": "historical-reference",
+      "page": 37,
+      "scene": "seen0423.ss",
+      "line": 757,
+      "serial": "00047380",
+      "index": 0,
+      "parentId": "p37_box_1_0",
+      "menuId": "37:p37_box_1_0:0423:756",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Just sleep",
+          "ja": "寝ていく"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_3_0": {
+      "guide": "走廊中第N次遇到风子",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yet another encounter with Fuko in the hallway",
+          "ja": "廊下で何度目かの風子との遭遇"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_4_0": {
+      "guide": "叫住她",
+      "zh": "叫住她",
+      "ja": "呼びとめる",
+      "en": "Call out to it",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 37,
+      "scene": "seen0425.ss",
+      "line": 220,
+      "serial": "00057800",
+      "index": 0,
+      "parentId": "p37_box_3_0",
+      "menuId": "37:p37_box_3_0:0425:219",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Call out to it",
+          "ja": "呼び止める"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_4_1": {
+      "guide": "暂时不管她",
+      "zh": "还是算了",
+      "ja": "放っておく",
+      "en": "Do nothing",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 37,
+      "scene": "seen0425.ss",
+      "line": 221,
+      "serial": "00057810",
+      "index": 1,
+      "parentId": "p37_box_3_0",
+      "menuId": "37:p37_box_3_0:0425:219",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p37_box_5_0": {
+      "guide": "风子大师（五）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Fuko Master (5)",
+          "ja": "風子マスター（5）"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_6_0": {
+      "guide": "胜平",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kappei",
+          "ja": "勝平"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_7_0": {
+      "guide": "胜平",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kappei",
+          "ja": "勝平"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_8_0": {
+      "guide": "无处可归的胜平",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 37,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Kappei has nowhere to stay",
+          "ja": "行くあてのない勝平"
+        },
+        "comment": null
+      }
+    },
+    "p37_box_9_0": {
+      "guide": "给他介绍住处",
+      "zh": "给介绍个住处",
+      "ja": "宿を紹介してやる",
+      "en": "Find him a place to stay",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 37,
+      "scene": "seen7600.ss",
+      "line": 3295,
+      "serial": "11011260",
+      "index": 1,
+      "parentId": "p37_box_8_0",
+      "menuId": "37:p37_box_8_0:7600:3293",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p37_box_9_1": {
+      "guide": "的确...是没有办法啊...",
+      "zh": "唉…这也是无可奈何的事…",
+      "ja": "まぁ…しょうがないな…",
+      "en": "Well, I guess it can't be helped",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 37,
+      "scene": "seen7600.ss",
+      "line": 3294,
+      "serial": "11011250",
+      "index": 0,
+      "parentId": "p37_box_8_0",
+      "menuId": "37:p37_box_8_0:7600:3293",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    }
+  },
+  "menus": [
+    {
+      "id": "37:p37_box_3_0:0425:219",
+      "scriptMenuId": "0425:219",
+      "page": 37,
+      "parentId": "p37_box_3_0",
+      "scene": "seen0425.ss",
+      "menuLine": 219,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p37_box_4_0",
+          "guide": "叫住她",
+          "serial": "00057800",
+          "index": 0,
+          "zh": "叫住她",
+          "ja": "呼びとめる",
+          "en": "Call out to it",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p37_box_4_1",
+          "guide": "暂时不管她",
+          "serial": "00057810",
+          "index": 1,
+          "zh": "还是算了",
+          "ja": "放っておく",
+          "en": "Do nothing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "37:p37_box_10_0:7100:270",
+      "scriptMenuId": "7100:270",
+      "page": 37,
+      "parentId": "p37_box_10_0",
+      "scene": "seen7100.ss",
+      "menuLine": 270,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p37_box_11_0",
+          "guide": "帮忙",
+          "serial": "14001000",
+          "index": 0,
+          "zh": "帮忙",
+          "ja": "手伝う",
+          "en": "Help",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p37_box_11_1",
+          "guide": "拒绝",
+          "serial": "14001010",
+          "index": 1,
+          "zh": "拒绝",
+          "ja": "断る",
+          "en": "Refuse",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "37:p37_box_1_0:0423:756",
+      "scriptMenuId": "0423:756",
+      "page": 37,
+      "parentId": "p37_box_1_0",
+      "scene": "seen0423.ss",
+      "menuLine": 756,
+      "role": "historical-reference",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p37_box_2_1",
+          "guide": "睡觉",
+          "serial": "00047380",
+          "index": 0,
+          "zh": "睡觉",
+          "ja": "眠る",
+          "en": "Sleep",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p37_box_2_0",
+          "guide": "转换一下心情",
+          "serial": "00047390",
+          "index": 1,
+          "zh": "散散心",
+          "ja": "気分転換",
+          "en": "Go for a walk",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "37:p37_box_8_0:7600:3293",
+      "scriptMenuId": "7600:3293",
+      "page": 37,
+      "parentId": "p37_box_8_0",
+      "scene": "seen7600.ss",
+      "menuLine": 3293,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p37_box_9_1",
+          "guide": "的确...是没有办法啊...",
+          "serial": "11011250",
+          "index": 0,
+          "zh": "唉…这也是无可奈何的事…",
+          "ja": "まぁ…しょうがないな…",
+          "en": "Well, I guess it can't be helped",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p37_box_9_0",
+          "guide": "给他介绍住处",
+          "serial": "11011260",
+          "index": 1,
+          "zh": "给介绍个住处",
+          "ja": "宿を紹介してやる",
+          "en": "Find him a place to stay",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

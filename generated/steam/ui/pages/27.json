@@ -1,0 +1,560 @@
+{
+  "page": 27,
+  "nodes": {
+    "p27_box_0_0": {
+      "guide": "4月25日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 25",
+          "ja": "4月25日"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_1_0": {
+      "guide": "早晨朋也被智代唤醒",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Tomoyo wakes Tomoya in the morning",
+          "ja": "朝、智代に起こされる朋也"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_10_0": {
+      "guide": "那么，不如现在…",
+      "zh": "这样的话，现在就…",
+      "ja": "なら、その分、今…",
+      "en": "In that case, right here and now",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 27,
+      "scene": "seen2502.ss",
+      "line": 123,
+      "serial": "05047000",
+      "index": 0,
+      "parentId": "p27_box_9_0",
+      "menuId": "27:p27_box_9_0:2502:122",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p27_box_10_1": {
+      "guide": "那你也想象一下吧",
+      "zh": "你也想象一下",
+      "ja": "おまえも想像しろ",
+      "en": "Why don't you imagine those things too, then",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 27,
+      "scene": "seen2502.ss",
+      "line": 124,
+      "serial": "05047010",
+      "index": 1,
+      "parentId": "p27_box_9_0",
+      "menuId": "27:p27_box_9_0:2502:122",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p27_box_11_0": {
+      "guide": "奇怪的要求",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "An odd request",
+          "ja": "妙な頼みごと"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_12_0": {
+      "guide": "做色色的事情",
+      "zh": "色色的事情",
+      "ja": "エッチなこと",
+      "en": "Something perverted",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 27,
+      "scene": "seen2502.ss",
+      "line": 145,
+      "serial": "05047120",
+      "index": 0,
+      "parentId": "p27_box_11_0",
+      "menuId": "27:p27_box_11_0:2502:144",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p27_box_12_1": {
+      "guide": "做柔软体操",
+      "zh": "柔软体操",
+      "ja": "柔軟体操",
+      "en": "Some gymnastics",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 27,
+      "scene": "seen2502.ss",
+      "line": 146,
+      "serial": "05047130",
+      "index": 1,
+      "parentId": "p27_box_11_0",
+      "menuId": "27:p27_box_11_0:2502:144",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p27_box_13_0": {
+      "guide": "5月3日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 3",
+          "ja": "5月3日"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_2_0": {
+      "guide": "开始准备",
+      "zh": "开始准备",
+      "ja": "支度を始める",
+      "en": "Start getting ready",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 27,
+      "scene": "seen2425.ss",
+      "line": 165,
+      "serial": "05037200",
+      "index": 1,
+      "parentId": "p27_box_1_0",
+      "menuId": "27:p27_box_1_0:2425:163",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p27_box_2_1": {
+      "guide": "坚持要求接吻",
+      "zh": "坚持要接吻",
+      "ja": "キスにこだわる",
+      "en": "Fixate on just kissing",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 27,
+      "scene": "seen2425.ss",
+      "line": 164,
+      "serial": "05037190",
+      "index": 0,
+      "parentId": "p27_box_1_0",
+      "menuId": "27:p27_box_1_0:2425:163",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p27_box_3_0": {
+      "guide": "4月26日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 26",
+          "ja": "4月26日"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_4_0": {
+      "guide": "4月26日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "April 26",
+          "ja": "4月26日"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_5_0": {
+      "guide": "选择约会吃饭的地方",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Where to eat on the date",
+          "ja": "デートで食事をする場所を選ぶ"
+        },
+        "comment": {
+          "title": {
+            "en": "Where to eat on the date",
+            "ja": "デートで食事をする場所を選ぶ"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "Koumura joins the 64-hit combo if you’ve already cleared his route.",
+            "ja": "幸村が64HITに参加（一度幸村ルートをクリアしていることが条件）。"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p27_box_6_0": {
+      "guide": "去外面吃",
+      "zh": "去外面吃",
+      "ja": "外で食べる",
+      "en": "Let's eat outside",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 27,
+      "scene": "seen2426.ss",
+      "line": 156,
+      "serial": "05039800",
+      "index": 0,
+      "parentId": "p27_box_5_0",
+      "menuId": "27:p27_box_5_0:2426:155",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p27_box_6_1": {
+      "guide": "在食堂里吃",
+      "zh": "在食堂吃",
+      "ja": "学食で食べる",
+      "en": "Let's eat in the school cafeteria",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 27,
+      "scene": "seen2426.ss",
+      "line": 157,
+      "serial": "05039810",
+      "index": 1,
+      "parentId": "p27_box_5_0",
+      "menuId": "27:p27_box_5_0:2426:155",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Let's eat in the school cafeteria",
+          "ja": "学食で食べる"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_7_0": {
+      "guide": "5月2日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 2",
+          "ja": "5月2日"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_8_0": {
+      "guide": "5月2日",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "May 2",
+          "ja": "5月2日"
+        },
+        "comment": null
+      }
+    },
+    "p27_box_9_0": {
+      "guide": "朋也对智代的幻想（一）",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 27,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Tomoya’s fantasy about Tomoyo (1)",
+          "ja": "朋也の智代にまつわる妄想（一）"
+        },
+        "comment": null
+      }
+    }
+  },
+  "menus": [
+    {
+      "id": "27:p27_box_9_0:2502:122",
+      "scriptMenuId": "2502:122",
+      "page": 27,
+      "parentId": "p27_box_9_0",
+      "scene": "seen2502.ss",
+      "menuLine": 122,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p27_box_10_0",
+          "guide": "那么，不如现在…",
+          "serial": "05047000",
+          "index": 0,
+          "zh": "这样的话，现在就…",
+          "ja": "なら、その分、今…",
+          "en": "In that case, right here and now",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p27_box_10_1",
+          "guide": "那你也想象一下吧",
+          "serial": "05047010",
+          "index": 1,
+          "zh": "你也想象一下",
+          "ja": "おまえも想像しろ",
+          "en": "Why don't you imagine those things too, then",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "27:p27_box_11_0:2502:144",
+      "scriptMenuId": "2502:144",
+      "page": 27,
+      "parentId": "p27_box_11_0",
+      "scene": "seen2502.ss",
+      "menuLine": 144,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p27_box_12_0",
+          "guide": "做色色的事情",
+          "serial": "05047120",
+          "index": 0,
+          "zh": "色色的事情",
+          "ja": "エッチなこと",
+          "en": "Something perverted",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p27_box_12_1",
+          "guide": "做柔软体操",
+          "serial": "05047130",
+          "index": 1,
+          "zh": "柔软体操",
+          "ja": "柔軟体操",
+          "en": "Some gymnastics",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "27:p27_box_5_0:2426:155",
+      "scriptMenuId": "2426:155",
+      "page": 27,
+      "parentId": "p27_box_5_0",
+      "scene": "seen2426.ss",
+      "menuLine": 155,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p27_box_6_0",
+          "guide": "去外面吃",
+          "serial": "05039800",
+          "index": 0,
+          "zh": "去外面吃",
+          "ja": "外で食べる",
+          "en": "Let's eat outside",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p27_box_6_1",
+          "guide": "在食堂里吃",
+          "serial": "05039810",
+          "index": 1,
+          "zh": "在食堂吃",
+          "ja": "学食で食べる",
+          "en": "Let's eat in the school cafeteria",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "27:p27_box_1_0:2425:163",
+      "scriptMenuId": "2425:163",
+      "page": 27,
+      "parentId": "p27_box_1_0",
+      "scene": "seen2425.ss",
+      "menuLine": 163,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p27_box_2_1",
+          "guide": "坚持要求接吻",
+          "serial": "05037190",
+          "index": 0,
+          "zh": "坚持要接吻",
+          "ja": "キスにこだわる",
+          "en": "Fixate on just kissing",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p27_box_2_0",
+          "guide": "开始准备",
+          "serial": "05037200",
+          "index": 1,
+          "zh": "开始准备",
+          "ja": "支度を始める",
+          "en": "Start getting ready",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

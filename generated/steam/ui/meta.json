@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "edition": {
+    "appId": "324160",
+    "buildId": "6751983",
+    "sourceLocale": "zh-CN",
+    "japaneseSource": "same-build SceneZH text column 0",
+    "englishSource": "official Steam English depot",
+    "note": "Choice text is official game text. Japanese is a game-text column only; Steam does not expose a Japanese in-game UI."
+  },
+  "coverage": {
+    "pages": {
+      "bound": 68,
+      "total": 69
+    },
+    "menus": {
+      "total": 393,
+      "scriptMenus": 288,
+      "live": 288,
+      "historical": 33,
+      "liveOccurrences": 301,
+      "historicalOccurrences": 47,
+      "other": 45
+    },
+    "nodes": {
+      "total": 2028,
+      "bound": 1750,
+      "occurrences": 1766,
+      "parents": 905,
+      "confirmed": 957,
+      "authorOnly": 793,
+      "ambiguous": 0
+    },
+    "choices": {
+      "total": 606,
+      "occurrences": 846,
+      "zh": 606,
+      "ja": 606,
+      "en": 606,
+      "enVerified": 606
+    },
+    "english": {
+      "shapeCandidates": 818,
+      "dynamicChoices": 27,
+      "extraChoices": 1,
+      "missing": 0
+    }
+  }
+}

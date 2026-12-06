@@ -143,7 +143,7 @@
     {
       "id": "p64_box_3_0",
       "kind": "condition",
-      "text": "“光”获得数大于11",
+      "text": "“光”获得数大于等于11",
       "legacyRect": {
         "x": 419,
         "y": 394,
@@ -4415,5 +4415,17 @@
     }
   ],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S11",
+      "page": 64,
+      "nodeId": "p64_box_3_0",
+      "path": "text",
+      "original": "“光”获得数大于11",
+      "corrected": "“光”获得数大于等于11",
+      "evidence": "seen6800.ss:10667,10724–10728; page64.js:24",
+      "reason": "The script uses ＠光>10, i.e. at least 11; the manuscript’s “greater than 11” excludes exactly 11."
+    }
+  ]
 }

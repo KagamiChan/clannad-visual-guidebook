@@ -696,7 +696,7 @@
     {
       "id": "p11_box_11_2",
       "kind": "option",
-      "text": "去资料室",
+      "text": "回家",
       "legacyRect": {
         "x": 1219,
         "y": 1144,
@@ -2925,6 +2925,18 @@
       "corrected": "，如果您要进入有纪宁线",
       "count": 1,
       "evidence": "page11.js:37"
+    }
+  ],
+  "scriptCorrections": [
+    {
+      "id": "S01",
+      "page": 11,
+      "nodeId": "p11_box_11_2",
+      "path": "text",
+      "original": "去资料室",
+      "corrected": "回家",
+      "evidence": "seen0419.ss:399–407,498–516; page11.js:37,90",
+      "reason": "On the branch that met Yukine but did not speak with her, the third script option is 00034120 帰る. The manuscript repeats “去资料室”; its own prose already says 回家."
     }
   ]
 }

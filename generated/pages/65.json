@@ -99,7 +99,7 @@
     {
       "id": "p65_box_1_1",
       "kind": "option",
-      "text": "不去管她",
+      "text": "不对",
       "legacyRect": {
         "x": 919,
         "y": 274,
@@ -876,7 +876,7 @@
     {
       "id": "p65_box_19_0",
       "kind": "condition",
-      "text": "6月5日,独自打发闲暇时间",
+      "text": "5月12日,独自打发闲暇时间",
       "legacyRect": {
         "x": 119,
         "y": 1804,
@@ -4661,5 +4661,27 @@
     }
   ],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S12",
+      "page": 65,
+      "nodeId": "p65_box_1_1",
+      "path": "text",
+      "original": "不去管她",
+      "corrected": "不对",
+      "evidence": "seen6800.ss:11028–11031; page65.js:17",
+      "reason": "The option verbally disagrees with Nagisa (19040840 違う); it does not mean ignoring her."
+    },
+    {
+      "id": "S13",
+      "page": 65,
+      "nodeId": "p65_box_19_0",
+      "path": "text",
+      "original": "6月5日,独自打发闲暇时间",
+      "corrected": "5月12日,独自打发闲暇时间",
+      "evidence": "seen6800.ss:6470–6476,6560–6564; page65.js:132",
+      "reason": "The television/cupboard choice is on May 12, not June 5."
+    }
+  ]
 }

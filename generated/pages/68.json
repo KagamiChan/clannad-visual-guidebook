@@ -746,7 +746,7 @@
     {
       "id": "p68_box_19_1",
       "kind": "selection",
-      "text": "让渚一起去",
+      "text": "让渚一个人去",
       "legacyRect": {
         "x": 819,
         "y": 1774,
@@ -3761,5 +3761,17 @@
   ],
   "continuations": [],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S14",
+      "page": 68,
+      "nodeId": "p68_box_19_1",
+      "path": "text",
+      "original": "让渚一起去",
+      "corrected": "让渚一个人去",
+      "evidence": "seen7100.ss:2729–2732; page68.js:126; page64.js:168",
+      "reason": "The option sends Nagisa alone (14010590 渚ひとりに行かせる); the manuscript reverses the meaning."
+    }
+  ]
 }

@@ -433,7 +433,7 @@
             "text": "说不定只是想和智代在一起"
           },
           {
-            "text": "，则完全进入智代线，坂上智代角色剧情攻略参见P27～P51。"
+            "text": "，则完全进入智代线，坂上智代角色剧情攻略参见P27～P29（P30为64HIT）。"
           }
         ],
         "events": [
@@ -4461,5 +4461,17 @@
   ],
   "continuations": [],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S33",
+      "page": 21,
+      "nodeId": "p21_box_7_0",
+      "path": "comment.selectTokens[2].text",
+      "original": "，则完全进入智代线，坂上智代角色剧情攻略参见P27～P51。",
+      "corrected": "，则完全进入智代线，坂上智代角色剧情攻略参见P27～P29（P30为64HIT）。",
+      "evidence": "claims-audit-01-23 P21; page21.js",
+      "reason": "The Tomoyo route is P27–P29; P30 is the 64 HIT event, so P27–P51 is too broad."
+    }
+  ]
 }

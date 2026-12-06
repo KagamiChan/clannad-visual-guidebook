@@ -601,7 +601,7 @@
     {
       "id": "p29_box_13_0",
       "kind": "condition",
-      "text": "16日，宿舍走廊遇见美佐枝",
+      "text": "18日，美佐枝的猫事件入口",
       "legacyRect": {
         "x": 819,
         "y": 1204,
@@ -648,7 +648,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "这是4月18日宿舍走廊菜单的历史回顾：场景 seen0418.ss:636，选项 00031770「上前搭话」/00031780「目送离开」。与美佐枝搭话会设置4月18日的建议标记；猫事件还需要4月20日的宿舍访问（seen0420.ss:142–145）。攻略的4月16日是压缩日期。",
+        "en": "This is a historical reference to the April 18 dormitory-hallway menu: seen0418.ss:636, serials 00031770 “Talk to her” / 00031780 “Watch as she leaves”. Talking to Misae sets the April 18 advice flag; the cat event also needs the April 20 dorm visit (seen0420.ss:142–145). The guide’s April 16 is a compressed date.",
+        "ja": "4月18日の寮の廊下メニューの歴史的参照です。scene は seen0418.ss:636、serial は 00031770「話しかける」／00031780「見送る」。美佐枝に話しかけると4月18日の助言フラグが立ち、猫の事件にはさらに4月20日の寮訪問が必要です（seen0420.ss:142–145）。攻略の4月16日は圧縮された日付です。"
+      }
     },
     {
       "id": "p29_box_14_1",
@@ -680,7 +685,12 @@
           "label": "未触发",
           "effect": "untrigger"
         }
-      ]
+      ],
+      "scriptNote": {
+        "zh": "这是4月18日宿舍走廊菜单的历史回顾：场景 seen0418.ss:636，选项 00031770「上前搭话」/00031780「目送离开」。与美佐枝搭话会设置4月18日的建议标记；猫事件还需要4月20日的宿舍访问（seen0420.ss:142–145）。攻略的4月16日是压缩日期。",
+        "en": "This is a historical reference to the April 18 dormitory-hallway menu: seen0418.ss:636, serials 00031770 “Talk to her” / 00031780 “Watch as she leaves”. Talking to Misae sets the April 18 advice flag; the cat event also needs the April 20 dorm visit (seen0420.ss:142–145). The guide’s April 16 is a compressed date.",
+        "ja": "4月18日の寮の廊下メニューの歴史的参照です。scene は seen0418.ss:636、serial は 00031770「話しかける」／00031780「見送る」。美佐枝に話しかけると4月18日の助言フラグが立ち、猫の事件にはさらに4月20日の寮訪問が必要です（seen0420.ss:142–145）。攻略の4月16日は圧縮された日付です。"
+      }
     },
     {
       "id": "p29_box_15_0",
@@ -3253,6 +3263,48 @@
       "corrected": "5日，希望和智代的快乐能持续下去",
       "count": 1,
       "evidence": "page29.js:30; page28.js:91,95"
+    }
+  ],
+  "scriptCorrections": [
+    {
+      "id": "S17",
+      "page": 29,
+      "nodeId": "p29_box_13_0",
+      "path": "text",
+      "original": "16日，宿舍走廊遇见美佐枝",
+      "corrected": "18日，美佐枝的猫事件入口",
+      "evidence": "seen0420.ss:142–145; seen0418.ss:636; seen2511.ss:1445; page29.js:100",
+      "reason": "The April 16 hallway date is a compressed reference; the cat event is gated by April 18 advice."
+    },
+    {
+      "id": "S18",
+      "page": 29,
+      "nodeId": "p29_box_14_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "这是4月18日宿舍走廊菜单的历史回顾：场景 seen0418.ss:636，选项 00031770「上前搭话」/00031780「目送离开」。与美佐枝搭话会设置4月18日的建议标记；猫事件还需要4月20日的宿舍访问（seen0420.ss:142–145）。攻略的4月16日是压缩日期。",
+      "note": {
+        "zh": "这是4月18日宿舍走廊菜单的历史回顾：场景 seen0418.ss:636，选项 00031770「上前搭话」/00031780「目送离开」。与美佐枝搭话会设置4月18日的建议标记；猫事件还需要4月20日的宿舍访问（seen0420.ss:142–145）。攻略的4月16日是压缩日期。",
+        "en": "This is a historical reference to the April 18 dormitory-hallway menu: seen0418.ss:636, serials 00031770 “Talk to her” / 00031780 “Watch as she leaves”. Talking to Misae sets the April 18 advice flag; the cat event also needs the April 20 dorm visit (seen0420.ss:142–145). The guide’s April 16 is a compressed date.",
+        "ja": "4月18日の寮の廊下メニューの歴史的参照です。scene は seen0418.ss:636、serial は 00031770「話しかける」／00031780「見送る」。美佐枝に話しかけると4月18日の助言フラグが立ち、猫の事件にはさらに4月20日の寮訪問が必要です（seen0420.ss:142–145）。攻略の4月16日は圧縮された日付です。"
+      },
+      "evidence": "seen0418.ss:604,636; seen0420.ss:142–145; seen0417.ss:1996; page29.js:106,108",
+      "reason": "Confirmed historical-reference binding: the two options are 00031770/00031780 at seen0418.ss:636. The date correction remains; no ambiguity or withheld serial remains."
+    },
+    {
+      "id": "S18",
+      "page": 29,
+      "nodeId": "p29_box_14_1",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "这是4月18日宿舍走廊菜单的历史回顾：场景 seen0418.ss:636，选项 00031770「上前搭话」/00031780「目送离开」。与美佐枝搭话会设置4月18日的建议标记；猫事件还需要4月20日的宿舍访问（seen0420.ss:142–145）。攻略的4月16日是压缩日期。",
+      "note": {
+        "zh": "这是4月18日宿舍走廊菜单的历史回顾：场景 seen0418.ss:636，选项 00031770「上前搭话」/00031780「目送离开」。与美佐枝搭话会设置4月18日的建议标记；猫事件还需要4月20日的宿舍访问（seen0420.ss:142–145）。攻略的4月16日是压缩日期。",
+        "en": "This is a historical reference to the April 18 dormitory-hallway menu: seen0418.ss:636, serials 00031770 “Talk to her” / 00031780 “Watch as she leaves”. Talking to Misae sets the April 18 advice flag; the cat event also needs the April 20 dorm visit (seen0420.ss:142–145). The guide’s April 16 is a compressed date.",
+        "ja": "4月18日の寮の廊下メニューの歴史的参照です。scene は seen0418.ss:636、serial は 00031770「話しかける」／00031780「見送る」。美佐枝に話しかけると4月18日の助言フラグが立ち、猫の事件にはさらに4月20日の寮訪問が必要です（seen0420.ss:142–145）。攻略の4月16日は圧縮された日付です。"
+      },
+      "evidence": "seen0418.ss:604,636; seen0420.ss:142–145; seen0417.ss:1996; page29.js:106,108",
+      "reason": "Confirmed historical-reference binding: the two options are 00031770/00031780 at seen0418.ss:636. The date correction remains; no ambiguity or withheld serial remains."
     }
   ]
 }

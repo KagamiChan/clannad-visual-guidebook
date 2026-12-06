@@ -1047,13 +1047,13 @@
       },
       "routeBadges": [],
       "asideNotes": [
-        "“让风子用鼻子喝果汁”升级/达成"
+        "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择"
       ]
     },
     {
       "id": "p49_box_19_1",
       "kind": "aside",
-      "text": "“让风子用鼻子喝果汁”升级/达成",
+      "text": "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择",
       "legacyRect": {
         "x": 669,
         "y": 1714,
@@ -1103,13 +1103,13 @@
       },
       "routeBadges": [],
       "asideNotes": [
-        "“把风子带到别处去”升级/达成"
+        "“把风子带到别处去”未满两次时升级/达成；已满两次时重新选择"
       ]
     },
     {
       "id": "p49_box_20_1",
       "kind": "aside",
-      "text": "“把风子带到别处去”升级/达成",
+      "text": "“把风子带到别处去”未满两次时升级/达成；已满两次时重新选择",
       "legacyRect": {
         "x": 669,
         "y": 1774,
@@ -1159,13 +1159,13 @@
       },
       "routeBadges": [],
       "asideNotes": [
-        "“找人来装扮自己”升级/达成"
+        "“替换聊天对象”返回本菜单（未完成）"
       ]
     },
     {
       "id": "p49_box_21_1",
       "kind": "aside",
-      "text": "“找人来装扮自己”升级/达成",
+      "text": "“替换聊天对象”返回本菜单（未完成）",
       "legacyRect": {
         "x": 669,
         "y": 1834,
@@ -1215,13 +1215,13 @@
       },
       "routeBadges": [],
       "asideNotes": [
-        "“偷换掉风子怀里的雕刻”升级/达成"
+        "“替换怀中雕刻”返回本菜单（未完成）"
       ]
     },
     {
       "id": "p49_box_22_1",
       "kind": "aside",
-      "text": "“偷换掉风子怀里的雕刻”升级/达成",
+      "text": "“替换怀中雕刻”返回本菜单（未完成）",
       "legacyRect": {
         "x": 669,
         "y": 1894,
@@ -3320,6 +3320,88 @@
       "corrected": "24日，风子陷入幻想（四）",
       "count": 1,
       "evidence": "page49.js:31,85,136; page21.js:2,207; page50.js:18"
+    }
+  ],
+  "scriptCorrections": [
+    {
+      "id": "S02",
+      "page": 49,
+      "nodeId": "p49_box_21_1",
+      "path": "text",
+      "original": "“找人来装扮自己”升级/达成",
+      "corrected": "“替换聊天对象”返回本菜单（未完成）",
+      "evidence": "seen1006.ss:52–57,549–565; seen1426.ss:1942; page49.js:150–165",
+      "reason": "The visible outcome says upgrade/complete, but this prank returns to the 4/26 menu; it cannot complete there. Use the official option wording 17001040 “替换聊天对象”."
+    },
+    {
+      "id": "S04",
+      "page": 49,
+      "nodeId": "p49_box_22_1",
+      "path": "text",
+      "original": "“偷换掉风子怀里的雕刻”升级/达成",
+      "corrected": "“替换怀中雕刻”返回本菜单（未完成）",
+      "evidence": "seen1006.ss:52–57,568–583; seen1426.ss:1942; page49.js:150–165",
+      "reason": "The visible outcome says upgrade/complete, but this prank returns to the 4/26 menu; it cannot complete there. Use the official option wording 17001050 “替换怀中雕刻”."
+    },
+    {
+      "id": "S34",
+      "page": 49,
+      "nodeId": "p49_box_21_0",
+      "path": "asideNotes[0]",
+      "original": "“找人来装扮自己”升级/达成",
+      "corrected": "“替换聊天对象”返回本菜单（未完成）",
+      "evidence": "seen1006.ss:549–565; page49.js:150–165",
+      "reason": "The parent option carries a copied aside note; it must match the corrected aside node."
+    },
+    {
+      "id": "S35",
+      "page": 49,
+      "nodeId": "p49_box_22_0",
+      "path": "asideNotes[0]",
+      "original": "“偷换掉风子怀里的雕刻”升级/达成",
+      "corrected": "“替换怀中雕刻”返回本菜单（未完成）",
+      "evidence": "seen1006.ss:568–583; page49.js:150–165",
+      "reason": "The parent option carries a copied aside note; it must match the corrected aside node."
+    },
+    {
+      "id": "S43",
+      "page": 49,
+      "nodeId": "p49_box_19_1",
+      "path": "text",
+      "original": "“让风子用鼻子喝果汁”升级/达成",
+      "corrected": "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择",
+      "evidence": "seen1006.ss:60–68,154–220",
+      "reason": "The April 26 nose prank returns to the menu at MAX; the card note must be conditional."
+    },
+    {
+      "id": "S44",
+      "page": 49,
+      "nodeId": "p49_box_19_0",
+      "path": "asideNotes[0]",
+      "original": "“让风子用鼻子喝果汁”升级/达成",
+      "corrected": "“让风子用鼻子喝果汁”未达MAX时升级/达成；已达MAX时重新选择",
+      "evidence": "seen1006.ss:60–68,154–220",
+      "reason": "Sync the parent option’s copied aside note with the conditional script behaviour."
+    },
+    {
+      "id": "S45",
+      "page": 49,
+      "nodeId": "p49_box_20_1",
+      "path": "text",
+      "original": "“把风子带到别处去”升级/达成",
+      "corrected": "“把风子带到别处去”未满两次时升级/达成；已满两次时重新选择",
+      "evidence": "seen1006.ss:226–548",
+      "reason": "The April 26 “take her elsewhere” branch returns to the menu after the second occurrence, not at a MAX level; the note must name the two-time condition."
+    },
+    {
+      "id": "S46",
+      "page": 49,
+      "nodeId": "p49_box_20_0",
+      "path": "asideNotes[0]",
+      "original": "“把风子带到别处去”升级/达成",
+      "corrected": "“把风子带到别处去”未满两次时升级/达成；已满两次时重新选择",
+      "evidence": "seen1006.ss:226–548",
+      "reason": "Sync the parent option’s copied aside note with the two-time retry condition."
     }
   ]
 }

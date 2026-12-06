@@ -1,0 +1,1237 @@
+{
+  "page": 64,
+  "nodes": {
+    "p64_box_0_0": {
+      "guide": "同栖篇",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Life Together",
+          "ja": "同棲編"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_1_0": {
+      "guide": "被拜托面包店的事情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "A request to look after the bakery",
+          "ja": "パン屋のことを頼まれる"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_10_0": {
+      "guide": "秋生  Good Ending",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Akio Good Ending",
+          "ja": "秋生 Good Ending"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_10_1": {
+      "guide": "早苗询问的回答",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Answering Sanae’s question",
+          "ja": "早苗の問いに答える"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_11_0": {
+      "guide": "喜欢",
+      "zh": "喜欢",
+      "ja": "好き",
+      "en": "I do",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7000.ss",
+      "line": 1071,
+      "serial": "13004330",
+      "index": 0,
+      "parentId": "p64_box_10_1",
+      "menuId": "64:p64_box_10_1:7000:1070",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I like her",
+          "ja": "好き"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_11_1": {
+      "guide": "不是那样的",
+      "zh": "不是那样的…",
+      "ja": "そういうのではなくて…",
+      "en": "No, it's not like that...",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7000.ss",
+      "line": 1072,
+      "serial": "13004340",
+      "index": 1,
+      "parentId": "p64_box_10_1",
+      "menuId": "64:p64_box_10_1:7000:1070",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_12_0": {
+      "guide": "早苗“光”获得",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Obtain Sanae's orb of light",
+          "ja": "早苗の光の玉を入手"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_13_0": {
+      "guide": "学院篇20日，芳野寻找助手",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "School Life, April 20: Yoshino asks for help",
+          "ja": "学園編20日、芳野が手伝いを求める"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_14_0": {
+      "guide": "帮忙",
+      "zh": "帮忙",
+      "ja": "手伝う",
+      "en": "Help",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 271,
+      "serial": "14001000",
+      "index": 0,
+      "parentId": "p64_box_13_0",
+      "menuId": "64:p64_box_13_0:7100:270",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Help",
+          "ja": "手伝う"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_14_1": {
+      "guide": "拒绝",
+      "zh": "拒绝",
+      "ja": "断る",
+      "en": "Refuse",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 272,
+      "serial": "14001010",
+      "index": 1,
+      "parentId": "p64_box_13_0",
+      "menuId": "64:p64_box_13_0:7100:270",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Refuse",
+          "ja": "断る"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_15_0": {
+      "guide": "芳野对往事的追问",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yoshino asks about the past",
+          "ja": "過去を尋ねる芳野"
+        },
+        "comment": {
+          "title": {
+            "en": "Yoshino asks about the past",
+            "ja": "過去を尋ねる芳野"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "Kouko may attend graduation. If you met her outside Furukawa Bakery on the 29th in School Life, her attendance is already assured and this choice has no effect.",
+            "ja": "公子が条件付きで卒業式に出席する。学園編の29日に古河パンの前で公子に会っていれば出席は確定し、ここでの選択は影響しない。"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p64_box_16_0": {
+      "guide": "老实回答",
+      "zh": "据实回答",
+      "ja": "正直に答える",
+      "en": "Answer honestly",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 1659,
+      "serial": "14005840",
+      "index": 0,
+      "parentId": "p64_box_15_0",
+      "menuId": "64:p64_box_15_0:7100:1658",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Answer honestly",
+          "ja": "正直に答える"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_16_1": {
+      "guide": "随意糊弄过去",
+      "zh": "想办法搪塞过去",
+      "ja": "適当にごまかす",
+      "en": "Try and deceive him somehow",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 1660,
+      "serial": "14005850",
+      "index": 1,
+      "parentId": "p64_box_15_0",
+      "menuId": "64:p64_box_15_0:7100:1658",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_17_0": {
+      "guide": "糟糕的谈话气氛",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "The conversation takes an awkward turn",
+          "ja": "気まずくなる会話"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_18_0": {
+      "guide": "唱歌",
+      "zh": "唱歌",
+      "ja": "歌う",
+      "en": "Sing",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 1708,
+      "serial": "14006150",
+      "index": 1,
+      "parentId": "p64_box_17_0",
+      "menuId": "64:p64_box_17_0:7100:1706",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Sing",
+          "ja": "歌う"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_18_1": {
+      "guide": "换个频道",
+      "zh": "换个频道",
+      "ja": "チャンネルを替える",
+      "en": "Change the channel",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 1707,
+      "serial": "14006140",
+      "index": 0,
+      "parentId": "p64_box_17_0",
+      "menuId": "64:p64_box_17_0:7100:1706",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_19_0": {
+      "guide": "听芳野谈自己的过去",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Listening to Yoshino talk about his past",
+          "ja": "芳野の昔話を聞く"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_2_0": {
+      "guide": "没有办法只能帮忙",
+      "zh": "拿你没办法…",
+      "ja": "仕方がない…",
+      "en": "Oh, fine",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen6800.ss",
+      "line": 10359,
+      "serial": "19038610",
+      "index": 1,
+      "parentId": "p64_box_1_0",
+      "menuId": "64:p64_box_1_0:6800:10357",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_2_1": {
+      "guide": "不是不行是根本办不到",
+      "zh": "不是不行而是办不到",
+      "ja": "ダメじゃなくて無理",
+      "en": "It's not too much, it's impossible",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen6800.ss",
+      "line": 10358,
+      "serial": "19038600",
+      "index": 0,
+      "parentId": "p64_box_1_0",
+      "menuId": "64:p64_box_1_0:6800:10357",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_20_0": {
+      "guide": "再继续问下去",
+      "zh": "继续追问下去",
+      "ja": "さらに続きを訊く",
+      "en": "Ask if there's more",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 2389,
+      "serial": "14009240",
+      "index": 1,
+      "parentId": "p64_box_19_0",
+      "menuId": "64:p64_box_19_0:7100:2387",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_20_1": {
+      "guide": "同意",
+      "zh": "同感",
+      "ja": "同意する",
+      "en": "Agree",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 2388,
+      "serial": "14009230",
+      "index": 0,
+      "parentId": "p64_box_19_0",
+      "menuId": "64:p64_box_19_0:7100:2387",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_21_0": {
+      "guide": "探望伊吹老师",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Visit Ms. Ibuki",
+          "ja": "伊吹先生に会いに行く"
+        },
+        "comment": {
+          "title": {
+            "en": "Visit Ms. Ibuki",
+            "ja": "伊吹先生に会いに行く"
+          },
+          "summary": null,
+          "caution": null,
+          "eventNote": {
+            "en": "Kouko attends graduation. If you met her outside Furukawa Bakery on the 29th in School Life, her attendance is already assured and this choice has no effect.",
+            "ja": "公子が卒業式に出席する。学園編の29日に古河パンの前で公子に会っていれば出席は確定し、ここでの選択は影響しない。"
+          },
+          "selectText": null
+        }
+      }
+    },
+    "p64_box_22_0": {
+      "guide": "等后天一起去",
+      "zh": "等到后天一起去",
+      "ja": "明後日まで待って、一緒にいく",
+      "en": "Wait until the day after tomorrow and go together",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 2730,
+      "serial": "14010580",
+      "index": 0,
+      "parentId": "p64_box_21_0",
+      "menuId": "64:p64_box_21_0:7100:2729",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_22_1": {
+      "guide": "让渚一个人去",
+      "zh": "让渚一个人去",
+      "ja": "渚ひとりに行かせる",
+      "en": "Let Nagisa go alone",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7100.ss",
+      "line": 2731,
+      "serial": "14010590",
+      "index": 1,
+      "parentId": "p64_box_21_0",
+      "menuId": "64:p64_box_21_0:7100:2729",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Let Nagisa go alone",
+          "ja": "渚ひとりに行かせる"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_3_0": {
+      "guide": "“光”获得数大于等于11",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Light orbs obtained: 11 or more",
+          "ja": "「光」の獲得数が11以上"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_4_0": {
+      "guide": "是",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Yes",
+          "ja": "はい"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_4_1": {
+      "guide": "否",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "No",
+          "ja": "いいえ"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_5_0": {
+      "guide": "思考的事情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "What’s on his mind",
+          "ja": "考えていること"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_6_0": {
+      "guide": "秋生的事情",
+      "zh": "大叔的事情",
+      "ja": "オッサンのこと",
+      "en": "The old man",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7200.ss",
+      "line": 839,
+      "serial": "12003320",
+      "index": 0,
+      "parentId": "p64_box_5_0",
+      "menuId": "64:p64_box_5_0:7200:838",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_6_1": {
+      "guide": "H的事情",
+      "zh": "色色的事情",
+      "ja": "エッチなこと",
+      "en": "Something dirty",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7200.ss",
+      "line": 840,
+      "serial": "12003330",
+      "index": 1,
+      "parentId": "p64_box_5_0",
+      "menuId": "64:p64_box_5_0:7200:838",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_7_0": {
+      "guide": "清晨的问候",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "A morning greeting",
+          "ja": "朝の挨拶"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_8_0": {
+      "guide": "回答说早上好",
+      "zh": "回一句，早上好",
+      "ja": "おはよう、と返す",
+      "en": "Say good morning back to her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7200.ss",
+      "line": 1076,
+      "serial": "12004510",
+      "index": 1,
+      "parentId": "p64_box_7_0",
+      "menuId": "64:p64_box_7_0:7200:1074",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_8_1": {
+      "guide": "抱住",
+      "zh": "抱紧她",
+      "ja": "抱きしめる",
+      "en": "Embrace her",
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 64,
+      "scene": "seen7200.ss",
+      "line": 1075,
+      "serial": "12004500",
+      "index": 0,
+      "parentId": "p64_box_7_0",
+      "menuId": "64:p64_box_7_0:7200:1074",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    },
+    "p64_box_8_2": {
+      "guide": "学院篇2日,对待早苗的心情",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "School Life, 2nd: Feelings about Sanae",
+          "ja": "学園編2日：早苗への気持ち"
+        },
+        "comment": {
+          "title": {
+            "en": "Conditional branch: AFTER STORY",
+            "ja": "条件分岐　AFTER STORY"
+          },
+          "summary": null,
+          "caution": {
+            "en": "AFTER STORY carries over your choices from Nagisa Furukawa’s School Life route. Whenever a branch in AFTER STORY refers back to School Life, it uses the choices from your most recently completed and saved playthrough of Nagisa’s route.",
+            "ja": "AFTER STORYには学園編の古河渚ルートでの選択が引き継がれる。学園編の選択を参照する分岐では、直近に渚ルートをクリアして保存したときの選択で判定される。"
+          },
+          "eventNote": null,
+          "selectText": null
+        }
+      }
+    },
+    "p64_box_9_0": {
+      "guide": "秋生“光”获得",
+      "status": "author-only",
+      "role": "author-only",
+      "page": 64,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "Obtain Akio’s light",
+          "ja": "秋生の「光」を入手"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_9_1": {
+      "guide": "喜欢",
+      "zh": "喜欢",
+      "ja": "好き",
+      "en": "I like her",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 64,
+      "scene": "seen6502.ss",
+      "line": 726,
+      "serial": "18120510",
+      "index": 0,
+      "parentId": "p64_box_8_2",
+      "menuId": "64:p64_box_8_2:6502:725",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": {
+        "text": {
+          "en": "I like her",
+          "ja": "好き"
+        },
+        "comment": null
+      }
+    },
+    "p64_box_9_2": {
+      "guide": "我已经有渚了",
+      "zh": "我已经有渚了",
+      "ja": "俺には渚がいる",
+      "en": "I have Nagisa",
+      "status": "confirmed",
+      "role": "historical-choice",
+      "page": 64,
+      "scene": "seen6502.ss",
+      "line": 727,
+      "serial": "18120520",
+      "index": 1,
+      "parentId": "p64_box_8_2",
+      "menuId": "64:p64_box_8_2:6502:725",
+      "witnesses": null,
+      "menuRefs": null,
+      "scriptNote": null,
+      "asideNotes": null,
+      "i18n": null
+    }
+  },
+  "menus": [
+    {
+      "id": "64:p64_box_13_0:7100:270",
+      "scriptMenuId": "7100:270",
+      "page": 64,
+      "parentId": "p64_box_13_0",
+      "scene": "seen7100.ss",
+      "menuLine": 270,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_14_0",
+          "guide": "帮忙",
+          "serial": "14001000",
+          "index": 0,
+          "zh": "帮忙",
+          "ja": "手伝う",
+          "en": "Help",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_14_1",
+          "guide": "拒绝",
+          "serial": "14001010",
+          "index": 1,
+          "zh": "拒绝",
+          "ja": "断る",
+          "en": "Refuse",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_8_2:6502:725",
+      "scriptMenuId": "6502:725",
+      "page": 64,
+      "parentId": "p64_box_8_2",
+      "scene": "seen6502.ss",
+      "menuLine": 725,
+      "role": "historical-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_9_1",
+          "guide": "喜欢",
+          "serial": "18120510",
+          "index": 0,
+          "zh": "喜欢",
+          "ja": "好き",
+          "en": "I like her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_9_2",
+          "guide": "我已经有渚了",
+          "serial": "18120520",
+          "index": 1,
+          "zh": "我已经有渚了",
+          "ja": "俺には渚がいる",
+          "en": "I have Nagisa",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_5_0:7200:838",
+      "scriptMenuId": "7200:838",
+      "page": 64,
+      "parentId": "p64_box_5_0",
+      "scene": "seen7200.ss",
+      "menuLine": 838,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_6_0",
+          "guide": "秋生的事情",
+          "serial": "12003320",
+          "index": 0,
+          "zh": "大叔的事情",
+          "ja": "オッサンのこと",
+          "en": "The old man",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_6_1",
+          "guide": "H的事情",
+          "serial": "12003330",
+          "index": 1,
+          "zh": "色色的事情",
+          "ja": "エッチなこと",
+          "en": "Something dirty",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_10_1:7000:1070",
+      "scriptMenuId": "7000:1070",
+      "page": 64,
+      "parentId": "p64_box_10_1",
+      "scene": "seen7000.ss",
+      "menuLine": 1070,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_11_0",
+          "guide": "喜欢",
+          "serial": "13004330",
+          "index": 0,
+          "zh": "喜欢",
+          "ja": "好き",
+          "en": "I do",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_11_1",
+          "guide": "不是那样的",
+          "serial": "13004340",
+          "index": 1,
+          "zh": "不是那样的…",
+          "ja": "そういうのではなくて…",
+          "en": "No, it's not like that...",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_7_0:7200:1074",
+      "scriptMenuId": "7200:1074",
+      "page": 64,
+      "parentId": "p64_box_7_0",
+      "scene": "seen7200.ss",
+      "menuLine": 1074,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_8_1",
+          "guide": "抱住",
+          "serial": "12004500",
+          "index": 0,
+          "zh": "抱紧她",
+          "ja": "抱きしめる",
+          "en": "Embrace her",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_8_0",
+          "guide": "回答说早上好",
+          "serial": "12004510",
+          "index": 1,
+          "zh": "回一句，早上好",
+          "ja": "おはよう、と返す",
+          "en": "Say good morning back to her",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_15_0:7100:1658",
+      "scriptMenuId": "7100:1658",
+      "page": 64,
+      "parentId": "p64_box_15_0",
+      "scene": "seen7100.ss",
+      "menuLine": 1658,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_16_0",
+          "guide": "老实回答",
+          "serial": "14005840",
+          "index": 0,
+          "zh": "据实回答",
+          "ja": "正直に答える",
+          "en": "Answer honestly",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_16_1",
+          "guide": "随意糊弄过去",
+          "serial": "14005850",
+          "index": 1,
+          "zh": "想办法搪塞过去",
+          "ja": "適当にごまかす",
+          "en": "Try and deceive him somehow",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_17_0:7100:1706",
+      "scriptMenuId": "7100:1706",
+      "page": 64,
+      "parentId": "p64_box_17_0",
+      "scene": "seen7100.ss",
+      "menuLine": 1706,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_18_1",
+          "guide": "换个频道",
+          "serial": "14006140",
+          "index": 0,
+          "zh": "换个频道",
+          "ja": "チャンネルを替える",
+          "en": "Change the channel",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_18_0",
+          "guide": "唱歌",
+          "serial": "14006150",
+          "index": 1,
+          "zh": "唱歌",
+          "ja": "歌う",
+          "en": "Sing",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_19_0:7100:2387",
+      "scriptMenuId": "7100:2387",
+      "page": 64,
+      "parentId": "p64_box_19_0",
+      "scene": "seen7100.ss",
+      "menuLine": 2387,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_20_1",
+          "guide": "同意",
+          "serial": "14009230",
+          "index": 0,
+          "zh": "同感",
+          "ja": "同意する",
+          "en": "Agree",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_20_0",
+          "guide": "再继续问下去",
+          "serial": "14009240",
+          "index": 1,
+          "zh": "继续追问下去",
+          "ja": "さらに続きを訊く",
+          "en": "Ask if there's more",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_21_0:7100:2729",
+      "scriptMenuId": "7100:2729",
+      "page": 64,
+      "parentId": "p64_box_21_0",
+      "scene": "seen7100.ss",
+      "menuLine": 2729,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_22_0",
+          "guide": "等后天一起去",
+          "serial": "14010580",
+          "index": 0,
+          "zh": "等到后天一起去",
+          "ja": "明後日まで待って、一緒にいく",
+          "en": "Wait until the day after tomorrow and go together",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_22_1",
+          "guide": "让渚一个人去",
+          "serial": "14010590",
+          "index": 1,
+          "zh": "让渚一个人去",
+          "ja": "渚ひとりに行かせる",
+          "en": "Let Nagisa go alone",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "64:p64_box_1_0:6800:10357",
+      "scriptMenuId": "6800:10357",
+      "page": 64,
+      "parentId": "p64_box_1_0",
+      "scene": "seen6800.ss",
+      "menuLine": 10357,
+      "role": "live-choice",
+      "note": null,
+      "variants": null,
+      "variantNote": null,
+      "choices": [
+        {
+          "nodeId": "p64_box_2_1",
+          "guide": "不是不行是根本办不到",
+          "serial": "19038600",
+          "index": 0,
+          "zh": "不是不行而是办不到",
+          "ja": "ダメじゃなくて無理",
+          "en": "It's not too much, it's impossible",
+          "extra": false,
+          "outcome": null
+        },
+        {
+          "nodeId": "p64_box_2_0",
+          "guide": "没有办法只能帮忙",
+          "serial": "19038610",
+          "index": 1,
+          "zh": "拿你没办法…",
+          "ja": "仕方がない…",
+          "en": "Oh, fine",
+          "extra": false,
+          "outcome": null
+        }
+      ]
+    }
+  ],
+  "referencedMenus": []
+}

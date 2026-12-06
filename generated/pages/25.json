@@ -636,7 +636,7 @@
     {
       "id": "p25_box_9_1",
       "kind": "condition",
-      "text": "24日，有智代的陪同",
+      "text": "21日与智代共进午餐（24日判定）",
       "legacyRect": {
         "x": 819,
         "y": 1084,
@@ -683,7 +683,12 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": []
+      "routeBadges": [],
+      "scriptNote": {
+        "zh": "这是4月21日午餐菜单的历史回顾：场景 seen2421.ss:346，选项 05015470「确实是」/05015480「是吗？」。4月24日只读取4月21日的午餐标记（seen0424.ss:205），不是新的实时菜单。",
+        "en": "This is a historical reference to the April 21 lunch menu: seen2421.ss:346, serials 05015470 “I guess so” / 05015480 “Is that so”. April 24 only reads the April 21 lunch flag (seen0424.ss:205); it is not a new live menu.",
+        "ja": "4月21日の昼食メニューの歴史的参照です。scene は seen2421.ss:346、serial は 05015470「そうだな」／05015480「そうか？」。4月24日は4月21日の昼食フラグを読むだけで（seen0424.ss:205）、新しい実行メニューではありません。"
+      }
     },
     {
       "id": "p25_box_10_1",
@@ -715,7 +720,12 @@
           "label": "未触发",
           "effect": "untrigger"
         }
-      ]
+      ],
+      "scriptNote": {
+        "zh": "这是4月21日午餐菜单的历史回顾：场景 seen2421.ss:346，选项 05015470「确实是」/05015480「是吗？」。4月24日只读取4月21日的午餐标记（seen0424.ss:205），不是新的实时菜单。",
+        "en": "This is a historical reference to the April 21 lunch menu: seen2421.ss:346, serials 05015470 “I guess so” / 05015480 “Is that so”. April 24 only reads the April 21 lunch flag (seen0424.ss:205); it is not a new live menu.",
+        "ja": "4月21日の昼食メニューの歴史的参照です。scene は seen2421.ss:346、serial は 05015470「そうだな」／05015480「そうか？」。4月24日は4月21日の昼食フラグを読むだけで（seen0424.ss:205）、新しい実行メニューではありません。"
+      }
     },
     {
       "id": "p25_box_11_0",
@@ -4724,5 +4734,47 @@
   ],
   "continuations": [],
   "nodeOverrides": [],
-  "errata": []
+  "errata": [],
+  "scriptCorrections": [
+    {
+      "id": "S15",
+      "page": 25,
+      "nodeId": "p25_box_9_1",
+      "path": "text",
+      "original": "24日，有智代的陪同",
+      "corrected": "21日与智代共进午餐（24日判定）",
+      "evidence": "seen0424.ss:205; page25.js:99",
+      "reason": "The April 24 predicate reads the April 21 lunch flag; the guide dates the lunch itself to April 24."
+    },
+    {
+      "id": "S16",
+      "page": 25,
+      "nodeId": "p25_box_10_0",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "这是4月21日午餐菜单的历史回顾：场景 seen2421.ss:346，选项 05015470「确实是」/05015480「是吗？」。4月24日只读取4月21日的午餐标记（seen0424.ss:205），不是新的实时菜单。",
+      "note": {
+        "zh": "这是4月21日午餐菜单的历史回顾：场景 seen2421.ss:346，选项 05015470「确实是」/05015480「是吗？」。4月24日只读取4月21日的午餐标记（seen0424.ss:205），不是新的实时菜单。",
+        "en": "This is a historical reference to the April 21 lunch menu: seen2421.ss:346, serials 05015470 “I guess so” / 05015480 “Is that so”. April 24 only reads the April 21 lunch flag (seen0424.ss:205); it is not a new live menu.",
+        "ja": "4月21日の昼食メニューの歴史的参照です。scene は seen2421.ss:346、serial は 05015470「そうだな」／05015480「そうか？」。4月24日は4月21日の昼食フラグを読むだけで（seen0424.ss:205）、新しい実行メニューではありません。"
+      },
+      "evidence": "seen2421.ss:346; seen0424.ss:205; page25.js:104,106",
+      "reason": "Confirmed historical-reference binding: the two options are 05015470/05015480 at seen2421.ss:346. Only the April 24 predicate date is corrected; no ambiguity is retained."
+    },
+    {
+      "id": "S16",
+      "page": 25,
+      "nodeId": "p25_box_10_1",
+      "path": "scriptNote",
+      "original": "",
+      "corrected": "这是4月21日午餐菜单的历史回顾：场景 seen2421.ss:346，选项 05015470「确实是」/05015480「是吗？」。4月24日只读取4月21日的午餐标记（seen0424.ss:205），不是新的实时菜单。",
+      "note": {
+        "zh": "这是4月21日午餐菜单的历史回顾：场景 seen2421.ss:346，选项 05015470「确实是」/05015480「是吗？」。4月24日只读取4月21日的午餐标记（seen0424.ss:205），不是新的实时菜单。",
+        "en": "This is a historical reference to the April 21 lunch menu: seen2421.ss:346, serials 05015470 “I guess so” / 05015480 “Is that so”. April 24 only reads the April 21 lunch flag (seen0424.ss:205); it is not a new live menu.",
+        "ja": "4月21日の昼食メニューの歴史的参照です。scene は seen2421.ss:346、serial は 05015470「そうだな」／05015480「そうか？」。4月24日は4月21日の昼食フラグを読むだけで（seen0424.ss:205）、新しい実行メニューではありません。"
+      },
+      "evidence": "seen2421.ss:346; seen0424.ss:205; page25.js:104,106",
+      "reason": "Confirmed historical-reference binding: the two options are 05015470/05015480 at seen2421.ss:346. Only the April 24 predicate date is corrected; no ambiguity is retained."
+    }
+  ]
 }
