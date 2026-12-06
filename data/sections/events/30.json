@@ -539,6 +539,34 @@
       "page": 30,
       "routeBadges": [],
       "asideNoteIds": []
+    },
+    {
+      "id": "p30_return",
+      "kind": "quit",
+      "textId": "node.p30_return.text",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 29,
+          "toAnchor": "p29_retTY64",
+          "line": 11,
+          "clickLine": 11,
+          "target": {
+            "sectionId": "tomoyo/27",
+            "nodeId": "p29_box_12_0",
+            "page": 29
+          },
+          "internal": false
+        }
+      ],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 30,
+      "routeBadges": [],
+      "asideNoteIds": []
     }
   ],
   "edges": [
@@ -763,6 +791,27 @@
       "from": "p30_box_20_0",
       "to": "p30_box_21_0",
       "source": "direct"
+    },
+    {
+      "id": "p30_box_18_1_to_p30_return",
+      "from": "p30_box_18_1",
+      "to": "p30_return",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p30_box_20_1_to_p30_return",
+      "from": "p30_box_20_1",
+      "to": "p30_return",
+      "kind": "flow",
+      "source": "wire_network"
+    },
+    {
+      "id": "p30_box_21_0_to_p30_return",
+      "from": "p30_box_21_0",
+      "to": "p30_return",
+      "kind": "flow",
+      "source": "wire_network"
     }
   ],
   "subgraphs": [],

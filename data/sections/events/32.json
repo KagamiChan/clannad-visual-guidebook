@@ -217,7 +217,21 @@
       "kind": "option",
       "textId": "node.p32_box_7_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 19,
+          "toAnchor": "p19_retYNSP",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "public/18",
+            "nodeId": "p19_box_13_0",
+            "page": 19
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -302,7 +316,21 @@
       "kind": "option",
       "textId": "node.p32_box_10_1.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 19,
+          "toAnchor": "p19_retYNSP",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "public/18",
+            "nodeId": "p19_box_13_0",
+            "page": 19
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -351,7 +379,21 @@
       "kind": "option",
       "textId": "node.p32_box_12_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 19,
+          "toAnchor": "p19_retYNSP",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "public/18",
+            "nodeId": "p19_box_13_0",
+            "page": 19
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -365,7 +407,21 @@
       "kind": "option",
       "textId": "node.p32_box_12_1.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotopage",
+          "toPage": 19,
+          "toAnchor": "p19_retYNSP",
+          "line": 10,
+          "clickLine": 10,
+          "target": {
+            "sectionId": "public/18",
+            "nodeId": "p19_box_13_0",
+            "page": 19
+          },
+          "internal": false
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0

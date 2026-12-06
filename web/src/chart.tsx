@@ -47,6 +47,7 @@ const ZOOM_STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 const KIND_FILL: Record<string, string> = {
   date: '#21473c',
   quit: '#7c3238',
+  event_return: '#255447',
   condition: '#f5e1b5',
   condition_branch: '#f7efd9',
   block: '#e6ddf0',
@@ -63,6 +64,7 @@ function toChartLayout(
   layout: ReturnType<typeof computeLayout>,
   data: Section,
   conditionBranchIds: Set<string>,
+  eventReturnIds: Set<string>,
 ): Layout {
   const nodes: Layout['nodes'] = {}
   const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
@@ -76,7 +78,11 @@ function toChartLayout(
       order: node.order,
       label: node.label,
       component: node.component,
-      kind: conditionBranchIds.has(node.id) ? 'condition_branch' : kindById.get(node.id),
+      kind: eventReturnIds.has(node.id)
+        ? 'event_return'
+        : conditionBranchIds.has(node.id)
+          ? 'condition_branch'
+          : kindById.get(node.id),
     }
   }
   return {
@@ -188,6 +194,22 @@ export function Chart({
     return result
   }, [data])
 
+  const eventReturnIds = useMemo(() => {
+    const result = new Set<string>()
+    if (data.route !== 'events') return result
+    const hasOut = new Set(data.edges.map((edge) => edge.from))
+    for (const node of data.nodes) {
+      if (node.kind === 'title_badge' || hasOut.has(node.id)) continue
+      const returnsToMain = (node.jumps ?? []).some(
+        (jump) => !jump.target.sectionId.startsWith('events/'),
+      )
+      if (!returnsToMain) continue
+      if (/\bgame\s*over\b/i.test(textOf(node))) continue
+      result.add(node.id)
+    }
+    return result
+  }, [data, textOf])
+
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
       const badges = (node.routeBadges ?? []).map((badge) => {
@@ -232,12 +254,13 @@ export function Chart({
         }),
         data,
         conditionBranchIds,
+        eventReturnIds,
       )
     } catch (cause) {
       console.error('custom layout failed', cause)
       return null
     }
-  }, [data, contentOf, measureText, conditionBranchIds])
+  }, [data, contentOf, measureText, conditionBranchIds, eventReturnIds])
 
   const lastScrolledKey = useRef('')
 
@@ -453,6 +476,7 @@ export function Chart({
                   kind={node.kind}
                   lang={lang}
                   conditionBranch={conditionBranchIds.has(node.id)}
+                  eventReturn={eventReturnIds.has(node.id)}
                   dateExit={isDateExit}
                   visited={isVisited}
                   met={isMet}

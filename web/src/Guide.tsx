@@ -265,6 +265,81 @@ export function Guide({
     return parent?.kind === 'condition' ? parent : undefined
   }, [n, data])
   const activeConditionRef = n?.conditionRef ?? parentCondition?.conditionRef
+  const eventStages = useMemo(() => {
+    if (!data || data.route !== 'events') return []
+    const badges = data.nodes.filter((node) => node.kind === 'title_badge')
+    if (badges.length <= 1) return []
+    const outMap = new Map<string, string[]>()
+    for (const edge of data.edges) {
+      const list = outMap.get(edge.from)
+      if (list) list.push(edge.to)
+      else outMap.set(edge.from, [edge.to])
+    }
+    return badges.map((badge, index) => {
+      const nodeIds = new Set<string>([badge.id])
+      const queue = [badge.id]
+      while (queue.length > 0) {
+        const cur = queue.shift()!
+        for (const next of outMap.get(cur) ?? []) {
+          if (!nodeIds.has(next)) {
+            nodeIds.add(next)
+            queue.push(next)
+          }
+        }
+      }
+      const returnSectionId = badge.jumps[0]?.target.sectionId ?? ''
+      return {
+        index,
+        badgeId: badge.id,
+        title: badge.text,
+        returnSectionId,
+        nodeIds,
+      }
+    })
+  }, [data])
+
+  const [stageSelection, setStageSelection] = useState<{
+    sectionId: string
+    stage: number | 'all'
+  }>({ sectionId: '', stage: 0 })
+
+  const activeStage: number | 'all' = useMemo(() => {
+    if (eventStages.length <= 1 || !data) return 'all'
+    if (stageSelection.sectionId === data.sectionId) {
+      if (stageSelection.stage === 'all') return 'all'
+      if (focus) {
+        const current = eventStages[stageSelection.stage]
+        if (current && current.nodeIds.has(focus)) return stageSelection.stage
+        const matching = eventStages.find((st) => st.nodeIds.has(focus))
+        if (matching) return matching.index
+      }
+      return stageSelection.stage
+    }
+    if (focus) {
+      const matching = eventStages.find((st) => st.nodeIds.has(focus))
+      if (matching) return matching.index
+    }
+    return 0
+  }, [eventStages, data, stageSelection, focus])
+
+  const chartData = useMemo(() => {
+    if (!data || eventStages.length <= 1 || activeStage === 'all') return data
+    const stage = eventStages[activeStage]
+    if (!stage) return data
+    const nodes = data.nodes
+      .filter((node) => stage.nodeIds.has(node.id))
+      .map((node) => {
+        if (stage.returnSectionId && node.jumps.length > 1) {
+          const matching = node.jumps.filter((j) => j.target.sectionId === stage.returnSectionId)
+          if (matching.length > 0) return { ...node, jumps: matching }
+        }
+        return node
+      })
+    const edges = data.edges.filter(
+      (edge) => stage.nodeIds.has(edge.from) && stage.nodeIds.has(edge.to),
+    )
+    return { ...data, nodes, edges }
+  }, [data, eventStages, activeStage])
   const conditionRefLabel = useCallback(
     (ref: { sectionId: string; nodeId: string }) => {
       const prefix = m.ui_condition_source_short({}, { locale: lang })
@@ -691,9 +766,58 @@ export function Guide({
                 )}
               </div>
             </div>
+            {eventStages.length > 1 && (
+              <div
+                className="stage-tabs flex items-center gap-1.5 overflow-x-auto border-b border-[#d4dccb] bg-[#f5f7f0] px-7 py-2 max-[760px]:px-4"
+                role="tablist"
+                aria-label={data.title}
+              >
+                {eventStages.map((stage) => {
+                  const selected = activeStage === stage.index
+                  const shortLabel =
+                    eventStages.length <= 4 ? stage.title : String(stage.index + 1)
+                  return (
+                    <button
+                      key={stage.badgeId}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      title={stage.title}
+                      aria-label={stage.title}
+                      className={cn(
+                        'shrink-0 cursor-pointer rounded-full border px-3 py-1 text-[0.78rem] font-medium transition-colors',
+                        selected
+                          ? 'border-[#255447] bg-[#255447] text-[#fffef9] shadow-[0_1px_3px_rgba(27,66,55,0.2)]'
+                          : 'border-[#cfd8c5] bg-[#fffef9] text-[#3d5244] hover:border-[#9eb39d] hover:bg-[#edf3e7]',
+                      )}
+                      onClick={() => {
+                        setStageSelection({ sectionId: data.sectionId, stage: stage.index })
+                        if (focus && !stage.nodeIds.has(focus)) navigateTo(data.sectionId, '')
+                      }}
+                    >
+                      {shortLabel}
+                    </button>
+                  )
+                })}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeStage === 'all'}
+                  className={cn(
+                    'ml-1 shrink-0 cursor-pointer rounded-full border px-3 py-1 text-[0.78rem] font-medium transition-colors',
+                    activeStage === 'all'
+                      ? 'border-[#255447] bg-[#255447] text-[#fffef9] shadow-[0_1px_3px_rgba(27,66,55,0.2)]'
+                      : 'border-[#cfd8c5] bg-transparent text-[#576a5c] hover:border-[#9eb39d] hover:bg-[#edf3e7]',
+                  )}
+                  onClick={() => setStageSelection({ sectionId: data.sectionId, stage: 'all' })}
+                >
+                  {m.ui_all({}, { locale: lang })}
+                </button>
+              </div>
+            )}
             <Chart
-              key={data.sectionId}
-              data={data}
+              key={data.sectionId + ':' + String(activeStage)}
+              data={chartData ?? data}
               focus={focus}
               zoom={zoom}
               onZoomChange={setZoom}
