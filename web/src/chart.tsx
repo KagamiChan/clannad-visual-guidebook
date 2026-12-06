@@ -209,14 +209,38 @@ export function Chart({
     }
   }, [data, contentOf, measureText])
 
+  const lastScrolledKey = useRef('')
+
   useLayoutEffect(() => {
     const element = pane.current
     if (!element || !layout) return
-    const node = layout.nodes[focus] || layout.nodes[data.nodes[0]?.id]
+    const targetId = focus || data.nodes[0]?.id || ''
+    const scrollKey = data.sectionId + '|' + targetId
+    if (!targetId || lastScrolledKey.current === scrollKey) return
+    const node = layout.nodes[targetId]
     if (!node) return
+    lastScrolledKey.current = scrollKey
+
+    // If the clicked node is already comfortably inside the visible viewport,
+    // don't yank the canvas around under the user's cursor.
+    if (focus) {
+      const cardLeft = node.x * zoom + CANVAS_LEFT
+      const cardRight = (node.x + node.width) * zoom + CANVAS_LEFT
+      const cardTop = node.y * zoom + CANVAS_TOP
+      const cardBottom = (node.y + node.height) * zoom + CANVAS_TOP
+      const pad = 32
+      const visibleX =
+        cardLeft >= element.scrollLeft + pad &&
+        cardRight <= element.scrollLeft + element.clientWidth - pad
+      const visibleY =
+        cardTop >= element.scrollTop + pad &&
+        cardBottom <= element.scrollTop + element.clientHeight - pad
+      if (visibleX && visibleY) return
+    }
+
     element.scrollTo({
-      left: (node.x + node.width / 2) * zoom + 28 - element.clientWidth / 2,
-      top: node.y * zoom - 32,
+      left: (node.x + node.width / 2) * zoom + CANVAS_LEFT - element.clientWidth / 2,
+      top: Math.max(0, node.y * zoom - 32),
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
   }, [focus, layout, data, zoom])
@@ -285,7 +309,7 @@ export function Chart({
           if (
             e.pointerType !== 'mouse' ||
             e.button !== 0 ||
-            (e.target as Element).closest('button')
+            (e.target as Element).closest('.node, button')
           )
             return
           const element = e.currentTarget

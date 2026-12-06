@@ -85,12 +85,13 @@ function GuideLoadErrorPage({ error }: { error: unknown }) {
 }
 
 function GuidePage() {
-  const { lang, section, node, steamPage, nodeIndex } = Route.useLoaderData()
+  const { lang, section, steamPage, nodeIndex } = Route.useLoaderData()
+  const { node: searchNode } = Route.useSearch()
   return (
     <Guide
       lang={lang}
       section={section}
-      node={node}
+      node={searchNode ?? ''}
       steamPage={steamPage}
       nodeIndex={nodeIndex}
     />

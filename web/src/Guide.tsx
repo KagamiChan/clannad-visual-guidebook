@@ -671,7 +671,8 @@ export function Guide({
       </aside>
       <main className="book flex min-h-0 min-w-0 flex-col" id="main">
         {isAbout ? (
-          <article className="about max-w-[48rem] overflow-auto px-[clamp(1.2rem,5vw,4rem)] pt-8 pb-12 leading-[1.75]">
+          <div className="min-h-0 flex-1 overflow-auto">
+            <article className="about mx-auto max-w-4xl px-[clamp(1.2rem,5vw,4rem)] pt-8 pb-12 leading-[1.75]">
             <h1 id="entry-about" className="mt-0 mb-2 text-[1.6rem] font-bold tracking-[-0.015em] text-[#1a332b]">
               {m.ui_about_title({}, { locale: lang })}
             </h1>
@@ -719,7 +720,8 @@ export function Guide({
                 })}
               </dl>
             )}
-          </article>
+            </article>
+          </div>
         ) : data ? (
           <>
             <div className="chapter rapeseed-banner flex items-center justify-between gap-4 border-b border-[#c3cdb9] px-7 py-4 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3">

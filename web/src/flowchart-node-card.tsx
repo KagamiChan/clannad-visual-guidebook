@@ -62,7 +62,7 @@ export type FlowchartNodeCardProps = {
 }
 
 const nodeCardVariants = cva(
-  'node absolute flex w-[224px] flex-col justify-center gap-[5px] overflow-visible rounded-[9px] border px-3 py-[9px] text-left leading-[1.38] shadow-[var(--shadow-card)] z-[1] transition-[transform,box-shadow,border-color,opacity] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-card-hover)] hover:z-[2]',
+  'node absolute flex w-[224px] cursor-pointer flex-col justify-center gap-[5px] overflow-visible rounded-[9px] border px-3 py-[9px] text-left leading-[1.38] shadow-[var(--shadow-card)] z-[1] transition-[transform,box-shadow,border-color,opacity] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-card-hover)] hover:z-[2]',
   {
     variants: {
       kind: {
@@ -199,6 +199,10 @@ export function FlowchartNodeCard({
       data-met={data?.met ? 'true' : undefined}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onClick={(event) => {
+        if ((event.target as Element).closest('button')) return
+        onPrimary()
+      }}
       className={cn(
         nodeCardVariants({
           kind: cardKind,
