@@ -216,15 +216,26 @@ function verify(label, lang, section, layout, contentOf) {
     }
   }
 
-  const byLayer = new Map()
+  // Verify canonical left-to-right order is preserved among siblings that share
+  // the exact same parent set on the same layer (while allowing unrelated
+  // subtrees on the same layer to align cleanly under their own parents).
+  const parentsByNode = new Map()
+  for (const edge of section.edges) {
+    const list = parentsByNode.get(edge.to) ?? []
+    if (!list.includes(edge.from)) list.push(edge.from)
+    parentsByNode.set(edge.to, list)
+  }
+  const bySiblingGroup = new Map()
   for (const card of cards) {
     if (card.label) continue
-    const key = card.component + ':' + card.layer
-    const list = byLayer.get(key) ?? []
+    const pars = [...(parentsByNode.get(card.id) ?? [])].sort().join(',')
+    if (!pars) continue
+    const key = card.component + ':' + card.layer + ':' + pars
+    const list = bySiblingGroup.get(key) ?? []
     list.push(card)
-    byLayer.set(key, list)
+    bySiblingGroup.set(key, list)
   }
-  for (const [key, list] of byLayer) {
+  for (const [key, list] of bySiblingGroup) {
     list.sort((a, b) => a.x - b.x)
     for (let index = 1; index < list.length; index += 1) {
       if (list[index].order < list[index - 1].order)
@@ -334,7 +345,7 @@ function cardContent(values) {
       asides: node.asideNotes ?? [],
       actions: [
         ...(node.comment ? [values['ui.noteShort'] ?? 'note ' + node.comment.number] : []),
-        ...(node.jumps ?? []).map((jump) => '→ P' + jump.target.page),
+        ...(node.jumps ?? []).map((jump) => '→ ' + jump.target.sectionId),
       ],
     }
   }
