@@ -17,7 +17,7 @@ const check = (condition, message) => {
 }
 
 const CANONICAL = {
-  public: ['public/1', 'public/2', 'public/3', 'public/5', 'public/7', 'public/10', 'public/12', 'public/13', 'public/15', 'public/18', 'public/21', 'public/23'],
+  public: ['public/1', 'public/2', 'public/3', 'public/5', 'public/7', 'public/10', 'public/12', 'public/13', 'public/15', 'public/18', 'public/21', 'public/23', 'public/23b'],
   misae: ['misae/26'],
   tomoyo: ['tomoyo/27'],
   yukine: ['yukine/31'],
@@ -50,6 +50,7 @@ const EXPECTED_DATES = {
   'public/18': ['4月23日', '4月24日'],
   'public/21': ['4月24日', '4月25日'],
   'public/23': ['4月25日', '4月26日'],
+  'public/23b': ['4月26日'],
   'misae/26': ['4月21日'],
   'tomoyo/27': ['4月25日', '4月26日', '5月2日', '5月3日', '5月4日', '5月5日', '5月6日', '5月11日'],
   'yukine/31': ['4月24日', '有纪宁'],
@@ -102,7 +103,7 @@ for (const relative of fs.readdirSync(sectionDir, { recursive: true })) {
 check(manifest.schemaVersion === 2, 'manifest.schemaVersion must be 2')
 check(Array.isArray(manifest.routes), 'manifest.routes missing')
 check(manifest.routes?.length === 13, `expected 13 routes, got ${manifest.routes?.length}`)
-check(sections.size === 34, `expected 34 section files, got ${sections.size}`)
+check(sections.size === 35, `expected 35 section files, got ${sections.size}`)
 for (const [route, ids] of Object.entries(CANONICAL)) {
   const entry = manifest.routes?.find((item) => item.id === route)
   check(!!entry, 'missing route ' + route)
@@ -279,9 +280,9 @@ for (const [sectionId, section] of sections) {
   }
 }
 
-check(totalNodes === 1862, `expected 1862 nodes, got ${totalNodes}`)
+check(totalNodes === 1863, `expected 1863 nodes, got ${totalNodes}`)
 check(totalEdges === 2199, `expected 2199 edges, got ${totalEdges}`)
-check(manifest.counts?.sections === 34, 'manifest.counts.sections')
+check(manifest.counts?.sections === 35, 'manifest.counts.sections')
 check(manifest.counts?.nodes === totalNodes, 'manifest.counts.nodes')
 check(manifest.counts?.edges === totalEdges, 'manifest.counts.edges')
 check(manifest.counts?.blocks === undefined || manifest.counts.blocks === 0, 'manifest.counts.blocks')
@@ -770,6 +771,6 @@ if (errors.length) {
   process.exit(1)
 }
 console.log(
-  `OK: 13 routes, 34 sections, ${totalNodes} nodes, ${totalEdges} edges, ` +
+  `OK: ${manifest.routes.length} routes, ${sections.size} sections, ${totalNodes} nodes, ${totalEdges} edges, ` +
     `${serials.size} Steam choices.`,
 )

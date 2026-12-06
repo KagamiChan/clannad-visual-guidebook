@@ -146,6 +146,13 @@
           "sourcePages": [
             23
           ]
+        },
+        {
+          "sectionId": "public/23b",
+          "titleId": "section.public/23b.title",
+          "sourcePages": [
+            23
+          ]
         }
       ]
     },
@@ -446,6 +453,9 @@
     ],
     "public/23": [
       "p23_box_0_0",
+      "p23_box_9_0"
+    ],
+    "public/23b": [
       "p23_box_10_0"
     ],
     "misae/26": [
@@ -586,7 +596,7 @@
       {
         "key": "kami",
         "file": "Misc/Misc_Logo_01.png",
-        "match": "神创|kamikey"
+        "match": "神创工程组|Researching Center of KamiKey"
       },
       {
         "key": "keyfc",
@@ -790,8 +800,8 @@
   },
   "counts": {
     "routes": 13,
-    "sections": 34,
-    "nodes": 1862,
+    "sections": 35,
+    "nodes": 1863,
     "edges": 2199,
     "menus": 393,
     "choices": 606
