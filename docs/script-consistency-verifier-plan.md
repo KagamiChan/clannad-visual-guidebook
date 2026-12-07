@@ -60,13 +60,13 @@ flowchart LR
 ### 4.1 Parser Subset (Proven Syntax Only)
 Support only the constructs required to witness menus, branch dispatch, scene transitions, and distinguishing outcome writes:
 - **Menus**:
-  - `SELMSG(...)` / `SEL(...)` with `@mes_sel(serial, ..., text)` entries (including multi-line calls and conditional choice guards).
+  - `SELMSG(...)` / `SEL(...)` with `@mes_sel(serial, ..., text)` entries (including multi-line calls and conditional choice guards). Plain `SEL(...)` is treated as a menu boundary when its arguments parse as top-level choices; unresolved syntax is reported as `EVIDENCE_GAP`. Build `6751983` contains seven plain `SEL(...)` occurrences and all seven are inside comments, so none are live boundaries.
   - `SELBTN(...)` with dynamic choice entries (e.g., `events/48` `seen1002.ss`–`seen1009.ss` skill menus) and retry loops (e.g., `seen0555.ss` `#START`/`#END` retry).
 - **Control Flow**:
   - `IF(expr) { ... } ELSEIF(expr) { ... } ELSE { ... }`
   - `SWITCH(expr) { CASE ... }`
   - `#LABEL`, `GOTO #LABEL`, `GOSUB #LABEL`, `RETURN`
-  - `JUMP(seenXXXX)` / `FARCALL(seenXXXX, #Zxx)`
+  - `JUMP(seenXXXX)` / `FARCALL(seenXXXX[, NN])`, where `NN` is the numeric label index (for example `00` → `#Z00`). The reviewed Build `6751983` corpus contains 93 numeric `FARCALL` calls and no `FARCALL(seenXXXX, #Zxx)` form.
 - **Explicit Outcome Effects**:
   - Direct variable assignments (`＠var = const`, `＠var = ＠var ± const`) when needed as distinguishing outcome witnesses (e.g., verified Build `6751983` `seen1503.ss` teacher role flags `＠渚が先生役`, `＠朋也が先生役`, `＠春原が先生役` read at line 1475).
 - **Verified vs. Illustrative References**:

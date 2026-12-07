@@ -122,3 +122,6 @@ web/.wrangler/
 # Old standalone client lockfile kept locally by the user; the workspace lock
 # is the single source of truth at the repository root.
 /web/pnpm-lock.yaml
+
+# Local script-consistency verifier reports (scratch remains visible)
+/tmp/script-consistency*.json

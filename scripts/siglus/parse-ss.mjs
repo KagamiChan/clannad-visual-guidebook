@@ -15,7 +15,7 @@
 //   is parsed as an effect statement. Unresolved jumps/labels are surfaced by
 //   the CFG builder as evidence gaps rather than silently dropped.
 
-const MENU_RE = /^\s*(?:(.*?)\s*=\s*)?(SELMSG|SELBTN)\s*\(/
+const MENU_RE = /^\s*(?:(.*?)\s*=\s*)?(SELMSG|SELBTN|SEL)\s*\(/
 const LABEL_RE = /^\s*#([A-Za-z_][A-Za-z0-9_]*)/
 const IF_RE = /^\s*(?:@@?IF|if)\s*\(/i
 const ELSEIF_RE = /^\s*ELSEIF\s*\(/i

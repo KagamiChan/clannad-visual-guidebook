@@ -275,6 +275,11 @@ RETURN
   )
   check(failures, mutated.counts.ERROR === 1, 'missing branch: deleted edge expected exactly 1 ERROR')
   check(failures, hasCode(mutated, 'MISSING_GUIDE_EDGE'), 'missing branch: expected MISSING_GUIDE_EDGE')
+  check(
+    failures,
+    mutated.stats.witnesses.missing === 1,
+    'missing branch: expected missing-branch count, not a gap',
+  )
   return { name: 'missing p67-style branch edge', failures, result: mutated }
 }
 
@@ -702,7 +707,334 @@ IF(flag==1){
     hasCode(rerouted, 'OUTCOME_PILOT_TERMINAL_MISMATCH'),
     'outcome pilot: expected OUTCOME_PILOT_TERMINAL_MISMATCH',
   )
+
+  const unverifiedPages = JSON.parse(JSON.stringify(pages))
+  unverifiedPages[0].menus[0].choices[0].serial = '99999999'
+  const unverified = run(
+    prepareModel({
+      pages: unverifiedPages,
+      sections: [section('fixture/9', nodes, [edge('p1', 'a0'), edge('p1', 'a1'), edge('a0', 't')])],
+      scenes,
+    }),
+    { section: 'fixture/9', outcomePilot: pilot },
+  )
+  check(
+    failures,
+    hasCode(unverified, 'OUTCOME_PILOT_CHOICE_UNVERIFIED'),
+    'outcome pilot: unverified guide choice expected a gap',
+  )
+  check(
+    failures,
+    !hasCode(unverified, 'OUTCOME_PILOT_TERMINAL_MISMATCH'),
+    'outcome pilot: unverified guide choice must not become a terminal mismatch',
+  )
   return { name: 'outcome pilot: terminal tie + rerouted choice', failures, result: rerouted }
+}
+
+// Fixture 10: serial-verified index wins over a disagreeing guide index.
+function fixtureSerialIndexVerification() {
+  const failures = []
+  const sources = {
+    'seen0801.ss': `#IN
+idx=SELMSG(
+@mes_sel(91000001, ,[opt]),
+@mes_sel(91000002, ,[opt])
+)
+IF(idx==0){
+JUMP(seen0802)
+}
+ELSEIF(idx==1){
+JUMP(seen0803)
+}
+`,
+    'seen0802.ss': `#IN
+idx=SELMSG(
+@mes_sel(92000001, ,[opt]),
+@mes_sel(92000002, ,[opt])
+)
+IF(idx==0){
+}
+ELSEIF(idx==1){
+}
+`,
+    'seen0803.ss': `#IN
+idx=SELMSG(
+@mes_sel(93000001, ,[opt]),
+@mes_sel(93000002, ,[opt])
+)
+IF(idx==0){
+}
+ELSEIF(idx==1){
+}
+`,
+  }
+  const pages = [
+    {
+      page: 1,
+      menus: [
+        menu({
+          id: '1:p1:0801:2',
+          parentId: 'p1',
+          scene: 'seen0801.ss',
+          menuLine: 2,
+          choices: [
+            choice('a1', '91000002', 0),
+            choice('a0', '91000001', 1),
+          ],
+        }),
+        menu({
+          id: '1:p2:0802:2',
+          parentId: 'p2',
+          scene: 'seen0802.ss',
+          menuLine: 2,
+          choices: [choice('b0', '92000001', 0), choice('b1', '92000002', 1)],
+        }),
+        menu({
+          id: '1:p3:0803:2',
+          parentId: 'p3',
+          scene: 'seen0803.ss',
+          menuLine: 2,
+          choices: [choice('c0', '93000001', 0), choice('c1', '93000002', 1)],
+        }),
+      ],
+    },
+  ]
+  const nodes = [node('p1', 'selection'), node('a0', 'option'), node('a1', 'option'), node('p2', 'selection'), node('b0', 'option'), node('b1', 'option'), node('p3', 'selection'), node('c0', 'option'), node('c1', 'option')]
+  const edges = [edge('p1', 'a0'), edge('p1', 'a1'), edge('a0', 'p2'), edge('a1', 'p3'), edge('p2', 'b0'), edge('p2', 'b1'), edge('p3', 'c0'), edge('p3', 'c1')]
+  const result = run(
+    prepareModel({ pages, sections: [section('fixture/10', nodes, edges)], scenes: scenesFrom(sources) }),
+    { section: 'fixture/10' },
+  )
+  check(failures, result.counts.ERROR === 0, 'serial/index mismatch: expected 0 ERRORs')
+  check(failures, hasCode(result, 'MENU_CHOICE_INDEX_MISMATCH'), 'serial/index mismatch: expected index warning')
+  check(failures, result.stats.scriptToGuide.matched === 2, 'serial/index mismatch: expected both branches matched')
+  check(failures, result.stats.guideToScript.matched === 2, 'serial/index mismatch: expected both guide edges matched')
+  return { name: 'menu index: serial-verified dispatch', failures, result }
+}
+
+// Fixture 11: a direct guide successor must stop at another live menu, but may
+// pass through ordinary non-menu cards.
+function fixtureDirectGuideWalk() {
+  const failures = []
+  const sources = {
+    'seen0811.ss': `#IN
+idx=SELMSG(
+@mes_sel(94000001, ,[opt]),
+@mes_sel(94000002, ,[opt])
+)
+IF(idx==0){
+JUMP(seen0813)
+}
+ELSEIF(idx==1){
+}
+`,
+    'seen0812.ss': `#IN
+idx=SELMSG(
+@mes_sel(95000001, ,[opt]),
+@mes_sel(95000002, ,[opt])
+)
+IF(idx==0){
+}
+ELSEIF(idx==1){
+}
+`,
+    'seen0813.ss': `#IN
+idx=SELMSG(
+@mes_sel(96000001, ,[opt]),
+@mes_sel(96000002, ,[opt])
+)
+IF(idx==0){
+}
+ELSEIF(idx==1){
+}
+`,
+  }
+  const pages = [
+    {
+      page: 1,
+      menus: [
+        menu({
+          id: '1:p1:0811:2',
+          parentId: 'p1',
+          scene: 'seen0811.ss',
+          menuLine: 2,
+          choices: [choice('a0', '94000001', 0), choice('a1', '94000002', 1)],
+        }),
+        menu({
+          id: '1:px:0812:2',
+          parentId: 'x',
+          scene: 'seen0812.ss',
+          menuLine: 2,
+          choices: [choice('x0', '95000001', 0), choice('x1', '95000002', 1)],
+        }),
+        menu({
+          id: '1:p2:0813:2',
+          parentId: 'p2',
+          scene: 'seen0813.ss',
+          menuLine: 2,
+          choices: [choice('b0', '96000001', 0), choice('b1', '96000002', 1)],
+        }),
+      ],
+    },
+  ]
+  const directPages = JSON.parse(JSON.stringify(pages)).map((page) => ({
+    ...page,
+    menus: page.menus.filter((item) => item.id !== '1:px:0812:2'),
+  }))
+  const scenes = scenesFrom(sources)
+
+  // a0 -> c (ordinary) -> x (live menu) -> p2 (target): blocked.
+  const blockedNodes = [node('p1', 'selection'), node('a0', 'option'), node('a1', 'option'), node('c', 'condition'), node('x', 'selection'), node('p2', 'selection'), node('b0', 'option'), node('b1', 'option'), node('x0', 'option'), node('x1', 'option')]
+  const blockedEdges = [edge('p1', 'a0'), edge('p1', 'a1'), edge('a0', 'c'), edge('c', 'x'), edge('x', 'p2'), edge('p2', 'b0'), edge('p2', 'b1'), edge('x', 'x0'), edge('x', 'x1')]
+  const blocked = run(
+    prepareModel({ pages, sections: [section('fixture/11', blockedNodes, blockedEdges)], scenes }),
+    { section: 'fixture/11' },
+  )
+  check(failures, blocked.counts.ERROR === 0, 'blocked direct successor: expected 0 ERRORs')
+  check(
+    failures,
+    hasCode(blocked, 'SUCCESSOR_BLOCKED_BY_LIVE_MENU'),
+    'blocked direct successor: expected blocking gap',
+  )
+
+  // a0 -> c -> p2: ordinary card can be traversed.
+  const directNodes = [node('p1', 'selection'), node('a0', 'option'), node('a1', 'option'), node('c', 'condition'), node('p2', 'selection'), node('b0', 'option'), node('b1', 'option')]
+  const directEdges = [edge('p1', 'a0'), edge('p1', 'a1'), edge('a0', 'c'), edge('c', 'p2'), edge('p2', 'b0'), edge('p2', 'b1')]
+  const direct = run(
+    prepareModel({ pages: directPages, sections: [section('fixture/11', directNodes, directEdges)], scenes }),
+    { section: 'fixture/11' },
+  )
+  check(failures, direct.counts.ERROR === 0, 'ordinary-card direct successor: expected 0 ERRORs')
+  check(failures, direct.stats.scriptToGuide.matched >= 1, 'ordinary-card direct successor: expected a match')
+  return { name: 'direct guide walk: blocking menu vs ordinary card', failures, result: blocked }
+}
+
+// Fixture 12: missing scene/site still counts every choice and variant.
+function fixtureMissingSiteAccounting() {
+  const failures = []
+  const sources = {
+    'seen0821.ss': `#IN
+idx=SELMSG(
+@mes_sel(97000001, ,[opt]),
+@mes_sel(97000002, ,[opt])
+)
+IF(idx==0){
+}
+ELSEIF(idx==1){
+}
+`,
+  }
+  const variants = [
+    {
+      id: 'matching',
+      partnerId: 'v.partner',
+      active: true,
+      choices: [
+        { serial: '97000001', index: 0, line: 3 },
+        { serial: '97000002', index: 1, line: 4 },
+      ],
+    },
+    {
+      id: 'unmatched',
+      partnerId: 'v.partner',
+      active: false,
+      choices: [
+        { serial: '97000009', index: 0, line: 3 },
+        { serial: '97000010', index: 1, line: 4 },
+      ],
+    },
+  ]
+  const pages = [
+    {
+      page: 1,
+      menus: [
+        menu({
+          id: '1:p1:0821:99',
+          parentId: 'p1',
+          scene: 'seen0821.ss',
+          menuLine: 99,
+          choices: [choice('a0', '97000001', 0), choice('a1', '97000002', 1)],
+          variants,
+        }),
+        menu({
+          id: '1:p9:0899:2',
+          parentId: 'p9',
+          scene: 'seen0899.ss',
+          menuLine: 2,
+          choices: [choice('z0', '99000001', 0), choice('z1', '99000002', 1)],
+          variants: [{ ...variants[0], id: 'missing-scene' }],
+        }),
+      ],
+    },
+  ]
+  const nodes = [node('p1', 'selection'), node('a0', 'option'), node('a1', 'option'), node('p9', 'selection'), node('z0', 'option'), node('z1', 'option')]
+  const edges = [edge('p1', 'a0'), edge('p1', 'a1'), edge('p9', 'z0'), edge('p9', 'z1')]
+  const result = run(
+    prepareModel({ pages, sections: [section('fixture/12', nodes, edges)], scenes: scenesFrom(sources) }),
+    { section: 'fixture/12' },
+  )
+  check(failures, result.counts.ERROR === 0, 'missing site/scene: expected 0 ERRORs')
+  check(failures, result.stats.menus.choicesUnmatched === 4, 'missing site/scene: expected 4 unmatched choices')
+  check(failures, result.stats.menus.variants === 3, 'missing site/scene: expected 3 variants counted')
+  check(failures, result.stats.menus.variantsMatched === 1, 'missing site/scene: expected 1 variant matched')
+  check(failures, result.stats.menus.variantsUnmatched === 2, 'missing site/scene: expected 2 variants unmatched')
+  return { name: 'coverage accounting: missing scene/site choices and variants', failures, result }
+}
+
+// Fixture 13: plain SEL is a menu boundary with dynamic entries.
+function fixturePlainSelMenu() {
+  const failures = []
+  const sources = {
+    'seen0831.ss': `#IN
+sel=SEL(label1, label2)
+IF(sel==0){
+JUMP(seen0832)
+}
+ELSEIF(sel==1){
+}
+`,
+    'seen0832.ss': `#IN
+idx=SELMSG(
+@mes_sel(98100001, ,[opt]),
+@mes_sel(98100002, ,[opt])
+)
+IF(idx==0){
+}
+ELSEIF(idx==1){
+}
+`,
+  }
+  const pages = [
+    {
+      page: 1,
+      menus: [
+        menu({
+          id: '1:p1:0831:2',
+          parentId: 'p1',
+          scene: 'seen0831.ss',
+          menuLine: 2,
+          choices: [choice('a0', '98000001', 0), choice('a1', '98000002', 1)],
+        }),
+        menu({
+          id: '1:p2:0832:2',
+          parentId: 'p2',
+          scene: 'seen0832.ss',
+          menuLine: 2,
+          choices: [choice('b0', '98100001', 0), choice('b1', '98100002', 1)],
+        }),
+      ],
+    },
+  ]
+  const nodes = [node('p1', 'selection'), node('a0', 'option'), node('a1', 'option'), node('p2', 'selection'), node('b0', 'option'), node('b1', 'option')]
+  const edges = [edge('p1', 'a0'), edge('p1', 'a1'), edge('a0', 'p2'), edge('p2', 'b0'), edge('p2', 'b1')]
+  const result = run(
+    prepareModel({ pages, sections: [section('fixture/13', nodes, edges)], scenes: scenesFrom(sources) }),
+    { section: 'fixture/13' },
+  )
+  check(failures, result.counts.ERROR === 0, 'plain SEL: expected 0 ERRORs')
+  check(failures, result.stats.menus.choicesDynamic === 2, 'plain SEL: expected 2 dynamic choices')
+  check(failures, result.stats.scriptToGuide.matched >= 1, 'plain SEL: expected a successor match')
+  return { name: 'plain SEL menu boundary', failures, result }
 }
 
 export function runFixtureSuite() {
@@ -717,6 +1049,10 @@ export function runFixtureSuite() {
     fixtureRetryVsSuccessor(),
     fixtureCrossOccurrence(),
     fixtureOutcomePilotReroute(),
+    fixtureSerialIndexVerification(),
+    fixtureDirectGuideWalk(),
+    fixtureMissingSiteAccounting(),
+    fixturePlainSelMenu(),
     endingMergeCase('compatible'),
     endingMergeCase('incompatible'),
     endingMergeCase('contradictory'),

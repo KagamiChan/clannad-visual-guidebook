@@ -284,10 +284,10 @@ function runReal(options) {
     `guide->script edges: ${result.stats.guideToScript.matched}/${result.stats.guideToScript.applicable} matched, ${result.stats.guideToScript.unreachable} unreachable, ${result.stats.guideToScript.gaps} evidence gaps`,
   )
   console.log(
-    `script->guide successors: ${result.stats.scriptToGuide.matched}/${result.stats.scriptToGuide.applicable} matched, ${result.stats.scriptToGuide.missingEdges} missing, ${result.stats.scriptToGuide.retries} retry mismatches, ${result.stats.scriptToGuide.gaps} evidence gaps`,
+    `script->guide successors: ${result.stats.scriptToGuide.matched}/${result.stats.scriptToGuide.applicable} matched, ${result.stats.scriptToGuide.missingEdges} missing, ${result.stats.scriptToGuide.retries} retry mismatches, ${result.stats.scriptToGuide.blocked} blocked, ${result.stats.scriptToGuide.gaps} evidence gaps`,
   )
   console.log(
-    `condition witnesses: ${result.stats.witnesses.matched}/${result.stats.witnesses.branches} branches matched (${result.stats.witnesses.conditions} witnesses, ${result.stats.witnesses.gaps} gaps)`,
+    `condition witnesses: ${result.stats.witnesses.matched}/${result.stats.witnesses.branches} branches matched (${result.stats.witnesses.conditions} witnesses, ${result.stats.witnesses.missing} missing, ${result.stats.witnesses.gaps} evidence gaps)`,
   )
   console.log(
     `P47 outcome pilot: ${result.stats.outcomePilot.matched}/${result.stats.outcomePilot.branches} branches verified (${result.stats.outcomePilot.mismatched} mismatched, ${result.stats.outcomePilot.gaps} evidence gaps)`,

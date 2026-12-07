@@ -143,9 +143,15 @@ export function prepareModel({ pages, sections, scenes, conditionWitnesses = [],
 function menuMatchFindings(menu, scriptMenu, finding) {
   const guideChoices = menu.choices
   const entries = scriptMenu.entries
+  const verification = new Map()
+  const mark = (choice, result) => verification.set(choice, result)
+
   if (scriptMenu.type === 'SELMSG') {
     const guideSerials = guideChoices.filter((choice) => choice.serial).map((choice) => choice.serial)
     if (guideChoices.length !== entries.length) {
+      for (const choice of guideChoices) {
+        mark(choice, { proven: false, reason: 'choice-count-mismatch' })
+      }
       finding('ERROR', 'MENU_CHOICE_COUNT_MISMATCH', {
         menuId: menu.id,
         scene: menu.scene,
@@ -153,7 +159,7 @@ function menuMatchFindings(menu, scriptMenu, finding) {
         guideCount: guideChoices.length,
         scriptCount: entries.length,
       })
-      return { matched: false, dynamic: 0, unmatched: guideChoices.length }
+      return { matched: false, dynamic: 0, unmatched: guideChoices.length, verification }
     }
     let matched = 0
     let unmatched = 0
@@ -161,6 +167,7 @@ function menuMatchFindings(menu, scriptMenu, finding) {
       const entry = entries.find((item) => item.serial === choice.serial)
       if (!entry) {
         unmatched++
+        mark(choice, { proven: false, reason: 'serial-not-in-script' })
         finding('ERROR', 'MENU_CHOICE_SERIAL_MISSING', {
           menuId: menu.id,
           scene: menu.scene,
@@ -171,6 +178,7 @@ function menuMatchFindings(menu, scriptMenu, finding) {
         continue
       }
       if (entry.index !== choice.index) {
+        mark(choice, { proven: true, scriptIndex: entry.index, reason: 'serial-index-corrected' })
         finding('WARN', 'MENU_CHOICE_INDEX_MISMATCH', {
           menuId: menu.id,
           scene: menu.scene,
@@ -178,7 +186,10 @@ function menuMatchFindings(menu, scriptMenu, finding) {
           serial: choice.serial,
           guideIndex: choice.index,
           scriptIndex: entry.index,
+          resolution: 'traverse-using-script-index',
         })
+      } else {
+        mark(choice, { proven: true, scriptIndex: entry.index, reason: 'serial-and-index' })
       }
       matched++
     }
@@ -193,12 +204,20 @@ function menuMatchFindings(menu, scriptMenu, finding) {
         })
       }
     }
-    return { matched: unmatched ? false : matched === guideChoices.length, dynamic: 0, unmatched }
+    return {
+      matched: unmatched ? false : matched === guideChoices.length,
+      dynamic: 0,
+      unmatched,
+      verification,
+    }
   }
 
-  // SELBTN: entries are usually dynamic labels. Match explicit serials first,
-  // then align the remaining guide choices with dynamic entries by index.
+  // SELBTN / SEL: entries are usually dynamic labels. Match explicit serials
+  // first, then align the remaining guide choices with dynamic entries by index.
   if (guideChoices.length !== entries.length) {
+    for (const choice of guideChoices) {
+      mark(choice, { proven: false, reason: 'dynamic-count-mismatch' })
+    }
     finding('EVIDENCE_GAP', 'DYNAMIC_CHOICE_COUNT_MISMATCH', {
       menuId: menu.id,
       scene: menu.scene,
@@ -207,7 +226,7 @@ function menuMatchFindings(menu, scriptMenu, finding) {
       scriptCount: entries.length,
       reason: 'dynamic-menu-counts-differ',
     })
-    return { matched: false, dynamic: 0, unmatched: guideChoices.length }
+    return { matched: false, dynamic: 0, unmatched: guideChoices.length, verification }
   }
   let matched = 0
   let dynamic = 0
@@ -216,6 +235,7 @@ function menuMatchFindings(menu, scriptMenu, finding) {
     const serialEntry = entries.find((entry) => entry.serial && entry.serial === choice.serial)
     if (serialEntry) {
       if (serialEntry.index !== choice.index) {
+        mark(choice, { proven: true, scriptIndex: serialEntry.index, reason: 'serial-index-corrected' })
         finding('WARN', 'DYNAMIC_CHOICE_INDEX_MISMATCH', {
           menuId: menu.id,
           scene: menu.scene,
@@ -223,18 +243,26 @@ function menuMatchFindings(menu, scriptMenu, finding) {
           serial: choice.serial,
           guideIndex: choice.index,
           scriptIndex: serialEntry.index,
+          resolution: 'traverse-using-script-index',
         })
+      } else {
+        mark(choice, { proven: true, scriptIndex: serialEntry.index, reason: 'serial-and-index' })
       }
       matched++
       continue
     }
     const byIndex = entries.find((entry) => entry.index === choice.index)
     if (byIndex && byIndex.dynamic) {
+      mark(choice, { proven: true, scriptIndex: byIndex.index, reason: 'dynamic-index' })
       dynamic++
       matched++
       continue
     }
     unmatched++
+    mark(choice, {
+      proven: false,
+      reason: byIndex ? 'script-entry-is-static' : 'index-out-of-range',
+    })
     finding('EVIDENCE_GAP', 'DYNAMIC_CHOICE_UNMATCHED', {
       menuId: menu.id,
       scene: menu.scene,
@@ -244,7 +272,7 @@ function menuMatchFindings(menu, scriptMenu, finding) {
       reason: byIndex ? 'script-entry-is-static' : 'index-out-of-range',
     })
   }
-  return { matched: matched === guideChoices.length, dynamic, unmatched }
+  return { matched: matched === guideChoices.length, dynamic, unmatched, verification }
 }
 
 function variantFindings(menu, scene, finding) {
@@ -348,6 +376,38 @@ export function hasPath(model, from, to, maxSteps = 50000) {
     }
   }
   return false
+}
+
+// Direct successor proof: a guide path may pass through ordinary cards but must
+// not pass through another live anchored menu before the target.
+export function hasDirectGuidePath(model, from, to) {
+  if (from === to) return { status: 'path' }
+  const stack = [from]
+  const visited = new Set([from])
+  const reachCache = new Map()
+  let blocker = null
+  while (stack.length) {
+    const id = stack.pop()
+    for (const next of model.guideOut.get(id) || []) {
+      if (next === to) return { status: 'path' }
+      if (visited.has(next)) continue
+      const anchors = (model.nodeAnchors.get(next) || []).filter(
+        (anchor) => anchor.kind === 'menu-parent' || anchor.kind === 'menu-choice',
+      )
+      if (anchors.length) {
+        let reachesTarget = reachCache.get(next)
+        if (reachesTarget === undefined) {
+          reachesTarget = hasPath(model, next, to)
+          reachCache.set(next, reachesTarget)
+        }
+        if (reachesTarget && !blocker) blocker = { nodeId: next, anchors }
+        continue
+      }
+      visited.add(next)
+      stack.push(next)
+    }
+  }
+  return blocker ? { status: 'blocked', blocker } : { status: 'none' }
 }
 
 export function traverse(model, sceneKey, startId, options = {}) {
@@ -555,8 +615,8 @@ export function runChecks(model, options = {}) {
     },
     fanout: { applicable: 0, failed: 0 },
     guideToScript: { applicable: 0, matched: 0, unreachable: 0, gaps: 0 },
-    scriptToGuide: { applicable: 0, matched: 0, missingEdges: 0, retries: 0, gaps: 0 },
-    witnesses: { conditions: 0, branches: 0, matched: 0, gaps: 0 },
+    scriptToGuide: { applicable: 0, matched: 0, missingEdges: 0, retries: 0, blocked: 0, gaps: 0 },
+    witnesses: { conditions: 0, branches: 0, matched: 0, missing: 0, gaps: 0 },
     outcomePilot: { branches: 0, matched: 0, mismatched: 0, gaps: 0 },
     endings: {
       quitNodes: 0,
@@ -577,9 +637,19 @@ export function runChecks(model, options = {}) {
   // Rule 1 + witness coverage.
   for (const menu of menusInScope) {
     stats.menus.choices += menu.choices.length
+    const variant = variantFindings(menu, model.scenes.get(menu.sceneKey), finding)
+    stats.menus.variants += variant.applicable
+    stats.menus.variantsMatched += variant.matched
+    stats.menus.variantsUnmatched += variant.unmatched
+
+    const fanout = fanoutFindings(menu, model, finding)
+    stats.fanout.applicable += fanout.applicable
+    stats.fanout.failed += fanout.failed
+
     const scene = model.scenes.get(menu.sceneKey)
     if (!scene) {
       stats.menus.unmatchedOccurrences++
+      stats.menus.choicesUnmatched += menu.choices.length
       finding('EVIDENCE_GAP', 'MENU_SCENE_NOT_PARSED', {
         menuId: menu.id,
         scene: menu.scene,
@@ -591,6 +661,7 @@ export function runChecks(model, options = {}) {
     const scriptMenu = scene.scene.menus.find((candidate) => candidate.line === menu.menuLine)
     if (!scriptMenu) {
       stats.menus.unmatchedOccurrences++
+      stats.menus.choicesUnmatched += menu.choices.length
       finding('EVIDENCE_GAP', 'MENU_SITE_NOT_FOUND', {
         menuId: menu.id,
         scene: menu.scene,
@@ -601,20 +672,12 @@ export function runChecks(model, options = {}) {
     }
     menu.scriptMenu = scriptMenu
     const match = menuMatchFindings(menu, scriptMenu, finding)
+    menu.choiceVerification = match.verification
     if (match.matched) stats.menus.matchedOccurrences++
     else stats.menus.unmatchedOccurrences++
     stats.menus.choicesMatched += menu.choices.length - match.unmatched
     stats.menus.choicesDynamic += match.dynamic
     stats.menus.choicesUnmatched += match.unmatched
-
-    const variant = variantFindings(menu, scene, finding)
-    stats.menus.variants += variant.applicable
-    stats.menus.variantsMatched += variant.matched
-    stats.menus.variantsUnmatched += variant.unmatched
-
-    const fanout = fanoutFindings(menu, model, finding)
-    stats.fanout.applicable += fanout.applicable
-    stats.fanout.failed += fanout.failed
   }
 
   // Rule 2 + explicit condition witnesses.
@@ -635,13 +698,25 @@ export function runChecks(model, options = {}) {
 
     for (const choice of menu.choices) {
       if (!choice.nodeId) continue
-      const entryId = dispatchEntry(menuNode, choice.index)
+      const verified = menu.choiceVerification?.get(choice)
+      if (!verified?.proven) {
+        finding('EVIDENCE_GAP', 'MENU_BRANCH_INDEX_UNPROVEN', {
+          menuId: menu.id,
+          scene: menu.scene,
+          line: menu.menuLine,
+          guideIndex: choice.index,
+          reason: verified?.reason || 'menu-witness-unproven',
+        })
+        continue
+      }
+      const entryId = dispatchEntry(menuNode, verified.scriptIndex)
       if (entryId == null) {
         finding('EVIDENCE_GAP', 'MENU_DISPATCH_UNRESOLVED', {
           menuId: menu.id,
           scene: menu.scene,
           line: menu.menuLine,
-          index: choice.index,
+          guideIndex: choice.index,
+          scriptIndex: verified.scriptIndex,
           reason: menuNode.dispatch?.reason || 'dispatch-arm-not-understood',
         })
         continue
@@ -823,11 +898,34 @@ export function runChecks(model, options = {}) {
         })
         continue
       }
-      const reachable = targetMenus.filter((targetMenu) =>
-        hasPath(model, choice.nodeId, targetMenu.parentId),
-      )
+      const direct = targetMenus.map((targetMenu) => ({
+        targetMenu,
+        path: hasDirectGuidePath(model, choice.nodeId, targetMenu.parentId),
+      }))
+      const reachable = direct.filter((item) => item.path.status === 'path')
       if (reachable.length) {
         stats.scriptToGuide.matched++
+        continue
+      }
+      const blocked = direct.find((item) => item.path.status === 'blocked')
+      if (blocked) {
+        stats.scriptToGuide.blocked++
+        finding('EVIDENCE_GAP', 'SUCCESSOR_BLOCKED_BY_LIVE_MENU', {
+          menuId: menu.id,
+          scene: menu.scene,
+          line: menu.menuLine,
+          index: choice.index,
+          from: choice.nodeId,
+          to: blocked.targetMenu.parentId,
+          blockerNodeId: blocked.path.blocker.nodeId,
+          blockerMenus: blocked.path.blocker.anchors.map((anchor) => ({
+            menuId: anchor.menuId,
+            scene: anchor.sceneKey,
+            line: anchor.line,
+            kind: anchor.kind,
+          })),
+          reason: 'another-live-menu-lies-before-direct-successor',
+        })
         continue
       }
       const sourceSection = sectionForNode(model, choice.nodeId)
@@ -969,7 +1067,7 @@ export function runChecks(model, options = {}) {
         continue
       }
       if (!model.guideOut.get(witness.nodeId)?.has(branch.guideTarget)) {
-        stats.witnesses.gaps++
+        stats.witnesses.missing++
         finding('ERROR', 'MISSING_GUIDE_EDGE', {
           sectionId: witness.sectionId,
           nodeId: witness.nodeId,
@@ -1011,7 +1109,28 @@ export function runChecks(model, options = {}) {
         })
         continue
       }
-      const entryId = dispatchEntry(menuNode, branch.choiceIndex)
+      const verifiedChoice = menu.choices
+        .map((item) => ({ item, verification: menu.choiceVerification?.get(item) }))
+        .find(
+          (item) =>
+            item.verification?.proven &&
+            item.verification.scriptIndex === branch.choiceIndex,
+        )
+      if (!verifiedChoice) {
+        stats.outcomePilot.gaps++
+        finding('EVIDENCE_GAP', 'OUTCOME_PILOT_CHOICE_UNVERIFIED', {
+          sectionId: pilot.sectionId,
+          pilot: pilot.id,
+          branch: branch.id,
+          menuId: branch.menuId,
+          scene: pilot.scene,
+          line: menu.menuLine,
+          scriptIndex: branch.choiceIndex,
+          reason: 'no-serial-verified-guide-choice',
+        })
+        continue
+      }
+      const entryId = dispatchEntry(menuNode, verifiedChoice.verification.scriptIndex)
       if (entryId == null) {
         stats.outcomePilot.gaps++
         finding('EVIDENCE_GAP', 'OUTCOME_PILOT_DISPATCH_UNRESOLVED', {
@@ -1021,7 +1140,7 @@ export function runChecks(model, options = {}) {
           menuId: branch.menuId,
           scene: pilot.scene,
           line: menu.menuLine,
-          index: branch.choiceIndex,
+          scriptIndex: verifiedChoice.verification.scriptIndex,
           reason: menuNode.dispatch?.reason || 'dispatch-arm-not-understood',
         })
         continue
@@ -1126,8 +1245,24 @@ export function runChecks(model, options = {}) {
         })
         continue
       }
-      const choiceNode = menu.choices.find((item) => item.index === branch.choiceIndex)?.nodeId
-      if (!branch.terminalNode || !choiceNode || !hasPath(model, choiceNode, branch.terminalNode)) {
+      const choiceNode = verifiedChoice.item.nodeId
+      if (!branch.terminalNode || !choiceNode) {
+        stats.outcomePilot.gaps++
+        finding('EVIDENCE_GAP', 'OUTCOME_PILOT_TERMINAL_UNRESOLVED', {
+          sectionId: pilot.sectionId,
+          pilot: pilot.id,
+          branch: branch.id,
+          menuId: branch.menuId,
+          scene: pilot.scene,
+          line: menu.menuLine,
+          scriptIndex: verifiedChoice.verification.scriptIndex,
+          choiceNode: choiceNode || null,
+          terminalNode: branch.terminalNode || null,
+          reason: 'verified-choice-or-terminal-node-missing',
+        })
+        continue
+      }
+      if (!hasPath(model, choiceNode, branch.terminalNode)) {
         stats.outcomePilot.mismatched++
         finding('ERROR', 'OUTCOME_PILOT_TERMINAL_MISMATCH', {
           sectionId: pilot.sectionId,
@@ -1136,9 +1271,9 @@ export function runChecks(model, options = {}) {
           menuId: branch.menuId,
           scene: pilot.scene,
           line: menu.menuLine,
-          index: branch.choiceIndex,
+          scriptIndex: verifiedChoice.verification.scriptIndex,
           choiceNode,
-          terminalNode: branch.terminalNode || null,
+          terminalNode: branch.terminalNode,
           reason: 'guide-choice-does-not-reach-declared-terminal',
         })
         continue
