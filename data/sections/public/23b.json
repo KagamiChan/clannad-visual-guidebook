@@ -368,20 +368,6 @@
       }
     },
     {
-      "id": "p23_box_15_3",
-      "kind": "quit",
-      "textId": "node.p23_box_15_3.text",
-      "anchors": [],
-      "jumps": [],
-      "clicks": {
-        "box": 0,
-        "line": 0
-      },
-      "page": 23,
-      "routeBadges": [],
-      "asideNoteIds": []
-    },
-    {
       "id": "p23_box_16_1",
       "kind": "option",
       "textId": "node.p23_box_16_1.text",
@@ -648,9 +634,9 @@
       "source": "direct"
     },
     {
-      "id": "p23_box_14_3-p23_box_15_3",
+      "id": "p23_box_14_3-p23_box_17_3",
       "from": "p23_box_14_3",
-      "to": "p23_box_15_3",
+      "to": "p23_box_17_3",
       "source": "direct"
     },
     {

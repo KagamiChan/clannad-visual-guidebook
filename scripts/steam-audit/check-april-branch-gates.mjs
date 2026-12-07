@@ -9,7 +9,7 @@ const source = new Map()
 const scenes = new Map()
 for (const key of [
   '0415', '0418', '0420', '0421', '0422', '0423', '0424', '0426', '0666', '2421', '2422',
-  '2423', '5421', '5422', '5423', '6418', '6421', '6423', '7100', '7500', '7600', '1004',
+  '2423', '2424', '5421', '5422', '5423', '6418', '6421', '6423', '7100', '7500', '7600', '1004',
   '1005', '1006', '1008', '1009', '1428',
 ]) {
   const name = `seen${key}.ss`
@@ -162,6 +162,7 @@ for (const [key, coordinates] of [
   ['0423', [[1586, 'jump (666)'], [3743, "select('Talk to her in Sunohara\\'s place', 'Don\\'t talk to her')"]]],
   ['6423', [[3265, "select('Sleep', 'Go for a walk')"], [3393, "select('Call out to it', 'Do nothing')"]]],
   ['2423', [[6174, "select('About how for a long time, she had to stop school', 'About the fact that she\\'s trying to reform the drama club', 'About the fact that I saw her eating anpan')"]]],
+  ['2424', [[2435, "select('Perhaps I just want to be with Tomoyo', 'Perhaps I just thought of her as a way to stave off boredom')"]]],
   ['7500', [[2044, "select('Ask whether I can come again', 'Don\\'t come again')"]]],
 ]) {
   const english = fs.readFileSync(path.join(auditDir, 'english', `SEEN${key}.org`), 'utf8').split(/\r?\n/)
@@ -306,6 +307,27 @@ const meiVisit = node('0426', 490, 'if')
 reaches('0426', meiVisit.arms[0].entry, [515, 876], ['0426', 876])
 reaches('0426', meiVisit.after, [515, 876], ['0426', 515])
 assert.equal(node('0426', 876, 'jump').scene, '0444')
+
+// The failed or absent drama-club excuse leaves the reprimand flag set.
+// April 24 skips the Tomoyo prompt and rejoins the game in that state.
+const reprimanded = '＠智代２３日に教師に追及された'
+const wantsTomoyo = '＠智代と居たいだけ'
+assert.equal(line('2424', 748), `IF(${reprimanded}==0){`)
+const tomoyoThoughts = node('2424', 748, 'if')
+reaches('2424', tomoyoThoughts.arms[0].entry, [752, 983], ['2424', 752])
+reaches('2424', tomoyoThoughts.after, [752, 983], ['2424', 983])
+for (const index of [0, 1]) {
+  const writes = reaches('2424', dispatchEntry(node('2424', 752, 'menu'), index), [983], ['2424', 983])
+  assert.equal(writes.includes(`${wantsTomoyo}=1`), index === 0)
+}
+assert.equal(line('2424', 983), `IF((${wantsTomoyo}==0)||(${reprimanded}==1)){`)
+const tomoyoExit = node('2424', 983, 'if')
+assert.ok(reaches('2424', tomoyoExit.arms[0].entry, [1193, 1386], ['2424', 1193])
+  .includes('＠２４日智代シナリオ離脱=1'))
+assert.ok(!reaches('2424', tomoyoExit.after, [1193, 1386], ['2424', 1386])
+  .includes('＠２４日智代シナリオ離脱=1'))
+assert.equal(node('0424', 146, 'goto').label, 'ZIRION')
+assert.equal(node('0424', 160, 'jump').scene, '2425')
 assert.match(line('5422', 167), /^＠２２日有紀寧に会いにいくのをやめた=1$/)
 assert.match(line('0424', 1101), /^IF\(\(＠春原と有紀寧出会った==1\)&&\(＠２２日有紀寧に会いにいくのをやめた==0\)\)/)
 assert.equal(node('0424', 1105, 'jump').scene, '5424')
@@ -326,12 +348,16 @@ node('0424', 1150, 'menu')
 node('0424', 1422, 'menu')
 const meiChart = JSON.parse(fs.readFileSync('data/sections/public/21.json', 'utf8'))
 for (const [id, target] of [
+  ['p21_box_6_0', 'p21_box_7_0'], ['p21_box_6_1', 'p21_box_11_0'],
+  ['p21_box_16_0', 'p21_box_17_0'], ['p21_box_16_1', 'p21_box_19_0'],
   ['p22_box_8_0', 'p22_box_9_0'], ['p22_box_8_1', 'p22_box_10_0'],
   ['p22_box_11_1', 'p22_box_15_0'], ['p22_box_13_0', 'p22_box_14_0'], ['p22_box_13_1', 'p22_box_15_0'],
   ['p22_box_16_0', 'p22_box_17_0'], ['p22_box_16_1', 'p21_box_11_0'],
 ]) {
   assert.deepEqual(meiChart.edges.filter(({ from }) => from === id).map(({ to }) => to), [target], id)
 }
+assert.deepEqual(meiChart.edges.filter(({ from }) => from === 'p21_box_5_0').map(({ to }) => to).sort(),
+  ['p21_box_6_0', 'p21_box_6_1'])
 assert.equal(meiChart.nodes.find(({ id }) => id === 'p22_box_14_0').jumps[0].target.nodeId, 'p31_box_0_0')
 
 // The 24th, 26th and 28th flags are written at menu entry. The 25th

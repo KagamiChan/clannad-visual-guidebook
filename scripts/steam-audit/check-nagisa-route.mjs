@@ -10,7 +10,7 @@ const auditDir = process.argv[2]
 assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit directory')
 const sources = new Map()
 const scenes = new Map()
-const keys = ['0001', '6426', '6427', '6428', '6429', '6501', '6502', '6503', '6510', '6511', '6512', '6513', '6514', '6726', '6727', '6728', '6729', '6900']
+const keys = ['0001', '6423', '6424', '6426', '6427', '6428', '6429', '6444', '6501', '6502', '6503', '6510', '6511', '6512', '6513', '6514', '6726', '6727', '6728', '6729', '6900']
 for (const key of keys) {
   const name = `seen${key}.ss`
   const source = fs.readFileSync(path.join(dir, name), 'utf8')
@@ -48,6 +48,49 @@ function jumps(key, start, at, target) {
   assert.equal(node(key, at, 'jump').scene, target)
   return result
 }
+
+// P21/P23: the April 23 answer can skip the embrace prompt. Skipping it
+// or watching keeps Nagisa's dating flag unset and uses the same exit.
+const curiosity = '＠２３日渚を物珍しい何かと考えた'
+const dating = '＠渚と付き合っている'
+for (const answer of [0, 1]) {
+  const result = reaches('6423', choice('6423', 924, answer), 1022)
+  assert.equal(result.assignments.some(({ line: at }) => line('6423', at) === `${curiosity}=1`), answer === 0)
+}
+const embraceGate = gate('6424', 643, `${curiosity}==1`)
+const watched = reaches('6424', embraceGate.arms[0].entry, 767, [651, 767])
+assert.ok(!watched.assignments.some(({ line: at }) => line('6424', at) === `${dating}=1`))
+reaches('6424', other(embraceGate), 651)
+for (const answer of [0, 1]) {
+  const result = reaches('6424', choice('6424', 651, answer), 767)
+  assert.equal(result.assignments.some(({ line: at }) => line('6424', at) === `${dating}=1`), answer === 1)
+}
+
+const earlyExit = gate('6426', 31, `${dating}==0`)
+assert.ok(jumps('6426', earlyExit.arms[0].entry, 38, '6444').assignments
+  .some(({ line: at }) => line('6426', at) === '＠２６日から渚バッドへ=1'))
+const ghostWithNagisa = gate('6426', 535, '＠風子と知り合った==1')
+reaches('6426', ghostWithNagisa.arms[0].entry, 542)
+reaches('6426', other(ghostWithNagisa), 1191)
+reaches('6426', choice('6426', 542, 0), 1191)
+jumps('6426', choice('6426', 542, 1), 554, '6444')
+const fukoFromNagisa = gate('6444', 6, '＠渚シナリオから風子シナリオへジャンプ==1')
+jumps('6444', fukoFromNagisa.arms[0].entry, 470, '1426')
+
+const ghostBeforeBadEnd = gate('6444', 374, '＠風子と知り合った==1')
+const april26BadEnd = gate('6444', 321, '＠２６日から渚バッドへ==1', '＠２６日から渚バッドへ==0')
+reaches('6444', april26BadEnd.arms[0].entry, 374)
+reaches('6444', ghostBeforeBadEnd.arms[0].entry, 392)
+jumps('6444', choice('6444', 392, 0), 470, '1426')
+const koumura = gate('6444', 773, '＠２９日渚シナリオで公子さんと出会った==1')
+for (const start of [other(ghostBeforeBadEnd), choice('6444', 392, 1)]) reaches('6444', start, 773)
+reaches('6444', other(koumura), 791)
+assert.equal(line('6444', 791), '@RETURNMENU_NOFADEOUT')
+const april26 = JSON.parse(fs.readFileSync('data/sections/public/23b.json', 'utf8'))
+for (const from of ['p23_box_14_3', 'p23_box_16_3']) {
+  assert.deepEqual(april26.edges.filter((edge) => edge.from === from).map((edge) => edge.to), ['p23_box_17_3'])
+}
+assert.equal(april26.nodes.find(({ id }) => id === 'p23_box_17_3').kind, 'quit')
 
 // P51: April 26 branches according to the visit flag even if Mei's menu
 // never appeared. On April 27 the two versions rejoin before recruitment.
@@ -190,6 +233,9 @@ for (const [card, ...targets] of [
 }
 
 for (const [key, checks] of [
+  ['6424', [[1995, "select('Stay like this', 'Embrace her')"]]],
+  ['6426', [[63, 'jump (6444)'], [1715, 'Rush ahead'], [1729, 'jump (6444)']]],
+  ['6444', [[1297, "I\\'m not interested"], [1514, 'jump (1426)'], [2527, 'ReturnMenu']]],
   ['6428', [[2212, 'jump (6728)'], [13783, 'jump (6728)'], [14340, 'jump (6429)']]],
   ['6728', [[560, 'jump (6729)'], [1600, 'Stop her'], [1824, 'jump (6729)']]],
   ['6729', [[4185, 'Ask her why she did it'], [5967, 'jump (6430)']]],
@@ -200,4 +246,4 @@ for (const [key, checks] of [
   for (const [at, fragment] of checks) assert.ok(english[at - 1]?.includes(fragment), `SEEN${key}.org:${at}`)
 }
 
-console.log('PASS: Nagisa’s Mei and bakery branches, both May 11 bad-ending paths, and the good ending')
+console.log('PASS: April 24–26 dating, Fuko and early bad-ending paths, Nagisa’s Mei and bakery branches, both May 11 bad-ending paths, and the good ending')

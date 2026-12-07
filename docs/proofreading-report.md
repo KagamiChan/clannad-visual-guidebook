@@ -236,6 +236,8 @@ Conversion baseline — generated/pages/23.json p23_box_16_3 → p23_box_17_3, j
 
 Decision — Corrected in the modern edition: p23_box_17_3 “渚线完全进入”/P51 → “渚 BAD ENDING”/terminal. The original label, tooltip and P51 destination remain in generated/pages/23.json and validation-report.json, and the P23 route entry branch is unchanged. The correction presupposes that Tomoya did not embrace Nagisa on April 24 and watched Fuuko carving on April 18. The source also folds an untriggered April 24 scene into this condition; for that subcase the precise ending name on other editions has not been independently verified. [Nishinado bad-ending conditions](https://clannad247.cloudfree.jp/guide/badend.html) · [Editions tested](https://clannad247.cloudfree.jp/guide.html).
 
+Steam build 6751983 confirms that the scripted skip within Nagisa’s April 24 scene reaches the same April 26 exit as watching without embracing. If the ghost question is absent or declined, both paths reach the same return to title. The current chart uses one terminal card for both. [Steam replay evidence](steam-script-audit.md#scope-of-verification)
+
 ### B19 · P27 · `p27_header`
 
 The English date header uses the ordinal 25st.

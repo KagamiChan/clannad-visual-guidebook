@@ -340,7 +340,7 @@
         "https://clannad247.cloudfree.jp/guide/common.html"
       ],
       "evidence": "Nishinado walkthrough (PC original first-press edition, April 26th): https://clannad247.cloudfree.jp/guide/badend.html and https://clannad247.cloudfree.jp/guide/common.html",
-      "boundary": "Corroborated case: the 4/24 Nagisa scene was entered and watched without embracing, the Fuuko flag was active, and \"不感兴趣\" was chosen on 4/26. The manuscript also groups the scene-never-triggered (+未触发) case; whether both resolve to the same Nagisa BAD ENDING in PC Full Voice / PS2 / PSP / Steam is not independently verified.",
+      "boundary": "The first-press walkthrough corroborates watching without embracing on April 24 and declining the April 26 ghost prompt. Steam build 6751983 also reaches the same early Nagisa bad ending after the scripted skip inside Nagisa’s April 24 scene, or when the April 26 ghost prompt is absent because Tomoya does not know Fuko. See docs/steam-script-audit.md for the source coordinates and replay command.",
       "reason": "Judge override: this branch is a Nagisa BAD ENDING, not the P51 Nagisa route entry; keep p23_box_17_1 as the route entry.",
       "originalText": "渚线完全进入",
       "originalTooltip": "点击转到第51页",
