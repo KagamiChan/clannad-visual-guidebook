@@ -7840,7 +7840,7 @@
       "text": "Why you like Misae (1)",
       "sectionTitle": "April 21",
       "routeLabel": "Misae Sagara",
-      "haystack": "why you like misae (1) april 21 misae sagara branch why you like misae (1–3) tomoya visits misae’s room again, determined to face his feelings. these three successive menus draw from five different options.  how you scold ,  how you have a high power level  how you're kind  how you worry  how your futon smells nice . at  why you like misae (1)  or  what i like about misae (2) , a wrong answer such as  how you have a high power level  or  how you're kind  still leads to the remaining menus. each new menu removes your previous answer and adds one option:  how you worry  in the second menu and  how your futon smells nice  in the third. to reach misae’s good ending, choose in sequence:  to reach misae’s good ending. otherwise, you reach the bad ending after the third choice. how you scold 严厉 how you're kind 温柔 how you have a high power level 战斗力很高"
+      "haystack": "why you like misae (1) april 21 misae sagara branch why you like misae (1–3) tomoya visits misae’s room again, determined to face his feelings. these three successive menus draw from five different options.  how you scold ,  how you have a high power level  how you're kind  how you worry  how your futon smells nice . at  why you like misae (1)  or  what i like about misae (2) , a wrong answer such as  how you have a high power level  or  how you're kind  still leads to the remaining menus. each new menu removes your previous answer and adds one option:  how you worry  in the second menu and  how your futon smells nice  in the third. choose in order  to reach misae’s good ending. the other sequences lead to misae’s bad ending. how you scold 严厉 how you're kind 温柔 how you have a high power level 战斗力很高"
     },
     {
       "sectionId": "misae/26",
@@ -7941,10 +7941,10 @@
     {
       "sectionId": "misae/26",
       "nodeId": "p26_box_10_0",
-      "text": "Common Route Bad Ending",
+      "text": "Misae Bad Ending",
       "sectionTitle": "April 21",
       "routeLabel": "Misae Sagara",
-      "haystack": "common route bad ending april 21 misae sagara end"
+      "haystack": "misae bad ending april 21 misae sagara end"
     },
     {
       "sectionId": "nagisa/51",
@@ -15001,6 +15001,14 @@
       "sectionTitle": "Sunohara’s joke",
       "routeLabel": "Special Events",
       "haystack": "say it like ikkokudou sunohara’s joke special events choice"
+    },
+    {
+      "sectionId": "misae/26",
+      "nodeId": "p26_remaining_questions",
+      "text": "Answer the remaining questions",
+      "sectionTitle": "April 21",
+      "routeLabel": "Misae Sagara",
+      "haystack": "answer the remaining questions april 21 misae sagara choice"
     }
   ]
 }

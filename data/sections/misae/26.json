@@ -445,6 +445,20 @@
       "asideNoteIds": []
     },
     {
+      "id": "p26_remaining_questions",
+      "kind": "option",
+      "textId": "node.p26_remaining_questions.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 26,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
       "id": "p26_box_10_0",
       "kind": "quit",
       "textId": "node.p26_box_10_0.text",
@@ -491,15 +505,15 @@
       "source": "direct"
     },
     {
-      "id": "p26_box_2_1-p26_box_3_0",
+      "id": "p26_box_2_1-p26_remaining_questions",
       "from": "p26_box_2_1",
-      "to": "p26_box_10_0",
+      "to": "p26_remaining_questions",
       "source": "direct"
     },
     {
-      "id": "p26_box_2_2-p26_box_3_0",
+      "id": "p26_box_2_2-p26_remaining_questions",
       "from": "p26_box_2_2",
-      "to": "p26_box_10_0",
+      "to": "p26_remaining_questions",
       "source": "direct"
     },
     {
@@ -527,15 +541,15 @@
       "source": "direct"
     },
     {
-      "id": "p26_box_5_1-p26_box_6_0",
+      "id": "p26_box_5_1-p26_remaining_questions",
       "from": "p26_box_5_1",
-      "to": "p26_box_10_0",
+      "to": "p26_remaining_questions",
       "source": "direct"
     },
     {
-      "id": "p26_box_5_2-p26_box_6_0",
+      "id": "p26_box_5_2-p26_remaining_questions",
       "from": "p26_box_5_2",
-      "to": "p26_box_10_0",
+      "to": "p26_remaining_questions",
       "source": "direct"
     },
     {
@@ -571,6 +585,12 @@
     {
       "id": "p26_box_8_2-p26_box_10_0",
       "from": "p26_box_8_2",
+      "to": "p26_box_10_0",
+      "source": "direct"
+    },
+    {
+      "id": "p26_remaining_questions-p26_box_10_0",
+      "from": "p26_remaining_questions",
       "to": "p26_box_10_0",
       "source": "direct"
     }
