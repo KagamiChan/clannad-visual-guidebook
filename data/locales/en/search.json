@@ -4160,7 +4160,7 @@
       "text": "Playing a prank on Fuko (7)",
       "sectionTitle": "Fuko Master",
       "routeLabel": "Special Events",
-      "haystack": "playing a prank on fuko (7) fuko master special events branch today, if you choose  switch the person she's talking to  returns you to the menu, and you can’t complete this prank today. today’s special prank is  feed her sanae-san's bread , and completing it once maxes it out. if the april 28 prank menu was not entered  the prank option menu , the story goes directly to  scene.\ntoday,  put her around somewhere  whether it is already complete or not, this choice plays the scene in akio’s room. if it is already complete, you do not return to the menu. completing all four regular pranks earns the title “fuko user”. the april 29 parallel prank menu. failed options return here; feeding fuuko sanae’s bread is the day’s special prank. make her drink juice with her nose 让风子用鼻子喝果汁 advances / levels up unless already max; returns to this menu at max put her around somewhere 把风子带到别处去 advance / level up switch the person she's talking to 找人来装扮自己 fails; returns to this menu switch the carving she's holding 偷换掉风子怀里的雕刻 feed her sanae-san's bread 给她吃早苗的面包 special prank (bread)"
+      "haystack": "playing a prank on fuko (7) fuko master special events branch today, choosing  switch the person she's talking to  returns you to the menu, and you can’t complete this prank today. today’s special prank is  feed her sanae-san's bread , and completing it once maxes it out. if the april 28 prank menu was not entered , the story goes directly to  feed her sanae-san's bread  scene.\ntoday, choosing  put her around somewhere  always plays the scene in akio’s room. if that prank is already complete, you won’t return to the menu. completing all four regular pranks earns the title “fuko user”. the april 29 parallel prank menu. failed options return here; feeding fuuko sanae’s bread is the day’s special prank. make her drink juice with her nose 让风子用鼻子喝果汁 advances / levels up unless already max; returns to this menu at max put her around somewhere 把风子带到别处去 advance / level up switch the person she's talking to 找人来装扮自己 fails; returns to this menu switch the carving she's holding 偷换掉风子怀里的雕刻 feed her sanae-san's bread 给她吃早苗的面包 special prank (bread)"
     },
     {
       "sectionId": "events/48",
@@ -4224,7 +4224,7 @@
       "text": "Has “Fuko User” and chose the nose prank on April 27",
       "sectionTitle": "Fuko Master",
       "routeLabel": "Special Events",
-      "haystack": "has “fuko user” and chose the nose prank on april 27 fuko master special events condition the four regular pranks are  make her drink juice with her nose ,  put her around somewhere  switch the person she's talking to  switch the carving she's holding , to master level to earn the title “fuko user.” to become a “fuko master,” you must also play the nose prank on april 27, then choose “massage her nose” on april 30 while you hold the fuko user title. on the 30th, at the branch  an exhausted fuko  choose  massage her nose , triggering the final hidden prank and becoming “fuko master”."
+      "haystack": "has “fuko user” and chose the nose prank on april 27 fuko master special events condition master all four regular pranks:  make her drink juice with her nose ,  put her around somewhere ,  switch the person she's talking to , and  switch the carving she's holding . this earns the title “fuko user.” to become a “fuko master,” play the nose prank on april 27, then choose “massage her nose” on april 30 while you hold the fuko user title. on the 30th, at the branch  an exhausted fuko  choose  massage her nose , triggering the final hidden prank and becoming “fuko master”."
     },
     {
       "sectionId": "events/48",
@@ -5573,10 +5573,10 @@
     {
       "sectionId": "fuuko/43",
       "nodeId": "p43_box_9_1",
-      "text": "Fuko Master (6)",
+      "text": "Fuko Master (6) opportunity",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Fuko Ibuki",
-      "haystack": "fuko master (6) april 26th~may 11th fuko ibuki choice"
+      "haystack": "fuko master (6) opportunity april 26th~may 11th fuko ibuki choice"
     },
     {
       "sectionId": "fuuko/43",
@@ -6112,7 +6112,7 @@
       "text": "23rd: spotted Fuko in the hall",
       "sectionTitle": "Fuko",
       "routeLabel": "Fuko Ibuki",
-      "haystack": "23rd: spotted fuko in the hall fuko fuko ibuki condition if, at the branch on the 24th,  tomoya faces a tearful nagisa , choose  embrace her  (starting a relationship with nagisa), fuko’s good ending is the best ending available (see common route, note 4 for april 24). you have only two possible hallway encounters, on april 23 and 24. on the 23rd,  spotting fuko in the hallway ; on the 24th,  afternoon: running into fuko again in the hall ). at least once in those two encounters, choose  call out to it  at least once to reach fuko’s good ending. if you never call out to her, you get her bad ending.\nif, at the choice on the 24th,  stay like this  (you didn’t start dating nagisa), fuko’s true ending is available (at the branch in fuko’s chapter  the school building at night (1)  choose  can i kiss you ). in this case you can meet fuko in the school hallway up to three times, on april 23, 24, and 25. at least once in those three encounters, choose  to reach fuko's true ending or good ending. call out to it 叫住她 do nothing 不管她"
+      "haystack": "23rd: spotted fuko in the hall fuko fuko ibuki condition if, at the branch on the 24th,  tomoya faces a tearful nagisa , choose  embrace her  (starting a relationship with nagisa), fuko’s good ending is the best ending available (see common route, note 4 for april 24). you have only two possible hallway encounters, on april 23 and 24. on the 23rd,  spotting fuko in the hallway ; on the 24th,  afternoon: running into fuko again in the hall . in those two encounters, choose  call out to it  at least once to keep fuko’s good ending available. if you never call out to her, you get her bad ending.\nif, at the choice on the 24th,  tomoya faces a tearful nagisa , choose  stay like this  (you didn’t start dating nagisa), fuko’s true ending is available (at the branch in fuko’s chapter  the dorm at night (1)  choose  can i kiss you ). in this case you can meet fuko in the school hallway up to three times, on april 23, 24, and 25. at least once in those three encounters, choose  to reach fuko's true ending or good ending. call out to it 叫住她 do nothing 不管她"
     },
     {
       "sectionId": "fuuko/46",
@@ -6649,6 +6649,14 @@
       "sectionTitle": "April 25th~April 29th",
       "routeLabel": "Gunfight Game / Amateur Baseball",
       "haystack": "no april 25th~april 29th gunfight game / amateur baseball branch"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_9_0",
+      "text": "Tomoyo did not take part",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "tomoyo did not take part april 25th~april 29th gunfight game / amateur baseball branch"
     },
     {
       "sectionId": "gunfight/59",
@@ -7528,7 +7536,7 @@
       "text": "Affection above 5",
       "sectionTitle": "April 20th~Kotomi",
       "routeLabel": "Kotomi Ichinose",
-      "haystack": "affection above 5 april 20th~kotomi kotomi ichinose condition kotomi’s route has seven opportunities to raise her affection. on the 15th or 16th, at  library: a strange girl invites you to share her lunch  choose  eat  (only one of the two can occur). on the 19th, at  spotting kotomi going into a bookstore  follow her into the bookstore , at the branch  leaving the bookstore with kotomi  offer to walk her home ; on the 20th, at the branch  an invitation to read  read . on the 21st, at  something’s bothering kotomi  tease her a bit ; on the 29th, at  plans for the day off  go outside ; today, at  a day off together  confess .\nthis check uses the affection value after the confession's +1; the confession itself counts among the seven opportunities, so there is no “confession does not count” exception."
+      "haystack": "affection above 5 april 20th~kotomi kotomi ichinose condition kotomi’s route has seven opportunities to raise her affection. on the 15th or 16th, at  library: a strange girl invites you to share her lunch  choose  eat  (only one of the two can occur). on the 19th, at  spotting kotomi going into a bookstore  follow her into the bookstore , at the branch  leaving the bookstore with kotomi  offer to walk her home ; on the 20th, at the branch  an invitation to read  read . that invitation appears only if you first choose “ask if it’s all right to stay” on april 20. on the 21st, at  something’s bothering kotomi  tease her a bit ; on the 29th, at  plans for the day off  go outside ; today, at  a day off together  confess .\nthis check uses the affection value after the confession's +1; the confession itself counts among the seven opportunities, so there is no “confession does not count” exception."
     },
     {
       "sectionId": "kotomi/40",
@@ -7744,7 +7752,7 @@
       "text": "Why you like Misae (1)",
       "sectionTitle": "April 21",
       "routeLabel": "Misae Sagara",
-      "haystack": "why you like misae (1) april 21 misae sagara branch why you like misae (1–3) tomoya visits misae’s room again, determined to face his feelings. these three successive menus draw from five different options.  how you scold ,  how you have a high power level  how you're kind  how you worry  how your futon smells nice . although the chart shows it differently, at  why you like misae (1)  and  what i like about misae (2)  chose  or , the remaining choices appear instead of an immediate bad ending. at the next choice, the option you picked previously is  take their places in order. to pass all three branches, choose in sequence:  to reach misae’s good ending. otherwise, you reach the bad ending after the third choice. how you scold 严厉 how you're kind 温柔 how you have a high power level 战斗力很高"
+      "haystack": "why you like misae (1) april 21 misae sagara branch why you like misae (1–3) tomoya visits misae’s room again, determined to face his feelings. these three successive menus draw from five different options.  how you scold ,  how you have a high power level  how you're kind  how you worry  how your futon smells nice . at  why you like misae (1)  or  what i like about misae (2) , a wrong answer such as  how you have a high power level  or  how you're kind  still leads to the remaining menus. each new menu removes your previous answer and adds one option:  how you worry  in the second menu and  how your futon smells nice  in the third. to reach misae’s good ending, choose in sequence:  to reach misae’s good ending. otherwise, you reach the bad ending after the third choice. how you scold 严厉 how you're kind 温柔 how you have a high power level 战斗力很高"
     },
     {
       "sectionId": "misae/26",
@@ -11312,7 +11320,7 @@
       "text": "A strange girl invites you to share her lunch",
       "sectionTitle": "April 15",
       "routeLabel": "Common Route",
-      "haystack": "a strange girl invites you to share her lunch april 15 common route branch library: a strange girl invites you to share her lunch kotomi’s route is the only one in clannad with an affection score. each correct choice raises it by one. a low score adds choices later in the story that can lead to a bad ending. kotomi's affection rises by 1 eat 吃 refuse 不吃"
+      "haystack": "a strange girl invites you to share her lunch april 15 common route branch library: a strange girl invites you to share her lunch kotomi’s route tracks affection. the choices listed on p42 each add one point. a low score can open choices that lead to a bad ending. kotomi's affection rises by 1 eat 吃 refuse 不吃"
     },
     {
       "sectionId": "public/2",
@@ -12784,7 +12792,7 @@
       "text": "Sunohara challenges Tomoyo (round 4)",
       "sectionTitle": "April 17",
       "routeLabel": "Common Route",
-      "haystack": "sunohara challenges tomoyo (round 4) april 17 common route branch sunohara challenges tomoyo despite taking a beating, sunohara still insists tomoyo is strong because she’s a guy. to prove his theory, he enlists tomoya after class and challenges tomoyo for the third time… tomoyo becomes a potential basketball teammate and takes part in the fake girlfriend event. she may appear in yukine’s charm, the gym storage room event and graduation. required for amateur baseball. of sunohara's three challenges to tomoyo on the morning of the 17th, only the third choice matters. if you choose  do nothing  takes you off tomoyo’s route. follow him 跟着他去 do nothing 不去管他"
+      "haystack": "sunohara challenges tomoyo (round 4) april 17 common route branch sunohara challenges tomoyo despite taking a beating, sunohara still insists tomoyo is strong because she’s a guy. to prove his theory, he enlists tomoya after class and challenges tomoyo for the third time… tomoyo becomes a potential basketball teammate and may take part in the fake girlfriend event. she may appear in yukine’s charm, the gym storage room event and graduation. required for amateur baseball. of sunohara’s three morning challenges on april 17, the third determines whether you stay on tomoyo’s route. the earlier choices still change the scenes. choosing  do nothing  takes you off tomoyo’s route. follow him 跟着他去 do nothing 不去管他"
     },
     {
       "sectionId": "public/5",
@@ -13024,7 +13032,7 @@
       "text": "Waiting for Furukawa to finish classroom duty",
       "sectionTitle": "April 17",
       "routeLabel": "Common Route",
-      "haystack": "waiting for furukawa to finish classroom duty april 17 common route branch meeting fuko (already on her route) after waiting a long time for furukawa to finish her classroom duties, tomoya goes looking for her. he opens the door next door and finds a girl he has never seen before, sitting alone by the window, intent on carving a piece of wood. fuko may take part in the 64-hit combo, yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. to enter fuko master, you must choose  if, at the choice on the 16th,  furukawa restarts the drama club , choose  help , this is how you meet fuko. over the next three choices, first choose to go out and  look for her ,  look in the class next door  talk to her  (staying on fuko's route) to have a chance to meet her on the 18th. even on her route, tomoya still does not know her name at this point. go look for her look in the class next door talk to her 出去找找她 keep waiting 继续等下去"
+      "haystack": "waiting for furukawa to finish classroom duty april 17 common route branch meeting fuko (already on her route) after waiting a long time for furukawa to finish her classroom duties, tomoya goes looking for her. he opens the door next door and finds a girl he has never seen before, sitting alone by the window, intent on carving a piece of wood. fuko may take part in the 64-hit combo, yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. follow these choices to keep the fuko master event available. if, at the choice on the 16th,  furukawa restarts the drama club , choose  help , this is how you meet fuko. over the next three choices, first choose to go out and  look for her ,  look in the class next door  talk to her  (staying on fuko's route) to have a chance to meet her on the 18th. even on her route, tomoya still does not know her name at this point. go look for her look in the class next door talk to her 出去找找她 keep waiting 继续等下去"
     },
     {
       "sectionId": "public/5",
@@ -13096,7 +13104,7 @@
       "text": "Tomoya is alone after school",
       "sectionTitle": "April 17",
       "routeLabel": "Common Route",
-      "haystack": "tomoya is alone after school april 17 common route branch meeting fuko (off fuko's route) sunohara still hasn’t recovered from the shock, so tomoya spends the afternoon on his own. he steps into what he thinks is an empty classroom in the old building. by the window, a girl sits alone, intent on carving a piece of wood. fuko takes part in more events than anyone else in clannad. apart from kotomi's affection, every special event involves her. meeting her on the 18th is what makes those appearances possible. fuko may take part in the 64-hit combo, yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. to enter fuko master, you must choose  you can meet fuko on the 17th whether or not you helped nagisa restart the drama club on the 16th.\nif, at the branch on the 16th,  furukawa restarts the drama club  choose to let her do it on her own, or if that choice never appeared (meaning you entered neither fuko’s nor nagisa’s route), then in the following three consecutive choices on the afternoon of the 17th, choose  waste time inside school ,  sleep  talk to her  and you still have a chance to meet fuko on the 18th. in this version, unlike the one on her route, meeting her will not open her character story. waste time inside school sleep talk to her 在校内闲逛 waste time outside school 在校外闲逛"
+      "haystack": "tomoya is alone after school april 17 common route branch meeting fuko (off fuko's route) sunohara still hasn’t recovered from the shock, so tomoya spends the afternoon on his own. he steps into what he thinks is an empty classroom in the old building. by the window, a girl sits alone, intent on carving a piece of wood. meeting fuko on april 18 is a prerequisite for her appearances in several later events. fuko may take part in the 64-hit combo, yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. follow these choices to keep the fuko master event available. you can meet fuko on the 17th whether or not you helped nagisa restart the drama club on the 16th.\nif, at the branch on the 16th,  furukawa restarts the drama club  choose to let her do it on her own, or if that choice never appeared (meaning you entered neither fuko’s nor nagisa’s route), then in the following three consecutive choices on the afternoon of the 17th, choose  waste time inside school ,  sleep  talk to her  and you still have a chance to meet fuko on the 18th. in this version, unlike the one on her route, meeting her will not open her character story. waste time inside school sleep talk to her 在校内闲逛 waste time outside school 在校外闲逛"
     },
     {
       "sectionId": "public/5",
@@ -13392,7 +13400,7 @@
       "text": "Look for Sunohara",
       "sectionTitle": "April 18",
       "routeLabel": "Common Route",
-      "haystack": "look for sunohara april 18 common route branch sunohara has disappeared. tomoya ducks out of class to dodge the teacher’s questions, then immediately gives up the idea of looking for him. fuko may take part in the 64-hit combo, yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. to enter fuko master, you must choose  which options appear here, and how many, depends on your earlier choices. if you are on kotomi's route, you see  the library ,  return to the classroom  as the two options. if you spoke to fuko on the 17th, you’ll see  an empty classroom  as the two options. if both conditions above are met, you’ll see  are the three options. if none of the above applies, this menu does not appear. check the preceding condition.\nchoose  to stay on kotomi's route, leave fuko's route and miss meeting fuko. any other choice takes you off kotomi's route. choose  and at the later branch choose  watch a little longer  to meet fuko. choose  takes you off both kotomi's and fuko's routes. an empty classroom the library 图书馆 return to the classroom 回教室去 空教室"
+      "haystack": "look for sunohara april 18 common route branch sunohara has disappeared. tomoya ducks out of class to dodge the teacher’s questions, then immediately gives up the idea of looking for him. fuko may take part in the 64-hit combo, yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. follow these choices to keep the fuko master event available. which options appear here, and how many, depends on your earlier choices. if you are on kotomi's route, you see  the library ,  return to the classroom  as the two options. if you spoke to fuko on the 17th, you’ll see  an empty classroom  as the two options. if both conditions above are met, you’ll see  are the three options. if none of the above applies, this menu does not appear. check the preceding condition.\nchoose  to stay on kotomi's route, leave fuko's route and miss meeting fuko. any other choice takes you off kotomi's route. choose  and at the later branch choose  watch a little longer  to meet fuko. choose  takes you off both kotomi's and fuko's routes. an empty classroom the library 图书馆 return to the classroom 回教室去 空教室"
     },
     {
       "sectionId": "public/7",
@@ -13704,7 +13712,7 @@
       "text": "Trying to get Kotomi’s attention",
       "sectionTitle": "April 18",
       "routeLabel": "Common Route",
-      "haystack": "trying to get kotomi’s attention april 18 common route branch kotomi is so absorbed in her book that she has no idea what is going on around her. here, you must choose  call her name  or wait until it’s the only option left to proceed. if you choose  turn a page  or  poke her cheek  returns you to this branch after a short scene. the option you just picked disappears, leaving two. if you still don’t choose , you return here once more. only one option remains, so the game takes it automatically without showing the menu. turn a page 翻动书页 call her name 叫她名字 poke her cheek 戳她脸蛋"
+      "haystack": "trying to get kotomi’s attention april 18 common route branch kotomi is so absorbed in her book that she has no idea what is going on around her. here, you must choose  call her name  or wait until it’s the only option left to proceed. choosing  turn a page  or  poke her cheek  returns you to this branch after a short scene. the option you just picked disappears, leaving two. if you still don’t choose , you return here once more. only one option remains, so the game takes it automatically without showing the menu. turn a page 翻动书页 call her name 叫她名字 poke her cheek 戳她脸蛋"
     },
     {
       "sectionId": "public/7",
@@ -14381,26 +14389,26 @@
     {
       "sectionId": "tomoyo/27",
       "nodeId": "p29_box_13_0",
-      "text": "April 18: entrance to Misae’s cat event",
+      "text": "Found Misae’s cat on April 20",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "april 18: entrance to misae’s cat event april 25th~may 11th tomoyo sakagami condition talk to her 向她搭话 watch as she leaves 目送她离去"
+      "haystack": "found misae’s cat on april 20 april 25th~may 11th tomoyo sakagami condition"
     },
     {
       "sectionId": "tomoyo/27",
       "nodeId": "p29_box_14_0",
-      "text": "Talk to her",
+      "text": "Yes",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "talk to her april 25th~may 11th tomoyo sakagami branch 向她搭话 watch as she leaves 目送她离去"
+      "haystack": "yes april 25th~may 11th tomoyo sakagami branch"
     },
     {
       "sectionId": "tomoyo/27",
       "nodeId": "p29_box_14_1",
-      "text": "Watch as she leaves",
+      "text": "No",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "watch as she leaves april 25th~may 11th tomoyo sakagami branch not triggered talk to her 向她搭话 目送她离去"
+      "haystack": "no april 25th~may 11th tomoyo sakagami branch not triggered"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14408,7 +14416,7 @@
       "text": "Help Misae find her cat",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "help misae find her cat april 25th~may 11th tomoyo sakagami branch misae’s cat is missing and she asks tomoya to help find it. meanwhile tomoyo, finally free from work, is waiting beside him. if you previously finished misae's route with her good ending and, at the choice on the 18th,  meeting misae in the dorm hallway , choose  talk to her , this choice appears. choose  help  to obtain misae's orb of light. help 帮忙 refuse 拒绝"
+      "haystack": "help misae find her cat april 25th~may 11th tomoyo sakagami branch misae’s cat is missing and she asks tomoya to help find it. meanwhile tomoyo, finally free from work, is waiting beside him. this choice appears if you found misae's cat on april 20. on april 18, choose  talk to her  at  meeting misae in the dorm hallway . completing the april 20 yoshino job bypasses the visit. choose  help  to obtain misae's orb of light if you previously finished her route with the good ending. help 帮忙 refuse 拒绝"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14429,10 +14437,10 @@
     {
       "sectionId": "tomoyo/27",
       "nodeId": "p29_box_17_0",
-      "text": "Previously completed Misae’s route",
+      "text": "Previously completed Misae’s route with her Good Ending",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "previously completed misae’s route april 25th~may 11th tomoyo sakagami condition"
+      "haystack": "previously completed misae’s route with her good ending april 25th~may 11th tomoyo sakagami condition"
     },
     {
       "sectionId": "tomoyo/27",

@@ -1023,24 +1023,24 @@
             "textId": "node.p29_box_15_0.comment.token.0"
           },
           {
-            "color": "blue",
+            "color": "red",
             "textId": "node.p29_box_15_0.comment.token.1",
             "ref": {
               "kind": "node",
               "sectionId": "public/7",
-              "nodeId": "p8_box_12_0"
+              "nodeId": "p8_box_13_0"
             }
           },
           {
             "textId": "node.p29_box_15_0.comment.token.2"
           },
           {
-            "color": "red",
+            "color": "blue",
             "textId": "node.p29_box_15_0.comment.token.3",
             "ref": {
               "kind": "node",
               "sectionId": "public/7",
-              "nodeId": "p8_box_13_0"
+              "nodeId": "p8_box_12_0"
             }
           },
           {
@@ -1115,7 +1115,7 @@
       "asideNoteIds": [],
       "conditionRef": {
         "sectionId": "misae/26",
-        "nodeId": "p26_box_10_0"
+        "nodeId": "p26_box_9_0"
       }
     },
     {

@@ -88,6 +88,7 @@ export function buildCfg(scene) {
           kind: 'jump',
           line: item.line,
           scene: item.scene,
+          label: item.label,
           unknown: item.unknown || null,
           succ: [],
         })

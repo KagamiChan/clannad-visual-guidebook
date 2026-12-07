@@ -505,14 +505,19 @@ export function traverse(model, sceneKey, startId, options = {}) {
           result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'jump-target-scene-not-parsed' })
           break
         }
-        result.scenes.push({ sceneKey: node.scene, label: 'IN', fromScene: currentScene, line: node.line })
-        if (stopScenes?.has(node.scene)) break
-        const targetId = target.cfg.labels.get('IN') ?? target.cfg.entryId
+        const label = node.label ?? 'IN'
+        const targetId = target.cfg.labels.get(label) ?? (node.label ? null : target.cfg.entryId)
         if (targetId == null) {
-          result.gaps.push({ sceneKey: node.scene, line: null, reason: 'jump-target-entry-missing' })
-        } else {
-          stack.push({ sceneKey: node.scene, id: targetId })
+          result.gaps.push({
+            sceneKey: node.scene,
+            line: null,
+            reason: node.label ? 'jump-target-label-missing' : 'jump-target-entry-missing',
+          })
+          break
         }
+        result.scenes.push({ sceneKey: node.scene, label, fromScene: currentScene, line: node.line })
+        if (stopScenes?.has(node.scene)) break
+        stack.push({ sceneKey: node.scene, id: targetId })
         break
       }
       case 'farcall': {
@@ -729,109 +734,107 @@ export function runChecks(model, options = {}) {
       const result = traverseChoice(menu.sceneKey, entryId)
       const gap = firstGap(result)
 
-      // Guide -> script: every direct guide edge from this option to an
-      // anchored menu site must be structurally reachable.
+      // A guide node can represent corresponding menus in multiple scenes.
+      // For each source occurrence, its path must reach a witness of the target node.
       for (const targetId of model.guideOut.get(choice.nodeId) || []) {
         const anchors = (model.nodeAnchors.get(targetId) || []).filter(
-          (anchor) => anchor.kind === 'menu-parent' || anchor.kind === 'menu-choice',
+          (anchor) =>
+            (anchor.kind === 'menu-parent' || anchor.kind === 'menu-choice') &&
+            (anchor.sceneKey !== menu.sceneKey || anchor.line !== menu.menuLine),
         )
         if (!anchors.length) continue
-        for (const anchor of anchors) {
-          if (anchor.sceneKey === menu.sceneKey && anchor.line === menu.menuLine) continue
-          stats.guideToScript.applicable++
-          const reached = result.menus.some(
-            (item) => item.sceneKey === anchor.sceneKey && item.line === anchor.line,
-          )
-          if (reached) {
-            stats.guideToScript.matched++
-            continue
-          }
-          if (gap) {
-            stats.guideToScript.gaps++
-            finding('EVIDENCE_GAP', 'GUIDE_EDGE_TRAVERSAL_INCOMPLETE', {
-              menuId: menu.id,
-              from: choice.nodeId,
-              to: targetId,
-              scene: gap.sceneKey || menu.scene,
-              line: gap.line ?? menu.menuLine,
-              reason: gap.reason,
-              branch: choice.index,
-            })
-            continue
-          }
-          if (result.menus.length) {
-            const intervening = result.menus[0]
-            stats.guideToScript.gaps++
-            finding('EVIDENCE_GAP', 'GUIDE_EDGE_INTERVENING_MENU', {
-              menuId: menu.id,
-              from: choice.nodeId,
-              to: targetId,
-              scene: intervening.sceneKey,
-              line: intervening.line,
-              reason: 'menu-before-target',
-              branch: choice.index,
-            })
-            continue
-          }
-          const sourceSection = sectionForNode(model, choice.nodeId)
-          const targetSection = sectionForNode(model, targetId)
-          if (sourceSection && targetSection && sourceSection !== targetSection) {
-            stats.guideToScript.gaps++
-            finding('EVIDENCE_GAP', 'GUIDE_EDGE_CROSS_SECTION', {
-              menuId: menu.id,
-              from: choice.nodeId,
-              to: targetId,
-              scene: menu.scene,
-              line: menu.menuLine,
-              branch: choice.index,
-              reason: 'target-lives-in-another-guide-occurrence',
-            })
-            continue
-          }
-          if (result.calls > 0) {
-            stats.guideToScript.gaps++
-            finding('EVIDENCE_GAP', 'GUIDE_EDGE_CALL_CONTINUATION', {
-              menuId: menu.id,
-              from: choice.nodeId,
-              to: targetId,
-              scene: menu.scene,
-              line: menu.menuLine,
-              branch: choice.index,
-              calls: result.calls,
-              reason: 'farcall-continuation-not-exhaustive',
-            })
-            continue
-          }
-          if (result.terminals.length) {
-            const terminal = result.terminals[0]
-            stats.guideToScript.gaps++
-            finding('EVIDENCE_GAP', 'GUIDE_EDGE_SCENE_END', {
-              menuId: menu.id,
-              from: choice.nodeId,
-              to: targetId,
-              scene: terminal.sceneKey || menu.scene,
-              line: terminal.line ?? menu.menuLine,
-              branch: choice.index,
-              reason:
-                terminal.kind === 'title-menu'
-                  ? 'title-menu-termination'
-                  : 'scene-end-without-known-continuation',
-            })
-            continue
-          }
-          stats.guideToScript.unreachable++
-          finding('ERROR', 'UNREACHABLE_EDGE', {
+        stats.guideToScript.applicable++
+        const reached = anchors.some((anchor) =>
+          result.menus.some((item) => item.sceneKey === anchor.sceneKey && item.line === anchor.line),
+        )
+        if (reached) {
+          stats.guideToScript.matched++
+          continue
+        }
+        if (gap) {
+          stats.guideToScript.gaps++
+          finding('EVIDENCE_GAP', 'GUIDE_EDGE_TRAVERSAL_INCOMPLETE', {
             menuId: menu.id,
-            sectionId: sectionForMenu(model, menu),
+            from: choice.nodeId,
+            to: targetId,
+            scene: gap.sceneKey || menu.scene,
+            line: gap.line ?? menu.menuLine,
+            reason: gap.reason,
+            branch: choice.index,
+          })
+          continue
+        }
+        if (result.menus.length) {
+          const intervening = result.menus[0]
+          stats.guideToScript.gaps++
+          finding('EVIDENCE_GAP', 'GUIDE_EDGE_INTERVENING_MENU', {
+            menuId: menu.id,
+            from: choice.nodeId,
+            to: targetId,
+            scene: intervening.sceneKey,
+            line: intervening.line,
+            reason: 'menu-before-target',
+            branch: choice.index,
+          })
+          continue
+        }
+        const sourceSection = sectionForNode(model, choice.nodeId)
+        const targetSection = sectionForNode(model, targetId)
+        if (sourceSection && targetSection && sourceSection !== targetSection) {
+          stats.guideToScript.gaps++
+          finding('EVIDENCE_GAP', 'GUIDE_EDGE_CROSS_SECTION', {
+            menuId: menu.id,
             from: choice.nodeId,
             to: targetId,
             scene: menu.scene,
             line: menu.menuLine,
-            index: choice.index,
-            targetScene: anchor.sceneKey,
-            targetLine: anchor.line,
+            branch: choice.index,
+            reason: 'target-lives-in-another-guide-occurrence',
           })
+          continue
         }
+        if (result.calls > 0) {
+          stats.guideToScript.gaps++
+          finding('EVIDENCE_GAP', 'GUIDE_EDGE_CALL_CONTINUATION', {
+            menuId: menu.id,
+            from: choice.nodeId,
+            to: targetId,
+            scene: menu.scene,
+            line: menu.menuLine,
+            branch: choice.index,
+            calls: result.calls,
+            reason: 'farcall-continuation-not-exhaustive',
+          })
+          continue
+        }
+        if (result.terminals.length) {
+          const terminal = result.terminals[0]
+          stats.guideToScript.gaps++
+          finding('EVIDENCE_GAP', 'GUIDE_EDGE_SCENE_END', {
+            menuId: menu.id,
+            from: choice.nodeId,
+            to: targetId,
+            scene: terminal.sceneKey || menu.scene,
+            line: terminal.line ?? menu.menuLine,
+            branch: choice.index,
+            reason:
+              terminal.kind === 'title-menu'
+                ? 'title-menu-termination'
+                : 'scene-end-without-known-continuation',
+          })
+          continue
+        }
+        stats.guideToScript.unreachable++
+        finding('ERROR', 'UNREACHABLE_EDGE', {
+          menuId: menu.id,
+          sectionId: sectionForMenu(model, menu),
+          from: choice.nodeId,
+          to: targetId,
+          scene: menu.scene,
+          line: menu.menuLine,
+          index: choice.index,
+          targetSites: anchors.map((anchor) => siteKey(anchor.sceneKey, anchor.line)),
+        })
       }
 
       // Script -> guide: a deterministic first menu successor must be reachable

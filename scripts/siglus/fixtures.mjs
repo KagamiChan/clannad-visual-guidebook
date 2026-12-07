@@ -64,7 +64,7 @@ function check(failures, condition, message) {
   if (!condition) failures.push(message)
 }
 
-// Fixture 1: normal SELMSG bijection plus a literal cross-scene JUMP successor.
+// Fixture 1: normal SELMSG bijection plus default and numbered cross-scene JUMP successors.
 function fixtureNormalMenu() {
   const failures = []
   const sources = {
@@ -74,13 +74,15 @@ idx=SELMSG(
 @mes_sel(10000002, ,[opt])
 )
 IF(idx==0){
-JUMP(seen0102)
+JUMP(seen0102,04)
 }
 ELSEIF(idx==1){
 JUMP(seen0103)
 }
 `,
     'seen0102.ss': `#IN
+JUMP(seen0103)
+#Z04
 idx=SELMSG(
 @mes_sel(20000001, ,[opt]),
 @mes_sel(20000002, ,[opt])
@@ -113,10 +115,10 @@ ELSEIF(idx==1){
           choices: [choice('a0', '10000001', 0), choice('a1', '10000002', 1)],
         }),
         menu({
-          id: '1:p2:0102:2',
+          id: '1:p2:0102:4',
           parentId: 'p2',
           scene: 'seen0102.ss',
-          menuLine: 2,
+          menuLine: 4,
           choices: [choice('b0', '20000001', 0), choice('b1', '20000002', 1)],
         }),
         menu({
@@ -167,6 +169,28 @@ ELSEIF(idx==1){
   check(failures, result.stats.menus.matchedOccurrences === 3, 'normal menu: expected 3 matched menus')
   check(failures, result.stats.guideToScript.matched === 2, 'normal menu: expected 2 guide-to-script matches')
   check(failures, result.stats.scriptToGuide.matched === 2, 'normal menu: expected 2 script-to-guide matches')
+  const missingScenes = scenesFrom({ ...sources, 'seen0102.ss': sources['seen0102.ss'].replace('#Z04', '#Z00') })
+  const missing = prepareModel({ pages, sections, scenes: missingScenes })
+  const missingCfg = missingScenes.get('0101').cfg
+  const missingTrace = traverse(missing, '0101', missingCfg.nodes.find((item) => item.kind === 'jump').id)
+  check(
+    failures,
+    missingTrace.gaps.some((item) => item.reason === 'jump-target-label-missing') && !missingTrace.menus.length,
+    'normal menu: a missing numbered label must not fall back to the default entry',
+  )
+  const alternate = {
+    ...pages[0].menus[1],
+    id: '1:p2:0104:4',
+    scriptMenuId: '0104:4',
+    scene: 'seen0104.ss',
+  }
+  const shared = run(prepareModel({
+    pages: [{ ...pages[0], menus: [...pages[0].menus, alternate] }],
+    sections,
+    scenes: scenesFrom({ ...sources, 'seen0104.ss': sources['seen0102.ss'] }),
+  }), { section: 'fixture/1' })
+  check(failures, shared.counts.EVIDENCE_GAP === 0, 'normal menu: one corresponding script site is enough for a shared guide card')
+  check(failures, shared.stats.guideToScript.matched === 2, 'normal menu: shared menu sites must not double count a guide edge')
   return { name: 'normal SELMSG menu + cross-scene JUMP', failures, result }
 }
 

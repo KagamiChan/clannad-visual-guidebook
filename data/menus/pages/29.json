@@ -94,30 +94,30 @@
       "scriptNoteId": null
     },
     "p29_box_14_0": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 29,
-      "scene": "seen0418.ss",
-      "line": 637,
-      "serial": "00031770",
-      "index": 0,
-      "parentId": "p29_box_13_0",
-      "menuId": "29:p29_box_13_0:0418:636",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
-      "scriptNoteId": "node.p29_box_14_0.scriptNote"
+      "scriptNoteId": null
     },
     "p29_box_14_1": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 29,
-      "scene": "seen0418.ss",
-      "line": 638,
-      "serial": "00031780",
-      "index": 1,
-      "parentId": "p29_box_13_0",
-      "menuId": "29:p29_box_13_0:0418:636",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
-      "scriptNoteId": "node.p29_box_14_1.scriptNote"
+      "scriptNoteId": null
     },
     "p29_box_15_0": {
       "status": "author-only",
@@ -437,36 +437,6 @@
           "index": 1,
           "extra": false,
           "textId": "menu.29:p29_box_1_0:2506:432.choice.05059020.text",
-          "outcome": null
-        }
-      ]
-    },
-    {
-      "id": "29:p29_box_13_0:0418:636",
-      "scriptMenuId": "0418:636",
-      "page": 29,
-      "parentId": "p29_box_13_0",
-      "scene": "seen0418.ss",
-      "menuLine": 636,
-      "role": "historical-reference",
-      "noteId": null,
-      "variantNoteId": null,
-      "variants": null,
-      "choices": [
-        {
-          "nodeId": "p29_box_14_0",
-          "serial": "00031770",
-          "index": 0,
-          "extra": false,
-          "textId": "menu.29:p29_box_13_0:0418:636.choice.00031770.text",
-          "outcome": null
-        },
-        {
-          "nodeId": "p29_box_14_1",
-          "serial": "00031780",
-          "index": 1,
-          "extra": false,
-          "textId": "menu.29:p29_box_13_0:0418:636.choice.00031780.text",
           "outcome": null
         }
       ]

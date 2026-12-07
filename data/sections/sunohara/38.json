@@ -34,12 +34,11 @@
         {
           "kind": "gotopage",
           "toPage": 39,
-          "toAnchor": "p39_FAKEGF",
           "line": 20,
           "clickLine": 20,
           "target": {
             "sectionId": "events/39",
-            "nodeId": "p39_box_0_0",
+            "nodeId": "p39_box_0_1",
             "page": 39
           },
           "internal": false
@@ -284,12 +283,11 @@
       "from": "p38_box_1_0",
       "kind": "gotopage",
       "toPage": 39,
-      "toAnchor": "p39_FAKEGF",
       "line": 20,
       "clickLine": 20,
       "target": {
         "sectionId": "events/39",
-        "nodeId": "p39_box_0_0",
+        "nodeId": "p39_box_0_1",
         "page": 39
       }
     }

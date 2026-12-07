@@ -23,7 +23,7 @@ const ELSE_RE = /^\s*else\b/i
 const CLOSE_RE = /^\s*\}/
 const GOTO_RE = /^\s*goto\s+(#[A-Za-z_][A-Za-z0-9_]*)/i
 const GOSUB_RE = /^\s*gosub\b.*?(#[A-Za-z_][A-Za-z0-9_]*)\s*$/i
-const JUMP_RE = /^\s*jump\s*\(\s*"?seen(\d+)"?\s*\)/i
+const JUMP_RE = /^\s*jump\s*\(\s*"?seen(\d+)"?\s*(?:,\s*(\d+))?\s*\)/i
 const JUMP_ANY_RE = /^\s*jump\s*\(\s*(.+?)\s*\)/i
 const FARCALL_RE = /^\s*farcall\s*\(\s*"?seen(\d+)"?\s*(?:,\s*(\d+))?\s*\)/i
 const FARCALL_ANY_RE = /^\s*farcall\s*\(\s*(.+?)\s*\)/i
@@ -262,7 +262,13 @@ function parseStatement(line, lineNo) {
   m = line.match(GOSUB_RE)
   if (m) return { kind: 'gosub', line: lineNo, label: normalizeLabel(m[1]) }
   m = line.match(JUMP_RE)
-  if (m) return { kind: 'jump', line: lineNo, scene: m[1].padStart(4, '0') }
+  if (m)
+    return {
+      kind: 'jump',
+      line: lineNo,
+      scene: m[1].padStart(4, '0'),
+      label: m[2] == null ? null : `Z${m[2].padStart(2, '0')}`,
+    }
   m = line.match(JUMP_ANY_RE)
   if (m)
     return {

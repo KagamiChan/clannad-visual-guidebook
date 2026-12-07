@@ -76,12 +76,11 @@
         {
           "kind": "gotopage",
           "toPage": 33,
-          "toAnchor": "p33_GYM",
           "line": 33,
           "clickLine": 33,
           "target": {
             "sectionId": "events/33",
-            "nodeId": "p33_box_0_0",
+            "nodeId": "p33_box_0_1",
             "page": 33
           },
           "internal": false
@@ -468,12 +467,11 @@
       "from": "p31_box_3_0",
       "kind": "gotopage",
       "toPage": 33,
-      "toAnchor": "p33_GYM",
       "line": 33,
       "clickLine": 33,
       "target": {
         "sectionId": "events/33",
-        "nodeId": "p33_box_0_0",
+        "nodeId": "p33_box_0_1",
         "page": 33
       }
     }
