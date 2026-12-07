@@ -3,10 +3,10 @@
   "lang": "en",
   "page": 43,
   "values": {
-    "node.p43_box_10_0.scriptNote": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
-    "node.p43_box_6_0.scriptNote": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
-    "node.p43_box_6_1.scriptNote": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
-    "node.p43_box_8_1.scriptNote": "If an actual prank was performed on April 24 or 25, the April 26 “Fuko Prank (5)” menu (seen1006) appears first; if no actual prank was done, the path goes directly to April 27. The three non-bad branches in the guide are drawn only to April 27 and do not expand this conditional menu; the official menu in the detail panel is supplementary evidence.",
+    "node.p43_box_10_0.scriptNote": "The April 26 prank selection opens if you reached the prank selection on April 24 or 25. Choose to prank Fuko on April 24 to unlock the April 25 selection too.",
+    "node.p43_box_6_0.scriptNote": "The April 26 prank selection opens if you reached the prank selection on April 24 or 25. Choose to prank Fuko on April 24 to unlock the April 25 selection too.",
+    "node.p43_box_6_1.scriptNote": "The April 26 prank selection opens if you reached the prank selection on April 24 or 25. Choose to prank Fuko on April 24 to unlock the April 25 selection too.",
+    "node.p43_box_8_1.scriptNote": "The April 26 prank selection opens if you reached the prank selection on April 24 or 25. Choose to prank Fuko on April 24 to unlock the April 25 selection too.",
     "menu.43:p43_box_1_0:1426:196.choice.04027960.text": "Forcibly take her along",
     "menu.43:p43_box_1_0:1426:196.choice.04027970.text": "Just leave her here",
     "menu.43:p43_box_12_0:1427:365.choice.04037580.text": "Tell her the truth",
@@ -31,6 +31,7 @@
     "menu.49:p49_box_18_0:1006:52.choice.17001050.text": "Switch the carving she's holding",
     "menu.49:p49_box_18_0:1006:52.choice.17001050.outcome": "Fails; returns to this menu",
     "menu.49:p49_box_18_0:1006:52.choice.04013310.text": "Just leave it",
-    "menu.49:p49_box_18_0:1006:52.choice.04013310.outcome": "Leaves the menu (quit)"
+    "menu.49:p49_box_18_0:1006:52.choice.04013310.outcome": "Leaves the menu (quit)",
+    "node.p43_box_3_0.scriptNote": "This recap checks whether Tomoya started dating Nagisa. If the April 24 prompt was skipped, follow “Stay like this”."
   }
 }

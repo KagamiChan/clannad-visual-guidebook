@@ -136,6 +136,17 @@ for (const [key, gateAt, arm, target, kind] of [
 }
 assert.equal(line('1428', 3217), 'IF(＠２６日は悪戯をした==1){')
 assert.equal(node('1428', 3225, 'farcall').scene, '1008')
+// The April 24 and 25 flags are written before the skill selection.
+reaches('1004', answer('1004', 275, 0), 289, [289, 1493])
+reaches('1004', answer('1004', 275, 1), 1493, [289, 1493])
+assert.equal(line('1004', 289), '＠２４日は悪戯をした=1')
+reaches('1004', node('1004', 289, 'effect').id, 292)
+assert.equal(line('1005', 85), 'IF(＠２４日は悪戯をした==0){')
+const april25 = node('1005', 85, 'if')
+reaches('1005', april25.arms[0].entry, 107, [107, 121])
+reaches('1005', april25.after, 121, [107, 121])
+assert.equal(line('1005', 121), '＠２５日は悪戯をした=1')
+reaches('1005', node('1005', 121, 'effect').id, 125)
 assert.equal(line('1006', 7), 'IF((＠２４日は悪戯をした==0)&&(＠２５日は悪戯をした==0)){')
 const april26 = node('1006', 7, 'if')
 reaches('1006', april26.arms[0].entry, 34, [34, 52])
