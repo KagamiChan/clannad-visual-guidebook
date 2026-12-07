@@ -372,7 +372,7 @@ try {
   await page.goto(url + '/guide/fuuko/main?node=p43_box_6_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.script-note').waitFor()
-  assert.match(await page.locator('.script-note').innerText(), /4月24日/)
+  assert.match(await page.locator('.script-note').innerText(), /4 月 24 日/)
   assert.equal(await page.locator('.game-menu.current').count(), 0)
   assert.equal(await page.locator('.game-menu.referenced').count(), 1)
   assert.match(await page.locator('.game-menu.referenced').innerText(), /相关条件选项/)

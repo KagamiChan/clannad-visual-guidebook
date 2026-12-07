@@ -153,7 +153,7 @@ for (const card of ['p38_box_5_1', 'p38_yoshino_offer_skipped', 'p38_box_7_0', '
 chartNext('sunohara/38', 'p38_box_8_0', 'p38_box_9_0')
 
 // P31: doing the spell opens the event, and skipping it reaches the same
-// subsequent scene. The interlude before the May decisions has no choices.
+// subsequent scene. The interlude before the undated chapter has no choices.
 choice('5424', 176, 0, 344, { stops: [344, 2508] })
 choice('5424', 176, 1, 2508, { stops: [344, 2508] })
 for (const [key, at, target] of [['5424', 2508, '5425'], ['5425', 521, '5426'], ['5426', 1089, '5428'], ['5428', 874, '5430']]) {
@@ -161,6 +161,7 @@ for (const [key, at, target] of [['5424', 2508, '5425'], ['5425', 521, '5426'], 
   assert.equal(node(key, at, 'jump').scene, target)
 }
 trace('5430', scenes.get('5430').cfg.labels.get('Z00'), 2441)
+assert.equal(line('5430', 10), '＠日付表示=＠しない')
 chartNext('yukine/31', 'p31_box_2_0', 'p31_box_3_0')
 chartNext('yukine/31', 'p31_box_2_1', 'p31_box_5_0')
 chartNext('yukine/31', 'p31_box_3_0', 'p31_box_5_0')
@@ -185,17 +186,60 @@ for (const [menu, index, stop, flag, write] of [
 }
 trace('5430', secondMenu.arms[0].entry, 3352, { stops: [3352, 3786] })
 trace('5430', secondMenu.after, 3786, { stops: [3352, 3786] })
-trace('5430', earlyBad.arms[0].entry, 3812, { stops: [3812, 4096] })
+const yukineEarlyFailure = trace('5430', earlyBad.arms[0].entry, 3812, { stops: [3812, 4096] })
+const yukineBad1 = '＠有紀寧シナリオからバッド１'
+const yukineBad2 = '＠有紀寧シナリオからバッド２'
+assert.ok(yukineEarlyFailure.assignments.some(({ line: at }) => line('5430', at) === `${yukineBad1}=1`))
 trace('5430', earlyBad.after, 4096, { stops: [3812, 4096] })
-choice('5430', 4096, 0, 4171, { stops: [4171, 6221] })
+const yukineLateFailure = choice('5430', 4096, 0, 4171, { stops: [4171, 6221] })
+assert.ok(yukineLateFailure.assignments.some(({ line: at }) => line('5430', at) === `${yukineBad2}=1`))
 choice('5430', 4096, 1, 6221, { stops: [4171, 6221] })
 for (const at of [3812, 4171]) assert.equal(node('5430', at, 'jump').scene, '0444')
+trace('0444', scenes.get('0444').cfg.labels.get('Z00'), 27)
+const home = node('0444', 27, 'if')
+assert.equal(line('0444', 27), `IF(${yukineBad1}==1){`)
+assert.equal(line('0444', 31), `ELSEIF(${yukineBad1}==0){`)
+for (const { entry } of home.arms) trace('0444', entry, 69)
+const remembersYukine = node('0444', 69, 'if')
+assert.equal(line('0444', 69), `IF((${yukineBad1}==1)||(${yukineBad2}==1)){`)
+trace('0444', remembersYukine.arms[0].entry, 164)
 node('0444', 164, 'title-menu')
+chartNext('yukine/31', 'p31_box_5_0', 'p31_box_6_0')
+chartNext('yukine/31', 'p31_box_6_0', 'p31_box_7_0', 'p31_box_7_1')
+chartNext('yukine/31', 'p31_box_8_0', 'p31_box_9_0', 'p31_box_9_1')
+chartNext('yukine/31', 'p31_box_10_0', 'p31_box_11_0', 'p31_box_11_1')
 for (const card of ['p31_box_7_1', 'p31_box_9_1', 'p31_box_11_1']) chartNext('yukine/31', card, 'p31_box_13_0')
 chartNext('yukine/31', 'p31_box_7_0', 'p31_box_8_0')
 chartNext('yukine/31', 'p31_box_9_0', 'p31_box_10_0')
 chartNext('yukine/31', 'p31_box_11_0', 'p31_box_12_0')
 chartNext('yukine/31', 'p31_box_12_0', 'p31_box_14_0')
+
+// Yukine's light is recorded before the credits, while the clear is
+// recorded after the epilogue. The separate flag prevents a repeat award.
+const yukineClear = '＠有紀寧シナリオをクリアした'
+const yukineLight = '＠有紀寧の光ゲットした'
+const firstYukineClear = node('5430', 6221, 'if')
+const hasYukineLight = node('5430', 6230, 'if')
+assert.equal(line('5430', 6221), `IF(${yukineClear}==0){`)
+assert.equal(line('5430', 6230), `IF(${yukineLight}==0){`)
+trace('5430', firstYukineClear.arms[0].entry, 6230)
+trace('5430', hasYukineLight.arms[0].entry, 6231, { stops: [6231, 6298] })
+assert.equal(line('5430', 6231), `${yukineLight}=1`)
+assert.equal(line('5430', 6232), '＠光=＠光+1')
+trace('5430', node('5430', 6231, 'effect').id, 6232)
+for (const entry of [firstYukineClear.after, hasYukineLight.after]) {
+  trace('5430', entry, 6298, { stops: [6231, 6232, 6298] })
+}
+trace('5430', node('5430', 6232, 'effect').id, 6298)
+assert.equal(line('5430', 6298), '＠スタッフロール後も続く=1')
+const yukineCredits = node('5430', 6299, 'farcall')
+assert.deepEqual([yukineCredits.scene, yukineCredits.label], ['9999', 'Z00'])
+trace('5430', yukineCredits.succ[0], 6304)
+trace('5430', node('5430', 6304, 'effect').id, 6686)
+assert.equal(line('5430', 6686), `${yukineClear}=1`)
+assert.equal(line('5430', 6687), 'steam.set_achievement(ACH_YUKINE)')
+trace('5430', node('5430', 6686, 'effect').id, 6696)
+node('5430', 6696, 'title-menu')
 
 // P40–42: the library requirement, the confession threshold, and the
 // forced early exits all use state written by the preceding choices.
@@ -528,18 +572,12 @@ chartNext('kotomi/40', 'p42_box_21_0', 'p42_box_22_0')
 chartNext('kotomi/40', 'p42_box_22_0', 'p42_box_24_0')
 
 for (const [key, gate, increment, release] of [
-  ['5430', 6221, 6232, 6696], ['7600', 9689, 9695, 9707], ['7400', 15128, 15134, 15146], ['4800', 359, 365, 377],
+  ['7600', 9689, 9695, 9707], ['7400', 15128, 15134, 15146], ['4800', 359, 365, 377],
 ]) {
   assert.match(line(key, gate), /^IF\(＠.+シナリオをクリアした==0\)\{$/)
   assert.equal(line(key, increment), '＠光=＠光+1')
   const award = node(key, gate, 'if')
-  if (key === '5430') {
-    trace(key, award.arms[0].entry, 6230)
-    assert.equal(line(key, 6230), 'IF(＠有紀寧の光ゲットした==0){')
-    trace(key, node(key, 6230, 'if').arms[0].entry, increment)
-  } else {
-    trace(key, award.arms[0].entry, increment)
-  }
+  trace(key, award.arms[0].entry, increment)
   trace(key, award.after, release, { stops: [increment, release], calls: ['9999'] })
   node(key, release, 'title-menu')
 }
@@ -562,7 +600,9 @@ for (const [key, checks] of [
   ['5425', [[1654, 'jump (5426)']]],
   ['5426', [[3653, 'jump (5428)']]],
   ['5428', [[2830, 'jump (5430)']]],
-  ['5430', [[18696, 'intG[0] = intG[0] + 1'], [20106, 'ReturnMenu']]],
+  ['5430', [[11998, 'intF[512] = 1'], [11999, 'jump (444)'], [13003, 'intF[513] = 1'], [13004, 'jump (444)'],
+    [18681, '!intG[6]'], [18694, '!intG[30]'], [18695, 'intG[30] = 1'], [18696, 'intG[0] = intG[0] + 1'],
+    [18878, 'farcall (9999, 0)'], [20099, 'intG[6] = 1'], [20100, 'ACH_YUKINE'], [20106, 'ReturnMenu']]],
   ['4430', [[3410, 'intF[412] = 1']]],
   ['4503', [[398, '!intF[412]'], [813, 'intF[413] = 1']]],
   ['4504', [[30, 'jump (4904, 0)'], [35, 'jump (4904, 2)'], [2046, 'jump (4904, 4)']]],
