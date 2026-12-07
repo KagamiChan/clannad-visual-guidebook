@@ -63,7 +63,7 @@ const languages = ['zh', 'ja', 'en']
 const checked = { zh: 0, ja: 0, en: 0 }
 const gaps = []
 const differences = []
-const choicesByNode = new Map()
+const choicesByNode = Object.fromEntries(languages.map((lang) => [lang, new Map()]))
 const menuDir = 'data/menus/pages'
 for (const file of fs.readdirSync(menuDir).filter((name) => /^\d+\.json$/.test(name))) {
   const { menus } = readJson(path.join(menuDir, file))
@@ -85,10 +85,10 @@ for (const file of fs.readdirSync(menuDir).filter((name) => /^\d+\.json$/.test(n
         }
         checked[lang]++
         if (normalize(catalog[lang][choice.textId]) !== normalize(expected[lang])) differences.push(id)
-        if (choice.nodeId && menu.role === 'live-choice') {
-          const key = `${lang}:${choice.nodeId}`
-          if (!choicesByNode.has(key)) choicesByNode.set(key, new Set())
-          choicesByNode.get(key).add(normalize(expected[lang]))
+        if (choice.nodeId) {
+          const labels = choicesByNode[lang].get(choice.nodeId) ?? new Set()
+          labels.add(normalize(expected[lang]))
+          choicesByNode[lang].set(choice.nodeId, labels)
         }
       }
     }
@@ -96,23 +96,46 @@ for (const file of fs.readdirSync(menuDir).filter((name) => /^\d+\.json$/.test(n
 }
 
 const chartChecked = { zh: 0, ja: 0, en: 0 }
+const quotesChecked = { zh: 0, ja: 0, en: 0 }
+const sections = fs.readdirSync('data/sections', { recursive: true })
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => readJson(path.join('data/sections', file)))
 for (const lang of languages) {
   const nodeIndex = readJson(`data/locales/${lang}/node-index.json`)
-  const sections = new Map()
-  for (const [nodeId, entry] of Object.entries(nodeIndex)) {
-    const expected = choicesByNode.get(`${lang}:${nodeId}`)
-    if (!expected) continue
-    if (!sections.has(entry.sectionId)) {
-      sections.set(entry.sectionId, readJson(`data/locales/${lang}/sections/${entry.sectionId}.json`).values)
+  const searchLabels = new Map(readJson(`data/locales/${lang}/search.json`).docs.map((doc) => [doc.nodeId, doc.text]))
+  const catalogs = new Map(sections.map(({ sectionId }) => [
+    sectionId,
+    readJson(`data/locales/${lang}/sections/${sectionId}.json`).values,
+  ]))
+  for (const [nodeId, expected] of choicesByNode[lang]) {
+    const entry = nodeIndex[nodeId]
+    if (!entry) {
+      differences.push(`${lang} missing node index entry ${nodeId}`)
+      continue
     }
-    const text = sections.get(entry.sectionId)[`node.${nodeId}.text`]
+    const text = catalogs.get(entry.sectionId)?.[`node.${nodeId}.text`]
     chartChecked[lang]++
     if (!expected.has(normalize(text))) differences.push(`${lang} chart ${entry.sectionId}/${nodeId}`)
+    if (normalize(entry.text) !== normalize(text)) differences.push(`${lang} node index ${nodeId}`)
+    if (normalize(searchLabels.get(nodeId)) !== normalize(text)) differences.push(`${lang} search ${nodeId}`)
+  }
+  for (const section of sections) {
+    const values = catalogs.get(section.sectionId)
+    for (const node of section.nodes) {
+      for (const token of node.comment?.selectTokens ?? []) {
+        const expected = choicesByNode[lang].get(token.ref?.nodeId)
+        if (!expected) continue
+        const quote = normalize(values[token.textId])?.replace(/^「(.+)」$/, '$1')
+        quotesChecked[lang]++
+        if (!expected.has(quote)) differences.push(`${lang} choice quoted by ${token.textId}`)
+      }
+    }
   }
 }
 
 console.log(`Menu labels compared: ${JSON.stringify(checked)}`)
-console.log(`Live choice cards compared: ${JSON.stringify(chartChecked)}`)
+console.log(`Choice cards compared across the chart, node index and search: ${JSON.stringify(chartChecked)}`)
+console.log(`Linked choice quotations compared: ${JSON.stringify(quotesChecked)}`)
 for (const id of gaps) console.log(`EVIDENCE_GAP ${id}`)
 for (const id of differences) console.log(`ERROR ${id}`)
 console.log(`${differences.length} differences, ${gaps.length} missing source comparisons`)

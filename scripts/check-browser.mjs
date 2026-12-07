@@ -227,7 +227,7 @@ try {
   assert.deepEqual(await errataChoices.locator('b').allInnerTexts(), ['→', '→', '↓'])
   assert.deepEqual(
     (await errataChoices.allInnerTexts()).map((text) => text.replace(/[→↓]\s*/, '')),
-    ['在校内玩', '睡一会', '向她搭话'],
+    ['在校内玩', '睡一会', '打个招呼试试'],
   )
   await page.locator('.drawer .close').click()
 
