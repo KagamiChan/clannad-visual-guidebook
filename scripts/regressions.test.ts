@@ -239,6 +239,50 @@ test('search indexes comment templates expanded through node and route refs', ()
   }
 })
 
+test('search keeps the caution copy and resolved reference text', () => {
+  const expectations = [
+    { lang: 'zh', query: '纪录仍然保存' },
+    { lang: 'en', query: 'record carries over' },
+    { lang: 'ja', query: '記録は初めから' },
+  ]
+  for (const { lang, query } of expectations) {
+    const docs = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json').docs
+    const hit = searchDocs(docs, query).find(
+      (doc) => doc.sectionId === 'public/7' && doc.nodeId === 'p7_box_5_0',
+    )
+    assert.ok(hit, `${lang} "${query}" should find public/7/p7_box_5_0`)
+  }
+})
+
+test('search restores successor labels and keeps the index envelope', () => {
+  const index = readLocale<{ schemaVersion: number; lang: string; docs: SearchDoc[] }>(
+    'en',
+    'search.json',
+  )
+  assert.equal(index.schemaVersion, 2)
+  assert.equal(index.lang, 'en')
+  const branch = index.docs.find((doc) => doc.nodeId === 'p62_box_4_0')
+  assert.ok(branch, 'after-story/62/p62_box_4_0 search doc exists')
+  for (const text of ['calm down', '自己冷静下来', '不暴露就没关系']) {
+    assert.ok(branch.haystack.includes(text), `p62_box_4_0 keeps ${text}`)
+  }
+  const p7 = index.docs.find((doc) => doc.nodeId === 'p7_box_5_0')
+  assert.ok(p7?.haystack.includes('dodge'), 'public/7/p7_box_5_0 keeps its successor option')
+  assert.ok(p7?.haystack.includes('躲开'), 'public/7/p7_box_5_0 keeps the Chinese successor')
+})
+
+test('search resolves current option labels without resurrecting corrected copies', () => {
+  const docs = readLocale<{ docs: SearchDoc[] }>('zh', 'search.json').docs
+  const parent = docs.find((doc) => doc.nodeId === 'p64_box_15_0')
+  assert.ok(parent, 'after-story/62/p64_box_15_0 search doc exists')
+  assert.ok(parent.haystack.includes('据实回答'), 'current option label is searchable')
+  assert.ok(!parent.haystack.includes('老实回答'), 'corrected old option wording stays out')
+  assert.ok(
+    !searchDocs(docs, '老实回答').some((doc) => doc.nodeId === 'p64_box_15_0'),
+    'corrected old option wording is not reintroduced as a search term',
+  )
+})
+
 test('menu labels resolve canonical nodes except for a retained occurrence override', () => {
   const index = new Map([
     ['p17_box_16_1', { text: '帮忙' }],
