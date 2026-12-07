@@ -206,6 +206,39 @@ for (const id of ['p65_box_14_1', 'p65_box_22_0', 'p65_box_22_1', 'p65_discard_a
   chartNext(id, 'p66_box_0_0')
 }
 
+// P66. The New Year choices rejoin before graduation. Helping Akio
+// changes the dialogue about the photos before the shared Birth arc.
+for (const [menu, index, line, card, next] of [
+  [16396, 0, 17196, 'p66_box_3_1', 'p66_box_6_0'],
+  [16396, 1, 16757, 'p66_box_3_0', 'p66_box_4_0'],
+  [16757, 0, 17196, 'p66_box_5_0', 'p66_box_6_0'],
+  [16757, 1, 17196, 'p66_box_5_1', 'p66_box_6_0'],
+]) {
+  reaches('6800', dispatchEntry(node('6800', menu, 'menu'), index), line, [16757, 17196])
+  chartNext(card, next)
+}
+reaches('6800', scenes.get('6800').cfg.labels.get('WINTER'), 18075)
+reaches('6800', node('6800', 18075, 'effect').id, 20209)
+chartNext('p66_box_6_0', 'p66_box_7_0')
+
+const helpedWithPhotos = '＠同棲編・焼き増し条件に協力した'
+const photos = node('6800', 20209, 'menu')
+reaches('6800', dispatchEntry(photos, 0), 20243, [20243, 20945])
+reaches('6800', dispatchEntry(photos, 1), 20945, [20243, 20945])
+assert.equal(sourceLine('6800', 20243), `${helpedWithPhotos}=1`)
+reaches('6800', node('6800', 20243, 'effect').id, 20945)
+for (const [helped, armLine, messageLine, serial] of [[1, 20945, 20950, 19079730], [0, 20968, 20973, 19079820]]) {
+  const entry = takeArm('6800', 20945, { [helpedWithPhotos]: helped })
+  assert.equal(entry, node('6800', 20945, 'if').arms.find(({ line }) => line === armLine).entry)
+  assert.ok(sourceLine('6800', messageLine).startsWith(`@mes(${serial},`))
+  reaches('6800', entry, 20996, [20996, 22002])
+}
+reaches('6800', node('6800', 20996, 'effect').id, 22002)
+assert.deepEqual(target('6800', 22002, 'jump'), ['6801', null])
+assert.match(sourceLine('6801', 2), /誕\s*生\s*編/)
+chartNext('p66_box_7_0', 'p66_box_8_0', 'p66_box_8_1')
+for (const id of ['p66_box_8_0', 'p66_box_8_1']) chartNext(id, 'p67_box_0_0')
+
 // P64. Either follow the Akio ending or continue to the Sanae check.
 const lights = '＠光'
 const bakery = node('6800', 10357, 'menu')
@@ -356,6 +389,8 @@ for (const [key, checks] of [
     [43545, 'intF[35] == 1'], [44161, 'intF[36] == 1'], [44162, 'goto @660'],
     [44165, '(intF[33] == 1) && (intF[43] == 1) && (intF[34] == 1)'],
     [45029, 'straight into the garbage'], [46706, '(intF[37] == 1) || (intF[38] == 1)'],
+    [65077, "select('Help him', 'Run away')"], [65172, 'intF[39] = 1'],
+    [67481, 'intF[39] == 1'], [67554, '!intF[39]'], [70955, 'jump (6801)'],
   ]],
   ['6801', [[16650, '(intG[0] == 13)'], [16651, 'jump (6803)']]],
   ['6802', [[14828, 'intF[45] = 1'], [15115, "select('Go look', 'Wait here')"], [15270, 'intF[45] = 1'],
@@ -375,4 +410,4 @@ for (const [key, checks] of [
   }
 }
 
-console.log('PASS: After Story Akio and Sanae paths, Yoshino gates and five returns, father visit, Akio’s offer and Nagisa’s compromise, orb thresholds and one-time awards, Nagisa’s survival, and Fuko’s visit and epilogue')
+console.log('PASS: After Story Akio and Sanae paths, Yoshino gates and five returns, father visit, Akio’s offer and Nagisa’s compromise, New Year and graduation photos, orb thresholds and one-time awards, Nagisa’s survival, and Fuko’s visit and epilogue')
