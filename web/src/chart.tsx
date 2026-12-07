@@ -235,7 +235,7 @@ export function Chart({
       const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
       const showComment = hasRemainingCommentBody(
         node,
-        attribution.unmatchedGroupsByParent.get(node.id) ?? [],
+        attribution.pathGroupsByParent.get(node.id) ?? [],
       )
       const actions = [
         ...(showComment && node.comment
@@ -491,7 +491,7 @@ export function Chart({
               const isMet = met.includes(node.id)
               const showComment = hasRemainingCommentBody(
                 node,
-                attribution.unmatchedGroupsByParent.get(node.id) ?? [],
+                attribution.pathGroupsByParent.get(node.id) ?? [],
               )
               return (
                 <FlowchartNodeCard

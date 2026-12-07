@@ -34,8 +34,6 @@
     "node.p3_box_13_0.comment.summary": "",
     "node.p3_box_13_0.comment.caution": "",
     "node.p3_box_13_0.comment.eventNote": "智代が有紀寧のおまじない、体育倉庫イベント、3対3バスケ、偽彼女イベント、卒業式に登場する場合がある。草野球ルートには必須。",
-    "node.p3_box_13_0.comment.option.0.0": "行く",
-    "node.p3_box_13_0.comment.option.0.eventNote": "智代が有紀寧のおまじない、体育倉庫イベント、3対3バスケ、偽彼女イベント、卒業式に登場する場合がある。草野球ルートには必須。",
     "node.p3_box_14_0.text": "行く",
     "node.p3_box_14_0.badge.0.label": "智代",
     "node.p3_box_14_1.text": "行かない",
@@ -53,8 +51,6 @@
     "node.p3_box_19_0.comment.summary": "",
     "node.p3_box_19_0.comment.caution": "",
     "node.p3_box_19_0.comment.eventNote": "ことみの好感度が1上がる",
-    "node.p3_box_19_0.comment.option.0.0": "食べる",
-    "node.p3_box_19_0.comment.option.0.eventNote": "ことみの好感度が1上がる",
     "node.p3_box_20_0.text": "食べる",
     "node.p3_box_20_1.text": "断る",
     "node.p4_box_0_0.text": "15日、中庭の少女を思い出す",
@@ -76,13 +72,6 @@
     "node.p4_box_6_0.comment.summary": "渚は気を取り直し、夢だった演劇部の再建に乗り出そうと決意する。そのためには朋也の力が必要だ。",
     "node.p4_box_6_0.comment.caution": "",
     "node.p4_box_6_0.comment.eventNote": "渚が体育倉庫イベントに登場",
-    "node.p4_box_6_0.comment.token.0": "学園編序盤の重要な分岐。ここで",
-    "node.p4_box_6_0.comment.token.1": "手伝う",
-    "node.p4_box_6_0.comment.token.2": "と渚・風子ルートを続行する。",
-    "node.p4_box_6_0.comment.token.3": "ひとりでやらせる",
-    "node.p4_box_6_0.comment.token.4": "と、美佐枝、勝平、智代の個別シナリオへ進める可能性がある。この分岐が3人のルートにどう影響するかは、学園編の終盤になって分かる。",
-    "node.p4_box_6_0.comment.option.0.0": "手伝う",
-    "node.p4_box_6_0.comment.option.0.eventNote": "渚が体育倉庫イベントに登場",
     "node.p4_box_7_1.text": "手伝う",
     "node.p4_box_7_1.badge.0.label": "渚",
     "node.p4_box_7_1.badge.1.label": "風子",
@@ -98,6 +87,10 @@
     "node.p4_box_8_0.text": "古河の提案「うちに住んでください」",
     "node.p4_box_9_1.text": "そうしたい",
     "node.p4_box_9_0.text": "そんなわけにはいかない",
-    "node.p4_box_10_0.text": "4月17日"
+    "node.p4_box_10_0.text": "4月17日",
+    "node.p3_box_13_0.comment.optionNote.0": "智代が有紀寧のおまじない、体育倉庫イベント、3対3バスケ、偽彼女イベント、卒業式に登場する場合がある。草野球ルートには必須。",
+    "node.p3_box_19_0.comment.optionNote.0": "ことみの好感度が1上がる",
+    "node.p4_box_6_0.comment.select": "学園編序盤の重要な分岐。ここで{0}と渚・風子ルートを続行する。{1}と、美佐枝、勝平、智代の個別シナリオへ進める可能性がある。この分岐が3人のルートにどう影響するかは、学園編の終盤になって分かる。",
+    "node.p4_box_6_0.comment.optionNote.0": "渚が体育倉庫イベントに登場"
   }
 }

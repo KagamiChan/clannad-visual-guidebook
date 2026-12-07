@@ -540,25 +540,7 @@
         "summaryId": "node.p1_box_1_0.comment.summary",
         "cautionId": "node.p1_box_1_0.comment.caution",
         "eventNoteId": "node.p1_box_1_0.comment.eventNote",
-        "selectTokens": [
-          {
-            "textId": "node.p1_box_1_0.comment.token.0"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p1_box_1_0.comment.token.1"
-          },
-          {
-            "textId": "node.p1_box_1_0.comment.token.2"
-          },
-          {
-            "color": "red",
-            "textId": "node.p1_box_1_0.comment.token.3"
-          },
-          {
-            "textId": "node.p1_box_1_0.comment.token.4"
-          }
-        ],
+        "selectId": "node.p1_box_1_0.comment.select",
         "events": [
           true,
           true,

@@ -10,9 +10,6 @@
     "node.p1_box_7_0.comment.summary": "Sunohara steps out, leaving Tomoya alone in the dorm room. An old rock song plays on the tape deck. Tomoya decides to…",
     "node.p1_box_7_0.comment.caution": "",
     "node.p1_box_7_0.comment.eventNote": "",
-    "node.p1_box_7_0.comment.token.0": "Choose",
-    "node.p1_box_7_0.comment.token.1": " Record your own voice over it",
-    "node.p1_box_7_0.comment.token.2": ". On your first playthrough, the next choice does not appear.",
     "node.p1_box_8_0.text": "Record your own voice over it",
     "node.p1_box_8_1.text": "Just leave it there",
     "node.p1_box_9_0.text": "Starting the game for the first time",
@@ -23,13 +20,10 @@
     "node.p1_box_11_0.comment.summary": "Tomoya decides to freestyle a rap for Sunohara. He presses the record button.",
     "node.p1_box_11_0.comment.caution": "There are seven versions of the rap. After hearing one, play until around noon on the 15th, when Sunohara has finished complaining. The next time you start a new game, you’ll hear a different version. Once you’ve heard all seven, the cycle starts again with the first.",
     "node.p1_box_11_0.comment.eventNote": "",
-    "node.p1_box_11_0.comment.token.0": "On a later playthrough, if you choose",
-    "node.p1_box_11_0.comment.token.1": " Record your own voice over it",
-    "node.p1_box_11_0.comment.token.2": ". The next choice follows immediately. Choose",
-    "node.p1_box_11_0.comment.token.3": " Just say whatever comes to mind",
-    "node.p1_box_11_0.comment.token.4": " to hear “A Rap for My Best Friend Sunohara.” He’ll complain about it before class the next day.",
     "node.p1_box_12_0.text": "Forget it. This is stupid...",
     "node.p1_box_12_1.text": "Just say whatever comes to mind",
-    "node.p1_box_13_0.text": "April 15"
+    "node.p1_box_13_0.text": "April 15",
+    "node.p1_box_7_0.comment.select": "Choose {0}. On your first playthrough, the next choice does not appear.",
+    "node.p1_box_11_0.comment.select": "On a later playthrough, if you choose {0}. The next choice follows immediately. Choose {1} to hear “A Rap for My Best Friend Sunohara.” He’ll complain about it before class the next day."
   }
 }

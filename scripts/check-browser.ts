@@ -176,6 +176,38 @@ try {
     'The first step alone must not carry the path badges',
   )
 
+  // A linked one-step path keeps its clickable chip on the owning card while
+  // its event badge and note follow the child card; neither side repeats the
+  // other's UI.
+  await page.goto(url + '/guide/public/apr-19?node=p10_box_7_1')
+  await page.getByRole('heading', { name: '快下雨的放学后' }).waitFor()
+  const attributedChoice = page.locator('.drawer a.choice')
+  assert.equal(await attributedChoice.count(), 1, 'A one-step path stays clickable on its owner')
+  assert.equal(
+    (await attributedChoice.innerText()).replace(/^↓\s*/, ''),
+    '去旧教学楼',
+    'The path chip uses the canonical child label',
+  )
+  assert.equal(
+    await page.locator('.drawer .eventflags').count(),
+    0,
+    'Attributed events do not repeat on the parent',
+  )
+  await attributedChoice.click()
+  await page.getByRole('heading', { name: '去旧教学楼' }).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('node'), 'p10_box_8_2')
+  assert.equal(
+    await page.locator('.drawer a.choice').count(),
+    0,
+    'The child does not repeat the parent path chip',
+  )
+  assert.equal(
+    await page.locator('.drawer .eventflags').count(),
+    1,
+    'The child card carries the attributed event',
+  )
+  await page.locator('.drawer .close').click()
+
   // Guide overlay: node swatches, event icons, 1:1 flowchart card anatomy, accessible from anywhere.
   await page.locator('.guide-help-btn').click()
   await page.locator('.guide-dialog').waitFor({ state: 'visible' })
@@ -223,15 +255,49 @@ try {
     /古河\s*渚/,
   )
 
-  // Corrected manuscript copy and option arrows.
+  // Corrected manuscript copy, option arrows and direct chip navigation.
   await page.goto(url + '/guide/public/apr-17?node=p6_box_14_1')
   await page.getByRole('heading', { name: '与风子相遇（风子线未进入版）' }).waitFor()
   const errataChoices = page.locator('.drawer .choice')
   assert.deepEqual(await errataChoices.locator('b').allInnerTexts(), ['→', '→', '↓'])
   assert.deepEqual(
     (await errataChoices.allInnerTexts()).map((text) => text.replace(/[→↓]\s*/, '')),
-    ['在校内玩', '睡一会', '向她搭话'],
+    ['在校内玩', '睡一会', '打个招呼试试'],
   )
+  const errataLinks = page.locator('.drawer a.choice')
+  assert.equal(await errataLinks.count(), 3, 'Every choice-path chip is a direct node link')
+  assert.deepEqual(
+    await errataLinks.evaluateAll((links) =>
+      links.map((link) => new URL((link as HTMLAnchorElement).href).searchParams.get('node')),
+    ),
+    ['p6_box_15_0', 'p6_box_17_0', 'p6_box_19_0'],
+  )
+  await setLang('en')
+  assert.deepEqual(
+    (await page.locator('.drawer a.choice').allInnerTexts()).map((text) =>
+      text.replace(/[→↓]\s*/, ''),
+    ),
+    ['Waste time inside school', 'Sleep', 'Try talking to her'],
+  )
+  await setLang('ja')
+  assert.deepEqual(
+    (await page.locator('.drawer a.choice').allInnerTexts()).map((text) =>
+      text.replace(/[→↓]\s*/, ''),
+    ),
+    ['校内で暇を潰す', '寝ていく', '話しかけてみる'],
+  )
+  await setLang('zh-CN')
+  await page.locator('.drawer a.choice').nth(2).click()
+  await page.getByRole('heading', { name: '打个招呼试试' }).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('node'), 'p6_box_19_0')
+
+  // A cross-section direct choice token still lands on its canonical card.
+  await page.goto(url + '/guide/public/apr-17?node=p6_box_8_1')
+  await page.getByRole('heading', { name: '与风子相遇（风子线已进入版）' }).waitFor()
+  await page.locator('.drawer .token-ref').filter({ hasText: '古河重新创立话剧社' }).first().click()
+  await page.getByRole('heading', { name: '古河重新创立话剧社' }).waitFor()
+  assert.match(page.url(), /\/guide\/public\/apr-16(\?|$)/)
+  assert.equal(new URL(page.url()).searchParams.get('node'), 'p4_box_6_0')
   await page.locator('.drawer .close').click()
 
   // A node with both a comment and a jump exposes both actions.

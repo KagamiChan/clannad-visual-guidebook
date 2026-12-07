@@ -101,7 +101,6 @@
         "summaryId": "node.p27_box_5_0.comment.summary",
         "cautionId": "node.p27_box_5_0.comment.caution",
         "eventNoteId": "node.p27_box_5_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           true,
           false,
@@ -117,7 +116,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p27_box_5_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "tomoyo/27",
+                  "nodeId": "p27_box_6_1"
+                }
               }
             ],
             "events": [
@@ -130,7 +132,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p27_box_5_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p27_box_5_0.comment.optionNote.0"
           }
         ]
       }
@@ -619,7 +621,6 @@
         "summaryId": "node.p29_box_1_0.comment.summary",
         "cautionId": "node.p29_box_1_0.comment.caution",
         "eventNoteId": "node.p29_box_1_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           true,
           false,
@@ -635,7 +636,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p29_box_1_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "tomoyo/27",
+                  "nodeId": "p29_box_2_0"
+                }
               }
             ],
             "events": [
@@ -648,7 +652,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p29_box_1_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p29_box_1_0.comment.optionNote.0"
           }
         ]
       }
@@ -839,21 +843,13 @@
         "summaryId": "node.p29_box_10_0.comment.summary",
         "cautionId": "node.p29_box_10_0.comment.caution",
         "eventNoteId": "node.p29_box_10_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p29_box_10_0.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p29_box_10_0.comment.token.0"
-          },
-          {
-            "color": "red",
-            "textId": "node.p29_box_10_0.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "tomoyo/27",
-              "nodeId": "p29_box_11_0"
-            }
-          },
-          {
-            "textId": "node.p29_box_10_0.comment.token.2"
+            "kind": "node",
+            "sectionId": "tomoyo/27",
+            "nodeId": "p29_box_11_0",
+            "color": "red"
           }
         ],
         "events": [
@@ -871,7 +867,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p29_box_10_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "tomoyo/27",
+                  "nodeId": "p29_box_11_0"
+                }
               }
             ],
             "events": [
@@ -884,7 +883,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p29_box_10_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p29_box_10_0.comment.optionNote.0"
           }
         ]
       }
@@ -952,7 +951,6 @@
         "summaryId": "node.p29_box_12_0.comment.summary",
         "cautionId": "node.p29_box_12_0.comment.caution",
         "eventNoteId": "node.p29_box_12_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -1034,45 +1032,25 @@
         "summaryId": "node.p29_box_15_0.comment.summary",
         "cautionId": "node.p29_box_15_0.comment.caution",
         "eventNoteId": "node.p29_box_15_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p29_box_15_0.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p29_box_15_0.comment.token.0"
+            "kind": "node",
+            "sectionId": "public/7",
+            "nodeId": "p8_box_12_0",
+            "color": "blue"
           },
           {
-            "color": "blue",
-            "textId": "node.p29_box_15_0.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/7",
-              "nodeId": "p8_box_12_0"
-            }
+            "kind": "node",
+            "sectionId": "public/7",
+            "nodeId": "p8_box_13_0",
+            "color": "red"
           },
           {
-            "textId": "node.p29_box_15_0.comment.token.2"
-          },
-          {
-            "color": "red",
-            "textId": "node.p29_box_15_0.comment.token.3",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/7",
-              "nodeId": "p8_box_13_0"
-            }
-          },
-          {
-            "textId": "node.p29_box_15_0.comment.token.4"
-          },
-          {
-            "color": "red",
-            "textId": "node.p29_box_15_0.comment.token.5",
-            "ref": {
-              "kind": "node",
-              "sectionId": "tomoyo/27",
-              "nodeId": "p29_box_16_0"
-            }
-          },
-          {
-            "textId": "node.p29_box_15_0.comment.token.6"
+            "kind": "node",
+            "sectionId": "tomoyo/27",
+            "nodeId": "p29_box_16_0",
+            "color": "red"
           }
         ],
         "events": [

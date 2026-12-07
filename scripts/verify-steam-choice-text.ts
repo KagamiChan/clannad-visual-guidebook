@@ -47,16 +47,27 @@ interface LocaleSection {
   values: Record<string, string>
 }
 
-interface CommentToken {
-  textId: string
-  ref?: { kind: string; sectionId?: string; nodeId?: string }
+interface CommentSelectRef {
+  kind: 'node' | 'route'
+  sectionId?: string
+  nodeId?: string
+  routeId?: string
+  color?: string
+}
+
+interface CommentChoice {
+  style: string
+  choiceRef?: { sectionId: string; nodeId: string }
 }
 
 interface SectionNode {
   id: string
   textId: string
   choiceRef?: { sectionId: string; nodeId: string }
-  comment?: { selectTokens?: CommentToken[] }
+  comment?: {
+    selectRefs?: CommentSelectRef[]
+    optionGroups?: { choices: CommentChoice[] }[]
+  }
 }
 
 interface Section {
@@ -219,7 +230,8 @@ for (const [index, [first, second]] of [['18081970', '18082250'], ['18081980', '
 
 const chartChecked: Record<Language, number> = { zh: 0, ja: 0, en: 0 }
 const choiceRefChecked: Record<Language, number> = { zh: 0, ja: 0, en: 0 }
-const quotesChecked: Record<Language, number> = { zh: 0, ja: 0, en: 0 }
+const selectRefsChecked: Record<Language, number> = { zh: 0, ja: 0, en: 0 }
+const optionChipsChecked: Record<Language, number> = { zh: 0, ja: 0, en: 0 }
 const sectionFiles = fs.readdirSync('data/sections', { recursive: true, encoding: 'utf8' })
   .filter((file) => file.endsWith('.json'))
 const sections = sectionFiles.map((file) => readJson<Section>(path.join('data/sections', file)))
@@ -302,14 +314,34 @@ for (const lang of languages) {
     }
   }
   for (const section of sections) {
-    const values = catalogs.get(section.sectionId)
     for (const node of section.nodes) {
-      for (const token of node.comment?.selectTokens ?? []) {
-        const expected = choicesByNode[lang].get(token.ref?.nodeId ?? '')
+      // A linkable comment reference resolves live from node-index, so the
+      // target label itself must match the official Steam choice text.
+      for (const [index, ref] of (node.comment?.selectRefs ?? []).entries()) {
+        if (ref.kind !== 'node' || !ref.nodeId) continue
+        const expected = choicesByNode[lang].get(ref.nodeId)
         if (!expected) continue
-        const quote = normalize(values?.[token.textId])?.replace(/^「(.+)」$/, '$1')
-        quotesChecked[lang]++
-        if (!expected.has(quote ?? '')) differences.push(`${lang} choice quoted by ${token.textId}`)
+        const id = `${lang} comment selectRef ${section.sectionId}/${node.id}[${index}] -> ${ref.nodeId}`
+        selectRefsChecked[lang]++
+        const canonical = normalize(nodeIndex[ref.nodeId]?.text)
+        if (!canonical) gaps.push(id)
+        else if (!expected.has(canonical)) differences.push(id)
+      }
+      // Choice-path chips read the target option's canonical label too.
+      for (const group of node.comment?.optionGroups ?? []) {
+        for (const [index, choice] of group.choices.entries()) {
+          if (!choice.choiceRef) continue
+          const id = `${lang} choice path chip ${section.sectionId}/${node.id}[${index}] -> ${choice.choiceRef.nodeId}`
+          const expected = choicesByNode[lang].get(choice.choiceRef.nodeId)
+          if (!expected) {
+            gaps.push(id)
+            continue
+          }
+          optionChipsChecked[lang]++
+          const canonical = normalize(nodeIndex[choice.choiceRef.nodeId]?.text)
+          if (!canonical) gaps.push(id)
+          else if (!expected.has(canonical)) differences.push(id)
+        }
       }
     }
   }
@@ -319,7 +351,8 @@ console.log(`Menu labels compared: ${JSON.stringify(checked)}`)
 console.log(`Shared P52 practice labels compared: ${JSON.stringify(sharedPracticeChecked)}`)
 console.log(`Choice cards compared across the chart, node index and search: ${JSON.stringify(chartChecked)}`)
 console.log(`ChoiceRef cards resolved via canonical target: ${JSON.stringify(choiceRefChecked)}`)
-console.log(`Linked choice quotations compared: ${JSON.stringify(quotesChecked)}`)
+console.log(`Comment select refs resolved from their node: ${JSON.stringify(selectRefsChecked)}`)
+console.log(`Choice path chips resolved from their node: ${JSON.stringify(optionChipsChecked)}`)
 for (const id of gaps) console.log(`EVIDENCE_GAP ${id}`)
 for (const id of differences) console.log(`ERROR ${id}`)
 console.log(`${differences.length} differences, ${gaps.length} missing source comparisons`)

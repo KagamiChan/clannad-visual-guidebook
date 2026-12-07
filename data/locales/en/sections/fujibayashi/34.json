@@ -77,11 +77,6 @@
     "node.p36_box_1_0.comment.summary": "Something feels off, so Tomoya checks the courtyard after school and finds Kyou confessing her feelings to Sunohara.",
     "node.p36_box_1_0.comment.caution": "",
     "node.p36_box_1_0.comment.eventNote": "",
-    "node.p36_box_1_0.comment.token.0": "Choose",
-    "node.p36_box_1_0.comment.token.1": " Run out",
-    "node.p36_box_1_0.comment.token.2": " leads through a series of conditional branches to Kyou’s GOOD ENDING. Choosing",
-    "node.p36_box_1_0.comment.token.3": " Walk away",
-    "node.p36_box_1_0.comment.token.4": " or fail to meet any one of the conditions, and you reach the Bad Ending on the 13th.",
     "node.p36_box_2_0.text": "Run out",
     "node.p36_box_2_0.badge.0.label": "Kyou",
     "node.p36_box_2_1.text": "Walk away",
@@ -94,6 +89,7 @@
     "node.p36_box_9_0.text": "5th: Face-to-face with Ryou",
     "node.p36_box_11_0.text": "Obtain Kyou's orb of light",
     "node.p36_box_12_0.text": "Common Bad Ending 1",
-    "node.p36_box_13_0.text": "Kyou GOOD ENDING"
+    "node.p36_box_13_0.text": "Kyou GOOD ENDING",
+    "node.p36_box_1_0.comment.select": "Choose {0} leads through a series of conditional branches to Kyou’s GOOD ENDING. Choosing {1} or fail to meet any one of the conditions, and you reach the Bad Ending on the 13th."
   }
 }

@@ -34,8 +34,6 @@
     "node.p3_box_13_0.comment.summary": "",
     "node.p3_box_13_0.comment.caution": "",
     "node.p3_box_13_0.comment.eventNote": "Tomoyo may take part in Yukine’s charm, the gym storage room event, three-on-three basketball, the fake girlfriend event and graduation. Required for amateur baseball.",
-    "node.p3_box_13_0.comment.option.0.0": "Go with Sunohara",
-    "node.p3_box_13_0.comment.option.0.eventNote": "Tomoyo may take part in Yukine’s charm, the gym storage room event, three-on-three basketball, the fake girlfriend event and graduation. Required for amateur baseball.",
     "node.p3_box_14_0.text": "Go with Sunohara",
     "node.p3_box_14_0.badge.0.label": "Tomoyo",
     "node.p3_box_14_1.text": "Stay",
@@ -53,8 +51,6 @@
     "node.p3_box_19_0.comment.summary": "",
     "node.p3_box_19_0.comment.caution": "",
     "node.p3_box_19_0.comment.eventNote": "Kotomi's affection rises by 1",
-    "node.p3_box_19_0.comment.option.0.0": "Eat",
-    "node.p3_box_19_0.comment.option.0.eventNote": "Kotomi's affection rises by 1",
     "node.p3_box_20_0.text": "Eat",
     "node.p3_box_20_1.text": "Refuse",
     "node.p4_box_0_0.text": "15th: remembering the girl in the courtyard",
@@ -76,13 +72,6 @@
     "node.p4_box_6_0.comment.summary": "Nagisa resolves to pick herself up and pursue her dream of rebuilding the disbanded drama club. But she needs Tomoya's help.",
     "node.p4_box_6_0.comment.caution": "",
     "node.p4_box_6_0.comment.eventNote": "Nagisa appears in the gym storage room event",
-    "node.p4_box_6_0.comment.token.0": "This is an important early branch in School Life. Choose",
-    "node.p4_box_6_0.comment.token.1": " Help",
-    "node.p4_box_6_0.comment.token.2": " keeps Nagisa’s and Fuko’s routes open. Choose",
-    "node.p4_box_6_0.comment.token.3": " Make her do it alone",
-    "node.p4_box_6_0.comment.token.4": " opens the way to Misae’s, Kappei’s, and Tomoyo’s personal stories. The effects of this branch on the three routes only become apparent late in School Life.",
-    "node.p4_box_6_0.comment.option.0.0": "Help",
-    "node.p4_box_6_0.comment.option.0.eventNote": "Nagisa appears in the gym storage room event",
     "node.p4_box_7_1.text": "Help",
     "node.p4_box_7_1.badge.0.label": "Nagisa",
     "node.p4_box_7_1.badge.1.label": "Fuko",
@@ -98,6 +87,10 @@
     "node.p4_box_8_0.text": "Furukawa's invitation: “Come live at my house”",
     "node.p4_box_9_1.text": "I would",
     "node.p4_box_9_0.text": "I couldn't possibly",
-    "node.p4_box_10_0.text": "April 17"
+    "node.p4_box_10_0.text": "April 17",
+    "node.p3_box_13_0.comment.optionNote.0": "Tomoyo may take part in Yukine’s charm, the gym storage room event, three-on-three basketball, the fake girlfriend event and graduation. Required for amateur baseball.",
+    "node.p3_box_19_0.comment.optionNote.0": "Kotomi's affection rises by 1",
+    "node.p4_box_6_0.comment.select": "This is an important early branch in School Life. Choose {0} keeps Nagisa’s and Fuko’s routes open. Choose {1} opens the way to Misae’s, Kappei’s, and Tomoyo’s personal stories. The effects of this branch on the three routes only become apparent late in School Life.",
+    "node.p4_box_6_0.comment.optionNote.0": "Nagisa appears in the gym storage room event"
   }
 }

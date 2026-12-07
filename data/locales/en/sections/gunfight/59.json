@@ -24,15 +24,6 @@
     "node.p59_box_11_0.comment.summary": "Tomoya and Sunohara try to think like the “enemy” as they look for somewhere they can fight without being taken by surprise…",
     "node.p59_box_11_0.comment.caution": "",
     "node.p59_box_11_0.comment.eventNote": "",
-    "node.p59_box_11_0.comment.token.0": "Here, you must choose",
-    "node.p59_box_11_0.comment.token.1": " The athletic grounds",
-    "node.p59_box_11_0.comment.token.2": " or wait until it’s the only option left to proceed. Choosing",
-    "node.p59_box_11_0.comment.token.3": " The gym",
-    "node.p59_box_11_0.comment.token.4": " or",
-    "node.p59_box_11_0.comment.token.5": " The teachers' room",
-    "node.p59_box_11_0.comment.token.6": " returns you to this branch after a short scene. The option you just picked disappears, leaving two. If you still don’t choose",
-    "node.p59_box_11_0.comment.token.7": " The athletic grounds",
-    "node.p59_box_11_0.comment.token.8": ", you return here once more. Only one option remains, so the game takes it automatically without showing the menu.",
     "node.p59_box_12_1.text": "The athletic grounds",
     "node.p59_box_12_0.text": "The gym",
     "node.p59_box_12_2.text": "The teachers' room",
@@ -80,6 +71,7 @@
     "node.p61_box_17_0.text": "Amateur Baseball GOOD ENDING",
     "node.p61_box_17_1.text": "Loss by 1 run (amateur baseball BAD ENDING)",
     "node.p61_box_17_2.text": "Loss by 2 runs (amateur baseball BAD ENDING)",
-    "node.p61_box_17_3.text": "Game called off (Sandlot Baseball BAD ENDING)"
+    "node.p61_box_17_3.text": "Game called off (Sandlot Baseball BAD ENDING)",
+    "node.p59_box_11_0.comment.select": "Here, you must choose {0} or wait until it’s the only option left to proceed. Choosing {1} or {2} returns you to this branch after a short scene. The option you just picked disappears, leaving two. If you still don’t choose {3}, you return here once more. Only one option remains, so the game takes it automatically without showing the menu."
   }
 }

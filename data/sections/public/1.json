@@ -42,21 +42,13 @@
         "summaryId": "node.p1_box_7_0.comment.summary",
         "cautionId": "node.p1_box_7_0.comment.caution",
         "eventNoteId": "node.p1_box_7_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p1_box_7_0.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p1_box_7_0.comment.token.0"
-          },
-          {
-            "color": "red",
-            "textId": "node.p1_box_7_0.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/1",
-              "nodeId": "p1_box_8_0"
-            }
-          },
-          {
-            "textId": "node.p1_box_7_0.comment.token.2"
+            "kind": "node",
+            "sectionId": "public/1",
+            "nodeId": "p1_box_8_0",
+            "color": "red"
           }
         ],
         "events": [
@@ -161,33 +153,19 @@
         "summaryId": "node.p1_box_11_0.comment.summary",
         "cautionId": "node.p1_box_11_0.comment.caution",
         "eventNoteId": "node.p1_box_11_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p1_box_11_0.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p1_box_11_0.comment.token.0"
+            "kind": "node",
+            "sectionId": "public/1",
+            "nodeId": "p1_box_8_0",
+            "color": "red"
           },
           {
-            "color": "red",
-            "textId": "node.p1_box_11_0.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/1",
-              "nodeId": "p1_box_8_0"
-            }
-          },
-          {
-            "textId": "node.p1_box_11_0.comment.token.2"
-          },
-          {
-            "color": "red",
-            "textId": "node.p1_box_11_0.comment.token.3",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/1",
-              "nodeId": "p1_box_12_1"
-            }
-          },
-          {
-            "textId": "node.p1_box_11_0.comment.token.4"
+            "kind": "node",
+            "sectionId": "public/1",
+            "nodeId": "p1_box_12_1",
+            "color": "red"
           }
         ],
         "events": [

@@ -260,14 +260,46 @@ for (const [sectionId, section] of sections) {
         Array.isArray(node.comment.events) && node.comment.events.length === eventMarks.length,
         `comment event flags ${node.id} must have ${eventMarks.length} entries`,
       )
-      for (const token of node.comment.selectTokens) check(typeof token.textId === 'string', `comment token ${node.id}`)
+      if (node.comment.selectId !== undefined) {
+        check(typeof node.comment.selectId === 'string', `comment selectId ${node.id}`)
+        check(Array.isArray(node.comment.selectRefs ?? []), `comment selectRefs ${node.id}`)
+        for (const ref of node.comment.selectRefs ?? []) {
+          check(ref.kind === 'node' || ref.kind === 'route', `comment selectRef kind ${node.id}`)
+          check(ref.color === 'red' || ref.color === 'blue', `comment selectRef color ${node.id}`)
+          if (ref.kind === 'node') {
+            check(typeof ref.sectionId === 'string' && ref.sectionId.length > 0, `comment selectRef sectionId ${node.id}`)
+            check(typeof ref.nodeId === 'string' && ref.nodeId.length > 0, `comment selectRef nodeId ${node.id}`)
+          } else {
+            check(typeof ref.routeId === 'string' && ref.routeId.length > 0, `comment selectRef routeId ${node.id}`)
+            check(ref.effect === 'enter', `comment selectRef route effect ${node.id}`)
+          }
+        }
+      } else {
+        check(
+          (node.comment.selectRefs ?? []).length === 0,
+          `comment selectRefs without selectId ${node.id}`,
+        )
+      }
       for (const group of node.comment.optionGroups) {
         check(typeof group.eventNoteId === 'string', `comment option note ${node.id}`)
         check(
           Array.isArray(group.events) && group.events.length === eventMarks.length,
           `comment option event flags ${node.id} must have ${eventMarks.length} entries`,
         )
-        for (const choice of group.choices) check(typeof choice.textId === 'string', `comment option ${node.id}`)
+        for (const choice of group.choices) {
+          check(choice.choiceRef !== undefined, `comment option choiceRef missing ${node.id}`)
+          check(choice.textId === undefined, `comment option textId leaked ${node.id}`)
+          if (choice.choiceRef) {
+            check(
+              typeof choice.choiceRef.sectionId === 'string' && choice.choiceRef.sectionId.length > 0,
+              `comment option choiceRef sectionId ${node.id}`,
+            )
+            check(
+              typeof choice.choiceRef.nodeId === 'string' && choice.choiceRef.nodeId.length > 0,
+              `comment option choiceRef nodeId ${node.id}`,
+            )
+          }
+        }
       }
     }
   }
@@ -341,6 +373,44 @@ for (const [sectionId, section] of sections) {
             `choiceRef target must be a choice node, got ${target.kind} ${target.id}`,
           )
           check(target.id !== node.id, `choiceRef self-reference on ${node.id}`)
+        }
+      }
+    }
+    for (const ref of node.comment?.selectRefs ?? []) {
+      if (ref.kind !== 'node') continue
+      const targetSection = sections.get(ref.sectionId)
+      check(
+        !!targetSection,
+        `comment selectRef to unknown section ${ref.sectionId} from ${node.id}`,
+      )
+      if (!targetSection) continue
+      const target = targetSection.nodes.find((item) => item.id === ref.nodeId)
+      check(
+        !!target,
+        `comment selectRef to unknown node ${ref.nodeId} in ${ref.sectionId} from ${node.id}`,
+      )
+    }
+    for (const group of node.comment?.optionGroups ?? []) {
+      for (const choice of group.choices) {
+        const ref = choice.choiceRef
+        if (!ref) continue
+        const targetSection = sections.get(ref.sectionId)
+        check(
+          !!targetSection,
+          `option chip choiceRef to unknown section ${ref.sectionId} from ${node.id}`,
+        )
+        if (!targetSection) continue
+        const target = targetSection.nodes.find((item) => item.id === ref.nodeId)
+        check(
+          !!target,
+          `option chip choiceRef to unknown node ${ref.nodeId} in ${ref.sectionId} from ${node.id}`,
+        )
+        if (target) {
+          check(
+            target.kind === 'option',
+            `option chip choiceRef target must be an option node, got ${target.kind} ${target.id}`,
+          )
+          check(target.id !== node.id, `option chip choiceRef self-reference on ${node.id}`)
         }
       }
     }
@@ -428,16 +498,13 @@ for (const [sectionId, section] of sections) {
 const blueRefKinds = new Set(['selection', 'condition', 'title_badge', 'option'])
 for (const [sectionId, section] of sections) {
   for (const node of section.nodes || []) {
-    for (const [index, token] of (node.comment?.selectTokens || []).entries()) {
-      if (!token.ref) continue
+    for (const [index, ref] of (node.comment?.selectRefs ?? []).entries()) {
       totalCommentRefs++
       check(
-        token.color === 'blue' || token.color === 'red',
-        `comment ref on uncolored token ${sectionId}/${node.id}[${index}]`,
+        ref.color === 'blue' || ref.color === 'red',
+        `comment ref color ${sectionId}/${node.id}[${index}]`,
       )
-      const ref = token.ref
-      check(!!ref && typeof ref === 'object', `comment ref shape ${sectionId}/${node.id}[${index}]`)
-      if (ref?.kind === 'node') {
+      if (ref.kind === 'node') {
         totalNodeRefs++
         check(
           typeof ref.sectionId === 'string' && ref.sectionId.length > 0,
@@ -454,7 +521,7 @@ for (const [sectionId, section] of sections) {
           target.sectionId === ref.sectionId,
           `comment ref section mismatch ${ref.sectionId}/${ref.nodeId} from ${sectionId}/${node.id}[${index}]`,
         )
-        if (token.color === 'red') {
+        if (ref.color === 'red') {
           check(
             target.node.kind === 'option',
             `red comment ref must target option, got ${target.node.kind} ${ref.nodeId}`,
@@ -465,9 +532,10 @@ for (const [sectionId, section] of sections) {
             `blue comment ref must target selection/condition/title_badge/option, got ${target.node.kind} ${ref.nodeId}`,
           )
         }
-      } else if (ref?.kind === 'route') {
+      } else if (ref.kind === 'route') {
         totalRouteRefs++
-        check(token.color === 'blue', `route comment ref must be blue ${sectionId}/${node.id}[${index}]`)
+        check(ref.effect === 'enter', `route comment ref effect ${sectionId}/${node.id}[${index}]`)
+        check(ref.color === 'blue', `route comment ref must be blue ${sectionId}/${node.id}[${index}]`)
         check(
           typeof ref.routeId === 'string' && routeIds.has(ref.routeId),
           `comment ref unknown route ${ref.routeId} from ${sectionId}/${node.id}[${index}]`,
@@ -729,6 +797,11 @@ if (localePresent) {
   }
   const referenced = new Set<string>()
   const choiceRefNodes: Array<{ node: NeutralNode; target: NeutralNode | undefined }> = []
+  const selectComments: Array<{ node: NeutralNode; comment: NeutralComment }> = []
+  const optionChips: Array<{
+    node: NeutralNode
+    choice: NonNullable<NeutralNode['comment']>['optionGroups'][number]['choices'][number]
+  }> = []
   for (const section of sections.values()) {
     referenced.add(section.titleId)
     for (const node of section.nodes) {
@@ -745,10 +818,13 @@ if (localePresent) {
         referenced.add(node.comment.summaryId)
         referenced.add(node.comment.cautionId)
         referenced.add(node.comment.eventNoteId)
-        for (const token of node.comment.selectTokens) referenced.add(token.textId)
+        if (node.comment.selectId) {
+          referenced.add(node.comment.selectId)
+          selectComments.push({ node, comment: node.comment })
+        }
         for (const group of node.comment.optionGroups) {
           referenced.add(group.eventNoteId)
-          for (const choice of group.choices) referenced.add(choice.textId)
+          for (const choice of group.choices) if (choice.choiceRef) optionChips.push({ node, choice })
         }
       }
     }
@@ -807,6 +883,107 @@ if (localePresent) {
         check(
           targetIndexed.text === canonical,
           `node index ${lang} text for ${node.choiceRef?.nodeId} does not match its locale source`,
+        )
+    }
+  }
+  for (const { node, choice } of optionChips) {
+    const ref = choice.choiceRef!
+    const target = sections.get(ref.sectionId)?.nodes.find((item) => item.id === ref.nodeId)
+    for (const lang of LANGS) {
+      const indexed = nodeIndices[lang][ref.nodeId]
+      check(
+        !!indexed && indexed.text.length > 0,
+        `node index ${lang} missing option chip target ${ref.sectionId}/${ref.nodeId} from ${node.id}`,
+      )
+      if (!indexed || !target) continue
+      const canonical = target.choiceRef
+        ? nodeIndices[lang][target.choiceRef.nodeId]?.text
+        : values[lang][target.textId]
+      if (typeof canonical === 'string')
+        check(
+          indexed.text === canonical,
+          `node index ${lang} text for option chip target ${ref.nodeId} does not match its locale source`,
+        )
+    }
+  }
+  const manifestRouteIds = new Set(manifest.routes.map((route) => route.id))
+  for (const { node, comment } of selectComments) {
+    const refs = comment.selectRefs ?? []
+    for (const ref of refs) {
+      if (ref.kind === 'route') {
+        check(
+          manifestRouteIds.has(ref.routeId),
+          `comment selectRef route ${ref.routeId} missing from manifest on ${node.id}`,
+        )
+        continue
+      }
+      const target = sections.get(ref.sectionId)?.nodes.find((item) => item.id === ref.nodeId)
+      for (const lang of LANGS) {
+        check(
+          !!nodeIndices[lang][ref.nodeId]?.text,
+          `node index ${lang} missing comment selectRef target ${ref.sectionId}/${ref.nodeId} from ${node.id}`,
+        )
+        if (target && !target.choiceRef && nodeIndices[lang][ref.nodeId]?.text !== undefined)
+          check(
+            nodeIndices[lang][ref.nodeId].text === values[lang][target.textId],
+            `node index ${lang} text for comment selectRef target ${ref.nodeId} does not match its locale source`,
+          )
+      }
+    }
+    for (const lang of LANGS) {
+      const template = values[lang][comment.selectId!]
+      check(typeof template === 'string', `locale ${lang} missing comment select template ${comment.selectId}`)
+      if (typeof template !== 'string') continue
+      const used = new Set<number>()
+      for (const match of template.matchAll(/\{(\d+)\}/g)) {
+        const index = Number(match[1])
+        used.add(index)
+        check(
+          index >= 0 && index < refs.length,
+          `locale ${lang} comment ${comment.selectId} placeholder {${index}} out of range`,
+        )
+      }
+      for (let index = 0; index < refs.length; index++)
+        check(
+          used.has(index),
+          `locale ${lang} comment ${comment.selectId} drops selectRefs[${index}]`,
+        )
+      const withoutPlaceholders = template.replace(/\{\d+\}/g, '')
+      let depth = 0
+      let open = ''
+      for (const match of withoutPlaceholders.matchAll(/<(\/?)([^<>]*)>/g)) {
+        if (match[1] === '') {
+          check(depth === 0, `locale ${lang} comment ${comment.selectId} nests a tag`)
+          check(
+            match[2] === 'blue' || match[2] === 'red',
+            `locale ${lang} comment ${comment.selectId} uses unknown <${match[2]}> tag`,
+          )
+          open = match[2]
+          depth = 1
+        } else {
+          check(
+            depth === 1 && match[2] === open,
+            `locale ${lang} comment ${comment.selectId} closes </${match[2]}> out of order`,
+          )
+          open = ''
+          depth = 0
+        }
+      }
+      check(depth === 0, `locale ${lang} comment ${comment.selectId} leaves a tag open`)
+      const leftover = withoutPlaceholders.replace(/<(blue|red)>[^<>]*<\/\1>/g, '')
+      check(
+        !/[<>{}]/.test(leftover),
+        `locale ${lang} comment ${comment.selectId} contains stray markup`,
+      )
+    }
+  }
+  // PR 5a hard gate: no legacy positional token / option keys survive.
+  for (const lang of LANGS) {
+    for (const id of CANONICAL_IDS) {
+      for (const key of Object.keys(chunkValues(lang, 'sections/' + id)))
+        check(
+          !/\.comment\.(?:token|option)\./.test(key),
+          `legacy comment key survives in ${lang}/${id}: ${key}`,
         )
     }
   }
@@ -870,16 +1047,30 @@ if (localePresent) {
     manualKeys.add(comment.summaryId)
     manualKeys.add(comment.cautionId)
     manualKeys.add(comment.eventNoteId)
-    for (const token of comment.selectTokens) manualKeys.add(token.textId)
+    if (comment.selectId) {
+      manualKeys.add(comment.selectId)
+      check(comment.selectRefs === undefined, `manual sample must not carry selectRefs ${entry.id}`)
+    }
     for (const group of comment.optionGroups) {
       manualKeys.add(group.eventNoteId)
-      for (const choice of group.choices) manualKeys.add(choice.textId)
+      for (const choice of group.choices) if (choice.textId) manualKeys.add(choice.textId)
     }
   }
   if (manual.credits?.textId) manualKeys.add(manual.credits.textId)
   for (const lang of LANGS) {
     const manualValues = chunkValues(lang, 'manual')
     for (const key of manualKeys) check(manualValues[key] !== undefined, `manual locale ${lang} missing ${key}`)
+    for (const entry of manualLegendComments) {
+      const comment = entry.comment
+      if (!comment?.selectId) continue
+      const template = manualValues[comment.selectId] ?? ''
+      check(!/\{\d+\}/.test(template), `manual sample must not use placeholders ${comment.selectId}`)
+      const leftover = template.replace(/<(blue|red)>[^<>]*<\/\1>/g, '')
+      check(
+        !/[<>{}]/.test(leftover),
+        `manual sample template has stray markup ${comment.selectId} (${lang})`,
+      )
+    }
   }
 
   // Menu chunk parity: every referenced menu id must exist in all languages.

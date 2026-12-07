@@ -291,21 +291,13 @@
         "summaryId": "node.p39_box_6_0.comment.summary",
         "cautionId": "node.p39_box_6_0.comment.caution",
         "eventNoteId": "node.p39_box_6_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p39_box_6_0.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p39_box_6_0.comment.token.0"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p39_box_6_0.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "events/39",
-              "nodeId": "p39_box_0_1"
-            }
-          },
-          {
-            "textId": "node.p39_box_6_0.comment.token.2"
+            "kind": "node",
+            "sectionId": "events/39",
+            "nodeId": "p39_box_0_1",
+            "color": "blue"
           }
         ],
         "events": [
@@ -368,57 +360,31 @@
         "summaryId": "node.p39_box_6_2.comment.summary",
         "cautionId": "node.p39_box_6_2.comment.caution",
         "eventNoteId": "node.p39_box_6_2.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p39_box_6_2.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p39_box_6_2.comment.token.0"
+            "kind": "node",
+            "sectionId": "public/13",
+            "nodeId": "p13_box_3_0",
+            "color": "blue"
           },
           {
-            "color": "blue",
-            "textId": "node.p39_box_6_2.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/13",
-              "nodeId": "p13_box_3_0"
-            }
+            "kind": "node",
+            "sectionId": "public/13",
+            "nodeId": "p13_box_4_1",
+            "color": "red"
           },
           {
-            "textId": "node.p39_box_6_2.comment.token.2"
+            "kind": "node",
+            "sectionId": "public/13",
+            "nodeId": "p13_box_4_0",
+            "color": "red"
           },
           {
-            "color": "red",
-            "textId": "node.p39_box_6_2.comment.token.3",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/13",
-              "nodeId": "p13_box_4_1"
-            }
-          },
-          {
-            "textId": "node.p39_box_6_2.comment.token.4"
-          },
-          {
-            "color": "red",
-            "textId": "node.p39_box_6_2.comment.token.5",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/13",
-              "nodeId": "p13_box_4_0"
-            }
-          },
-          {
-            "textId": "node.p39_box_6_2.comment.token.6"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p39_box_6_2.comment.token.7",
-            "ref": {
-              "kind": "node",
-              "sectionId": "events/39",
-              "nodeId": "p39_box_10_0"
-            }
-          },
-          {
-            "textId": "node.p39_box_6_2.comment.token.8"
+            "kind": "node",
+            "sectionId": "events/39",
+            "nodeId": "p39_box_10_0",
+            "color": "blue"
           }
         ],
         "events": [
@@ -500,25 +466,13 @@
         "summaryId": "node.p39_box_8_0.comment.summary",
         "cautionId": "node.p39_box_8_0.comment.caution",
         "eventNoteId": "node.p39_box_8_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p39_box_8_0.comment.select",
+        "selectRefs": [
           {
-            "color": "blue",
-            "textId": "node.p39_box_8_0.comment.token.0"
-          },
-          {
-            "textId": "node.p39_box_8_0.comment.token.1"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p39_box_8_0.comment.token.2",
-            "ref": {
-              "kind": "node",
-              "sectionId": "events/32",
-              "nodeId": "p32_box_10_1"
-            }
-          },
-          {
-            "textId": "node.p39_box_8_0.comment.token.3"
+            "kind": "node",
+            "sectionId": "events/32",
+            "nodeId": "p32_box_10_1",
+            "color": "blue"
           }
         ],
         "events": [
