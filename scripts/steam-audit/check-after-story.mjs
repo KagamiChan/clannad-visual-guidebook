@@ -9,7 +9,7 @@ const auditDir = process.argv[2]
 assert.ok(process.env.CLANNAD_SS_DIR && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit directory')
 const sources = new Map()
 const scenes = new Map()
-for (const key of ['0422', '6502', '6514', '6800', '6801', '6802', '6803', '7000', '7100', '7200', '9999']) {
+for (const key of ['0422', '6502', '6514', '6800', '6801', '6802', '6803', '6900', '7000', '7100', '7200', '9999']) {
   const name = `seen${key}.ss`
   const script = fs.readFileSync(path.join(process.env.CLANNAD_SS_DIR, name), 'utf8')
   sources.set(key, script.split(/\r?\n/))
@@ -52,6 +52,68 @@ const target = (key, line, kind) => {
 const section = JSON.parse(fs.readFileSync('data/sections/after-story/62.json', 'utf8'))
 function chartNext(id, ...expected) {
   assert.deepEqual(section.edges.filter(({ from }) => from === id).map(({ to }) => to).sort(), expected.sort(), id)
+}
+
+// P62–63. Replay every choice up to the next displayed date or menu,
+// including the actual return from the opening Illusionary World scene.
+const openingMenus = [62, 63].flatMap((page) =>
+  JSON.parse(fs.readFileSync(`data/menus/pages/${page}.json`, 'utf8')).menus,
+)
+const openingDates = [
+  [3125, 5, 'p62_box_3_0', 3443],
+  [3647, 6, 'p62_box_7_0', 4303],
+  [5108, 9, 'p62_box_13_0', 5482],
+  [6476, 12, 'p63_box_0_0', 6560],
+  [6704, 13, 'p63_box_4_0', 6897],
+  [7625, 16, 'p63_box_13_0', 7835],
+]
+const openingLandings = new Map([
+  ...openingMenus.map(({ menuLine, parentId }) => [menuLine, parentId]),
+  ...openingDates.map(([line, , id]) => [line, id]),
+  [10221, 'p64_box_0_0'],
+  [10357, 'p64_box_1_0'],
+])
+const openingStops = [...openingLandings.keys()]
+assert.deepEqual(target('6800', 27, 'farcall'), ['6900', 'Z11'])
+reaches('6900', scenes.get('6900').cfg.labels.get('Z11'), 1366)
+node('6900', 1366, 'return')
+reaches('6800', node('6800', 27, 'farcall').id, 3125, openingStops)
+chartNext('p62_box_0_0', 'p62_box_1_0')
+chartNext('p62_box_1_0', 'p62_box_3_0')
+const openingCopy = Object.fromEntries(['zh', 'ja', 'en'].map((lang) => [
+  lang, JSON.parse(fs.readFileSync(`data/locales/${lang}/sections/after-story/62.json`, 'utf8')).values,
+]))
+for (const [line, day, id, next] of openingDates) {
+  const date = `5月${day}日`
+  assert.ok(sourceLine('6800', line).normalize('NFKC').includes(date))
+  const textId = `node.${id}.text`
+  assert.equal(openingCopy.zh[textId], date)
+  assert.equal(openingCopy.ja[textId], date)
+  assert.equal(openingCopy.en[textId], `May ${day}`)
+  reaches('6800', node('6800', line, 'effect').succ[0], next, openingStops)
+  chartNext(id, openingLandings.get(next))
+}
+reaches('6800', node('6800', 10221, 'effect').succ[0], 10357, openingStops)
+chartNext('p64_box_0_0', 'p64_box_1_0')
+
+const openingOutcomes = new Map([
+  [3443, [3647, 3647]], [4303, [5108, 4392]], [4392, [5108, 5108]],
+  [5482, [6020, 6020]], [6020, [6476, 6476]], [6560, [6704, 6704]],
+  [6897, [6911, 7011, 7625]], [6911, [7625, 7011, 7625]], [7011, [7625, 7625, 7625]],
+  [7835, [10221, 10221]],
+])
+assert.deepEqual(openingMenus.map(({ menuLine }) => menuLine).sort((a, b) => a - b), [...openingOutcomes.keys()])
+for (const { menuLine, parentId, choices } of openingMenus) {
+  const menu = node('6800', menuLine, 'menu')
+  const outcomes = openingOutcomes.get(menuLine)
+  assert.equal(menu.menu.entries.length, outcomes.length)
+  assert.equal(choices.length, outcomes.length)
+  chartNext(parentId, ...choices.map(({ nodeId }) => nodeId))
+  for (const choice of choices) {
+    const destination = outcomes[choice.index]
+    reaches('6800', dispatchEntry(menu, choice.index), destination, openingStops)
+    chartNext(choice.nodeId, openingLandings.get(destination))
+  }
 }
 
 // P64. Replay the gate on either Sanae path and trace both FARCALL continuations.
@@ -378,6 +440,8 @@ for (const [key, checks] of [
   ['6514', [[2401, 'intG[56] = intF[601]']]],
   ['6800', [
     [37, 'intF[601] = intG[56]'],
+    [47, 'farcall (6900, 11)'], [22429, 'The running of the bulls'],
+    [22443, 'The running of the bulls'], [22696, 'The running of the dango'],
     [11781, 'intF[33] = 1'], [14802, 'intF[34] = 1'], [21413, 'intF[43] = 1'],
     [34059, '(intG[0] < 11)'], [34251, '(intG[0] > 10)'], [34252, 'jump (7200)'],
     [34255, 'intF[601] == 1'], [34256, 'farcall (7000)'],
@@ -410,4 +474,4 @@ for (const [key, checks] of [
   }
 }
 
-console.log('PASS: After Story Akio and Sanae paths, Yoshino gates and five returns, father visit, Akio’s offer and Nagisa’s compromise, New Year and graduation photos, orb thresholds and one-time awards, Nagisa’s survival, and Fuko’s visit and epilogue')
+console.log('PASS: After Story opening dates and choices, Akio and Sanae paths, Yoshino gates and five returns, father visit, Akio’s offer and Nagisa’s compromise, New Year and graduation photos, orb thresholds and one-time awards, Nagisa’s survival, and Fuko’s visit and epilogue')
