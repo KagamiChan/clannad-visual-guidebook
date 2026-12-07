@@ -11,7 +11,7 @@ assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit director
 const sources = new Map()
 const scenes = new Map()
 const keys = [
-  '0001', '6423', '6424', '6426', '6427', '6428', '6429', '6444',
+  '0001', '0423', '1518', '6423', '6424', '6426', '6427', '6428', '6429', '6444',
   '6501', '6502', '6503', '6504', '6505', '6506', '6507', '6508', '6510', '6511', '6512', '6513', '6514',
   '6726', '6727', '6728', '6729', '6900', '9999',
 ]
@@ -101,6 +101,13 @@ assert.equal(april26.nodes.find(({ id }) => id === 'p23_box_17_3').kind, 'quit')
 const visit = '＠芽衣が来ることになった'
 const alone = '＠芽衣が来ているが関わらない'
 const leftBakery = '＠２７日よくないと言って帰った'
+const phoneStops = [1344, 1912, 1924]
+reaches('0423', choice('0423', 1344, 0), 1912, phoneStops)
+reaches('0423', choice('0423', 1344, 1), 1924, phoneStops)
+const skippedPhone = node('0423', 853, 'goto')
+assert.equal(skippedPhone.label, 'OWARI')
+reaches('0423', skippedPhone.id, 1924, phoneStops)
+assert.equal(line('0423', 1912), `${visit}=1`)
 reaches('6426', choice('6426', 1191, 0), 1216)
 reaches('6426', choice('6426', 1191, 1), 1365)
 for (const index of [0, 1]) {
@@ -160,6 +167,39 @@ for (const [key, start, met] of [
 ]) {
   reaches(key, start, met)
   assert.equal(line(key, met), '＠２９日渚シナリオで公子さんと出会った=1')
+}
+
+// The bakery encounter sets the same flag with or without Fuko's wish.
+const clearedFuko = '＠風子シナリオをクリアした'
+const wishedForFuko = '＠風子のために光を使った'
+const fukoPromise = '＠風子と付き合う約束した'
+const fukoEnding = gate('1518', 849, `${fukoPromise}==1`, `${fukoPromise}==0`)
+for (const arm of fukoEnding.arms) reaches('1518', arm.entry, 1081)
+assert.equal(line('1518', 1081), `${clearedFuko}=1`)
+for (const [key, wish, inventory, spend, met] of [
+  ['6429', 335, 400, 412, 543],
+  ['6729', 243, 308, 320, 463],
+]) {
+  const wishGate = gate(key, wish,
+    `(${clearedFuko}==1)&&(${wishedForFuko}==0)`,
+    `(${clearedFuko}==0)||(${wishedForFuko}==1)`,
+  )
+  const stops = [inventory, spend, met]
+  reaches(key, wishGate.arms[0].entry, inventory, stops)
+  const noWish = reaches(key, wishGate.arms[1].entry, met, stops)
+  const inventoryGate = gate(key, inventory, '＠光>0', '＠光==0')
+  reaches(key, inventoryGate.arms[0].entry, spend, stops)
+  const zeroLights = reaches(key, inventoryGate.arms[1].entry, met, stops)
+  for (const branch of [noWish, zeroLights]) {
+    assert.ok(!branch.assignments.some(({ line: at }) => at === spend + 1 || at === spend + 2))
+  }
+  const spendGate = gate(key, spend, `${wishedForFuko}==0`)
+  const wished = reaches(key, spendGate.arms[0].entry, met, stops)
+  assert.deepEqual(
+    wished.assignments.filter(({ line: at }) => at === spend + 1 || at === spend + 2)
+      .map(({ line: at }) => line(key, at)),
+    [`${wishedForFuko}=1`, '＠光=＠光-1'],
+  )
 }
 const plan = gate('6729', 470, `${idea}==0`)
 jumps('6729', plan.arms[0].entry, 1821, '6430')
@@ -250,6 +290,9 @@ for (const lang of ['zh', 'ja', 'en']) {
 }
 assert.ok(line('6514', 15).normalize('NFKC').includes('5月14日'))
 for (const [card, ...targets] of [
+  ['p51_box_5_0', 'p51_box_6_0', 'p51_box_6_1'],
+  ['p51_box_6_0', 'p51_box_7_0'],
+  ['p51_box_6_1', 'p51_box_10_0'],
   ['p51_box_11_0', 'p51_box_12_0', 'p51_box_12_1', 'p51_mei_prompt_skipped'],
   ['p51_box_12_0', 'p51_box_13_0'],
   ['p51_box_12_1', 'p51_box_13_1'],
@@ -272,6 +315,12 @@ for (const [card, ...targets] of [
   ['p53_box_4_3', 'p53_box_5_1'],
   ['p53_practice_prompt_skipped', 'p53_box_13_0'],
   ['p53_box_6_1', 'p53_box_13_0'],
+  ['p53_box_5_1', 'p53_box_6_3', 'p53_box_6_2'],
+  ['p53_box_6_2', 'p53_box_13_0'],
+  ['p53_box_6_3', 'p53_box_7_1'],
+  ['p53_box_7_1', 'p53_box_13_0'],
+  ['p53_box_7_0', 'p53_box_8_0', 'p53_box_8_1'],
+  ['p53_box_8_0', 'p53_box_9_0'],
   ['p53_box_8_1', 'p53_mei_idea'],
   ['p53_box_9_0', 'p53_mei_idea'],
   ['p53_mei_idea', 'p53_mei_idea_yes', 'p53_mei_idea_no'],
@@ -307,12 +356,18 @@ for (const [card, ...targets] of [
 }
 
 for (const [key, checks] of [
+  ['0423', [[5521, 'intF[17] = 1']]],
   ['6424', [[1995, "select('Stay like this', 'Embrace her')"]]],
-  ['6426', [[63, 'jump (6444)'], [1715, 'Rush ahead'], [1729, 'jump (6444)']]],
+  ['6426', [[63, 'jump (6444)'], [1715, 'Rush ahead'], [1729, 'jump (6444)'],
+    [4343, 'intF[17] == 1'], [6229, "select('Sure', 'Please go alone this time')"], [6497, '!intF[17]']]],
   ['6444', [[1297, "I\\'m not interested"], [1514, 'jump (1426)'], [2527, 'ReturnMenu']]],
   ['6428', [[2212, 'jump (6728)'], [13783, 'jump (6728)'], [14340, 'jump (6429)']]],
+  ['6429', [[1115, '(intG[2] == 1) && (intG[32] == 0)'], [1329, 'intG[0] > 0'],
+    [1357, 'intG[32] = 1'], [1358, 'intG[0] = intG[0] - 1'], [1732, 'intF[29] = 1']]],
   ['6728', [[560, 'jump (6729)'], [1600, 'Stop her'], [1824, 'jump (6729)']]],
-  ['6729', [[4185, 'Ask her why she did it'], [5967, 'jump (6430)']]],
+  ['6729', [[812, '(intG[2] == 1) && (intG[32] == 0)'], [1026, 'intG[0] > 0'],
+    [1054, 'intG[32] = 1'], [1055, 'intG[0] = intG[0] - 1'], [1455, 'intF[29] = 1'],
+    [4185, 'Ask her why she did it'], [5967, 'jump (6430)']]],
   ['6501', [[5578, 'jump (6502)']]],
   ['6502', [[2709, 'intF[601] = 1'], [4151, "movPlayEx ('OP00'"],
     [4156, "movPlayExC ('OP00'"], [4160, 'farcall (6900, 8)'], [4161, 'jump (6503)']]],
@@ -324,4 +379,4 @@ for (const [key, checks] of [
   for (const [at, fragment] of checks) assert.ok(english[at - 1]?.includes(fragment), `SEEN${key}.org:${at}`)
 }
 
-console.log('PASS: Nagisa’s dating, Fuko, Mei and bakery branches, May dates and interludes, both May 11 bad-ending paths, and the May 14 clear')
+console.log('PASS: Nagisa’s dating and Fuko branches, Mei’s call and visit, Kouko and the wish, May dates and interludes, both May 11 bad-ending paths, and the May 14 clear')
