@@ -1,20 +1,21 @@
 // Structured parser for the story subset of Siglus `.ss` that emits the
-// Formal Game Logic IR. It intentionally keeps no dialogue or choice text:
-// presentation statements are discarded at parse time, and expressions are
-// reduced to register/literal/opaque ASTs.
+// internal Formal Game Logic IR nodes later serialized as compact tuples.
+// Dialogue and choice text never reach the IR: presentation statements are
+// discarded at parse time, and expressions are reduced to register/literal/
+// opaque ASTs.
 //
-// Dialogue is not allowed to disappear completely, though. Messages on
-// consecutive source lines become a text-free `narrative` span carrying source
-// lines and message serials (so `line + index` maps each serial exactly);
-// distinct terminal presentation (ending movies, credits and CG calls) becomes
-// a text-free `narrative` cue. Static background changes
-// become text-free `staging` observations with an opaque asset-equivalence ID.
-// All three count as observable effects, so a guard whose only remaining body
-// is presentation is not collapsed and the flags it reads stay live.
+// Dialogue is not allowed to disappear completely, though. Every `@mes` call
+// becomes a text-free `nar` span carrying source lines and message serials.
+// Distinct terminal presentation (ending movies, credits and CG calls) becomes
+// a text-free cue boundary. Static background changes become text-free `bg`
+// observations with an opaque asset-equivalence ID. All of them count as
+// observable effects, so a guard whose only remaining body is presentation is
+// not collapsed and the flags it reads stay live.
 //
 // Structural constructs mirrored from the actual Build 6751983 scripts:
 //   - `IF/ELSEIF/ELSE` with both block and inline (`{ ... }`) bodies.
 //   - `SWITCH/CASE` (no fallthrough in the CLANNAD scripts; `BREAK` is kept).
+//   - `WHILE`, `FOR` (lowered to initializer + WHILE + step) and `BREAK`.
 //   - `SELMSG/SELBTN/SEL` menus with `@mes_sel`/`@mes_str` serials.
 //   - `GOTO/GOSUB`, `JUMP`, `FARCALL`, `RETURN`, `RETURNMENU`.
 //   - Logic-bearing `.inc` macros, expanded at the call site.
@@ -41,9 +42,11 @@ const CLOSE_ELSE_RE = /^\s*\}\s*ELSE\b/i
 const CLOSE_ELSEIF_RE = /^\s*\}\s*ELSE\s*IF\s*\(/i
 const SWITCH_RE = /^\s*SWITCH\s*\(/i
 const WHILE_RE = /^\s*WHILE\s*\(/i
+const FOR_RE = /^\s*FOR\s*\(/i
 const CASE_RE = /^\s*(CASE|DEFAULT)\s*(?:\(([^)]*)\))?/i
 const GOTO_RE = /^\s*GOTO\s+#([A-Za-z_][A-Za-z0-9_]*)/i
 const GOSUB_RE = /^\s*GOSUB\b.*?#([A-Za-z_][A-Za-z0-9_]*)/i
+const DYNAMIC_GOSUB_RE = /\bGOSUB\s*\(/i
 const JUMP_RE = /^\s*JUMP\s*\(\s*"?seen(\d+)"?\s*(?:,\s*(\d+))?\s*\)/i
 const JUMP_ANY_RE = /^\s*JUMP\s*\(/i
 const FARCALL_RE = /^\s*FARCALL\s*\(\s*"?seen(\d+)"?\s*(?:,\s*(\d+))?[^)]*\)/i
@@ -54,14 +57,13 @@ const BREAK_RE = /^\s*BREAK\b/i
 const LABEL_RE = /^\s*#([A-Za-z_][A-Za-z0-9_]*)/
 const DIRECTIVE_RE = /^\s*#\s*(IN|OUT)\b/i
 const MENU_RE = /^\s*(?:([^\s=]+)\s*=\s*)?(SELMSG|SELBTN|SEL)\s*\(/
+const REGISTER_REF_RE = /\b([FGZALKS])\s*\[\s*0*(\d+)\s*\]/g
 
 // Message statements are dialogue/narration. `@mes_par0..3` are the parallel
 // display variants; both keep their source serials and nothing else. Some
 // Build 6751983 lines prefix the message with a presentation command
 // (`@SIZE(36)@mes(...)`), so the scan is not anchored to the line start.
 const MESSAGE_RE = /@?mes(?:_par\d+)?\s*\(\s*(\d+)/g
-// A `@BC00` with a non-numeric second argument displays a CG asset.
-const CG_RE = /^@BC00\s*\(([^)]*)\)/i
 // Named ending presentations and movie calls. These are rare enough to keep
 // whenever they occur; CG cues are scoped to terminal tails below so ordinary
 // scene visuals do not flood the IR.
@@ -75,18 +77,37 @@ const NAMED_CUE_RES = [
   [/\bmov\.play_wait(?:_key)?\b/i, 'movie'],
 ]
 
+// Presentation commands are erased before coalescing. This list is applied
+// only to statements that the structural parser did not already understand;
+// anything with register/control effects that is not listed here becomes an
+// explicit `opaque` boundary instead of being silently dropped.
+const PRESENTATION_COMMAND_RE = new RegExp(
+  '^(?:' +
+    [
+      '@?(?:MPLAY|MPLAYONESHOT|BC|BG|HAIKEI|KOE|FADE|WAIT|TIMEWAIT|SHAKE|SIZE|pcmplay|shake|fade)',
+      '@?(?:wipe_|PSC_|OBJ_|obj_|DNAME_|MASTER_COUNTER|CC|ON|OFF|ゾリオン)',
+      'front\\.',
+      'disp\\b',
+      'input\\.',
+      'counter\\[',
+      'script\\.',
+      'syscom\\.',
+      'mouse\\.',
+      'screen\\.',
+      'bgm\\.',
+      'pcmch\\.',
+      'PRINT\\b',
+      '\\$[A-Za-z_]',
+    ].join('|') +
+    ')',
+  'i',
+)
+
 function namedCue(text) {
   for (const [re, cue] of NAMED_CUE_RES) {
     if (re.test(text)) return cue
   }
   return null
-}
-
-function isCgCall(text) {
-  const match = text.match(CG_RE)
-  if (!match) return false
-  const asset = (match[1].split(',')[1] ?? '').trim()
-  return Boolean(asset) && !/^\d*$/.test(asset)
 }
 
 // Static background changes use `@HAIKEI=(resource)` (the common story
@@ -110,7 +131,7 @@ function normalizeAsset(value) {
 function assetId(value) {
   const normalized = normalizeAsset(value)
   if (!normalized) return null
-  return `a${crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 16)}`
+  return crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 8)
 }
 
 function backgroundAsset(text) {
@@ -121,71 +142,60 @@ function backgroundAsset(text) {
   return null
 }
 
-// Backward walk from terminal returns. A CG cue is in a terminal tail when the
-// following code reaches RETURN/RETURNMENU (a common return after an IF counts)
-// or a credits FARCALL before hitting a label, menu or scene transfer.
-function collectTerminalCgCues(body, keep, terminal) {
-  for (let i = body.length - 1; i >= 0; i--) {
-    const node = body[i]
-    if (node.op === 'return' || node.op === 'returnmenu') {
-      terminal = true
-      continue
-    }
-    if (node.op === 'farcall' && node.scene === '9999') {
-      terminal = true
-      continue
-    }
-    if (node.op === 'narrative' && node.cue === 'cg') {
-      if (terminal) keep.add(node)
-      continue
-    }
-    if (node.op === 'if') {
-      for (const arm of node.arms) collectTerminalCgCues(arm.body, keep, terminal)
-      if (node.elseBody) collectTerminalCgCues(node.elseBody, keep, terminal)
-      // The last branch is the ending-presentation boundary; CGs before it
-      // belong to ordinary scene visuals, not the terminal sequence.
-      terminal = false
-      continue
-    }
-    if (node.op === 'switch') {
-      for (const item of node.cases) collectTerminalCgCues(item.body, keep, terminal)
-      terminal = false
-      continue
-    }
-    if (node.op === 'while') {
-      collectTerminalCgCues(node.body, keep, false)
-      terminal = false
-      continue
-    }
-    if (
-      node.op === 'label' ||
-      node.op === 'goto' ||
-      node.op === 'jump' ||
-      node.op === 'farcall' ||
-      node.op === 'menu' ||
-      node.op === 'break'
-    ) {
-      terminal = false
-    }
+function registerTokensIn(text) {
+  const tokens = new Set()
+  REGISTER_REF_RE.lastIndex = 0
+  let match
+  while ((match = REGISTER_REF_RE.exec(String(text || '')))) {
+    tokens.add(`${match[1]}${Number(match[2])}`)
   }
+  return [...tokens].sort()
 }
 
-function pruneNonTerminalCgCues(body, keep) {
-  for (let i = body.length - 1; i >= 0; i--) {
-    const node = body[i]
-    if (node.op === 'narrative' && node.cue === 'cg' && !keep.has(node)) {
-      body.splice(i, 1)
-      continue
-    }
-    if (node.op === 'if') {
-      for (const arm of node.arms) pruneNonTerminalCgCues(arm.body, keep)
-      if (node.elseBody) pruneNonTerminalCgCues(node.elseBody, keep)
+function exprRegisters(ast, out) {
+  if (!ast || typeof ast !== 'object') return out
+  if (ast.op === 'reg') {
+    out.add(`${ast.scope}${ast.slot}`)
+    return out
+  }
+  for (const key of ['left', 'right', 'value', 'source', 'needle']) {
+    if (ast[key] && typeof ast[key] === 'object') exprRegisters(ast[key], out)
+  }
+  return out
+}
+
+// Conservative but honest effect summary for an opaque interaction boundary:
+// reads are guard/expression reads, writes are assignment/menu targets and
+// explicit opaque writes. No register is invented.
+function collectNodeEffects(body, reads, writes) {
+  for (const node of body) {
+    if (node.op === 'assign') {
+      exprRegisters(node.expr, reads)
+      if (node.assignOp !== '=') reads.add(`${node.reg.scope}${node.reg.slot}`)
+      writes.add(`${node.reg.scope}${node.reg.slot}`)
+    } else if (node.op === 'menu') {
+      if (node.var) writes.add(`${node.var.scope}${node.var.slot}`)
+    } else if (node.op === 'opaque') {
+      for (const register of node.reads || []) reads.add(register)
+      for (const register of node.writes || []) writes.add(register)
+    } else if (node.op === 'if') {
+      for (const arm of node.arms) {
+        exprRegisters(arm.cond, reads)
+        collectNodeEffects(arm.body, reads, writes)
+      }
+      if (node.elseBody) collectNodeEffects(node.elseBody, reads, writes)
     } else if (node.op === 'switch') {
-      for (const item of node.cases) pruneNonTerminalCgCues(item.body, keep)
+      exprRegisters(node.expr, reads)
+      for (const item of node.cases) {
+        for (const value of item.values) exprRegisters(value, reads)
+        collectNodeEffects(item.body, reads, writes)
+      }
     } else if (node.op === 'while') {
-      pruneNonTerminalCgCues(node.body, keep)
+      exprRegisters(node.cond, reads)
+      collectNodeEffects(node.body, reads, writes)
     }
   }
+  return { reads: [...reads].sort(), writes: [...writes].sort() }
 }
 
 function lineStarts(text) {
@@ -270,29 +280,23 @@ function splitTopLevel(body, starts, baseOffset) {
 
 function normalizeSerial(raw) {
   const digits = String(raw || '').replace(/\D/g, '')
-  return digits ? digits.padStart(8, '0') : null
+  return digits ? Number(digits) : null
 }
 
-function normalizeRegister(value, symbols, presentationSlots) {
-  return lookupRegister(value, symbols, presentationSlots)
-}
-
-function lookupRegister(value, symbols, presentationSlots) {
+function lookupRegister(value, symbols) {
   const text = String(value || '').trim()
   if (!text) return null
-  const direct = text.match(/^([FGZALS])\s*\[\s*([\s\S]+?)\s*\]$/)
+  const direct = text.match(/^([FGZALKS])\s*\[\s*([\s\S]+?)\s*\]$/)
   if (direct) {
-    const { ast } = parseExpression(direct[2], symbols, presentationSlots)
+    const { ast } = parseExpression(direct[2], symbols)
     const slot = foldConstant(ast)
     if (slot == null || slot < 0) return null
-    const register = { scope: direct[1], slot }
-    if (presentationSlots?.has(`${register.scope}[${register.slot}]`)) register.presentation = true
-    return register
+    return { scope: direct[1], slot }
   }
   if (!/^[＠@]/.test(text)) return null
   const symbol = symbols.get(text)
   if (symbol && symbol.kind === 'register') {
-    return { scope: symbol.scope, slot: symbol.slot, presentation: symbol.presentation === true }
+    return { scope: symbol.scope, slot: symbol.slot }
   }
   return null
 }
@@ -317,7 +321,7 @@ function assignmentOperator(text) {
     if (ch === '=' && text[i + 1] !== '=' && !/[=!<>]/.test(text[i - 1] || '')) {
       return { index: i, op: '=' }
     }
-    if ((ch === '+' || ch === '-' || ch === '*' || ch === '/') && text[i + 1] === '=') {
+    if ((ch === '+' || ch === '-' || ch === '*' || ch === '/' || ch === '%') && text[i + 1] === '=') {
       return { index: i, op: `${ch}=` }
     }
   }
@@ -352,6 +356,9 @@ function splitStatements(text) {
     }
     if (depth !== 0 || i === start) continue
     if (!/[\s)]/.test(text[i - 1])) continue
+    // `L[12] = GOSUB(K[0])` is a call whose return value is assigned; splitting
+    // before GOSUB would turn the dynamic call into a false static label jump.
+    if (/[=+\-*/]\s*$/.test(text.slice(start, i))) continue
     if (!/^(?:FARCALL|JUMP|GOTO|GOSUB|RETURNMENU|RETURN)\b/i.test(text.slice(i))) continue
     parts.push(text.slice(start, i).trim())
     start = i
@@ -368,7 +375,6 @@ class SceneParser {
     // S-register -> `@mes_str` serial map, used for SELBTN slots whose text is
     // a pre-composed string variable (seen1002/1003/1004/1005/1006/1008/1009).
     this.serialByRegister = options.serialByRegister || new Map()
-    this.presentationSlots = options.presentationSlots || null
     this.lineOverride = options.lineOverride ?? null
     this.depth = options.depth ?? 0
     this.cleaned = stripBlockComments(String(source || '').replace(/^\uFEFF/, ''))
@@ -386,9 +392,10 @@ class SceneParser {
       droppedPresentation: 0,
       dynamicJumps: 0,
       opaqueConditions: 0,
+      opaqueStatements: 0,
+      forLoops: 0,
     }
     this.unknownNames = new Map()
-    this.narrative = null
     this.root = { body: [] }
     this.stack = [{ type: 'root', body: this.root.body }]
   }
@@ -398,44 +405,12 @@ class SceneParser {
   }
 
   push(node) {
-    this.flushNarrative()
     this.stack[this.stack.length - 1].body.push(node)
   }
 
-  noteNarrative(serial, line) {
-    // Group only messages on consecutive source lines. Erased presentation
-    // lines (or repeated messages on one line) split the span so that
-    // `line + index` identifies every serial exactly.
-    if (this.narrative && line !== this.narrative.endLine + 1) this.flushNarrative()
-    if (!this.narrative) this.narrative = { line, endLine: line, serials: [] }
-    this.narrative.endLine = line
-    this.narrative.serials.push(String(serial).padStart(8, '0'))
-  }
-
-  flushNarrative() {
-    const span = this.narrative
-    if (!span) return
-    this.narrative = null
-    const node = { op: 'narrative', line: span.line, endLine: span.endLine }
-    if (span.serials.length === 1) {
-      node.serial = span.serials[0]
-    } else if (span.serials.length > 1) {
-      let consecutive = true
-      for (let i = 1; i < span.serials.length; i++) {
-        if (Number(span.serials[i]) !== Number(span.serials[i - 1]) + 1) {
-          consecutive = false
-          break
-        }
-      }
-      if (consecutive) {
-        node.firstSerial = span.serials[0]
-        node.lastSerial = span.serials[span.serials.length - 1]
-        node.count = span.serials.length
-      } else {
-        node.serials = span.serials
-      }
-    }
-    this.stack[this.stack.length - 1].body.push(node)
+  pushNarrative(serials, line) {
+    if (!serials.length) return
+    this.push({ op: 'nar', line, endLine: line, serials })
   }
 
   top() {
@@ -447,7 +422,7 @@ class SceneParser {
   }
 
   parseCondition(text) {
-    const parsed = parseExpression(text, this.symbols, this.presentationSlots)
+    const parsed = parseExpression(text, this.symbols)
     this.noteUnknownFrom(parsed)
     if (parsed.ast.op === 'opaque') this.stats.opaqueConditions++
     return parsed.ast
@@ -459,6 +434,41 @@ class SceneParser {
     }
   }
 
+  opaque(line, target, text) {
+    this.stats.opaqueStatements++
+    return { op: 'opaque', line, target, reads: registerTokensIn(text), writes: [] }
+  }
+
+  loopSourceText(lineIndex) {
+    const brace = this.lines[lineIndex].indexOf('{')
+    if (brace < 0) return ''
+    const open = this.starts[lineIndex] + brace
+    const close = findMatching(this.cleaned, open, '{', '}')
+    return close < 0 ? '' : this.cleaned.slice(open + 1, close)
+  }
+
+  insertLoopBoundary(parentBody, node, lineIndex, extraBody = []) {
+    const bodyText = this.loopSourceText(lineIndex)
+    const interactive = /\binput\.|mouse\.|script\.check_skip/i.test(bodyText)
+    const animated = /front\.object|rotate_z_eve|\.wait_key|counter\[|@PSC_/i.test(bodyText)
+    if (!interactive && !animated) return
+    const reads = new Set()
+    exprRegisters(node.cond, reads)
+    collectNodeEffects([...node.body, ...extraBody], reads, new Set())
+    const writes = new Set()
+    collectNodeEffects([...node.body, ...extraBody], new Set(), writes)
+    const index = parentBody.indexOf(node)
+    if (index < 0) return
+    this.stats.opaqueStatements++
+    parentBody.splice(index, 0, {
+      op: 'opaque',
+      line: node.line,
+      target: interactive ? 'interaction-loop' : 'animation-loop',
+      reads: [...reads].sort(),
+      writes: [...writes].sort(),
+    })
+  }
+
   run() {
     for (let i = 0; i < this.lines.length; i++) {
       const raw = this.lines[i]
@@ -468,7 +478,6 @@ class SceneParser {
 
       // `}else{` and `}elseIF(...)` must be handled before the generic brace.
       if (CLOSE_ELSEIF_RE.test(text) || CLOSE_ELSE_RE.test(text)) {
-        this.flushNarrative()
         const ifNode = this.top()
         if (ifNode.type === 'if') {
           const isElseIf = CLOSE_ELSEIF_RE.test(text)
@@ -499,7 +508,6 @@ class SceneParser {
       }
 
       if (ELSE_RE.test(text)) {
-        this.flushNarrative()
         const top = this.top()
         let target = top.type === 'if' ? top : null
         if (!target) {
@@ -525,7 +533,6 @@ class SceneParser {
       }
 
       if (ELSEIF_RE.test(text)) {
-        this.flushNarrative()
         const open = text.indexOf('(')
         const close = findMatching(text, open, '(', ')')
         const cond = close >= 0 ? text.slice(open + 1, close) : ''
@@ -585,6 +592,55 @@ class SceneParser {
         continue
       }
 
+      const forMatch = text.match(FOR_RE)
+      if (forMatch) {
+        const open = text.indexOf('(', forMatch.index)
+        const close = findMatching(text, open, '(', ')')
+        const inner = close >= 0 ? text.slice(open + 1, close) : ''
+        const args = splitTopLevel(inner, this.starts, this.starts[i] + open + 1).map((arg) => arg.text)
+        const init = args[0] ? this.parseAssignment(args[0], this.lineOf(i)) : null
+        const cond = args[1] ? this.parseCondition(args[1]) : { op: 'opaque', code: 'unparsed-tail' }
+        const step = args[2] ? this.parseAssignment(args[2], this.lineOf(i)) : null
+        this.stats.forLoops++
+        if (init?.node) this.push(init.node)
+        const parentBody = this.top().body
+        const node = { op: 'while', line: this.lineOf(i), cond, body: [] }
+        this.push(node)
+        const stepNodes = step?.node ? [step.node] : []
+        const appendStep = step?.node ? () => node.body.push(step.node) : null
+        const after = close >= 0 ? text.slice(close + 1).trim() : ''
+        if (after.startsWith('{')) {
+          const inline = after.slice(1)
+          if (inline.includes('}')) {
+            const innerBody = inline.slice(0, inline.lastIndexOf('}')).trim()
+            node.body.push(...this.parseInlineNodes(innerBody, this.lineOf(i)))
+            if (appendStep) appendStep()
+            this.insertLoopBoundary(parentBody, node, i, stepNodes)
+          } else {
+            this.stack.push({
+              type: 'while',
+              node,
+              body: node.body,
+              onClose: () => {
+                if (appendStep) appendStep()
+                this.insertLoopBoundary(parentBody, node, i, stepNodes)
+              },
+            })
+          }
+        } else {
+          this.stack.push({
+            type: 'while',
+            node,
+            body: node.body,
+            onClose: () => {
+              if (appendStep) appendStep()
+              this.insertLoopBoundary(parentBody, node, i, stepNodes)
+            },
+          })
+        }
+        continue
+      }
+
       if (SWITCH_RE.test(text)) {
         const open = text.indexOf('(')
         const close = findMatching(text, open, '(', ')')
@@ -604,6 +660,7 @@ class SceneParser {
         const open = text.indexOf('(')
         const close = findMatching(text, open, '(', ')')
         const condText = close >= 0 ? text.slice(open + 1, close) : ''
+        const parentBody = this.top().body
         const node = {
           op: 'while',
           line: this.lineOf(i),
@@ -615,20 +672,25 @@ class SceneParser {
         if (after.startsWith('{') && after.slice(1).includes('}')) {
           const inner = after.slice(1).slice(0, after.slice(1).lastIndexOf('}')).trim()
           node.body.push(...this.parseInlineNodes(inner, this.lineOf(i)))
+          this.insertLoopBoundary(parentBody, node, i)
         } else {
-          this.stack.push({ type: 'while', node, body: node.body })
+          this.stack.push({
+            type: 'while',
+            node,
+            body: node.body,
+            onClose: () => this.insertLoopBoundary(parentBody, node, i),
+          })
         }
         continue
       }
 
       if (CASE_RE.test(text) && this.top().type === 'switch') {
-        this.flushNarrative()
         const match = text.match(CASE_RE)
         const switchNode = this.top().node
         const values = []
         if (match[1].toUpperCase() !== 'DEFAULT' && match[2] != null) {
           for (const part of match[2].split(',')) {
-            const parsed = parseExpression(part.trim(), this.symbols, this.presentationSlots)
+            const parsed = parseExpression(part.trim(), this.symbols)
             this.noteUnknownFrom(parsed)
             values.push(parsed.ast)
           }
@@ -642,7 +704,6 @@ class SceneParser {
       }
 
       if (/^\s*\}/.test(text)) {
-        this.flushNarrative()
         const next = this.nextCodeLine(i + 1)
         // A standalone `}` before `ELSE`/`ELSEIF` closes an arm, not the IF.
         // A following `}else{` belongs to an enclosing block and must NOT
@@ -650,7 +711,10 @@ class SceneParser {
         if (next != null && (ELSEIF_RE.test(next) || ELSE_RE.test(next))) {
           continue
         }
-        if (this.stack.length > 1) this.stack.pop()
+        if (this.stack.length > 1) {
+          const frame = this.stack.pop()
+          if (typeof frame.onClose === 'function') frame.onClose()
+        }
         continue
       }
 
@@ -666,12 +730,9 @@ class SceneParser {
       if (jump) {
         const isFar = /^FARCALL/i.test(text)
         const node = { op: isFar ? 'farcall' : 'jump', line: this.lineOf(i), scene: jump[1].padStart(4, '0') }
-        if (jump[2] != null) node.z = Number(jump[2])
-        else if (isFar) node.z = 0
+        node.z = jump[2] != null ? Number(jump[2]) : 0
         this.push(node)
-        if (isFar && node.scene === '9999') {
-          this.push({ op: 'narrative', line: this.lineOf(i), endLine: this.lineOf(i), cue: 'credits' })
-        }
+        if (isFar && node.scene === '9999') this.push({ op: 'cue', line: this.lineOf(i), cue: 'credits' })
         continue
       }
       if (JUMP_ANY_RE.test(text) || FARCALL_ANY_RE.test(text)) {
@@ -679,7 +740,9 @@ class SceneParser {
         this.push({
           op: 'opaque',
           line: this.lineOf(i),
-          code: /^JUMP/i.test(text) ? 'dynamic-jump' : 'dynamic-farcall',
+          target: /^JUMP/i.test(text) ? 'dynamic-jump' : 'dynamic-farcall',
+          reads: registerTokensIn(text),
+          writes: [],
         })
         continue
       }
@@ -714,7 +777,6 @@ class SceneParser {
         this.parseSimple(statement, this.lineOf(i))
       }
     }
-    this.flushNarrative()
     return { body: this.root.body, menus: this.menus, stats: this.stats }
   }
 
@@ -731,7 +793,7 @@ class SceneParser {
       file: this.file,
       symbols: this.symbols,
       macros: this.macros,
-      presentationSlots: this.presentationSlots,
+      serialByRegister: this.serialByRegister,
       lineOverride: line,
       depth,
     })
@@ -771,12 +833,12 @@ class SceneParser {
       const mesStr = mesSel ? null : arg.text.match(/@mes_str\s*\(\s*(\d+)/)
       const serialMatch = mesSel || mesStr
       let serial = serialMatch ? normalizeSerial(serialMatch[1]) : null
-      let evidence = serial ? 'literal' : null
-      if (!serial) {
-        const ref = lookupRegister(arg.text.replace(/\s+/g, ''), this.symbols, this.presentationSlots)
-        if (ref && ref.scope === 'S') {
-          const mapped = this.serialByRegister.get(`S[${ref.slot}]`)
-          if (mapped) {
+      let evidence = serial != null ? 'literal' : null
+      if (serial == null) {
+        const ref = lookupRegister(arg.text.replace(/\s+/g, ''), this.symbols)
+        if (ref && (ref.scope === 'S' || ref.scope === 'K')) {
+          const mapped = this.serialByRegister.get(`${ref.scope}[${ref.slot}]`)
+          if (mapped != null) {
             serial = mapped
             evidence = 'variable'
           }
@@ -787,18 +849,18 @@ class SceneParser {
         line: lineAt(this.starts, arg.offset),
         serial,
         serialEvidence: evidence,
-        dynamic: !serial,
-        kind: mesSel ? 'mes_sel' : mesStr ? 'mes_str' : serial ? 'variable' : 'dynamic',
+        dynamic: serial == null,
+        kind: mesSel ? 'mes_sel' : mesStr ? 'mes_str' : serial != null ? 'variable' : 'dynamic',
       }
     })
-    const register = normalizeRegister(match[1], this.symbols, this.presentationSlots)
+    const register = lookupRegister(match[1], this.symbols)
     const node = {
       op: 'menu',
       line: this.lineOf(start),
       endLine,
       kind: match[2],
       var:
-        register && register.scope !== 'S' && register.scope !== 'K' && !register.presentation
+        register && register.scope !== 'S' && register.scope !== 'K'
           ? { scope: register.scope, slot: register.slot }
           : null,
       choices,
@@ -823,17 +885,61 @@ class SceneParser {
     return { endLine }
   }
 
+  parseAssignment(text, line) {
+    const assignment = assignmentOperator(text)
+    if (!assignment) return { matched: false, node: null }
+    const lhs = text.slice(0, assignment.index).trim()
+    const rhs = text.slice(assignment.index + assignment.op.length).trim()
+    const register = lookupRegister(lhs, this.symbols)
+    if (!register) {
+      if (/^＠/.test(lhs)) {
+        this.stats.droppedUnresolvedLhs++
+        this.noteUnknown(lhs)
+        return {
+          matched: true,
+          node: { op: 'opaque', line, target: 'unresolved-assign', reads: registerTokensIn(rhs), writes: [] },
+        }
+      }
+      if (/^[FGZALKS]\s*\[/.test(lhs)) {
+        return {
+          matched: true,
+          node: { op: 'opaque', line, target: 'dynamic-register-index', reads: registerTokensIn(text), writes: [] },
+        }
+      }
+      return { matched: true, node: null }
+    }
+    if (register.scope === 'S' || register.scope === 'K') {
+      if (!rhs) return { matched: true, node: null }
+      const parsed = parseExpression(rhs, this.symbols)
+      this.noteUnknownFrom(parsed)
+      return {
+        matched: true,
+        node: { op: 'assign', line, reg: register, assignOp: '=', expr: parsed.ast },
+      }
+    }
+    if (!rhs) return { matched: true, node: null }
+    this.stats.rawAssigns++
+    const parsed = parseExpression(rhs, this.symbols)
+    this.noteUnknownFrom(parsed)
+    let op = assignment.op
+    let expr = parsed.ast
+    if (op !== '=' && op !== '+=' && op !== '-=') {
+      // The tuple contract only has =, += and -=. Preserve *=, /= and %= by
+      // lowering them to an explicit binary expression under `=`.
+      op = '='
+      expr = { op: assignment.op.slice(0, 1), left: { op: 'reg', scope: register.scope, slot: register.slot }, right: parsed.ast }
+    }
+    return { matched: true, node: { op: 'assign', line, reg: register, assignOp: op, expr } }
+  }
+
   parseSimple(text, line) {
     const jump = text.match(JUMP_RE) || text.match(FARCALL_RE)
     if (jump) {
       const isFar = /^FARCALL/i.test(text)
       const node = { op: isFar ? 'farcall' : 'jump', line, scene: jump[1].padStart(4, '0') }
-      if (jump[2] != null) node.z = Number(jump[2])
-      else if (isFar) node.z = 0
+      node.z = jump[2] != null ? Number(jump[2]) : 0
       this.push(node)
-      if (isFar && node.scene === '9999') {
-        this.push({ op: 'narrative', line, endLine: line, cue: 'credits' })
-      }
+      if (isFar && node.scene === '9999') this.push({ op: 'cue', line, cue: 'credits' })
       return
     }
     if (JUMP_ANY_RE.test(text) || FARCALL_ANY_RE.test(text)) {
@@ -841,13 +947,23 @@ class SceneParser {
       this.push({
         op: 'opaque',
         line,
-        code: /^JUMP/i.test(text) ? 'dynamic-jump' : 'dynamic-farcall',
+        target: /^JUMP/i.test(text) ? 'dynamic-jump' : 'dynamic-farcall',
+        reads: registerTokensIn(text),
+        writes: [],
       })
       return
     }
     const goto = text.match(GOTO_RE)
     if (goto) {
       this.push({ op: 'goto', line, label: goto[1].toUpperCase() })
+      return
+    }
+    if (DYNAMIC_GOSUB_RE.test(text)) {
+      const assignment = assignmentOperator(text)
+      const writes = assignment ? registerTokensIn(text.slice(0, assignment.index)) : []
+      const reads = registerTokensIn(text).filter((token) => !writes.includes(token))
+      this.stats.opaqueStatements++
+      this.push({ op: 'opaque', line, target: 'dynamic-gosub', reads, writes })
       return
     }
     const gosub = text.match(GOSUB_RE)
@@ -868,65 +984,41 @@ class SceneParser {
       return
     }
 
+    // `wait_key` is an input wait, not a pure visual delay: keep it as an
+    // explicit interaction boundary. `timewait_key` is the timed variant and
+    // matches the same suffix.
+    if (/\bwait_key\b/i.test(text)) {
+      this.push(this.opaque(line, 'input-wait', text))
+      return
+    }
+
     const asset = backgroundAsset(text)
     if (asset) {
-      this.push({ op: 'staging', line, endLine: line, kind: 'background', asset })
+      this.push({ op: 'bg', line, asset })
       return
     }
 
     const cue = namedCue(text)
     if (cue) {
-      this.push({ op: 'narrative', line, endLine: line, cue })
-      return
-    }
-    if (isCgCall(text)) {
-      this.push({ op: 'narrative', line, endLine: line, cue: 'cg' })
+      this.push({ op: 'cue', line, cue })
       return
     }
     MESSAGE_RE.lastIndex = 0
     const messages = [...text.matchAll(MESSAGE_RE)]
     if (messages.length) {
-      for (const message of messages) this.noteNarrative(message[1], line)
+      this.pushNarrative(messages.map((message) => Number(message[1])), line)
       return
     }
 
-    const assignment = assignmentOperator(text)
-    if (assignment) {
-      const lhs = text.slice(0, assignment.index).trim()
-      const rhs = text.slice(assignment.index + assignment.op.length).trim()
-      const register = lookupRegister(lhs, this.symbols, this.presentationSlots)
-      if (!register) {
-        if (/^＠/.test(lhs)) {
-          this.stats.droppedUnresolvedLhs++
-          this.noteUnknown(lhs)
-        }
-        return
-      }
-      if (register.scope === 'S' || register.scope === 'K') {
-        if (!rhs) return
-        const parsed = parseExpression(rhs, this.symbols, this.presentationSlots)
-        this.noteUnknownFrom(parsed)
-        this.push({ op: 'assign', line, reg: { scope: register.scope, slot: register.slot }, expr: parsed.ast })
-        return
-      }
-      if (register.presentation) {
-        this.stats.droppedPresentation++
-        return
-      }
-      if (!rhs) return
-      this.stats.rawAssigns++
-      const parsed = parseExpression(rhs, this.symbols, this.presentationSlots)
-      this.noteUnknownFrom(parsed)
-      let expr = parsed.ast
-      if (assignment.op !== '=') {
-        const operator = assignment.op.slice(0, 1)
-        expr = {
-          op: operator,
-          left: { op: 'reg', scope: register.scope, slot: register.slot },
-          right: parsed.ast,
-        }
-      }
-      this.push({ op: 'assign', line, reg: { scope: register.scope, slot: register.slot }, expr })
+    const assignment = this.parseAssignment(text, line)
+    if (assignment.matched) {
+      if (assignment.node) this.push(assignment.node)
+      else this.stats.droppedPresentation++
+      return
+    }
+
+    if (/^\$disp_dialog\b/i.test(text)) {
+      this.push(this.opaque(line, 'interactive-dialog', text))
       return
     }
 
@@ -935,17 +1027,53 @@ class SceneParser {
       this.expandMacro(call[1], call[2] == null ? null : call[2], line)
       return
     }
+    if (PRESENTATION_COMMAND_RE.test(text)) {
+      this.stats.droppedPresentation++
+      return
+    }
+    if (/[FGZALKS]\s*\[|＠/.test(text)) {
+      this.push(this.opaque(line, 'unparsed-statement', text))
+      return
+    }
     this.stats.droppedPresentation++
   }
 
   expandMacro(name, argsText, line) {
+    // Achievement and Fuko-master macros are observable events in their own
+    // right. Keep the event statement and also expand the body so its guards,
+    // counters and scene calls are not silently lost.
+    if (name === '@アチーブメント') {
+      const digits = String(argsText || '').match(/\d+/)
+      this.push({ op: 'event', line, kind: 'achievement', id: digits ? Number(digits[0]) : null })
+    } else if (name === '@風子スキルマスター') {
+      this.push({ op: 'event', line, kind: 'fuko_master', id: null })
+    } else if (name === '@プレイデータ＿セーブ') {
+      // The save macro asks the engine to display an interactive YES/NO dialog.
+      // Record the boundary and the result write, then keep expanding so the
+      // branch logic that consumes the answer survives.
+      const result = lookupRegister(String(argsText || '').trim(), this.symbols)
+      this.stats.opaqueStatements++
+      this.push({
+        op: 'opaque',
+        line,
+        target: 'interactive-dialog',
+        reads: [],
+        writes: result ? [`${result.scope}${result.slot}`] : [],
+      })
+    }
     const expansion = this.macros.expand(name, argsText)
-    if (!expansion) {
-      this.stats.droppedPresentation++
+    if (expansion == null) {
+      if (this.macros.isPresentation?.(name) || PRESENTATION_COMMAND_RE.test(name)) {
+        this.stats.droppedPresentation++
+      } else if (this.macros.exists?.(name)) {
+        this.push(this.opaque(line, 'unexpanded-macro', argsText || ''))
+      } else {
+        this.push(this.opaque(line, 'unrecognized-command', argsText || ''))
+      }
       return
     }
     if (this.depth > 12) {
-      this.push({ op: 'opaque', line, code: 'macro-recursion' })
+      this.push(this.opaque(line, 'macro-recursion', argsText || ''))
       return
     }
     this.stats.logicMacroCalls++
@@ -954,7 +1082,7 @@ class SceneParser {
       file: this.file,
       symbols: this.symbols,
       macros: this.macros,
-      presentationSlots: this.presentationSlots,
+      serialByRegister: this.serialByRegister,
       lineOverride: line,
       depth: this.depth + 1,
     })
@@ -968,12 +1096,9 @@ class SceneParser {
   }
 }
 
-export function parseSceneIr(source, file, { symbols, macros, presentationSlots, serialByRegister }) {
-  const parser = new SceneParser(source, { file, symbols, macros, presentationSlots, serialByRegister })
+export function parseSceneIr(source, file, { symbols, macros, serialByRegister }) {
+  const parser = new SceneParser(source, { file, symbols, macros, serialByRegister })
   const result = parser.run()
-  const terminalCues = new Set()
-  collectTerminalCgCues(result.body, terminalCues, false)
-  pruneNonTerminalCgCues(result.body, terminalCues)
   return {
     file,
     body: result.body,

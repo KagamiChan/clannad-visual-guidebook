@@ -9,12 +9,17 @@
 //   node scripts/export-game-logic-ir.mjs --test
 //
 // The IR contains only coordinates, enums, register slots and numeric/boolean
-// expression ASTs. Game dialogue, choice wording, Japanese register names and
+// expression tuples. Game dialogue, choice wording, Japanese register names and
 // macro bodies never reach the output; `assertNoGameText` enforces that before
-// anything is written. Dialogue survives only as text-free `narrative` spans
-// with message serials; distinct terminal presentation survives as text-free
-// `narrative` cues with source lines; static background changes survive as
-// text-free `staging` observations with opaque asset-equivalence IDs.
+// anything is written. Dialogue survives only as text-free `nar` spans with
+// message serials; distinct terminal presentation survives as text-free opaque
+// cues; static background changes survive as `bg` observations with opaque
+// asset-equivalence IDs.
+//
+// The outer top-level keys are pretty-printed. Every scene is serialized as one
+// compact JSON line, so Git diffs stay per-scene. `checkIrDomain` enforces the
+// cross-record/layout properties (menu index, no adjacent nar, no schema
+// pointer, one scene per line) while the standalone JSON Schema covers shape.
 
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -30,174 +35,53 @@ import {
   stripLineComment,
 } from './siglus/parse-inc.mjs'
 import { parseSceneIr, OPAQUE_SCENES } from './siglus/parse-ss-ir.mjs'
-import {
-  collectOpaqueCodes,
-  collectRegisters,
-  countOperations,
-  reduceScenes,
-  registersByScope,
-} from './siglus/reduce-ir.mjs'
+import { reduceScenes, registersByScope, walkExpressions } from './siglus/reduce-ir.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(HERE, '..')
 const DEFAULT_OUT = path.join(REPO_ROOT, 'data', 'provenance', 'game-logic-ir.json')
 
-const OPAQUE_CODES = new Set([
-  'bare-register-letter',
-  'dynamic-jump',
-  'dynamic-farcall',
-  'dynamic-register-index',
-  'engine-expression',
-  'engine-state',
-  'macro-recursion',
-  'name-variant',
-  'opaque-define',
-  'presentation-register',
-  'string-literal',
-  'string-register',
-  'unmapped-variable',
-  'unparsed-tail',
-])
-
-const OP_CODES = new Set([
-  'if',
-  'switch',
+const STATEMENT_TAGS = new Set([
+  'label',
   'menu',
   'assign',
-  'jump',
-  'farcall',
+  'if',
+  'switch',
+  'while',
+  'break',
   'goto',
   'gosub',
+  'jump',
+  'farcall',
   'return',
   'returnmenu',
-  'break',
-  'label',
-  'narrative',
+  'bg',
+  'nar',
+  'event',
   'opaque',
-  'staging',
-  'while',
 ])
 
-const EXPR_OPS = new Set([
-  'reg',
-  'lit',
-  'neg',
-  '!',
-  '||',
-  '&&',
+const EXPRESSION_OPS = new Set([
   '==',
   '!=',
   '<',
   '<=',
   '>',
   '>=',
+  '&&',
+  '||',
   '+',
   '-',
   '*',
   '/',
   '%',
-  'opaque',
-  'mes',
-  'search',
-  'external',
+  '!',
+  'unknown',
 ])
 
-const SCHEMA_KEYS = new Set([
-  'schemaVersion',
-  'format',
-  'provenance',
-  'stats',
-  'registers',
-  'menus',
-  'scenes',
-  'appId',
-  'buildId',
-  'depotId',
-  'scenePck',
-  'includes',
-  'tool',
-  'formatVersion',
-  'file',
-  'sha256',
-  'name',
-  'version',
-  'sceneFiles',
-  'sourceLines',
-  'sourceBytes',
-  'incFiles',
-  'rawMenus',
-  'menuChoices',
-  'dynamicSlots',
-  'variableSerials',
-  'guards',
-  'assignments',
-  'opCounts',
-  'parser',
-  'reduction',
-  'unknown',
-  'opaqueScenes',
-  'liveRegisters',
-  'logicMacroCalls',
-  'inlineExpansions',
-  'droppedUnresolvedLhs',
-  'droppedStringRegister',
-  'droppedPresentation',
-  'dynamicJumps',
-  'opaqueConditions',
-  'arms',
-  'else',
-  'cases',
-  'rawIfs',
-  'survivingIfs',
-  'rawAssigns',
-  'survivingAssigns',
-  'live',
-  'liveCount',
-  'definedCount',
-  'scene',
-  'line',
-  'endLine',
-  'kind',
-  'var',
-  'serials',
-  'firstSerial',
-  'lastSerial',
-  'count',
-  'cue',
-  'asset',
-  'dynamic',
-  'choices',
-  'index',
-  'serial',
-  'serialEvidence',
-  'opaque',
-  'body',
-  'op',
-  'arms',
-  'cond',
-  'elseBody',
-  'expr',
-  'reg',
-  'scope',
-  'slot',
-  'value',
-  'left',
-  'right',
-  'source',
-  'needle',
-  'code',
-  'z',
-  'label',
-  'cases',
-  'values',
-  'F',
-  'G',
-  'Z',
-  'A',
-  'L',
-  'S',
-  'K',
-])
+const MENU_KINDS = new Set(['SELMSG', 'SELBTN', 'SEL'])
+const ASSIGN_OPS = new Set(['=', '+=', '-='])
+const EVENT_KINDS = new Set(['achievement', 'fuko_master'])
 
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -292,10 +176,16 @@ function createMacroResolver(parsedFiles, decisions) {
       if (entry.params) return substituteMacro(entry, argsText)
       return entry.body
     },
+    exists(name) {
+      return byName.has(name) || decisions.has(name)
+    },
+    isPresentation(name) {
+      return decisions.get(name) === false
+    },
   }
 }
 
-// Build a map from string-register (S[n]) to the `@mes_str` serial that
+// Build a map from string-register (S[n]/K[n]) to the `@mes_str` serial that
 // initialises it. The seven Fuko SELBTN menus reference such variables; the
 // serials live in seen9070.ss's SWITCH cases.
 export function buildSerialByRegister(sceneFiles, symbols) {
@@ -308,9 +198,9 @@ export function buildSerialByRegister(sceneFiles, symbols) {
       const match = line.match(/(＠[^\s=+]+)\s*(?:\+=|=)\s*\(?\s*@mes_str\s*\(\s*(\d+)/)
       if (!match) continue
       const symbol = symbols.get(match[1])
-      if (!symbol || symbol.kind !== 'register' || symbol.scope !== 'S') continue
-      const key = `S[${symbol.slot}]`
-      const serial = match[2].padStart(8, '0')
+      if (!symbol || symbol.kind !== 'register' || (symbol.scope !== 'S' && symbol.scope !== 'K')) continue
+      const key = `${symbol.scope}[${symbol.slot}]`
+      const serial = Number(match[2])
       if (map.has(key) && map.get(key) !== serial) conflict.add(key)
       else map.set(key, serial)
     }
@@ -338,75 +228,224 @@ function mergeParserStats(target, stats) {
   }
 }
 
-function countDefinedSlots(parsedFiles) {  const seen = Object.fromEntries(['F', 'G', 'Z', 'A', 'L', 'S', 'K'].map((scope) => [scope, new Set()]))
-  for (const file of parsedFiles) {
-    for (const entry of file.entries) {
-      if (entry.kind !== 'define') continue
-      const match = String(entry.body || '')
-        .split(/\r?\n/)[0]
-        .match(/^([FGZALKS])\s*\[\s*0*(\d+)\s*\]$/)
-      if (match && seen[match[1]]) seen[match[1]].add(Number(match[2]))
-    }
-  }
-  return Object.fromEntries(
-    Object.entries(seen)
-      .filter(([, slots]) => slots.size > 0)
-      .map(([scope, slots]) => [scope, slots.size]),
-  )
-}
-
-function buildPresentationSlots(symbols) {
-  const story = new Set()
-  const candidates = new Set()
-  for (const symbol of symbols.values()) {
-    if (symbol.kind !== 'register') continue
-    const key = `${symbol.scope}[${symbol.slot}]`
-    if (symbol.presentation) candidates.add(key)
-    else story.add(key)
-  }
-  for (const key of story) candidates.delete(key)
-  return candidates
-}
-
-function countScenesAndOps(scenes) {  const counts = {}
-  for (const scene of Object.values(scenes)) {
-    if (scene.body) countOperations(scene.body, counts)
-  }
-  return counts
-}
-
-function collectLiveRegisters(scenes) {
-  const keys = new Set()
-  for (const scene of Object.values(scenes)) {
-    if (scene.body) collectRegisters(scene.body, keys)
-  }
-  return registersByScope(keys)
+function registerToken(register) {
+  return `${register.scope}${register.slot}`
 }
 
 function collectUnknownCodes(scenes) {
   const merged = {}
-  for (const scene of Object.values(scenes)) {
-    if (!scene.body) continue
-    for (const [code, count] of Object.entries(collectOpaqueCodes(scene.body))) {
-      merged[code] = (merged[code] || 0) + count
-    }
+  for (const body of Object.values(scenes)) {
+    walkExpressions(body, (ast) => {
+      const stack = [ast]
+      while (stack.length) {
+        const value = stack.pop()
+        if (!value || typeof value !== 'object') continue
+        if (value.op === 'opaque') {
+          merged[value.code] = (merged[value.code] || 0) + 1
+          continue
+        }
+        for (const key of ['left', 'right', 'value', 'source', 'needle']) {
+          if (value[key] && typeof value[key] === 'object') stack.push(value[key])
+        }
+      }
+    })
   }
   return Object.fromEntries(Object.entries(merged).sort((a, b) => a[0].localeCompare(b[0])))
 }
 
+function collectLiveRegisters(scenes) {
+  const keys = new Set()
+  const visit = (body) => {
+    for (const node of body) {
+      if (node.op === 'assign') keys.add(registerToken(node.reg))
+      else if (node.op === 'menu' && node.var) keys.add(registerToken(node.var))
+      else if (node.op === 'opaque') {
+        for (const register of [...(node.reads || []), ...(node.writes || [])]) keys.add(register)
+      } else if (node.op === 'if') {
+        const stack = node.arms.map((arm) => arm.cond)
+        while (stack.length) {
+          const ast = stack.pop()
+          if (!ast || typeof ast !== 'object') continue
+          if (ast.op === 'reg') keys.add(registerToken(ast))
+          for (const key of ['left', 'right', 'value', 'source', 'needle']) {
+            if (ast[key] && typeof ast[key] === 'object') stack.push(ast[key])
+          }
+        }
+        for (const arm of node.arms) visit(arm.body)
+        if (node.elseBody) visit(node.elseBody)
+      } else if (node.op === 'switch') {
+        for (const item of node.cases) visit(item.body)
+      } else if (node.op === 'while') {
+        visit(node.body)
+      }
+    }
+  }
+  for (const body of Object.values(scenes)) visit(body)
+  return registersByScope(keys)
+}
+
+function narDigest(serials) {
+  return crypto.createHash('sha256').update(serials.join(',')).digest('hex').slice(0, 8)
+}
+
+function serializeExpr(ast) {
+  if (ast == null) throw new Error('missing expression AST')
+  if (ast.op === 'lit') return ast.value
+  if (ast.op === 'reg') return registerToken(ast)
+  if (ast.op === 'opaque') return ['unknown', ast.code]
+  if (ast.op === 'mes') return ['unknown', 'string-literal']
+  if (ast.op === 'external') return ['unknown', 'player-name']
+  if (ast.op === 'search') return ['unknown', 'string-search']
+  if (ast.op === 'neg') return ['-', 0, serializeExpr(ast.value)]
+  if (ast.op === '!') return ['!', serializeExpr(ast.value)]
+  if (['==', '!=', '<', '<=', '>', '>=', '&&', '||', '+', '-', '*', '/', '%'].includes(ast.op)) {
+    return [ast.op, serializeExpr(ast.left), serializeExpr(ast.right)]
+  }
+  throw new Error(`unsupported expression op: ${ast.op}`)
+}
+
+function serializeSwitch(node) {
+  const cases = []
+  let defaultBody = null
+  for (const item of node.cases) {
+    if (!item.values.length) {
+      defaultBody = defaultBody ? [...defaultBody, ...serializeBody(item.body)] : serializeBody(item.body)
+      continue
+    }
+    const body = serializeBody(item.body)
+    for (const value of item.values) cases.push([serializeExpr(value), body])
+  }
+  return ['switch', node.line, serializeExpr(node.expr), cases, defaultBody]
+}
+
+function serializeStatement(node) {
+  switch (node.op) {
+    case 'label':
+      return ['label', node.line, node.name]
+    case 'menu': {
+      const serials = node.choices.map((choice) => choice.serial)
+      if (serials.some((serial) => !Number.isInteger(serial))) {
+        throw new Error(`unresolved menu serial at ${node.line}`)
+      }
+      return ['menu', node.line, node.kind, serials]
+    }
+    case 'assign':
+      return ['assign', node.line, registerToken(node.reg), node.assignOp, serializeExpr(node.expr)]
+    case 'if':
+      return [
+        'if',
+        node.line,
+        node.arms.map((arm) => [arm.line, serializeExpr(arm.cond), serializeBody(arm.body)]),
+        node.elseBody ? serializeBody(node.elseBody) : null,
+      ]
+    case 'switch':
+      return serializeSwitch(node)
+    case 'while':
+      return ['while', node.line, serializeExpr(node.cond), serializeBody(node.body)]
+    case 'break':
+      return ['break', node.line]
+    case 'goto':
+    case 'gosub':
+      return [node.op, node.line, node.label]
+    case 'jump':
+    case 'farcall':
+      return [node.op, node.line, node.scene, node.z ?? 0]
+    case 'return':
+    case 'returnmenu':
+      return [node.op, node.line]
+    case 'bg':
+      return ['bg', node.line, node.asset]
+    case 'nar': {
+      const serials = node.serials
+      if (!serials.length) throw new Error(`empty nar span at ${node.line}`)
+      return ['nar', node.line, node.endLine, serials[0], serials[serials.length - 1], serials.length, narDigest(serials)]
+    }
+    case 'event':
+      return ['event', node.line, node.kind, node.id]
+    case 'cue':
+      return ['opaque', node.line, node.cue, { reads: [], writes: [] }]
+    case 'opaque':
+      return [
+        'opaque',
+        node.line,
+        node.target,
+        {
+          reads: [...new Set(node.reads || [])].sort(),
+          writes: [...new Set(node.writes || [])].sort(),
+        },
+      ]
+    default:
+      throw new Error(`unsupported statement op: ${node.op} at line ${node.line}`)
+  }
+}
+
+function serializeBody(body) {
+  return body.map(serializeStatement)
+}
+
+function countTupleTags(scenes) {
+  const counts = {}
+  const walk = (body) => {
+    for (const statement of body) {
+      counts[statement[0]] = (counts[statement[0]] || 0) + 1
+      if (statement[0] === 'if') {
+        counts.arms = (counts.arms || 0) + statement[2].length
+        for (const arm of statement[2]) walk(arm[2])
+        if (statement[3]) {
+          counts.else = (counts.else || 0) + 1
+          walk(statement[3])
+        }
+      } else if (statement[0] === 'switch') {
+        counts.cases = (counts.cases || 0) + statement[3].length
+        for (const item of statement[3]) walk(item[1])
+        if (statement[4]) {
+          counts.default = (counts.default || 0) + 1
+          walk(statement[4])
+        }
+      } else if (statement[0] === 'while') {
+        walk(statement[3])
+      }
+    }
+  }
+  for (const body of Object.values(scenes)) walk(body)
+  return Object.fromEntries(Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0])))
+}
+
+function collectMenuTuples(scenes) {
+  const menus = []
+  const walk = (scene, body) => {
+    for (const statement of body) {
+      if (statement[0] === 'menu') {
+        menus.push({ scene, line: statement[1], kind: statement[2], serials: statement[3] })
+      } else if (statement[0] === 'if') {
+        for (const arm of statement[2]) walk(scene, arm[2])
+        if (statement[3]) walk(scene, statement[3])
+      } else if (statement[0] === 'switch') {
+        for (const item of statement[3]) walk(scene, item[1])
+        if (statement[4]) walk(scene, statement[4])
+      } else if (statement[0] === 'while') {
+        walk(scene, statement[3])
+      }
+    }
+  }
+  for (const [scene, body] of Object.entries(scenes)) walk(scene, body)
+  return menus.sort(
+    (a, b) => a.scene.localeCompare(b.scene) || a.line - b.line || a.kind.localeCompare(b.kind),
+  )
+}
+
 // Compile from in-memory sources. `sceneFiles` and `incFiles` are
 // [{ name, source }]; `provenance` is already hashed by the caller.
-export function compileGameLogicIr({ sceneFiles, incFiles, provenance, onUnknown }) {
+export function compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, onUnknown }) {
   const parsedIncs = incFiles.map((file) => parseInc(file.source, file.name))
   const localDefines = sceneFiles.map((file) => parseLocalDefines(file.source, file.name))
   const symbols = buildSymbolTable(parsedIncs, { sceneLocal: localDefines })
   const decisions = classifyEntries([...parsedIncs, ...localDefines])
   const macros = createMacroResolver([...parsedIncs, ...localDefines], decisions)
   const serialByRegister = buildSerialByRegister(sceneFiles, symbols)
-  const presentationSlots = buildPresentationSlots(symbols)
 
   const scenes = {}
-  const menus = []
+  const internalScenes = {}
   const parserStats = {
     rawIfs: 0,
     rawMenus: 0,
@@ -418,6 +457,8 @@ export function compileGameLogicIr({ sceneFiles, incFiles, provenance, onUnknown
     droppedPresentation: 0,
     dynamicJumps: 0,
     opaqueConditions: 0,
+    opaqueStatements: 0,
+    forLoops: 0,
   }
   const unknownNames = new Map()
   const parsedScenes = []
@@ -426,17 +467,15 @@ export function compileGameLogicIr({ sceneFiles, incFiles, provenance, onUnknown
     const key = sceneKeyOf(file.name)
     if (!key) continue
     if (OPAQUE_SCENES.has(key)) {
-      scenes[key] = { file: file.name, opaque: true }
+      scenes[key] = [['opaque', 1, 'opaque-scene', { reads: [], writes: [] }]]
       continue
     }
     const parsed = parseSceneIr(file.source, file.name, {
       symbols,
       macros,
       serialByRegister,
-      presentationSlots,
     })
     parsedScenes.push({ key, file, parsed })
-    for (const menu of parsed.menus) menus.push({ ...menu, scene: key })
     mergeParserStats(parserStats, parsed.stats)
     for (const [name, count] of parsed.unknownNames) {
       unknownNames.set(name, (unknownNames.get(name) || 0) + count)
@@ -449,105 +488,104 @@ export function compileGameLogicIr({ sceneFiles, incFiles, provenance, onUnknown
     Object.fromEntries(parsedScenes.map((item) => [item.key, item.parsed.body])),
   )
   for (const item of parsedScenes) {
-    scenes[item.key] = { file: item.file.name, body: reducedBodies[item.key] }
+    internalScenes[item.key] = reducedBodies[item.key]
+    scenes[item.key] = serializeBody(reducedBodies[item.key])
   }
 
-  menus.sort((a, b) => a.scene.localeCompare(b.scene) || a.line - b.line || a.endLine - b.endLine)
-
+  const menus = collectMenuTuples(scenes)
   if (onUnknown) onUnknown(unknownNames)
 
-  const opCounts = countScenesAndOps(scenes)
-  const live = collectLiveRegisters(scenes)
-  const unknown = collectUnknownCodes(scenes)
+  // Report operation counts from the final tuple stream, not from the internal
+  // pre-serialization tags: cues become opaque and that must not disagree with
+  // the committed snapshot.
+  const opCounts = countTupleTags(scenes)
+  const live = collectLiveRegisters(reducedBodies)
+  const unknown = collectUnknownCodes(reducedBodies)
   const sceneEntries = sortScenes(sceneFiles).filter((file) => sceneKeyOf(file.name))
   const sourceLines = sceneEntries.reduce((sum, file) => sum + String(file.source).split(/\r?\n/).length, 0)
   const sourceBytes = sceneEntries.reduce((sum, file) => sum + Buffer.byteLength(file.source), 0)
-  const menuChoices = menus.reduce((sum, menu) => sum + menu.choices.length, 0)
-  const dynamicSlots = menus.reduce((sum, menu) => sum + menu.dynamic, 0)
-  const variableSerials = menus.reduce(
-    (sum, menu) => sum + menu.choices.filter((choice) => choice.serialEvidence === 'variable').length,
-    0,
-  )
+  const menuChoices = menus.reduce((sum, menu) => sum + menu.serials.length, 0)
   const liveCount = Object.fromEntries(Object.entries(live).map(([scope, slots]) => [scope, slots.length]))
 
-  return {
+  const ir = {
     schemaVersion: 1,
-    format: 'clannad-game-logic-ir',
     provenance: {
-      ...provenance,
-      formatVersion: 1,
+      appId: provenance.appId,
+      buildId: provenance.buildId,
+      depotId: provenance.depotId,
+      scenePck: provenance.scenePck,
+      includes: provenance.includes,
     },
-    stats: {
-      sceneFiles: sceneEntries.length,
-      sourceLines,
-      sourceBytes,
-      incFiles: incFiles.length,
-      rawMenus: parserStats.rawMenus,
-      menus: menus.length,
-      menuChoices,
-      dynamicSlots,
-      variableSerials,
-      guards: opCounts.if || 0,
-      assignments: opCounts.assign || 0,
-      liveRegisters: liveCount,
-      opaqueScenes: [...OPAQUE_SCENES].sort(),
-      opCounts: Object.fromEntries(Object.entries(opCounts).sort((a, b) => a[0].localeCompare(b[0]))),
-      parser: parserStats,
-      reduction: {
-        rawIfs: parserStats.rawIfs,
-        survivingIfs: opCounts.if || 0,
-        rawAssigns: parserStats.rawAssigns,
-        survivingAssigns: opCounts.assign || 0,
-      },
-      unknown,
-    },
-    registers: {
-      live,
-      liveCount,
-      definedCount: countDefinedSlots(parsedIncs),
-    },
-    menus: menus.map((menu) => ({
-      scene: menu.scene,
-      line: menu.line,
-      endLine: menu.endLine,
-      kind: menu.kind,
-      var: menu.var,
-      serials: menu.serials,
-      dynamic: menu.dynamic,
-      choices: menu.choices,
-    })),
+    menus,
     scenes,
   }
+
+  const stats = {
+    sceneFiles: sceneEntries.length,
+    sourceLines,
+    sourceBytes,
+    incFiles: incFiles.length,
+    rawMenus: parserStats.rawMenus,
+    menus: menus.length,
+    menuChoices,
+    dynamicSlots: parsedScenes.reduce(
+      (sum, item) => sum + item.parsed.menus.reduce((count, menu) => count + menu.dynamic, 0),
+      0,
+    ),
+    variableSerials: parsedScenes.reduce(
+      (sum, item) =>
+        sum +
+        item.parsed.menus.reduce(
+          (count, menu) => count + menu.choices.filter((choice) => choice.serialEvidence === 'variable').length,
+          0,
+        ),
+      0,
+    ),
+    guards: opCounts.if || 0,
+    assignments: opCounts.assign || 0,
+    liveRegisters: liveCount,
+    opaqueScenes: [...OPAQUE_SCENES].sort(),
+    opCounts: Object.fromEntries(Object.entries(opCounts).sort((a, b) => a[0].localeCompare(b[0]))),
+    parser: parserStats,
+    reduction: {
+      rawIfs: parserStats.rawIfs,
+      survivingIfs: opCounts.if || 0,
+      rawAssigns: parserStats.rawAssigns,
+      survivingAssigns: opCounts.assign || 0,
+    },
+    unknown,
+  }
+
+  return { ir, stats }
 }
 
-// Recursively prove that the IR has no game text and only allowlisted fields.
+export function compileGameLogicIr(input) {
+  return compileGameLogicIrDetailed(input).ir
+}
+
+// Reject game text and any string outside the structural vocabulary. The JSON
+// Schema is the exact shape contract; this check is the exporter's standalone
+// defence against accidentally writing dialogue before validation runs.
 export function assertNoGameText(value, trail = '$') {
   if (value == null) return
   if (typeof value === 'number' || typeof value === 'boolean') return
   if (typeof value === 'string') {
-    if (/[^\x20-\x7E]/.test(value)) {
-      throw new Error(`non-ASCII string at ${trail}`)
-    }
+    if (/[^\x20-\x7E]/.test(value)) throw new Error(`non-ASCII string at ${trail}`)
     const allowed =
-      OP_CODES.has(value) ||
-      EXPR_OPS.has(value) ||
-      OPAQUE_CODES.has(value) ||
-      value === 'clannad-game-logic-ir' ||
-      value === 'export-game-logic-ir' ||
-      /^(?:F|G|Z|A|L|S|K)$/.test(value) ||
+      STATEMENT_TAGS.has(value) ||
+      EXPRESSION_OPS.has(value) ||
+      MENU_KINDS.has(value) ||
+      ASSIGN_OPS.has(value) ||
+      EVENT_KINDS.has(value) ||
+      /^[FGZALKS][0-9]+$/.test(value) ||
       /^seen\d{4}\.ss$/.test(value) ||
-      /^\d{4,8}$/.test(value) ||
+      /^[0-9]{4}$/.test(value) ||
+      /^[0-9]+$/.test(value) ||
       /^[A-Za-z_][A-Za-z0-9_]*$/.test(value) ||
+      /^[a-z][a-z0-9-]*$/.test(value) ||
       /^[A-Za-z0-9_.-]+\.(?:pck|inc)$/.test(value) ||
-      /^[0-9a-f]{64}$/.test(value) ||
-      value === 'SELMSG' ||
-      value === 'SELBTN' ||
-      value === 'mes_sel' ||
-      value === 'mes_str' ||
-      value === 'variable' ||
-      value === 'dynamic' ||
-      value === 'literal' ||
-      value === 'player-name'
+      /^[0-9a-f]{8}$/.test(value) ||
+      /^[0-9a-f]{64}$/.test(value)
     if (!allowed) throw new Error(`unexpected string "${value}" at ${trail}`)
     return
   }
@@ -556,15 +594,106 @@ export function assertNoGameText(value, trail = '$') {
     return
   }
   for (const [key, item] of Object.entries(value)) {
-    if (/^\d{4}$/.test(key)) {
-      assertNoGameText(item, `${trail}.${key}`)
-      continue
-    }
-    if (!SCHEMA_KEYS.has(key) && !OP_CODES.has(key) && !OPAQUE_CODES.has(key)) {
-      throw new Error(`unexpected key "${key}" at ${trail}`)
-    }
     assertNoGameText(item, `${trail}.${key}`)
   }
+}
+
+// Domain self-check for properties the flat JSON Schema cannot express:
+// exact top-level keys, menu-index/scene equality, no schema pointer, and no
+// adjacent uncoalesced nar tuples in any block.
+export function checkIrDomain(ir) {
+  const errors = []
+  const topKeys = Object.keys(ir)
+  if (JSON.stringify(topKeys) !== JSON.stringify(['schemaVersion', 'provenance', 'menus', 'scenes'])) {
+    errors.push(`unexpected top-level keys: ${topKeys.join(', ')}`)
+  }
+  if (ir.schemaVersion !== 1) errors.push(`schemaVersion must be 1 (got ${ir.schemaVersion})`)
+  if ('$schema' in ir) errors.push('snapshot must not contain a schema pointer')
+
+  const indexed = []
+  const visitBlock = (scene, body, trail) => {
+    if (!Array.isArray(body)) {
+      errors.push(`${trail}: scene body is not an array`)
+      return
+    }
+    let previousWasNar = false
+    for (const statement of body) {
+      if (!Array.isArray(statement) || !STATEMENT_TAGS.has(statement[0])) {
+        errors.push(`${trail}: unknown statement tag ${JSON.stringify(statement?.[0])}`)
+        previousWasNar = false
+        continue
+      }
+      if (statement[0] === 'menu') {
+        indexed.push({ scene, line: statement[1], kind: statement[2], serials: statement[3] })
+      }
+      if (statement[0] === 'nar' && previousWasNar) {
+        errors.push(`${trail}: adjacent uncoalesced nar at line ${statement[1]}`)
+      }
+      previousWasNar = statement[0] === 'nar'
+      if (statement[0] === 'if') {
+        statement[2].forEach((arm, index) => visitBlock(scene, arm[2], `${trail}.if[${index}]`))
+        if (statement[3]) visitBlock(scene, statement[3], `${trail}.else`)
+      } else if (statement[0] === 'switch') {
+        statement[3].forEach((item, index) => visitBlock(scene, item[1], `${trail}.case[${index}]`))
+        if (statement[4]) visitBlock(scene, statement[4], `${trail}.default`)
+      } else if (statement[0] === 'while') {
+        visitBlock(scene, statement[3], `${trail}.while`)
+      }
+    }
+  }
+  for (const [scene, body] of Object.entries(ir.scenes || {})) {
+    if (!/^[0-9]{4}$/.test(scene)) errors.push(`invalid scene id: ${scene}`)
+    visitBlock(scene, body, scene)
+  }
+
+  const indexKey = (menu) => `${menu.scene}:${menu.line}:${menu.kind}:${menu.serials.join(',')}`
+  const sceneIndex = indexed.map(indexKey).sort()
+  const menuIndex = (ir.menus || []).map(indexKey).sort()
+  if (JSON.stringify(sceneIndex) !== JSON.stringify(menuIndex)) {
+    errors.push('top-level menu index does not match menu tuples in scenes')
+  }
+  const unique = new Set(menuIndex)
+  if (unique.size !== menuIndex.length) errors.push('duplicate menu index entries')
+
+  return errors
+}
+
+export function serializeIr(ir) {
+  const head = {
+    schemaVersion: ir.schemaVersion,
+    provenance: ir.provenance,
+    menus: ir.menus,
+  }
+  const headJson = JSON.stringify(head, null, 2)
+  const headBody = headJson.slice(0, headJson.lastIndexOf('\n}'))
+  const sceneKeys = Object.keys(ir.scenes)
+  const scenesBody = sceneKeys.length
+    ? `  "scenes": {\n${sceneKeys
+        .map((key) => `    ${JSON.stringify(key)}: ${JSON.stringify(ir.scenes[key])}`)
+        .join(',\n')}\n  }`
+    : '  "scenes": {}'
+  return `${headBody},\n${scenesBody}\n}\n`
+}
+
+export function checkSerializedIr(text, ir) {
+  const errors = []
+  const sceneKeys = Object.keys(ir.scenes)
+  const lines = text.split('\n')
+  const sceneLines = lines.filter((line) => /^ {4}"[0-9]{4}": \[/.test(line))
+  if (sceneLines.length !== sceneKeys.length) {
+    errors.push(`expected ${sceneKeys.length} one-line scenes, found ${sceneLines.length}`)
+  }
+  for (const line of sceneLines) {
+    if (!/^ {4}"[0-9]{4}": \[.*\][,]?$/.test(line)) errors.push(`scene line is not compact: ${line.slice(0, 40)}`)
+  }
+  if (lines.some((line) => /^ {4}"[0-9]{4}": \{$/.test(line))) errors.push('scene body is pretty-printed')
+  try {
+    const parsed = JSON.parse(text)
+    if (JSON.stringify(parsed) !== JSON.stringify(ir)) errors.push('serialized text does not round-trip')
+  } catch (error) {
+    errors.push(`serialized text is not valid JSON: ${error.message}`)
+  }
+  return errors
 }
 
 function sha256(buffer) {
@@ -609,20 +738,18 @@ export function loadInputs(ssDir, pckPath) {
         sha256: sha256(fs.readFileSync(path.join(ssDir, file.name))),
       }))
       .sort((a, b) => a.file.localeCompare(b.file)),
-    tool: { name: 'export-game-logic-ir', version: 1 },
   }
   return { sceneFiles, incFiles, provenance }
 }
 
-function summarize(ir, json) {
-  const stats = ir.stats
-  const live = ir.registers.liveCount
+function summarize(ir, stats, json) {
+  const live = stats.liveRegisters
   const unknownEntries = Object.entries(stats.unknown)
   return [
     `build ${ir.provenance.buildId}: ${stats.sceneFiles} story scenes, ${stats.incFiles} includes`,
     `menus: ${stats.menus} occurrences, ${stats.menuChoices} slots (${stats.variableSerials} variable-backed serials, ${stats.dynamicSlots} unresolved)`,
-    `logic: ${stats.guards} guards, ${stats.assignments} assignments, ${stats.opCounts.narrative || 0} narrative/cue nodes, ${stats.opCounts.staging || 0} staging observations, ${stats.rawMenus} raw menus`,
-    `live registers: F=${live.F || 0} G=${live.G || 0} Z=${live.Z || 0} A=${live.A || 0} L=${live.L || 0} S=${live.S || 0}`,
+    `logic: ${stats.guards} guards, ${stats.assignments} assignments, ${stats.opCounts.nar || 0} narrative spans, ${stats.opCounts.bg || 0} backgrounds, ${stats.opCounts.opaque || 0} opaque boundaries`,
+    `live registers: F=${live.F || 0} G=${live.G || 0} Z=${live.Z || 0} A=${live.A || 0} L=${live.L || 0} S=${live.S || 0} K=${live.K || 0}`,
     `opaque scenes: ${stats.opaqueScenes.join(', ') || 'none'}`,
     `unknown expression codes: ${unknownEntries.length ? unknownEntries.map(([code, count]) => `${code}=${count}`).join(', ') : 'none'}`,
     `size: ${Buffer.byteLength(json)} bytes (${zlib.gzipSync(Buffer.from(json)).length} gzipped)`,
@@ -631,13 +758,20 @@ function summarize(ir, json) {
 
 function buildFromDisk(ssDir, pckPath, onUnknown) {
   const { sceneFiles, incFiles, provenance } = loadInputs(ssDir, pckPath)
-  const ir = compileGameLogicIr({ sceneFiles, incFiles, provenance, onUnknown })
-  assertNoGameText(ir)
-  return ir
+  const built = compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, onUnknown })
+  assertNoGameText(built.ir)
+  const domainErrors = checkIrDomain(built.ir)
+  if (domainErrors.length) throw new Error(`IR self-check failed:\n${domainErrors.join('\n')}`)
+  return built
 }
 
-function writeOrCheck(ir, outFile, check) {
-  const json = JSON.stringify(ir, null, 2) + '\n'
+function writeOrCheck(built, outFile, check) {
+  const json = serializeIr(built.ir)
+  const serializationErrors = checkSerializedIr(json, built.ir)
+  if (serializationErrors.length) {
+    console.error(`IR serialization self-check failed:\n${serializationErrors.join('\n')}`)
+    return 1
+  }
   if (check) {
     if (!fs.existsSync(outFile)) {
       console.error(`missing committed IR: ${outFile}`)
@@ -646,6 +780,15 @@ function writeOrCheck(ir, outFile, check) {
     const existing = fs.readFileSync(outFile, 'utf8')
     if (existing !== json) {
       console.error('committed IR differs from a fresh export')
+      return 1
+    }
+    try {
+      const committed = JSON.parse(existing)
+      const errors = checkIrDomain(committed)
+      if (errors.length) throw new Error(errors.join('\n'))
+      assertNoGameText(committed)
+    } catch (error) {
+      console.error(`committed IR fails self-check: ${error.message}`)
       return 1
     }
     console.log(`check: ${outFile} matches a fresh export`)
@@ -690,7 +833,14 @@ function parseArgs(argv) {
 
 async function runTests() {
   const { runIrSuite } = await import('./siglus/ir-fixtures.mjs')
-  const suite = runIrSuite({ compile: compileGameLogicIr, assertNoGameText })
+  const suite = await runIrSuite({
+    compile: compileGameLogicIr,
+    compileDetailed: compileGameLogicIrDetailed,
+    assertNoGameText,
+    checkIrDomain,
+    serializeIr,
+    checkSerializedIr,
+  })
   console.log('Formal Game Logic IR suite')
   for (const item of suite.cases) {
     console.log(`  ${item.failures.length ? 'FAIL' : 'PASS'}  ${item.name}`)
@@ -723,8 +873,8 @@ async function main() {
     unknownNames = names
   })
   const second = buildFromDisk(ssDir, options.pck)
-  const firstJson = JSON.stringify(first, null, 2) + '\n'
-  const secondJson = JSON.stringify(second, null, 2) + '\n'
+  const firstJson = serializeIr(first.ir)
+  const secondJson = serializeIr(second.ir)
   if (firstJson !== secondJson) {
     console.error('non-deterministic export: two builds differ')
     return 1
@@ -742,7 +892,7 @@ async function main() {
   const status = writeOrCheck(first, options.out, options.check)
   if (status) return status
   if (!options.check) {
-    console.log(summarize(first, firstJson).join('\n'))
+    console.log(summarize(first.ir, first.stats, firstJson).join('\n'))
     console.log(`written: ${options.out}`)
   }
   return 0

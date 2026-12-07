@@ -1,6 +1,15 @@
 // Focused, offline checks for the Formal Game Logic IR compiler. No game files
 // are read: fixtures use synthetic Siglus text so CI can run `--test`.
+//
+// The fixture suite exercises the internal parser/reducer and the committed
+// tuple contract: expression/statement tuples, menu index, register resolution
+// across includes, narrative coalescing, events, FOR lowering and explicit
+// opaque boundaries. Schema shape is validated with Ajv against
+// `data/provenance/game-logic-ir.schema.json`; cross-record/layout checks stay
+// in the exporter (`checkIrDomain`, `checkSerializedIr`).
 
+import crypto from 'node:crypto'
+import fs from 'node:fs'
 import {
   buildSymbolTable,
   classifyEntries,
@@ -9,6 +18,12 @@ import {
 import { parseExpression } from './parse-expr.mjs'
 import { parseSceneIr } from './parse-ss-ir.mjs'
 import { reduceScenes } from './reduce-ir.mjs'
+import {
+  DEFAULT_IR,
+  DEFAULT_SCHEMA,
+  loadSchema,
+  validateIrAgainstSchema,
+} from './schema-validate.mjs'
 
 function reg(scope, slot) {
   return { op: 'reg', scope, slot }
@@ -19,7 +34,32 @@ function lit(value) {
 }
 
 function assign(scope, slot, expr, line = 1) {
-  return { op: 'assign', line, reg: { scope, slot }, expr }
+  return { op: 'assign', line, reg: { scope, slot }, assignOp: '=', expr }
+}
+
+function walkTuples(body, visit) {
+  const all = []
+  const walk = (nodes) => {
+    for (const statement of nodes) {
+      all.push(statement)
+      visit?.(statement)
+      if (statement[0] === 'if') {
+        for (const arm of statement[2]) walk(arm[2])
+        if (statement[3]) walk(statement[3])
+      } else if (statement[0] === 'switch') {
+        for (const item of statement[3]) walk(item[1])
+        if (statement[4]) walk(statement[4])
+      } else if (statement[0] === 'while') {
+        walk(statement[3])
+      }
+    }
+  }
+  walk(body)
+  return all
+}
+
+function digest(serials) {
+  return crypto.createHash('sha256').update(serials.join(',')).digest('hex').slice(0, 8)
 }
 
 export function buildFixture() {
@@ -87,8 +127,10 @@ RETURN
       buildId: '6751983',
       depotId: '324163',
       scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
-      includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
-      tool: { name: 'export-game-logic-ir', version: 1 },
+      includes: [
+        { file: '_CL_sys01.inc', sha256: '1'.repeat(64) },
+        { file: '_CL_forCLANNAD.inc', sha256: '2'.repeat(64) },
+      ],
     },
   }
 }
@@ -111,7 +153,13 @@ function runCase(name, fn) {
   return { name, failures }
 }
 
-export function runIrSuite({ compile, assertNoGameText }) {
+export async function runIrSuite({
+  compile,
+  assertNoGameText,
+  checkIrDomain,
+  serializeIr,
+  checkSerializedIr,
+}) {
   const cases = []
 
   cases.push(
@@ -160,86 +208,39 @@ export function runIrSuite({ compile, assertNoGameText }) {
         { op: 'search', source: reg('S', 0), needle: { op: 'mes', serial: '17001020' } },
         'search keeps message serial',
       )
-      equal(
-        parseExpression('＠風子スキル選択文字列『A』.search(@mes_str(17001020, ,x))', symbols).ast,
-        { op: 'search', source: reg('S', 101), needle: { op: 'mes', serial: '17001020' } },
-        'named string search keeps serial',
-      )
       equal(parseExpression('namae("x")', symbols).ast, { op: 'external', code: 'player-name' }, 'player-name input is typed')
     }),
   )
 
   cases.push(
-    runCase('scene IR: menus, serials, macros, jumps and labels', ({ check }) => {
+    runCase('scene tuples: menus, serials, macros, jumps and labels', ({ check, equal }) => {
       const fixture = buildFixture()
-      const parsedIncs = fixture.incFiles.map((file) => parseInc(file.source, file.name))
-      const symbols = buildSymbolTable(parsedIncs)
-      const decisions = classifyEntries(parsedIncs)
-      const macroEntries = new Map()
-      for (const file of parsedIncs) {
-        for (const entry of file.entries) {
-          if (entry.kind !== 'macro' && !entry.params) continue
-          macroEntries.set(entry.name, entry)
-        }
-      }
-      const macros = {
-        expand(name, argsText) {
-          if (decisions.get(name) !== true) return null
-          const entry = macroEntries.get(name)
-          if (!entry) return null
-          const args = (argsText || '').split(',').map((value) => value.trim())
-          let body = entry.body
-          ;(entry.params || []).forEach((param, index) => {
-            body = body.split(param).join(args[index] ?? '')
-          })
-          return body
-        },
-      }
-      const serialByRegister = new Map([['S[101]', '17001020']])
-      const ir = parseSceneIr(fixture.sceneFiles[0].source, 'seen4321.ss', {
-        symbols,
-        macros,
-        serialByRegister,
-      })
-      check(ir.menus.length === 2, 'two menus')
-      if (ir.menus.length === 2) {
-        check(ir.menus[0].kind === 'SELMSG', 'first menu SELMSG')
-        check(JSON.stringify(ir.menus[0].serials) === JSON.stringify(['00000010', '00000020']), 'SELMSG serial order')
-        check(ir.menus[1].kind === 'SELBTN', 'second menu SELBTN')
-        check(JSON.stringify(ir.menus[1].serials) === JSON.stringify(['17001020', '00000030']), 'SELBTN order with variable serial')
-        check(ir.menus[1].choices[0].serialEvidence === 'variable', 'variable serial evidence')
-      }
-      const reduced = reduceScenes({ s: ir.body }).s
-      const flat = []
-      const walk = (body) => {
-        for (const node of body) {
-          flat.push(node)
-          if (node.op === 'if') {
-            for (const arm of node.arms) walk(arm.body)
-            if (node.elseBody) walk(node.elseBody)
-          }
-        }
-      }
-      walk(reduced)
-      check(flat.some((node) => node.op === 'assign' && node.reg.slot === 1), 'logic macro expanded')
-      check(!flat.some((node) => node.reg && node.reg.slot === 500), 'unread scratch write dropped')
-      check(flat.some((node) => node.op === 'goto' && node.label === 'TARGET'), 'goto retained')
-      check(flat.some((node) => node.op === 'label' && node.name === 'TARGET'), 'goto target retained')
-      check(flat.some((node) => node.op === 'label' && node.name === 'Z00'), 'FARCALL entry label retained')
-      check(flat.some((node) => node.op === 'jump' && node.scene === '1234'), 'jump retained')
-      check(flat.some((node) => node.op === 'farcall' && node.scene === '5678' && node.z === 3), 'farcall retained')
-      const inlineGuard = reduced.find((node) => node.op === 'if' && node.line === 24)
+      const ir = compile(fixture)
+      const body = ir.scenes['4321']
+      const flat = walkTuples(body)
+      equal(ir.menus.length, 2, 'two menu index entries')
+      equal(ir.menus.map((menu) => menu.kind), ['SELMSG', 'SELBTN'], 'menu kinds')
+      equal(ir.menus[0].serials, [10, 20], 'SELMSG serial order')
+      equal(ir.menus[1].serials, [17001020, 30], 'SELBTN order with variable serial')
+      check(flat.some((statement) => statement[0] === 'assign' && statement[2] === 'F1'), 'logic macro expanded')
+      check(!flat.some((statement) => statement[0] === 'assign' && statement[2] === 'F500'), 'unread scratch write dropped')
+      check(flat.some((statement) => statement[0] === 'goto' && statement[2] === 'TARGET'), 'goto retained')
+      check(flat.some((statement) => statement[0] === 'label' && statement[2] === 'TARGET'), 'goto target retained')
+      check(flat.some((statement) => statement[0] === 'label' && statement[2] === 'Z00'), 'FARCALL entry label retained')
+      check(flat.some((statement) => statement[0] === 'jump' && statement[2] === '1234' && statement[3] === 0), 'jump retained with entry 0')
+      check(flat.some((statement) => statement[0] === 'farcall' && statement[2] === '5678' && statement[3] === 3), 'farcall retained')
+      const inlineGuard = flat.find((statement) => statement[0] === 'if' && statement[1] === 24)
       check(Boolean(inlineGuard), 'inline IF retained as a guard')
       if (inlineGuard) {
         check(
-          inlineGuard.arms[0].body.some((node) => node.op === 'farcall' && node.scene === '1111' && node.z === 7),
+          inlineGuard[2][0][2].some((statement) => statement[0] === 'farcall' && statement[2] === '1111' && statement[3] === 7),
           'inline IF edge stays under its guard',
         )
         check(
-          inlineGuard.elseBody?.some((node) => node.op === 'farcall' && node.scene === '1111' && node.z === 8),
+          inlineGuard[3]?.some((statement) => statement[0] === 'farcall' && statement[2] === '1111' && statement[3] === 8),
           'inline ELSE edge stays under its else',
         )
-        check(!reduced.some((node) => node.op === 'farcall' && node.scene === '1111'), 'inline edge is not hoisted')
+        check(!body.some((statement) => statement[0] === 'farcall' && statement[2] === '1111'), 'inline edge is not hoisted')
       }
     }),
   )
@@ -312,12 +313,15 @@ RETURN
   )
 
   cases.push(
-    runCase('while loops and case-insensitive labels', ({ check }) => {
-      const sys = '#DEFINE ＠flag F[0001]\n'
+    runCase('while, FOR lowering and case-insensitive labels', ({ check }) => {
+      const sys = '#DEFINE ＠flag F[0001]\n#DEFINE ＠i F[0002]\n'
       const parsed = parseInc(sys, '_CL_sys01.inc')
       const symbols = buildSymbolTable([parsed])
       const source = `while(1){
   IF(＠flag==1){ break }
+  ＠flag+=1
+}
+FOR(＠i=0,＠i<3,＠i+=1){
   ＠flag+=1
 }
 GOSUB #Target
@@ -336,6 +340,16 @@ RETURN
           )
         check(hasBreak(whileNode.body), 'inline break inside while')
         check(whileNode.body.some((node) => node.op === 'if'), 'guard inside while')
+      }
+      const forInit = ir.body.find((node) => node.op === 'assign' && node.reg.slot === 2)
+      check(Boolean(forInit), 'FOR initializer kept as an assignment')
+      const forLoop = ir.body.find((node) => node.op === 'while' && node.line === 5)
+      check(Boolean(forLoop), 'FOR lowered to WHILE')
+      if (forLoop) {
+        check(
+          forLoop.body.some((node) => node.op === 'assign' && node.reg.slot === 2 && node.assignOp === '+='),
+          'FOR step appended to the loop body',
+        )
       }
       const gosub = ir.body.find((node) => node.op === 'gosub')
       const label = ir.body.find((node) => node.op === 'label')
@@ -381,63 +395,45 @@ RETURN
           depotId: '324163',
           scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
           includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
-          tool: { name: 'export-game-logic-ir', version: 1 },
         },
       }
       const ir = compile(fixture)
-      assertNoGameText(ir)
-      const body = ir.scenes['2222'].body
-      const flat = []
-      const walk = (nodes) => {
-        for (const node of nodes) {
-          flat.push(node)
-          if (node.op === 'if') {
-            for (const arm of node.arms) walk(arm.body)
-            if (node.elseBody) walk(node.elseBody)
-          } else if (node.op === 'switch') {
-            for (const item of node.cases) walk(item.body)
-          } else if (node.op === 'while') {
-            walk(node.body)
-          }
-        }
-      }
-      walk(body)
+      const body = ir.scenes['2222']
+      const flat = walkTuples(body)
       const writes = (slot) =>
-        flat.filter((node) => node.op === 'assign' && node.reg.scope === 'F' && node.reg.slot === slot)
+        flat.filter((statement) => statement[0] === 'assign' && statement[2] === `F${slot}`)
       check(writes(2).length === 1, 'role A write survives narration-only branches')
       check(writes(3).length === 1, 'role B write survives narration-only branches')
-      const terminal = flat.find((node) => node.op === 'return')
-      equal(terminal?.line, 19, 'both arms share one RETURN')
-      const guard = flat.find((node) => node.op === 'if' && node.line === 8)
+      const terminal = flat.find((statement) => statement[0] === 'return')
+      equal(terminal?.[1], 19, 'both arms share one RETURN')
+      const guard = flat.find((statement) => statement[0] === 'if' && statement[1] === 8)
       check(Boolean(guard), 'outcome guard survives')
       if (!guard) return
-      equal(guard.arms.length, 2, 'two outcome arms')
-      const armA = guard.arms[0].body
-      const armB = guard.arms[1].body
-      const armASpan = armA.find((node) => node.op === 'narrative' && node.firstSerial)
+      equal(guard[2].length, 2, 'two outcome arms')
+      const armA = guard[2][0][2]
+      const armB = guard[2][1][2]
+      const armASpan = armA.find((statement) => statement[0] === 'nar')
       equal(
         armASpan && {
-          line: armASpan.line,
-          endLine: armASpan.endLine,
-          firstSerial: armASpan.firstSerial,
-          lastSerial: armASpan.lastSerial,
-          count: armASpan.count,
+          line: armASpan[1],
+          endLine: armASpan[2],
+          firstSerial: armASpan[3],
+          lastSerial: armASpan[4],
+          count: armASpan[5],
         },
-        { line: 9, endLine: 10, firstSerial: '20000020', lastSerial: '20000021', count: 2 },
+        { line: 9, endLine: 10, firstSerial: 20000020, lastSerial: 20000021, count: 2 },
         'consecutive message serials collapse to a compact span',
       )
-      const cueLines = (arm) =>
-        arm
-          .filter((node) => node.op === 'narrative' && node.cue)
-          .map((node) => `${node.line}:${node.cue}`)
-      equal(cueLines(armA), ['11:cg'], 'arm A keeps its distinct CG presentation')
+      const cueTargets = (arm) =>
+        arm.filter((statement) => statement[0] === 'opaque').map((statement) => `${statement[1]}:${statement[2]}`)
+      equal(cueTargets(armA), [], 'pure @BC CG visuals are erased, not boundaries')
       equal(
-        cueLines(armB),
-        ['14:epilogue', '15:cg', '16:movie', '17:credits'],
-        'arm B keeps a distinct movie/epilogue/CG/credits terminal sequence',
+        cueTargets(armB),
+        ['14:epilogue', '16:movie', '17:credits'],
+        'arm B keeps its named closing sequence without a pure CG boundary',
       )
       check(
-        armB.some((node) => node.op === 'farcall' && node.scene === '9999' && node.z === 0),
+        armB.some((statement) => statement[0] === 'farcall' && statement[2] === '9999' && statement[3] === 0),
         'credits call stays as a structured farcall',
       )
     }),
@@ -478,78 +474,41 @@ RETURN
           depotId: '324163',
           scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
           includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
-          tool: { name: 'export-game-logic-ir', version: 1 },
         },
       }
       const ir = compile(fixture)
-      assertNoGameText(ir)
-      const body = ir.scenes['0444'].body
-      const flat = []
-      const walk = (nodes) => {
-        for (const node of nodes) {
-          flat.push(node)
-          if (node.op === 'if') {
-            for (const arm of node.arms) walk(arm.body)
-            if (node.elseBody) walk(node.elseBody)
-          } else if (node.op === 'switch') {
-            for (const item of node.cases) walk(item.body)
-          } else if (node.op === 'while') {
-            walk(node.body)
-          }
-        }
-      }
-      walk(body)
-      const guards = flat.filter((node) => node.op === 'if')
-      equal(
-        guards.map((node) => node.line),
-        [2, 10],
-        'both evening guards survive their presentation-only arms',
-      )
+      const body = ir.scenes['0444']
+      const flat = walkTuples(body)
+      const guards = flat.filter((statement) => statement[0] === 'if')
+      equal(guards.map((statement) => statement[1]), [2, 10], 'both evening guards survive their presentation-only arms')
       const firstGuard = guards[0]
       const secondGuard = guards[1]
-      equal(
-        firstGuard?.arms.map((arm) => arm.line),
-        [2, 6],
-        'evening guard keeps ordered arms',
-      )
-      const staging = (arm) => arm.body.filter((node) => node.op === 'staging')
-      const armA = staging(firstGuard.arms[0])
-      const armB = staging(firstGuard.arms[1])
+      equal(firstGuard?.[2].map((arm) => arm[0]), [2, 6], 'evening guard keeps ordered arms')
+      const backgrounds = (arm) => arm.filter((statement) => statement[0] === 'bg')
+      const armA = backgrounds(firstGuard[2][0][2])
+      const armB = backgrounds(firstGuard[2][1][2])
       equal(armA.length, 1, 'first arm keeps one background observation')
       equal(armB.length, 1, 'second arm keeps one background observation')
-      equal(armA[0]?.line, 3, 'BG010 stays at its source line')
-      equal(armB[0]?.line, 7, 'bg010 stays at its source line')
-      check(/^a[0-9a-f]{16}$/.test(armA[0]?.asset || ''), 'asset ID is opaque and stable-shaped')
-      equal(armA[0]?.asset, armB[0]?.asset, 'case-insensitive background names are equivalent')
-      equal(armA[0]?.kind, 'background', 'background staging is tagged')
-      const odd = staging(secondGuard.arms[0])
-      equal(odd[0]?.line, 11, 'BG010Y stays at its source line')
-      check(odd[0]?.asset !== armA[0]?.asset, 'BG010Y is a different background asset')
-      const topLevel = flat.filter((node) => node.op === 'staging' && node.line === 13)
-      equal(topLevel.length, 1, '@BG is captured as a staging observation')
-      equal(topLevel[0]?.asset, armA[0]?.asset, '@BG and @HAIKEI share the same asset ID')
-      const callerBody = []
-      const walkCaller = (nodes) => {
-        for (const node of nodes) {
-          callerBody.push(node)
-          if (node.op === 'if') {
-            for (const arm of node.arms) walkCaller(arm.body)
-            if (node.elseBody) walkCaller(node.elseBody)
-          }
-        }
-      }
-      walkCaller(ir.scenes['1111'].body)
+      equal(armA[0]?.[1], 3, 'BG010 stays at its source line')
+      equal(armB[0]?.[1], 7, 'bg010 stays at its source line')
+      check(/^[0-9a-f]{8}$/.test(armA[0]?.[2] || ''), 'asset ID is opaque and stable-shaped')
+      equal(armA[0]?.[2], armB[0]?.[2], 'case-insensitive background names are equivalent')
+      const odd = backgrounds(secondGuard[2][0][2])
+      equal(odd[0]?.[1], 11, 'BG010Y stays at its source line')
+      check(odd[0]?.[2] !== armA[0]?.[2], 'BG010Y is a different background asset')
+      const topLevel = flat.filter((statement) => statement[0] === 'bg' && statement[1] === 13)
+      equal(topLevel.length, 1, '@BG is captured as a background observation')
+      equal(topLevel[0]?.[2], armA[0]?.[2], '@BG and @HAIKEI share the same asset ID')
+      const callerBody = walkTuples(ir.scenes['1111'])
       check(
-        callerBody.some(
-          (node) => node.op === 'assign' && node.reg.scope === 'F' && node.reg.slot === 100,
-        ),
+        callerBody.some((statement) => statement[0] === 'assign' && statement[2] === 'F100'),
         'caller write stays live because the evening guard reads it',
       )
     }),
   )
 
   cases.push(
-    runCase('narrative spans preserve exact line-to-serial mapping across erased lines', ({ check, equal }) => {
+    runCase('nar coalescing crosses erased presentation and post-reduction gaps', ({ check, equal }) => {
       const scene = `#Z00
 @mes(30000000, ,a)@RET
 @BC00(000)
@@ -567,70 +526,202 @@ RETURN
           depotId: '324163',
           scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
           includes: [],
-          tool: { name: 'export-game-logic-ir', version: 1 },
         },
       }
       const ir = compile(fixture)
-      assertNoGameText(ir)
-      const narratives = ir.scenes['3333'].body.filter((node) => node.op === 'narrative')
-      equal(narratives.length, 2, 'erased lines split the span')
+      const narratives = ir.scenes['3333'].filter((statement) => statement[0] === 'nar')
+      check(!walkTuples(ir.scenes['3333']).some((statement) => statement[0] === 'opaque'), 'pure @BC00 is erased')
+      equal(narratives.length, 1, 'erased presentation does not split a narrative span')
       equal(
-        narratives.map((node) => ({
-          line: node.line,
-          endLine: node.endLine,
-          serial: node.serial,
-          firstSerial: node.firstSerial,
-          lastSerial: node.lastSerial,
-          count: node.count,
-        })),
-        [
-          {
-            line: 2,
-            endLine: 2,
-            serial: '30000000',
-            firstSerial: undefined,
-            lastSerial: undefined,
-            count: undefined,
-          },
-          {
-            line: 5,
-            endLine: 6,
-            serial: undefined,
-            firstSerial: '30000002',
-            lastSerial: '30000003',
-            count: 2,
-          },
+        narratives[0] && {
+          line: narratives[0][1],
+          endLine: narratives[0][2],
+          firstSerial: narratives[0][3],
+          lastSerial: narratives[0][4],
+          count: narratives[0][5],
+        },
+        { line: 2, endLine: 6, firstSerial: 30000000, lastSerial: 30000003, count: 3 },
+        'one span keeps the full line range and serial count',
+      )
+      equal(narratives[0]?.[6], digest([30000000, 30000002, 30000003]), 'serial digest matches the tuple list')
+
+      const reduced = reduceScenes({
+        s: [
+          { op: 'nar', line: 1, endLine: 1, serials: [1] },
+          assign('F', 9, lit(1), 2),
+          { op: 'nar', line: 3, endLine: 4, serials: [3, 4] },
         ],
-        'each span maps line + index to its serial',
+      })
+      equal(
+        reduced.s.map((node) => node.op),
+        ['nar'],
+        'dead write between narrative spans is removed and the spans coalesce',
       )
+      equal(reduced.s[0].serials, [1, 3, 4], 'post-reduction serial list is complete')
+    }),
+  )
+
+  cases.push(
+    runCase('events, FOR lowering and explicit opaque boundaries', ({ check, equal }) => {
+      const sys = `#DEFINE ＠i F[0001]
+#DEFINE ＠flag F[0002]
+#DEFINE ＠target F[0003]
+#MACRO @アチーブメント(@no) G[0101] = 1
+#MACRO @風子スキルマスター(@STR) FARCALL(seen9070,01)
+`
+      const scene = `#Z00
+@アチーブメント(021)
+@風子スキルマスター(@mes_str(04001980, ,x))
+FOR(＠i=0,＠i<2,＠i+=1){
+  ＠flag+=1
+}
+JUMP(＠target)
+L[0012] = GOSUB(K[0000]) #GSP
+RETURN
+`
+      const fixture = {
+        incFiles: [{ name: '_CL_sys01.inc', source: sys }],
+        sceneFiles: [{ name: 'seen4444.ss', source: scene }],
+        provenance: {
+          appId: '324160',
+          buildId: '6751983',
+          depotId: '324163',
+          scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
+          includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
+        },
+      }
+      const ir = compile(fixture)
+      const flat = walkTuples(ir.scenes['4444'])
+      const events = flat.filter((statement) => statement[0] === 'event')
+      equal(events, [
+        ['event', 2, 'achievement', 21],
+        ['event', 3, 'fuko_master', null],
+      ], 'achievement and fuko events keep their ids')
+      check(flat.some((statement) => statement[0] === 'farcall' && statement[2] === '9070' && statement[3] === 1), 'fuko event keeps its scene call')
+      check(flat.some((statement) => statement[0] === 'while' && statement[1] === 4), 'FOR lowered to WHILE')
+      check(flat.some((statement) => statement[0] === 'opaque' && statement[2] === 'dynamic-jump'), 'dynamic JUMP is explicit opaque')
+      const gosub = flat.find((statement) => statement[0] === 'opaque' && statement[2] === 'dynamic-gosub')
+      check(Boolean(gosub), 'dynamic GOSUB is explicit opaque')
+      equal(gosub?.[3]?.reads, ['K0'], 'dynamic GOSUB reads are preserved')
+      equal(gosub?.[3]?.writes, ['L12'], 'dynamic GOSUB write is preserved')
+    }),
+  )
+
+  cases.push(
+    runCase('minigame loops and input dialogs stay explicit without erasing control', ({ check, equal }) => {
+      const sys = `#DEFINE ＠i A[0005]
+#DEFINE ＠result F[1140]
+#MACRO @プレイデータ＿セーブ(@RESULT) ＠result = 2
+`
+      const scene = `#Z00
+FOR(＠i=0,＠i<3,＠i+=1){
+  front.object[@OBJ_CHAR_BASE + 000].rotate_z_eve.wait
+}
+while(1){
+  IF(input.decide.on_down == 1 || 1 == script.check_skip){ break }
+  front.object[@OBJ_CHAR_BASE + 000].rotate_z_eve.wait_key
+  input.next
+}
+@プレイデータ＿セーブ(＠result)
+RETURN
+`
+      const fixture = {
+        incFiles: [{ name: '_CL_sys01.inc', source: sys }],
+        sceneFiles: [{ name: 'seen0001.ss', source: scene }],
+        provenance: {
+          appId: '324160',
+          buildId: '6751983',
+          depotId: '324163',
+          scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
+          includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
+        },
+      }
+      const ir = compile(fixture)
+      const flat = walkTuples(ir.scenes['0001'])
+      check(flat.some((statement) => statement[0] === 'opaque' && statement[2] === 'animation-loop'), 'FOR animation loop has an explicit boundary')
+      check(flat.some((statement) => statement[0] === 'opaque' && statement[2] === 'interaction-loop'), 'input-polling loop has an explicit boundary')
+      check(flat.some((statement) => statement[0] === 'opaque' && statement[2] === 'input-wait'), 'wait_key is an explicit input wait')
+      const dialog = flat.find((statement) => statement[0] === 'opaque' && statement[2] === 'interactive-dialog')
+      check(Boolean(dialog), 'save dialog is an explicit interaction boundary')
+      equal(dialog?.[3]?.writes, ['F1140'], 'dialog result write is truthful')
+      check(flat.some((statement) => statement[0] === 'while' && statement[1] === 2), 'FOR control is preserved')
+      check(flat.some((statement) => statement[0] === 'while' && statement[1] === 5), 'WHILE control is preserved')
+      check(flat.some((statement) => statement[0] === 'break'), 'loop break is preserved')
+    }),
+  )
+
+  cases.push(
+    runCase('deterministic one-line-per-scene serialization', ({ check, equal }) => {
+      const fixture = buildFixture()
+      const first = compile(fixture)
+      const second = compile(fixture)
+      const firstJson = serializeIr(first)
+      const secondJson = serializeIr(second)
+      check(firstJson === secondJson, 'two compiles are byte-identical')
+      check(!/[^\x20-\x7E\s]/.test(firstJson), 'export is ASCII-only')
+      assertNoGameText(first)
+      equal(Object.keys(first), ['schemaVersion', 'provenance', 'menus', 'scenes'], 'exact top-level keys')
+      equal(checkIrDomain(first), [], 'domain self-check passes')
+      equal(checkSerializedIr(firstJson, first), [], 'one-line scene serialization self-check passes')
+      equal(first.menus.length, 2, 'menu count')
       check(
-        narratives[0]?.line + 0 === 2 && narratives[0]?.serial === '30000000',
-        'line 2 maps to serial 30000000',
-      )
-      check(
-        narratives[1]?.line + 0 === 5 &&
-          narratives[1]?.firstSerial === '30000002' &&
-          narratives[1]?.lastSerial === '30000003',
-        'lines 5-6 map to serials 30000002-30000003',
+        firstJson.split('\n').filter((line) => /^ {4}"[0-9]{4}": \[/.test(line)).length === Object.keys(first.scenes).length,
+        'each scene occupies exactly one compact line',
       )
     }),
   )
 
   cases.push(
-    runCase('deterministic export with no game text', ({ check }) => {
-      const fixture = buildFixture()
-      const first = compile(fixture)
-      const second = compile(fixture)
-      const firstJson = JSON.stringify(first, null, 2)
-      const secondJson = JSON.stringify(second, null, 2)
-      check(firstJson === secondJson, 'two compiles are byte-identical')
-      check(!/[^\x20-\x7E\s]/.test(firstJson), 'export is ASCII-only')
-      assertNoGameText(first)
-      check(first.stats.menus === 2, 'menu count')
-      check(first.stats.unknown['unmapped-variable'] === undefined, 'no unmapped variables in fixture')
-      check(first.scenes['4321'].body.some((node) => node.op === 'menu'), 'menu survives reduction')
+    runCase('JSON Schema validation and negative mutations', ({ check, equal }) => {
+      const schema = loadSchema()
+      check(schema.$schema.includes('2020-12'), 'schema declares draft 2020-12')
+      const valid = compile(buildFixture())
+      equal(validateIrAgainstSchema(valid, schema), { valid: true, errors: [] }, 'fixture validates against the schema')
+
+      const mutations = [
+        ['schemaVersion', (ir) => { ir.schemaVersion = 2 }],
+        ['schema pointer', (ir) => { ir.$schema = 'https://json-schema.org/draft/2020-12/schema' }],
+        ['extra top-level key', (ir) => { ir.stats = {} }],
+        ['string menu serial', (ir) => { ir.menus[0].serials[0] = '10' }],
+        ['bad menu kind', (ir) => { ir.menus[0].kind = 'SELFOO' }],
+        ['bad scene id', (ir) => { ir.scenes['44'] = ir.scenes['4321']; delete ir.scenes['4321'] }],
+        ['bad register token', (ir) => { ir.scenes['4321'].push(['assign', 1, 'F-1', '=', 0]) }],
+        ['bad assign op', (ir) => { ir.scenes['4321'].push(['assign', 1, 'F1', '*=', 0]) }],
+        ['extra tuple element', (ir) => { ir.scenes['4321'].push(['return', 1, 'extra']) }],
+        ['uppercase unknown reason', (ir) => { ir.scenes['4321'].push(['assign', 1, 'F1', '=', ['unknown', 'BAD']]) }],
+        ['bad nar digest', (ir) => { ir.scenes['4321'].push(['nar', 1, 1, 1, 1, 1, 'XYZ']) }],
+        ['opaque extra property', (ir) => { ir.scenes['4321'].push(['opaque', 1, 'cg', { reads: [], writes: [], text: 'x' }]) }],
+        ['missing provenance', (ir) => { delete ir.provenance }],
+        ['bad provenance field', (ir) => { ir.provenance.tool = 'x' }],
+      ]
+      for (const [name, mutate] of mutations) {
+        const clone = JSON.parse(JSON.stringify(valid))
+        mutate(clone)
+        const result = validateIrAgainstSchema(clone, schema)
+        check(!result.valid, `schema rejects mutation: ${name}`)
+      }
+
+      if (fs.existsSync(DEFAULT_IR)) {
+        const snapshotText = fs.readFileSync(DEFAULT_IR, 'utf8')
+        const snapshot = JSON.parse(snapshotText)
+        const result = validateIrAgainstSchema(snapshot, schema)
+        check(result.valid, `committed snapshot validates: ${result.errors.slice(0, 3).join('; ')}`)
+        equal(checkIrDomain(snapshot), [], 'committed snapshot passes domain self-check')
+        equal(checkSerializedIr(snapshotText, snapshot), [], 'committed snapshot keeps one line per scene')
+      }
     }),
   )
 
-  return { cases, passed: cases.every((item) => item.failures.length === 0) }
+  cases.push(
+    runCase('committed schema is self-contained and path-stable', ({ check, equal }) => {
+      check(fs.existsSync(DEFAULT_SCHEMA), 'schema file exists')
+      const schema = loadSchema()
+      check(schema.$id.endsWith('/game-logic-ir.schema.json'), 'schema has a stable id')
+      check(!('$schema' in JSON.parse(fs.readFileSync(DEFAULT_IR, 'utf8'))), 'snapshot has no schema pointer')
+      equal(schema.properties.schemaVersion.const, 1, 'schema locks schemaVersion 1')
+    }),
+  )
+
+  const passed = cases.every((item) => item.failures.length === 0)
+  return { cases, passed }
 }

@@ -1,0 +1,620 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KagamiChan/clannad-visual-guidebook/data/provenance/game-logic-ir.schema.json",
+  "title": "CLANNAD Formal Game Logic IR",
+  "description": "Closed structural schema for data/provenance/game-logic-ir.json. It contains coordinates, enums, register slots and numeric/boolean expression tuples only: no dialogue, choice wording or register names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "provenance", "menus", "scenes"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "menus": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/menu"
+      }
+    },
+    "scenes": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/sceneId"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/statement"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "serial": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sceneId": {
+      "type": "string",
+      "pattern": "^[0-9]{4}$"
+    },
+    "register": {
+      "type": "string",
+      "pattern": "^[FGZALKS][0-9]+$"
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "hash8": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appId", "buildId", "depotId", "scenePck", "includes"],
+      "properties": {
+        "appId": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "buildId": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "depotId": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "scenePck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "sha256"],
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+\\.pck$"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "sha256"],
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+\\.inc$"
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          }
+        }
+      }
+    },
+    "menu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scene", "line", "kind", "serials"],
+      "properties": {
+        "scene": {
+          "$ref": "#/$defs/sceneId"
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "kind": {
+          "enum": ["SELMSG", "SELBTN", "SEL"]
+        },
+        "serials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/serial"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "expr": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "$ref": "#/$defs/register"
+        },
+        {
+          "$ref": "#/$defs/binaryExpr"
+        },
+        {
+          "$ref": "#/$defs/unaryExpr"
+        },
+        {
+          "$ref": "#/$defs/unknownExpr"
+        }
+      ]
+    },
+    "binaryExpr": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "enum": ["==", "!=", "<", "<=", ">", ">=", "&&", "||", "+", "-", "*", "/", "%"]
+        },
+        {
+          "$ref": "#/$defs/expr"
+        },
+        {
+          "$ref": "#/$defs/expr"
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "unaryExpr": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "!"
+        },
+        {
+          "$ref": "#/$defs/expr"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "unknownExpr": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "unknown"
+        },
+        {
+          "$ref": "#/$defs/reason"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "body": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/statement"
+      }
+    },
+    "arm": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/expr"
+        },
+        {
+          "$ref": "#/$defs/body"
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "case": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/expr"
+        },
+        {
+          "$ref": "#/$defs/body"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reads", "writes"],
+      "properties": {
+        "reads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/register"
+          },
+          "uniqueItems": true
+        },
+        "writes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/register"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "statement": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/labelStatement"
+        },
+        {
+          "$ref": "#/$defs/menuStatement"
+        },
+        {
+          "$ref": "#/$defs/assignStatement"
+        },
+        {
+          "$ref": "#/$defs/ifStatement"
+        },
+        {
+          "$ref": "#/$defs/switchStatement"
+        },
+        {
+          "$ref": "#/$defs/whileStatement"
+        },
+        {
+          "$ref": "#/$defs/breakStatement"
+        },
+        {
+          "$ref": "#/$defs/gotoStatement"
+        },
+        {
+          "$ref": "#/$defs/jumpStatement"
+        },
+        {
+          "$ref": "#/$defs/returnStatement"
+        },
+        {
+          "$ref": "#/$defs/bgStatement"
+        },
+        {
+          "$ref": "#/$defs/narStatement"
+        },
+        {
+          "$ref": "#/$defs/eventStatement"
+        },
+        {
+          "$ref": "#/$defs/opaqueStatement"
+        }
+      ]
+    },
+    "labelStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "label"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "menuStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "menu"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "enum": ["SELMSG", "SELBTN", "SEL"]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/serial"
+          },
+          "minItems": 1
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "assignStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "assign"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/register"
+        },
+        {
+          "enum": ["=", "+=", "-="]
+        },
+        {
+          "$ref": "#/$defs/expr"
+        }
+      ],
+      "items": false,
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "ifStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "if"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/arm"
+          },
+          "minItems": 1
+        },
+        {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/body"
+            }
+          ]
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "switchStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "switch"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/expr"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/case"
+          },
+          "minItems": 1
+        },
+        {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/body"
+            }
+          ]
+        }
+      ],
+      "items": false,
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "whileStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "while"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/expr"
+        },
+        {
+          "$ref": "#/$defs/body"
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "breakStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "break"
+        },
+        {
+          "$ref": "#/$defs/line"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "gotoStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "enum": ["goto", "gosub"]
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/identifier"
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "jumpStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "enum": ["jump", "farcall"]
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/sceneId"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "returnStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "enum": ["return", "returnmenu"]
+        },
+        {
+          "$ref": "#/$defs/line"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "bgStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "bg"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/hash8"
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "narStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "nar"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/serial"
+        },
+        {
+          "$ref": "#/$defs/serial"
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "$ref": "#/$defs/hash8"
+        }
+      ],
+      "items": false,
+      "minItems": 7,
+      "maxItems": 7
+    },
+    "eventStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "event"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "enum": ["achievement", "fuko_master"]
+        },
+        {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "opaqueStatement": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "opaque"
+        },
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "$ref": "#/$defs/reason"
+        },
+        {
+          "$ref": "#/$defs/effects"
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}

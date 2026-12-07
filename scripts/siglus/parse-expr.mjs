@@ -47,10 +47,9 @@ function classifyUnknown(name) {
 }
 
 class Parser {
-  constructor(text, symbols, presentationSlots) {
+  constructor(text, symbols) {
     this.text = text
     this.symbols = symbols
-    this.presentationSlots = presentationSlots || null
     this.pos = 0
     this.unknown = []
     this.unknownNames = []
@@ -219,10 +218,6 @@ class Parser {
           }
           return { op: 'reg', scope: name, slot: folded }
         }
-        if (this.presentationSlots?.has(`${name}[${folded}]`)) {
-          this.unknown.push('presentation-register')
-          return { op: 'opaque', code: 'presentation-register' }
-        }
         return { op: 'reg', scope: name, slot: folded }
       }
       // A bare F/G/... is a macro parameter or malformed; treat it as unknown.
@@ -302,10 +297,6 @@ class Parser {
     const symbol = this.symbols.get(name)
     if (symbol) {
       if (symbol.kind === 'register') {
-        if (symbol.presentation) {
-          this.unknown.push('presentation-register')
-          return { op: 'opaque', code: 'presentation-register' }
-        }
         return { op: 'reg', scope: symbol.scope, slot: symbol.slot }
       }
       if (symbol.kind === 'constant') return { op: 'lit', value: symbol.value }
@@ -469,8 +460,8 @@ export function foldConstant(ast) {
 
 // Returns { ast, unknown } where `unknown` is a list of stable diagnostic codes.
 // Names are never returned, so callers can log counts without leaking text.
-export function parseExpression(text, symbols, presentationSlots) {
-  const parser = new Parser(String(text || ''), symbols, presentationSlots)
+export function parseExpression(text, symbols) {
+  const parser = new Parser(String(text || ''), symbols)
   const ast = parser.parse()
   return { ast, unknown: parser.unknown, unknownNames: parser.unknownNames }
 }

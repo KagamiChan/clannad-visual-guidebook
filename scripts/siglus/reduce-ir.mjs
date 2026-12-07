@@ -2,21 +2,25 @@
 //
 // Three passes run to a fixed point:
 //   1. Empty-branch collapse: an IF/SWITCH whose every arm is empty carries no
-//      state effect and is removed. Narrative/cue nodes and staging
-//      observations count as presentation effects, so a presentation-only arm
-//      keeps its guard alive. Non-empty IFs keep empty arms because removing
-//      one would change which later arm is reachable.
-//   2. Transitive dead-write elimination: F/Z/A/L writes are dropped unless a
-//      surviving guard, switch label, assignment RHS, or persistent G write
-//      reads them. G writes are roots (cross-playthrough state). Liveness is
-//      computed over *all* scene bodies at once: a flag written in seen6424 is
-//      live because seen6426 reads it.
+//      state effect and is removed. Narrative/cue, event, opaque and background
+//      nodes count as effects, so a presentation-only arm keeps its guard alive.
+//      Non-empty IFs keep empty arms because removing one would change which
+//      later arm is reachable.
+//   2. Transitive dead-write elimination: F/Z/A/L/S/K writes are dropped unless
+//      a surviving guard, switch label, assignment RHS, opaque read, or
+//      persistent G write reads them. G writes are roots (cross-playthrough
+//      state). Liveness is computed over *all* scene bodies at once: a flag
+//      written in seen6424 is live because seen6426 reads it.
 //   3. Trivial contraction: labels no GOTO/GOSUB targets are removed. `#Znn`
 //      entry labels are preserved because cross-scene FARCALL targets them.
 //
+// After the fixed point, adjacent `nar` nodes are coalesced inside every block.
+// Presentation erasure leaves them adjacent, and dead-write elimination can
+// make two narrative spans neighbours that were not adjacent before.
+//
 // No pass reads or writes game text.
 
-const REGISTER_SCOPES = ['F', 'G', 'Z', 'A', 'L', 'S']
+const REGISTER_SCOPES = ['F', 'G', 'Z', 'A', 'L', 'S', 'K']
 
 function registerKey(register) {
   return `${register.scope}[${register.slot}]`
@@ -52,7 +56,11 @@ function collectReads(body, live, out) {
       collectReads(node.body, live, out)
     } else if (node.op === 'assign') {
       const key = registerKey(node.reg)
+      // `+=` and `-=` read their target before writing it.
+      if (node.assignOp !== '=') out.add(key)
       if (node.reg.scope === 'G' || live.has(key)) readsOfExpression(node.expr, out)
+    } else if (node.op === 'opaque') {
+      for (const register of node.reads || []) out.add(register)
     }
   }
 }
@@ -225,6 +233,43 @@ function pruneUnusedLabelsBody(body, targets) {
   return { body: out, changed }
 }
 
+// Merge adjacent `nar` nodes in every block. `serials` is kept whole here so
+// the exporter can compute the required digest and count.
+export function coalesceNarrativeBody(body) {
+  const out = []
+  for (const node of body) {
+    let next = node
+    if (node.op === 'if') {
+      next = {
+        ...node,
+        arms: node.arms.map((arm) => ({ ...arm, body: coalesceNarrativeBody(arm.body) })),
+        elseBody: node.elseBody ? coalesceNarrativeBody(node.elseBody) : null,
+      }
+    } else if (node.op === 'switch') {
+      next = {
+        ...node,
+        cases: node.cases.map((item) => ({ ...item, body: coalesceNarrativeBody(item.body) })),
+      }
+    } else if (node.op === 'while') {
+      next = { ...node, body: coalesceNarrativeBody(node.body) }
+    }
+    const previous = out[out.length - 1]
+    if (next.op === 'nar' && previous?.op === 'nar') {
+      previous.endLine = Math.max(previous.endLine, next.endLine)
+      previous.serials.push(...next.serials)
+      continue
+    }
+    out.push(next)
+  }
+  return out
+}
+
+export function coalesceScenes(scenes) {
+  return Object.fromEntries(
+    Object.entries(scenes).map(([key, body]) => [key, coalesceNarrativeBody(body)]),
+  )
+}
+
 // Reduce every scene together so dead-write elimination sees cross-scene reads.
 export function reduceScenes(bodiesByScene) {
   let current = Object.fromEntries(
@@ -251,7 +296,7 @@ export function reduceScenes(bodiesByScene) {
     labelTargets(current[key], targets)
     current[key] = pruneUnusedLabelsBody(current[key], targets).body
   }
-  return current
+  return coalesceScenes(current)
 }
 
 export function reduceBody(body) {
@@ -277,6 +322,9 @@ export function collectRegisters(body, live = new Set()) {
     } else if (node.op === 'while') {
       readsOfExpression(node.cond, live)
       collectRegisters(node.body, live)
+    } else if (node.op === 'opaque') {
+      for (const register of node.reads || []) live.add(register)
+      for (const register of node.writes || []) live.add(register)
     }
   }
   return live
@@ -346,9 +394,9 @@ export function collectOpaqueCodes(body) {
 export function registersByScope(keys) {
   const result = Object.fromEntries(REGISTER_SCOPES.map((scope) => [scope, []]))
   for (const key of keys) {
-    const match = String(key).match(/^([A-Z])\[(\d+)\]$/)
+    const match = String(key).match(/^([A-Z])(?:\[(\d+)\]|(\d+))$/)
     if (!match || !result[match[1]]) continue
-    result[match[1]].push(Number(match[2]))
+    result[match[1]].push(Number(match[2] ?? match[3]))
   }
   for (const scope of REGISTER_SCOPES) {
     result[scope] = [...new Set(result[scope])].sort((a, b) => a - b)
