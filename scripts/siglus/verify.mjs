@@ -421,6 +421,7 @@ export function traverse(model, sceneKey, startId, options = {}) {
     gaps: [],
     terminals: [],
     assignments: [],
+    narratives: [],
     stopped: [],
     gotos: [],
     titleMenus: [],
@@ -463,6 +464,35 @@ export function traverse(model, sceneKey, startId, options = {}) {
     }
     if (node.assignment) {
       result.assignments.push({ sceneKey: currentScene, line: node.line, assignment: node.assignment })
+    }
+    if (node.presentation) {
+      result.narratives.push({
+        sceneKey: currentScene,
+        line: node.presentation.line,
+        endLine: node.presentation.endLine,
+        serials: node.presentation.serials || [],
+        firstSerial: null,
+        lastSerial: null,
+        count: null,
+        kind: node.presentation.kind || 'presentation',
+        id: node.presentation.id ?? null,
+        code: node.presentation.code ?? null,
+        asset: node.presentation.asset ?? null,
+      })
+    }
+    if (node.narrative) {
+      const spans = node.narrative.spans || [node.narrative]
+      for (const span of spans) {
+        result.narratives.push({
+          sceneKey: currentScene,
+          line: span.line,
+          endLine: span.endLine,
+          serials: span.serials || [],
+          firstSerial: span.firstSerial ?? null,
+          lastSerial: span.lastSerial ?? null,
+          count: span.count ?? null,
+        })
+      }
     }
     if (stopLines?.has(node.line)) {
       result.stopped.push({ sceneKey: currentScene, line: node.line, node })
@@ -562,10 +592,15 @@ function firstGap(result) {
   return result.gaps[0] ?? (result.budgetExceeded ? { reason: 'traversal-budget-exceeded' } : null)
 }
 
-function conditionVar(cond) {
+function conditionVar(cond, condAst) {
+  // Prefer the IR's native AST: register names are F[slot]/G[slot], which the
+  // legacy bare-identifier regex did not accept.
+  if (condAst && condAst.op === '==' && condAst.left?.op === 'reg' && condAst.right?.op === 'lit') {
+    return `${condAst.left.scope}[${condAst.left.slot}]`
+  }
   if (!cond) return null
   const cleaned = String(cond).replace(/[()\s]/g, '')
-  const match = cleaned.match(/^([A-Za-z_$][A-Za-z0-9_$]*)==\d+$/)
+  const match = cleaned.match(/^([A-Za-z_$][A-Za-z0-9_$]*(?:\[\d+\])?)==-?\d+$/)
   return match ? match[1] : null
 }
 
@@ -1225,7 +1260,7 @@ export function runChecks(model, options = {}) {
         continue
       }
       const readArm = conditionArmAt(scene, branch.readLine)
-      const readVar = readArm ? conditionVar(readArm.cond) : null
+      const readVar = readArm ? conditionVar(readArm.cond, readArm.condAst) : null
       const writeVar = expected.assignment?.var || null
       if (!readArm || !readVar || !writeVar) {
         stats.outcomePilot.gaps++

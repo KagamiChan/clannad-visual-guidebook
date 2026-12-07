@@ -35,6 +35,7 @@ export function buildCfg(scene) {
         const arms = item.arms.map((arm) => ({
           line: arm.line,
           cond: arm.cond,
+          condAst: arm.condAst || null,
           entry: buildBody(arm.body, next),
         }))
         const elseEntry = item.elseBody ? buildBody(item.elseBody, next) : null
@@ -48,6 +49,8 @@ export function buildCfg(scene) {
           elseEntry,
           after: next,
           succ,
+          loop: item.loop || null,
+          unknown: item.unknown || null,
         })
       }
       case 'switch': {
@@ -60,6 +63,7 @@ export function buildCfg(scene) {
           kind: 'switch',
           line: item.line,
           expr: item.expr,
+          exprAst: item.exprAst || null,
           arms,
           after: next,
           // No default arm is modelled; the OR traversal also allows falling
@@ -111,7 +115,10 @@ export function buildCfg(scene) {
         return add({
           kind: 'effect',
           line: item.line,
+          endLine: item.endLine ?? item.line,
           assignment: item.assignment || null,
+          narrative: item.narrative || null,
+          presentation: item.presentation || null,
           unknown: item.unknown || null,
           succ: [next],
         })

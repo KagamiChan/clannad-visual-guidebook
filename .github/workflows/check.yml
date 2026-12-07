@@ -23,6 +23,10 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
 
       - run: pnpm check
+      # PR 2: committed-IR report and synthetic/mutation suites. The 0 ERROR gate
+      # is intentionally deferred until PR 4 clears the real baseline.
+      - run: node scripts/verify-script-consistency.mjs --json tmp/ir-consistency-report.json
+      - run: node scripts/verify-script-consistency.mjs --test
       # Worker-preview suites run one at a time because they share Vite's
       # preview state.
       - run: pnpm check:http
