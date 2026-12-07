@@ -909,10 +909,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p66_box_0_0",
-      "text": "Living Together: Puzzled by his father’s reaction",
+      "text": "Living Together: Visiting his father",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "living together: puzzled by his father’s reaction nagisa·some day after~ushio after story condition hit something 殴打他 hold it in 忍耐"
+      "haystack": "living together: visiting his father nagisa·some day after~ushio after story condition did not visit his father 没有去探望父亲 hit something 殴打他 hold it in 忍耐"
     },
     {
       "sectionId": "after-story/62",
@@ -929,6 +929,14 @@
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
       "haystack": "hold it in nagisa·some day after~ushio after story branch hit something 殴打他 忍耐"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p66_box_1_2",
+      "text": "Did not visit his father",
+      "sectionTitle": "Nagisa·Some Day After~Ushio",
+      "routeLabel": "AFTER STORY",
+      "haystack": "did not visit his father nagisa·some day after~ushio after story branch 没有去探望父亲 hit something 殴打他 hold it in 忍耐"
     },
     {
       "sectionId": "after-story/62",
@@ -7832,7 +7840,7 @@
       "text": "Look for teammates in advance",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "look for teammates in advance april 26th~may 11th nagisa furukawa / toshio koumura branch yoshino becomes a candidate for three-on-three basketball look around 去找找看 wait until monday 等到星期一"
+      "haystack": "look for teammates in advance april 26th~may 11th nagisa furukawa / toshio koumura branch opens the option to ask koumura to join look around 去找找看 wait until monday 等到星期一"
     },
     {
       "sectionId": "nagisa/51",
@@ -7856,7 +7864,7 @@
       "text": "Meet Koumura in the hallway",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "meet koumura in the hallway april 26th~may 11th nagisa furukawa / toshio koumura branch akio and nagisa can join 3-on-3 basketball under certain conditions get koumura to join yoshino plays in the three-on-three basketball game don’t put him on the team 让幸村加入队伍 don't 不要他加入"
+      "haystack": "meet koumura in the hallway april 26th~may 11th nagisa furukawa / toshio koumura branch akio and nagisa can join 3-on-3 basketball under certain conditions get koumura to join yoshino replaces nagisa if she’s on the team and you’ve already met him. don’t put him on the team 让幸村加入队伍 don't 不要他加入"
     },
     {
       "sectionId": "nagisa/51",
@@ -8309,10 +8317,10 @@
     {
       "sectionId": "nagisa/51",
       "nodeId": "p53_box_5_1",
-      "text": "Conditions met for spending Fuko’s light",
+      "text": "Conditions for making the wish for Fuko",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "conditions met for spending fuko’s light april 26th~may 11th nagisa furukawa / toshio koumura condition conditions for spending fuko’s light  the requirements are to have finished fuko's route (either her true ending or good ending), collected at least one orb of light, and never seen fuko's light disappear. that event can occur only once."
+      "haystack": "conditions for making the wish for fuko april 26th~may 11th nagisa furukawa / toshio koumura condition conditions for making the wish for fuko  have cleared fuko’s route (true or good ending), have at least one light, and have never spent a light on this wish."
     },
     {
       "sectionId": "nagisa/51",
@@ -8349,10 +8357,10 @@
     {
       "sectionId": "nagisa/51",
       "nodeId": "p53_box_7_0",
-      "text": "Conditions met for spending Fuko’s light",
+      "text": "Conditions for making the wish for Fuko",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "conditions met for spending fuko’s light april 26th~may 11th nagisa furukawa / toshio koumura condition conditions for spending fuko’s light  the requirements are to have finished fuko's route (either her true ending or good ending), collected at least one orb of light, and never seen fuko's light disappear. that event can occur only once."
+      "haystack": "conditions for making the wish for fuko april 26th~may 11th nagisa furukawa / toshio koumura condition conditions for making the wish for fuko  have cleared fuko’s route (true or good ending), have at least one light, and have never spent a light on this wish."
     },
     {
       "sectionId": "nagisa/51",
@@ -8360,7 +8368,7 @@
       "text": "Spending a light for Fuko",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "spending a light for fuko april 26th~may 11th nagisa furukawa / toshio koumura choice this event on the afternoon of april 29, midway through nagisa furukawa’s route, affects after story. one of your lights is spent on a wish for the sleeping fuko, reducing your total by one. the wish is required to recover fuko’s light in after story. kouko’s light is awarded separately, and the true ending requires 13 lights."
+      "haystack": "spending a light for fuko april 26th~may 11th nagisa furukawa / toshio koumura choice this event on the afternoon of april 29, midway through nagisa furukawa’s route, affects after story. one of your lights is spent on a wish for the sleeping fuko, reducing your total by one. the wish is required both to recover fuko’s light in after story and to reach kouko’s wedding and receive her light. choosing \"wait here\" instead also skips both outcomes. the true ending requires 13 lights."
     },
     {
       "sectionId": "nagisa/51",
@@ -8384,7 +8392,7 @@
       "text": "Spending a light for Fuko",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "spending a light for fuko april 26th~may 11th nagisa furukawa / toshio koumura choice this event on the afternoon of april 29, midway through nagisa furukawa’s route, affects after story. one of your lights is spent on a wish for the sleeping fuko, reducing your total by one. the wish is required to recover fuko’s light in after story. kouko’s light is awarded separately, and the true ending requires 13 lights."
+      "haystack": "spending a light for fuko april 26th~may 11th nagisa furukawa / toshio koumura choice this event on the afternoon of april 29, midway through nagisa furukawa’s route, affects after story. one of your lights is spent on a wish for the sleeping fuko, reducing your total by one. the wish is required both to recover fuko’s light in after story and to reach kouko’s wedding and receive her light. choosing \"wait here\" instead also skips both outcomes. the true ending requires 13 lights."
     },
     {
       "sectionId": "nagisa/51",

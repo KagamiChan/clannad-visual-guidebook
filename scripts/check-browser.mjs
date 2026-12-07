@@ -199,7 +199,7 @@ try {
 
   // Shared comments and the P23 judge override.
   await page.goto(url + '/guide/nagisa?node=p53_box_7_0')
-  await page.getByRole('heading', { name: '符合风子“光”消失事件触发条件' }).waitFor()
+  await page.getByRole('heading', { name: '为风子许愿的条件' }).waitFor()
   await page.locator('.drawer .close').click()
   await page.goto(url + '/guide/nagisa?node=p53_box_9_0')
   await page.getByRole('heading', { name: '风子“光”消失事件' }).waitFor()
