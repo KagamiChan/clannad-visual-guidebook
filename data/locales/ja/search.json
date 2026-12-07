@@ -6717,10 +6717,42 @@
     {
       "sectionId": "gunfight/59",
       "nodeId": "p60_box_10_0",
-      "text": "共通ルート・バッドエンド",
+      "text": "共通バッドエンド 1",
       "sectionTitle": "4月25日～4月29日",
       "routeLabel": "銃撃戦ゲーム／草野球",
-      "haystack": "共通ルート・バッドエンド 4月25日～4月29日 銃撃戦ゲーム／草野球 条件"
+      "haystack": "共通バッドエンド 1 4月25日～4月29日 銃撃戦ゲーム／草野球 終点"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_10_1",
+      "text": "共通バッドエンド 2",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "共通バッドエンド 2 4月25日～4月29日 銃撃戦ゲーム／草野球 終点"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_10_2",
+      "text": "4月24日に杏の弁当を断った",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "4月24日に杏の弁当を断った 4月25日～4月29日 銃撃戦ゲーム／草野球 条件 いや、もういらねぇ いいえ"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_10_3",
+      "text": "いや、もういらねぇ",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "いや、もういらねぇ 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐 いいえ"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_10_4",
+      "text": "いいえ",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "いいえ 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐 いや、もういらねぇ"
     },
     {
       "sectionId": "gunfight/59",
