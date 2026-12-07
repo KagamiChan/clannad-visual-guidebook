@@ -10,7 +10,11 @@ const auditDir = process.argv[2]
 assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit directory')
 const sources = new Map()
 const scenes = new Map()
-const keys = ['0001', '6423', '6424', '6426', '6427', '6428', '6429', '6444', '6501', '6502', '6503', '6510', '6511', '6512', '6513', '6514', '6726', '6727', '6728', '6729', '6900']
+const keys = [
+  '0001', '6423', '6424', '6426', '6427', '6428', '6429', '6444',
+  '6501', '6502', '6503', '6504', '6505', '6506', '6507', '6508', '6510', '6511', '6512', '6513', '6514',
+  '6726', '6727', '6728', '6729', '6900', '9999',
+]
 for (const key of keys) {
   const name = `seen${key}.ss`
   const source = fs.readFileSync(path.join(dir, name), 'utf8')
@@ -162,16 +166,46 @@ jumps('6729', plan.arms[0].entry, 1821, '6430')
 reaches('6729', other(plan), 1254)
 for (const index of [0, 1]) jumps('6729', choice('6729', 1254, index), 1821, '6430')
 
-// P54/P55: the May 10 options rejoin. The two bad endings are the two
-// title returns before the good path, which continues to the clear scene.
+// P54: the May 1 and May 10 options rejoin. The May 2 answer sets
+// a flag carried into After Story when the player saves play data.
+reaches('6501', entry('6501'), 957)
+reaches('6502', entry('6502'), 725)
+const likesSanae = '＠早苗さんを好きだと開き直った'
 for (const index of [0, 1, 2]) {
   jumps('6501', choice('6501', 957, index), 1696, '6502')
   jumps('6510', choice('6510', 91, index), 1009, '6511')
 }
 for (const index of [0, 1]) {
-  const result = jumps('6502', choice('6502', 725, index), 1238, '6503')
-  assert.equal(result.assignments.some(({ line: at }) => line('6502', at) === '＠早苗さんを好きだと開き直った=1'), index === 0)
+  const result = reaches('6502', choice('6502', 725, index), 1212)
+  assert.equal(result.assignments.some(({ line: at }) => line('6502', at) === `${likesSanae}=1`), index === 0)
 }
+assert.equal(line('6514', 730), `＠${likesSanae}=${likesSanae}`)
+const opening = gate('6502', 1212, '＠ＯＰムービーを見た==0', '＠ＯＰムービーを見た==1')
+for (const arm of opening.arms) reaches('6502', arm.entry, 1235)
+assert.equal(line('6502', 1214), 'mov.play_wait("OP00")')
+assert.equal(line('6502', 1218), 'mov.play_wait_key("OP00")')
+for (const [key, call, chapter, returnAt] of [
+  ['6502', 1235, 'Z08', 989],
+  ['6506', 10, 'Z09', 1129],
+  ['6511', 997, 'Z10', 1286],
+]) {
+  const interlude = node(key, call, 'farcall')
+  assert.deepEqual([interlude.scene, interlude.label], ['6900', chapter])
+  reaches('6900', cfg('6900').labels.get(chapter), returnAt)
+  node('6900', returnAt, 'return')
+}
+jumps('6502', node('6502', 1235, 'farcall').id, 1238, '6503')
+for (const [key, move, target] of [
+  ['6503', 548, '6504'], ['6504', 722, '6505'], ['6505', 866, '6506'],
+  ['6507', 194, '6508'], ['6508', 508, '6510'],
+]) jumps(key, entry(key), move, target)
+reaches('6506', entry('6506'), 10)
+reaches('6506', node('6506', 10, 'farcall').id, 20)
+jumps('6506', node('6506', 20, 'effect').id, 1119, '6507')
+reaches('6510', entry('6510'), 91)
+
+// P55: verify both failure scenes and the May 14 clear.
+reaches('6511', entry('6511'), 136)
 const failed = '＠１１日秋生に父親失格'
 const father = gate('6511', 675, `${failed}==1`)
 for (const index of [0, 1]) {
@@ -183,18 +217,38 @@ reaches('6511', other(father), 837, [764, 837])
 reaches('6511', choice('6511', 837, 1), 946, [946, 1179])
 for (const at of [764, 946]) assert.equal(line('6511', at), '@RETURNMENU_NOFADEOUT')
 reaches('6511', choice('6511', 837, 0), 997)
-const interlude = node('6511', 997, 'farcall')
-assert.deepEqual([interlude.scene, interlude.label], ['6900', 'Z10'])
-jumps('6511', interlude.succ[0], 1179, '6512')
+reaches('6511', node('6511', 997, 'farcall').id, 999)
+jumps('6511', node('6511', 999, 'effect').id, 1179, '6512')
 jumps('6512', entry('6512'), 436, '6513')
 jumps('6513', entry('6513'), 99, '6514')
-reaches('6514', entry('6514'), 708)
+reaches('6514', entry('6514'), 707)
+const afterCredits = '＠スタッフロール後も続く'
+assert.equal(line('6514', 707), `${afterCredits}=1`)
+const credits = node('6514', 708, 'farcall')
+assert.deepEqual([credits.scene, credits.label], ['9999', 'Z00'])
+const creditsGate = gate('9999', 267, `${afterCredits}==1`)
+reaches('9999', creditsGate.arms[0].entry, 274, [274, 284])
+node('9999', 274, 'return')
 reaches('6514', node('6514', 708, 'farcall').succ[0], 754)
 assert.equal(line('6514', 713), '＠渚シナリオをクリアした=1')
 assert.equal(line('6514', 714), 'steam.set_achievement(ACH_NAGISA)')
 assert.match(line('6514', 754), /^@RETURNMENU_NOFADEOUT\b/)
 
 const chart = JSON.parse(fs.readFileSync('data/sections/nagisa/51.json', 'utf8'))
+const dates = [
+  ['6501', 15, 1, 'p54_box_0_0'], ['6502', 15, 2, 'p54_box_4_0'],
+  ['6505', 15, 5, 'p54_box_10_0'], ['6506', 20, 6, 'p54_box_12_0'],
+  ['6510', 15, 10, 'p54_box_13_0'], ['6511', 15, 11, 'p55_box_0_0'],
+]
+for (const lang of ['zh', 'ja', 'en']) {
+  const copy = JSON.parse(fs.readFileSync(`data/locales/${lang}/sections/nagisa/51.json`, 'utf8')).values
+  for (const [scene, at, day, card] of dates) {
+    const date = `5月${day}日`
+    assert.ok(line(scene, at).normalize('NFKC').includes(date))
+    assert.equal(copy[`node.${card}.text`], lang === 'en' ? `May ${day}` : date)
+  }
+}
+assert.ok(line('6514', 15).normalize('NFKC').includes('5月14日'))
 for (const [card, ...targets] of [
   ['p51_box_11_0', 'p51_box_12_0', 'p51_box_12_1', 'p51_mei_prompt_skipped'],
   ['p51_box_12_0', 'p51_box_13_0'],
@@ -223,6 +277,26 @@ for (const [card, ...targets] of [
   ['p53_mei_idea', 'p53_mei_idea_yes', 'p53_mei_idea_no'],
   ['p53_mei_idea_yes', 'p53_box_10_0'],
   ['p53_mei_idea_no', 'p53_box_13_0'],
+  ['p54_box_0_0', 'p54_box_1_0'],
+  ['p54_box_1_0', 'p54_box_2_0', 'p54_box_2_1', 'p54_box_2_2'],
+  ['p54_box_2_0', 'p54_box_4_0'],
+  ['p54_box_2_1', 'p54_box_4_0'],
+  ['p54_box_2_2', 'p54_box_4_0'],
+  ['p54_box_4_0', 'p54_box_5_0'],
+  ['p54_box_5_0', 'p54_box_6_0', 'p54_box_6_1'],
+  ['p54_box_6_0', 'p54_box_7_0'],
+  ['p54_box_6_1', 'p54_box_7_0'],
+  ['p54_box_7_0', 'p54_box_8_0'],
+  ['p54_box_8_0', 'p54_box_10_0'],
+  ['p54_box_10_0', 'p54_box_11_0'],
+  ['p54_box_11_0', 'p54_box_12_0'],
+  ['p54_box_12_0', 'p54_box_13_0'],
+  ['p54_box_13_0', 'p54_box_14_0'],
+  ['p54_box_14_0', 'p54_box_15_0', 'p54_box_15_1', 'p54_box_15_2'],
+  ['p54_box_15_0', 'p55_box_0_0'],
+  ['p54_box_15_1', 'p55_box_0_0'],
+  ['p54_box_15_2', 'p55_box_0_0'],
+  ['p55_box_0_0', 'p55_box_1_0'],
   ['p55_box_2_0', 'p55_box_3_0'],
   ['p55_box_2_1', 'p55_box_6_0'],
   ['p55_box_4_0', 'p55_box_5_0'],
@@ -239,6 +313,10 @@ for (const [key, checks] of [
   ['6428', [[2212, 'jump (6728)'], [13783, 'jump (6728)'], [14340, 'jump (6429)']]],
   ['6728', [[560, 'jump (6729)'], [1600, 'Stop her'], [1824, 'jump (6729)']]],
   ['6729', [[4185, 'Ask her why she did it'], [5967, 'jump (6430)']]],
+  ['6501', [[5578, 'jump (6502)']]],
+  ['6502', [[2709, 'intF[601] = 1'], [4151, "movPlayEx ('OP00'"],
+    [4156, "movPlayExC ('OP00'"], [4160, 'farcall (6900, 8)'], [4161, 'jump (6503)']]],
+  ['6506', [[16, 'farcall (6900, 9)']]],
   ['6511', [[687, 'intF[32] = 1'], [2322, 'intF[32] == 1'], [2626, 'ReturnMenu'], [2837, 'Watch silently'], [3195, 'ReturnMenu']]],
   ['6514', [[2421, 'ACH_NAGISA'], [2427, 'ReturnMenu']]],
 ]) {
@@ -246,4 +324,4 @@ for (const [key, checks] of [
   for (const [at, fragment] of checks) assert.ok(english[at - 1]?.includes(fragment), `SEEN${key}.org:${at}`)
 }
 
-console.log('PASS: April 24–26 dating, Fuko and early bad-ending paths, Nagisa’s Mei and bakery branches, both May 11 bad-ending paths, and the good ending')
+console.log('PASS: Nagisa’s dating, Fuko, Mei and bakery branches, May dates and interludes, both May 11 bad-ending paths, and the May 14 clear')

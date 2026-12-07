@@ -194,8 +194,11 @@ for (const at of [1908, 2466, 3174, 3967, 4863]) assert.equal(line(match, at), `
 const winningShot = gate(match, 4868, [`${finalShot}==1`])
 reaches(match, winningShot.arms[0].entry, 4889)
 const lostMatch = gate(match, 5238, [`${loss}==1`])
+reaches(match, winningShot.arms[0].entry, 5238)
 reaches(match, lostMatch.arms[0].entry, 5247)
 assert.equal(node(match, 5247, 'jump').scene, '6445')
+reaches(match, other(lostMatch), 6006, [5247, 6006])
+assert.equal(node(match, 6006, 'jump').scene, '6501')
 assert.equal(node('6445', 409, 'jump').scene, '6444')
 const kouko = '＠２９日渚シナリオで公子さんと出会った'
 assert.equal(line('6429', 543), `${kouko}=1`)
@@ -238,7 +241,7 @@ for (const [card, target] of [
 
 for (const [key, checks] of [
   ['6428', [[1873, 'Have her play with Mei-chan'], [2577, '(intF[201] == 1) && (intF[208] == 1)'], [11883, 'Go with Misae-san']]],
-  ['6430', [[3218, '(intF[829] == 1) && (intF[830] == 1) && (intF[610] == 1)'], [5055, 'Give Tomoyo'], [6956, 'Give Yoshino'], [9082, 'Give Misae'], [11828, 'Give him'], [14027, 'Let Kyou']]],
+  ['6430', [[3218, '(intF[829] == 1) && (intF[830] == 1) && (intF[610] == 1)'], [5055, 'Give Tomoyo'], [6956, 'Give Yoshino'], [9082, 'Give Misae'], [11828, 'Give him'], [14027, 'Let Kyou'], [19001, 'jump (6501)']]],
   ['6800', [[58063, '(intF[31] == 1) && (intF[826] == 1)']]],
   ['7300', [[2093, 'intG[0] = intG[0] + 1'], [2105, 'ReturnMenu']]],
 ]) {
