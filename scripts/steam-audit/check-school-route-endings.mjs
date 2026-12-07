@@ -10,7 +10,11 @@ const auditDir = process.argv[2]
 assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit directory')
 const scripts = new Map()
 const scenes = new Map()
-for (const key of ['0420', '0425', '0444', '1005', '4420', '4423', '4430', '4503', '4504', '4505', '4508', '4509', '4510', '4511', '4512', '4513', '4800', '4904', '4999', '5430', '7100', '7400', '7600', '9999']) {
+for (const key of [
+  '0420', '0425', '0444', '1005', '4420', '4423', '4430', '4503', '4504', '4505', '4508', '4509',
+  '4510', '4511', '4512', '4513', '4800', '4904', '4999', '5424', '5425', '5426', '5428', '5430',
+  '7100', '7400', '7600', '9999',
+]) {
   const filename = `seen${key}.ss`
   const text = fs.readFileSync(path.join(dir, filename), 'utf8')
   scripts.set(key, text.split(/\r?\n/))
@@ -102,7 +106,23 @@ for (const card of ['p38_box_5_1', 'p38_yoshino_offer_skipped', 'p38_box_7_0', '
 }
 chartNext('sunohara/38', 'p38_box_8_0', 'p38_box_9_0')
 
-// P31: the first two bad choices share a flag check and common-route exit.
+// P31: doing the spell opens the event, and skipping it reaches the same
+// subsequent scene. The interlude before the May decisions has no choices.
+choice('5424', 176, 0, 344, { stops: [344, 2508] })
+choice('5424', 176, 1, 2508, { stops: [344, 2508] })
+for (const [key, at, target] of [['5424', 2508, '5425'], ['5425', 521, '5426'], ['5426', 1089, '5428'], ['5428', 874, '5430']]) {
+  if (key !== '5424') trace(key, scenes.get(key).cfg.labels.get('Z00'), at)
+  assert.equal(node(key, at, 'jump').scene, target)
+}
+trace('5430', scenes.get('5430').cfg.labels.get('Z00'), 2441)
+chartNext('yukine/31', 'p31_box_2_0', 'p31_box_3_0')
+chartNext('yukine/31', 'p31_box_2_1', 'p31_box_5_0')
+chartNext('yukine/31', 'p31_box_3_0', 'p31_box_5_0')
+const { sectionId: storeroomSection, nodeId: storeroomEntry } = charts.get('yukine/31').nodes
+  .find(({ id }) => id === 'p31_box_3_0').jumps[0].target
+assert.deepEqual([storeroomSection, storeroomEntry], ['events/33', 'p33_box_0_1'])
+
+// The first two bad choices share a flag check and common-route exit.
 const wokeYukine = '＠有紀寧を起こした'
 const rejectedYukine = '＠有紀寧バッド'
 const secondMenu = node('5430', 3342, 'if')
@@ -244,6 +264,11 @@ for (const [key, checks] of [
   ['7100', [[3957, 'intF[610] = 1']]],
   ['7600', [[22582, '(intF[610] == 1)'], [29043, 'intG[0] = intG[0] + 1']]],
   ['7400', [[33744, '(intF[610] == 1)'], [48874, 'intG[0] = intG[0] + 1']]],
+  ['5423', [[1695, 'intF[128] == 1'], [1975, '(intF[209] == 1) && (intF[214] == 0)'], [2148, 'intF[2] == 1'], [2482, 'intF[632] == 1']]],
+  ['5424', [[1789, 'intF[2] == 1'], [1794, '(intF[507] == 1) || (intF[8] == 1)'], [7524, 'jump (5425)']]],
+  ['5425', [[1654, 'jump (5426)']]],
+  ['5426', [[3653, 'jump (5428)']]],
+  ['5428', [[2830, 'jump (5430)']]],
   ['5430', [[18696, 'intG[0] = intG[0] + 1'], [20106, 'ReturnMenu']]],
   ['4505', [[2131, '(intF[414] == 1 || intF[416] <= 5)'], [2330, 'jump (4904, 5)']]],
   ['4511', [[2416, 'jump (4999)']]],

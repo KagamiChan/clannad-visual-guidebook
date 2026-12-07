@@ -227,15 +227,11 @@
         "eventNoteId": "node.p33_box_6_0.comment.eventNote",
         "selectTokens": [
           {
-            "color": "blue",
             "textId": "node.p33_box_6_0.comment.token.0"
           },
           {
-            "textId": "node.p33_box_6_0.comment.token.1"
-          },
-          {
             "color": "blue",
-            "textId": "node.p33_box_6_0.comment.token.2",
+            "textId": "node.p33_box_6_0.comment.token.1",
             "ref": {
               "kind": "node",
               "sectionId": "events/32",
@@ -243,18 +239,11 @@
             }
           },
           {
-            "textId": "node.p33_box_6_0.comment.token.3"
+            "textId": "node.p33_box_6_0.comment.token.2"
           },
           {
             "color": "blue",
-            "textId": "node.p33_box_6_0.comment.token.4"
-          },
-          {
-            "textId": "node.p33_box_6_0.comment.token.5"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p33_box_6_0.comment.token.6",
+            "textId": "node.p33_box_6_0.comment.token.3",
             "ref": {
               "kind": "node",
               "sectionId": "public/3",
@@ -262,11 +251,11 @@
             }
           },
           {
-            "textId": "node.p33_box_6_0.comment.token.7"
+            "textId": "node.p33_box_6_0.comment.token.4"
           },
           {
             "color": "red",
-            "textId": "node.p33_box_6_0.comment.token.8",
+            "textId": "node.p33_box_6_0.comment.token.5",
             "ref": {
               "kind": "node",
               "sectionId": "public/3",
@@ -274,7 +263,7 @@
             }
           },
           {
-            "textId": "node.p33_box_6_0.comment.token.9"
+            "textId": "node.p33_box_6_0.comment.token.6"
           }
         ],
         "events": [
@@ -415,7 +404,9 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [
+        "node.p33_box_9_0.aside.0"
+      ]
     },
     {
       "id": "p33_box_9_1",
@@ -524,7 +515,9 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [
+        "node.p33_box_13_0.aside.0"
+      ]
     },
     {
       "id": "p33_box_14_0",

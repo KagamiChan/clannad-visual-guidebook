@@ -2357,10 +2357,10 @@
     {
       "sectionId": "events/32",
       "nodeId": "p32_box_0_1",
-      "text": "18th: Fuko carves alone",
+      "text": "April 18: getting to know Fuko in the classroom",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "18th: fuko carves alone yukine's spell special events condition leave 离开 i'll watch her just a bit more 再看一会儿"
+      "haystack": "april 18: getting to know fuko in the classroom yukine's spell special events condition leave 离开 i'll watch her just a bit more 再看一会儿"
     },
     {
       "sectionId": "events/32",
@@ -2368,7 +2368,7 @@
       "text": "Leave",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "leave yukine's spell special events branch not triggered 离开 i'll watch her just a bit more 再看一会儿"
+      "haystack": "leave yukine's spell special events branch not triggered 离开 i'll watch her just a bit more 再看一会儿 also use this branch if the choice never appeared."
     },
     {
       "sectionId": "events/32",
@@ -2389,10 +2389,10 @@
     {
       "sectionId": "events/32",
       "nodeId": "p32_box_3_0",
-      "text": "18th: Tomoyo needs a hand",
+      "text": "April 18: helping Tomoyo",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "18th: tomoyo needs a hand yukine's spell special events condition help her 帮忙 shake off her hand 甩开她的手"
+      "haystack": "april 18: helping tomoyo yukine's spell special events condition help her 帮忙 shake off her hand 甩开她的手"
     },
     {
       "sectionId": "events/32",
@@ -2408,7 +2408,7 @@
       "text": "Shake off her hand",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "shake off her hand yukine's spell special events branch not triggered help her 帮忙 甩开她的手"
+      "haystack": "shake off her hand yukine's spell special events branch not triggered help her 帮忙 甩开她的手 also use this branch if the choice never appeared."
     },
     {
       "sectionId": "events/32",
@@ -2424,7 +2424,7 @@
       "text": "You are bothering me",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "you are bothering me yukine's spell special events branch not triggered 添麻烦了 no, it's not like that 不，不是这个意思"
+      "haystack": "you are bothering me yukine's spell special events branch not triggered 添麻烦了 no, it's not like that 不，不是这个意思 also use this branch if the choice never appeared."
     },
     {
       "sectionId": "events/32",
@@ -2445,10 +2445,10 @@
     {
       "sectionId": "events/32",
       "nodeId": "p32_box_8_0",
-      "text": "April 15: remembering the girl in the courtyard at lunch",
+      "text": "April 15: meeting Nagisa after school",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "april 15: remembering the girl in the courtyard at lunch yukine's spell special events condition i feel concerned 在意 i don't feel concerned 不在意"
+      "haystack": "april 15: meeting nagisa after school yukine's spell special events condition i feel concerned 在意 i don't feel concerned 不在意"
     },
     {
       "sectionId": "events/32",
@@ -2464,15 +2464,15 @@
       "text": "I don't feel concerned",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "i don't feel concerned yukine's spell special events branch not triggered i feel concerned 在意 不在意"
+      "haystack": "i don't feel concerned yukine's spell special events branch not triggered i feel concerned 在意 不在意 use this branch if you never met nagisa after school that day."
     },
     {
       "sectionId": "events/32",
       "nodeId": "p32_box_10_0",
-      "text": "18th: meeting Misae in the dorm hallway",
+      "text": "April 18: speaking with Misae in the dorm hallway",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "18th: meeting misae in the dorm hallway yukine's spell special events condition talk to her 向她搭话 watch as she leaves 目送她离去"
+      "haystack": "april 18: speaking with misae in the dorm hallway yukine's spell special events condition talk to her 向她搭话 watch as she leaves 目送她离去"
     },
     {
       "sectionId": "events/32",
@@ -2496,7 +2496,7 @@
       "text": "Watch as she leaves",
       "sectionTitle": "Yukine's Spell",
       "routeLabel": "Special Events",
-      "haystack": "watch as she leaves yukine's spell special events branch not triggered talk to her 向她搭话 目送她离去"
+      "haystack": "watch as she leaves yukine's spell special events branch not triggered talk to her 向她搭话 目送她离去 also use this branch if the choice never appeared."
     },
     {
       "sectionId": "events/32",
@@ -2549,10 +2549,10 @@
     {
       "sectionId": "events/33",
       "nodeId": "p33_box_2_0",
-      "text": "April 15: Met Nagisa after school",
+      "text": "April 15: meeting Nagisa after school",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "april 15: met nagisa after school gym storeroom event special events condition i feel concerned 在意 i don't feel concerned 不在意"
+      "haystack": "april 15: meeting nagisa after school gym storeroom event special events condition i feel concerned 在意 i don't feel concerned 不在意"
     },
     {
       "sectionId": "events/33",
@@ -2576,7 +2576,7 @@
       "text": "I don't feel concerned",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "i don't feel concerned gym storeroom event special events branch not triggered i feel concerned 在意 不在意 use this branch if the april 15 choice never appeared."
+      "haystack": "i don't feel concerned gym storeroom event special events branch not triggered i feel concerned 在意 不在意 use this branch if you never met nagisa after school that day."
     },
     {
       "sectionId": "events/33",
@@ -2605,10 +2605,10 @@
     {
       "sectionId": "events/33",
       "nodeId": "p33_box_6_0",
-      "text": "Nagisa spoke to you during the spell or you met her family",
+      "text": "Nagisa spoke to you during the spell or you met Sanae",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "nagisa spoke to you during the spell or you met her family gym storeroom event special events condition  this means triggering the following during yukine’s spell on the 23rd:  meeting nagisa during the spell game  scene. the following  23rd: who turns up during the spell game… has the same meaning.\nhere, if at the choice on the 16th  furukawa restarts the drama club , choose  help  (so tomoya later met furukawa's family), this also counts as yes, even if he did not encounter nagisa during the spell game on the 23rd."
+      "haystack": "nagisa spoke to you during the spell or you met sanae gym storeroom event special events take the yes branch if you met nagisa during yukine’s spell on april 23, or if you already met sanae. at furukawa restarts the drama club on april 16, choosing help leads to the scene where you meet sanae."
     },
     {
       "sectionId": "events/33",
@@ -2645,10 +2645,10 @@
     {
       "sectionId": "events/33",
       "nodeId": "p33_box_8_2",
-      "text": "18th: Fuko carves alone",
+      "text": "April 18: getting to know Fuko in the classroom",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "18th: fuko carves alone gym storeroom event special events condition leave 离开 i'll watch her just a bit more 再看一会儿"
+      "haystack": "april 18: getting to know fuko in the classroom gym storeroom event special events condition leave 离开 i'll watch her just a bit more 再看一会儿"
     },
     {
       "sectionId": "events/33",
@@ -2656,7 +2656,7 @@
       "text": "Leave",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "leave gym storeroom event special events branch not triggered 离开 i'll watch her just a bit more 再看一会儿"
+      "haystack": "leave gym storeroom event special events branch not triggered 离开 i'll watch her just a bit more 再看一会儿 also use this branch if the choice never appeared."
     },
     {
       "sectionId": "events/33",
@@ -2693,10 +2693,10 @@
     {
       "sectionId": "events/33",
       "nodeId": "p33_box_12_0",
-      "text": "18th: Tomoyo needs a hand",
+      "text": "April 18: helping Tomoyo",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "18th: tomoyo needs a hand gym storeroom event special events condition help her 帮忙 shake off her hand 甩开她的手"
+      "haystack": "april 18: helping tomoyo gym storeroom event special events condition help her 帮忙 shake off her hand 甩开她的手"
     },
     {
       "sectionId": "events/33",
@@ -2712,7 +2712,7 @@
       "text": "Shake off her hand",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "shake off her hand gym storeroom event special events branch not triggered help her 帮忙 甩开她的手"
+      "haystack": "shake off her hand gym storeroom event special events branch not triggered help her 帮忙 甩开她的手 also use this branch if the choice never appeared."
     },
     {
       "sectionId": "events/33",
@@ -14600,7 +14600,7 @@
       "text": "Gym Storeroom Event",
       "sectionTitle": "From April 24 to Yukine’s route",
       "routeLabel": "Yukine Miyazawa",
-      "haystack": "gym storeroom event from april 24 to yukine’s route yukine miyazawa choice this special event takes place at noon on the 24th, midway through yukine miyazawa’s route. its scenes and choices depend on your path through the common route, earlier choices, and what happened during yukine’s spell. highlighted spell / gym storeroom icons mark the relevant branches. see the \"special events · gym storeroom\" guide."
+      "haystack": "gym storeroom event from april 24 to yukine’s route yukine miyazawa choice the storeroom event takes place on april 24 during yukine’s route. its variants depend on whom you met in the common route and during yukine’s spell. the spell and gym storeroom icons mark the relevant choices."
     },
     {
       "sectionId": "yukine/31",
@@ -14624,7 +14624,7 @@
       "text": "Wake her up",
       "sectionTitle": "From April 24 to Yukine’s route",
       "routeLabel": "Yukine Miyazawa",
-      "haystack": "wake her up from april 24 to yukine’s route yukine miyazawa choice yukine 叫醒她 let her sleep 就这样吧"
+      "haystack": "wake her up from april 24 to yukine’s route yukine miyazawa choice yukine 叫醒她 let her sleep 就这样吧 waking her here skips the next choice."
     },
     {
       "sectionId": "yukine/31",
