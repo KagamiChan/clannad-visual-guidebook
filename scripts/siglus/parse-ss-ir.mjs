@@ -3,6 +3,13 @@
 // presentation statements are discarded at parse time, and expressions are
 // reduced to register/literal/opaque ASTs.
 //
+// Dialogue is not allowed to disappear completely, though. Consecutive message
+// statements become a text-free `narrative` span carrying source lines and
+// message serials; distinct terminal presentation (ending movies, credits and
+// CG calls) becomes a text-free `narrative` cue. Both count as observable
+// effects, so a guard whose only remaining body is a message is not collapsed
+// and the flags it reads stay live.
+//
 // Structural constructs mirrored from the actual Build 6751983 scripts:
 //   - `IF/ELSEIF/ELSE` with both block and inline (`{ ... }`) bodies.
 //   - `SWITCH/CASE` (no fallthrough in the CLANNAD scripts; `BREAK` is kept).
@@ -44,6 +51,107 @@ const BREAK_RE = /^\s*BREAK\b/i
 const LABEL_RE = /^\s*#([A-Za-z_][A-Za-z0-9_]*)/
 const DIRECTIVE_RE = /^\s*#\s*(IN|OUT)\b/i
 const MENU_RE = /^\s*(?:([^\s=]+)\s*=\s*)?(SELMSG|SELBTN|SEL)\s*\(/
+
+// Message statements are dialogue/narration. `@mes_par0..3` are the parallel
+// display variants; both keep their source serials and nothing else. Some
+// Build 6751983 lines prefix the message with a presentation command
+// (`@SIZE(36)@mes(...)`), so the scan is not anchored to the line start.
+const MESSAGE_RE = /@?mes(?:_par\d+)?\s*\(\s*(\d+)/g
+// A `@BC00` with a non-numeric second argument displays a CG asset.
+const CG_RE = /^@BC00\s*\(([^)]*)\)/i
+// Named ending presentations and movie calls. These are rare enough to keep
+// whenever they occur; CG cues are scoped to terminal tails below so ordinary
+// scene visuals do not flood the IR.
+const NAMED_CUE_RES = [
+  [/^@KOTOMI_EPILOGUE\b/i, 'epilogue'],
+  // `@You_Are_Die!` is a logic macro (FARCALL(seen9074,01)); it is kept as
+  // structured control flow instead of being swallowed as a cue.
+  [/^@?MOVPLAY(?:WAIT|WAITKEY)?\b/i, 'movie'],
+  [/(?:^|\.)create_movie(?:_loop)?\b/i, 'movie'],
+  [/(?:^|\.)resume_movie\b/i, 'movie'],
+  [/\bmov\.play_wait(?:_key)?\b/i, 'movie'],
+]
+
+function namedCue(text) {
+  for (const [re, cue] of NAMED_CUE_RES) {
+    if (re.test(text)) return cue
+  }
+  return null
+}
+
+function isCgCall(text) {
+  const match = text.match(CG_RE)
+  if (!match) return false
+  const asset = (match[1].split(',')[1] ?? '').trim()
+  return Boolean(asset) && !/^\d*$/.test(asset)
+}
+
+// Backward walk from terminal returns. A CG cue is in a terminal tail when the
+// following code reaches RETURN/RETURNMENU (a common return after an IF counts)
+// or a credits FARCALL before hitting a label, menu or scene transfer.
+function collectTerminalCgCues(body, keep, terminal) {
+  for (let i = body.length - 1; i >= 0; i--) {
+    const node = body[i]
+    if (node.op === 'return' || node.op === 'returnmenu') {
+      terminal = true
+      continue
+    }
+    if (node.op === 'farcall' && node.scene === '9999') {
+      terminal = true
+      continue
+    }
+    if (node.op === 'narrative' && node.cue === 'cg') {
+      if (terminal) keep.add(node)
+      continue
+    }
+    if (node.op === 'if') {
+      for (const arm of node.arms) collectTerminalCgCues(arm.body, keep, terminal)
+      if (node.elseBody) collectTerminalCgCues(node.elseBody, keep, terminal)
+      // The last branch is the ending-presentation boundary; CGs before it
+      // belong to ordinary scene visuals, not the terminal sequence.
+      terminal = false
+      continue
+    }
+    if (node.op === 'switch') {
+      for (const item of node.cases) collectTerminalCgCues(item.body, keep, terminal)
+      terminal = false
+      continue
+    }
+    if (node.op === 'while') {
+      collectTerminalCgCues(node.body, keep, false)
+      terminal = false
+      continue
+    }
+    if (
+      node.op === 'label' ||
+      node.op === 'goto' ||
+      node.op === 'jump' ||
+      node.op === 'farcall' ||
+      node.op === 'menu' ||
+      node.op === 'break'
+    ) {
+      terminal = false
+    }
+  }
+}
+
+function pruneNonTerminalCgCues(body, keep) {
+  for (let i = body.length - 1; i >= 0; i--) {
+    const node = body[i]
+    if (node.op === 'narrative' && node.cue === 'cg' && !keep.has(node)) {
+      body.splice(i, 1)
+      continue
+    }
+    if (node.op === 'if') {
+      for (const arm of node.arms) pruneNonTerminalCgCues(arm.body, keep)
+      if (node.elseBody) pruneNonTerminalCgCues(node.elseBody, keep)
+    } else if (node.op === 'switch') {
+      for (const item of node.cases) pruneNonTerminalCgCues(item.body, keep)
+    } else if (node.op === 'while') {
+      pruneNonTerminalCgCues(node.body, keep)
+    }
+  }
+}
 
 function lineStarts(text) {
   const starts = [0]
@@ -245,6 +353,7 @@ class SceneParser {
       opaqueConditions: 0,
     }
     this.unknownNames = new Map()
+    this.narrative = null
     this.root = { body: [] }
     this.stack = [{ type: 'root', body: this.root.body }]
   }
@@ -254,6 +363,39 @@ class SceneParser {
   }
 
   push(node) {
+    this.flushNarrative()
+    this.stack[this.stack.length - 1].body.push(node)
+  }
+
+  noteNarrative(serial, line) {
+    if (!this.narrative) this.narrative = { line, endLine: line, serials: [] }
+    this.narrative.endLine = line
+    this.narrative.serials.push(String(serial).padStart(8, '0'))
+  }
+
+  flushNarrative() {
+    const span = this.narrative
+    if (!span) return
+    this.narrative = null
+    const node = { op: 'narrative', line: span.line, endLine: span.endLine }
+    if (span.serials.length === 1) {
+      node.serial = span.serials[0]
+    } else if (span.serials.length > 1) {
+      let consecutive = true
+      for (let i = 1; i < span.serials.length; i++) {
+        if (Number(span.serials[i]) !== Number(span.serials[i - 1]) + 1) {
+          consecutive = false
+          break
+        }
+      }
+      if (consecutive) {
+        node.firstSerial = span.serials[0]
+        node.lastSerial = span.serials[span.serials.length - 1]
+        node.count = span.serials.length
+      } else {
+        node.serials = span.serials
+      }
+    }
     this.stack[this.stack.length - 1].body.push(node)
   }
 
@@ -287,6 +429,7 @@ class SceneParser {
 
       // `}else{` and `}elseIF(...)` must be handled before the generic brace.
       if (CLOSE_ELSEIF_RE.test(text) || CLOSE_ELSE_RE.test(text)) {
+        this.flushNarrative()
         const ifNode = this.top()
         if (ifNode.type === 'if') {
           const isElseIf = CLOSE_ELSEIF_RE.test(text)
@@ -317,6 +460,7 @@ class SceneParser {
       }
 
       if (ELSE_RE.test(text)) {
+        this.flushNarrative()
         const top = this.top()
         let target = top.type === 'if' ? top : null
         if (!target) {
@@ -342,6 +486,7 @@ class SceneParser {
       }
 
       if (ELSEIF_RE.test(text)) {
+        this.flushNarrative()
         const open = text.indexOf('(')
         const close = findMatching(text, open, '(', ')')
         const cond = close >= 0 ? text.slice(open + 1, close) : ''
@@ -438,6 +583,7 @@ class SceneParser {
       }
 
       if (CASE_RE.test(text) && this.top().type === 'switch') {
+        this.flushNarrative()
         const match = text.match(CASE_RE)
         const switchNode = this.top().node
         const values = []
@@ -457,6 +603,7 @@ class SceneParser {
       }
 
       if (/^\s*\}/.test(text)) {
+        this.flushNarrative()
         const next = this.nextCodeLine(i + 1)
         // A standalone `}` before `ELSE`/`ELSEIF` closes an arm, not the IF.
         // A following `}else{` belongs to an enclosing block and must NOT
@@ -483,6 +630,9 @@ class SceneParser {
         if (jump[2] != null) node.z = Number(jump[2])
         else if (isFar) node.z = 0
         this.push(node)
+        if (isFar && node.scene === '9999') {
+          this.push({ op: 'narrative', line: this.lineOf(i), endLine: this.lineOf(i), cue: 'credits' })
+        }
         continue
       }
       if (JUMP_ANY_RE.test(text) || FARCALL_ANY_RE.test(text)) {
@@ -525,6 +675,7 @@ class SceneParser {
         this.parseSimple(statement, this.lineOf(i))
       }
     }
+    this.flushNarrative()
     return { body: this.root.body, menus: this.menus, stats: this.stats }
   }
 
@@ -641,6 +792,9 @@ class SceneParser {
       if (jump[2] != null) node.z = Number(jump[2])
       else if (isFar) node.z = 0
       this.push(node)
+      if (isFar && node.scene === '9999') {
+        this.push({ op: 'narrative', line, endLine: line, cue: 'credits' })
+      }
       return
     }
     if (JUMP_ANY_RE.test(text) || FARCALL_ANY_RE.test(text)) {
@@ -672,6 +826,22 @@ class SceneParser {
     }
     if (BREAK_RE.test(text)) {
       this.push({ op: 'break', line })
+      return
+    }
+
+    const cue = namedCue(text)
+    if (cue) {
+      this.push({ op: 'narrative', line, endLine: line, cue })
+      return
+    }
+    if (isCgCall(text)) {
+      this.push({ op: 'narrative', line, endLine: line, cue: 'cg' })
+      return
+    }
+    MESSAGE_RE.lastIndex = 0
+    const messages = [...text.matchAll(MESSAGE_RE)]
+    if (messages.length) {
+      for (const message of messages) this.noteNarrative(message[1], line)
       return
     }
 
@@ -756,6 +926,9 @@ class SceneParser {
 export function parseSceneIr(source, file, { symbols, macros, presentationSlots, serialByRegister }) {
   const parser = new SceneParser(source, { file, symbols, macros, presentationSlots, serialByRegister })
   const result = parser.run()
+  const terminalCues = new Set()
+  collectTerminalCgCues(result.body, terminalCues, false)
+  pruneNonTerminalCgCues(result.body, terminalCues)
   return {
     file,
     body: result.body,

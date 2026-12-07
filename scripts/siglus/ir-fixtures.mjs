@@ -347,6 +347,103 @@ RETURN
   )
 
   cases.push(
+    runCase('outcome-only narration keeps flags and distinct terminal cues', ({ check, equal }) => {
+      const sys = `#DEFINE ＠gate F[0001]
+#DEFINE ＠roleA F[0002]
+#DEFINE ＠roleB F[0003]
+`
+      const scene = `#Z00
+IF(＠gate==1){
+  ＠roleA=1
+}
+ELSE{
+  ＠roleB=1
+}
+IF(＠roleA==1){
+  @mes(20000020, ,a)@RET
+  @mes(20000021, ,b)@RET
+  @BC00(000,CGNG15)
+}
+ELSEIF(＠roleB==1){
+  @KOTOMI_EPILOGUE
+  @BC00(000,CGSH20)
+  front.object[@OBJ_EF_BASE + 000].create_movie(SZZC, 0, 0, 0, ready_only = 1)
+  FARCALL(seen9999,00)
+}
+RETURN
+`
+      const fixture = {
+        incFiles: [{ name: '_CL_sys01.inc', source: sys }],
+        sceneFiles: [{ name: 'seen2222.ss', source: scene }],
+        provenance: {
+          appId: '324160',
+          buildId: '6751983',
+          depotId: '324163',
+          scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
+          includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
+          tool: { name: 'export-game-logic-ir', version: 1 },
+        },
+      }
+      const ir = compile(fixture)
+      assertNoGameText(ir)
+      const body = ir.scenes['2222'].body
+      const flat = []
+      const walk = (nodes) => {
+        for (const node of nodes) {
+          flat.push(node)
+          if (node.op === 'if') {
+            for (const arm of node.arms) walk(arm.body)
+            if (node.elseBody) walk(node.elseBody)
+          } else if (node.op === 'switch') {
+            for (const item of node.cases) walk(item.body)
+          } else if (node.op === 'while') {
+            walk(node.body)
+          }
+        }
+      }
+      walk(body)
+      const writes = (slot) =>
+        flat.filter((node) => node.op === 'assign' && node.reg.scope === 'F' && node.reg.slot === slot)
+      check(writes(2).length === 1, 'role A write survives narration-only branches')
+      check(writes(3).length === 1, 'role B write survives narration-only branches')
+      const terminal = flat.find((node) => node.op === 'return')
+      equal(terminal?.line, 19, 'both arms share one RETURN')
+      const guard = flat.find((node) => node.op === 'if' && node.line === 8)
+      check(Boolean(guard), 'outcome guard survives')
+      if (!guard) return
+      equal(guard.arms.length, 2, 'two outcome arms')
+      const armA = guard.arms[0].body
+      const armB = guard.arms[1].body
+      const armASpan = armA.find((node) => node.op === 'narrative' && node.firstSerial)
+      equal(
+        armASpan && {
+          line: armASpan.line,
+          endLine: armASpan.endLine,
+          firstSerial: armASpan.firstSerial,
+          lastSerial: armASpan.lastSerial,
+          count: armASpan.count,
+        },
+        { line: 9, endLine: 10, firstSerial: '20000020', lastSerial: '20000021', count: 2 },
+        'consecutive message serials collapse to a compact span',
+      )
+      const cueLines = (arm) =>
+        arm
+          .filter((node) => node.op === 'narrative' && node.cue)
+          .map((node) => `${node.line}:${node.cue}`)
+      equal(cueLines(armA), ['11:cg'], 'arm A keeps its distinct CG presentation')
+      equal(
+        cueLines(armB),
+        ['14:epilogue', '15:cg', '16:movie', '17:credits'],
+        'arm B keeps a distinct movie/epilogue/CG/credits terminal sequence',
+      )
+      check(
+        armB.some((node) => node.op === 'farcall' && node.scene === '9999' && node.z === 0),
+        'credits call stays as a structured farcall',
+      )
+    }),
+  )
+
+  cases.push(
     runCase('deterministic export with no game text', ({ check }) => {
       const fixture = buildFixture()
       const first = compile(fixture)

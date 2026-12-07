@@ -11,7 +11,9 @@
 // The IR contains only coordinates, enums, register slots and numeric/boolean
 // expression ASTs. Game dialogue, choice wording, Japanese register names and
 // macro bodies never reach the output; `assertNoGameText` enforces that before
-// anything is written.
+// anything is written. Dialogue survives only as text-free `narrative` spans
+// with message serials; distinct terminal presentation survives as text-free
+// `narrative` cues with source lines.
 
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -69,6 +71,7 @@ const OP_CODES = new Set([
   'returnmenu',
   'break',
   'label',
+  'narrative',
   'opaque',
   'while',
 ])
@@ -155,6 +158,10 @@ const SCHEMA_KEYS = new Set([
   'kind',
   'var',
   'serials',
+  'firstSerial',
+  'lastSerial',
+  'count',
+  'cue',
   'dynamic',
   'choices',
   'index',
@@ -611,7 +618,7 @@ function summarize(ir, json) {
   return [
     `build ${ir.provenance.buildId}: ${stats.sceneFiles} story scenes, ${stats.incFiles} includes`,
     `menus: ${stats.menus} occurrences, ${stats.menuChoices} slots (${stats.variableSerials} variable-backed serials, ${stats.dynamicSlots} unresolved)`,
-    `logic: ${stats.guards} guards, ${stats.assignments} assignments, ${stats.rawMenus} raw menus`,
+    `logic: ${stats.guards} guards, ${stats.assignments} assignments, ${stats.opCounts.narrative || 0} narrative/cue nodes, ${stats.rawMenus} raw menus`,
     `live registers: F=${live.F || 0} G=${live.G || 0} Z=${live.Z || 0} A=${live.A || 0} L=${live.L || 0} S=${live.S || 0}`,
     `opaque scenes: ${stats.opaqueScenes.join(', ') || 'none'}`,
     `unknown expression codes: ${unknownEntries.length ? unknownEntries.map(([code, count]) => `${code}=${count}`).join(', ') : 'none'}`,

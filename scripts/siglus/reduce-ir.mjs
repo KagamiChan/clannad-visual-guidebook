@@ -2,8 +2,10 @@
 //
 // Three passes run to a fixed point:
 //   1. Empty-branch collapse: an IF/SWITCH whose every arm is empty carries no
-//      state effect and is removed. Non-empty IFs keep empty arms because
-//      removing one would change which later arm is reachable.
+//      state effect and is removed. Narrative/cue nodes count as observable
+//      presentation effects, so a message-only arm keeps its guard alive.
+//      Non-empty IFs keep empty arms because removing one would change which
+//      later arm is reachable.
 //   2. Transitive dead-write elimination: F/Z/A/L writes are dropped unless a
 //      surviving guard, switch label, assignment RHS, or persistent G write
 //      reads them. G writes are roots (cross-playthrough state). Liveness is
