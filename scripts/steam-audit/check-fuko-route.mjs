@@ -10,7 +10,12 @@ const auditDir = process.argv[2]
 assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit directory')
 const scenes = new Map()
 const sources = new Map()
-for (const key of ['0444', '1426', '1427', '1428', '1429', '1430', '1516', '1517', '1518', '6424']) {
+for (const key of [
+  '0423', '0424', '0425', '0444', '1426', '1427', '1428', '1429', '1430',
+  '1501', '1502', '1503', '1504', '1505', '1506', '1507', '1508',
+  '1511', '1512', '1513', '1514', '1515', '1516', '1517', '1518',
+  '6423', '6424', '6425', '9999',
+]) {
   const filename = `seen${key}.ss`
   const source = fs.readFileSync(path.join(dir, filename), 'utf8')
   sources.set(key, source.split(/\r?\n/))
@@ -114,12 +119,123 @@ for (const [card, next] of [
   ['p44_box_10_0', 'p44_box_12_0'], ['p44_box_17_0', 'p45_box_0_0'],
 ]) chartNext(card, next)
 
+// P45. Keeping Koumura as the teacher bypasses the May 3 election.
+const teacher = '＠先生役は幸村'
+reaches('1502', cfg('1502').labels.get('Z00'), 715)
+reaches('1502', answer('1502', 715, 0), 806, [793, 806])
+reaches('1502', answer('1502', 715, 1), 793, [793, 806])
+assert.equal(scriptLine('1502', 793).trim(), `${teacher}=1`)
+reaches('1502', node('1502', 793, 'effect').id, 806)
+assert.equal(node('1502', 806, 'jump').scene, '1503')
+reaches('1503', cfg('1503').labels.get('Z00'), 263)
+const election = guard('1503', 263, `${teacher}==1`, `${teacher}==0`)
+reaches('1503', election.arms[0].entry, 2079, [1063, 2079])
+reaches('1503', election.arms[1].entry, 1063, [1063, 2079])
+assert.equal(node('1503', 2079, 'jump').scene, '1504')
+chartNext('p45_box_0_0', 'p45_box_1_0')
+chartNext('p45_box_1_0', 'p45_box_2_0', 'p45_box_2_1')
+for (const id of ['p45_box_2_0', 'p45_box_2_1']) chartNext(id, 'p45_box_4_0')
+chartNext('p45_box_4_0', 'p45_box_5_0')
+chartNext('p45_box_5_0', 'p45_box_6_0', 'p45_box_6_1')
+chartNext('p45_box_6_0', 'p45_box_7_0')
+chartNext('p45_box_6_1', 'p45_box_9_0')
+chartNext('p45_box_7_0', 'p45_box_9_0')
+
+const leftFuko = '＠風子を負んぶしなかった'
+reaches('1511', cfg('1511').labels.get('Z00'), 99)
+reaches('1511', answer('1511', 99, 0), 315, [315, 2023])
+reaches('1511', answer('1511', 99, 1), 2023, [315, 2023])
+assert.equal(scriptLine('1511', 315).trim(), `${leftFuko}=1`)
+reaches('1511', node('1511', 315, 'effect').id, 2023)
+assert.equal(node('1511', 2023, 'jump').scene, '1512')
+chartNext('p45_box_9_0', 'p45_box_10_0')
+chartNext('p45_box_10_0', 'p45_box_11_0', 'p45_box_11_1')
+for (const id of ['p45_box_11_0', 'p45_box_11_1']) chartNext(id, 'p45_box_12_0')
+const lateChart = opening.nodes.find(({ id }) => id === 'p45_box_12_0').jumps[0].target
+assert.equal(lateChart.sectionId, 'fuuko/46')
+assert.equal(lateChart.nodeId, 'p46_box_0_0')
+for (const lang of ['zh', 'ja', 'en']) {
+  const copy = JSON.parse(fs.readFileSync(`data/locales/${lang}/sections/fuuko/43.json`, 'utf8')).values
+  for (const [key, day, id] of [
+    ['1502', 2, 'p45_box_0_0'], ['1503', 3, 'p45_box_4_0'], ['1511', 11, 'p45_box_9_0'],
+  ]) {
+    const date = `5月${day}日`
+    assert.ok(scriptLine(key, 15).normalize('NFKC').includes(date))
+    assert.equal(copy[`node.${id}.text`], lang === 'en' ? `May ${day}` : date)
+  }
+}
+
+for (const [key, at, next] of [
+  ['1501', 1187, '1502'], ['1504', 363, '1505'], ['1505', 331, '1506'],
+  ['1506', 520, '1507'], ['1507', 531, '1508'], ['1508', 96, '1511'],
+  ['1512', 138, '1513'], ['1513', 477, '1514'], ['1514', 747, '1515'], ['1515', 572, '1516'],
+]) {
+  reaches(key, cfg(key).labels.get('Z00'), at)
+  assert.equal(node(key, at, 'jump').scene, next)
+}
+
+// P46. Replay the choices that write the ending inputs and trace the
+// two epilogues, which share a clear flag and a return to the title.
+const promise = '＠風子と付き合う約束した'
+const pushedFuko = '＠１６日風子を押しのけた'
+const stoppedFuko = '＠風子を呼び止めた回数'
+reaches('1516', cfg('1516').labels.get('Z00'), 858)
+for (const [menu, index, flagLine, flag] of [[860, 0, 1019, promise], [1033, 1, 1190, pushedFuko]]) {
+  reaches('1516', answer('1516', menu, index), flagLine, [1019, 1190, 1432])
+  reaches('1516', answer('1516', menu, 1 - index), 1432, [1019, 1190, 1432])
+  assert.equal(scriptLine('1516', flagLine).trim(), `${flag}=1`)
+  reaches('1516', node('1516', flagLine, 'effect').id, 1432)
+}
+assert.equal(node('1516', 1432, 'jump').scene, '1517')
+for (const [key, menu, increment, skip] of [
+  ['0423', 795, 801, 819], ['0424', 1150, 1156, 1181], ['0425', 219, 225, 240],
+  ['6423', 1113, 1119, 1137], ['6424', 77, 83, 100], ['6425', 1102, 1108, 1124],
+]) {
+  reaches(key, answer(key, menu, 0), increment, [increment, skip])
+  reaches(key, answer(key, menu, 1), skip, [increment, skip])
+  assert.equal(scriptLine(key, increment).trim(), `${stoppedFuko}=${stoppedFuko}+1`)
+}
+const april25 = guard('6425', 668, `${dating}==0`, `${dating}==1`)
+reaches('6425', april25.arms[1].entry, 2109, [1102, 2109])
+const badEnding = '＠風子バッド確定'
+reaches('1517', cfg('1517').labels.get('Z00'), 200)
+const endingGate = guard('1517', 200, `(${leftFuko}==1)||(${pushedFuko}==1)||(${stoppedFuko}==0)`)
+reaches('1517', endingGate.arms[0].entry, 202, [202, 208])
+reaches('1517', endingGate.after, 208, [202, 208])
+assert.equal(scriptLine('1517', 202).trim(), `${badEnding}=1`)
+const result = guard('1517', 208, `${badEnding}==1`)
+reaches('1517', result.arms[0].entry, 261, [261, 490])
+node('1517', 261, 'title-menu')
+reaches('1517', result.after, 490, [261, 490])
+assert.equal(node('1517', 490, 'jump').scene, '1518')
+reaches('1518', cfg('1518').labels.get('Z00'), 849)
+const epilogue = guard('1518', 849, `${promise}==1`, `${promise}==0`)
+for (const arm of epilogue.arms) reaches('1518', arm.entry, 1081)
+assert.equal(scriptLine('1518', 1081).trim(), '＠風子シナリオをクリアした=1')
+assert.equal(scriptLine('1518', 1082).trim(), 'steam.set_achievement(ACH_FUKO)')
+reaches('1518', node('1518', 1081, 'effect').id, 1090)
+const creditsContinue = '＠スタッフロール後も続く'
+assert.equal(scriptLine('1518', 1090).trim(), `${creditsContinue}=1`)
+const credits = node('1518', 1091, 'farcall')
+assert.equal(credits.scene, '9999')
+reaches('9999', cfg('9999').labels.get('Z00'), 267)
+const creditExit = guard('9999', 267, `${creditsContinue}==1`)
+reaches('9999', creditExit.arms[0].entry, 274, [274, 284])
+node('9999', 274, 'return')
+reaches('1518', credits.succ[0], 1106)
+node('1518', 1106, 'title-menu')
+
 for (const [key, checks] of [
   ['6424', [[2357, 'intF[136] = 1']]],
   ['1426', [[3785, '!intF[136]'], [4359, 'jump (444)'], [4365, 'intF[136] == 1'], [6015, 'farcall (1006)']]],
   ['1428', [[10432, 'farcall (1008)']]],
   ['1429', [[3549, 'farcall (1009)']]],
-  ['1516', [[2744, '!intF[136]'], [3272, 'intF[136] == 1']]],
+  ['1502', [[2250, "select('Try another teacher', 'Keep on pushing')"], [2448, 'jump (1503)']]],
+  ['1511', [[307, "select('Leave it to the old man', 'Be THE man')"], [1019, 'intF[144] = 1']]],
+  ['1516', [[2744, '!intF[136]'], [3261, 'intF[146] = 1'], [3272, 'intF[136] == 1'], [3735, 'intF[147] = 1']]],
+  ['1517', [[612, '(intF[144] == 1) || (intF[147] == 1) || (intF[126] == 0)'], [715, 'ReturnMenu'], [1492, 'jump (1518)']]],
+  ['1518', [[2486, 'intF[146] == 1'], [2655, '!intF[146]'], [3043, 'intG[2] = 1'],
+    [3048, 'farcall (9999, 0)'], [3049, 'ACH_FUKO'], [3055, 'ReturnMenu']]],
 ]) {
   const english = fs.readFileSync(path.join(auditDir, 'english', `SEEN${key}.org`), 'utf8').split(/\r?\n/)
   for (const [at, fragment] of checks) assert.ok(english[at - 1]?.includes(fragment), `SEEN${key}.org:${at}`)
@@ -128,7 +244,6 @@ for (const [key, checks] of [
 const gate = scriptLine('1517', 200)
 const terms = [...gate.matchAll(/\((＠[^=]+)==([01])\)/g)].map((item) => [item[1], Number(item[2])])
 assert.equal(terms.length, 3)
-assert.match(scriptLine('1518', 849), /^IF\(＠風子と付き合う約束した==1\)/)
 const section = JSON.parse(fs.readFileSync('data/sections/fuuko/46.json', 'utf8'))
 const totals = {}
 
@@ -155,9 +270,9 @@ for (let index = 0; index < 64; index++) {
   const { dating, night, carry, apr23, apr24, apr25 } = state
   if (dating && apr25) continue
   const vars = {
-    '＠風子を負んぶしなかった': 1 - carry,
-    '＠１６日風子を押しのけた': dating && night,
-    '＠風子を呼び止めた回数': apr23 + apr24 + apr25,
+    [leftFuko]: 1 - carry,
+    [pushedFuko]: dating && night,
+    [stoppedFuko]: apr23 + apr24 + apr25,
   }
   const isBad = terms.some(([flag, value]) => {
     assert.ok(Object.hasOwn(vars, flag), flag)
@@ -178,4 +293,4 @@ for (let index = 0; index < 64; index++) {
 }
 assert.equal(tested, 48)
 assert.deepEqual(totals, { p46_box_23_0: 31, p46_box_16_2: 7, p46_box_23_1: 10 })
-console.log('PASS: Fuko’s April 26–30 choices, dating and prank gates, and 48 ending input combinations')
+console.log('PASS: Fuko’s April 26–30 choices, teacher and carry choices, hallway calls, and 48 ending input combinations')
