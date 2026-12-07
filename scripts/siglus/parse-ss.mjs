@@ -477,7 +477,7 @@ export function parseScene(source, name) {
         // Build 6751983 braces each arm body and then continues the same IF
         // with ELSEIF/ELSE. A `}` immediately before one of those lines closes
         // the arm, not the whole conditional.
-        if (next != null && (ELSEIF_RE.test(next) || ELSE_RE.test(next) || /^\s*\}\s*else\b/i.test(next))) {
+        if (next != null && (ELSEIF_RE.test(next) || ELSE_RE.test(next))) {
           continue
         }
       }

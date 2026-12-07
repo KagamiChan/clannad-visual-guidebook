@@ -74,6 +74,7 @@ idx=SELMSG(
 @mes_sel(10000002, ,[opt])
 )
 IF(idx==0){
+FARCALL(seen0105)
 JUMP(seen0102,04)
 }
 ELSEIF(idx==1){
@@ -102,6 +103,8 @@ IF(idx==0){
 ELSEIF(idx==1){
 }
 `,
+    'seen0105.ss': `#Z00
+RETURN`,
   }
   const pages = [
     {
@@ -196,7 +199,7 @@ ELSEIF(idx==1){
   }))
   check(failures, reverse.parsed === 4 && reverse.directlyMapped === 3, 'normal menu: reverse inventory must include the script menu omitted from the guide')
   check(failures, reverse.withoutWitness.length === 1 && reverse.withoutWitness[0].sceneKey === '0104', 'normal menu: reverse inventory must identify the missing menu site')
-  return { name: 'normal SELMSG menu + cross-scene JUMP', failures, result }
+  return { name: 'normal SELMSG menu + FARCALL return and cross-scene JUMP', failures, result }
 }
 
 // Fixture 2: dynamic SELBTN / retry menu, plus a mutated sibling chain.
@@ -1182,6 +1185,49 @@ RETURN`,
   return { name: 'literal counter assignments and inline comments', failures }
 }
 
+function fixtureCallReturns() {
+  const failures = []
+  const scenes = scenesFrom({
+    'seen0101.ss': `#IN
+FARCALL(seen0102,04)
+FARCALL(seen0102,04)
+idx=SELMSG(@mes_sel(10100001, ,[opt]))
+RETURN`,
+    'seen0102.ss': `#Z00
+@RETURNMENU_NOFADEOUT
+#Z04
+IF(outer==1){
+  IF(inner==1){
+    FARCALL(seen0103,00)
+  }
+}else{
+  RETURN
+}
+RETURN`,
+    'seen0103.ss': `#Z00
+IF(flag==1){
+  idx=SELMSG(@mes_sel(10300001, ,[opt]))
+}else{
+  @RETURNMENU_NOFADEOUT
+}`,
+  })
+  const { cfg } = scenes.get('0101')
+  const result = traverse({ scenes }, '0101', cfg.entryId)
+  check(failures, result.gaps.length === 0, 'nested calls: expected complete traversal')
+  check(failures, result.calls === 4, 'nested calls: visit the same child again under its second caller context')
+  check(failures, result.menus.some(({ sceneKey }) => sceneKey === '0101'), 'nested calls: returning branches reach the caller menu')
+  check(failures, result.menus.some(({ sceneKey }) => sceneKey === '0103'), 'nested calls: retain a menu within a call')
+  check(failures, result.titleMenus.every(({ sceneKey }) => sceneKey === '0103'), 'nested calls: skip uncalled numbered entries')
+
+  const onlyTerminal = new Map(scenes)
+  onlyTerminal.set('0102', scenesFrom({ 'seen0102.ss': '#Z04\nFARCALL(seen0103)\nRETURN' }).get('0102'))
+  const stopped = traverse({ scenes: onlyTerminal }, '0101', cfg.entryId)
+  check(failures, stopped.calls === 2, 'nested calls: a child menu or title return cannot continue the caller')
+  check(failures, stopped.menus.length === 1 && stopped.menus[0].sceneKey === '0103', 'nested calls: omit the unreachable caller menu')
+  check(failures, stopped.titleMenus.length === 1, 'nested calls: retain the true title termination')
+  return { name: 'nested returns, conditional braces and child menu boundaries', failures }
+}
+
 export function runFixtureSuite() {
   const cases = [
     fixtureNormalMenu(),
@@ -1200,6 +1246,7 @@ export function runFixtureSuite() {
     fixturePlainSelMenu(),
     fixtureTitleMenuTermination(),
     fixtureAssignments(),
+    fixtureCallReturns(),
     endingMergeCase('compatible'),
     endingMergeCase('incompatible'),
     endingMergeCase('contradictory'),

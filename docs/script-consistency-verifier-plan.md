@@ -99,6 +99,7 @@ Checking reachability must work in **both directions** and respect soundness bou
 1. **Guide-to-Script Edge Check (Soundness of Guide Edges)**:
    - Given a guide edge from an anchored option `optA` to a downstream anchored node `targetB` (next `live-choice` menu or anchored condition/ending):
    - Traverse the `.ss` CFG forward from `optA`'s branch entry, OR-branching across `IF`/`SWITCH` arms and following resolved `GOTO`/`JUMP`/`FARCALL`.
+   - Each `FARCALL` entered during that traversal records its caller continuation. Only an explicit `RETURN` resumes it. A menu reached inside a call is a boundary, and a return to title terminates the path. Cross-scene jumps within a call, calls that fall through without returning, and returns reached without a caller context still need evidence.
    - **Important semantic note**: OR-traversing `IF` branches proves *possible structural reachability* at most (not flag-feasible reachability).
    - **Strict error gate**: Emit `ERROR: UNREACHABLE_EDGE` **only if** traversal terminated cleanly without hitting any `UnknownControlFlow`, unmapped intervening menu, unresolved `GOSUB`/`RETURN`/`FARCALL`, or step/depth budget limit. Otherwise emit `EVIDENCE_GAP` with the exact blocking `(scene, line, reason)`.
 2. **Script-to-Guide Successor Check (Completeness / Missing Guide Edges)**:

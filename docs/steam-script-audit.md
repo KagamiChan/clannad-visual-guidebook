@@ -38,6 +38,7 @@ The conversion records individual corrections, affected nodes and their script l
 
 ## Confirmed script corrections
 
+- **P01 second recording prompt.** The manuscript describes the prompt as unavailable on the first playthrough. The actual gate is the global rap counter at `seen0414.ss:720`. Recording sets the attempt flag at line 793. If the counter is still zero, playing through Sunohara’s complaint on April 15 sets it to one at `seen0415.ss:176,308–314`. Leaving the tape alone or restarting before the complaint leaves it at zero. Once unlocked, improvising at `seen0414.ss:722,772` and playing through the complaint advances the counter at `seen0415.ss:367`. It wraps from eight to one at lines 369–370, giving seven versions. The English script agrees at `SEEN0414.org:2131,2240,2272` and `SEEN0415.org:524,931–932,1071–1073`. The tape plays an old Japanese rap song (`seen0414.ss:693`, `SEEN0414.org:2086`).
 - **P39 candidate menu retries.** Both prank choices return to the candidate menu. The game jumps from `seen7400.ss:1712` through lines 1801 and 1811 to line 183. The English script goes from `SEEN7400.org:5529` through lines 5745 and 5758 to line 593. The intervening calls return without a menu or choice-index write. Choosing an unavailable Ryou or reaching the end of the candidate search also returns to the first menu (`seen7400.ss:358–363,1811–1817`).
 - **P24 Heartbeat High retry menu.** The End and Game Over lead to the same Retry / Give up menu (`seen0555.ss:283–298`, `SEEN0555.org:602`). Retry jumps at line 288 to the first prompt at line 20. Give up leaves at line 298. Shaking off Rose exits immediately at line 279.
 - **P31 and P38 event links.** The gym storeroom and fake girlfriend links now focus their first playable choices. The April 24 storeroom path goes from `seen5424.ss:176` to its coin-stacking menu at line 344. Accepting Mei’s visit at `seen0424.ss:989` enters the siblings’ route, whose first menu is the candidate choice at `seen7400.ss:183`.
@@ -81,7 +82,7 @@ The verifier inventories the scripts as well as the guide. Across 228 scripts it
 
 The local text check compares 852 menu labels, all 825 bound choice cards and 211 linked choice quotations per language. It also compares each card’s wording with the node index and search result. Chinese and Japanese are read by serial from the Steam text tables. English is read at the aligned RealLive choice positions, including the shared base strings for Fuko’s dynamic menus. The audit corrected 53 choice quotations, including the April 27 response “It’s all right” on P53, which previously repeated the April 26 “Sure”.
 
-The structural verifier matched all 302 guide live menu occurrences. It verified 219 of 459 candidate script successors and reported 288 evidence gaps overall. Those include returns to calling scenes, paths that depend on earlier state, and ending cards without a script witness. Some have separate source traces in this audit. This run establishes menu and choice-text coverage and leaves branch and guide-note proof incomplete.
+The structural verifier matched all 302 guide live menu occurrences. It matched 255 of 457 candidate script successors and reported 250 structural evidence gaps. Following calls to explicit returns verified 36 additional successors. Two April 18 choices at `seen3418.ss:363` now stop at a return when checked in isolation. The dedicated prologue and fortune replay follows their caller at `seen0418.ss:238` through the Fuko gate and the next choices. Some structural gaps have separate source traces. Many state-dependent branches, endings and guide notes still need direct evidence.
 
 The storeroom replay matches the available menu sequences and outcomes for all 256 combinations of its eight incoming flags. This checks the event with those flags already set. The teacher replay follows the actual counter and compares all 19 menu paths with the chart. Those replays resolve the four P33 and six P47 reports of ambiguous successors. The April branch replay resolves the P22 report from “Run” at `seen0424.ss:989` by tracing the Yukine and hallway guards. The general verifier still reports these eleven paths because it explores both arms of the guards.
 
@@ -92,6 +93,8 @@ The After Story replay checks the two Yoshino entry guards under every combinati
 The P31/P37/P38/P40–42 replay checks the selections that distinguish their endings. On P31, waking Yukine at the first prompt skips the middle menu. The first wake and rejecting her at the middle menu both take the early exit at `seen5430.ss:3786–3812`. Waking her at the last prompt takes the later exit at lines 4169–4171. Both exit to `seen0444.ss:164`. On P37, the April 25 hallway prompt rejoins the Kappei entry on either answer, and declining to find him lodging goes directly to the bad ending (`seen0425.ss:219–326`, `seen7600.ss:3293–3325`). On P38, both Mei answers and the skipped prompt rejoin at `seen7400.ss:11169`.
 
 The Kotomi replay locates all seven affection increments. It follows the library choices to the lock at `seen4420.ss:1060`, the confession write at `seen4505.ss:300` to the threshold at line 753, and the April 23 office choice flag at `seen4423.ss:581` to the May 8 prompt gate at `seen4508.ss:283`. It verifies the early failure scenes at `seen4904.ss` and the three late failures on May 10–11. These paths all reach `seen4999.ss:75`. The late May 11 menu is skipped if the player already said to give up (`seen4511.ss:558,849–899`). The remaining path reaches the Kotomi clear in `seen4800.ss:359–377`.
+
+The April 18 fortune replay checks both variants at `seen3418.ss:363,769`. The April 15 apology sets the fortune flag at `seen3415.ss:348`, which the game reads at `seen3418.ss:349`. Every answer returns to the same April 18 caller and reaches the Fuko gate at `seen0418.ss:341–343`. The English edition calls the scene at `SEEN0418.org:681` and has the corresponding returns at `SEEN3418.org:3020,4087,4637`.
 
 ## Reproducing the checks
 
@@ -116,6 +119,7 @@ node scripts/steam-audit/check-graduation-attendance.mjs
 node scripts/steam-audit/check-fuko-master-days.mjs
 node scripts/steam-audit/check-after-story.mjs $auditDir
 node scripts/steam-audit/check-school-route-endings.mjs $auditDir
+node scripts/steam-audit/check-prologue-and-fortune.mjs $auditDir
 ```
 
 The JSON report regenerates the menu inventory and structural findings. The targeted checks reproduce the Misae, Fujibayashi, Fuko and P68 condition checks. The Fuko Master day check enumerates the regular prank advancements described above. For manual judgments, the audit tables give the scene and line ranges to inspect.

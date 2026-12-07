@@ -458,15 +458,16 @@ export function traverse(model, sceneKey, startId, options = {}) {
     result.terminals.push({ sceneKey, kind: 'unresolved' })
     return result
   }
-  const stack = [{ sceneKey, id: startId }]
+  const stack = [{ sceneKey, id: startId, returns: [] }]
   const visited = new Set()
   while (stack.length) {
-    const { sceneKey: currentScene, id } = stack.pop()
+    const { sceneKey: currentScene, id, returns } = stack.pop()
     if (id === END_ENTRY || id == null) {
+      if (returns.length) result.gaps.push({ sceneKey: currentScene, line: null, reason: 'farcall-end-without-return' })
       result.terminals.push({ sceneKey: currentScene, kind: 'end' })
       continue
     }
-    const visitKey = `${currentScene}:${id}`
+    const visitKey = `${currentScene}:${id}|${returns.map((frame) => `${frame.sceneKey}:${frame.id}`).join(',')}`
     if (visited.has(visitKey)) continue
     visited.add(visitKey)
     if (++result.visited > maxSteps) {
@@ -499,26 +500,29 @@ export function traverse(model, sceneKey, startId, options = {}) {
       result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'intervening-menu' })
       continue
     }
+    const advance = () => {
+      for (const next of node.succ) stack.push({ sceneKey: currentScene, id: next, returns })
+    }
     switch (node.kind) {
       case 'effect':
       case 'label':
       case 'break':
-        for (const next of node.succ) stack.push({ sceneKey: currentScene, id: next })
+        advance()
         break
       case 'if':
       case 'switch':
         result.conditionals++
-        for (const next of node.succ) stack.push({ sceneKey: currentScene, id: next })
+        advance()
         break
       case 'goto':
         if (!node.unknown) {
           result.gotos.push({ sceneKey: currentScene, line: node.line, label: node.label })
-          for (const next of node.succ) stack.push({ sceneKey: currentScene, id: next })
+          advance()
         }
         break
       case 'gosub':
         result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'unresolved-gosub-return' })
-        for (const next of node.succ) stack.push({ sceneKey: currentScene, id: next })
+        advance()
         break
       case 'jump': {
         if (node.unknown || !node.scene) {
@@ -542,46 +546,64 @@ export function traverse(model, sceneKey, startId, options = {}) {
         }
         result.scenes.push({ sceneKey: node.scene, label, fromScene: currentScene, line: node.line })
         if (stopScenes?.has(node.scene)) break
-        stack.push({ sceneKey: node.scene, id: targetId })
+        if (returns.length && currentScene !== node.scene) {
+          result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'cross-scene-jump-inside-farcall' })
+          stack.push({ sceneKey: node.scene, id: targetId, returns: [] })
+        } else {
+          stack.push({ sceneKey: node.scene, id: targetId, returns })
+        }
         break
       }
       case 'farcall': {
         if (node.unknown || !node.scene) {
           result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'unresolved-farcall-target' })
-        } else {
-          const target = model.scenes.get(node.scene)
-          if (!target) {
-            result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'farcall-target-scene-not-parsed' })
-          } else {
-            result.scenes.push({
-              sceneKey: node.scene,
-              label: node.label,
-              fromScene: currentScene,
-              line: node.line,
-            })
-            result.calls++
-            if (!stopScenes?.has(node.scene)) {
-              const targetId = target.cfg.labels.get(node.label) ?? (node.label === 'Z00' ? target.cfg.entryId : null)
-              if (targetId == null) {
-                result.gaps.push({ sceneKey: node.scene, line: null, reason: 'farcall-target-label-missing' })
-              } else {
-                stack.push({ sceneKey: node.scene, id: targetId })
-              }
-            }
-          }
+          break
         }
-        for (const next of node.succ) stack.push({ sceneKey: currentScene, id: next })
+        const target = model.scenes.get(node.scene)
+        if (!target) {
+          result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'farcall-target-scene-not-parsed' })
+          break
+        }
+        result.scenes.push({
+          sceneKey: node.scene,
+          label: node.label,
+          fromScene: currentScene,
+          line: node.line,
+        })
+        result.calls++
+        // Focused replays can supply an already verified returning call.
+        if (stopScenes?.has(node.scene)) {
+          advance()
+          break
+        }
+        const targetId = target.cfg.labels.get(node.label) ?? (node.label === 'Z00' ? target.cfg.entryId : null)
+        if (targetId == null) {
+          result.gaps.push({ sceneKey: node.scene, line: null, reason: 'farcall-target-label-missing' })
+          break
+        }
+        if (returns.length >= 32) {
+          result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'farcall-depth-limit' })
+          break
+        }
+        stack.push({
+          sceneKey: node.scene, id: targetId,
+          returns: [...returns, { sceneKey: currentScene, id: node.succ[0] }],
+        })
         break
       }
       case 'return':
-        result.terminals.push({ sceneKey: currentScene, line: node.line, kind: 'return' })
+        if (returns.length) {
+          stack.push({ ...returns.at(-1), returns: returns.slice(0, -1) })
+        } else {
+          result.terminals.push({ sceneKey: currentScene, line: node.line, kind: 'return' })
+        }
         break
       case 'title-menu':
         result.titleMenus.push({ sceneKey: currentScene, line: node.line })
         result.terminals.push({ sceneKey: currentScene, line: node.line, kind: 'title-menu' })
         break
       default:
-        for (const next of node.succ) stack.push({ sceneKey: currentScene, id: next })
+        advance()
         break
     }
   }
@@ -818,20 +840,6 @@ export function runChecks(model, options = {}) {
           })
           continue
         }
-        if (result.calls > 0) {
-          stats.guideToScript.gaps++
-          finding('EVIDENCE_GAP', 'GUIDE_EDGE_CALL_CONTINUATION', {
-            menuId: menu.id,
-            from: choice.nodeId,
-            to: targetId,
-            scene: menu.scene,
-            line: menu.menuLine,
-            branch: choice.index,
-            calls: result.calls,
-            reason: 'farcall-continuation-not-exhaustive',
-          })
-          continue
-        }
         if (result.terminals.length) {
           const terminal = result.terminals[0]
           stats.guideToScript.gaps++
@@ -893,18 +901,6 @@ export function runChecks(model, options = {}) {
           line: menu.menuLine,
           index: choice.index,
           reason: 'some-branch-returns-or-ends-before-successor',
-        })
-        continue
-      }
-      if (result.calls > 0) {
-        stats.scriptToGuide.gaps++
-        finding('EVIDENCE_GAP', 'SUCCESSOR_CALL_CONTINUATION', {
-          menuId: menu.id,
-          scene: menu.scene,
-          line: menu.menuLine,
-          index: choice.index,
-          calls: result.calls,
-          reason: 'farcall-continuation-not-exhaustive',
         })
         continue
       }
