@@ -9,7 +9,7 @@ const auditDir = process.argv[2]
 assert.ok(process.env.CLANNAD_SS_DIR && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit directory')
 const sources = new Map()
 const scenes = new Map()
-for (const key of ['0422', '6514', '6800', '6801', '6802', '6803', '7000', '7100', '7200']) {
+for (const key of ['0422', '6502', '6514', '6800', '6801', '6802', '6803', '7000', '7100', '7200', '9999']) {
   const name = `seen${key}.ss`
   const script = fs.readFileSync(path.join(process.env.CLANNAD_SS_DIR, name), 'utf8')
   sources.set(key, script.split(/\r?\n/))
@@ -206,12 +206,68 @@ for (const id of ['p65_box_14_1', 'p65_box_22_0', 'p65_box_22_1', 'p65_discard_a
   chartNext(id, 'p66_box_0_0')
 }
 
-// P64/P67. Check the orb-count boundaries and both credits continuations.
+// P64. Either follow the Akio ending or continue to the Sanae check.
 const lights = '＠光'
-const akioGate = node('6800', 10667, 'if')
-assert.equal(takeArm('6800', 10667, { [lights]: 10 }), akioGate.arms[0].entry)
-reaches('6800', takeArm('6800', 10667, { [lights]: 11 }), 10728)
+const bakery = node('6800', 10357, 'menu')
+reaches('6800', dispatchEntry(bakery, 0), 10735, [10667, 10735])
+reaches('6800', dispatchEntry(bakery, 1), 10667, [10667, 10735])
+for (const [held, destination] of [[10, 10735], [11, 10728]]) {
+  reaches('6800', takeArm('6800', 10667, { [lights]: held }), destination, [10728, 10735])
+}
 assert.deepEqual(target('6800', 10728, 'jump'), ['7200', null])
+reaches('7200', scenes.get('7200').cfg.labels.get('Z00'), 838)
+for (const index of [0, 1]) {
+  reaches('7200', dispatchEntry(node('7200', 838, 'menu'), index), 1074)
+  reaches('7200', dispatchEntry(node('7200', 1074, 'menu'), index), 2363)
+}
+const afterCredits = '＠スタッフロール後も続く'
+assert.equal(sourceLine('7200', 2363), `${afterCredits}=1`)
+assert.deepEqual(target('7200', 2364, 'farcall'), ['9999', 'Z00'])
+reaches('9999', scenes.get('9999').cfg.labels.get('Z00'), 267)
+reaches('9999', takeArm('9999', 267, { [afterCredits]: 1 }), 274, [274, 284])
+node('9999', 274, 'return')
+reaches('7200', node('7200', 2364, 'farcall').succ[0], 2369)
+reaches('7200', node('7200', 2369, 'if').id, 2383)
+node('7200', 2383, 'title-menu')
+chartNext('p64_box_2_1', 'p64_box_8_2')
+chartNext('p64_box_2_0', 'p64_box_3_0')
+chartNext('p64_box_3_0', 'p64_box_4_0', 'p64_box_4_1')
+chartNext('p64_box_4_0', 'p64_box_5_0')
+chartNext('p64_box_4_1', 'p64_box_8_2')
+for (const id of ['p64_box_6_0', 'p64_box_6_1']) chartNext(id, 'p64_box_7_0')
+for (const id of ['p64_box_8_0', 'p64_box_8_1']) chartNext(id, 'p64_box_9_0')
+chartNext('p64_box_9_0', 'p64_box_10_0')
+
+const likesSanae = '＠早苗さんを好きだと開き直った'
+const feelings = node('6502', 725, 'menu')
+assert.equal(sourceLine('6502', 10), '＠日付月=5')
+assert.equal(sourceLine('6502', 11), '＠日付日=2')
+reaches('6502', dispatchEntry(feelings, 0), 736, [736, 751])
+reaches('6502', dispatchEntry(feelings, 1), 751, [736, 751])
+assert.equal(sourceLine('6502', 736), `${likesSanae}=1`)
+assert.equal(sourceLine('6514', 730), `＠${likesSanae}=${likesSanae}`)
+assert.equal(sourceLine('6800', 13), `${likesSanae}=＠${likesSanae}`)
+for (const [likes, destination] of [[0, 10783], [1, 10738]]) {
+  reaches('6800', takeArm('6800', 10735, { [likesSanae]: likes }), destination, [10738, 10783])
+}
+assert.deepEqual(target('6800', 10738, 'farcall'), ['7000', 'Z00'])
+reaches('7000', scenes.get('7000').cfg.labels.get('Z00'), 1070)
+for (const index of [0, 1]) {
+  reaches('7000', dispatchEntry(node('7000', 1070, 'menu'), index), 2088)
+}
+reaches('7000', node('7000', 2088, 'if').id, 2099)
+node('7000', 2099, 'return')
+reaches('6800', node('6800', 10738, 'farcall').succ[0], 10748)
+chartNext('p64_box_8_2', 'p64_box_9_1', 'p64_box_9_2')
+chartNext('p64_box_9_1', 'p64_box_10_1')
+chartNext('p64_box_9_2', 'p64_box_13_0')
+for (const id of ['p64_box_11_0', 'p64_box_11_1']) chartNext(id, 'p64_box_12_0')
+chartNext('p64_box_12_0', 'p64_box_13_0')
+assert.deepEqual(section.nodes.find(({ id }) => id === 'p64_box_8_2').conditionRef, {
+  sectionId: 'nagisa/51', nodeId: 'p54_box_5_0',
+})
+
+// P67. Check the orb-count boundary and both credits continuations.
 for (const [orbs, destination, scene] of [[12, 5235, '6802'], [13, 5057, '6803']]) {
   reaches('6801', takeArm('6801', 5055, { [lights]: orbs }), destination, [5057, 5235])
   assert.equal(node('6801', destination, 'jump').scene, scene)
@@ -285,9 +341,14 @@ for (const [key, gate] of [['7000', 2088], ['7100', 4932], ['7200', 2369], ['680
 // Cross-check the consequential predicates in the English RealLive edition.
 for (const [key, checks] of [
   ['0422', [[4050, 'intF[613] = 1']]],
+  ['6502', [[2691, "select('I like her', 'I have Nagisa')"], [2709, 'intF[601] = 1']]],
+  ['6514', [[2401, 'intG[56] = intF[601]']]],
   ['6800', [
+    [37, 'intF[601] = intG[56]'],
     [11781, 'intF[33] = 1'], [14802, 'intF[34] = 1'], [21413, 'intF[43] = 1'],
-    [34059, '(intG[0] < 11)'], [34334, '(intF[613] == 1) || (intG[35] == 1)'],
+    [34059, '(intG[0] < 11)'], [34251, '(intG[0] > 10)'], [34252, 'jump (7200)'],
+    [34255, 'intF[601] == 1'], [34256, 'farcall (7000)'],
+    [34334, '(intF[613] == 1) || (intG[35] == 1)'],
     [34338, 'farcall (7100, 2)'], [34448, '(intF[613] == 1) || (intG[35] == 1)'],
     [34452, 'farcall (7100, 2)'], [41507, '(intF[616] == 1)'],
     [41508, 'farcall (7100, 3)'],
@@ -303,7 +364,10 @@ for (const [key, checks] of [
     [150, '(intG[43] == 1)'], [533, 'intG[43] = 1'], [1146, 'farcall (9999, 1)'],
     [1148, '(!intG[34])'], [1153, 'ReturnMenu'], [3380, 'intG[45] = 1'], [3387, 'ReturnMenu'],
   ]],
+  ['7000', [[6606, 'intG[0] = intG[0] + 1'], [6612, 'rtl']]],
   ['7100', [[4997, '(!intF[613])'], [5019, 'rtl'], [13299, 'intF[616] = 1']]],
+  ['7200', [[7773, 'intF[821] = 1'], [7774, 'farcall (9999, 0)'],
+    [7777, 'intG[0] = intG[0] + 1'], [7787, 'ReturnMenu']]],
 ]) {
   const lines = fs.readFileSync(path.join(auditDir, 'english', `SEEN${key}.org`), 'utf8').split(/\r?\n/)
   for (const [line, expected] of checks) {
@@ -311,4 +375,4 @@ for (const [key, checks] of [
   }
 }
 
-console.log('PASS: After Story Yoshino gates and five returns, father visit, Akio’s offer and Nagisa’s compromise, orb thresholds and one-time awards, Nagisa’s survival, and Fuko’s visit and epilogue')
+console.log('PASS: After Story Akio and Sanae paths, Yoshino gates and five returns, father visit, Akio’s offer and Nagisa’s compromise, orb thresholds and one-time awards, Nagisa’s survival, and Fuko’s visit and epilogue')
