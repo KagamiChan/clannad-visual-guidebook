@@ -221,7 +221,7 @@
   },
   "p64_box_9_0": {
     "sectionId": "after-story/62",
-    "text": "Obtain Akio’s light"
+    "text": "Obtain Akio’s light on the first clear"
   },
   "p64_box_9_1": {
     "sectionId": "after-story/62",
@@ -249,19 +249,19 @@
   },
   "p64_box_12_0": {
     "sectionId": "after-story/62",
-    "text": "Obtain Sanae's orb of light"
+    "text": "Obtain Sanae’s light on the first clear"
   },
   "p64_box_13_0": {
     "sectionId": "after-story/62",
-    "text": "School Life, April 20: Yoshino asks for help"
+    "text": "Yoshino’s scene"
   },
   "p64_box_14_0": {
     "sectionId": "after-story/62",
-    "text": "Help"
+    "text": "Bought his CD in School Life"
   },
   "p64_box_14_1": {
     "sectionId": "after-story/62",
-    "text": "Refuse"
+    "text": "Neither condition met"
   },
   "p64_box_15_0": {
     "sectionId": "after-story/62",
@@ -373,19 +373,19 @@
   },
   "p65_box_10_0": {
     "sectionId": "after-story/62",
-    "text": "Life Together: Listening to Yoshino talk about his past"
+    "text": "Started making Yoshino’s CD after the visit to Ms. Ibuki"
   },
   "p65_box_11_1": {
     "sectionId": "after-story/62",
-    "text": "Agree"
+    "text": "No"
   },
   "p65_box_11_0": {
     "sectionId": "after-story/62",
-    "text": "Ask if there's more"
+    "text": "Yes"
   },
   "p65_box_12_0": {
     "sectionId": "after-story/62",
-    "text": "Obtain Yoshino's orb of light"
+    "text": "Obtain Yoshino’s light on the first clear"
   },
   "p65_box_13_0": {
     "sectionId": "after-story/62",
@@ -529,7 +529,7 @@
   },
   "p67_box_3_0": {
     "sectionId": "after-story/62",
-    "text": "Previously reached Nagisa’s True Ending"
+    "text": "Saved Nagisa on a previous playthrough"
   },
   "p67_box_4_0": {
     "sectionId": "after-story/62",
@@ -561,7 +561,7 @@
   },
   "p67_box_8_0": {
     "sectionId": "after-story/62",
-    "text": "The town’s miracle"
+    "text": "Fuko visited during the Ushio route"
   },
   "p67_box_9_0": {
     "sectionId": "after-story/62",
@@ -573,7 +573,7 @@
   },
   "p67_box_11_0": {
     "sectionId": "after-story/62",
-    "text": "Obtain Naoyuki's orb of light"
+    "text": "Obtain Naoyuki’s light on the first clear"
   },
   "p67_box_12_0": {
     "sectionId": "after-story/62",
@@ -601,11 +601,11 @@
   },
   "p67_box_16_0": {
     "sectionId": "after-story/62",
-    "text": "Obtain Fuko’s light"
+    "text": "Recover Fuko’s light the first time"
   },
   "p67_box_17_0": {
     "sectionId": "after-story/62",
-    "text": "Obtain Kouko’s light"
+    "text": "Obtain Kouko’s light on the first clear"
   },
   "p67_box_18_0": {
     "sectionId": "after-story/62",
@@ -7370,5 +7370,21 @@
   "p58_return_2": {
     "sectionId": "events/56",
     "text": "Return to main route"
+  },
+  "p67_fuko_visit_yes": {
+    "sectionId": "after-story/62",
+    "text": "Yes"
+  },
+  "p67_fuko_visit_no": {
+    "sectionId": "after-story/62",
+    "text": "No"
+  },
+  "p67_fuko_epilogue": {
+    "sectionId": "after-story/62",
+    "text": "Fuko and Kouko’s epilogue"
+  },
+  "p64_yoshino_radio": {
+    "sectionId": "after-story/62",
+    "text": "Cleared the Ushio route without buying the CD: radio scene only"
   }
 }

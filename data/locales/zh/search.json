@@ -445,10 +445,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_9_0",
-      "text": "秋生“光”获得",
+      "text": "首次通关时获得秋生的光玉",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "秋生“光”获得 渚·后日～汐 after story 选项"
+      "haystack": "首次通关时获得秋生的光玉 渚·后日～汐 after story 选项"
     },
     {
       "sectionId": "after-story/62",
@@ -501,34 +501,42 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_12_0",
-      "text": "早苗“光”获得",
+      "text": "首次通关时获得早苗的光玉",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "早苗“光”获得 渚·后日～汐 after story 选项"
+      "haystack": "首次通关时获得早苗的光玉 渚·后日～汐 after story 选项"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_13_0",
-      "text": "学院篇20日，芳野寻找助手",
+      "text": "芳野的剧情",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "学院篇20日，芳野寻找助手 渚·后日～汐 after story 条件 帮忙 拒绝"
+      "haystack": "芳野的剧情 渚·后日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_14_0",
-      "text": "帮忙",
+      "text": "在学院篇买了他的 CD",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "帮忙 渚·后日～汐 after story 剧情分支 拒绝"
+      "haystack": "在学院篇买了他的 cd 渚·后日～汐 after story 剧情分支"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p64_yoshino_radio",
+      "text": "没买 CD，但已通关育儿篇：只有收音机剧情",
+      "sectionTitle": "渚·后日～汐",
+      "routeLabel": "AFTER STORY",
+      "haystack": "没买 cd，但已通关育儿篇：只有收音机剧情 渚·后日～汐 after story 剧情分支"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_14_1",
-      "text": "拒绝",
+      "text": "两个条件都未满足",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "拒绝 渚·后日～汐 after story 剧情分支 帮忙"
+      "haystack": "两个条件都未满足 渚·后日～汐 after story 剧情分支"
     },
     {
       "sectionId": "after-story/62",
@@ -749,34 +757,34 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_10_0",
-      "text": "同栖篇，听芳野谈自己的过去",
+      "text": "拜访伊吹老师后开始制作芳野的 CD",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "同栖篇，听芳野谈自己的过去 渚·后日～汐 after story 条件 同感 同意 继续追问下去 再继续问下去"
+      "haystack": "拜访伊吹老师后开始制作芳野的 cd 渚·后日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_11_1",
-      "text": "同感",
+      "text": "否",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "同感 渚·后日～汐 after story 剧情分支 未触发 同意 继续追问下去 再继续问下去"
+      "haystack": "否 渚·后日～汐 after story 剧情分支"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_11_0",
-      "text": "继续追问下去",
+      "text": "是",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "继续追问下去 渚·后日～汐 after story 剧情分支 同感 同意 再继续问下去"
+      "haystack": "是 渚·后日～汐 after story 剧情分支"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_12_0",
-      "text": "芳野“光”获得",
+      "text": "首次通关时获得芳野的光玉",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "芳野“光”获得 渚·后日～汐 after story 选项"
+      "haystack": "首次通关时获得芳野的光玉 渚·后日～汐 after story 选项"
     },
     {
       "sectionId": "after-story/62",
@@ -1061,10 +1069,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_3_0",
-      "text": "完成过渚 TRUE ENDING",
+      "text": "之前的周目救过渚",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "完成过渚 true ending 渚·后日～汐 after story 条件"
+      "haystack": "之前的周目救过渚 渚·后日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
@@ -1125,10 +1133,34 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_8_0",
-      "text": "小镇的奇迹",
+      "text": "风子曾在育儿篇来访",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "小镇的奇迹 渚·后日～汐 after story 选项"
+      "haystack": "风子曾在育儿篇来访 渚·后日～汐 after story 条件"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_epilogue",
+      "sectionTitle": "渚·后日～汐",
+      "routeLabel": "AFTER STORY",
+      "text": "风子与公子的尾声",
+      "haystack": "风子与公子的尾声 渚·后日～汐 after story 选项"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visit_no",
+      "sectionTitle": "渚·后日～汐",
+      "routeLabel": "AFTER STORY",
+      "text": "否",
+      "haystack": "否 渚·后日～汐 after story 剧情分支"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visit_yes",
+      "sectionTitle": "渚·后日～汐",
+      "routeLabel": "AFTER STORY",
+      "text": "是",
+      "haystack": "是 渚·后日～汐 after story 剧情分支"
     },
     {
       "sectionId": "after-story/62",
@@ -1149,10 +1181,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_11_0",
-      "text": "直幸“光”获得",
+      "text": "首次通关时获得直幸的光玉",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "直幸“光”获得 渚·后日～汐 after story 选项"
+      "haystack": "首次通关时获得直幸的光玉 渚·后日～汐 after story 选项"
     },
     {
       "sectionId": "after-story/62",
@@ -1205,18 +1237,18 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_16_0",
-      "text": "风子“光”获得",
+      "text": "首次触发时取回风子的光玉",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "风子“光”获得 渚·后日～汐 after story 选项"
+      "haystack": "首次触发时取回风子的光玉 渚·后日～汐 after story 选项"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_17_0",
-      "text": "公子“光”获得",
+      "text": "首次通关时获得公子的光玉",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "公子“光”获得 渚·后日～汐 after story 选项"
+      "haystack": "首次通关时获得公子的光玉 渚·后日～汐 after story 选项"
     },
     {
       "sectionId": "after-story/62",

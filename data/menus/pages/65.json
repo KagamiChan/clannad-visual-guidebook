@@ -55,28 +55,28 @@
       "scriptNoteId": null
     },
     "p65_box_11_0": {
-      "status": "confirmed",
-      "role": "historical-choice",
+      "status": "author-only",
+      "role": "author-only",
       "page": 65,
-      "scene": "seen7100.ss",
-      "line": 2389,
-      "serial": "14009240",
-      "index": 1,
-      "parentId": "p65_box_10_0",
-      "menuId": "65:p65_box_10_0:7100:2387",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
     "p65_box_11_1": {
-      "status": "confirmed",
-      "role": "historical-choice",
+      "status": "author-only",
+      "role": "author-only",
       "page": 65,
-      "scene": "seen7100.ss",
-      "line": 2388,
-      "serial": "14009230",
-      "index": 0,
-      "parentId": "p65_box_10_0",
-      "menuId": "65:p65_box_10_0:7100:2387",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
@@ -459,36 +459,6 @@
     }
   },
   "menus": [
-    {
-      "id": "65:p65_box_10_0:7100:2387",
-      "scriptMenuId": "7100:2387",
-      "page": 65,
-      "parentId": "p65_box_10_0",
-      "scene": "seen7100.ss",
-      "menuLine": 2387,
-      "role": "historical-choice",
-      "noteId": null,
-      "variantNoteId": null,
-      "variants": null,
-      "choices": [
-        {
-          "nodeId": "p65_box_11_1",
-          "serial": "14009230",
-          "index": 0,
-          "extra": false,
-          "textId": "menu.65:p65_box_10_0:7100:2387.choice.14009230.text",
-          "outcome": null
-        },
-        {
-          "nodeId": "p65_box_11_0",
-          "serial": "14009240",
-          "index": 1,
-          "extra": false,
-          "textId": "menu.65:p65_box_10_0:7100:2387.choice.14009240.text",
-          "outcome": null
-        }
-      ]
-    },
     {
       "id": "65:p65_box_15_0:6800:3443",
       "scriptMenuId": "6800:3443",

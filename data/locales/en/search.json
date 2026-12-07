@@ -445,10 +445,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_9_0",
-      "text": "Obtain Akio’s light",
+      "text": "Obtain Akio’s light on the first clear",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "obtain akio’s light nagisa·some day after~ushio after story choice"
+      "haystack": "obtain akio’s light on the first clear nagisa·some day after~ushio after story choice"
     },
     {
       "sectionId": "after-story/62",
@@ -501,34 +501,42 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_12_0",
-      "text": "Obtain Sanae's orb of light",
+      "text": "Obtain Sanae’s light on the first clear",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "obtain sanae's orb of light nagisa·some day after~ushio after story choice"
+      "haystack": "obtain sanae’s light on the first clear nagisa·some day after~ushio after story choice"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_13_0",
-      "text": "School Life, April 20: Yoshino asks for help",
+      "text": "Yoshino’s scene",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "school life, april 20: yoshino asks for help nagisa·some day after~ushio after story condition help 帮忙 refuse 拒绝"
+      "haystack": "yoshino’s scene nagisa·some day after~ushio after story condition"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_14_0",
-      "text": "Help",
+      "text": "Bought his CD in School Life",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "help nagisa·some day after~ushio after story branch 帮忙 refuse 拒绝"
+      "haystack": "bought his cd in school life nagisa·some day after~ushio after story branch"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p64_yoshino_radio",
+      "text": "Cleared the Ushio route without buying the CD: radio scene only",
+      "sectionTitle": "Nagisa·Some Day After~Ushio",
+      "routeLabel": "AFTER STORY",
+      "haystack": "cleared the ushio route without buying the cd: radio scene only nagisa·some day after~ushio after story branch"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_14_1",
-      "text": "Refuse",
+      "text": "Neither condition met",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "refuse nagisa·some day after~ushio after story branch help 帮忙 拒绝"
+      "haystack": "neither condition met nagisa·some day after~ushio after story branch"
     },
     {
       "sectionId": "after-story/62",
@@ -749,34 +757,34 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_10_0",
-      "text": "Life Together: Listening to Yoshino talk about his past",
+      "text": "Started making Yoshino’s CD after the visit to Ms. Ibuki",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "life together: listening to yoshino talk about his past nagisa·some day after~ushio after story condition agree 同意 ask if there's more 再继续问下去"
+      "haystack": "started making yoshino’s cd after the visit to ms. ibuki nagisa·some day after~ushio after story condition"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_11_1",
-      "text": "Agree",
+      "text": "No",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "agree nagisa·some day after~ushio after story branch not triggered 同意 ask if there's more 再继续问下去"
+      "haystack": "no nagisa·some day after~ushio after story branch"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_11_0",
-      "text": "Ask if there's more",
+      "text": "Yes",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "ask if there's more nagisa·some day after~ushio after story branch agree 同意 再继续问下去"
+      "haystack": "yes nagisa·some day after~ushio after story branch"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_12_0",
-      "text": "Obtain Yoshino's orb of light",
+      "text": "Obtain Yoshino’s light on the first clear",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "obtain yoshino's orb of light nagisa·some day after~ushio after story choice"
+      "haystack": "obtain yoshino’s light on the first clear nagisa·some day after~ushio after story choice"
     },
     {
       "sectionId": "after-story/62",
@@ -1061,10 +1069,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_3_0",
-      "text": "Previously reached Nagisa’s True Ending",
+      "text": "Saved Nagisa on a previous playthrough",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "previously reached nagisa’s true ending nagisa·some day after~ushio after story condition"
+      "haystack": "saved nagisa on a previous playthrough nagisa·some day after~ushio after story condition"
     },
     {
       "sectionId": "after-story/62",
@@ -1125,10 +1133,34 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_8_0",
-      "text": "The town’s miracle",
+      "text": "Fuko visited during the Ushio route",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "the town’s miracle nagisa·some day after~ushio after story choice"
+      "haystack": "fuko visited during the ushio route nagisa·some day after~ushio after story condition"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_epilogue",
+      "sectionTitle": "Nagisa·Some Day After~Ushio",
+      "routeLabel": "AFTER STORY",
+      "text": "Fuko and Kouko’s epilogue",
+      "haystack": "fuko and kouko’s epilogue nagisa·some day after~ushio after story choice"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visit_no",
+      "sectionTitle": "Nagisa·Some Day After~Ushio",
+      "routeLabel": "AFTER STORY",
+      "text": "No",
+      "haystack": "no nagisa·some day after~ushio after story branch"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visit_yes",
+      "sectionTitle": "Nagisa·Some Day After~Ushio",
+      "routeLabel": "AFTER STORY",
+      "text": "Yes",
+      "haystack": "yes nagisa·some day after~ushio after story branch"
     },
     {
       "sectionId": "after-story/62",
@@ -1149,10 +1181,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_11_0",
-      "text": "Obtain Naoyuki's orb of light",
+      "text": "Obtain Naoyuki’s light on the first clear",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "obtain naoyuki's orb of light nagisa·some day after~ushio after story choice"
+      "haystack": "obtain naoyuki’s light on the first clear nagisa·some day after~ushio after story choice"
     },
     {
       "sectionId": "after-story/62",
@@ -1205,18 +1237,18 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_16_0",
-      "text": "Obtain Fuko’s light",
+      "text": "Recover Fuko’s light the first time",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "obtain fuko’s light nagisa·some day after~ushio after story choice"
+      "haystack": "recover fuko’s light the first time nagisa·some day after~ushio after story choice"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_17_0",
-      "text": "Obtain Kouko’s light",
+      "text": "Obtain Kouko’s light on the first clear",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "obtain kouko’s light nagisa·some day after~ushio after story choice"
+      "haystack": "obtain kouko’s light on the first clear nagisa·some day after~ushio after story choice"
     },
     {
       "sectionId": "after-story/62",

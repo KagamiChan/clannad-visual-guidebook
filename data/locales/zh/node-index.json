@@ -221,7 +221,7 @@
   },
   "p64_box_9_0": {
     "sectionId": "after-story/62",
-    "text": "秋生“光”获得"
+    "text": "首次通关时获得秋生的光玉"
   },
   "p64_box_9_1": {
     "sectionId": "after-story/62",
@@ -249,19 +249,19 @@
   },
   "p64_box_12_0": {
     "sectionId": "after-story/62",
-    "text": "早苗“光”获得"
+    "text": "首次通关时获得早苗的光玉"
   },
   "p64_box_13_0": {
     "sectionId": "after-story/62",
-    "text": "学院篇20日，芳野寻找助手"
+    "text": "芳野的剧情"
   },
   "p64_box_14_0": {
     "sectionId": "after-story/62",
-    "text": "帮忙"
+    "text": "在学院篇买了他的 CD"
   },
   "p64_box_14_1": {
     "sectionId": "after-story/62",
-    "text": "拒绝"
+    "text": "两个条件都未满足"
   },
   "p64_box_15_0": {
     "sectionId": "after-story/62",
@@ -373,19 +373,19 @@
   },
   "p65_box_10_0": {
     "sectionId": "after-story/62",
-    "text": "同栖篇，听芳野谈自己的过去"
+    "text": "拜访伊吹老师后开始制作芳野的 CD"
   },
   "p65_box_11_1": {
     "sectionId": "after-story/62",
-    "text": "同感"
+    "text": "否"
   },
   "p65_box_11_0": {
     "sectionId": "after-story/62",
-    "text": "继续追问下去"
+    "text": "是"
   },
   "p65_box_12_0": {
     "sectionId": "after-story/62",
-    "text": "芳野“光”获得"
+    "text": "首次通关时获得芳野的光玉"
   },
   "p65_box_13_0": {
     "sectionId": "after-story/62",
@@ -529,7 +529,7 @@
   },
   "p67_box_3_0": {
     "sectionId": "after-story/62",
-    "text": "完成过渚 TRUE ENDING"
+    "text": "之前的周目救过渚"
   },
   "p67_box_4_0": {
     "sectionId": "after-story/62",
@@ -561,7 +561,7 @@
   },
   "p67_box_8_0": {
     "sectionId": "after-story/62",
-    "text": "小镇的奇迹"
+    "text": "风子曾在育儿篇来访"
   },
   "p67_box_9_0": {
     "sectionId": "after-story/62",
@@ -573,7 +573,7 @@
   },
   "p67_box_11_0": {
     "sectionId": "after-story/62",
-    "text": "直幸“光”获得"
+    "text": "首次通关时获得直幸的光玉"
   },
   "p67_box_12_0": {
     "sectionId": "after-story/62",
@@ -601,11 +601,11 @@
   },
   "p67_box_16_0": {
     "sectionId": "after-story/62",
-    "text": "风子“光”获得"
+    "text": "首次触发时取回风子的光玉"
   },
   "p67_box_17_0": {
     "sectionId": "after-story/62",
-    "text": "公子“光”获得"
+    "text": "首次通关时获得公子的光玉"
   },
   "p67_box_18_0": {
     "sectionId": "after-story/62",
@@ -7370,5 +7370,21 @@
   "p58_return_2": {
     "sectionId": "events/56",
     "text": "返回主线"
+  },
+  "p67_fuko_visit_yes": {
+    "sectionId": "after-story/62",
+    "text": "是"
+  },
+  "p67_fuko_visit_no": {
+    "sectionId": "after-story/62",
+    "text": "否"
+  },
+  "p67_fuko_epilogue": {
+    "sectionId": "after-story/62",
+    "text": "风子与公子的尾声"
+  },
+  "p64_yoshino_radio": {
+    "sectionId": "after-story/62",
+    "text": "没买 CD，但已通关育儿篇：只有收音机剧情"
   }
 }

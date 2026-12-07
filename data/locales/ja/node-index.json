@@ -221,7 +221,7 @@
   },
   "p64_box_9_0": {
     "sectionId": "after-story/62",
-    "text": "秋生の「光」を入手"
+    "text": "初回クリア時に秋生の光の玉を入手"
   },
   "p64_box_9_1": {
     "sectionId": "after-story/62",
@@ -249,19 +249,19 @@
   },
   "p64_box_12_0": {
     "sectionId": "after-story/62",
-    "text": "早苗の光の玉を入手"
+    "text": "初回クリア時に早苗の光の玉を入手"
   },
   "p64_box_13_0": {
     "sectionId": "after-story/62",
-    "text": "学園編20日、芳野が手伝いを求める"
+    "text": "芳野のイベント"
   },
   "p64_box_14_0": {
     "sectionId": "after-story/62",
-    "text": "手伝う"
+    "text": "学園編で芳野のCDを買った"
   },
   "p64_box_14_1": {
     "sectionId": "after-story/62",
-    "text": "断る"
+    "text": "どちらの条件も満たしていない"
   },
   "p64_box_15_0": {
     "sectionId": "after-story/62",
@@ -373,19 +373,19 @@
   },
   "p65_box_10_0": {
     "sectionId": "after-story/62",
-    "text": "同棲編、芳野の昔話を聞く"
+    "text": "伊吹先生を訪ねた後、芳野のCDを作り始めた"
   },
   "p65_box_11_1": {
     "sectionId": "after-story/62",
-    "text": "同意する"
+    "text": "いいえ"
   },
   "p65_box_11_0": {
     "sectionId": "after-story/62",
-    "text": "さらに続きを訊く"
+    "text": "はい"
   },
   "p65_box_12_0": {
     "sectionId": "after-story/62",
-    "text": "芳野の光の玉を入手"
+    "text": "初回クリア時に芳野の光の玉を入手"
   },
   "p65_box_13_0": {
     "sectionId": "after-story/62",
@@ -529,7 +529,7 @@
   },
   "p67_box_3_0": {
     "sectionId": "after-story/62",
-    "text": "渚トゥルーエンド到達済み"
+    "text": "以前のプレイで渚を救った"
   },
   "p67_box_4_0": {
     "sectionId": "after-story/62",
@@ -561,7 +561,7 @@
   },
   "p67_box_8_0": {
     "sectionId": "after-story/62",
-    "text": "町の奇跡"
+    "text": "子育て編で風子が訪ねてきた"
   },
   "p67_box_9_0": {
     "sectionId": "after-story/62",
@@ -573,7 +573,7 @@
   },
   "p67_box_11_0": {
     "sectionId": "after-story/62",
-    "text": "直幸の光の玉を入手"
+    "text": "初回クリア時に直幸の光の玉を入手"
   },
   "p67_box_12_0": {
     "sectionId": "after-story/62",
@@ -601,11 +601,11 @@
   },
   "p67_box_16_0": {
     "sectionId": "after-story/62",
-    "text": "風子の「光」を入手"
+    "text": "初回のみ風子の光の玉を取り戻す"
   },
   "p67_box_17_0": {
     "sectionId": "after-story/62",
-    "text": "公子の「光」を獲得"
+    "text": "初回クリア時に公子の光の玉を入手"
   },
   "p67_box_18_0": {
     "sectionId": "after-story/62",
@@ -7370,5 +7370,21 @@
   "p58_return_2": {
     "sectionId": "events/56",
     "text": "本編に戻る"
+  },
+  "p67_fuko_visit_yes": {
+    "sectionId": "after-story/62",
+    "text": "はい"
+  },
+  "p67_fuko_visit_no": {
+    "sectionId": "after-story/62",
+    "text": "いいえ"
+  },
+  "p67_fuko_epilogue": {
+    "sectionId": "after-story/62",
+    "text": "風子と公子のエピローグ"
+  },
+  "p64_yoshino_radio": {
+    "sectionId": "after-story/62",
+    "text": "CD未購入で子育て編クリア済み：ラジオの場面のみ"
   }
 }

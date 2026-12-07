@@ -445,10 +445,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_9_0",
-      "text": "秋生の「光」を入手",
+      "text": "初回クリア時に秋生の光の玉を入手",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "秋生の「光」を入手 渚・後日～汐 after story 選択肢"
+      "haystack": "初回クリア時に秋生の光の玉を入手 渚・後日～汐 after story 選択肢"
     },
     {
       "sectionId": "after-story/62",
@@ -501,34 +501,42 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_12_0",
-      "text": "早苗の光の玉を入手",
+      "text": "初回クリア時に早苗の光の玉を入手",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "早苗の光の玉を入手 渚・後日～汐 after story 選択肢"
+      "haystack": "初回クリア時に早苗の光の玉を入手 渚・後日～汐 after story 選択肢"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_13_0",
-      "text": "学園編20日、芳野が手伝いを求める",
+      "text": "芳野のイベント",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "学園編20日、芳野が手伝いを求める 渚・後日～汐 after story 条件 手伝う 帮忙 断る 拒绝"
+      "haystack": "芳野のイベント 渚・後日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_14_0",
-      "text": "手伝う",
+      "text": "学園編で芳野のCDを買った",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "手伝う 渚・後日～汐 after story 分岐 帮忙 断る 拒绝"
+      "haystack": "学園編で芳野のcdを買った 渚・後日～汐 after story 分岐"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p64_yoshino_radio",
+      "text": "CD未購入で子育て編クリア済み：ラジオの場面のみ",
+      "sectionTitle": "渚・後日～汐",
+      "routeLabel": "AFTER STORY",
+      "haystack": "cd未購入で子育て編クリア済み：ラジオの場面のみ 渚・後日～汐 after story 分岐"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p64_box_14_1",
-      "text": "断る",
+      "text": "どちらの条件も満たしていない",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "断る 渚・後日～汐 after story 分岐 手伝う 帮忙 拒绝"
+      "haystack": "どちらの条件も満たしていない 渚・後日～汐 after story 分岐"
     },
     {
       "sectionId": "after-story/62",
@@ -749,34 +757,34 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_10_0",
-      "text": "同棲編、芳野の昔話を聞く",
+      "text": "伊吹先生を訪ねた後、芳野のCDを作り始めた",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "同棲編、芳野の昔話を聞く 渚・後日～汐 after story 条件 同意する 同意 さらに続きを訊く 再继续问下去"
+      "haystack": "伊吹先生を訪ねた後、芳野のcdを作り始めた 渚・後日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_11_1",
-      "text": "同意する",
+      "text": "いいえ",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "同意する 渚・後日～汐 after story 分岐 未発生 同意 さらに続きを訊く 再继续问下去"
+      "haystack": "いいえ 渚・後日～汐 after story 分岐"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_11_0",
-      "text": "さらに続きを訊く",
+      "text": "はい",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "さらに続きを訊く 渚・後日～汐 after story 分岐 同意する 同意 再继续问下去"
+      "haystack": "はい 渚・後日～汐 after story 分岐"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p65_box_12_0",
-      "text": "芳野の光の玉を入手",
+      "text": "初回クリア時に芳野の光の玉を入手",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "芳野の光の玉を入手 渚・後日～汐 after story 選択肢"
+      "haystack": "初回クリア時に芳野の光の玉を入手 渚・後日～汐 after story 選択肢"
     },
     {
       "sectionId": "after-story/62",
@@ -1061,10 +1069,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_3_0",
-      "text": "渚トゥルーエンド到達済み",
+      "text": "以前のプレイで渚を救った",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "渚トゥルーエンド到達済み 渚・後日～汐 after story 条件"
+      "haystack": "以前のプレイで渚を救った 渚・後日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
@@ -1125,10 +1133,34 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_8_0",
-      "text": "町の奇跡",
+      "text": "子育て編で風子が訪ねてきた",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "町の奇跡 渚・後日～汐 after story 選択肢"
+      "haystack": "子育て編で風子が訪ねてきた 渚・後日～汐 after story 条件"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_epilogue",
+      "sectionTitle": "渚・後日～汐",
+      "routeLabel": "AFTER STORY",
+      "text": "風子と公子のエピローグ",
+      "haystack": "風子と公子のエピローグ 渚・後日～汐 after story 選択肢"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visit_no",
+      "sectionTitle": "渚・後日～汐",
+      "routeLabel": "AFTER STORY",
+      "text": "いいえ",
+      "haystack": "いいえ 渚・後日～汐 after story 分岐"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visit_yes",
+      "sectionTitle": "渚・後日～汐",
+      "routeLabel": "AFTER STORY",
+      "text": "はい",
+      "haystack": "はい 渚・後日～汐 after story 分岐"
     },
     {
       "sectionId": "after-story/62",
@@ -1149,10 +1181,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_11_0",
-      "text": "直幸の光の玉を入手",
+      "text": "初回クリア時に直幸の光の玉を入手",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "直幸の光の玉を入手 渚・後日～汐 after story 選択肢"
+      "haystack": "初回クリア時に直幸の光の玉を入手 渚・後日～汐 after story 選択肢"
     },
     {
       "sectionId": "after-story/62",
@@ -1205,18 +1237,18 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_16_0",
-      "text": "風子の「光」を入手",
+      "text": "初回のみ風子の光の玉を取り戻す",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "風子の「光」を入手 渚・後日～汐 after story 選択肢"
+      "haystack": "初回のみ風子の光の玉を取り戻す 渚・後日～汐 after story 選択肢"
     },
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_17_0",
-      "text": "公子の「光」を獲得",
+      "text": "初回クリア時に公子の光の玉を入手",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "公子の「光」を獲得 渚・後日～汐 after story 選択肢"
+      "haystack": "初回クリア時に公子の光の玉を入手 渚・後日～汐 after story 選択肢"
     },
     {
       "sectionId": "after-story/62",
