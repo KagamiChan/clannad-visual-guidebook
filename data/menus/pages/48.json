@@ -341,28 +341,28 @@
       "scriptNoteId": null
     },
     "p48_box_9_0": {
-      "status": "confirmed",
-      "role": "historical-choice",
+      "status": "author-only",
+      "role": "author-only",
       "page": 48,
-      "scene": "seen1002.ss",
-      "line": 8,
-      "serial": "04000380",
-      "index": 0,
-      "parentId": "p48_box_8_1",
-      "menuId": "48:p48_box_8_1:1002:7",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
     "p48_box_9_1": {
-      "status": "confirmed",
-      "role": "historical-choice",
+      "status": "author-only",
+      "role": "author-only",
       "page": 48,
-      "scene": "seen1002.ss",
-      "line": 9,
-      "serial": "04000390",
-      "index": 1,
-      "parentId": "p48_box_8_1",
-      "menuId": "48:p48_box_8_1:1002:7",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     }
@@ -394,36 +394,6 @@
           "index": 1,
           "extra": false,
           "textId": "menu.48:p48_box_3_1:1002:7.choice.04000390.text",
-          "outcome": null
-        }
-      ]
-    },
-    {
-      "id": "48:p48_box_8_1:1002:7",
-      "scriptMenuId": "1002:7",
-      "page": 48,
-      "parentId": "p48_box_8_1",
-      "scene": "seen1002.ss",
-      "menuLine": 7,
-      "role": "historical-choice",
-      "noteId": null,
-      "variantNoteId": null,
-      "variants": null,
-      "choices": [
-        {
-          "nodeId": "p48_box_9_0",
-          "serial": "04000380",
-          "index": 0,
-          "extra": false,
-          "textId": "menu.48:p48_box_8_1:1002:7.choice.04000380.text",
-          "outcome": null
-        },
-        {
-          "nodeId": "p48_box_9_1",
-          "serial": "04000390",
-          "index": 1,
-          "extra": false,
-          "textId": "menu.48:p48_box_8_1:1002:7.choice.04000390.text",
           "outcome": null
         }
       ]

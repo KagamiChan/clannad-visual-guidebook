@@ -538,7 +538,17 @@
       "kind": "option",
       "textId": "node.p48_box_13_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p48_box_12_0",
+            "page": 48
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -719,7 +729,17 @@
       "kind": "option",
       "textId": "node.p49_box_5_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_4_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -735,7 +755,17 @@
       "kind": "option",
       "textId": "node.p49_box_6_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_4_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -881,7 +911,17 @@
       "kind": "option",
       "textId": "node.p49_box_12_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_11_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -897,7 +937,17 @@
       "kind": "option",
       "textId": "node.p49_box_13_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_11_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -913,7 +963,17 @@
       "kind": "option",
       "textId": "node.p49_box_14_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_11_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -986,7 +1046,7 @@
       "asideNoteIds": [],
       "conditionRef": {
         "sectionId": "events/48",
-        "nodeId": "p49_box_2_0"
+        "nodeId": "p49_box_4_0"
       }
     },
     {
@@ -1014,14 +1074,7 @@
         "line": 0
       },
       "page": 49,
-      "routeBadges": [
-        {
-          "side": "right",
-          "effect": "untrigger",
-          "labelId": "node.p49_box_17_1.badge.0.label",
-          "key": "not-triggered"
-        }
-      ],
+      "routeBadges": [],
       "asideNoteIds": []
     },
     {
@@ -1090,7 +1143,17 @@
       "kind": "option",
       "textId": "node.p49_box_19_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_18_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1106,7 +1169,17 @@
       "kind": "option",
       "textId": "node.p49_box_20_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_18_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1122,7 +1195,17 @@
       "kind": "option",
       "textId": "node.p49_box_21_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_18_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1138,7 +1221,17 @@
       "kind": "option",
       "textId": "node.p49_box_22_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p49_box_18_0",
+            "page": 49
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1195,7 +1288,7 @@
       "asideNoteIds": [],
       "conditionRef": {
         "sectionId": "events/48",
-        "nodeId": "p49_box_2_0"
+        "nodeId": "p49_box_18_0"
       }
     },
     {
@@ -1223,14 +1316,7 @@
         "line": 0
       },
       "page": 50,
-      "routeBadges": [
-        {
-          "side": "right",
-          "effect": "untrigger",
-          "labelId": "node.p50_box_1_1.badge.0.label",
-          "key": "not-triggered"
-        }
-      ],
+      "routeBadges": [],
       "asideNoteIds": []
     },
     {
@@ -1341,7 +1427,17 @@
       "kind": "option",
       "textId": "node.p50_box_5_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_4_0",
+            "page": 50
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1357,7 +1453,17 @@
       "kind": "option",
       "textId": "node.p50_box_6_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_4_0",
+            "page": 50
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1373,7 +1479,17 @@
       "kind": "option",
       "textId": "node.p50_box_7_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_4_0",
+            "page": 50
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1389,7 +1505,17 @@
       "kind": "option",
       "textId": "node.p50_box_8_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_4_0",
+            "page": 50
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1499,7 +1625,11 @@
       },
       "page": 50,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "events/48",
+        "nodeId": "p50_box_4_0"
+      }
     },
     {
       "id": "p50_box_13_0",
@@ -1526,14 +1656,7 @@
         "line": 0
       },
       "page": 50,
-      "routeBadges": [
-        {
-          "side": "right",
-          "effect": "untrigger",
-          "labelId": "node.p50_box_13_1.badge.0.label",
-          "key": "not-triggered"
-        }
-      ],
+      "routeBadges": [],
       "asideNoteIds": []
     },
     {
@@ -1659,7 +1782,17 @@
       "kind": "option",
       "textId": "node.p50_box_15_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_14_0",
+            "page": 50
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1691,7 +1824,17 @@
       "kind": "option",
       "textId": "node.p50_box_17_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_14_0",
+            "page": 50
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1707,7 +1850,17 @@
       "kind": "option",
       "textId": "node.p50_box_18_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/48",
+            "nodeId": "p50_box_14_0",
+            "page": 50
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -2165,6 +2318,20 @@
         "line": 0
       },
       "page": 50,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p49_prank_exit",
+      "kind": "option",
+      "textId": "node.p49_prank_exit.text",
+      "page": 49,
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
       "routeBadges": [],
       "asideNoteIds": []
     }
@@ -2831,20 +2998,6 @@
       "source": "wire_network"
     },
     {
-      "id": "p49_box_21_0_to_p49_return_6",
-      "from": "p49_box_21_0",
-      "to": "p49_return_6",
-      "kind": "flow",
-      "source": "wire_network"
-    },
-    {
-      "id": "p49_box_22_0_to_p49_return_6",
-      "from": "p49_box_22_0",
-      "to": "p49_return_6",
-      "kind": "flow",
-      "source": "wire_network"
-    },
-    {
       "id": "p50_box_1_1_to_p50_return_7",
       "from": "p50_box_1_1",
       "to": "p50_return_7",
@@ -2861,20 +3014,6 @@
     {
       "id": "p50_box_5_0_to_p50_return_7",
       "from": "p50_box_5_0",
-      "to": "p50_return_7",
-      "kind": "flow",
-      "source": "wire_network"
-    },
-    {
-      "id": "p50_box_6_0_to_p50_return_7",
-      "from": "p50_box_6_0",
-      "to": "p50_return_7",
-      "kind": "flow",
-      "source": "wire_network"
-    },
-    {
-      "id": "p50_box_7_0_to_p50_return_7",
-      "from": "p50_box_7_0",
       "to": "p50_return_7",
       "kind": "flow",
       "source": "wire_network"
@@ -2922,13 +3061,6 @@
       "source": "wire_network"
     },
     {
-      "id": "p50_box_17_0_to_p50_return_8",
-      "from": "p50_box_17_0",
-      "to": "p50_return_8",
-      "kind": "flow",
-      "source": "wire_network"
-    },
-    {
       "id": "p50_box_18_0_to_p50_return_8",
       "from": "p50_box_18_0",
       "to": "p50_return_8",
@@ -2955,6 +3087,18 @@
       "to": "p50_return_9",
       "kind": "flow",
       "source": "wire_network"
+    },
+    {
+      "id": "p49_box_18_0-p49_prank_exit",
+      "from": "p49_box_18_0",
+      "to": "p49_prank_exit",
+      "source": "direct"
+    },
+    {
+      "id": "p49_prank_exit-p49_return_6",
+      "from": "p49_prank_exit",
+      "to": "p49_return_6",
+      "source": "direct"
     }
   ],
   "subgraphs": [],

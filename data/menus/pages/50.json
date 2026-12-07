@@ -29,28 +29,28 @@
       "scriptNoteId": null
     },
     "p50_box_1_0": {
-      "status": "confirmed",
-      "role": "historical-choice",
+      "status": "author-only",
+      "role": "author-only",
       "page": 50,
-      "scene": "seen1004.ss",
-      "line": 276,
-      "serial": "04004850",
-      "index": 0,
-      "parentId": "p50_box_0_1",
-      "menuId": "50:p50_box_0_1:1004:275",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
     "p50_box_1_1": {
-      "status": "confirmed",
-      "role": "historical-choice",
+      "status": "author-only",
+      "role": "author-only",
       "page": 50,
-      "scene": "seen1004.ss",
-      "line": 277,
-      "serial": "04004860",
-      "index": 1,
-      "parentId": "p50_box_0_1",
-      "menuId": "50:p50_box_0_1:1004:275",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
@@ -120,28 +120,28 @@
       "scriptNoteId": null
     },
     "p50_box_13_0": {
-      "status": "confirmed",
-      "role": "historical-choice",
+      "status": "author-only",
+      "role": "author-only",
       "page": 50,
-      "scene": "seen1428.ss",
-      "line": 3220,
-      "serial": "04051600",
-      "index": 0,
-      "parentId": "p50_box_12_0",
-      "menuId": "50:p50_box_12_0:1428:3219",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
     "p50_box_13_1": {
-      "status": "confirmed",
-      "role": "historical-choice",
+      "status": "author-only",
+      "role": "author-only",
       "page": 50,
-      "scene": "seen1428.ss",
-      "line": 3221,
-      "serial": "04051610",
-      "index": 1,
-      "parentId": "p50_box_12_0",
-      "menuId": "50:p50_box_12_0:1428:3219",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
@@ -702,66 +702,6 @@
             "kind": "advance",
             "textId": "menu.50:p50_box_14_0:1009:54.choice.04016300.outcome"
           }
-        }
-      ]
-    },
-    {
-      "id": "50:p50_box_0_1:1004:275",
-      "scriptMenuId": "1004:275",
-      "page": 50,
-      "parentId": "p50_box_0_1",
-      "scene": "seen1004.ss",
-      "menuLine": 275,
-      "role": "historical-choice",
-      "noteId": null,
-      "variantNoteId": null,
-      "variants": null,
-      "choices": [
-        {
-          "nodeId": "p50_box_1_0",
-          "serial": "04004850",
-          "index": 0,
-          "extra": false,
-          "textId": "menu.50:p50_box_0_1:1004:275.choice.04004850.text",
-          "outcome": null
-        },
-        {
-          "nodeId": "p50_box_1_1",
-          "serial": "04004860",
-          "index": 1,
-          "extra": false,
-          "textId": "menu.50:p50_box_0_1:1004:275.choice.04004860.text",
-          "outcome": null
-        }
-      ]
-    },
-    {
-      "id": "50:p50_box_12_0:1428:3219",
-      "scriptMenuId": "1428:3219",
-      "page": 50,
-      "parentId": "p50_box_12_0",
-      "scene": "seen1428.ss",
-      "menuLine": 3219,
-      "role": "historical-choice",
-      "noteId": null,
-      "variantNoteId": null,
-      "variants": null,
-      "choices": [
-        {
-          "nodeId": "p50_box_13_0",
-          "serial": "04051600",
-          "index": 0,
-          "extra": false,
-          "textId": "menu.50:p50_box_12_0:1428:3219.choice.04051600.text",
-          "outcome": null
-        },
-        {
-          "nodeId": "p50_box_13_1",
-          "serial": "04051610",
-          "index": 1,
-          "extra": false,
-          "textId": "menu.50:p50_box_12_0:1428:3219.choice.04051610.text",
-          "outcome": null
         }
       ]
     },

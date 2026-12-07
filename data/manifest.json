@@ -14,13 +14,13 @@
         "total": 69
       },
       "menus": {
-        "total": 382,
+        "total": 378,
         "scriptMenus": 294,
         "live": 294,
-        "historical": 23,
+        "historical": 21,
         "liveOccurrences": 307,
         "historicalOccurrences": 31,
-        "other": 44
+        "other": 40
       },
       "nodes": {
         "total": 2028,
@@ -33,7 +33,7 @@
       },
       "choices": {
         "total": 619,
-        "occurrences": 825,
+        "occurrences": 817,
         "zh": 619,
         "ja": 619,
         "en": 619,
@@ -793,17 +793,17 @@
     ]
   },
   "steam": {
-    "menus": 382,
+    "menus": 378,
     "choices": 619,
-    "choiceOccurrences": 825,
-    "choiceNodeIds": 808
+    "choiceOccurrences": 817,
+    "choiceNodeIds": 801
   },
   "counts": {
     "routes": 13,
     "sections": 35,
-    "nodes": 1882,
-    "edges": 2344,
-    "menus": 382,
+    "nodes": 1883,
+    "edges": 2341,
+    "menus": 378,
     "choices": 619
   }
 }

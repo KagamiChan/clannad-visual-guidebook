@@ -1825,15 +1825,15 @@
   },
   "p48_box_8_1": {
     "sectionId": "events/48",
-    "text": "22nd: Fuko slips into a daydream (2)"
+    "text": "On April 22, did you keep waiting, or did Sunohara throw the starfish?"
   },
   "p48_box_9_0": {
     "sectionId": "events/48",
-    "text": "Time for a prank"
+    "text": "No"
   },
   "p48_box_9_1": {
     "sectionId": "events/48",
-    "text": "Keep waiting"
+    "text": "Yes"
   },
   "p48_box_10_0": {
     "sectionId": "events/48",
@@ -1953,15 +1953,15 @@
   },
   "p49_box_16_1": {
     "sectionId": "events/48",
-    "text": "24th: Fuko drifts off (4)"
+    "text": "Did the prank menu open on April 24 or 25?"
   },
   "p49_box_17_0": {
     "sectionId": "events/48",
-    "text": "Time for a prank"
+    "text": "Yes"
   },
   "p49_box_17_1": {
     "sectionId": "events/48",
-    "text": "Just leave her here"
+    "text": "No"
   },
   "p49_box_18_0": {
     "sectionId": "events/48",
@@ -1989,15 +1989,15 @@
   },
   "p50_box_0_1": {
     "sectionId": "events/48",
-    "text": "24th: Fuko drifts off (4)"
+    "text": "Did the April 26 prank menu open?"
   },
   "p50_box_1_0": {
     "sectionId": "events/48",
-    "text": "Time for a prank"
+    "text": "Yes"
   },
   "p50_box_1_1": {
     "sectionId": "events/48",
-    "text": "Just leave her here"
+    "text": "No"
   },
   "p50_box_2_0": {
     "sectionId": "events/48",
@@ -2053,15 +2053,15 @@
   },
   "p50_box_12_0": {
     "sectionId": "events/48",
-    "text": "Whether the April 28 prank menu was entered"
+    "text": "Did the April 28 prank menu open?"
   },
   "p50_box_13_0": {
     "sectionId": "events/48",
-    "text": "Time for a prank"
+    "text": "Yes"
   },
   "p50_box_13_1": {
     "sectionId": "events/48",
-    "text": "Leave her alone"
+    "text": "No"
   },
   "p50_box_14_0": {
     "sectionId": "events/48",
@@ -7526,5 +7526,9 @@
   "p9_attention_poke_call": {
     "sectionId": "public/7",
     "text": "Call her name"
+  },
+  "p49_prank_exit": {
+    "sectionId": "events/48",
+    "text": "Just leave it"
   }
 }

@@ -90,6 +90,7 @@ The conversion records individual corrections, affected nodes and their script l
 - **P14 and P40 Tomoyo’s April 21 hill prompt.** The earlier recap asked only whether Tomoya stopped Sunohara. The game also requires that Tomoya learned of Tomoyo’s plans for the student council on April 17. The common day calls the hill scene under that first flag, and the scene skips the menu without the second (`seen0421.ss:87–89`, `seen2421.ss:33–53`).
 - **P26 Misae’s reduced menus.** All 27 three-answer paths across the 13 sites reach the same continuation after the third answer (`seen7500.ss:1588`). The sole successful sequence writes the flag at lines 1266–1272, and the flashback leaves it intact until the ending check at line 4289. The failure returns from Misae’s own scene at line 4351 (`SEEN7500.org:13290`), so the ending card now names her route. An incorrect first or second answer still leads to the remaining questions, which the chart now shows. The success path sets her clear flag and reaches the credits at lines 7985–7995 (`SEEN7500.org:24198`).
 - **P42, P46 and P50 guide wording.** P42 now includes the April 20 library prerequisite (`seen4420.ss:427,481,571,749`). P46 now uses the linked card’s dorm label in all three languages. The hallway condition remains at least one call on an available day (`seen1517.ss:200`, `seen6425.ss:668,1102,1424`). P50 identifies the eight days available for eight regular prank level gains (`seen1001`–`seen1006`, `seen1008` and `seen1009`). The April 28 menu-entry check still gates the bread shortcut (`seen1009.ss:15–19`). Fuko User requires four mastered regular pranks (`seen1009.ss:570–579`), and the hidden nose prank on April 27 and 30 gates the later Fuko Master promotion (`seen1427.ss:484–515`, `seen1430.ss:1722,1802–1819`).
+- **P48–P50 prank menus and retries.** The April 23 chart asked only whether Tomoya chose to wait. It now shows both reasons for the skip: Tomoya waited on April 22 or Sunohara threw the starfish in Tomoyo's scene. Either flag skips the menu and leads to the return (`seen1002.ss:189–296`, `seen2422.ss:1256`, `seen1003.ss:63–69,607–638`). The April 26 menu requires that the April 24 or 25 menu opened. The April 28 scene reads the April 26 menu-entry flag, which is set before the player makes a selection (`seen1006.ss:7–52`, `seen1428.ss:3217–3225`). The chart now shows the April 26 “Just leave it” option and links the unconditional retries back to their menus. At MAX, conditional retries also link back to the same menu. The replay checks a complete eight-gain sequence against the level writes. Skipping April 25 leaves only seven available gains.
 
 An independent Japanese walkthrough lists the prank outcomes by date and skill level. It agrees that taking Fuko elsewhere at Master is unavailable on April 26 and still works on April 29. It also records that the Master-level nose prank is unavailable on both dates. The return destination comes from the Steam scripts. For B02, the same walkthrough records an April 17 dialogue change tied to the April 15 choice, but does not explain the manuscript author’s eight icons. The guide now lights 64HIT, Spell, Basketball, FakeGF, Master and Graduation, with Impression and Baseball off; the corrected note distinguishes direct combo/candidacy effects from route-gated links. [Nishinado’s Fuko walkthrough](https://clannad247.cloudfree.jp/guide/complete/fuukosp.html)
 
@@ -106,7 +107,7 @@ The verifier inventories the scripts as well as the guide. Across 228 scripts it
 | P26 | Ten repeated menus on losing paths at `seen7500.ss:1299,1334,1365,1374,1410,1445,1478,1487,1521,1552`. |
 | P52 | The duplicate practice menu at `seen6428.ss:4542`, which makes the same choice and writes the same flag as the menu at line 4457. |
 
-The local text check compares 835 menu labels, all 808 bound choice cards and 199 linked choice quotations per language. It also compares each card’s wording with the node index and search result. Chinese and Japanese are read by serial from the Steam text tables. English is read at the aligned RealLive choice positions, including the shared base strings for Fuko’s dynamic menus. The audit corrected 53 choice quotations, including the April 27 response “It’s all right” on P53, which previously repeated the April 26 “Sure”.
+The local text check compares 827 menu labels, all 801 bound choice cards and 199 linked choice quotations per language. It also compares each card’s wording with the node index and search result. Chinese and Japanese are read by serial from the Steam text tables. English is read at the aligned RealLive choice positions, including the shared base strings for Fuko’s dynamic menus. The audit corrected 53 choice quotations, including the April 27 response “It’s all right” on P53, which previously repeated the April 26 “Sure”.
 
 The structural verifier matched all 307 guide live menu occurrences. It matched 261 of 468 candidate script successors and reported 255 structural evidence gaps. The P09 replay resolves the four retry paths by tracing the flag that distinguishes the two-option menus from the automatic name call. The P25 replay follows the April 24 greeting menu to the lunch continuation and checks its return card. Following calls to explicit returns verified 36 additional successors. Two April 18 choices at `seen3418.ss:363` now stop at a return when checked in isolation. The dedicated prologue and fortune replay follows their caller at `seen0418.ss:238` through the Fuko gate and the next choices. Many state-dependent branches, endings and guide notes still need direct evidence.
 
@@ -125,6 +126,8 @@ The April 18 fortune replay checks both variants at `seen3418.ss:363,769`. The A
 The basketball replay follows the building and room menus, six recruit outcomes and the search fallbacks. It traces both responses at all five last-shot menus and checks the loss-only roster paths. It also verifies how losing leads to Koumura’s ending or Nagisa’s bad ending. The general structural report still lists the state-dependent menu paths because it does not apply the earlier recruitment flags.
 
 The Nagisa replay follows both April 27 bakery versions, the two ways into Mei’s April 28 evening scene and the separate practice menus when Mei goes alone. It checks where the April 29 Kouko encounter and follow-up question are skipped. It also follows the May 11 father and stage choices through the two title returns (`seen6511.ss:764,946`, `SEEN6511.org:2626,3195`) and the clear path (`seen6514.ss:713–714,754`, `SEEN6514.org:2421,2427`). Both losing choices reach the same existing guide ending card.
+
+The Fuko Master replay resolves the variable successor from April 29’s “Time for a prank.” A prior April 28 menu opening leads to the regular menu at `seen1009.ss:54`. Otherwise the same answer goes directly to the bread prank at line 439. Both paths match P50.
 
 ## Reproducing the checks
 
@@ -159,30 +162,18 @@ for table in Path(argv[1]).glob('text*.dbs'):
 
 The repository records the English alignment as source coordinates. Literal entries map a Siglus serial to the RealLive scene, one-based source line and zero-based choice index. Dynamic entries give the Siglus and RealLive menu lines, followed by the ordered serials and any string definition line in `SEEN9070.org`. Both checks read game resources from the local export. [English choice coordinates](../scripts/steam-audit/english-choice-sites.json).
 
-Run the checks from the repository root in the same PowerShell session. To reuse an existing export, set `CLANNAD_SS_DIR` to the directory containing `.ss` files and `$auditDir` to the directory containing `tables/` and `english/`.
+Run the checks from the repository root in the same PowerShell 7 session. To reuse an existing export, set `CLANNAD_SS_DIR` to the directory containing `.ss` files and `$auditDir` to the directory containing `tables/` and `english/`. The structural verifier writes its report under the repository's `tmp/` directory.
 
 ```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+New-Item -ItemType Directory -Force tmp | Out-Null
 node scripts/verify-script-consistency.mjs --test
-node scripts/verify-script-consistency.mjs --json (Join-Path $auditDir 'structural.json')
+node scripts/verify-script-consistency.mjs --json tmp/script-consistency-replay.json
 node scripts/verify-steam-choice-text.mjs $auditDir
-node scripts/steam-audit/check-misae-three-choices.mjs $auditDir
-node scripts/steam-audit/check-april-branch-gates.mjs $auditDir
-node scripts/steam-audit/check-storeroom-and-teacher.mjs
-node scripts/steam-audit/check-fujibayashi-endings.mjs
-node scripts/steam-audit/check-fuko-endings.mjs
-node scripts/steam-audit/check-graduation-attendance.mjs
-node scripts/steam-audit/check-fuko-master-days.mjs
-node scripts/steam-audit/check-after-story.mjs $auditDir
-node scripts/steam-audit/check-school-route-endings.mjs $auditDir
-node scripts/steam-audit/check-fake-girlfriend.mjs $auditDir
-node scripts/steam-audit/check-prologue-and-fortune.mjs $auditDir
-node scripts/steam-audit/check-basketball.mjs $auditDir
-node scripts/steam-audit/check-nagisa-route.mjs $auditDir
-node scripts/steam-audit/check-shootout-and-baseball.mjs $auditDir
-node scripts/steam-audit/check-tomoyo-route-and-combo.mjs $auditDir
-node scripts/steam-audit/check-sunohara-jokes.mjs $auditDir
-node scripts/steam-audit/check-april-17-and-fuko-entry.mjs $auditDir
-node scripts/steam-audit/check-april-side-events.mjs $auditDir
+Get-ChildItem scripts/steam-audit/check-*.mjs | ForEach-Object {
+  node $_.FullName $auditDir
+}
 ```
 
-The JSON report regenerates the menu inventory and structural findings. The targeted checks replay the branch and state assertions in `scripts/steam-audit/`. For manual judgments, the audit tables give the scene and line ranges to inspect. The raw game resources and exports are local inputs.
+The JSON report regenerates the menu inventory and structural findings, including cases that still need direct evidence. The targeted checks replay the branch and state assertions in [scripts/steam-audit](../scripts/steam-audit/). The Fuko Master replay is in [check-fuko-master-days.mjs](../scripts/steam-audit/check-fuko-master-days.mjs). For manual judgments about guide wording and manuscript conflicts, use the scene and line ranges in this audit and the [proofreading report](proofreading-report.md). The raw game resources and exports are local inputs.
