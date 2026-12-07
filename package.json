@@ -29,17 +29,19 @@
     "check:http": "node scripts/check-http.mjs",
     "check:save": "node scripts/check-save.mjs",
     "check:save:browser": "node scripts/check-save-browser.mjs",
-    "check": "pnpm validate && pnpm check:geometry && pnpm lint && pnpm build"
+    "check:ir": "node scripts/export-game-logic-ir.mjs --test",
+    "check": "pnpm validate && pnpm check:geometry && pnpm check:ir && pnpm lint && pnpm build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.11",
-    "typescript-native": "npm:typescript@7.0.2",
+    "ajv": "8.20.0",
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.0",
     "playwright-chromium": "1.65.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "typescript-native": "npm:typescript@7.0.2"
   }
 }
