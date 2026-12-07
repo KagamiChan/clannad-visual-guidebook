@@ -6413,10 +6413,10 @@
     {
       "sectionId": "gunfight/59",
       "nodeId": "p59_box_1_0",
-      "text": "17日：春原、智代に挑む（4回目）",
+      "text": "4月17日：春原がこの日3度目の挑戦",
       "sectionTitle": "4月25日～4月29日",
       "routeLabel": "銃撃戦ゲーム／草野球",
-      "haystack": "17日：春原、智代に挑む（4回目） 4月25日～4月29日 銃撃戦ゲーム／草野球 条件 ついていく 跟着他去 放っておく 不去管他"
+      "haystack": "4月17日：春原がこの日3度目の挑戦 4月25日～4月29日 銃撃戦ゲーム／草野球 条件 ついていく 跟着他去 放っておく 不去管他"
     },
     {
       "sectionId": "gunfight/59",
@@ -6544,7 +6544,7 @@
       "text": "決戦の場所を選ぶ",
       "sectionTitle": "4月25日～4月29日",
       "routeLabel": "銃撃戦ゲーム／草野球",
-      "haystack": "決戦の場所を選ぶ 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐 決戦の場所へ向かう 朋也と春原は「敵」の心理を読みながら、奇襲されにくい決戦の場を探す……。 ここでは グラウンド を選ぶか、それだけが残ったときに先に進める。 体育館 または 職員室 と、短い場面の後で同じ分岐に戻る。今選んだ項目は消え、残る選択肢は二つ。それでも を選ぶと再びここへ戻る。残りは一択なので、選択肢は表示されず、そのまま進む。 操场 体育馆 办公室"
+      "haystack": "決戦の場所を選ぶ 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐 決戦の場所へ向かう 朋也と春原は「敵」の心理を読みながら、奇襲されにくい決戦の場を探す……。 ここでは グラウンド を選ぶとすぐにグラウンドへ向かう。 体育館 または 職員室 を選ぶと、残り二つの場所から選び直す。そこで を選ばなければ、二つ目の場所を訪れた後、自動的にグラウンドへ向かう。 操场 体育馆 办公室"
     },
     {
       "sectionId": "gunfight/59",
@@ -14857,6 +14857,78 @@
       "sectionTitle": "4月26日～5月11日",
       "routeLabel": "古河 渚／幸村 俊夫",
       "haystack": "いいえ 4月26日～5月11日 古河 渚／幸村 俊夫 分岐"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_tomoyo_question_skipped",
+      "text": "智代の質問が出なかった",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "智代の質問が出なかった 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_fuko_visit_skipped",
+      "text": "空き教室で風子を見かけなかった",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "空き教室で風子を見かけなかった 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_yoshino_offer_skipped",
+      "text": "芳野から手伝いを頼まれなかった",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "芳野から手伝いを頼まれなかった 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_gym",
+      "text": "体育館へ行った後の決戦場所",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "体育館へ行った後の決戦場所 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_teachers_room",
+      "text": "職員室へ行った後の決戦場所",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "職員室へ行った後の決戦場所 4月25日～4月29日 銃撃戦ゲーム／草野球 分岐"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_gym_grounds",
+      "text": "グラウンド",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "グラウンド 4月25日～4月29日 銃撃戦ゲーム／草野球 選択肢"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_gym_teachers",
+      "text": "職員室",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "職員室 4月25日～4月29日 銃撃戦ゲーム／草野球 選択肢"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_teachers_room_grounds",
+      "text": "グラウンド",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "グラウンド 4月25日～4月29日 銃撃戦ゲーム／草野球 選択肢"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_teachers_room_gym",
+      "text": "体育館",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "銃撃戦ゲーム／草野球",
+      "haystack": "体育館 4月25日～4月29日 銃撃戦ゲーム／草野球 選択肢"
     }
   ]
 }

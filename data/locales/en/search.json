@@ -6413,10 +6413,10 @@
     {
       "sectionId": "gunfight/59",
       "nodeId": "p59_box_1_0",
-      "text": "17th: Sunohara challenges Tomoyo (round 4)",
+      "text": "April 17: Sunohara’s third challenge that day",
       "sectionTitle": "April 25th~April 29th",
       "routeLabel": "Gunfight Game / Amateur Baseball",
-      "haystack": "17th: sunohara challenges tomoyo (round 4) april 25th~april 29th gunfight game / amateur baseball condition follow him 跟着他去 do nothing 不去管他"
+      "haystack": "april 17: sunohara’s third challenge that day april 25th~april 29th gunfight game / amateur baseball condition follow him 跟着他去 do nothing 不去管他"
     },
     {
       "sectionId": "gunfight/59",
@@ -6544,7 +6544,7 @@
       "text": "Choosing where to face off",
       "sectionTitle": "April 25th~April 29th",
       "routeLabel": "Gunfight Game / Amateur Baseball",
-      "haystack": "choosing where to face off april 25th~april 29th gunfight game / amateur baseball branch head to the showdown tomoya and sunohara try to think like the “enemy” as they look for somewhere they can fight without being taken by surprise… here, you must choose  the athletic grounds  or wait until it’s the only option left to proceed. choosing  the gym  or  the teachers' room  returns you to this branch after a short scene. the option you just picked disappears, leaving two. if you still don’t choose , you return here once more. only one option remains, so the game takes it automatically without showing the menu. the athletic grounds 操场 the gym 体育馆 the teachers' room 办公室"
+      "haystack": "choosing where to face off april 25th~april 29th gunfight game / amateur baseball branch head to the showdown tomoya and sunohara try to think like the “enemy” as they look for somewhere they can fight without being taken by surprise… choosing  the athletic grounds  takes you to the grounds immediately. choosing  the gym  or  the teachers' room  shows a second menu with the two remaining locations. if you still don’t choose , the game takes you there automatically after the second visit. the athletic grounds 操场 the gym 体育馆 the teachers' room 办公室"
     },
     {
       "sectionId": "gunfight/59",
@@ -14857,6 +14857,78 @@
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
       "haystack": "no april 26th~may 11th nagisa furukawa / toshio koumura branch"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_tomoyo_question_skipped",
+      "text": "Tomoyo’s question did not appear",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "tomoyo’s question did not appear april 25th~april 29th gunfight game / amateur baseball branch"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_fuko_visit_skipped",
+      "text": "The classroom visit did not happen",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "the classroom visit did not happen april 25th~april 29th gunfight game / amateur baseball branch"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_yoshino_offer_skipped",
+      "text": "Yoshino’s offer did not appear",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "yoshino’s offer did not appear april 25th~april 29th gunfight game / amateur baseball branch"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_gym",
+      "text": "Choose a location after visiting the gym",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "choose a location after visiting the gym april 25th~april 29th gunfight game / amateur baseball branch"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_teachers_room",
+      "text": "Choose a location after visiting the teachers’ room",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "choose a location after visiting the teachers’ room april 25th~april 29th gunfight game / amateur baseball branch"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_gym_grounds",
+      "text": "The athletic grounds",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "the athletic grounds april 25th~april 29th gunfight game / amateur baseball choice"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_gym_teachers",
+      "text": "The teachers' room",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "the teachers' room april 25th~april 29th gunfight game / amateur baseball choice"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_teachers_room_grounds",
+      "text": "The athletic grounds",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "the athletic grounds april 25th~april 29th gunfight game / amateur baseball choice"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p59_after_teachers_room_gym",
+      "text": "The gym",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "the gym april 25th~april 29th gunfight game / amateur baseball choice"
     }
   ]
 }
