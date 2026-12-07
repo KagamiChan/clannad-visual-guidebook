@@ -11,7 +11,8 @@ assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit director
 const scripts = new Map()
 const scenes = new Map()
 for (const key of [
-  '0420', '0425', '0444', '1005', '4420', '4423', '4430', '4503', '4504', '4505', '4508', '4509',
+  '0001', '0420', '0425', '0444', '1005', '3425', '3426', '3428', '3503', '3504', '3505', '3507', '3514',
+  '4420', '4423', '4430', '4503', '4504', '4505', '4508', '4509',
   '4510', '4511', '4512', '4513', '4800', '4904', '4999', '5424', '5425', '5426', '5428', '5430',
   '7100', '7400', '7600', '9999',
 ]) {
@@ -46,13 +47,52 @@ function choice(key, menu, index, expected, options) {
   return trace(key, dispatchEntry(node(key, menu, 'menu'), index), expected, options)
 }
 
-const charts = new Map(['kappei/37', 'sunohara/38', 'yukine/31', 'kotomi/40'].map((section) => [
+const charts = new Map(['fujibayashi/34', 'kappei/37', 'sunohara/38', 'yukine/31', 'kotomi/40'].map((section) => [
   section, JSON.parse(fs.readFileSync(`data/sections/${section}.json`, 'utf8')),
 ]))
 function chartNext(section, from, ...destinations) {
   const real = charts.get(section).edges.filter((edge) => edge.from === from).map((edge) => edge.to)
   assert.deepEqual(real.sort(), destinations.sort(), from)
 }
+
+// P34–P36: the early exits and the writes feeding the ending predicates
+// come from these menu arms, including all three Botan variants.
+choice('3425', 484, 0, 695, { stops: [695, 1534] })
+choice('3425', 484, 1, 1534, { stops: [695, 1534] })
+choice('3426', 1167, 0, 1509, { stops: [1509, 1712] })
+choice('3426', 1167, 1, 1712, { stops: [1509, 1712] })
+for (const [key, at] of [['3425', 695], ['3426', 1712]]) assert.equal(node(key, at, 'jump').scene, '0444')
+chartNext('fujibayashi/34', 'p34_box_2_1', 'p36_box_12_0')
+chartNext('fujibayashi/34', 'p34_box_8_1', 'p36_box_12_0')
+for (const [index, id] of ['p34_box_12_0', 'p34_box_12_1', 'p34_box_12_2'].entries()) {
+  choice('3428', 78, index, 726)
+  chartNext('fujibayashi/34', id, 'p34_box_13_0')
+}
+for (const [key, menu, end, flag, answer] of [
+  ['3428', 726, 1080, '＠長い髪が好き', 0],
+  ['3503', 1195, 1540, '＠杏とキスの練習をした', 0],
+  ['3505', 826, 1064, '＠椋とキスをした', 0],
+  ['3507', 607, 1096, '＠飛び出そうとした', 0],
+]) {
+  for (const index of [0, 1]) {
+    const { assignments } = choice(key, menu, index, end)
+    assert.equal(assignments.some(({ line: at }) => line(key, at) === `${flag}=1`), index === answer,
+      `seen${key}.ss:${menu} answer ${index}`)
+  }
+}
+// The gemstone menu uses two consecutive IFs that read the same answer.
+assert.match(line('3504', 122), /^IF\(＠選択==0\)/)
+assert.match(line('3504', 129), /^IF\(＠選択==1\)/)
+for (const index of [0, 1]) {
+  const first = choice('3504', 117, index, 129)
+  assert.equal(first.assignments.some(({ line: at }) => at === 126), index === 0)
+  const amethyst = node('3504', 129, 'if')
+  const second = trace('3504', index === 1 ? amethyst.arms[0].entry : amethyst.after, 189)
+  assert.equal(second.assignments.some(({ line: at }) => at === 133), index === 1)
+}
+assert.equal(line('3514', 4252), 'IF(＠杏シナリオをクリアした==0){')
+assert.equal(line('3514', 4253), '＠杏シナリオをクリアした=1')
+assert.equal(line('3514', 4258), '＠光=＠光+1')
 
 // P12: either ignoring the call or leaving early skips the offer.
 choice('0420', 115, 0, 123, { stops: [123, 135] })
@@ -69,6 +109,10 @@ assert.equal(line('7100', 1275), `${metYoshino}=1`)
 
 // P37: both hallway choices can reach the Kappei entry. His housing
 // choice and the Yoshino introduction decide the ending.
+const kappeiHallway = node('0425', 206, 'if')
+assert.equal(line('0425', 206), 'IF(＠２３日ジュースを買いにいった==1){')
+trace('0425', kappeiHallway.arms[0].entry, 219, { stops: [219, 252] })
+trace('0425', kappeiHallway.after, 252, { stops: [219, 252] })
 for (const index of [0, 1]) choice('0425', 219, index, 252, { calls: ['1005'] })
 const kappeiEntry = node('0425', 252, 'if')
 assert.match(line('0425', 252), /^IF\(＠勝平出現==4\)/)
@@ -279,4 +323,4 @@ for (const [key, checks] of [
   for (const [at, expected] of checks) assert.ok(lines[at - 1]?.includes(expected), `SEEN${key}.org:${at} ${expected}`)
 }
 
-console.log('PASS: P31, P37, P38 and P40–42 ending decisions, shared bad-ending paths and first-clear light awards')
+console.log('PASS: P31, P34–38 and P40–42 route decisions, shared bad-ending paths and first-clear light awards')

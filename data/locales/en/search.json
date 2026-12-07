@@ -2909,10 +2909,10 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_2_1",
-      "text": "15th: Remembering the girl from the courtyard at lunch",
+      "text": "Did you meet Nagisa after school on April 15?",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "15th: remembering the girl from the courtyard at lunch the fake girlfriend event special events condition i feel concerned 在意 i don't feel concerned 不在意"
+      "haystack": "did you meet nagisa after school on april 15? the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
@@ -2933,26 +2933,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_3_2",
-      "text": "I feel concerned",
+      "text": "Yes",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "i feel concerned the fake girlfriend event special events branch 在意 i don't feel concerned 不在意"
+      "haystack": "yes the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_3_3",
-      "text": "I don't feel concerned",
+      "text": "No",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "i don't feel concerned the fake girlfriend event special events branch not triggered i feel concerned 在意 不在意"
+      "haystack": "no the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_4_0",
-      "text": "23rd: Kyou takes Tomoya outside to talk",
+      "text": "Did you turn down Kyou’s lunch offer on April 24?",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "23rd: kyou takes tomoya outside to talk the fake girlfriend event special events condition run 逃跑 follow her 跟着去"
+      "haystack": "did you turn down kyou’s lunch offer on april 24? the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
@@ -2965,26 +2965,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_5_1",
-      "text": "Run",
+      "text": "No",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "run the fake girlfriend event special events branch not triggered 逃跑 follow her 跟着去"
+      "haystack": "no the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_5_0",
-      "text": "Follow her",
+      "text": "Yes",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "follow her the fake girlfriend event special events branch run 逃跑 跟着去"
+      "haystack": "yes the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_6_0",
-      "text": "The fake girlfriend event",
+      "text": "Choose again",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "the fake girlfriend event special events choice return to the fake girlfriend event, back at the branch on the 24th:  consider the fujibayashi sisters ."
+      "haystack": "choose again special events choice return to the fake girlfriend event, back at the branch on the 24th:  consider the fujibayashi sisters ."
     },
     {
       "sectionId": "events/39",
@@ -2997,26 +2997,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_6_2",
-      "text": "21st: lunchtime after arriving late",
+      "text": "Did you leave Nagisa at lunch on April 21?",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "21st: lunchtime after arriving late the fake girlfriend event special events condition if, on the 21st, at the branch  lunchtime after arriving late  choose  look out the window , the story enters nagisa’s and fuko’s route early on the 24th. if you choose  hurry to the cafeteria , you can still meet nagisa during yukine’s spell on the 23rd and restore nagisa’s fake-girlfriend candidacy (seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682). avoiding the april 21 branch is therefore not the only condition; the next branch  consider furukawa  still appears. hurry to the cafeteria 赶去学生食堂 look out the window 看看窗外"
+      "haystack": "did you leave nagisa at lunch on april 21? the fake girlfriend event special events choosing “hurry to the cafeteria” makes nagisa unavailable here unless she spoke to you during yukine’s april 23 spell. if the cafeteria choice never appeared, continue to nagisa’s offer."
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_7_0",
-      "text": "Hurry to the cafeteria",
+      "text": "Yes",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "hurry to the cafeteria the fake girlfriend event special events branch 赶去学生食堂 look out the window 看看窗外"
+      "haystack": "yes the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_7_1",
-      "text": "Look out the window",
+      "text": "No",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "look out the window the fake girlfriend event special events branch not triggered hurry to the cafeteria 赶去学生食堂 看看窗外"
+      "haystack": "no the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
@@ -3077,50 +3077,50 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_13_0",
-      "text": "17th: Sunohara challenges Tomoyo (round 4)",
+      "text": "Is Tomoyo available?",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "17th: sunohara challenges tomoyo (round 4) the fake girlfriend event special events condition follow him 跟着他去 do nothing 不去管他"
+      "haystack": "is tomoyo available? the fake girlfriend event special events tomoyo is available if you learned about her student council plans on april 17 and her route did not end on april 24."
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_13_1",
-      "text": "17th: Sunohara challenges Tomoyo (round 4)",
+      "text": "Is Tomoyo available, or did you get to know Fuko?",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "17th: sunohara challenges tomoyo (round 4) the fake girlfriend event special events condition"
+      "haystack": "is tomoyo available, or did you get to know fuko? the fake girlfriend event special events tomoyo is available if you learned about her student council plans on april 17 and her route did not end on april 24."
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_1",
-      "text": "Follow him",
+      "text": "Yes",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "follow him the fake girlfriend event special events branch 跟着他去 do nothing 不去管他"
+      "haystack": "yes the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_0",
-      "text": "Do nothing",
+      "text": "No",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "do nothing the fake girlfriend event special events branch not triggered follow him 跟着他去 不去管他"
+      "haystack": "no the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_2",
-      "text": "Follow him",
+      "text": "Yes",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "follow him the fake girlfriend event special events branch"
+      "haystack": "yes the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_3",
-      "text": "Leave him alone",
+      "text": "No",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "leave him alone the fake girlfriend event special events branch not triggered"
+      "haystack": "no the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
@@ -3157,50 +3157,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_18_0",
-      "text": "18th: Fuko carves alone",
+      "text": "Did you get to know Fuko in the classroom on April 18?",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "18th: fuko carves alone the fake girlfriend event special events condition leave 离开 i'll watch her just a bit more 再看一会儿"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_18_1",
-      "text": "18th: Fuko carves alone",
-      "sectionTitle": "The fake girlfriend event",
-      "routeLabel": "Special Events",
-      "haystack": "18th: fuko carves alone the fake girlfriend event special events condition"
+      "haystack": "did you get to know fuko in the classroom on april 18? the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_19_0",
-      "text": "Leave",
+      "text": "No",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "leave the fake girlfriend event special events branch not triggered 离开 i'll watch her just a bit more 再看一会儿"
+      "haystack": "no the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_19_1",
-      "text": "I'll watch her just a bit more",
+      "text": "Yes",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "i'll watch her just a bit more the fake girlfriend event special events branch leave 离开 再看一会儿"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_19_2",
-      "text": "I'll watch her just a bit more",
-      "sectionTitle": "The fake girlfriend event",
-      "routeLabel": "Special Events",
-      "haystack": "i'll watch her just a bit more the fake girlfriend event special events branch"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_19_3",
-      "text": "Leave",
-      "sectionTitle": "The fake girlfriend event",
-      "routeLabel": "Special Events",
-      "haystack": "leave the fake girlfriend event special events branch not triggered"
+      "haystack": "yes the fake girlfriend event special events"
     },
     {
       "sectionId": "events/39",
@@ -3261,10 +3237,10 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_25_0",
-      "text": "The fake girlfriend event",
+      "text": "Choose again",
       "sectionTitle": "The fake girlfriend event",
       "routeLabel": "Special Events",
-      "haystack": "the fake girlfriend event special events choice"
+      "haystack": "choose again the fake girlfriend event special events"
     },
     {
       "sectionId": "events/47",
@@ -5517,10 +5493,10 @@
     {
       "sectionId": "fujibayashi/34",
       "nodeId": "p36_box_11_0",
-      "text": "Obtain Kyou's orb of light",
+      "text": "Obtain Kyou’s light on the first clear",
       "sectionTitle": "April 25th~May 7th",
       "routeLabel": "Kyou Fujibayashi / Ryou Fujibayashi",
-      "haystack": "obtain kyou's orb of light april 25th~may 7th kyou fujibayashi / ryou fujibayashi choice"
+      "haystack": "obtain kyou’s light on the first clear april 25th~may 7th kyou fujibayashi / ryou fujibayashi choice"
     },
     {
       "sectionId": "fujibayashi/34",
@@ -7013,10 +6989,10 @@
     {
       "sectionId": "kappei/37",
       "nodeId": "p37_box_1_0",
-      "text": "23rd: A dull afternoon",
+      "text": "April 23: went out to buy juice",
       "sectionTitle": "From April 25 to Kappei’s route",
       "routeLabel": "Kappei Hiiragi",
-      "haystack": "23rd: a dull afternoon from april 25 to kappei’s route kappei hiiragi condition sleep 睡觉 go for a walk 转换一下心情"
+      "haystack": "april 23: went out to buy juice from april 25 to kappei’s route kappei hiiragi condition sleep 睡觉 go for a walk 转换一下心情"
     },
     {
       "sectionId": "kappei/37",
@@ -7024,7 +7000,7 @@
       "text": "Sleep",
       "sectionTitle": "From April 25 to Kappei’s route",
       "routeLabel": "Kappei Hiiragi",
-      "haystack": "sleep from april 25 to kappei’s route kappei hiiragi branch not triggered 睡觉 go for a walk 转换一下心情"
+      "haystack": "sleep from april 25 to kappei’s route kappei hiiragi branch not triggered 睡觉 go for a walk 转换一下心情 use this branch if the april 23 choice never appeared."
     },
     {
       "sectionId": "kappei/37",

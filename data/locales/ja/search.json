@@ -2909,10 +2909,10 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_2_1",
-      "text": "15日、昼に中庭で会った少女を思い出す",
+      "text": "4月15日の放課後に渚と会った？",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "15日、昼に中庭で会った少女を思い出す 偽彼女イベント 特殊イベント 条件 気になる 在意 気にならない 不在意"
+      "haystack": "4月15日の放課後に渚と会った？ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
@@ -2933,26 +2933,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_3_2",
-      "text": "気になる",
+      "text": "はい",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "気になる 偽彼女イベント 特殊イベント 分岐 在意 気にならない 不在意"
+      "haystack": "はい 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_3_3",
-      "text": "気にならない",
+      "text": "いいえ",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "気にならない 偽彼女イベント 特殊イベント 分岐 未発生 気になる 在意 不在意"
+      "haystack": "いいえ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_4_0",
-      "text": "23日：杏が朋也を話しに連れ出す",
+      "text": "4月24日に杏がお弁当を作ると言ったとき、断った？",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "23日：杏が朋也を話しに連れ出す 偽彼女イベント 特殊イベント 条件 逃げる 逃跑 ついていく 跟着去"
+      "haystack": "4月24日に杏がお弁当を作ると言ったとき、断った？ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
@@ -2965,26 +2965,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_5_1",
-      "text": "逃げる",
+      "text": "いいえ",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "逃げる 偽彼女イベント 特殊イベント 分岐 未発生 逃跑 ついていく 跟着去"
+      "haystack": "いいえ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_5_0",
-      "text": "ついていく",
+      "text": "はい",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "ついていく 偽彼女イベント 特殊イベント 分岐 逃げる 逃跑 跟着去"
+      "haystack": "はい 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_6_0",
-      "text": "偽彼女イベント",
+      "text": "選び直す",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "偽彼女イベント 特殊イベント 選択肢 再び偽の彼女イベントへ。24日の分岐 藤林姉妹を候補にする 。"
+      "haystack": "選び直す 特殊イベント 選択肢 再び偽の彼女イベントへ。24日の分岐 藤林姉妹を候補にする 。"
     },
     {
       "sectionId": "events/39",
@@ -2997,26 +2997,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_6_2",
-      "text": "21日、遅刻した日の昼休み",
+      "text": "4月21日の昼休みに渚のそばを離れた？",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "21日、遅刻した日の昼休み 偽彼女イベント 特殊イベント 条件 21日の分岐で 遅刻した日の昼休み 選択 窓の外を見る を選ぶと、24日に渚・風子の物語へ先に進む。 急いで学食へ を選んでも、23日の有紀寧のおまじないで渚と出会えば、渚の偽彼女候補を回復できる（seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682）。したがって「21日の分岐を避ける」ことだけが条件ではない。次の分岐 古河を候補にする も依然として現れる。 赶去学生食堂 看看窗外"
+      "haystack": "4月21日の昼休みに渚のそばを離れた？ 偽彼女イベント 特殊イベント 「学生食堂へ急ぐ」を選んだ場合、4月23日のおまじないで渚に話しかけられると再び渚を選べる。昼休みの選択肢が出なければ、そのまま渚を候補にできる。"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_7_0",
-      "text": "急いで学食へ",
+      "text": "はい",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "急いで学食へ 偽彼女イベント 特殊イベント 分岐 赶去学生食堂 窓の外を見る 看看窗外"
+      "haystack": "はい 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_7_1",
-      "text": "窓の外を見る",
+      "text": "いいえ",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "窓の外を見る 偽彼女イベント 特殊イベント 分岐 未発生 急いで学食へ 赶去学生食堂 看看窗外"
+      "haystack": "いいえ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
@@ -3077,50 +3077,50 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_13_0",
-      "text": "17日：春原、智代に挑む（4回目）",
+      "text": "智代を候補にできる？",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "17日：春原、智代に挑む（4回目） 偽彼女イベント 特殊イベント 条件 ついていく 跟着他去 放っておく 不去管他"
+      "haystack": "智代を候補にできる？ 偽彼女イベント 特殊イベント 4月17日に智代が生徒会を目指していると知り、4月24日に智代ルートから外れていなければ、智代を選べる。"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_13_1",
-      "text": "17日：春原、智代に挑む（4回目）",
+      "text": "智代を候補にできるか、風子と知り合った？",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "17日：春原、智代に挑む（4回目） 偽彼女イベント 特殊イベント 条件"
+      "haystack": "智代を候補にできるか、風子と知り合った？ 偽彼女イベント 特殊イベント 4月17日に智代が生徒会を目指していると知り、4月24日に智代ルートから外れていなければ、智代を選べる。"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_1",
-      "text": "ついていく",
+      "text": "はい",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "ついていく 偽彼女イベント 特殊イベント 分岐 跟着他去 放っておく 不去管他"
+      "haystack": "はい 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_0",
-      "text": "放っておく",
+      "text": "いいえ",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "放っておく 偽彼女イベント 特殊イベント 分岐 未発生 ついていく 跟着他去 不去管他"
+      "haystack": "いいえ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_2",
-      "text": "ついていく",
+      "text": "はい",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "ついていく 偽彼女イベント 特殊イベント 分岐"
+      "haystack": "はい 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_3",
-      "text": "放っておく",
+      "text": "いいえ",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "放っておく 偽彼女イベント 特殊イベント 分岐 未発生"
+      "haystack": "いいえ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
@@ -3157,50 +3157,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_18_0",
-      "text": "18日、ひとりで彫刻する風子",
+      "text": "4月18日に教室で風子と知り合った？",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "18日、ひとりで彫刻する風子 偽彼女イベント 特殊イベント 条件 立ち去る 离开 もう少し見ている 再看一会儿"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_18_1",
-      "text": "18日、ひとりで彫刻する風子",
-      "sectionTitle": "偽彼女イベント",
-      "routeLabel": "特殊イベント",
-      "haystack": "18日、ひとりで彫刻する風子 偽彼女イベント 特殊イベント 条件"
+      "haystack": "4月18日に教室で風子と知り合った？ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_19_0",
-      "text": "立ち去る",
+      "text": "いいえ",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "立ち去る 偽彼女イベント 特殊イベント 分岐 未発生 离开 もう少し見ている 再看一会儿"
+      "haystack": "いいえ 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_19_1",
-      "text": "もう少し見ている",
+      "text": "はい",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "もう少し見ている 偽彼女イベント 特殊イベント 分岐 立ち去る 离开 再看一会儿"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_19_2",
-      "text": "もう少し見ている",
-      "sectionTitle": "偽彼女イベント",
-      "routeLabel": "特殊イベント",
-      "haystack": "もう少し見ている 偽彼女イベント 特殊イベント 分岐"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_19_3",
-      "text": "立ち去る",
-      "sectionTitle": "偽彼女イベント",
-      "routeLabel": "特殊イベント",
-      "haystack": "立ち去る 偽彼女イベント 特殊イベント 分岐 未発生"
+      "haystack": "はい 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/39",
@@ -3261,10 +3237,10 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_25_0",
-      "text": "偽彼女イベント",
+      "text": "選び直す",
       "sectionTitle": "偽彼女イベント",
       "routeLabel": "特殊イベント",
-      "haystack": "偽彼女イベント 特殊イベント 選択肢"
+      "haystack": "選び直す 偽彼女イベント 特殊イベント"
     },
     {
       "sectionId": "events/47",
@@ -5517,10 +5493,10 @@
     {
       "sectionId": "fujibayashi/34",
       "nodeId": "p36_box_11_0",
-      "text": "杏の光の玉を入手",
+      "text": "初回クリアで杏の光の玉を入手",
       "sectionTitle": "4月25日～5月7日",
       "routeLabel": "藤林杏／藤林椋",
-      "haystack": "杏の光の玉を入手 4月25日～5月7日 藤林杏／藤林椋 選択肢"
+      "haystack": "初回クリアで杏の光の玉を入手 4月25日～5月7日 藤林杏／藤林椋 選択肢"
     },
     {
       "sectionId": "fujibayashi/34",
@@ -7013,10 +6989,10 @@
     {
       "sectionId": "kappei/37",
       "nodeId": "p37_box_1_0",
-      "text": "23日：退屈な午後",
+      "text": "4月23日、ジュースを買いに行った",
       "sectionTitle": "4月25日～勝平ルート",
       "routeLabel": "柊 勝平",
-      "haystack": "23日：退屈な午後 4月25日～勝平ルート 柊 勝平 条件 眠る 睡觉 気分転換 转换一下心情"
+      "haystack": "4月23日、ジュースを買いに行った 4月25日～勝平ルート 柊 勝平 条件 眠る 睡觉 気分転換 转换一下心情"
     },
     {
       "sectionId": "kappei/37",
@@ -7024,7 +7000,7 @@
       "text": "眠る",
       "sectionTitle": "4月25日～勝平ルート",
       "routeLabel": "柊 勝平",
-      "haystack": "眠る 4月25日～勝平ルート 柊 勝平 分岐 未発生 睡觉 気分転換 转换一下心情"
+      "haystack": "眠る 4月25日～勝平ルート 柊 勝平 分岐 未発生 睡觉 気分転換 转换一下心情 4月23日に選択肢が出なかった場合もこちらへ。"
     },
     {
       "sectionId": "kappei/37",

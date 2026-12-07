@@ -2909,10 +2909,10 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_2_1",
-      "text": "15日,回想起中午庭院中的女生",
+      "text": "4月15日放学后见过渚吗？",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "15日,回想起中午庭院中的女生 伪女友事件 特殊事件 条件 很在意 在意 不在意"
+      "haystack": "4月15日放学后见过渚吗？ 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
@@ -2933,26 +2933,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_3_2",
-      "text": "很在意",
+      "text": "是",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "很在意 伪女友事件 特殊事件 剧情分支 在意 不在意"
+      "haystack": "是 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_3_3",
-      "text": "不在意",
+      "text": "否",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "不在意 伪女友事件 特殊事件 剧情分支 未触发 很在意 在意"
+      "haystack": "否 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_4_0",
-      "text": "23日,杏抓朋也出去跟她谈话",
+      "text": "4月24日拒绝了杏做午饭的提议吗？",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "23日,杏抓朋也出去跟她谈话 伪女友事件 特殊事件 条件 逃走 逃跑 跟她过去 跟着去"
+      "haystack": "4月24日拒绝了杏做午饭的提议吗？ 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
@@ -2965,26 +2965,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_5_1",
-      "text": "逃走",
+      "text": "否",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "逃走 伪女友事件 特殊事件 剧情分支 未触发 逃跑 跟她过去 跟着去"
+      "haystack": "否 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_5_0",
-      "text": "跟她过去",
+      "text": "是",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "跟她过去 伪女友事件 特殊事件 剧情分支 逃走 逃跑 跟着去"
+      "haystack": "是 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_6_0",
-      "text": "伪女友事件",
+      "text": "重新选择",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "伪女友事件 特殊事件 选项 再次进入伪女友事件，即跳回到24日分支 考虑藤林姐妹 。"
+      "haystack": "重新选择 特殊事件 选项 再次进入伪女友事件，即跳回到24日分支 考虑藤林姐妹 。"
     },
     {
       "sectionId": "events/39",
@@ -2997,26 +2997,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_6_2",
-      "text": "21日,迟到后的午间",
+      "text": "4月21日午休时离开了渚吗？",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "21日,迟到后的午间 伪女友事件 特殊事件 条件 如果21日在分支 迟到后的午间 选择 看一下窗外 ，24日会先一步进入渚、风子的剧情；若选择 抓紧去食堂 ，仍可在23日有纪宁的咒语中遇到渚，从而恢复渚的伪女友候选（seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682）。因此“不触发21日分支”并非唯一条件；接下来的分支 考虑古河 仍会出现。 赶去学生食堂 看看窗外"
+      "haystack": "4月21日午休时离开了渚吗？ 伪女友事件 特殊事件 如果选了「赶去学生食堂」，须在4月23日的咒语中被渚搭话，才能重新选择她。如果午休选项没有出现，直接前往渚的候选选项。"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_7_0",
-      "text": "抓紧去食堂",
+      "text": "是",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "抓紧去食堂 伪女友事件 特殊事件 剧情分支 赶去学生食堂 看一下窗外 看看窗外"
+      "haystack": "是 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_7_1",
-      "text": "看一下窗外",
+      "text": "否",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "看一下窗外 伪女友事件 特殊事件 剧情分支 未触发 抓紧去食堂 赶去学生食堂 看看窗外"
+      "haystack": "否 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
@@ -3077,50 +3077,50 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_13_0",
-      "text": "17日，春原挑战智代（四回目）",
+      "text": "智代可以成为候选人吗？",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "17日，春原挑战智代（四回目） 伪女友事件 特殊事件 条件 跟过去 跟着他去 还是算了 不去管他"
+      "haystack": "智代可以成为候选人吗？ 伪女友事件 特殊事件 如果4月17日得知智代打算竞选学生会，且4月24日没有退出她的路线，就可以选择智代。"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_13_1",
-      "text": "17日，春原挑战智代（四回目）",
+      "text": "智代可以成为候选人，或者你已经认识风子了吗？",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "17日，春原挑战智代（四回目） 伪女友事件 特殊事件 条件"
+      "haystack": "智代可以成为候选人，或者你已经认识风子了吗？ 伪女友事件 特殊事件 如果4月17日得知智代打算竞选学生会，且4月24日没有退出她的路线，就可以选择智代。"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_1",
-      "text": "跟过去",
+      "text": "是",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "跟过去 伪女友事件 特殊事件 剧情分支 跟着他去 还是算了 不去管他"
+      "haystack": "是 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_0",
-      "text": "还是算了",
+      "text": "否",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "还是算了 伪女友事件 特殊事件 剧情分支 未触发 跟过去 跟着他去 不去管他"
+      "haystack": "否 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_2",
-      "text": "跟过去",
+      "text": "是",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "跟过去 伪女友事件 特殊事件 剧情分支"
+      "haystack": "是 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_14_3",
-      "text": "还是算了",
+      "text": "否",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "还是算了 伪女友事件 特殊事件 剧情分支 未触发"
+      "haystack": "否 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
@@ -3157,50 +3157,26 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_18_0",
-      "text": "18日，独自雕刻的风子",
+      "text": "4月18日在教室里认识风子了吗？",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "18日，独自雕刻的风子 伪女友事件 特殊事件 条件 转身离开 离开 再看一下 再看一会儿"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_18_1",
-      "text": "18日，独自雕刻的风子",
-      "sectionTitle": "伪女友事件",
-      "routeLabel": "特殊事件",
-      "haystack": "18日，独自雕刻的风子 伪女友事件 特殊事件 条件"
+      "haystack": "4月18日在教室里认识风子了吗？ 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_19_0",
-      "text": "转身离开",
+      "text": "否",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "转身离开 伪女友事件 特殊事件 剧情分支 未触发 离开 再看一下 再看一会儿"
+      "haystack": "否 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_19_1",
-      "text": "再看一下",
+      "text": "是",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "再看一下 伪女友事件 特殊事件 剧情分支 转身离开 离开 再看一会儿"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_19_2",
-      "text": "再看一下",
-      "sectionTitle": "伪女友事件",
-      "routeLabel": "特殊事件",
-      "haystack": "再看一下 伪女友事件 特殊事件 剧情分支"
-    },
-    {
-      "sectionId": "events/39",
-      "nodeId": "p39_box_19_3",
-      "text": "转身离开",
-      "sectionTitle": "伪女友事件",
-      "routeLabel": "特殊事件",
-      "haystack": "转身离开 伪女友事件 特殊事件 剧情分支 未触发"
+      "haystack": "是 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/39",
@@ -3261,10 +3237,10 @@
     {
       "sectionId": "events/39",
       "nodeId": "p39_box_25_0",
-      "text": "伪女友事件",
+      "text": "重新选择",
       "sectionTitle": "伪女友事件",
       "routeLabel": "特殊事件",
-      "haystack": "伪女友事件 特殊事件 选项"
+      "haystack": "重新选择 伪女友事件 特殊事件"
     },
     {
       "sectionId": "events/47",
@@ -5517,10 +5493,10 @@
     {
       "sectionId": "fujibayashi/34",
       "nodeId": "p36_box_11_0",
-      "text": "杏“光”获得",
+      "text": "首次通关获得杏的光玉",
       "sectionTitle": "4月25日～5月7日",
       "routeLabel": "藤林 杏/藤林 椋",
-      "haystack": "杏“光”获得 4月25日～5月7日 藤林 杏/藤林 椋 选项"
+      "haystack": "首次通关获得杏的光玉 4月25日～5月7日 藤林 杏/藤林 椋 选项"
     },
     {
       "sectionId": "fujibayashi/34",
@@ -7013,10 +6989,10 @@
     {
       "sectionId": "kappei/37",
       "nodeId": "p37_box_1_0",
-      "text": "23日，无聊的午后时光",
+      "text": "4月23日，出去买果汁",
       "sectionTitle": "4月25日～胜平",
       "routeLabel": "柊　胜平",
-      "haystack": "23日，无聊的午后时光 4月25日～胜平 柊　胜平 条件 睡觉 散散心 转换一下心情"
+      "haystack": "4月23日，出去买果汁 4月25日～胜平 柊　胜平 条件 睡觉 散散心 转换一下心情"
     },
     {
       "sectionId": "kappei/37",
@@ -7024,7 +7000,7 @@
       "text": "睡觉",
       "sectionTitle": "4月25日～胜平",
       "routeLabel": "柊　胜平",
-      "haystack": "睡觉 4月25日～胜平 柊　胜平 剧情分支 未触发 散散心 转换一下心情"
+      "haystack": "睡觉 4月25日～胜平 柊　胜平 剧情分支 未触发 散散心 转换一下心情 如果4月23日没有出现这个选项，也走这条分支。"
     },
     {
       "sectionId": "kappei/37",
