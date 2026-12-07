@@ -1771,6 +1771,30 @@
       "haystack": "game over 心跳☆高中 特殊事件 终点"
     },
     {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_22_0",
+      "text": "重来或放弃",
+      "sectionTitle": "心跳☆高中",
+      "routeLabel": "特殊事件",
+      "haystack": "重来或放弃 心跳☆高中 特殊事件 剧情分支 重来 放弃"
+    },
+    {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_23_0",
+      "text": "重来",
+      "sectionTitle": "心跳☆高中",
+      "routeLabel": "特殊事件",
+      "haystack": "重来 心跳☆高中 特殊事件 选项 放弃"
+    },
+    {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_23_1",
+      "text": "放弃",
+      "sectionTitle": "心跳☆高中",
+      "routeLabel": "特殊事件",
+      "haystack": "放弃 心跳☆高中 特殊事件 选项 重来"
+    },
+    {
       "sectionId": "events/25",
       "nodeId": "p25_box_0_0",
       "text": "春原的玩笑（一）",

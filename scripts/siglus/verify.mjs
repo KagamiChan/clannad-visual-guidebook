@@ -1307,7 +1307,8 @@ export function runChecks(model, options = {}) {
   )
   for (const section of sectionsInScope) {
     const terminalQuits = (section.nodes || []).filter(
-      (node) => node.kind === 'quit' && !(node.jumps && node.jumps.length),
+      (node) =>
+        node.kind === 'quit' && !node.jumps?.length && !model.guideOut.get(node.id)?.size,
     )
     if (!terminalQuits.length) continue
     stats.endings.quitNodes += terminalQuits.length

@@ -142,6 +142,8 @@ ELSEIF(idx==1){
         node('p3', 'selection'),
         node('c0', 'option'),
         node('c1', 'option'),
+        node('local-result', 'quit'),
+        node('continuation', 'option'),
       ],
       [
         edge('p1', 'a0'),
@@ -152,6 +154,8 @@ ELSEIF(idx==1){
         edge('p2', 'b1'),
         edge('p3', 'c0'),
         edge('p3', 'c1'),
+        edge('c0', 'local-result'),
+        edge('local-result', 'continuation'),
       ],
     ),
   ]
@@ -159,6 +163,7 @@ ELSEIF(idx==1){
   const result = run(model, { section: 'fixture/1' })
   check(failures, result.counts.ERROR === 0, 'normal menu: expected 0 ERRORs')
   check(failures, result.counts.EVIDENCE_GAP === 0, 'normal menu: expected 0 EVIDENCE_GAPs')
+  check(failures, result.stats.endings.quitNodes === 0, 'normal menu: a local result can continue')
   check(failures, result.stats.menus.matchedOccurrences === 3, 'normal menu: expected 3 matched menus')
   check(failures, result.stats.guideToScript.matched === 2, 'normal menu: expected 2 guide-to-script matches')
   check(failures, result.stats.scriptToGuide.matched === 2, 'normal menu: expected 2 script-to-guide matches')

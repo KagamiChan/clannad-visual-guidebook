@@ -1771,6 +1771,30 @@
       "haystack": "game over heartbeat ☆ high school special events end"
     },
     {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_22_0",
+      "text": "Retry or give up",
+      "sectionTitle": "Heartbeat ☆ High School",
+      "routeLabel": "Special Events",
+      "haystack": "retry or give up heartbeat ☆ high school special events branch retry 重来 give up 放弃"
+    },
+    {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_23_0",
+      "text": "Retry",
+      "sectionTitle": "Heartbeat ☆ High School",
+      "routeLabel": "Special Events",
+      "haystack": "retry heartbeat ☆ high school special events choice 重来 give up 放弃"
+    },
+    {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_23_1",
+      "text": "Give up",
+      "sectionTitle": "Heartbeat ☆ High School",
+      "routeLabel": "Special Events",
+      "haystack": "give up heartbeat ☆ high school special events choice retry 重来 放弃"
+    },
+    {
       "sectionId": "events/25",
       "nodeId": "p25_box_0_0",
       "text": "Sunohara’s joke (1)",

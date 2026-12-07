@@ -1771,6 +1771,30 @@
       "haystack": "game over ときめき☆ハイスクール 特殊イベント 終点"
     },
     {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_22_0",
+      "text": "リトライか、やめるか",
+      "sectionTitle": "ときめき☆ハイスクール",
+      "routeLabel": "特殊イベント",
+      "haystack": "リトライか、やめるか ときめき☆ハイスクール 特殊イベント 分岐 リトライ もうやめる"
+    },
+    {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_23_0",
+      "text": "リトライ",
+      "sectionTitle": "ときめき☆ハイスクール",
+      "routeLabel": "特殊イベント",
+      "haystack": "リトライ ときめき☆ハイスクール 特殊イベント 選択肢 もうやめる"
+    },
+    {
+      "sectionId": "events/24",
+      "nodeId": "p24_box_23_1",
+      "text": "もうやめる",
+      "sectionTitle": "ときめき☆ハイスクール",
+      "routeLabel": "特殊イベント",
+      "haystack": "もうやめる ときめき☆ハイスクール 特殊イベント 選択肢 リトライ"
+    },
+    {
       "sectionId": "events/25",
       "nodeId": "p25_box_0_0",
       "text": "春原の冗談（一）",
