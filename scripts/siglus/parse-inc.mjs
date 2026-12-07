@@ -275,9 +275,36 @@ function calledNames(body) {
   return calls
 }
 
+function firstBodyLine(entry) {
+  return stripLineComment(String(entry.body || '').split(/\r?\n/)[0] || '').trim()
+}
+
+function registerAliasSlot(entry) {
+  if (entry.kind !== 'define') return null
+  const match = firstBodyLine(entry).match(REGISTER_BODY_RE)
+  return match ? `${match[1]}${Number(match[2])}` : null
+}
+
 function isAliasEntry(entry) {
-  const first = stripLineComment(String(entry.body || '').split(/\r?\n/)[0] || '').trim()
+  const first = firstBodyLine(entry)
   return REGISTER_BODY_RE.test(first) || /^-?\d+$/.test(first)
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+// Merely passing an alias to a drawing call is presentation. Assigning through
+// it is a real register write, even though the source only names the alias.
+// Only register aliases are considered; integer constants and member/property
+// writes (`@color.x = ...`) are deliberately excluded.
+function aliasAssignmentPattern(registerAliasNames) {
+  if (!registerAliasNames.size) return null
+  const names = [...registerAliasNames]
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegExp)
+    .join('|')
+  return new RegExp(`(?:^|[\\s;{])(?:${names})\\s*(?:[+\\-*/%]?=)(?!=)`, 'm')
 }
 
 // Classify every macro/define as presentation or logic. The rule is the one
@@ -302,6 +329,13 @@ export function classifyEntries(parsedFiles) {
     }
   }
 
+  const registerAliasNames = new Set(
+    [...definesByName.values()]
+      .flat()
+      .filter((entry) => registerAliasSlot(entry))
+      .map((entry) => entry.name),
+  )
+  const aliasWriteRe = aliasAssignmentPattern(registerAliasNames)
   const logic = new Map()
   const visiting = new Set()
 
@@ -352,6 +386,11 @@ export function classifyEntries(parsedFiles) {
         result = false
       }
     }
+    // Executable #MACRO and #DEFINE bodies that assign through a register alias
+    // are logic. The alias definition itself (`#DEFINE @color F[110]`) and
+    // integer constants never reach this point; dead writes are left to the
+    // reducer.
+    if (!result && aliasWriteRe && aliasWriteRe.test(body)) result = true
     if (!result) {
       for (const call of calledNames(body)) {
         const macroEntries = macros.get(call) || []

@@ -711,15 +711,22 @@ RETURN
   )
 
   cases.push(
-    runCase('macro ancestry through logic-bearing defines is preserved', ({ check }) => {
+    runCase('macro/define ancestry and alias lvalues are preserved', ({ check }) => {
       const sys = `#DEFINE ＠flag G[0001]
+#DEFINE ＠guard G[0002]
 #DEFINE @setflag(@n) ＠flag = @n
 #DEFINE @setbare ＠flag = 9
 #DEFINE @color F[0110]
+#DEFINE @answer 42
+#DEFINE @setcolor @color = 1
+#DEFINE @setanswer @answer = 1
+#DEFINE @propertyset @color.x = 1
 #MACRO @inner(@n) @setflag(@n)
 #MACRO @outer(@n) @inner(@n)
 #MACRO @outerbare @setbare
 #MACRO @colorset @color = 1
+#MACRO @setcolor_via @setcolor
+#MACRO @colordraw $tone(@color)
 `
       const parsed = parseInc(sys, '_CL_sys01.inc')
       const decisions = classifyEntries([parsed])
@@ -727,10 +734,18 @@ RETURN
       check(decisions.get('@inner') === true, 'macro calling the define inherits logic')
       check(decisions.get('@outer') === true, 'recursive macro ancestry inherits logic')
       check(decisions.get('@outerbare') === true, 'bare logic-define call inherits logic')
-      check(decisions.get('@colorset') === false, 'register-alias reference does not make a macro logic')
+      check(decisions.get('@colorset') === true, 'macro assignment through an alias is logic')
+      check(decisions.get('@setcolor') === true, 'executable define assignment through an alias is logic')
+      check(decisions.get('@setcolor_via') === true, 'macro calling the executable define inherits logic')
+      check(decisions.get('@setanswer') === false, 'assignment to an integer constant is not a register lvalue')
+      check(decisions.get('@propertyset') === false, 'property write is not a register lvalue')
+      check(decisions.get('@colordraw') === false, 'drawing with an alias remains presentation')
       const fixture = {
         incFiles: [{ name: '_CL_sys01.inc', source: sys }],
-        sceneFiles: [{ name: 'seen0003.ss', source: '#Z00\n@outer(7)\n@outerbare\n@colorset\nRETURN\n' }],
+        sceneFiles: [{
+          name: 'seen0003.ss',
+          source: '#Z00\n@outer(7)\n@outerbare\n@setcolor_via\n@colordraw\nIF(@color==1){ ＠guard=1 }\nRETURN\n',
+        }],
         provenance: {
           appId: '324160',
           buildId: '6751983',
@@ -749,9 +764,19 @@ RETURN
         flat.some((statement) => statement[0] === 'assign' && statement[2] === 'G1' && statement[4] === 9),
         'bare macro -> define ancestry expands to the real assignment',
       )
+      const aliasWrites = flat.filter((statement) => statement[0] === 'assign' && statement[2] === 'F110')
+      check(aliasWrites.length === 1, 'alias assignment expands to one real F110 write')
       check(
-        !flat.some((statement) => statement[0] === 'assign' && statement[2] === 'F110'),
-        'alias-backed presentation macro stays erased',
+        flat.some(
+          (statement) =>
+            statement[0] === 'if' &&
+            JSON.stringify(statement[2][0][1]) === JSON.stringify(['==', 'F110', 1]),
+        ),
+        'later guard reads the alias target so the write stays live',
+      )
+      check(
+        flat.some((statement) => statement[0] === 'assign' && statement[2] === 'G2' && statement[4] === 1),
+        'live alias assignment keeps the observed effect',
       )
     }),
   )
