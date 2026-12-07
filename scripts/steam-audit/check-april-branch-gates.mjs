@@ -8,8 +8,8 @@ import { traverse } from '../siglus/verify.mjs'
 const source = new Map()
 const scenes = new Map()
 for (const key of [
-  '0415', '0418', '0420', '0421', '0422', '0423', '0424', '0426', '0666', '2421', '2422',
-  '2423', '2424', '4418', '4420', '5421', '5422', '5423', '6418', '6420', '6421', '6423', '7100', '7500', '7600', '1004',
+  '0415', '0418', '0419', '0420', '0421', '0422', '0423', '0424', '0426', '0666', '2418', '2419', '2421', '2422',
+  '2423', '2424', '3415', '4418', '4420', '5418', '5421', '5422', '5423', '6418', '6420', '6421', '6423', '7100', '7500', '7600', '1004',
   '1005', '1006', '1008', '1009', '1428',
 ]) {
   const name = `seen${key}.ss`
@@ -255,6 +255,104 @@ reaches('0422', dispatchEntry(carry, 1), [1072, 1137], ['0422', 1072])
 assert.deepEqual([node('0422', 1072, 'farcall').scene, node('0422', 1072, 'farcall').label], ['7600', 'Z01'])
 assert.match(line('7600', 785), /^＠勝平出現=2\b/)
 
+// P19: the April 17 replay checks how meeting Kotomi, following Sunohara
+// and leaving Fuko's classroom set up the shared prerequisites.
+const foretoldLateness = '＠占いで明日は遅刻'
+const advisedMisae = '＠１５日に美佐枝にアドバイスした'
+reaches('3415', dispatchEntry(node('3415', 135, 'menu'), 1), [348, 374], ['3415', 374])
+assert.equal(line('3415', 348), `${foretoldLateness}=1`)
+const misae15 = node('0415', 2196, 'menu')
+reaches('0415', dispatchEntry(misae15, 1), [2336, 2368], ['0415', 2368])
+assert.equal(line('0415', 2336), `${advisedMisae}=1`)
+
+const helpedTomoyo = '＠１８日智代を助けた'
+const stoppedSunohara = '＠春原に智代リベンジやめさせた'
+const council = '＠１７日智代が生徒会を目指していることを知った'
+const lunchWithTomoyo = '＠２１日昼休み智代と過ごした'
+const keptTomoyo = '＠２２日智代シナリオ離脱しなかった'
+const stayedWithTomoyo = '＠２２日智代と一緒にいることにした'
+reaches('2418', dispatchEntry(node('2418', 153, 'menu'), 0), [224, 512], ['2418', 512])
+reaches('2418', dispatchEntry(node('2418', 512, 'menu'), 1), [653], ['2418', 653])
+assert.equal(line('2418', 653), '＠１８日智代勧誘される=1')
+assert.equal(line('0418', 557), 'IF(＠１８日智代勧誘される==1){')
+reaches('0418', node('0418', 557, 'if').arms[0].entry, [697], ['2418', 697])
+reaches('2418', dispatchEntry(node('2418', 697, 'menu'), 0), [1067], ['2418', 1067])
+assert.equal(line('2418', 1067), `${helpedTomoyo}=1`)
+assert.equal(line('0419', 91), `IF(${council}==1){`)
+assert.equal(node('0419', 93, 'farcall').scene, '2419')
+assert.equal(line('2419', 131), `IF(${helpedTomoyo}==1){`)
+reaches('2419', dispatchEntry(node('2419', 133, 'menu'), 0), [186], ['2419', 186])
+assert.equal(line('2419', 186), `${stoppedSunohara}=1`)
+assert.equal(line('2421', 33), `IF(${stoppedSunohara}==0){`)
+assert.equal(line('0421', 87), `IF(${council}==1){`)
+assert.equal(node('0421', 89, 'farcall').scene, '2421')
+
+const oldBuilding = node('0419', 369, 'menu')
+reaches('0419', dispatchEntry(node('0419', 340, 'menu'), 0), [365], ['0419', 365])
+const availableRooms = node('0419', 365, 'if')
+assert.equal(line('0419', 365), 'IF((＠有紀寧と会った==0)||(＠有紀寧と話をした==1)){')
+reaches('0419', availableRooms.arms[0].entry, [369, 403], ['0419', 369])
+reaches('0419', availableRooms.arms[1].entry, [369, 403], ['0419', 403])
+reaches('0419', dispatchEntry(oldBuilding, 2), [386], ['0419', 386])
+reaches('0419', node('0419', 386, 'if').arms[0].entry, [318], ['5418', 318])
+assert.equal(line('5418', 318), '＠有紀寧と会った=1')
+assert.equal(line('5418', 453), '＠有紀寧と話をした=1')
+const leaveYukine = reaches('5418', dispatchEntry(node('5418', 320, 'menu'), 0), [381, 453], ['5418', 381])
+assert.ok(!leaveYukine.includes('＠有紀寧と話をした=1'))
+assert.equal(line('4420', 1060).split(';')[0].trim(), '＠２０日ことみルート確定=1')
+reaches('4420', dispatchEntry(node('4420', 427, 'menu'), 0), [481, 1060], ['4420', 481])
+
+reaches('2421', dispatchEntry(node('2421', 346, 'menu'), 0), [405, 744], ['2421', 744])
+const stayedForLunch = reaches('2421', dispatchEntry(node('2421', 744, 'menu'), 0), [1123], ['2421', 1123])
+assert.ok(stayedForLunch.includes(`${lunchWithTomoyo}=1`))
+assert.equal(line('0422', 63), `IF(${lunchWithTomoyo}==1){`)
+reaches('0422', node('0422', 63, 'if').arms[0].entry, [57], ['2422', 57])
+for (const answer of [0, 1]) {
+  reaches('2422', dispatchEntry(node('2422', 57, 'menu'), answer), [265], ['2422', 265])
+}
+reaches('2422', dispatchEntry(node('2422', 265, 'menu'), 0), [336, 447], ['2422', 336])
+reaches('2422', dispatchEntry(node('2422', 265, 'menu'), 1), [336, 447], ['2422', 447])
+assert.equal(line('2422', 447), `${keptTomoyo}=1`)
+assert.equal(line('0422', 341), `IF(${keptTomoyo}==1){`)
+assert.deepEqual([node('0422', 343, 'farcall').scene, node('0422', 343, 'farcall').label], ['2422', 'Z02'])
+
+const prerequisites = new Map([
+  [foretoldLateness, 0], ['＠１６日演劇部を手伝う約束をした', 1],
+  [kotomiLunch, 1], ['＠２０日ことみルート確定', 0],
+  ['＠風子と出会っている', 1], ['＠１７日風子からナイフを奪った', 0],
+  ['＠有紀寧と会った', 1], ['＠有紀寧と話をした', 0], [advisedMisae, 0],
+])
+const forbiddenGate = node('0423', 619, 'if')
+const forbiddenCondition = line('0423', forbiddenGate.arms[0].line).match(/^IF\((.*)\)\{$/)[1]
+const declarations = fs.readFileSync(path.join(process.env.CLANNAD_SS_DIR, '_CL_sys01.inc'), 'utf8')
+const flagIds = new Map([...declarations.matchAll(/^#DEFINE\s+(＠[^\s]+)\s+F\[(\d+)\]/gm)]
+  .map(([, name, number]) => [name, Number(number)]))
+const englishCondition = forbiddenCondition.replace(/＠[^()=!&|]+/g, (flag) => {
+  assert.ok(flagIds.has(flag), flag)
+  return `intF[${flagIds.get(flag)}]`
+})
+const englishApril23 = fs.readFileSync(path.join(auditDir, 'english/SEEN0423.org'), 'utf8').split(/\r?\n/)
+assert.equal(englishApril23[1580].replace(/\s+/g, ''), `goto_unless(${englishCondition})@45`)
+
+function canSeeInvitation(flags) {
+  const expression = forbiddenCondition.replace(/(＠[^()=!&|]+)==([01])/g, (_, flag, required) => {
+    assert.ok(flags.has(flag), flag)
+    return flags.get(flag) === Number(required) ? '1' : '0'
+  })
+  assert.match(expression, /^[01()&|]+$/)
+  return Boolean(Function(`return ${expression}`)())
+}
+for (const remains of [0, 1]) {
+  const flags = new Map([...prerequisites, [lunchWithTomoyo, 1], [keptTomoyo, remains], [stayedWithTomoyo, 0]])
+  assert.ok(canSeeInvitation(flags))
+  for (const [flag, value] of prerequisites) {
+    assert.ok(!canSeeInvitation(new Map(flags).set(flag, 1 - value)), flag)
+  }
+}
+assert.ok(!canSeeInvitation(new Map([...prerequisites, [lunchWithTomoyo, 0], [keptTomoyo, 0], [stayedWithTomoyo, 0]])))
+assert.ok(!canSeeInvitation(new Map([...prerequisites, [lunchWithTomoyo, 1], [keptTomoyo, 1], [stayedWithTomoyo, 1]])))
+reaches('0423', forbiddenGate.arms[0].entry, [621, 639], ['0423', 621])
+reaches('0423', forbiddenGate.after, [621, 639], ['0423', 639])
 const forbidden = node('0423', 621, 'menu')
 reaches('0423', dispatchEntry(forbidden, 0), [568, 639], ['0666', 568])
 reaches('0423', dispatchEntry(forbidden, 1), [568, 639], ['0423', 639])
@@ -306,12 +404,11 @@ reaches('5423', spellGate.after, [51, 438], ['5423', 438])
 
 // Staying with Tomoyo bypasses the common lunch and Mei's phone call. In
 // Tomoyo's scene, knowledge of Nagisa's plans unlocks the excuse menu.
-const staysWithTomoyo = '＠２２日智代と一緒にいることにした'
 for (const [index, end] of [[0, 1837], [1, 1595]]) {
   const writes = reaches('2422', dispatchEntry(node('2422', 1395, 'menu'), index), [1595, 1837], ['2422', end])
-  assert.equal(writes.includes(`${staysWithTomoyo}=1`), index === 0)
+  assert.equal(writes.includes(`${stayedWithTomoyo}=1`), index === 0)
 }
-for (const at of [579, 849]) assert.equal(line('0423', at), `IF(${staysWithTomoyo}==1){`)
+for (const at of [579, 849]) assert.equal(line('0423', at), `IF(${stayedWithTomoyo}==1){`)
 assert.equal(node('0423', 588, 'goto').label, 'GOGO')
 assert.equal(node('0423', 853, 'goto').label, 'OWARI')
 const dramaClub = '＠渚が演劇部志望だと知る'
