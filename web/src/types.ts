@@ -21,6 +21,8 @@ export type GraphNode = {
   routeBadges: { side: string; key: string; label: string; effect: string }[]
   jumps: (PageJump & { target: { sectionId: string; nodeId: string; page: number } })[]
   conditionRef?: { sectionId: string; nodeId: string }
+  choiceRef?: { sectionId: string; nodeId: string }
+  includesSkipped?: boolean
   terminal?: boolean
   comment?: {
     number: string

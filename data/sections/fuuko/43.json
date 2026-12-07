@@ -104,7 +104,12 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_18_0"
+      },
+      "includesSkipped": true
     },
     {
       "id": "p43_box_4_1",
@@ -118,7 +123,11 @@
       },
       "page": 43,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_18_1"
+      }
     },
     {
       "id": "p43_box_5_0",
@@ -878,7 +887,11 @@
       },
       "page": 45,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p45_box_2_0"
+      }
     },
     {
       "id": "p45_box_6_1",
@@ -892,7 +905,11 @@
       },
       "page": 45,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p45_box_2_1"
+      }
     },
     {
       "id": "p45_box_7_0",

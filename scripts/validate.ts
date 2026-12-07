@@ -301,6 +301,39 @@ for (const [sectionId, section] of sections) {
         check(!!target, `conditionRef to unknown node ${conditionRef.nodeId} in ${conditionRef.sectionId}`)
       }
     }
+    if (node.includesSkipped !== undefined) {
+      check(node.includesSkipped === true, `includesSkipped must be true on ${node.id}`)
+      check(!!node.choiceRef, `includesSkipped requires a choiceRef on ${node.id}`)
+    }
+    if (node.choiceRef) {
+      const parents = (section.edges || [])
+        .filter((edge) => edge.to === node.id)
+        .map((edge) => edge.from)
+      check(
+        parents.length > 0 &&
+          parents.every((id) => section.nodes.find((item) => item.id === id)?.kind === 'condition'),
+        `choiceRef on non-condition-branch node ${node.id}`,
+      )
+      const targetSection = sections.get(node.choiceRef.sectionId)
+      check(
+        !!targetSection,
+        `choiceRef to unknown section ${node.choiceRef.sectionId} from ${node.id}`,
+      )
+      if (targetSection) {
+        const target = targetSection.nodes.find((item) => item.id === node.choiceRef!.nodeId)
+        check(
+          !!target,
+          `choiceRef to unknown node ${node.choiceRef.nodeId} in ${node.choiceRef.sectionId}`,
+        )
+        if (target) {
+          check(
+            target.kind === 'option' || target.kind === 'selection',
+            `choiceRef target must be a choice node, got ${target.kind} ${target.id}`,
+          )
+          check(target.id !== node.id, `choiceRef self-reference on ${node.id}`)
+        }
+      }
+    }
   }
   const externalJumps = (
     section as NeutralSection & {
@@ -685,10 +718,16 @@ if (localePresent) {
     return values
   }
   const referenced = new Set<string>()
+  const choiceRefNodes: Array<{ node: NeutralNode; target: NeutralNode | undefined }> = []
   for (const section of sections.values()) {
     referenced.add(section.titleId)
     for (const node of section.nodes) {
-      referenced.add(node.textId)
+      if (node.choiceRef) {
+        const target = sections
+          .get(node.choiceRef.sectionId)
+          ?.nodes.find((item) => item.id === node.choiceRef!.nodeId)
+        choiceRefNodes.push({ node, target })
+      } else referenced.add(node.textId)
       for (const id of node.asideNoteIds) referenced.add(id)
       for (const badge of node.routeBadges) referenced.add(badge.labelId)
       if (node.comment) {
@@ -720,6 +759,46 @@ if (localePresent) {
     }
     localeKeys[lang] = new Set(Object.keys(map))
     values[lang] = map
+  }
+  const nodeIndices: Record<string, Record<string, { sectionId: string; text: string }>> = {}
+  for (const lang of LANGS) {
+    const file = 'data/locales/' + lang + '/node-index.json'
+    check(fs.existsSync(path.join(ROOT, file)), `missing node index ${lang} ${file}`)
+    nodeIndices[lang] = fs.existsSync(path.join(ROOT, file))
+      ? readJson<Record<string, { sectionId: string; text: string }>>(file)
+      : {}
+  }
+  for (const { node, target } of choiceRefNodes) {
+    for (const lang of LANGS) {
+      check(
+        !localeKeys[lang].has(node.textId),
+        `choiceRef node ${node.id} still has duplicate ${lang} text key ${node.textId}`,
+      )
+      const canonical = target ? values[lang][target.textId] : undefined
+      check(
+        typeof canonical === 'string' && canonical.length > 0,
+        `choiceRef target ${node.choiceRef?.sectionId}/${node.choiceRef?.nodeId} has no ${lang} text`,
+      )
+      const indexed = nodeIndices[lang][node.id]
+      const targetIndexed = node.choiceRef
+        ? nodeIndices[lang][node.choiceRef.nodeId]
+        : undefined
+      check(!!indexed, `node index ${lang} missing choiceRef node ${node.id}`)
+      check(
+        !!targetIndexed,
+        `node index ${lang} missing choiceRef target ${node.choiceRef?.nodeId}`,
+      )
+      if (indexed && targetIndexed)
+        check(
+          indexed.text === targetIndexed.text,
+          `node index ${lang} text for ${node.id} still copies a stale canonical ${node.choiceRef?.nodeId}`,
+        )
+      if (targetIndexed && typeof canonical === 'string')
+        check(
+          targetIndexed.text === canonical,
+          `node index ${lang} text for ${node.choiceRef?.nodeId} does not match its locale source`,
+        )
+    }
   }
   for (const key of referenced) {
     for (const lang of LANGS) {

@@ -228,6 +228,9 @@ export function Chart({
       const eventLabels = (nodeEvents.get(node.id) ?? []).map(
         (mark) => '★ ' + coreValue(lang, 'event.' + mark + '.label', mark),
       )
+      const skippedLabel = node.includesSkipped
+        ? '○ ' + m.ui_includes_skipped({}, { locale: lang })
+        : ''
       const asides = node.asideNotes ?? []
       const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
       const showComment = hasRemainingCommentBody(
@@ -243,7 +246,13 @@ export function Chart({
           : []),
         ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jumpLabel(jump))),
       ]
-      return { meta: '', title: textOf(node), badges: [...badges, ...eventLabels], asides, actions }
+      return {
+        meta: '',
+        title: textOf(node),
+        badges: [...badges, ...eventLabels, ...(skippedLabel ? [skippedLabel] : [])],
+        asides,
+        actions,
+      }
     },
     [lang, textOf, jumpLabel, conditionRefLabel, nodeEvents, attribution],
   )
@@ -493,6 +502,7 @@ export function Chart({
                   conditionBranch={conditionBranchIds.has(node.id)}
                   eventReturn={eventReturnIds.has(node.id)}
                   dateExit={isDateExit}
+                  includesSkipped={node.includesSkipped}
                   visited={isVisited}
                   met={isMet}
                   focused={focus === node.id}

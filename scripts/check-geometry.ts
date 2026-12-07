@@ -375,13 +375,18 @@ function cardContent(values: Record<string, string>): (node: GraphNode) => CardC
     return {
       meta: meta + (node.boardId ? ' · ' + (board || node.boardId) : ''),
       title: node.text,
-      badges: (node.routeBadges ?? []).map((badge) => {
-        const effect =
-          badge.effect === 'enter' ? values['ui.enter'] ?? 'enter'
-            : badge.effect === 'exit' ? values['ui.exit'] ?? 'exit'
-              : values['ui.untrigger'] ?? 'untrigger'
-        return effect + (badge.label && badge.label !== effect ? ' · ' + badge.label : '')
-      }),
+      badges: [
+        ...(node.routeBadges ?? []).map((badge) => {
+          const effect =
+            badge.effect === 'enter' ? values['ui.enter'] ?? 'enter'
+              : badge.effect === 'exit' ? values['ui.exit'] ?? 'exit'
+                : values['ui.untrigger'] ?? 'untrigger'
+          return effect + (badge.label && badge.label !== effect ? ' · ' + badge.label : '')
+        }),
+        ...(node.includesSkipped
+          ? ['○ ' + (values['ui_includes_skipped'] ?? 'incl. skipped')]
+          : []),
+      ],
       asides: node.asideNotes ?? [],
       actions: [
         ...(node.comment ? [values['ui.noteShort'] ?? 'note ' + node.comment.number] : []),
@@ -391,7 +396,11 @@ function cardContent(values: Record<string, string>): (node: GraphNode) => CardC
   }
 }
 
-function localize(section: NeutralSection, values: Record<string, string>): Section {
+function localize(
+  section: NeutralSection,
+  values: Record<string, string>,
+  nodeTexts: Record<string, { text: string }> = {},
+): Section {
   const get = (id: string, fallback = ''): string => values[id] ?? fallback
   const subgraphLabel = new Map(
     section.subgraphs.map((subgraph) => [subgraph.boardId, get(subgraph.labelId)]),
@@ -401,7 +410,7 @@ function localize(section: NeutralSection, values: Record<string, string>): Sect
     title: get(section.titleId, section.sectionId),
     nodes: section.nodes.map((node) => ({
       ...node,
-      text: get(node.textId),
+      text: get(node.textId) || nodeTexts[node.id]?.text || '',
       asideNotes: node.asideNoteIds.map((id) => get(id)).filter(Boolean),
       routeBadges: node.routeBadges.map((badge) => ({ ...badge, label: get(badge.labelId) })),
       boardLabel: node.boardId ? subgraphLabel.get(node.boardId) : undefined,
@@ -426,6 +435,33 @@ function localize(section: NeutralSection, values: Record<string, string>): Sect
 }
 
 const ids = sectionIds()
+const choiceTargets = new Map<string, string>()
+for (const sectionId of ids) {
+  const neutral = readJson<NeutralSection>('data/sections/' + sectionId + '.json')
+  for (const node of neutral.nodes) if (node.choiceRef) choiceTargets.set(node.id, node.choiceRef.nodeId)
+}
+// Linked branch cards keep no local text key. Their canonical label is the
+// referenced choice's active-locale node-index entry, the same lookup the app
+// renders.
+const nodeTexts = new Map(
+  LANGS.map((lang) => {
+    const index = readJson<Record<string, { sectionId: string; text: string }>>(
+      'data/locales/' + lang + '/node-index.json',
+    )
+    return [
+      lang,
+      Object.fromEntries([...choiceTargets].map(([id, target]) => [id, index[target]])),
+    ]
+  }),
+)
+const messages = new Map(
+  LANGS.map((lang) => [
+    lang,
+    readJson<Record<string, string>>(
+      'web/messages/' + (lang === 'zh' ? 'zh-CN' : lang) + '.json',
+    ),
+  ]),
+)
 const timings: number[] = []
 for (const sectionId of ids) {
   const neutral = readJson<NeutralSection>('data/sections/' + sectionId + '.json')
@@ -436,8 +472,12 @@ for (const sectionId of ids) {
     const core = readJson<{ values: Record<string, string> }>(
       'data/locales/' + lang + '/core.json',
     ).values
-    const section = localize(neutral, { ...core, ...values })
-    const contentOf = cardContent({ ...core, ...values })
+    const section = localize(neutral, { ...core, ...values }, nodeTexts.get(lang) ?? {})
+    const contentOf = cardContent({
+      ...core,
+      ...values,
+      ...messages.get(lang),
+    })
     const label = sectionId + ' [' + lang + ']'
     const started = performance.now()
     let layout

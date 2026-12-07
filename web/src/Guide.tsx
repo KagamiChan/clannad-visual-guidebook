@@ -919,6 +919,14 @@ export function Guide({
                     </button>
                   </div>
                 )}
+                {n?.includesSkipped && (
+                  <div className="mb-2.5">
+                    <Badge variant="untrigger" title={m.ui_includes_skipped({}, { locale: lang })}>
+                      <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
+                      <span>{m.ui_includes_skipped({}, { locale: lang })}</span>
+                    </Badge>
+                  </div>
+                )}
                 {!!n.routeBadges?.length && (
                   <div className="mb-2.5 flex flex-wrap gap-1.5">
                     {n.routeBadges.map((badge, badgeIndex) => {
