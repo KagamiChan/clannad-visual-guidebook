@@ -133,6 +133,20 @@
       "asideNoteIds": []
     },
     {
+      "id": "p38_yoshino_offer_skipped",
+      "kind": "selection",
+      "textId": "node.p38_yoshino_offer_skipped.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 38,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
       "id": "p38_box_6_0",
       "kind": "selection",
       "textId": "node.p38_box_6_0.text",
@@ -226,6 +240,18 @@
       "id": "p38_box_4_0-p38_box_5_1",
       "from": "p38_box_4_0",
       "to": "p38_box_5_1",
+      "source": "direct"
+    },
+    {
+      "id": "p38_box_4_0-p38_yoshino_offer_skipped",
+      "from": "p38_box_4_0",
+      "to": "p38_yoshino_offer_skipped",
+      "source": "direct"
+    },
+    {
+      "id": "p38_yoshino_offer_skipped-p38_box_8_0",
+      "from": "p38_yoshino_offer_skipped",
+      "to": "p38_box_8_0",
       "source": "direct"
     },
     {

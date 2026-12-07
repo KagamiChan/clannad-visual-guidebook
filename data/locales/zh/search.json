@@ -7076,11 +7076,19 @@
     },
     {
       "sectionId": "kappei/37",
-      "nodeId": "p37_box_12_0",
-      "text": "胜平“光”获得",
+      "nodeId": "p37_yoshino_offer_skipped",
+      "text": "没出现帮忙选项",
       "sectionTitle": "4月25日～胜平",
       "routeLabel": "柊　胜平",
-      "haystack": "胜平“光”获得 4月25日～胜平 柊　胜平 选项"
+      "haystack": "没出现帮忙选项 4月25日～胜平 柊　胜平 剧情分支"
+    },
+    {
+      "sectionId": "kappei/37",
+      "nodeId": "p37_box_12_0",
+      "text": "首次通关时获得胜平的光玉",
+      "sectionTitle": "4月25日～胜平",
+      "routeLabel": "柊　胜平",
+      "haystack": "首次通关时获得胜平的光玉 4月25日～胜平 柊　胜平 选项"
     },
     {
       "sectionId": "kappei/37",
@@ -7749,10 +7757,10 @@
     {
       "sectionId": "kotomi/40",
       "nodeId": "p42_box_22_0",
-      "text": "琴美“光”获得",
+      "text": "首次通关时获得琴美的光玉",
       "sectionTitle": "4月20日～琴美",
       "routeLabel": "一之濑 琴美",
-      "haystack": "琴美“光”获得 4月20日～琴美 一之濑 琴美 选项"
+      "haystack": "首次通关时获得琴美的光玉 4月20日～琴美 一之濑 琴美 选项"
     },
     {
       "sectionId": "kotomi/40",
@@ -13964,6 +13972,14 @@
     },
     {
       "sectionId": "sunohara/38",
+      "nodeId": "p38_yoshino_offer_skipped",
+      "text": "没出现帮忙选项",
+      "sectionTitle": "4月24日～芽衣",
+      "routeLabel": "春原  阳平/春原 芽衣",
+      "haystack": "没出现帮忙选项 4月24日～芽衣 春原  阳平/春原 芽衣 剧情分支"
+    },
+    {
+      "sectionId": "sunohara/38",
       "nodeId": "p38_box_6_0",
       "text": "憧憬芳野的芽衣",
       "sectionTitle": "4月24日～芽衣",
@@ -13989,10 +14005,10 @@
     {
       "sectionId": "sunohara/38",
       "nodeId": "p38_box_8_0",
-      "text": "春原兄妹“光”获得",
+      "text": "首次通关时获得春原兄妹的光玉",
       "sectionTitle": "4月24日～芽衣",
       "routeLabel": "春原  阳平/春原 芽衣",
-      "haystack": "春原兄妹“光”获得 4月24日～芽衣 春原  阳平/春原 芽衣 选项"
+      "haystack": "首次通关时获得春原兄妹的光玉 4月24日～芽衣 春原  阳平/春原 芽衣 选项"
     },
     {
       "sectionId": "sunohara/38",
@@ -14637,10 +14653,10 @@
     {
       "sectionId": "yukine/31",
       "nodeId": "p31_box_12_0",
-      "text": "有纪宁“光”获得",
+      "text": "首次通关时获得有纪宁的光玉",
       "sectionTitle": "4月24日～有纪宁",
       "routeLabel": "宫泽 有纪宁",
-      "haystack": "有纪宁“光”获得 4月24日～有纪宁 宫泽 有纪宁 选项"
+      "haystack": "首次通关时获得有纪宁的光玉 4月24日～有纪宁 宫泽 有纪宁 选项"
     },
     {
       "sectionId": "yukine/31",

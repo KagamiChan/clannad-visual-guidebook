@@ -7076,11 +7076,19 @@
     },
     {
       "sectionId": "kappei/37",
-      "nodeId": "p37_box_12_0",
-      "text": "Obtain Kappei’s light",
+      "nodeId": "p37_yoshino_offer_skipped",
+      "text": "The offer never appeared",
       "sectionTitle": "From April 25 to Kappei’s route",
       "routeLabel": "Kappei Hiiragi",
-      "haystack": "obtain kappei’s light from april 25 to kappei’s route kappei hiiragi choice"
+      "haystack": "the offer never appeared from april 25 to kappei’s route kappei hiiragi branch"
+    },
+    {
+      "sectionId": "kappei/37",
+      "nodeId": "p37_box_12_0",
+      "text": "Obtain Kappei’s light on the first clear",
+      "sectionTitle": "From April 25 to Kappei’s route",
+      "routeLabel": "Kappei Hiiragi",
+      "haystack": "obtain kappei’s light on the first clear from april 25 to kappei’s route kappei hiiragi choice"
     },
     {
       "sectionId": "kappei/37",
@@ -7749,10 +7757,10 @@
     {
       "sectionId": "kotomi/40",
       "nodeId": "p42_box_22_0",
-      "text": "Obtain Kotomi’s light",
+      "text": "Obtain Kotomi’s light on the first clear",
       "sectionTitle": "April 20th~Kotomi",
       "routeLabel": "Kotomi Ichinose",
-      "haystack": "obtain kotomi’s light april 20th~kotomi kotomi ichinose choice"
+      "haystack": "obtain kotomi’s light on the first clear april 20th~kotomi kotomi ichinose choice"
     },
     {
       "sectionId": "kotomi/40",
@@ -13964,6 +13972,14 @@
     },
     {
       "sectionId": "sunohara/38",
+      "nodeId": "p38_yoshino_offer_skipped",
+      "text": "The offer never appeared",
+      "sectionTitle": "April 24 through Mei's visit",
+      "routeLabel": "Youhei Sunohara / Mei Sunohara",
+      "haystack": "the offer never appeared april 24 through mei's visit youhei sunohara / mei sunohara branch"
+    },
+    {
+      "sectionId": "sunohara/38",
       "nodeId": "p38_box_6_0",
       "text": "Mei looks up to Yoshino",
       "sectionTitle": "April 24 through Mei's visit",
@@ -13989,10 +14005,10 @@
     {
       "sectionId": "sunohara/38",
       "nodeId": "p38_box_8_0",
-      "text": "Obtain the Sunohara siblings’ light",
+      "text": "Obtain the Sunohara siblings’ light on the first clear",
       "sectionTitle": "April 24 through Mei's visit",
       "routeLabel": "Youhei Sunohara / Mei Sunohara",
-      "haystack": "obtain the sunohara siblings’ light april 24 through mei's visit youhei sunohara / mei sunohara choice"
+      "haystack": "obtain the sunohara siblings’ light on the first clear april 24 through mei's visit youhei sunohara / mei sunohara choice"
     },
     {
       "sectionId": "sunohara/38",
@@ -14637,10 +14653,10 @@
     {
       "sectionId": "yukine/31",
       "nodeId": "p31_box_12_0",
-      "text": "Obtain Yukine’s light",
+      "text": "Obtain Yukine’s light on the first clear",
       "sectionTitle": "From April 24 to Yukine’s route",
       "routeLabel": "Yukine Miyazawa",
-      "haystack": "obtain yukine’s light from april 24 to yukine’s route yukine miyazawa choice"
+      "haystack": "obtain yukine’s light on the first clear from april 24 to yukine’s route yukine miyazawa choice"
     },
     {
       "sectionId": "yukine/31",

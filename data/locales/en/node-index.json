@@ -3521,7 +3521,7 @@
   },
   "p37_box_12_0": {
     "sectionId": "kappei/37",
-    "text": "Obtain Kappei’s light"
+    "text": "Obtain Kappei’s light on the first clear"
   },
   "p37_box_13_0": {
     "sectionId": "kappei/37",
@@ -3857,7 +3857,7 @@
   },
   "p42_box_22_0": {
     "sectionId": "kotomi/40",
-    "text": "Obtain Kotomi’s light"
+    "text": "Obtain Kotomi’s light on the first clear"
   },
   "p42_box_23_0": {
     "sectionId": "kotomi/40",
@@ -6977,7 +6977,7 @@
   },
   "p38_box_8_0": {
     "sectionId": "sunohara/38",
-    "text": "Obtain the Sunohara siblings’ light"
+    "text": "Obtain the Sunohara siblings’ light on the first clear"
   },
   "p38_box_9_0": {
     "sectionId": "sunohara/38",
@@ -7301,7 +7301,7 @@
   },
   "p31_box_12_0": {
     "sectionId": "yukine/31",
-    "text": "Obtain Yukine’s light"
+    "text": "Obtain Yukine’s light on the first clear"
   },
   "p31_box_13_0": {
     "sectionId": "yukine/31",
@@ -7386,5 +7386,13 @@
   "p64_yoshino_radio": {
     "sectionId": "after-story/62",
     "text": "Cleared the Ushio route without buying the CD: radio scene only"
+  },
+  "p37_yoshino_offer_skipped": {
+    "sectionId": "kappei/37",
+    "text": "The offer never appeared"
+  },
+  "p38_yoshino_offer_skipped": {
+    "sectionId": "sunohara/38",
+    "text": "The offer never appeared"
   }
 }

@@ -226,18 +226,24 @@ function parseBlockOpen(line, closeIndex) {
 
 function assignmentOf(line) {
   const m = line.match(
-    /^\s*(__J\d+__|[A-Za-z_$][A-Za-z0-9_$]*(?:\[[^\]]*\])?)\s*=\s*([^=].*)$/,
+    /^\s*(__J\d+__|[A-Za-z_$][A-Za-z0-9_$]*(?:\[[^\]]*\])?)\s*([+-]?=)\s*([^=].*)$/,
   )
   if (!m) return null
-  const rhs = m[2].trim()
+  const [, variable, operator, operand] = m
+  const rhs = operand.split(/;|\/\//, 1)[0].trim()
   if (!rhs || /^(=|~=)/.test(rhs)) return null
   const numeric = rhs.match(/^(-?\d+)\s*$/)
-  if (numeric) return { var: m[1], op: 'set', value: Number(numeric[1]) }
+  if (numeric) {
+    const op = { '=': 'set', '+=': 'add', '-=': 'sub' }[operator]
+    return { var: variable, op, value: Number(numeric[1]) }
+  }
   const delta = rhs.match(
     /^(__J\d+__|[A-Za-z_$][A-Za-z0-9_$]*(?:\[[^\]]*\])?)\s*([+-])\s*(\d+)\s*$/,
   )
-  if (delta) return { var: m[1], op: delta[2] === '+' ? 'add' : 'sub', value: Number(delta[3]) }
-  return { var: m[1], op: 'expr', value: null }
+  if (operator === '=' && delta?.[1] === variable) {
+    return { var: variable, op: delta[2] === '+' ? 'add' : 'sub', value: Number(delta[3]) }
+  }
+  return { var: variable, op: 'expr', value: null }
 }
 
 function parseInlineBody(text, lineNo) {

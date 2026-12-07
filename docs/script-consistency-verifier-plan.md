@@ -68,7 +68,7 @@ Support only the constructs required to witness menus, branch dispatch, scene tr
   - `#LABEL`, `GOTO #LABEL`, `GOSUB #LABEL`, `RETURN`
   - `JUMP(seenXXXX)` / `FARCALL(seenXXXX[, NN])`, where `NN` is the numeric label index (for example `00` → `#Z00`). The reviewed Build `6751983` corpus contains 93 numeric `FARCALL` calls and no `FARCALL(seenXXXX, #Zxx)` form.
 - **Explicit Outcome Effects**:
-  - Direct variable assignments (`＠var = const`, `＠var = ＠var ± const`) when needed as distinguishing outcome witnesses (e.g., verified Build `6751983` `seen1503.ss` teacher role flags `＠渚が先生役`, `＠朋也が先生役`, `＠春原が先生役` read at line 1475).
+  - Direct variable assignments (`＠var = const`, `＠var = ＠var ± const`, `＠var += const`, `＠var -= const`) when needed as distinguishing outcome witnesses. Build `6751983` uses direct writes for the teacher roles in `seen1503.ss` and compound increments for Kotomi’s affection in `seen4505.ss:300`.
 - **Verified vs. Illustrative References**:
   - Verified Build `6751983` witnesses cited in this plan: `seen6801.ss:5055` (`IF(＠光==13) { JUMP(seen6803) }`), `seen0555.ss` (`#START`/`#END` retry), `seen1002.ss`–`seen1009.ss` (`SELBTN` skill menus), and `seen1503.ss` (teacher role flags at line 1475).
   - Any other scene, label, or branch reference mentioned in rule descriptions is illustrative unless verified against Build `6751983` during execution.

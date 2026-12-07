@@ -3521,7 +3521,7 @@
   },
   "p37_box_12_0": {
     "sectionId": "kappei/37",
-    "text": "勝平の「光」を獲得"
+    "text": "初回クリア時に勝平の光の玉を入手"
   },
   "p37_box_13_0": {
     "sectionId": "kappei/37",
@@ -3857,7 +3857,7 @@
   },
   "p42_box_22_0": {
     "sectionId": "kotomi/40",
-    "text": "ことみの「光」を入手"
+    "text": "初回クリア時にことみの光の玉を入手"
   },
   "p42_box_23_0": {
     "sectionId": "kotomi/40",
@@ -6977,7 +6977,7 @@
   },
   "p38_box_8_0": {
     "sectionId": "sunohara/38",
-    "text": "春原兄妹の「光」を入手"
+    "text": "初回クリア時に春原兄妹の光の玉を入手"
   },
   "p38_box_9_0": {
     "sectionId": "sunohara/38",
@@ -7301,7 +7301,7 @@
   },
   "p31_box_12_0": {
     "sectionId": "yukine/31",
-    "text": "有紀寧の「光」を獲得"
+    "text": "初回クリア時に有紀寧の光の玉を入手"
   },
   "p31_box_13_0": {
     "sectionId": "yukine/31",
@@ -7386,5 +7386,13 @@
   "p64_yoshino_radio": {
     "sectionId": "after-story/62",
     "text": "CD未購入で子育て編クリア済み：ラジオの場面のみ"
+  },
+  "p37_yoshino_offer_skipped": {
+    "sectionId": "kappei/37",
+    "text": "手伝いを頼まれなかった"
+  },
+  "p38_yoshino_offer_skipped": {
+    "sectionId": "sunohara/38",
+    "text": "手伝いを頼まれなかった"
   }
 }

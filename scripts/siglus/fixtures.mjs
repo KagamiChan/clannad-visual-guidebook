@@ -1163,6 +1163,25 @@ ELSEIF(idx==1){
   return { name: 'title-menu termination before following menu', failures, result }
 }
 
+function fixtureAssignments() {
+  const failures = []
+  const scenes = scenesFrom({
+    'seen0101.ss': `#IN
+score=4
+score+=1 ;; first point
+score=score+1
+score-=1 // penalty
+score=other+1
+RETURN`,
+  })
+  const { cfg } = scenes.get('0101')
+  const result = traverse({ scenes }, '0101', cfg.entryId)
+  const assignments = result.assignments.map(({ assignment }) => [assignment.var, assignment.op, assignment.value])
+  const expected = [['score', 'set', 4], ['score', 'add', 1], ['score', 'add', 1], ['score', 'sub', 1], ['score', 'expr', null]]
+  check(failures, JSON.stringify(assignments) === JSON.stringify(expected), 'expected literal and self-relative assignments')
+  return { name: 'literal counter assignments and inline comments', failures }
+}
+
 export function runFixtureSuite() {
   const cases = [
     fixtureNormalMenu(),
@@ -1180,6 +1199,7 @@ export function runFixtureSuite() {
     fixtureMissingSiteAccounting(),
     fixturePlainSelMenu(),
     fixtureTitleMenuTermination(),
+    fixtureAssignments(),
     endingMergeCase('compatible'),
     endingMergeCase('incompatible'),
     endingMergeCase('contradictory'),

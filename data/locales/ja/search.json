@@ -7076,11 +7076,19 @@
     },
     {
       "sectionId": "kappei/37",
-      "nodeId": "p37_box_12_0",
-      "text": "勝平の「光」を獲得",
+      "nodeId": "p37_yoshino_offer_skipped",
+      "text": "手伝いを頼まれなかった",
       "sectionTitle": "4月25日～勝平ルート",
       "routeLabel": "柊 勝平",
-      "haystack": "勝平の「光」を獲得 4月25日～勝平ルート 柊 勝平 選択肢"
+      "haystack": "手伝いを頼まれなかった 4月25日～勝平ルート 柊 勝平 分岐"
+    },
+    {
+      "sectionId": "kappei/37",
+      "nodeId": "p37_box_12_0",
+      "text": "初回クリア時に勝平の光の玉を入手",
+      "sectionTitle": "4月25日～勝平ルート",
+      "routeLabel": "柊 勝平",
+      "haystack": "初回クリア時に勝平の光の玉を入手 4月25日～勝平ルート 柊 勝平 選択肢"
     },
     {
       "sectionId": "kappei/37",
@@ -7749,10 +7757,10 @@
     {
       "sectionId": "kotomi/40",
       "nodeId": "p42_box_22_0",
-      "text": "ことみの「光」を入手",
+      "text": "初回クリア時にことみの光の玉を入手",
       "sectionTitle": "4月20日～琴美",
       "routeLabel": "一ノ瀬ことみ",
-      "haystack": "ことみの「光」を入手 4月20日～琴美 一ノ瀬ことみ 選択肢"
+      "haystack": "初回クリア時にことみの光の玉を入手 4月20日～琴美 一ノ瀬ことみ 選択肢"
     },
     {
       "sectionId": "kotomi/40",
@@ -13964,6 +13972,14 @@
     },
     {
       "sectionId": "sunohara/38",
+      "nodeId": "p38_yoshino_offer_skipped",
+      "text": "手伝いを頼まれなかった",
+      "sectionTitle": "4月24日～芽衣",
+      "routeLabel": "春原陽平／春原芽衣",
+      "haystack": "手伝いを頼まれなかった 4月24日～芽衣 春原陽平／春原芽衣 分岐"
+    },
+    {
+      "sectionId": "sunohara/38",
       "nodeId": "p38_box_6_0",
       "text": "芳野に憧れる芽衣",
       "sectionTitle": "4月24日～芽衣",
@@ -13989,10 +14005,10 @@
     {
       "sectionId": "sunohara/38",
       "nodeId": "p38_box_8_0",
-      "text": "春原兄妹の「光」を入手",
+      "text": "初回クリア時に春原兄妹の光の玉を入手",
       "sectionTitle": "4月24日～芽衣",
       "routeLabel": "春原陽平／春原芽衣",
-      "haystack": "春原兄妹の「光」を入手 4月24日～芽衣 春原陽平／春原芽衣 選択肢"
+      "haystack": "初回クリア時に春原兄妹の光の玉を入手 4月24日～芽衣 春原陽平／春原芽衣 選択肢"
     },
     {
       "sectionId": "sunohara/38",
@@ -14637,10 +14653,10 @@
     {
       "sectionId": "yukine/31",
       "nodeId": "p31_box_12_0",
-      "text": "有紀寧の「光」を獲得",
+      "text": "初回クリア時に有紀寧の光の玉を入手",
       "sectionTitle": "4月24日～有紀寧ルート",
       "routeLabel": "宮沢有紀寧",
-      "haystack": "有紀寧の「光」を獲得 4月24日～有紀寧ルート 宮沢有紀寧 選択肢"
+      "haystack": "初回クリア時に有紀寧の光の玉を入手 4月24日～有紀寧ルート 宮沢有紀寧 選択肢"
     },
     {
       "sectionId": "yukine/31",
