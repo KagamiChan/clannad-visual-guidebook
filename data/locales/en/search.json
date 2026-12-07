@@ -9077,10 +9077,10 @@
     {
       "sectionId": "public/10",
       "nodeId": "p10_box_10_0",
-      "text": "18th: had lunch with Kotomi",
+      "text": "Did you have lunch with Kotomi on April 18?",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "18th: had lunch with kotomi april 19 common route condition  requires that on the 18th, at  kotomi’s invitation and the promise to furukawa  choose  start eating with kotomi , or if no choice appeared but you ate lunch with kotomi (on the 18th you were on neither nagisa’s nor fuko’s route, meaning that on the 16th, at  furukawa restarts the drama club  make her do it alone  or the choice never appeared, at  look for sunohara  and  tomoya’s thoughts  choose, respectively,  the library  i can't leave her alone , you get the scene where tomoya eats lunch with kotomi). all other cases count as no."
+      "haystack": "did you have lunch with kotomi on april 18? april 19 common route condition choose yes if you saw the lunch scene. it follows “ start eating with kotomi ” when that choice appears. if you reached kotomi’s lunch scene without promising to help nagisa, lunch starts automatically."
     },
     {
       "sectionId": "public/10",
@@ -9181,50 +9181,50 @@
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_0_1",
-      "text": "18th: Finding a place to nap while skipping class",
+      "text": "Did you meet Yukine on April 18?",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "18th: finding a place to nap while skipping class april 19 common route condition"
+      "haystack": "did you meet yukine on april 18? april 19 common route condition"
     },
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_1_0",
-      "text": "Return to the classroom after all",
+      "text": "No",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "return to the classroom after all april 19 common route branch not triggered"
+      "haystack": "no april 19 common route branch"
     },
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_1_1",
-      "text": "Go there to sleep",
+      "text": "Yes",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "go there to sleep april 19 common route branch"
+      "haystack": "yes april 19 common route branch"
     },
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_2_0",
-      "text": "18th: The girl who enters the reference room after class",
+      "text": "Did you stay to talk to Yukine on April 18?",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "18th: the girl who enters the reference room after class april 19 common route condition"
+      "haystack": "did you stay to talk to yukine on april 18? april 19 common route condition"
     },
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_3_0",
-      "text": "Talk to her a bit more",
+      "text": "Yes",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "talk to her a bit more april 19 common route branch"
+      "haystack": "yes april 19 common route branch"
     },
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_3_1",
-      "text": "Leave",
+      "text": "No",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "leave april 19 common route branch"
+      "haystack": "no april 19 common route branch"
     },
     {
       "sectionId": "public/10",
@@ -9232,7 +9232,7 @@
       "text": "Where to go in the old school building (1)",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "where to go in the old school building (1) april 19 common route branch where to go in the old school building with nothing to do after school, tomoya tries to decide where to go. yukine takes part in 64 hit. if you chose “go sleep” when you looked for a place to nap while skipping class on the 18th, this choice has no effect. if you left the reference room immediately after meeting yukine on the 18th, you left her route. the three options are  to the club rooms ,  to the library  go home ; otherwise,  the option is replaced by  to the reference room . if you didn’t enter yukine’s route on the 18th, choose . this is your last chance to enter yukine’s route. to the reference room to the library 去图书馆 to the club rooms 去社团活动室 去资料室"
+      "haystack": "where to go in the old school building (1) april 19 common route branch with nothing to do after school, tomoya tries to decide where to go. a first visit makes yukine eligible for the 64-hit combo even if you leave immediately. if you met yukine and left immediately on april 18, the third option is “ go home ”. “ to the reference room ” is available on a first visit or after staying to talk on april 18. on your first visit, choose “ talk to her a bit more ” to continue yukine’s route. to the library to the club rooms to the reference room"
     },
     {
       "sectionId": "public/10",
@@ -9261,26 +9261,26 @@
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_6_0",
-      "text": "18th: Finding a place to nap while skipping class",
+      "text": "Did you meet Yukine on April 18?",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "18th: finding a place to nap while skipping class april 19 common route condition"
+      "haystack": "did you meet yukine on april 18? april 19 common route condition"
     },
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_7_0",
-      "text": "Return to the classroom after all",
+      "text": "No",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "return to the classroom after all april 19 common route branch not triggered"
+      "haystack": "no april 19 common route branch"
     },
     {
       "sectionId": "public/10",
       "nodeId": "p11_box_7_1",
-      "text": "Go there to sleep",
+      "text": "Yes, visit Yukine again",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "go there to sleep april 19 common route branch"
+      "haystack": "yes, visit yukine again april 19 common route branch"
     },
     {
       "sectionId": "public/10",

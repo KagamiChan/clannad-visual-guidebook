@@ -9,7 +9,8 @@ const source = new Map()
 const scenes = new Map()
 for (const key of [
   '0415', '0418', '0419', '0420', '0421', '0422', '0423', '0424', '0426', '0666', '2418', '2419', '2421', '2422',
-  '2423', '2424', '3415', '4418', '4420', '5418', '5421', '5422', '5423', '6418', '6420', '6421', '6423', '7100', '7500', '7600', '1004',
+  '2423', '2424', '3415', '4417', '4418', '4419', '4420', '5418', '5419', '5421', '5422', '5423', '6418', '6419',
+  '6420', '6421', '6423', '7100', '7500', '7600', '1004',
   '1005', '1006', '1008', '1009', '1428',
 ]) {
   const name = `seen${key}.ss`
@@ -201,6 +202,7 @@ const auditDir = process.argv[2]
 assert.ok(auditDir, 'Pass the local audit directory')
 for (const [key, coordinates] of [
   ['0420', [[57, 'goto_unless (intF[9] == 1) @6'], [58, 'farcall (6420)'], [158, 'goto_unless (intF[405] == 1) @13'], [159, 'farcall (4420)'], [308, 'farcall (7500, 0)']]],
+  ['0419', [[958, "select('To the library', 'To the club rooms', 'To the reference room')"], [972, 'farcall (5418)'], [977, 'farcall (5419)'], [988, "select('To the library', 'To the club rooms', 'Go home')"]]],
   ['0421', [[205, 'farcall (2421, 0)'], [715, 'farcall (2421, 1)'], [1252, 'farcall (5421)'], [1324, 'jump (7500, 1)'], [1352, 'jump (7500, 1)'], [1362, 'jump (7500, 1)']]],
   ['0422', [[742, 'farcall (5422)'], [747, 'farcall (5421)'], [1797, "select('Help', 'Don\\'t help')"], [2323, "select('Help', 'Don\\'t help')"]]],
   ['0423', [[1586, 'jump (666)'], [3743, "select('Talk to her in Sunohara\\'s place', 'Don\\'t talk to her')"]]],
@@ -291,14 +293,59 @@ const oldBuilding = node('0419', 369, 'menu')
 reaches('0419', dispatchEntry(node('0419', 340, 'menu'), 0), [365], ['0419', 365])
 const availableRooms = node('0419', 365, 'if')
 assert.equal(line('0419', 365), 'IF((＠有紀寧と会った==0)||(＠有紀寧と話をした==1)){')
+assert.equal(line('0419', 399), 'ELSEIF((＠有紀寧と会った==1)&&(＠有紀寧と話をした==0)){')
 reaches('0419', availableRooms.arms[0].entry, [369, 403], ['0419', 369])
 reaches('0419', availableRooms.arms[1].entry, [369, 403], ['0419', 403])
 reaches('0419', dispatchEntry(oldBuilding, 2), [386], ['0419', 386])
-reaches('0419', node('0419', 386, 'if').arms[0].entry, [318], ['5418', 318])
+const knowsYukine = node('0419', 386, 'if')
+assert.equal(line('0419', 386), 'IF(＠有紀寧と会った==0){')
+reaches('0419', knowsYukine.arms[0].entry, [318], ['5418', 318])
 assert.equal(line('5418', 318), '＠有紀寧と会った=1')
 assert.equal(line('5418', 453), '＠有紀寧と話をした=1')
-const leaveYukine = reaches('5418', dispatchEntry(node('5418', 320, 'menu'), 0), [381, 453], ['5418', 381])
+const firstYukine = node('5418', 320, 'menu')
+const leaveYukine = reaches('5418', dispatchEntry(firstYukine, 0), [381, 453], ['5418', 381])
 assert.ok(!leaveYukine.includes('＠有紀寧と話をした=1'))
+reaches('5418', dispatchEntry(firstYukine, 1), [381, 453], ['5418', 453])
+assert.equal(line('5418', 455), 'IF(＠日付日==19){')
+reaches('5418', node('5418', 455, 'if').arms[0].entry, [480], ['5418', 480])
+reaches('0419', knowsYukine.arms[1].entry, [138], ['5419', 138])
+assert.equal(line('5419', 138), '＠１９日に有紀寧と二回目の出会いをした=1')
+for (const [menu, index] of [[369, 0], [369, 1], [403, 0], [403, 1], [403, 2]]) {
+  reaches('0419', dispatchEntry(node('0419', menu, 'menu'), index), [516], ['0419', 516])
+}
+for (const call of [388, 393]) {
+  reaches('0419', node('0419', call, 'farcall').succ[0], [516], ['0419', 516])
+}
+const bookstore = node('0419', 533, 'if')
+assert.equal(line('0419', 533), `IF(${kotomiLunch}==1){`)
+reaches('0419', bookstore.arms[0].entry, [69], ['4419', 69])
+reaches('0419', bookstore.arms[1].entry, [551], ['0419', 551])
+const ignoredScissors = '＠１７日どうでもいいので放っておく'
+for (const answer of [0, 1]) {
+  const writes = reaches('4417', dispatchEntry(node('4417', 378, 'menu'), answer), [677], ['4417', 677])
+  assert.equal(writes.includes(`${ignoredScissors}=1`), answer === 1)
+}
+const skipBookstore = node('4419', 69, 'if')
+assert.equal(line('4419', 69), `IF(${ignoredScissors}==1){ goto #HOUTTEOKU }`)
+reaches('4419', skipBookstore.arms[0].entry, [72, 635], ['4419', 635])
+reaches('4419', skipBookstore.after, [72, 635], ['4419', 72])
+for (const [menu, next, gainingAnswer] of [[72, 635, 0], [635, 872, 1]]) {
+  for (const answer of [0, 1]) {
+    const writes = reaches('4419', dispatchEntry(node('4419', menu, 'menu'), answer), [next], ['4419', next])
+    assert.equal(writes.some((write) => write.startsWith('＠ことみ感情度フラグ+=1')), answer === gainingAnswer)
+  }
+}
+const april19 = JSON.parse(fs.readFileSync('data/sections/public/10.json', 'utf8'))
+for (const [from, to] of [
+  ['p10_box_12_0', 'p10_box_13_0'], ['p10_box_12_1', 'p10_box_15_0'],
+  ['p10_box_14_0', 'p10_box_15_0'], ['p10_box_14_1', 'p10_box_15_0'],
+  ['p11_box_1_0', 'p11_box_4_0'], ['p11_box_1_1', 'p11_box_2_0'], ['p11_box_3_0', 'p11_box_4_0'],
+  ['p11_box_3_1', 'p11_box_10_0'], ['p11_box_5_2', 'p11_box_6_0'], ['p11_box_7_0', 'p11_box_8_0'],
+  ['p11_box_7_1', 'p10_box_10_0'], ['p11_box_9_0', 'p10_box_10_0'], ['p11_box_9_1', 'p10_box_10_0'],
+]) {
+  assert.deepEqual(april19.edges.filter((edge) => edge.from === from).map((edge) => edge.to), [to], from)
+}
+
 assert.equal(line('4420', 1060).split(';')[0].trim(), '＠２０日ことみルート確定=1')
 reaches('4420', dispatchEntry(node('4420', 427, 'menu'), 0), [481, 1060], ['4420', 481])
 
@@ -518,4 +565,4 @@ node('1008', 21, 'menu')
 assert.match(line('1009', 15), /^IF\(＠２８日は悪戯をした==0\)/)
 assert.match(line('1009', 19), /^GOTO #SANAEPAN$/)
 
-console.log('PASS: April 20–24 branch conditions, Misae and Kappei continuations, the Forbidden Relationship ending, and Fuko’s later prank-menu prerequisites')
+console.log('PASS: April 19–24 branch conditions, Misae and Kappei continuations, the Forbidden Relationship ending, and Fuko’s later prank-menu prerequisites')
