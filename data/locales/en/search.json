@@ -1045,10 +1045,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_1_0",
-      "text": "Exactly 13 orbs of light obtained",
+      "text": "Holding exactly 13 orbs of light",
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
-      "haystack": "exactly 13 orbs of light obtained nagisa·some day after~ushio after story condition"
+      "haystack": "holding exactly 13 orbs of light nagisa·some day after~ushio after story condition"
     },
     {
       "sectionId": "after-story/62",
@@ -1113,6 +1113,14 @@
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
       "haystack": "say nothing nagisa·some day after~ushio after story choice ushio fuko kouko call out 呼喊 不呼喊"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_nagisa_survives",
+      "text": "Nagisa survives childbirth",
+      "sectionTitle": "Nagisa·Some Day After~Ushio",
+      "routeLabel": "AFTER STORY",
+      "haystack": "nagisa survives childbirth nagisa·some day after~ushio after story choice"
     },
     {
       "sectionId": "after-story/62",
@@ -1249,6 +1257,14 @@
       "sectionTitle": "Nagisa·Some Day After~Ushio",
       "routeLabel": "AFTER STORY",
       "haystack": "obtain kouko’s light on the first clear nagisa·some day after~ushio after story choice"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visits_ushio",
+      "text": "Fuko visits Ushio",
+      "sectionTitle": "Nagisa·Some Day After~Ushio",
+      "routeLabel": "AFTER STORY",
+      "haystack": "fuko visits ushio nagisa·some day after~ushio after story choice"
     },
     {
       "sectionId": "after-story/62",

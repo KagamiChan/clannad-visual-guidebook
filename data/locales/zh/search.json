@@ -1045,10 +1045,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_1_0",
-      "text": "“光”获得数等于13颗",
+      "text": "当前持有的光玉恰好为 13 颗",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "“光”获得数等于13颗 渚·后日～汐 after story 条件"
+      "haystack": "当前持有的光玉恰好为 13 颗 渚·后日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
@@ -1113,6 +1113,14 @@
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
       "haystack": "不呼唤 渚·后日～汐 after story 选项 汐 风子 公子 呼唤 呼喊 不呼喊"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_nagisa_survives",
+      "text": "渚在生产后活了下来",
+      "sectionTitle": "渚·后日～汐",
+      "routeLabel": "AFTER STORY",
+      "haystack": "渚在生产后活了下来 渚·后日～汐 after story 选项"
     },
     {
       "sectionId": "after-story/62",
@@ -1189,10 +1197,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_12_0",
-      "text": "学院篇，触发风子“光”消失事件",
+      "text": "在学院篇为风子用过光玉",
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "学院篇，触发风子“光”消失事件 渚·后日～汐 after story 条件"
+      "haystack": "在学院篇为风子用过光玉 渚·后日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
@@ -1249,6 +1257,14 @@
       "sectionTitle": "渚·后日～汐",
       "routeLabel": "AFTER STORY",
       "haystack": "首次通关时获得公子的光玉 渚·后日～汐 after story 选项"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visits_ushio",
+      "text": "风子来探望汐",
+      "sectionTitle": "渚·后日～汐",
+      "routeLabel": "AFTER STORY",
+      "haystack": "风子来探望汐 渚·后日～汐 after story 选项"
     },
     {
       "sectionId": "after-story/62",

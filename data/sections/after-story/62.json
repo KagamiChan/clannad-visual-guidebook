@@ -2213,7 +2213,7 @@
       "asideNoteIds": [],
       "conditionRef": {
         "sectionId": "after-story/62",
-        "nodeId": "p67_box_9_0"
+        "nodeId": "p67_nagisa_survives"
       }
     },
     {
@@ -2325,6 +2325,20 @@
       "asideNoteIds": []
     },
     {
+      "id": "p67_nagisa_survives",
+      "kind": "option",
+      "textId": "node.p67_nagisa_survives.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 67,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
       "id": "p67_box_7_0",
       "kind": "option",
       "textId": "node.p67_box_7_0.text",
@@ -2367,7 +2381,7 @@
       "asideNoteIds": [],
       "conditionRef": {
         "sectionId": "after-story/62",
-        "nodeId": "p67_box_14_0"
+        "nodeId": "p67_fuko_visits_ushio"
       }
     },
     {
@@ -2587,6 +2601,20 @@
       "id": "p67_box_17_0",
       "kind": "option",
       "textId": "node.p67_box_17_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 67,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p67_fuko_visits_ushio",
+      "kind": "option",
+      "textId": "node.p67_fuko_visits_ushio.text",
       "anchors": [],
       "jumps": [],
       "clicks": {
@@ -3559,9 +3587,9 @@
       "source": "direct"
     },
     {
-      "id": "p67_box_4_0-p67_box_7_0",
+      "id": "p67_box_4_0-p67_nagisa_survives",
       "from": "p67_box_4_0",
-      "to": "p67_box_7_0",
+      "to": "p67_nagisa_survives",
       "source": "direct"
     },
     {
@@ -3583,8 +3611,14 @@
       "source": "direct"
     },
     {
-      "id": "p67_box_6_0-p67_box_7_0",
+      "id": "p67_box_6_0-p67_nagisa_survives",
       "from": "p67_box_6_0",
+      "to": "p67_nagisa_survives",
+      "source": "direct"
+    },
+    {
+      "id": "p67_nagisa_survives-p67_box_7_0",
+      "from": "p67_nagisa_survives",
       "to": "p67_box_7_0",
       "source": "direct"
     },
@@ -3697,8 +3731,14 @@
       "source": "direct"
     },
     {
-      "id": "p67_box_17_0-p67_box_18_0",
+      "id": "p67_box_17_0-p67_fuko_visits_ushio",
       "from": "p67_box_17_0",
+      "to": "p67_fuko_visits_ushio",
+      "source": "direct"
+    },
+    {
+      "id": "p67_fuko_visits_ushio-p67_box_18_0",
+      "from": "p67_fuko_visits_ushio",
       "to": "p67_box_18_0",
       "source": "direct"
     },

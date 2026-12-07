@@ -1045,10 +1045,10 @@
     {
       "sectionId": "after-story/62",
       "nodeId": "p67_box_1_0",
-      "text": "獲得した「光」がちょうど13個",
+      "text": "「光」の所持数がちょうど13個",
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
-      "haystack": "獲得した「光」がちょうど13個 渚・後日～汐 after story 条件"
+      "haystack": "「光」の所持数がちょうど13個 渚・後日～汐 after story 条件"
     },
     {
       "sectionId": "after-story/62",
@@ -1113,6 +1113,14 @@
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
       "haystack": "呼ばない 渚・後日～汐 after story 選択肢 汐 風子 公子 呼ぶ 呼喊 不呼喊"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_nagisa_survives",
+      "text": "渚が出産を乗り越える",
+      "sectionTitle": "渚・後日～汐",
+      "routeLabel": "AFTER STORY",
+      "haystack": "渚が出産を乗り越える 渚・後日～汐 after story 選択肢"
     },
     {
       "sectionId": "after-story/62",
@@ -1249,6 +1257,14 @@
       "sectionTitle": "渚・後日～汐",
       "routeLabel": "AFTER STORY",
       "haystack": "初回クリア時に公子の光の玉を入手 渚・後日～汐 after story 選択肢"
+    },
+    {
+      "sectionId": "after-story/62",
+      "nodeId": "p67_fuko_visits_ushio",
+      "text": "風子が汐を訪ねてくる",
+      "sectionTitle": "渚・後日～汐",
+      "routeLabel": "AFTER STORY",
+      "haystack": "風子が汐を訪ねてくる 渚・後日～汐 after story 選択肢"
     },
     {
       "sectionId": "after-story/62",
