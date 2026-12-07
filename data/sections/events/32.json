@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "events/32",
   "route": "events",
-  "titleId": "section.events/32.title",
   "subtitle": "Yukine's Spells",
   "sourcePages": [
     32
@@ -72,7 +71,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p32_box_1_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -165,7 +163,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p32_box_4_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -208,7 +205,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p32_box_6_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -315,7 +311,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p32_box_9_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -404,7 +399,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p32_box_11_1.badge.0.label",
           "key": "not-triggered"
         }
       ],

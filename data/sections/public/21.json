@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "public/21",
   "route": "public",
-  "titleId": "section.public/21.title",
   "subtitle": "April 24th",
   "sourcePages": [
     21,
@@ -71,7 +70,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p21_box_2_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -124,7 +122,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p21_box_4_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -221,7 +218,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p21_box_6_2.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -242,7 +238,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p21_box_7_0.comment.title",
         "summaryId": "node.p21_box_7_0.comment.summary",
         "cautionId": "node.p21_box_7_0.comment.caution",
         "eventNoteId": "node.p21_box_7_0.comment.eventNote",
@@ -283,7 +278,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p21_box_8_0.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -304,7 +298,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p21_box_8_1.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -352,7 +345,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p21_box_11_0.comment.title",
         "summaryId": "node.p21_box_11_0.comment.summary",
         "cautionId": "node.p21_box_11_0.comment.caution",
         "eventNoteId": "node.p21_box_11_0.comment.eventNote",
@@ -393,7 +385,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p21_box_12_1.badge.0.label",
           "key": "kappei"
         }
       ],
@@ -414,7 +405,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p21_box_12_0.badge.0.label",
           "key": "kappei"
         }
       ],
@@ -435,7 +425,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p21_box_13_0.comment.title",
         "summaryId": "node.p21_box_13_0.comment.summary",
         "cautionId": "node.p21_box_13_0.comment.caution",
         "eventNoteId": "node.p21_box_13_0.comment.eventNote",
@@ -628,7 +617,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "4",
-        "titleId": "node.p21_box_17_0.comment.title",
         "summaryId": "node.p21_box_17_0.comment.summary",
         "cautionId": "node.p21_box_17_0.comment.caution",
         "eventNoteId": "node.p21_box_17_0.comment.eventNote",
@@ -698,7 +686,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p21_box_18_0.badge.0.label",
           "key": "nagisa"
         }
       ],
@@ -719,7 +706,6 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p21_box_18_1.badge.0.label",
           "key": "nagisa"
         }
       ],
@@ -803,7 +789,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p21_box_21_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -935,7 +920,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p22_box_1_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -957,7 +941,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "5",
-        "titleId": "node.p22_box_2_0.comment.title",
         "summaryId": "node.p22_box_2_0.comment.summary",
         "cautionId": "node.p22_box_2_0.comment.caution",
         "eventNoteId": "node.p22_box_2_0.comment.eventNote",
@@ -999,25 +982,21 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p22_box_3_0.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p22_box_3_0.badge.1.label",
           "key": "ryou"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p22_box_3_0.badge.2.label",
           "key": "mei"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p22_box_3_0.badge.3.label",
           "key": "yukine"
         }
       ],
@@ -1039,25 +1018,21 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p22_box_3_1.badge.0.label",
           "key": "yukine"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p22_box_3_1.badge.1.label",
           "key": "mei"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p22_box_3_1.badge.2.label",
           "key": "kyou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p22_box_3_1.badge.3.label",
           "key": "ryou"
         }
       ],
@@ -1141,7 +1116,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p22_box_6_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1163,7 +1137,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "6",
-        "titleId": "node.p22_box_7_0.comment.title",
         "summaryId": "node.p22_box_7_0.comment.summary",
         "cautionId": "node.p22_box_7_0.comment.caution",
         "eventNoteId": "node.p22_box_7_0.comment.eventNote",
@@ -1205,19 +1178,16 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p22_box_8_1.badge.0.label",
           "key": "yukine"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p22_box_8_1.badge.1.label",
           "key": "kappei"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p22_box_8_1.badge.2.label",
           "key": "mei"
         }
       ],
@@ -1239,19 +1209,16 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p22_box_8_0.badge.0.label",
           "key": "mei"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p22_box_8_0.badge.1.label",
           "key": "yukine"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p22_box_8_0.badge.2.label",
           "key": "kappei"
         }
       ],
@@ -1301,7 +1268,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "7",
-        "titleId": "node.p22_box_10_0.comment.title",
         "summaryId": "node.p22_box_10_0.comment.summary",
         "cautionId": "node.p22_box_10_0.comment.caution",
         "eventNoteId": "node.p22_box_10_0.comment.eventNote",
@@ -1434,7 +1400,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p22_box_13_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1533,7 +1498,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p22_box_16_1.badge.0.label",
           "key": "not-triggered"
         }
       ],

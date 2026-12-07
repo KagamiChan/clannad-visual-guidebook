@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "events/39",
   "route": "events",
-  "titleId": "section.events/39.title",
   "subtitle": "Fake Girlfriend Event",
   "sourcePages": [
     39
@@ -160,7 +159,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p39_box_3_3.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -231,7 +229,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p39_box_5_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -287,7 +284,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p39_box_6_0.comment.title",
         "summaryId": "node.p39_box_6_0.comment.summary",
         "cautionId": "node.p39_box_6_0.comment.caution",
         "eventNoteId": "node.p39_box_6_0.comment.eventNote",
@@ -356,7 +352,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p39_box_6_2.comment.title",
         "summaryId": "node.p39_box_6_2.comment.summary",
         "cautionId": "node.p39_box_6_2.comment.caution",
         "eventNoteId": "node.p39_box_6_2.comment.eventNote",
@@ -437,7 +432,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p39_box_7_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -462,7 +456,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p39_box_8_0.comment.title",
         "summaryId": "node.p39_box_8_0.comment.summary",
         "cautionId": "node.p39_box_8_0.comment.caution",
         "eventNoteId": "node.p39_box_8_0.comment.eventNote",
@@ -659,7 +652,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p39_box_14_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -698,7 +690,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p39_box_14_3.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -825,7 +816,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p39_box_19_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -882,7 +872,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p39_box_19_3.badge.0.label",
           "key": "not-triggered"
         }
       ],

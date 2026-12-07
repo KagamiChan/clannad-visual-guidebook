@@ -554,7 +554,6 @@
           "serial": "04016180",
           "index": 0,
           "extra": false,
-          "textId": "menu.50:p50_box_10_1:1009:9.choice.04016180.text",
           "outcome": null
         },
         {
@@ -562,7 +561,6 @@
           "serial": "04016190",
           "index": 1,
           "extra": false,
-          "textId": "menu.50:p50_box_10_1:1009:9.choice.04016190.text",
           "outcome": null
         }
       ]
@@ -584,7 +582,6 @@
           "serial": "17001020",
           "index": 0,
           "extra": false,
-          "textId": "menu.50:p50_box_4_0:1008:21.choice.17001020.text",
           "outcome": {
             "kind": "conditional-retry",
             "textId": "menu.50:p50_box_4_0:1008:21.choice.17001020.outcome"
@@ -595,7 +592,6 @@
           "serial": "17001030",
           "index": 1,
           "extra": false,
-          "textId": "menu.50:p50_box_4_0:1008:21.choice.17001030.text",
           "outcome": {
             "kind": "retry",
             "textId": "menu.50:p50_box_4_0:1008:21.choice.17001030.outcome"
@@ -606,7 +602,6 @@
           "serial": "17001040",
           "index": 2,
           "extra": false,
-          "textId": "menu.50:p50_box_4_0:1008:21.choice.17001040.text",
           "outcome": {
             "kind": "retry",
             "textId": "menu.50:p50_box_4_0:1008:21.choice.17001040.outcome"
@@ -617,7 +612,6 @@
           "serial": "17001050",
           "index": 3,
           "extra": false,
-          "textId": "menu.50:p50_box_4_0:1008:21.choice.17001050.text",
           "outcome": {
             "kind": "conditional-retry",
             "textId": "menu.50:p50_box_4_0:1008:21.choice.17001050.outcome"
@@ -628,7 +622,6 @@
           "serial": "04015080",
           "index": 4,
           "extra": false,
-          "textId": "menu.50:p50_box_4_0:1008:21.choice.04015080.text",
           "outcome": {
             "kind": "exit",
             "textId": "menu.50:p50_box_4_0:1008:21.choice.04015080.outcome"
@@ -653,7 +646,6 @@
           "serial": "17001020",
           "index": 0,
           "extra": false,
-          "textId": "menu.50:p50_box_14_0:1009:54.choice.17001020.text",
           "outcome": {
             "kind": "conditional-retry",
             "textId": "menu.50:p50_box_14_0:1009:54.choice.17001020.outcome"
@@ -664,7 +656,6 @@
           "serial": "17001030",
           "index": 1,
           "extra": false,
-          "textId": "menu.50:p50_box_14_0:1009:54.choice.17001030.text",
           "outcome": {
             "kind": "advance",
             "textId": "menu.50:p50_box_14_0:1009:54.choice.17001030.outcome"
@@ -675,7 +666,6 @@
           "serial": "17001040",
           "index": 2,
           "extra": false,
-          "textId": "menu.50:p50_box_14_0:1009:54.choice.17001040.text",
           "outcome": {
             "kind": "retry",
             "textId": "menu.50:p50_box_14_0:1009:54.choice.17001040.outcome"
@@ -686,7 +676,6 @@
           "serial": "17001050",
           "index": 3,
           "extra": false,
-          "textId": "menu.50:p50_box_14_0:1009:54.choice.17001050.text",
           "outcome": {
             "kind": "conditional-retry",
             "textId": "menu.50:p50_box_14_0:1009:54.choice.17001050.outcome"
@@ -697,7 +686,6 @@
           "serial": "04016300",
           "index": 4,
           "extra": false,
-          "textId": "menu.50:p50_box_14_0:1009:54.choice.04016300.text",
           "outcome": {
             "kind": "advance",
             "textId": "menu.50:p50_box_14_0:1009:54.choice.04016300.outcome"
@@ -722,7 +710,6 @@
           "serial": "04004850",
           "index": 0,
           "extra": false,
-          "textId": "menu.50:p50_box_0_1:1004:275.choice.04004850.text",
           "outcome": null
         },
         {
@@ -730,7 +717,6 @@
           "serial": "04004860",
           "index": 1,
           "extra": false,
-          "textId": "menu.50:p50_box_0_1:1004:275.choice.04004860.text",
           "outcome": null
         }
       ]
@@ -752,7 +738,6 @@
           "serial": "04051600",
           "index": 0,
           "extra": false,
-          "textId": "menu.50:p50_box_12_0:1428:3219.choice.04051600.text",
           "outcome": null
         },
         {
@@ -760,7 +745,6 @@
           "serial": "04051610",
           "index": 1,
           "extra": false,
-          "textId": "menu.50:p50_box_12_0:1428:3219.choice.04051610.text",
           "outcome": null
         }
       ]
@@ -782,7 +766,6 @@
           "serial": "04051600",
           "index": 0,
           "extra": false,
-          "textId": "menu.50:p50_box_2_0:1428:3219.choice.04051600.text",
           "outcome": null
         },
         {
@@ -790,7 +773,6 @@
           "serial": "04051610",
           "index": 1,
           "extra": false,
-          "textId": "menu.50:p50_box_2_0:1428:3219.choice.04051610.text",
           "outcome": null
         }
       ]

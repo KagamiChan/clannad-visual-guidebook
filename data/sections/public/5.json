@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "public/5",
   "route": "public",
-  "titleId": "section.public/5.title",
   "subtitle": "April 17th",
   "sourcePages": [
     5,
@@ -71,7 +70,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p5_box_2_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -240,7 +238,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p5_box_8_0.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -261,7 +258,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p5_box_8_1.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -282,7 +278,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p5_box_9_0.comment.title",
         "summaryId": "node.p5_box_9_0.comment.summary",
         "cautionId": "node.p5_box_9_0.comment.caution",
         "eventNoteId": "node.p5_box_9_0.comment.eventNote",
@@ -383,7 +378,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p5_box_12_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -404,7 +398,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p5_box_12_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -485,7 +478,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p5_box_16_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -506,7 +498,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p5_box_16_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -601,7 +592,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p6_box_1_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -678,7 +668,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p6_box_4_1.comment.title",
         "summaryId": "node.p6_box_4_1.comment.summary",
         "cautionId": "node.p6_box_4_1.comment.caution",
         "eventNoteId": "node.p6_box_4_1.comment.eventNote",
@@ -733,7 +722,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p6_box_5_0.badge.0.label",
           "key": "misae"
         }
       ],
@@ -754,7 +742,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p6_box_5_1.badge.0.label",
           "key": "misae"
         }
       ],
@@ -921,7 +908,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p6_box_9_0.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -943,7 +929,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p6_box_9_1.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -980,7 +965,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p6_box_11_0.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -1002,7 +986,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p6_box_11_1.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -1039,7 +1022,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p6_box_13_1.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -1061,7 +1043,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p6_box_13_0.badge.0.label",
           "key": "fuko"
         }
       ],

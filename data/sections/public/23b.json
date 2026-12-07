@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "public/23b",
   "route": "public",
-  "titleId": "section.public/23b.title",
   "subtitle": "April 26th",
   "sourcePages": [
     23
@@ -74,7 +73,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p23_box_12_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -150,7 +148,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p23_box_14_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -185,7 +182,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p23_box_14_3.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -206,7 +202,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p23_box_15_0.comment.title",
         "summaryId": "node.p23_box_15_0.comment.summary",
         "cautionId": "node.p23_box_15_0.comment.caution",
         "eventNoteId": "node.p23_box_15_0.comment.eventNote",
@@ -280,7 +275,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p23_box_15_2.comment.title",
         "summaryId": "node.p23_box_15_2.comment.summary",
         "cautionId": "node.p23_box_15_2.comment.caution",
         "eventNoteId": "node.p23_box_15_2.comment.eventNote",
@@ -359,13 +353,11 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p23_box_16_1.badge.0.label",
           "key": "nagisa"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p23_box_16_1.badge.1.label",
           "key": "fuko"
         }
       ],
@@ -386,13 +378,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p23_box_16_0.badge.0.label",
           "key": "fuko"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p23_box_16_0.badge.1.label",
           "key": "nagisa"
         }
       ],
@@ -413,7 +403,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p23_box_16_2.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -434,7 +423,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p23_box_16_3.badge.0.label",
           "key": "fuko"
         }
       ],

@@ -69,9 +69,8 @@ export function checkRouteRequiredFields(
       : []
     for (const section of sections)
       check(
-        isText(section.titleId) &&
-          section.titleId === `section.${section.sectionId}.title`,
-        `route ${route.id} section ${section.sectionId} titleId missing or mismatched`,
+        section.titleId === undefined,
+        `route ${route.id} section ${section.sectionId} still carries titleId`,
       )
   }
 }

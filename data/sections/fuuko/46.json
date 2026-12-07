@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "fuuko/46",
   "route": "fuuko",
-  "titleId": "section.fuuko/46.title",
   "subtitle": "Fuuko",
   "sourcePages": [
     46
@@ -56,7 +55,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p46_box_2_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -156,7 +154,6 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p46_box_4_3.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -177,7 +174,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p46_box_4_2.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -352,7 +348,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p46_box_10_0.comment.title",
         "summaryId": "node.p46_box_10_0.comment.summary",
         "cautionId": "node.p46_box_10_0.comment.caution",
         "eventNoteId": "node.p46_box_10_0.comment.eventNote",
@@ -457,7 +452,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p46_box_11_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -518,7 +512,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p46_box_13_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -647,7 +640,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p46_box_17_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -696,7 +688,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p46_box_17_3.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -753,7 +744,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p46_box_19_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -802,7 +792,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p46_box_19_3.badge.0.label",
           "key": "not-triggered"
         }
       ],

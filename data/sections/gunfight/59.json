@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "gunfight/59",
   "route": "gunfight",
-  "titleId": "section.gunfight/59.title",
   "subtitle": "April 25th~April 29th",
   "sourcePages": [
     59,
@@ -76,7 +75,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p59_box_2_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -119,7 +117,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p59_box_4_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -646,7 +643,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p60_box_6_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -875,7 +871,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p61_box_2_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1038,7 +1033,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p61_box_8_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1156,7 +1150,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p61_box_14_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1235,7 +1228,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p61_box_16_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1278,7 +1270,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p61_box_16_3.badge.0.label",
           "key": "not-triggered"
         }
       ],

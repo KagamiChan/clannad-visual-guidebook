@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "public/12",
   "route": "public",
-  "titleId": "section.public/12.title",
   "subtitle": "April 20th",
   "sourcePages": [
     12
@@ -38,7 +37,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p12_box_1_0.comment.title",
         "summaryId": "node.p12_box_1_0.comment.summary",
         "cautionId": "node.p12_box_1_0.comment.caution",
         "eventNoteId": "node.p12_box_1_0.comment.eventNote",
@@ -203,7 +201,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p12_box_4_2.comment.title",
         "summaryId": "node.p12_box_4_2.comment.summary",
         "cautionId": "node.p12_box_4_2.comment.caution",
         "eventNoteId": "node.p12_box_4_2.comment.eventNote",
@@ -306,7 +303,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p12_box_6_0.comment.title",
         "summaryId": "node.p12_box_6_0.comment.summary",
         "cautionId": "node.p12_box_6_0.comment.caution",
         "eventNoteId": "node.p12_box_6_0.comment.eventNote",
@@ -347,7 +343,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "4",
-        "titleId": "node.p12_box_7_0.comment.title",
         "summaryId": "node.p12_box_7_0.comment.summary",
         "cautionId": "node.p12_box_7_0.comment.caution",
         "eventNoteId": "node.p12_box_7_0.comment.eventNote",
@@ -449,19 +444,16 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p12_box_7_1.badge.0.label",
           "key": "tomoyo"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p12_box_7_1.badge.1.label",
           "key": "misae"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p12_box_7_1.badge.2.label",
           "key": "mei"
         }
       ],
@@ -482,19 +474,16 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p12_box_7_2.badge.0.label",
           "key": "tomoyo"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p12_box_7_2.badge.1.label",
           "key": "misae"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p12_box_7_2.badge.2.label",
           "key": "mei"
         }
       ],
@@ -528,13 +517,11 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p12_box_8_0.badge.0.label",
           "key": "kotomi"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p12_box_8_0.badge.1.label",
           "key": "yukine"
         }
       ],
@@ -555,7 +542,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p12_box_9_0.badge.0.label",
           "key": "kappei"
         }
       ],
@@ -576,7 +562,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p12_box_9_1.badge.0.label",
           "key": "kappei"
         }
       ],
@@ -611,7 +596,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p12_box_11_1.badge.0.label",
           "key": "kappei"
         }
       ],
@@ -632,7 +616,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p12_box_11_0.badge.0.label",
           "key": "kappei"
         }
       ],
@@ -667,13 +650,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p12_box_13_0.badge.0.label",
           "key": "kappei"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p12_box_13_0.badge.1.label",
           "key": "misae"
         }
       ],
@@ -694,13 +675,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p12_box_13_1.badge.0.label",
           "key": "kappei"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p12_box_13_1.badge.1.label",
           "key": "misae"
         }
       ],
@@ -784,7 +763,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p12_box_17_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -806,7 +784,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "5",
-        "titleId": "node.p12_box_18_0.comment.title",
         "summaryId": "node.p12_box_18_0.comment.summary",
         "cautionId": "node.p12_box_18_0.comment.caution",
         "eventNoteId": "node.p12_box_18_0.comment.eventNote",
@@ -848,7 +825,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "6",
-        "titleId": "node.p12_box_18_1.comment.title",
         "summaryId": "node.p12_box_18_1.comment.summary",
         "cautionId": "node.p12_box_18_1.comment.caution",
         "eventNoteId": "node.p12_box_18_1.comment.eventNote",
@@ -920,7 +896,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p12_box_19_0.badge.0.label",
           "key": "misae"
         }
       ],
@@ -942,7 +917,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p12_box_19_1.badge.0.label",
           "key": "misae"
         }
       ],
@@ -994,7 +968,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "7",
-        "titleId": "node.p12_box_20_0.comment.title",
         "summaryId": "node.p12_box_20_0.comment.summary",
         "cautionId": "node.p12_box_20_0.comment.caution",
         "eventNoteId": "node.p12_box_20_0.comment.eventNote",
@@ -1082,7 +1055,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "8",
-        "titleId": "node.p12_box_22_0.comment.title",
         "summaryId": "node.p12_box_22_0.comment.summary",
         "cautionId": "node.p12_box_22_0.comment.caution",
         "eventNoteId": "node.p12_box_22_0.comment.eventNote",

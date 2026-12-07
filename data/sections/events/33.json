@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "events/33",
   "route": "events",
-  "titleId": "section.events/33.title",
   "subtitle": "Gym Warehouse Event",
   "sourcePages": [
     33
@@ -160,7 +159,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p33_box_3_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -227,7 +225,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p33_box_6_0.comment.title",
         "summaryId": "node.p33_box_6_0.comment.summary",
         "cautionId": "node.p33_box_6_0.comment.caution",
         "eventNoteId": "node.p33_box_6_0.comment.eventNote",
@@ -386,7 +383,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p33_box_9_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -507,7 +503,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p33_box_13_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -774,7 +769,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p33_box_25_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
