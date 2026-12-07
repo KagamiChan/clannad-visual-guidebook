@@ -24,6 +24,25 @@
       "conditionRef": {
         "sectionId": "public/15",
         "nodeId": "p16_box_2_0"
+      },
+      "comment": {
+        "number": "1",
+        "titleId": "node.p68_box_0_0.comment.title",
+        "summaryId": "node.p68_box_0_0.comment.summary",
+        "cautionId": "node.p68_box_0_0.comment.caution",
+        "eventNoteId": "node.p68_box_0_0.comment.eventNote",
+        "selectTokens": [],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
       }
     },
     {
@@ -472,7 +491,11 @@
       },
       "page": 68,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "nagisa/51",
+        "nodeId": "p53_box_20_0"
+      }
     },
     {
       "id": "p68_box_21_0",
