@@ -11,9 +11,10 @@ assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit director
 const scripts = new Map()
 const scenes = new Map()
 for (const key of [
-  '0001', '0419', '0420', '0421', '0422', '0423', '0425', '0444', '1005', '2421',
+  '0001', '0419', '0420', '0421', '0422', '0423', '0424', '0425', '0444', '1005', '2421',
   '3421', '3425', '3426', '3428', '3503', '3504', '3505', '3507', '3514',
-  '4415', '4418', '4419', '4420', '4421', '4422', '4423', '4429', '4430', '4503', '4504', '4505', '4508', '4509',
+  '4415', '4418', '4419', '4420', '4421', '4422', '4423', '4424', '4425', '4426', '4427', '4428', '4429',
+  '4430', '4501', '4502', '4503', '4504', '4505', '4506', '4507', '4508', '4509',
   '4510', '4511', '4512', '4513', '4800', '4904', '4999', '5424', '5425', '5426', '5428', '5430',
   '7100', '7400', '7600', '9999',
 ]) {
@@ -378,17 +379,48 @@ const noConfession = '＠５日ことみ告白をやめておいた'
 const threshold = node('4505', 753, 'if')
 assert.equal(line('4505', 753), `IF(${noConfession}==1||${affection}<=5){`)
 const confess = choice('4505', 184, 0, 753)
-assert.ok(confess.assignments.some(({ line: at, assignment }) => at === 300 && assignment.op === 'add' && assignment.value === 1))
+const confessionPoint = confess.assignments.find(({ line: at }) => at === 300).assignment
+assert.equal(confessionPoint.op, 'add')
+assert.equal(confessionPoint.value, 1)
 const decline = choice('4505', 184, 1, 753)
 assert.ok(decline.assignments.some(({ line: at }) => at === 326 && line('4505', at) === `${noConfession}=1`))
-trace('4505', threshold.arms[0].entry, 771, { stops: [771, 1610] })
-trace('4505', threshold.after, 1610, { stops: [771, 1610] })
+for (const [before, confessed, outcome] of [[4, true, 771], [5, true, 1610], [6, true, 1610], [6, false, 771]]) {
+  const after = before + (confessed ? confessionPoint.value : 0)
+  const entry = !confessed || after <= 5 ? threshold.arms[0].entry : threshold.after
+  trace('4505', entry, outcome, { stops: [771, 1610] })
+}
 choice('4505', 771, 0, 836, { stops: [836, 952] })
 choice('4505', 771, 1, 952, { stops: [836, 952] })
 chartNext('kotomi/40', 'p42_box_2_0', 'p42_box_5_0')
 chartNext('kotomi/40', 'p42_box_2_1', 'p42_box_3_0')
 chartNext('kotomi/40', 'p42_box_4_0', 'p42_box_5_0')
 chartNext('kotomi/40', 'p42_box_4_1', 'p42_box_9_0')
+
+// A score of seven adds scenes on May 5 and May 12. Both garden
+// variants display the same illustration and continue to the clear.
+const may5Extra = node('4505', 952, 'if')
+assert.equal(line('4505', 952), `IF(${affection}==7){`)
+trace('4505', may5Extra.arms[0].entry, 959, { stops: [959, 1610] })
+trace('4505', may5Extra.after, 1610, { stops: [959, 1610] })
+trace('4505', node('4505', 959, 'effect').id, 1610)
+assert.equal(node('4505', 1610, 'jump').scene, '4506')
+for (const [key, end, next] of [['4506', 915, '4507'], ['4507', 691, '4508']]) {
+  trace(key, scenes.get(key).cfg.labels.get('Z00'), end)
+  assert.equal(node(key, end, 'jump').scene, next)
+}
+trace('4512', scenes.get('4512').cfg.labels.get('Z00'), 67)
+const morning = node('4512', 67, 'if')
+assert.equal(line('4512', 67), `IF(${affection}==7){`)
+assert.match(line('4512', 72), /^@mes\(03103260,/)
+for (const entry of [morning.arms[0].entry, morning.after]) trace('4512', entry, 1158)
+const garden = node('4512', 1158, 'if')
+assert.equal(line('4512', 1158), `IF(${affection}==7){`)
+assert.equal(line('4512', 1246), `ELSEIF(${affection}<=6){`)
+for (const [index, at] of [1193, 1257].entries()) {
+  trace('4512', garden.arms[index].entry, at, { stops: [1193, 1257] })
+  assert.equal(line('4512', at), '@HAIKEI=(FGKT11)')
+  trace('4512', node('4512', at, 'effect').id, 1473)
+}
 
 const skippedOffice = '＠２３日職員室に行かなかった'
 choice('4423', 481, 0, 766, { stops: [581, 766] })
@@ -407,16 +439,60 @@ assert.equal(node('4509', 462, 'jump').scene, '4510')
 chartNext('kotomi/40', 'p42_box_11_0', 'p42_box_12_0')
 for (const card of ['p42_box_11_1', 'p42_box_13_0', 'p42_box_13_1']) chartNext('kotomi/40', card, 'p42_box_15_0')
 
-choice('4430', 1020, 0, 1094)
-choice('4503', 239, 0, 355)
+// P41. The April 30 and May 3 failure choices are remembered until
+// May 4. The earlier one also skips the May 3 question.
+const april24Kotomi = node('0424', 184, 'if')
+assert.equal(line('0424', 184), `IF(${kotomiLocked}==1){`)
+trace('0424', april24Kotomi.arms[0].entry, 187)
+assert.equal(node('0424', 187, 'jump').scene, '4424')
+for (const [key, end, next] of [
+  ['4424', 789, '4425'], ['4426', 960, '4427'], ['4427', 61, '4428'], ['4428', 1248, '4429'],
+  ['4501', 1632, '4502'], ['4502', 1259, '4503'],
+]) {
+  trace(key, scenes.get(key).cfg.labels.get('Z00'), end)
+  assert.equal(node(key, end, 'jump').scene, next)
+}
+for (const [key, at] of [['4425', 1109], ['4429', 65], ['4430', 1020], ['4503', 164], ['4504', 40], ['4505', 184]]) {
+  trace(key, scenes.get(key).cfg.labels.get('Z00'), at)
+}
+for (const index of [0, 1]) choice('4425', 1109, index, 2349)
+assert.equal(node('4425', 2349, 'jump').scene, '4426')
+for (const index of [0, 1]) choice('4429', 65, index, 313)
+assert.equal(node('4429', 313, 'jump').scene, '4430')
+const noHelp = '＠３０日ことみを助けなかった'
+choice('4430', 1020, 0, 1094, { stops: [1094, 1418] })
+choice('4430', 1020, 1, 1418, { stops: [1094, 1418] })
+assert.equal(line('4430', 1094), `${noHelp}=1`)
+trace('4430', node('4430', 1094, 'effect').id, 1418)
+assert.equal(node('4430', 1418, 'jump').scene, '4501')
+const gentleman = node('4503', 164, 'if')
+assert.equal(line('4503', 164), `IF(${noHelp}==0){`)
+assert.equal(line('4503', 377), `ELSEIF(${noHelp}==1){`)
+trace('4503', gentleman.arms[0].entry, 239, { stops: [239, 398] })
+trace('4503', gentleman.arms[1].entry, 398, { stops: [239, 398] })
+choice('4503', 239, 0, 355, { stops: [355, 398] })
+choice('4503', 239, 1, 398, { stops: [355, 398] })
+trace('4503', node('4503', 355, 'effect').id, 398)
+assert.equal(node('4503', 398, 'jump').scene, '4504')
 const beforeMay4 = node('4504', 40, 'if')
 for (const [key, write, read, arm, stop] of [['4430', 1094, 40, 0, 41], ['4503', 355, 43, 1, 44]]) {
   const flag = line(key, write).replace(/=1$/, '')
   assert.ok(line('4504', read).includes(`(${flag}==1)`))
   trace('4504', beforeMay4.arms[arm].entry, stop)
 }
+trace('4504', beforeMay4.after, 418, { stops: [41, 44, 418] })
+choice('4504', 418, 0, 526, { stops: [526, 2110] })
+choice('4504', 418, 1, 2110, { stops: [526, 2110] })
 choice('4504', 526, 0, 711, { stops: [711, 2110] })
 choice('4504', 526, 1, 2110, { stops: [711, 2110] })
+assert.equal(node('4504', 2110, 'jump').scene, '4505')
+for (const [card, destination] of [
+  ['p41_box_2_0', 'p41_box_4_0'], ['p41_box_2_1', 'p41_box_4_0'],
+  ['p41_box_6_0', 'p41_box_8_0'], ['p41_box_6_1', 'p41_box_8_0'],
+  ['p41_box_10_0', 'p41_box_12_0'], ['p41_box_14_0', 'p41_box_16_0'],
+  ['p41_box_18_0', 'p41_box_19_0'], ['p41_box_18_1', 'p42_box_0_0'], ['p41_box_20_1', 'p42_box_0_0'],
+  ['p42_box_6_1', 'p42_box_9_0'],
+]) chartNext('kotomi/40', card, destination)
 for (const [key, at, label] of [['4504', 41, 'Z00'], ['4504', 44, 'Z02'], ['4504', 711, 'Z04'], ['4505', 836, 'Z05']]) {
   const ending = node(key, at, 'jump')
   assert.deepEqual([ending.scene, ending.label], ['4904', label])
@@ -472,6 +548,7 @@ for (const [key, checks] of [
   ['0421', [[184, 'farcall (3421)'], [205, 'farcall (2421, 0)'], [1215, 'farcall (4421, 1)']]],
   ['0422', [[1258, 'intF[410] == 1'], [1506, 'farcall (4422, 1)'], [4385, 'jump (423)']]],
   ['0423', [[2192, 'intF[410] == 1'], [2403, 'farcall (4423, 1)']]],
+  ['0424', [[499, 'intF[410] == 1'], [500, 'jump (4424)']]],
   ['3421', [[57, "select('Jump right', 'Stay still and brace for impact', 'Jump left')"]]],
   ['4418', [[1293, "select('Turn a page', 'Call her name', 'Poke her cheek')"],
     [1338, "select('Call her name', 'Poke her cheek')"], [1412, "select('Turn a page', 'Call her name')"]]],
@@ -486,9 +563,14 @@ for (const [key, checks] of [
   ['5426', [[3653, 'jump (5428)']]],
   ['5428', [[2830, 'jump (5430)']]],
   ['5430', [[18696, 'intG[0] = intG[0] + 1'], [20106, 'ReturnMenu']]],
-  ['4505', [[2131, '(intF[414] == 1 || intF[416] <= 5)'], [2330, 'jump (4904, 5)']]],
+  ['4430', [[3410, 'intF[412] = 1']]],
+  ['4503', [[398, '!intF[412]'], [813, 'intF[413] = 1']]],
+  ['4504', [[30, 'jump (4904, 0)'], [35, 'jump (4904, 2)'], [2046, 'jump (4904, 4)']]],
+  ['4505', [[763, 'intF[416] += 1'], [2131, '(intF[414] == 1 || intF[416] <= 5)'],
+    [2330, 'jump (4904, 5)'], [2649, 'intF[416] == 7']]],
   ['4508', [[684, '!intF[411]']]],
   ['4511', [[2416, 'jump (4999)']]],
+  ['4512', [[76, 'intF[416] == 7'], [2667, 'intF[416] == 7'], [2825, 'intF[416] <= 6']]],
   ['4800', [[888, 'intG[0] = intG[0] + 1'], [900, 'ReturnMenu']]],
   ['4999', [[107, 'ReturnMenu']]],
 ]) {
