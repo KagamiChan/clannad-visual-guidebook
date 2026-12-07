@@ -8,6 +8,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import type { Manifest, NeutralComment, NeutralNode, NeutralSection } from '../web/src/types.ts'
+import { checkManualRequiredFields, checkRouteRequiredFields } from './validate-fields.ts'
 
 interface ValidateJump {
   target?: { sectionId: string; nodeId: string; page?: number }
@@ -184,18 +185,27 @@ for (const [route, ids] of Object.entries(CANONICAL)) {
   check(entry.labelId && typeof entry.labelId === 'string', 'route labelId missing: ' + route)
   for (const sectionId of ids) check(sections.has(sectionId), 'missing canonical section ' + sectionId)
 }
+checkRouteRequiredFields(manifest.routes, check)
 for (const id of sections.keys()) check(CANONICAL_SET.has(id), 'unexpected section file ' + id)
 
 // ---------------------------------------------------------------------------
 // Per-section structure
 // ---------------------------------------------------------------------------
 const manual = readJson<ManualDoc>('data/manual.json')
+checkManualRequiredFields(manual, check)
+const manualContents: ManualEntry[] = Array.isArray(manual.contents) ? manual.contents : []
+const manualLegendText: ManualEntry[] = Array.isArray(manual.legendText)
+  ? manual.legendText
+  : []
+const manualLegendComments: ManualEntry[] = Array.isArray(manual.legendComments)
+  ? manual.legendComments
+  : []
 const manualEntryIds = new Set(
   [
     'manual',
-    ...manual.contents.map((entry) => entry.id),
-    ...manual.legendText.map((entry) => entry.id),
-    ...manual.legendComments.map((entry) => entry.id),
+    ...manualContents.map((entry) => entry.id),
+    ...manualLegendText.map((entry) => entry.id),
+    ...manualLegendComments.map((entry) => entry.id),
     manual.credits?.id,
   ].filter(Boolean),
 )
@@ -559,7 +569,7 @@ check(
 // ---------------------------------------------------------------------------
 // Canonical jump targets
 // ---------------------------------------------------------------------------
-for (const entry of manual.contents) {
+for (const entry of manualContents) {
   for (const jump of entry.jumps || []) {
     const target = jump.target
     check(!!target, `manual contents ${entry.id} jump has no target`)
@@ -850,9 +860,9 @@ if (localePresent) {
   // Manual page.
   const manualKeys = new Set<string>()
   if (manual.header) manualKeys.add(manual.header.dateId)
-  for (const entry of manual.contents) if (entry.labelId) manualKeys.add(entry.labelId)
-  for (const entry of manual.legendText) if (entry.textId) manualKeys.add(entry.textId)
-  for (const entry of manual.legendComments) {
+  for (const entry of manualContents) if (entry.labelId) manualKeys.add(entry.labelId)
+  for (const entry of manualLegendText) if (entry.textId) manualKeys.add(entry.textId)
+  for (const entry of manualLegendComments) {
     if (entry.textId) manualKeys.add(entry.textId)
     const comment = entry.comment
     if (!comment) continue
