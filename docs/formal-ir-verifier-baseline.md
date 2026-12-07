@@ -1,4 +1,4 @@
-# Formal IR verifier baseline — Phase 2 (PR 2)
+# Formal IR verifier baseline — Phase 2
 
 Read-only baseline captured against the committed snapshot:
 
@@ -10,12 +10,11 @@ node scripts/verify-script-consistency.ts --json tmp/ir-consistency-report.json
 - IR SHA-256: `6068a66517f616091f013daec071bd6bef5299f5406c5a91f1aabd1843bbe18f`
 - Guide: 35 sections, 393 menu occurrences, **301 live-choice menus**
 - Rule 1 coverage: **301 / 301 live menus match the IR `(scene, line, serial[])` exactly**
-- Exit: `1` because one real `ERROR` remains until PR 4 splits that ending
+- Exit: `0` with zero `ERROR` findings; `WARN` and `EVIDENCE_GAP` remain non-fatal
 
 This file records the measured baseline for review. It is **not** a
-suppression ledger: the verifier never reads it, and Phase 2 accepts exit `1`
-only when a fresh report is parseable and its `counts.error` agrees with the
-process exit code.
+suppression ledger: the verifier never reads it, and CI gates on the verifier's
+own exit code, which is `1` when any proven `ERROR` remains.
 
 ## Counts by rule and level
 
@@ -24,21 +23,20 @@ process exit code.
 | `MENU_BIJECTION` | 0 | 0 | 0 | 21 |
 | `UNREACHABLE_EDGE` | 0 | 0 | 79 | 0 |
 | `MISSING_GUIDE_EDGE` | 0 | 0 | 717 | 0 |
-| `INCOMPATIBLE_ENDING_MERGE` | 1 | 0 | 31 | 0 |
+| `INCOMPATIBLE_ENDING_MERGE` | 0 | 0 | 46 | 17 |
 | `POTENTIAL_DUPLICATE_ENDING` | 0 | 0 | 0 | 0 |
-| `CONDITION_REF` | 0 | 0 | 65 | 102 |
-| **Total** | **1** | **0** | **892** | **123** |
+| `CONDITION_REF` | 0 | 0 | 178 | 178 |
+| **Total** | **0** | **0** | **1020** | **216** |
 
-## The single baseline ERROR
+## Zero-ERROR baseline
 
-`INCOMPATIBLE_ENDING_MERGE` — `nagisa/51`, node `p55_box_6_0`.
-
-The merged ending quit is reached from two anchored choices in `seen6511` that
-produce different closing presentations after the last menu (route-specific
-monologue/staging before the terminal `title-menu`). The manual §1.5 E plan
-already names `nagisa/51` for three neutral `渚 Bad Ending 1..3` nodes; splitting
-this quit is PR 4 work. A deliberate split of the same fixture presentations has
-zero errors, and remerging them is rejected by the mutation suite.
+The final baseline `ERROR` was `INCOMPATIBLE_ENDING_MERGE` — `nagisa/51`, node
+`p55_box_6_0`. The merged ending quit was reached from two anchored choices in
+`seen6511` that produce different closing presentations after the last menu
+(route-specific monologue/staging before the terminal `title-menu`). The split
+now names distinct `渚 Bad Ending 1..3` nodes. A deliberate split of the same
+fixture presentations has zero errors, and the fixture mutation suite still
+rejects remerging distinct terminal presentations.
 
 ## Largest evidence-gap categories
 
@@ -46,29 +44,22 @@ zero errors, and remerging them is rejected by the mutation suite.
 | --- | ---: | --- |
 | `SUCCESSOR_UNSUPPORTED_WITNESS` | 470 | The successor guard reads a register written before the anchored menu; the live IR has no save/route entry state to prove the incoming value. |
 | `SUCCESSOR_TRAVERSAL_INCOMPLETE` | 118 | The path crosses an `opaque` boundary, unresolved call continuation or traversal gap. |
+| `REF_NO_DOWNSTREAM_GUARD` | 109 | The referenced choice value is never consulted by a later retained guard. |
 | `REF_DEPENDENCE_PARTIAL` | 99 | A condition card references a menu parent, so only a shared derived-register dependence can be proven, not a card-specific guard. |
 | `SUCCESSOR_NOT_DETERMINISTIC` | 79 | Some path-invariant branch terminates or retries before a unique next menu; the state-aware walker did not resolve it to one supported site. |
+| `REF_CHOICE_OUTCOME_UNPROVEN` | 51 | The referenced choice outcome is not proven consumed by a guide-edge IR guard. |
 | `GUIDE_EDGE_FEASIBILITY_LIMIT` | 50 | Guarded feasibility hit the evidence budget, an unsupported external/call value, or an unframed return with an unknown caller. |
-| `REF_NO_DOWNSTREAM_GUARD` | 47 | The referenced choice value is never consulted by a later retained guard. |
 | `GUIDE_EDGE_SCENE_END` | 25 | The IR reaches a scene end/title return before the guide edge target. |
-| `MERGED_RETRY_QUIT_ENDING_REVIEW` | 20 | Merged retry/return quits need a per-source ending boundary anchor. |
-| `ENDING_TERMINAL_UNPROVEN` | 11 | A merged terminal quit has no complete single-presentation anchored trace. |
-| `IR_MENU_WITHOUT_LIVE_ANCHOR` | 21 | Real IR menus (mostly system/event menus) have no live-choice guide anchor; informational. |
+| `MERGED_RETRY_QUIT_ENDING_REVIEW` | 19 | Merged retry/return quits need a per-source ending boundary anchor. |
+| `SUCCESSOR_CALL_CONTINUATION` | 16 | The successor depends on a `FARCALL` continuation. |
 
 Remaining gaps cover cross-occurrence successors, intervening non-live menus,
 ambiguous occurrences, call continuations, and the one explicit p67 condition
 witness whose branch target is not proven offline.
 
-The measured numbers moved from the first Phase 2 candidate after menu dispatch
-was resolved from actual post-menu state (intervening assignments, F1089
-canonicalization and opaque boundaries) and initial register domains were keyed
-canonically. That removed unproven successor witnesses without manufacturing new
-ERRORs; preserving explicit JUMP entries removed 5 more.
-
-The current baseline is **892** evidence gaps: the previous 863 plus 29
-unframed-return uncertainties. An unframed Siglus `RETURN` has an unknown
-external caller, so it can neither distinguish two merged endings nor prove a
-guide edge infeasible. Those paths now stop with
+The current baseline is **1020** evidence gaps. An unframed Siglus `RETURN` has
+an unknown external caller, so it can neither distinguish two merged endings nor
+prove a guide edge infeasible. Those paths stop with
 `unframed-return-caller-unknown` (`ENDING_TERMINAL_UNPROVEN` or
 `GUIDE_EDGE_FEASIBILITY_LIMIT`) instead of being treated as complete terminal
 evidence.
@@ -92,14 +83,17 @@ evidence.
 
 ## Phase 2 CI policy
 
-`scripts/check-verifier-baseline.ts` removes any stale report, runs the
-verifier programmatically (so exceptions propagate), and requires:
+CI runs the verifier directly against the committed IR and writes the raw JSON
+report:
 
-- exit `0` or `1` (never `2`),
-- a fresh, parseable `§1.5 B` report,
-- `counts.error + counts.warn + counts.evidenceGap + counts.info === findings.length`,
-- exit `1` **iff** `counts.error > 0`.
+```bash
+node scripts/verify-script-consistency.ts --json tmp/ir-consistency-report.json
+```
 
-`node scripts/verify-script-consistency.ts --test` remains a hard failure. Once
-PR 4 clears the one ERROR, the wrapper can be replaced by the plain verifier and
-the `0 ERROR` gate becomes active.
+- `0`: zero proven `ERROR`; `WARN` and `EVIDENCE_GAP` do not fail the job.
+- `1`: at least one proven `ERROR`, so the job fails.
+- `2`: invalid CLI arguments, unreadable input, or an invalid IR, so the job fails.
+
+`node scripts/verify-script-consistency.ts --test` runs as a separate hard
+requirement. Its fixture mutations deliberately introduce menu, edge, ending and
+IR-structure contradictions, and each must keep failing with exit `1`.

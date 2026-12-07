@@ -118,7 +118,7 @@ function printReport(
 ): void {
   const counts = report.counts
   const coverage = report.coverage
-  console.log('Guide/IR consistency verifier (Phase 2 baseline report)')
+  console.log('Guide/IR consistency verifier')
   console.log(`IR: ${path.relative(process.cwd(), irPath) || irPath}   sha256: ${report.irSha256.slice(0, 16)}...`)
   console.log(
     `scenes: ${summary.irScenes}   IR menus: ${summary.irMenus}   guide: ${summary.guideSections} sections, ${summary.guideMenus} menu occurrences (${summary.liveMenus} live)`,
