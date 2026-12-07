@@ -23,12 +23,10 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
 
       - run: pnpm check
-      # PR 2 Phase 2 report-only baseline. The wrapper accepts a legitimate
-      # findings exit 1 only when a fresh, parseable §1.5 B report agrees with
-      # that exit code; crashes, invalid IR (exit 2), stale/missing reports and
-      # --test failures still fail.
-      - name: Verify guide against committed IR (Phase 2 baseline report)
-        run: node scripts/check-verifier-baseline.ts tmp/ir-consistency-report.json
+      # The verifier exits 1 on any proven ERROR and 2 on invalid input, so this
+      # step fails on real contradictions. WARN and EVIDENCE_GAP stay non-fatal.
+      - name: Verify guide against committed IR
+        run: node scripts/verify-script-consistency.ts --json tmp/ir-consistency-report.json
       - run: node scripts/verify-script-consistency.ts --test
       # Worker-preview suites run one at a time because they share Vite's
       # preview state.
