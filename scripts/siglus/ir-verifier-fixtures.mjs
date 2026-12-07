@@ -15,7 +15,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildReport } from './verify-report.mjs'
-import { indexIr } from './ir-model.mjs'
+import { buildIrScenes, indexIr } from './ir-model.mjs'
 import { diffIrFiles, runCli as runDiffCli } from '../diff-game-logic-ir.mjs'
 import { runCli as runVerifierCli } from '../verify-script-consistency.mjs'
 
@@ -564,12 +564,12 @@ export function fixtureEndingWitness({ witness }) {
             [
               20,
               ['==', 'F80', 1],
-              [['nar', 21, 21, 8001, 8001, 1, HASH('a')], ['bg', 21, HASH('1')], ['return', 40]],
+              [['nar', 21, 21, 8001, 8001, 1, HASH('a')], ['bg', 21, HASH('1')], ['returnmenu', 40]],
             ],
             [
               24,
               ['==', 'F80', 2],
-              [['nar', 25, 25, 8002, 8002, 1, HASH('b')], ['bg', 25, HASH('2')], ['return', 40]],
+              [['nar', 25, 25, 8002, 8002, 1, HASH('b')], ['bg', 25, HASH('2')], ['returnmenu', 40]],
             ],
           ],
           null,
@@ -648,6 +648,16 @@ function caseEndingWitness() {
     'wrong asset at the same line/serial must be rejected',
   )
 
+  const lineOnly = reportFor(
+    fixtureEndingWitness({ witness: { scene: 'seen1400.ss', line: 21 } }),
+  ).built.report
+  check(
+    failures,
+    hasFinding(lineOnly, { level: 'EVIDENCE_GAP', code: 'ENDING_WITNESS_UNRESOLVED' }),
+    'line-only ending witness must stay unresolved without serial or asset',
+  )
+  check(failures, !hasFinding(lineOnly, { code: 'ENDING_WITNESS_VERIFIED' }), 'line-only witness must not verify')
+
   const cliWrongScene = cliReport(
     fixtureEndingWitness({ witness: { scene: 'seen9999.ss', line: 21, serial: '00008001', asset: HASH('1') } }),
   )
@@ -658,6 +668,241 @@ function caseEndingWitness() {
     'CLI report must contain the wrong-scene ending mismatch',
   )
   return { name: 'ending witness scene/guard reachability', failures }
+}
+
+export function fixtureCallerWitness({ mode = 'farcall' }) {
+  const arm =
+    mode === 'farcall'
+      ? [
+          ['farcall', 12, '1501', 0],
+          ['nar', 30, 30, 8100, 8100, 1, HASH('c')],
+          ['bg', 30, HASH('3')],
+          ['returnmenu', 40],
+        ]
+      : [['jump', 12, '1502', 0]]
+  const ir = irSnapshot(
+    {
+      1500: [
+        ['label', 1, 'Z00'],
+        ['menu', 10, 'SELMSG', [100, 200]],
+        ['if', 11, [[11, ['==', 'F1089', 0], arm], [14, ['==', 'F1089', 1], [['returnmenu', 40]]]], null],
+      ],
+      1501: [['label', 1, 'Z00'], ['nar', 5, 5, 8050, 8050, 1, HASH('d')], ['return', 6]],
+      1502: [['label', 1, 'Z00'], ['nar', 5, 5, 8051, 8051, 1, HASH('e')], ['return', 6]],
+    },
+    [menuEntry('1500', 10, [100, 200])],
+  )
+  const menu = pageMenu({
+    parentId: 'pc_box_0_0',
+    scene: '1500',
+    line: 10,
+    choices: [
+      { nodeId: 'pc_box_1_0', serial: 100 },
+      { nodeId: 'pc_box_1_1', serial: 200 },
+    ],
+  })
+  const graph = menuGraph(menu, [
+    {
+      from: 'pc_box_1_0',
+      to: 'pc_box_2_0',
+      endingWitness: { scene: 'seen1500.ss', line: 30, serial: '00008100', asset: HASH('3') },
+    },
+  ])
+  const nodes = [...graph.nodes, guideNode('pc_box_2_0', 'quit')]
+  return {
+    ir,
+    menus: [menu],
+    sections: [sectionDoc('fixture/caller-witness', nodes, graph.edges)],
+  }
+}
+
+function caseCallerAndUnknownReturn() {
+  const failures = []
+  const caller = reportFor(fixtureCallerWitness({ mode: 'farcall' })).built.report
+  check(
+    failures,
+    hasFinding(caller, { level: 'INFO', code: 'ENDING_WITNESS_VERIFIED' }),
+    'proven local FARCALL continuation must verify a caller-side ending witness',
+  )
+  check(failures, caller.counts.error === 0, 'caller continuation must not error')
+
+  const unknown = reportFor(fixtureCallerWitness({ mode: 'jump' })).built.report
+  check(
+    failures,
+    hasFinding(unknown, { level: 'EVIDENCE_GAP', code: 'ENDING_WITNESS_UNRESOLVED' }),
+    'unframed RETURN to an unknown caller must leave an evidence gap',
+  )
+  check(
+    failures,
+    !hasFinding(unknown, { level: 'ERROR', code: 'ENDING_WITNESS_MISMATCH' }),
+    'unframed RETURN must not be reported as a mismatch',
+  )
+  const cli = cliReport(fixtureCallerWitness({ mode: 'jump' }))
+  check(failures, cli.code === 0, 'unknown-origin return must keep CLI exit 0')
+  check(
+    failures,
+    cli.report.findings.some((finding) => finding.witness?.code === 'ENDING_WITNESS_UNRESOLVED'),
+    'CLI report must retain the unknown-origin return gap',
+  )
+  return { name: 'FARCALL caller continuation and unknown-origin return', failures }
+}
+
+export function fixtureExplicitJumpEntry({ swap = false } = {}) {
+  const ir = irSnapshot(
+    {
+      1600: [
+        ['label', 1, 'Z00'],
+        ['menu', 10, 'SELMSG', [100, 200]],
+        [
+          'if',
+          11,
+          [
+            [11, ['==', 'F1089', 0], [['jump', 12, '1601', 1]]],
+            [14, ['==', 'F1089', 1], [['jump', 15, '1601', 0]]],
+          ],
+          null,
+        ],
+      ],
+      1601: [
+        ['label', 1, 'Z00'],
+        ['menu', 20, 'SELMSG', [300, 400]],
+        ['if', 21, [[21, ['==', 'F1089', 0], [['return', 22]]]], null],
+        ['return', 23],
+        ['label', 30, 'Z01'],
+        ['menu', 40, 'SELMSG', [500, 600]],
+        ['if', 41, [[41, ['==', 'F1089', 0], [['return', 42]]]], null],
+        ['return', 43],
+      ],
+    },
+    [menuEntry('1600', 10, [100, 200]), menuEntry('1601', 20, [300, 400]), menuEntry('1601', 40, [500, 600])],
+  )
+  const menuA = pageMenu({
+    parentId: 'pd_box_0_0',
+    scene: '1600',
+    line: 10,
+    choices: [
+      { nodeId: 'pd_box_1_0', serial: 100 },
+      { nodeId: 'pd_box_1_1', serial: 200 },
+    ],
+  })
+  const menuB = pageMenu({
+    parentId: 'pd_box_2_0',
+    scene: '1601',
+    line: 20,
+    choices: [
+      { nodeId: 'pd_box_3_0', serial: 300 },
+      { nodeId: 'pd_box_3_1', serial: 400 },
+    ],
+  })
+  const menuC = pageMenu({
+    parentId: 'pd_box_4_0',
+    scene: '1601',
+    line: 40,
+    choices: [
+      { nodeId: 'pd_box_5_0', serial: 500 },
+      { nodeId: 'pd_box_5_1', serial: 600 },
+    ],
+  })
+  const a = menuGraph(menuA)
+  const b = menuGraph(menuB)
+  const c = menuGraph(menuC)
+  const edges = [
+    ...a.edges,
+    ...b.edges,
+    ...c.edges,
+    swap
+      ? { from: 'pd_box_1_0', to: 'pd_box_2_0' }
+      : { from: 'pd_box_1_0', to: 'pd_box_4_0' },
+    swap
+      ? { from: 'pd_box_1_1', to: 'pd_box_4_0' }
+      : { from: 'pd_box_1_1', to: 'pd_box_2_0' },
+  ]
+  return {
+    ir,
+    menus: [menuA, menuB, menuC],
+    sections: [sectionDoc('fixture/jump-entry', [...a.nodes, ...b.nodes, ...c.nodes], edges)],
+  }
+}
+
+function caseExplicitJumpEntry() {
+  const failures = []
+  const positive = reportFor(fixtureExplicitJumpEntry()).built.report
+  check(failures, positive.counts.error === 0, 'explicit jump entry fixture must have 0 ERROR')
+  check(failures, positive.coverage.liveMenusMatched === 3, 'explicit jump entry coverage must match all menus')
+  check(
+    failures,
+    !hasFinding(positive, { code: 'SUCCESSOR_UNSUPPORTED_WITNESS' }),
+    'explicit Z01 entry must reach the second menu, not the scene entry menu',
+  )
+  const swapped = reportFor(fixtureExplicitJumpEntry({ swap: true })).built.report
+  check(
+    failures,
+    hasFinding(swapped, { level: 'ERROR', rule: 'MISSING_GUIDE_EDGE', code: 'MISSING_FEASIBLE_SUCCESSOR' }),
+    'swapped guide edges must be rejected because entry Z01 selects the other menu',
+  )
+
+  // Real committed case: seen0421.ss:519 JUMP(seen7500,01); seen7500 Z00:7
+  // reaches menu 626 while Z01:795 reaches menu 1243.
+  const real = JSON.parse(fs.readFileSync(new URL('../../data/provenance/game-logic-ir.json', import.meta.url), 'utf8'))
+  const findJump = (body) => {
+    for (const statement of body || []) {
+      if (statement[0] === 'jump' && statement[1] === 519) return statement
+      if (statement[0] === 'if') {
+        for (const arm of statement[2]) {
+          const found = findJump(arm[2])
+          if (found) return found
+        }
+        const found = findJump(statement[3])
+        if (found) return found
+      }
+    }
+    return null
+  }
+  const jump = findJump(real.scenes['0421'])
+  check(failures, Boolean(jump), 'real seen0421 jump at line 519 must exist')
+  check(failures, jump?.[2] === '7500' && jump?.[3] === 1, 'real jump must carry explicit seen7500 entry 01')
+  const target = real.scenes['7500'] || []
+  check(
+    failures,
+    target.some((statement) => statement[0] === 'label' && statement[1] === 7 && statement[2] === 'Z00'),
+    'real seen7500 Z00 label must be at line 7',
+  )
+  check(
+    failures,
+    target.some((statement) => statement[0] === 'label' && statement[1] === 795 && statement[2] === 'Z01'),
+    'real seen7500 Z01 label must be at line 795',
+  )
+  check(
+    failures,
+    real.menus.some((menu) => menu.scene === '7500' && menu.line === 626),
+    'real seen7500 must expose the Z00 menu at line 626',
+  )
+  check(
+    failures,
+    real.menus.some((menu) => menu.scene === '7500' && menu.line === 1243),
+    'real seen7500 must expose the Z01 menu at line 1243',
+  )
+  const adapted = buildIrScenes(indexIr(real)).get('7500')
+  const menuLineFrom = (label) => {
+    let id = adapted?.cfg?.labels.get(label)
+    let steps = 0
+    while (id != null && steps++ < 200) {
+      const node = adapted.cfg.nodes[id]
+      if (!node) return null
+      if (node.kind === 'menu') return node.line
+      if (node.kind === 'if') {
+        const arm = node.arms[0]
+        id = arm?.entry ?? node.after
+        continue
+      }
+      if (node.kind === 'return' || node.kind === 'title-menu') return null
+      id = node.succ?.[0] ?? null
+    }
+    return null
+  }
+  check(failures, menuLineFrom('Z00') === 626, 'real Z00 CFG entry must reach menu 626')
+  check(failures, menuLineFrom('Z01') === 1243, 'real Z01 CFG entry must reach menu 1243')
+  return { name: 'explicit JUMP entry through CFG (real seen0421/7500)', failures }
 }
 
 function structureFixtureBody({ mutated = null } = {}) {
@@ -1321,6 +1566,8 @@ export function runIrVerifierSuite() {
       cases.push({ name, failures: [error.stack || error.message] })
     }
   }
+  runCase('explicit JUMP entry through CFG (real seen0421/7500)', caseExplicitJumpEntry)
+  runCase('FARCALL caller continuation and unknown-origin return', caseCallerAndUnknownReturn)
   runCase('post-menu dispatch state and opaque boundary', casePostMenuDispatch)
   runCase('def-use rejects unreachable guard consumption', caseUnreachableConsumption)
   runCase('ending witness scene/guard reachability', caseEndingWitness)

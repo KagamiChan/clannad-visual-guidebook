@@ -534,9 +534,11 @@ export function traverse(model, sceneKey, startId, options = {}) {
           result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'jump-target-scene-not-parsed' })
           break
         }
-        result.scenes.push({ sceneKey: node.scene, label: 'IN', fromScene: currentScene, line: node.line })
+        const label = node.label || 'IN'
+        result.scenes.push({ sceneKey: node.scene, label, fromScene: currentScene, line: node.line })
         if (stopScenes?.has(node.scene)) break
-        const targetId = target.cfg.labels.get('IN') ?? target.cfg.entryId
+        const targetId =
+          target.cfg.labels.get(label) ?? (label === 'IN' || label === 'Z00' ? target.cfg.entryId : null)
         if (targetId == null) {
           result.gaps.push({ sceneKey: node.scene, line: null, reason: 'jump-target-entry-missing' })
         } else {

@@ -744,12 +744,12 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
         break
       }
       case 'jump': {
-        if (!node.scene) {
+        if (node.unknown || !node.scene) {
           result.complete = false
-          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: 'unresolved-jump-target' })
+          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: node.unknown?.reason || 'unresolved-jump-target' })
           break
         }
-        const entry = labelEntry(model, node.scene, 'IN')
+        const entry = labelEntry(model, node.scene, node.label || 'IN')
         if (entry.id == null) {
           result.complete = false
           result.gaps.push({ sceneKey: node.scene, line: null, reason: entry.reason })
@@ -799,10 +799,10 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
           })
           break
         }
-        result.terminals.push({ sceneKey: state.sceneKey, line: node.line, kind: 'return' })
+        result.terminals.push({ sceneKey: state.sceneKey, line: node.line, kind: 'return', external: true })
         if (result.traces.length < 512) {
           result.traces.push({
-            terminal: { sceneKey: state.sceneKey, line: node.line, kind: 'return' },
+            terminal: { sceneKey: state.sceneKey, line: node.line, kind: 'return', external: true },
             path: pathOf(nextPath),
             supported: !state.unsupported,
             registers: registerSnapshot(state.env),
@@ -1078,14 +1078,18 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
         break
       }
       case 'jump': {
-        const target = model.scenes.get(node.scene)
-        const entry = target?.cfg ? (target.cfg.labels.get('IN') ?? target.cfg.entryId) : null
-        if (entry == null) {
+        if (node.unknown) {
           result.complete = false
-          result.gaps.push({ sceneKey: node.scene, line: null, reason: 'jump-target-entry-missing' })
+          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: node.unknown.reason })
           break
         }
-        push(state, { sceneKey: node.scene, id: entry, frames: [], path: nextPath })
+        const entry = labelEntry(model, node.scene, node.label || 'IN')
+        if (entry.id == null) {
+          result.complete = false
+          result.gaps.push({ sceneKey: node.scene, line: null, reason: entry.reason })
+          break
+        }
+        push(state, { sceneKey: node.scene, id: entry.id, frames: [], path: nextPath })
         break
       }
       case 'farcall': {
@@ -1115,7 +1119,11 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
         // that call label can reach the origin choice. Scenes reached by JUMP
         // do not return through arbitrary callers.
         const sites = state.sceneKey === sceneKey ? originCallers : []
-        if (!sites.length) break
+        if (!sites.length) {
+          result.complete = false
+          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: 'unframed-return-caller-unknown' })
+          break
+        }
         for (const site of sites) {
           if (state.externalReturns + 1 > maxExternalReturns) {
             result.budgetExceeded = true

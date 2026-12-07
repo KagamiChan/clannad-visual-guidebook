@@ -307,7 +307,14 @@ function statementItems(body) {
         items.push({ kind, line, label: statement[2] })
         break
       case 'jump':
-        items.push({ kind: 'jump', line, scene: padSceneId(statement[2]), entryZ: statement[3] })
+        items.push({
+          kind: 'jump',
+          line,
+          scene: padSceneId(statement[2]),
+          entryZ: statement[3],
+          label: Number.isInteger(statement[3]) ? padZ(statement[3]) : null,
+          unknown: Number.isInteger(statement[3]) ? null : { reason: 'unknown-jump-entry' },
+        })
         break
       case 'farcall':
         items.push({

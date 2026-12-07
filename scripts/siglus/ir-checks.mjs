@@ -18,7 +18,7 @@
 import { registerName, buildInitialDomains, narrativeToken, matchEndingWitnessSpan } from './ir-model.mjs'
 import { stateAwareSuccessors, proveEdgeFeasible, resolveChoiceEntry, exploreSuccessors, findGuardEvidence } from './ir-search.mjs'
 import { dispatchEntry } from './build-cfg.mjs'
-import { buildDefUse, derivedWrites, linearWritesUntil, findLocalBypass, guardRegisters, guardCompareValue, armRegionIndices } from './ir-def-use.mjs'
+import { buildDefUse, derivedWrites, findLocalBypass, guardRegisters, guardCompareValue, armRegionIndices } from './ir-def-use.mjs'
 import { normalizeSceneKey, hasPath, hasDirectGuidePath, traverse } from './verify.mjs'
 
 function siteKey(sceneKey, line) {
@@ -302,6 +302,16 @@ function verifyEndingWitness(model, edge, options = {}) {
   const serial = witness.serial != null ? normalizeSerial(witness.serial) : null
   const asset = witness.asset != null ? String(witness.asset) : null
   const fact = { scene: sceneKey, line, ...(serial != null ? { serial } : {}), ...(asset ? { asset } : {}) }
+  if (serial == null && asset == null) {
+    return {
+      status: 'unresolved',
+      reason: 'witness-line-only-cannot-prove-presentation-identity',
+      fact,
+      source,
+      menuId: menu.id,
+      edgeId: edge.id,
+    }
+  }
 
   // Guard context is descriptive; reachability is decided by the state-aware
   // traces below. These helpers operate on the adapted internal items.
@@ -417,6 +427,17 @@ function verifyEndingWitness(model, edge, options = {}) {
       fact,
       guard: guardFact,
       spans: mismatchedSpan ? [mismatchedSpan] : [],
+      source,
+      menuId: menu.id,
+      edgeId: edge.id,
+    }
+  }
+  if (walk.traces.some((trace) => trace.terminal.kind === 'return' && trace.terminal.external === true)) {
+    return {
+      status: 'unresolved',
+      reason: 'unframed-return-caller-unknown',
+      fact,
+      guard: guardFact,
       source,
       menuId: menu.id,
       edgeId: edge.id,
@@ -1403,21 +1424,6 @@ export function runIrChecks(model, ir, options = {}) {
       menuNode,
       entryId: armEntry != null && armEntry !== -1 ? armEntry : entry,
     })
-    // Intervening assignments between the menu call and its dispatch arm run for
-    // every choice. Merge them into the choice-specific write set so def-use does
-    // not silently skip the prefix.
-    if (armEntry != null && armEntry !== -1 && entry != null && entry !== armEntry) {
-      const prefix = linearWritesUntil(adapted, entry, armEntry)
-      if (prefix.complete) {
-        for (const register of prefix.registers) {
-          if (register in derived.values) continue
-          derived.registers.push(register)
-          derived.values[register] = prefix.values[register]
-          derived.defs[register] = prefix.defs[register] || []
-        }
-        derived.registers.sort()
-      }
-    }
     const defUse = []
     const index = getGuardIndex()
     for (const register of derived.registers) {
