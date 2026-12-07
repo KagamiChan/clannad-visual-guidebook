@@ -110,8 +110,9 @@
             "color": "blue",
             "textId": "node.p13_box_1_0.comment.token.11",
             "ref": {
-              "kind": "route",
-              "routeId": "fuuko"
+              "kind": "node",
+              "sectionId": "public/13",
+              "nodeId": "p13_box_7_0"
             }
           },
           {
@@ -122,8 +123,8 @@
             "textId": "node.p13_box_1_0.comment.token.13",
             "ref": {
               "kind": "node",
-              "sectionId": "public/3",
-              "nodeId": "p4_box_6_0"
+              "sectionId": "public/5",
+              "nodeId": "p6_box_12_0"
             }
           },
           {
@@ -134,8 +135,8 @@
             "textId": "node.p13_box_1_0.comment.token.15",
             "ref": {
               "kind": "node",
-              "sectionId": "public/3",
-              "nodeId": "p4_box_7_1"
+              "sectionId": "public/5",
+              "nodeId": "p6_box_13_0"
             }
           },
           {

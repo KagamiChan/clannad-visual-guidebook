@@ -5576,7 +5576,7 @@
       "text": "Fuko Master (6) opportunity",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Fuko Ibuki",
-      "haystack": "fuko master (6) opportunity april 26th~may 11th fuko ibuki choice"
+      "haystack": "fuko master (6) opportunity april 26th~may 11th fuko ibuki choice reach the april 24 prank menu to keep the april 26 menu available. the april 25 prank menu also depends on reaching the april 24 menu."
     },
     {
       "sectionId": "fuuko/43",
@@ -5728,7 +5728,7 @@
       "text": "Fuko Master (7)",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Fuko Ibuki",
-      "haystack": "fuko master (7) april 26th~may 11th fuko ibuki choice"
+      "haystack": "fuko master (7) april 26th~may 11th fuko ibuki choice the april 28 prank prompt appears if you reached the prank selection on april 26, even if you left that menu without completing a prank."
     },
     {
       "sectionId": "fuuko/43",
@@ -7992,7 +7992,7 @@
       "text": "Please go alone this time",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "please go alone this time april 26th~may 11th nagisa furukawa / toshio koumura branch not triggered sure 好的 自己一个人去吧"
+      "haystack": "please go alone this time april 26th~may 11th nagisa furukawa / toshio koumura branch not triggered sure 好的 自己一个人去吧 also follow this bakery path if the april 26 visit prompt never appeared."
     },
     {
       "sectionId": "nagisa/51",
@@ -9581,10 +9581,10 @@
     {
       "sectionId": "public/13",
       "nodeId": "p13_box_1_0",
-      "text": "Entered Nagisa’s or Fuko’s route",
+      "text": "Nagisa’s April 21 path is active",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "entered nagisa’s or fuko’s route april 21 common route condition here  enter nagisa’s route  specifically, on the 16th, at  furukawa restarts the drama club  choose  help ; on the 18th, at the branch  kotomi’s invitation and the promise to furukawa  continue eating with nagisa as usual , or if this choice never appeared. count it as no if you missed the required choice or never reached the earlier branch. count it as yes if you picked correctly at the earlier branch but never reached the later one.  enter fuko's route  fuko carves alone  i'll watch her just a bit more . both choices must be correct to enter fuko's route."
+      "haystack": "nagisa’s april 21 path is active april 21 common route condition here  enter nagisa’s route  specifically, on the 16th, at  furukawa restarts the drama club  choose  help ; on the 18th, at the branch  kotomi’s invitation and the promise to furukawa  continue eating with nagisa as usual , or if this choice never appeared. count it as no if you missed the required choice or never reached the earlier branch. count it as yes if you picked correctly at the earlier branch but never reached the later one.  \nthe april 21 fuko master event  uses a separate check on either morning path. on april 17, at  the unfamiliar girl in the classroom next door  or its empty-classroom variant, choose  try talking to her . on april 18, at  fuko carves alone  choose  i'll watch her just a bit more  to become acquainted with fuko. this allows her april 21 prank scene."
     },
     {
       "sectionId": "public/13",
@@ -9608,7 +9608,7 @@
       "text": "Lunchtime after arriving late",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "lunchtime after arriving late april 21 common route branch if you were still on nagisa’s route before the 21st but had not arranged for her to join the fake girlfriend event, hurrying to the cafeteria here still gives her a chance to appear. hurry to the cafeteria 赶去学生食堂 look out the window 看看窗外"
+      "haystack": "lunchtime after arriving late april 21 common route branch after leaving nagisa at the cafeteria choice, she remains eligible if you met her after school on april 15 and she speaks to you during yukine’s spell on april 23. hurry to the cafeteria 赶去学生食堂 look out the window 看看窗外"
     },
     {
       "sectionId": "public/13",
@@ -10000,7 +10000,7 @@
       "text": "Entered Tomoyo’s or Yukine’s route",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "entered tomoyo’s or yukine’s route april 21 common route condition on tomoyo's or yukine's route here  enter tomoyo's route  that afternoon, at the branch  with tomoyo for company  choose  i guess so . count this as no if you chose a different option or never saw the branch.  entered yukine’s route  specifically, on the 18th, at  where to nap while skipping class  go sleep , and at the following branch,  a girl enters the reference room after class  talk to her a bit more ; alternatively, on the 18th, at  return to the classroom after all  or the choice never appeared, and on the 19th, at . in all other cases you are off yukine's route."
+      "haystack": "entered tomoyo’s or yukine’s route april 21 common route condition on tomoyo's or yukine's route here  enter tomoyo's route  that afternoon, at the branch  with tomoyo for company  choose  i guess so . count this as no if you chose a different option or never saw the branch.  entered yukine’s route  specifically, on the 18th, at  where to nap while skipping class  go sleep , and at the following branch,  a girl enters the reference room after class  talk to her a bit more ; alternatively, on the 18th, at  return to the classroom after all  or the choice never appeared, and on the 19th, at . in all other cases you are off yukine's route. if you asked to visit misae again on april 20 and neither spoke with yukine nor spent april 21 lunch with tomoyo, the game takes you to misae’s room automatically."
     },
     {
       "sectionId": "public/13",
@@ -10029,10 +10029,10 @@
     {
       "sectionId": "public/13",
       "nodeId": "p14_box_14_1",
-      "text": "Committed to Misae’s route",
+      "text": "Automatically enter Misae’s route",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "committed to misae’s route april 21 common route condition"
+      "haystack": "automatically enter misae’s route april 21 common route condition"
     },
     {
       "sectionId": "public/13",
@@ -10304,7 +10304,7 @@
       "text": "Meet Tomoyo on the hill",
       "sectionTitle": "April 22",
       "routeLabel": "Common Route",
-      "haystack": "meet tomoyo on the hill april 22 common route branch tomoyo may attend graduation talk to tomoyo 和智代搭话 walk straight by her 装作没看见"
+      "haystack": "meet tomoyo on the hill april 22 common route branch tomoyo can attend graduation if she also joins your basketball team on april 28. talk to tomoyo 和智代搭话 walk straight by her 装作没看见"
     },
     {
       "sectionId": "public/15",
@@ -10640,7 +10640,7 @@
       "text": "Entered Kappei’s route or the Nagisa/Fuko route",
       "sectionTitle": "April 22",
       "routeLabel": "Common Route",
-      "haystack": "entered kappei’s route or the nagisa/fuko route april 22 common route condition here  enter kappei's route  specifically, on the 21st, at  the résumé the victim left behind  choose  find the address and give it back , and at this morning's choice,  what to do with botan before class  throw botan toward kyou , or if this choice never appeared. count it as no if you missed the required choice or never reached the earlier branch. count it as yes if you picked correctly at the earlier branch but never reached the later one.  enter nagisa’s and fuko’s routes  lunchtime after arriving late  look out the window . count this as no if you chose a different option or never saw the branch.\nonce you enter nagisa’s or fuko’s route, kappei’s good ending is out of reach regardless of your choices."
+      "haystack": "entered kappei’s route or the nagisa/fuko route april 22 common route condition here  enter kappei's route  specifically, on the 21st, at  the résumé the victim left behind  choose  find the address and give it back , and at this morning's choice,  what to do with botan before class  throw botan toward kyou , or if this choice never appeared. count it as no if you missed the required choice or never reached the earlier branch. count it as yes if you picked correctly at the earlier branch but never reached the later one.  enter nagisa’s and fuko’s routes  lunchtime after arriving late  look out the window . count this as no if you chose a different option or never saw the branch.\nonce you enter nagisa’s or fuko’s route, kappei’s good ending is out of reach regardless of your choices. on april 21 choose “be late” and then “jump right” to see kappei’s accident. the résumé decision below determines whether his story continues."
     },
     {
       "sectionId": "public/15",
@@ -10928,7 +10928,7 @@
       "text": "Conditions met for the forbidden relationship route",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "conditions met for the forbidden relationship route  this includes the choice on the 15th at  ryou on the verge of tears  choose  ignore her , at the choice  meeting misae in the dorm hallway  choose  do nothing  (the above choices leave kyou’s, ryou’s, and misae’s routes; tomoya already knows all three when the game begins). on the 16th, at the branch  furukawa restarts the drama club , choose  help  (enter nagisa’s route). on the 17th, at  go look for nagisa furukawa  choose  look in the class next door  and at the next choice  the unfamiliar girl in the classroom next door  choose  just leave ; there is another branch incompatible with this route:  passing an empty classroom in the old school building  choose  sleep  and at the next choice  a strange girl in an empty classroom  choose  just leave  (these choices leave fuko’s route after entering it on the 17th). on the 18th, at kotomi’s invitation and your promise to furukawa, eat here with kotomi. this leaves nagisa’s route, entered on the 16th, and starts kotomi’s. on the 19th, at  where to go in the old school building (1)  go to the reference room, then at the next choice  a girl enters the reference room after class  choose  leave here  (this enters yukine's route and then leaves it. you can also enter it on the 18th, but doing so closes off kotomi's route.) on the 20th, at  kotomi in the library over the weekend  choose  leave the library  (leaving kotomi's route). on the 21st, at  with tomoyo for company  choose  i guess so ; on the 22nd, at the branch  answering tomoyo’s question , choose  you are bothering me , or on the 22nd, at  answering tomoyo’s question , choose  no, it's not like that , at the choice  sunohara puts tomoyo in an awkward position  choose  have fun together with sunohara  (in both cases you are still on tomoyo’s route on the 21st and leave it on the 22nd). meet all the conditions above, then at the later choice  sunohara has a new idea for a part-time job , choose  yeah  to enter the forbidden relationship route."
+      "haystack": "conditions met for the forbidden relationship route  this includes the choice on the 15th at  ryou on the verge of tears  choose  ignore her , at the choice  meeting misae in the dorm hallway  choose  do nothing  (the above choices leave kyou’s, ryou’s, and misae’s routes; tomoya already knows all three when the game begins). on the 16th, at the branch  furukawa restarts the drama club , choose  help  (enter nagisa’s route). on the 17th, at  go look for nagisa furukawa  choose  look in the class next door  and at the next choice  the unfamiliar girl in the classroom next door  choose  just leave ; there is another branch incompatible with this route:  passing an empty classroom in the old school building  choose  sleep  and at the next choice  a strange girl in an empty classroom  choose  just leave  (these choices leave fuko’s route after entering it on the 17th). on the 18th, at kotomi’s invitation and your promise to furukawa, eat here with kotomi. this leaves nagisa’s route, entered on the 16th, and starts kotomi’s. on the 19th, at  where to go in the old school building (1)  go to the reference room, then at the next choice  a girl enters the reference room after class  choose  leave here  (you meet yukine here. leaving without speaking further keeps her route inactive. the april 18 conversation would close off kotomi’s route.) on the 20th, at  kotomi in the library over the weekend  choose  leave the library  (leaving kotomi's route). on the 21st, at  with tomoyo for company  choose  i guess so ; on the 22nd, at the branch  answering tomoyo’s question , choose  you are bothering me , or on the 22nd, at  answering tomoyo’s question , choose  no, it's not like that , at the choice  sunohara puts tomoyo in an awkward position  choose  have fun together with sunohara  (in both cases you are still on tomoyo’s route on the 21st and leave it on the 22nd). meet all the conditions above, then at the later choice  sunohara has a new idea for a part-time job , choose  yeah  to enter the forbidden relationship route."
     },
     {
       "sectionId": "public/18",
@@ -11088,7 +11088,7 @@
       "text": "A dull afternoon",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "a dull afternoon april 23 common route branch required to continue fuko master go for a walk sleep 睡觉 转换一下心情"
+      "haystack": "a dull afternoon april 23 common route branch go for a walk, then choose “call out to it” to reach the april 23 prank. calling out on at least one available day is required for either of fuko’s successful endings. go for a walk sleep 睡觉 转换一下心情"
     },
     {
       "sectionId": "public/18",
