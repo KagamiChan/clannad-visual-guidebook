@@ -22,12 +22,12 @@ process exit code.
 | Rule | ERROR | WARN | EVIDENCE_GAP | INFO |
 | --- | ---: | ---: | ---: | ---: |
 | `MENU_BIJECTION` | 0 | 0 | 0 | 21 |
-| `UNREACHABLE_EDGE` | 0 | 0 | 68 | 0 |
-| `MISSING_GUIDE_EDGE` | 0 | 0 | 786 | 0 |
+| `UNREACHABLE_EDGE` | 0 | 0 | 58 | 0 |
+| `MISSING_GUIDE_EDGE` | 0 | 0 | 714 | 0 |
 | `INCOMPATIBLE_ENDING_MERGE` | 1 | 0 | 31 | 0 |
 | `POTENTIAL_DUPLICATE_ENDING` | 0 | 0 | 0 | 0 |
 | `CONDITION_REF` | 0 | 0 | 65 | 102 |
-| **Total** | **1** | **0** | **950** | **123** |
+| **Total** | **1** | **0** | **868** | **123** |
 
 ## The single baseline ERROR
 
@@ -44,12 +44,12 @@ zero errors, and remerging them is rejected by the mutation suite.
 
 | Code | Count | Why it is a gap, not an ERROR |
 | --- | ---: | --- |
-| `SUCCESSOR_UNSUPPORTED_WITNESS` | 535 | The successor guard reads a register written before the anchored menu; the live IR has no save/route entry state to prove the incoming value. |
+| `SUCCESSOR_UNSUPPORTED_WITNESS` | 470 | The successor guard reads a register written before the anchored menu; the live IR has no save/route entry state to prove the incoming value. |
 | `SUCCESSOR_TRAVERSAL_INCOMPLETE` | 118 | The path crosses an `opaque` boundary, unresolved call continuation or traversal gap. |
 | `REF_DEPENDENCE_PARTIAL` | 99 | A condition card references a menu parent, so only a shared derived-register dependence can be proven, not a card-specific guard. |
-| `SUCCESSOR_NOT_DETERMINISTIC` | 75 | Some path-invariant branch terminates or retries before a unique next menu; the state-aware walker did not resolve it to one supported site. |
+| `SUCCESSOR_NOT_DETERMINISTIC` | 69 | Some path-invariant branch terminates or retries before a unique next menu; the state-aware walker did not resolve it to one supported site. |
 | `REF_NO_DOWNSTREAM_GUARD` | 47 | The referenced choice value is never consulted by a later retained guard. |
-| `GUIDE_EDGE_FEASIBILITY_LIMIT` | 39 | Guarded feasibility hit the evidence budget or an unsupported external/call value. |
+| `GUIDE_EDGE_FEASIBILITY_LIMIT` | 29 | Guarded feasibility hit the evidence budget or an unsupported external/call value. |
 | `GUIDE_EDGE_SCENE_END` | 25 | The IR reaches a scene end/title return before the guide edge target. |
 | `MERGED_RETRY_QUIT_ENDING_REVIEW` | 20 | Merged retry/return quits need a per-source ending boundary anchor. |
 | `ENDING_TERMINAL_UNPROVEN` | 11 | A merged terminal quit has no complete single-presentation anchored trace. |
@@ -58,6 +58,12 @@ zero errors, and remerging them is rejected by the mutation suite.
 Remaining gaps cover cross-occurrence successors, intervening non-live menus,
 ambiguous occurrences, call continuations, and the one explicit p67 condition
 witness whose branch target is not proven offline.
+
+The measured numbers moved from the first Phase 2 candidate after menu dispatch
+was resolved from actual post-menu state (intervening assignments, F1089
+canonicalization and opaque boundaries) and initial register domains were keyed
+canonically. That removed 82 unproven successor witnesses without manufacturing
+new ERRORs.
 
 ## What this baseline does not claim
 
@@ -72,6 +78,9 @@ witness whose branch target is not proven offline.
 - Guide condition cards have no script anchor of their own. Rule 4 proves exact
   choice values only for an exact `choiceRef`; parent-card `conditionRef`s stay
   partial.
+- Ending edge witnesses must be reachable from the exact source choice under its
+  guard state, in the claimed scene, with the full line/serial/asset identity.
+  Endpoint-only or path-insensitive matches are rejected.
 
 ## Phase 2 CI policy
 

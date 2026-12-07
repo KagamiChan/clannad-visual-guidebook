@@ -20,7 +20,7 @@
 //
 // No game text is read or produced.
 
-import { END_ENTRY, dispatchEntry } from './build-cfg.mjs'
+import { END_ENTRY } from './build-cfg.mjs'
 import { registerName } from './ir-model.mjs'
 
 export function registerKey(register) {
@@ -843,19 +843,21 @@ export function stateAwareSuccessors(model, sceneKey, startId, options = {}) {
   return exploreSuccessors(model, sceneKey, startId, { ...options, stopAtMenu: true })
 }
 
-// Choice entry for the state-aware walker. When the immediate dispatch guard is
-// not structurally resolvable (delayed dispatch, intervening assignments,
-// reconverging choices), start after the menu call with the selection register
-// bound to the chosen index. The walker then executes the real statements and
-// guards instead of skipping them.
-export function resolveChoiceEntry(model, menuNode, index) {
+// Choice entry for the state-aware walker. Always resume at the statement after
+// the menu call with the selection register bound to the chosen index. Static
+// dispatch arms must not be jumped to directly: intervening assignments before
+// the dispatch guard (and opaque boundaries) are part of the executed state and
+// can change later guards.
+export function resolveChoiceEntry(model, menuNode, _index) {
   if (!menuNode) return { entry: null, delayed: false, reason: 'menu-node-missing' }
-  if (menuNode.dispatch?.kind) {
-    const entry = dispatchEntry(menuNode, index)
-    if (entry != null) return { entry, delayed: false, reason: null }
-  }
   const entry = menuNode.succ?.[0] ?? null
-  return { entry, delayed: true, reason: entry == null ? 'no-statement-after-menu' : null }
+  if (entry == null) return { entry: null, delayed: false, reason: 'no-statement-after-menu' }
+  return {
+    entry,
+    delayed: !menuNode.dispatch?.kind,
+    staticDispatch: menuNode.dispatch?.kind || null,
+    reason: null,
+  }
 }
 
 // Direct feasibility of a guide edge: is the target menu reachable under a
@@ -972,6 +974,11 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
       continue
     }
     const nextPath = { sceneKey: state.sceneKey, line: node.line, kind: node.kind, prev: state.path }
+    if (node.unknown) {
+      result.complete = false
+      result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: node.unknown.reason })
+      continue
+    }
     if (node.kind === 'if') {
       for (const arm of node.arms) {
         for (const target of targetsBySite.get(`${state.sceneKey}:${arm.line}`) || []) {
@@ -1009,22 +1016,22 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
       let skipEnv = cloneEnv(state.env)
       let skipPossible = true
       for (const arm of node.arms) {
-        const condition = evaluate(arm.cond, skipEnv)
+        const condition = evaluate(arm.condAst, skipEnv)
         if (condition.value === 0) {
-          if (!refineFalse(arm.cond, skipEnv)) {
+          if (!refineFalse(arm.condAst, skipEnv)) {
             skipPossible = false
             break
           }
           continue
         }
         const take = cloneEnv(skipEnv)
-        const canTake = condition.value == null ? refineTrue(arm.cond, take) : true
+        const canTake = condition.value == null ? refineTrue(arm.condAst, take) : true
         if (canTake) push(state, { id: arm.entry, env: take, path: nextPath })
         if (condition.value != null) {
           skipPossible = false
           break
         }
-        if (!refineFalse(arm.cond, skipEnv)) {
+        if (!refineFalse(arm.condAst, skipEnv)) {
           skipPossible = false
           break
         }

@@ -78,7 +78,10 @@ export function exprFromTuple(value) {
 export function renderExpr(ast) {
   if (ast == null) return ''
   if (typeof ast === 'number') return String(ast)
-  if (typeof ast === 'string') return ast
+  if (typeof ast === 'string') {
+    const register = registerFromToken(ast)
+    return register ? registerName(register) : ast
+  }
   if (!Array.isArray(ast)) return ''
   if (ast[0] === 'unknown') return `unknown(${ast[1]})`
   if (ast[0] === '!') return `!${renderExpr(ast[1])}`
@@ -283,9 +286,9 @@ function statementItems(body) {
           line,
           endLine: line,
           // Dispatch parsing compares the arm condition text with this token, so
-          // it uses the bare register token; the typed register object below is
-          // what the state-aware walker uses to seed F[1089].
-          var: MENU_INDEX_REGISTER,
+          // it uses the canonical bracketed register name; the typed register
+          // object below is what the state-aware walker uses to seed F[1089].
+          var: registerName(register),
           register,
           entries: statement[3].map((serial, index) => ({
             index,
@@ -428,7 +431,12 @@ export function buildIrScenes(ir) {
 // value as a concrete pre-state.
 export function buildInitialDomains(ir) {
   const writes = new Map()
-  const record = (key, kind, value = null) => {
+  const canonical = (key) => {
+    const register = registerFromToken(key)
+    return register ? registerName(register) : String(key)
+  }
+  const record = (register, kind, value = null) => {
+    const key = canonical(register)
     if (!writes.has(key)) writes.set(key, { literals: new Set(), unbounded: false })
     const entry = writes.get(key)
     if (kind === 'literal') entry.literals.add(value)

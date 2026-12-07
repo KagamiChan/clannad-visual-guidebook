@@ -16,7 +16,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { buildReport } from './verify-report.mjs'
 import { indexIr } from './ir-model.mjs'
-import { diffIrFiles } from '../diff-game-logic-ir.mjs'
+import { diffIrFiles, runCli as runDiffCli } from '../diff-game-logic-ir.mjs'
 import { runCli as runVerifierCli } from '../verify-script-consistency.mjs'
 
 const HASH = (char) => char.repeat(8)
@@ -92,9 +92,8 @@ export function sectionDoc(sectionId, nodes, edges, route = 'fixture') {
     nodes,
     edges: edges.map((edge, index) => ({
       id: `e${index}`,
-      from: edge.from,
-      to: edge.to,
-      source: 'fixture',
+      ...edge,
+      source: edge.source || 'fixture',
       kind: edge.kind || 'flow',
     })),
     subgraphs: [],
@@ -131,6 +130,13 @@ function writeFixture({ ir, menus, sections }) {
     fs.writeFileSync(path.join(dir, `${name}.json`), `${JSON.stringify(section, null, 2)}\n`)
   }
   return { root, dataRoot, irPath }
+}
+
+function cliReport(spec) {
+  const fixture = writeFixture(spec)
+  const reportPath = path.join(fixture.root, 'cli-report.json')
+  const code = runVerifierCli(['--ir', fixture.irPath, '--json', reportPath], { dataRoot: fixture.dataRoot })
+  return { ...fixture, code, report: JSON.parse(fs.readFileSync(reportPath, 'utf8')) }
 }
 
 function reportFor({ ir, menus, sections, section }) {
@@ -317,6 +323,398 @@ export function fixtureTwoStep({ mutateMenus, mutateEdges } = {}) {
   }
 }
 
+export function fixturePostMenuDispatch({ opaque = false, dropEdge = null } = {}) {
+  const ir = irSnapshot(
+    {
+      1200: [
+        ['label', 1, 'Z00'],
+        ['menu', 10, 'SELMSG', [100, 200]],
+        ...(opaque ? [['opaque', 11, 'system-dialog', { reads: [], writes: [] }]] : []),
+        ['assign', 12, 'F10', '=', ['+', 'F1089', 1]],
+        ['if', 14, [[14, ['==', 'F1089', 1], [['assign', 13, 'F10', '=', 3]]]], null],
+        [
+          'if',
+          20,
+          [
+            [20, ['==', 'F10', 1], [['jump', 22, '1201', 0]]],
+            [24, ['==', 'F10', 3], [['jump', 26, '1202', 0]]],
+          ],
+          null,
+        ],
+        ['return', 30],
+      ],
+      1201: [
+        ['label', 1, 'Z00'],
+        ['menu', 40, 'SELMSG', [300, 400]],
+        ['if', 41, [[41, ['==', 'F1089', 0], [['nar', 42, 42, 7001, 7001, 1, HASH('1')]]]], null],
+        ['return', 50],
+      ],
+      1202: [
+        ['label', 1, 'Z00'],
+        ['menu', 50, 'SELMSG', [500, 600]],
+        ['if', 51, [[51, ['==', 'F1089', 0], [['nar', 52, 52, 7002, 7002, 1, HASH('2')]]]], null],
+        ['return', 60],
+      ],
+    },
+    [menuEntry('1200', 10, [100, 200]), menuEntry('1201', 40, [300, 400]), menuEntry('1202', 50, [500, 600])],
+  )
+  const menuA = pageMenu({
+    parentId: 'p9_box_0_0',
+    scene: '1200',
+    line: 10,
+    choices: [
+      { nodeId: 'p9_box_1_0', serial: 100 },
+      { nodeId: 'p9_box_1_1', serial: 200 },
+    ],
+  })
+  const menuB = pageMenu({
+    parentId: 'p9_box_2_0',
+    scene: '1201',
+    line: 40,
+    choices: [
+      { nodeId: 'p9_box_3_0', serial: 300 },
+      { nodeId: 'p9_box_3_1', serial: 400 },
+    ],
+  })
+  const menuC = pageMenu({
+    parentId: 'p9_box_4_0',
+    scene: '1202',
+    line: 50,
+    choices: [
+      { nodeId: 'p9_box_5_0', serial: 500 },
+      { nodeId: 'p9_box_5_1', serial: 600 },
+    ],
+  })
+  const a = menuGraph(menuA)
+  const b = menuGraph(menuB)
+  const c = menuGraph(menuC)
+  let edges = [
+    ...a.edges,
+    ...b.edges,
+    ...c.edges,
+    { from: 'p9_box_1_0', to: 'p9_box_2_0' },
+    { from: 'p9_box_1_1', to: 'p9_box_4_0' },
+  ]
+  if (dropEdge === 'c0') edges = edges.filter((edge) => !(edge.from === 'p9_box_1_0' && edge.to === 'p9_box_2_0'))
+  if (dropEdge === 'c1') edges = edges.filter((edge) => !(edge.from === 'p9_box_1_1' && edge.to === 'p9_box_4_0'))
+  const condition = guideNode('p9_box_6_0', 'condition', {
+    conditionRef: { sectionId: 'fixture/post-menu', nodeId: 'p9_box_1_1' },
+  })
+  return {
+    ir,
+    menus: [menuA, menuB, menuC],
+    sections: [sectionDoc('fixture/post-menu', [...a.nodes, ...b.nodes, ...c.nodes, condition], edges)],
+  }
+}
+
+function casePostMenuDispatch() {
+  const failures = []
+  const positive = reportFor(fixturePostMenuDispatch()).built.report
+  check(failures, positive.counts.error === 0, 'post-menu dispatch fixture must have 0 ERROR')
+  check(failures, positive.coverage.liveMenusMatched === 3, 'post-menu coverage must match all menus')
+  check(
+    failures,
+    !hasFinding(positive, { code: 'SUCCESSOR_UNSUPPORTED_WITNESS' }),
+    'selection-dependent assignment and opposite-branch overwrite must be executed before dispatch',
+  )
+  const consumed = positive.findings.find(
+    (finding) => finding.witness?.code === 'REF_CHOICE_VALUE_CONSUMED' && finding.nodeId === 'p9_box_6_0',
+  )
+  check(failures, Boolean(consumed), 'overwritten F10=3 must be proven consumed for choice 1')
+  check(failures, consumed?.witness?.definition?.line === 13, 'consumed definition must be the overwrite at line 13')
+  check(
+    failures,
+    (consumed?.witness?.reachingDefinitions || []).some((definition) => definition.line === 13),
+    'reaching definitions must include the overwrite (def-use id keys)',
+  )
+
+  for (const dropEdge of ['c0', 'c1']) {
+    const missing = reportFor(fixturePostMenuDispatch({ dropEdge })).built.report
+    check(
+      failures,
+      hasFinding(missing, { level: 'ERROR', rule: 'MISSING_GUIDE_EDGE', code: 'MISSING_FEASIBLE_SUCCESSOR' }),
+      `missing ${dropEdge} successor must be rejected from actual post-menu state`,
+    )
+  }
+
+  const opaque = reportFor(fixturePostMenuDispatch({ opaque: true })).built.report
+  check(failures, opaque.counts.error === 0, 'opaque post-menu boundary must not create a false ERROR')
+  check(
+    failures,
+    hasFinding(opaque, { level: 'EVIDENCE_GAP', code: 'SUCCESSOR_UNSUPPORTED_WITNESS' }),
+    'opaque post-menu boundary must leave an evidence gap',
+  )
+  check(
+    failures,
+    !hasFinding(opaque, { code: 'REF_CHOICE_VALUE_CONSUMED' }),
+    'opaque post-menu boundary must not affirm choice-value consumption',
+  )
+
+  const cliMissing = cliReport(fixturePostMenuDispatch({ dropEdge: 'c0' }))
+  check(failures, cliMissing.code === 1, 'CLI must exit 1 for post-menu missing successor')
+  check(
+    failures,
+    cliMissing.report.findings.some(
+      (finding) => finding.level === 'ERROR' && finding.rule === 'MISSING_GUIDE_EDGE',
+    ),
+    'CLI report must contain the post-menu missing-edge finding',
+  )
+  const cliOpaque = cliReport(fixturePostMenuDispatch({ opaque: true }))
+  check(failures, cliOpaque.code === 0, 'opaque post-menu gap must keep CLI exit 0')
+  check(
+    failures,
+    cliOpaque.report.findings.some((finding) => finding.witness?.code === 'SUCCESSOR_UNSUPPORTED_WITNESS'),
+    'CLI report must retain the opaque evidence gap',
+  )
+  return { name: 'post-menu dispatch state and opaque boundary', failures }
+}
+
+export function fixtureUnreachableConsumption() {
+  const ir = irSnapshot(
+    {
+      1300: [
+        ['label', 1, 'Z00'],
+        ['menu', 10, 'SELMSG', [100, 200]],
+        [
+          'if',
+          11,
+          [
+            [11, ['==', 'F1089', 0], [['assign', 12, 'F70', '=', 1], ['assign', 13, 'F71', '=', 1]]],
+            [14, ['==', 'F1089', 1], [['assign', 15, 'F70', '=', 2], ['assign', 16, 'F71', '=', 2]]],
+          ],
+          null,
+        ],
+        [
+          'if',
+          20,
+          [
+            [20, ['==', 'F71', 2], [['if', 30, [[30, ['==', 'F70', 1], [['nar', 31, 31, 9001, 9001, 1, HASH('1')], ['return', 40]]]], null]]],
+            [22, ['==', 'F71', 3], [['return', 41]]],
+          ],
+          null,
+        ],
+        ['return', 50],
+      ],
+    },
+    [menuEntry('1300', 10, [100, 200])],
+  )
+  const menu = pageMenu({
+    parentId: 'pa_box_0_0',
+    scene: '1300',
+    line: 10,
+    choices: [
+      { nodeId: 'pa_box_1_0', serial: 100 },
+      { nodeId: 'pa_box_1_1', serial: 200 },
+    ],
+  })
+  const graph = menuGraph(menu)
+  const condition = guideNode('pa_box_2_0', 'condition', {
+    conditionRef: { sectionId: 'fixture/unreachable', nodeId: 'pa_box_1_0' },
+  })
+  return {
+    ir,
+    menus: [menu],
+    sections: [sectionDoc('fixture/unreachable', [...graph.nodes, condition], graph.edges)],
+  }
+}
+
+function caseUnreachableConsumption() {
+  const failures = []
+  const report = reportFor(fixtureUnreachableConsumption()).built.report
+  check(
+    failures,
+    !hasFinding(report, { code: 'REF_CHOICE_VALUE_CONSUMED' }),
+    'guard under the opposite F71 branch must not count as consumed',
+  )
+  check(
+    failures,
+    hasFinding(report, { level: 'EVIDENCE_GAP', rule: 'CONDITION_REF', code: 'REF_CHOICE_OUTCOME_UNPROVEN' }),
+    'unreachable consumption must remain an evidence gap',
+  )
+  check(failures, report.counts.error === 0, 'unreachable consumption is a gap, not an ERROR')
+  const cli = cliReport(fixtureUnreachableConsumption())
+  check(failures, cli.code === 0, 'unreachable consumption must keep CLI exit 0')
+  check(
+    failures,
+    cli.report.findings.some((finding) => finding.witness?.code === 'REF_CHOICE_OUTCOME_UNPROVEN'),
+    'CLI report must retain the unreachable-consumption gap',
+  )
+  return { name: 'def-use rejects unreachable guard consumption', failures }
+}
+
+export function fixtureEndingWitness({ witness }) {
+  const ir = irSnapshot(
+    {
+      1400: [
+        ['label', 1, 'Z00'],
+        ['menu', 10, 'SELMSG', [100, 200]],
+        [
+          'if',
+          11,
+          [
+            [11, ['==', 'F1089', 0], [['assign', 12, 'F80', '=', 1]]],
+            [14, ['==', 'F1089', 1], [['assign', 15, 'F80', '=', 2]]],
+          ],
+          null,
+        ],
+        [
+          'if',
+          20,
+          [
+            [
+              20,
+              ['==', 'F80', 1],
+              [['nar', 21, 21, 8001, 8001, 1, HASH('a')], ['bg', 21, HASH('1')], ['return', 40]],
+            ],
+            [
+              24,
+              ['==', 'F80', 2],
+              [['nar', 25, 25, 8002, 8002, 1, HASH('b')], ['bg', 25, HASH('2')], ['return', 40]],
+            ],
+          ],
+          null,
+        ],
+      ],
+    },
+    [menuEntry('1400', 10, [100, 200])],
+  )
+  const menu = pageMenu({
+    parentId: 'pb_box_0_0',
+    scene: '1400',
+    line: 10,
+    choices: [
+      { nodeId: 'pb_box_1_0', serial: 100 },
+      { nodeId: 'pb_box_1_1', serial: 200 },
+    ],
+  })
+  const graph = menuGraph(menu, [{ from: 'pb_box_1_0', to: 'pb_box_2_0', endingWitness: witness }])
+  const nodes = [...graph.nodes, guideNode('pb_box_2_0', 'quit')]
+  return {
+    ir,
+    menus: [menu],
+    sections: [sectionDoc('fixture/ending-witness', nodes, graph.edges)],
+  }
+}
+
+function caseEndingWitness() {
+  const failures = []
+  const good = reportFor(
+    fixtureEndingWitness({
+      witness: { scene: 'seen1400.ss', line: 21, serial: '00008001', asset: HASH('1') },
+    }),
+  ).built.report
+  check(
+    failures,
+    hasFinding(good, { level: 'INFO', code: 'ENDING_WITNESS_VERIFIED' }),
+    'reachable guarded ending witness must verify',
+  )
+  check(failures, good.counts.error === 0, 'reachable ending witness must not error')
+
+  const opposite = reportFor(
+    fixtureEndingWitness({
+      witness: { scene: 'seen1400.ss', line: 25, serial: '00008002', asset: HASH('2') },
+    }),
+  ).built.report
+  check(
+    failures,
+    hasFinding(opposite, { level: 'ERROR', rule: 'INCOMPATIBLE_ENDING_MERGE', code: 'ENDING_WITNESS_MISMATCH' }),
+    'guarded intraterminal alternative behind the opposite F80 value must be rejected',
+  )
+
+  const wrongScene = reportFor(
+    fixtureEndingWitness({
+      witness: { scene: 'seen9999.ss', line: 21, serial: '00008001', asset: HASH('1') },
+    }),
+  ).built.report
+  check(
+    failures,
+    hasFinding(wrongScene, { level: 'ERROR', code: 'ENDING_WITNESS_MISMATCH' }),
+    'same line/serial/asset in a different scene must be rejected',
+  )
+  check(
+    failures,
+    !hasFinding(wrongScene, { code: 'ENDING_WITNESS_VERIFIED' }),
+    'wrong-scene witness must not verify',
+  )
+
+  const wrongAsset = reportFor(
+    fixtureEndingWitness({
+      witness: { scene: 'seen1400.ss', line: 21, serial: '00008001', asset: HASH('9') },
+    }),
+  ).built.report
+  check(
+    failures,
+    hasFinding(wrongAsset, { level: 'ERROR', code: 'ENDING_WITNESS_MISMATCH' }),
+    'wrong asset at the same line/serial must be rejected',
+  )
+
+  const cliWrongScene = cliReport(
+    fixtureEndingWitness({ witness: { scene: 'seen9999.ss', line: 21, serial: '00008001', asset: HASH('1') } }),
+  )
+  check(failures, cliWrongScene.code === 1, 'CLI must exit 1 for a wrong-scene ending witness')
+  check(
+    failures,
+    cliWrongScene.report.findings.some((finding) => finding.witness?.code === 'ENDING_WITNESS_MISMATCH'),
+    'CLI report must contain the wrong-scene ending mismatch',
+  )
+  return { name: 'ending witness scene/guard reachability', failures }
+}
+
+function structureFixtureBody({ mutated = null } = {}) {
+  const base = [
+    ['label', 1, 'Z00'],
+    ['assign', 2, 'F50', '=', 1],
+    ['goto', 3, 'L'],
+    ['while', 8, ['<', 'F53', 3], [['assign', 9, 'F53', '+=', 1]]],
+    ['label', 5, 'L'],
+    ['assign', 6, 'F52', '=', 1],
+    ['return', 30],
+  ]
+  if (!mutated) return base
+  const body = structuredClone(base)
+  if (mutated === 'assign') body[1][4] = 2
+  else if (mutated === 'goto') body[2][2] = 'M'
+  else if (mutated === 'while') body[3][2][2] = 4
+  else if (mutated === 'branch') {
+    return [
+      ['label', 1, 'Z00'],
+      ['assign', 2, 'F50', '=', 1],
+      ['if', 5, [[5, ['==', 'F50', 1], [['assign', 6, 'F52', '=', 1]]]], null],
+      ['assign', 7, 'F51', '=', 1],
+      ['return', 30],
+    ]
+  }
+  return body
+}
+
+function caseDiffStructure() {
+  const failures = []
+  const fixture = writeFixture({ ir: irSnapshot({ 4000: structureFixtureBody() }, []), menus: [], sections: [] })
+  const changes = {}
+  for (const mutated of ['assign', 'goto', 'while', 'branch']) {
+    const target = path.join(fixture.root, `changed-${mutated}.json`)
+    fs.writeFileSync(target, `${JSON.stringify(irSnapshot({ 4000: structureFixtureBody({ mutated }) }, []), null, 2)}\n`)
+    changes[mutated] = { target, diff: diffIrFiles(fixture.irPath, target) }
+  }
+  check(failures, changes.assign.diff.summary.assignments.changed === 1, 'assignment RHS change must be detected')
+  check(failures, changes.assign.diff.summary.scenes.changed === 1, 'assignment RHS change must alter the scene digest')
+  check(failures, changes.goto.diff.summary.gotos.changed === 1, 'goto target change must be detected')
+  check(failures, changes.while.diff.summary.whiles.changed === 1, 'while guard change must be detected')
+  check(
+    failures,
+    changes.branch.diff.summary.assignments.added >= 1 && changes.branch.diff.summary.assignments.removed >= 1,
+    'moving an assignment between branches at equal counts must be detected',
+  )
+  check(failures, changes.branch.diff.summary.scenes.changed === 1, 'branch membership change must alter the scene digest')
+  check(failures, runDiffCli([fixture.irPath, fixture.irPath]) === 0, 'identical IR diff must exit 0')
+  check(
+    failures,
+    runDiffCli([fixture.irPath, changes.assign.target]) === 1,
+    'assignment RHS diff must exit 1',
+  )
+  return { name: 'IR diff assignment/goto/while/branch structure', failures }
+}
+
 function caseTwoStep() {
   const failures = []
   const positive = reportFor(fixtureTwoStep()).built
@@ -380,7 +778,7 @@ function caseTwoStep() {
 
 // ---- Fixture 2: guard makes a guide edge unreachable ----------------------
 
-function fixtureGuardInfeasible({ wrongEdge }) {
+export function fixtureGuardInfeasible({ wrongEdge }) {
   const ir = irSnapshot(
     {
       1100: [
@@ -666,7 +1064,7 @@ function caseEndingMerges() {
 
 // ---- Fixture 4: conditionRef def-use -------------------------------------
 
-function fixtureConditionRef({ refNode }) {
+export function fixtureConditionRef({ refNode }) {
   const ir = irSnapshot(
     {
       3000: [
@@ -735,7 +1133,7 @@ function caseConditionRef() {
 
 // ---- Fixture 5: includesSkipped same vs opposite arm ----------------------
 
-function fixtureIncludesSkipped({ label }) {
+export function fixtureIncludesSkipped({ label }) {
   const ir = irSnapshot(
     {
       3100: [
@@ -923,6 +1321,10 @@ export function runIrVerifierSuite() {
       cases.push({ name, failures: [error.stack || error.message] })
     }
   }
+  runCase('post-menu dispatch state and opaque boundary', casePostMenuDispatch)
+  runCase('def-use rejects unreachable guard consumption', caseUnreachableConsumption)
+  runCase('ending witness scene/guard reachability', caseEndingWitness)
+  runCase('IR diff assignment/goto/while/branch structure', caseDiffStructure)
   runCase('menu bijection, fan-out and cross-scene successor', caseTwoStep)
   runCase('guard-infeasible guide edge', caseGuardInfeasible)
   runCase('staged endings and equivalent merges', caseEndingMerges)

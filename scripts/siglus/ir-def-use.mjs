@@ -92,7 +92,7 @@ export function buildDefUse(adapted) {
   for (const node of cfg.nodes) {
     const def = definitionOf(node)
     if (!def) continue
-    defs.set(node.id, def)
+    defs.set(def.id, def)
     if (!gen.has(node.id)) gen.set(node.id, [])
     gen.get(node.id).push(def)
   }
@@ -217,6 +217,56 @@ export function derivedWrites(model, sceneKey, choiceIndex, options = {}) {
     values,
     defs: Object.fromEntries(defs),
     complete: steps <= (options.maxSteps ?? 50000),
+    reason: null,
+  }
+}
+
+// Registers written on the linear prefix between the menu call and its dispatch
+// arm (labels/effects only). These assignments execute for every choice and are
+// therefore part of the choice-specific state, but static dispatch arms would
+// otherwise skip them.
+export function linearWritesUntil(adapted, startId, stopId, options = {}) {
+  const cfg = adapted?.cfg
+  if (!cfg || startId == null) return { registers: [], values: {}, defs: {}, complete: false, reason: 'cfg-missing' }
+  const writes = new Map()
+  const defs = new Map()
+  const ambiguous = new Set()
+  let id = startId
+  let steps = 0
+  const maxSteps = options.maxSteps ?? 10000
+  while (id != null && id !== stopId) {
+    if (++steps > maxSteps) return { registers: [], values: {}, defs: {}, complete: false, reason: 'prefix-budget-exceeded' }
+    const node = cfg.nodes[id]
+    if (!node) return { registers: [], values: {}, defs: {}, complete: false, reason: 'prefix-node-missing' }
+    if (node.unknown) return { registers: [], values: {}, defs: {}, complete: false, reason: node.unknown.reason }
+    if (node.kind === 'effect' && node.assignment?.ast?.reg) {
+      const key = keyOf(node.assignment.ast.reg)
+      const info = assignmentValue(node.assignment)
+      if (info.op === 'set') {
+        if (!defs.has(key)) defs.set(key, [])
+        defs.get(key).push({ line: node.line, value: info.value })
+        if (writes.has(key) && writes.get(key) !== info.value) ambiguous.add(key)
+        else writes.set(key, info.value)
+      } else {
+        ambiguous.add(key)
+        if (!writes.has(key)) writes.set(key, null)
+      }
+    }
+    if (node.kind !== 'effect' && node.kind !== 'label') {
+      return { registers: [], values: {}, defs: {}, complete: false, reason: 'prefix-not-linear' }
+    }
+    id = node.succ?.[0] ?? null
+  }
+  const values = {}
+  for (const [key, value] of writes) {
+    if (ambiguous.has(key) || value == null) values[key] = null
+    else values[key] = value
+  }
+  return {
+    registers: [...writes.keys()].sort(),
+    values,
+    defs: Object.fromEntries(defs),
+    complete: true,
     reason: null,
   }
 }

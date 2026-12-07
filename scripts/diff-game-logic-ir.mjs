@@ -42,6 +42,9 @@ export function collect(ir) {
   const scenes = new Map()
   const menus = new Map()
   const guards = new Map()
+  const assignments = new Map()
+  const gotos = new Map()
+  const whiles = new Map()
   const terminals = new Map()
   const narratives = new Map()
   const backgrounds = new Map()
@@ -58,67 +61,82 @@ export function collect(ir) {
 
   for (const [rawKey, body] of Object.entries(ir.scenes || {})) {
     const scene = normalizeIrScene(rawKey)
-    let count = 0
-    const guardSeq = new Map()
-    const nextGuard = (line) => {
-      const key = `${scene}:${line}`
-      const index = guardSeq.get(key) || 0
-      guardSeq.set(key, index + 1)
-      return index
-    }
-    const walk = (statements) => {
-      for (const statement of statements || []) {
-        count++
+    // Ordered tuple structure digest catches assignment RHS/goto/while changes
+    // and statements moving between branches even when category counts match.
+    const digest = crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 16)
+    scenes.set(scene, { scene, statements: body.length, digest })
+
+    const walk = (statements, prefix) => {
+      statements.forEach((statement, index) => {
+        const path = prefix ? `${prefix}.${index}` : String(index)
         const kind = statement[0]
+        const line = statement[1]
         if (kind === 'if') {
           statement[2].forEach((arm, armIndex) => {
-            const occurrence = nextGuard(statement[1])
-            guards.set(`${scene}:${statement[1]}:${occurrence}:arm:${armIndex}`, {
+            guards.set(`${scene}:${path}:arm:${armIndex}`, {
               scene,
-              line: statement[1],
+              line,
               arm: armIndex,
               condition: renderExpr(arm[1]),
             })
-            walk(arm[2])
+            walk(arm[2], `${path}.arm.${armIndex}`)
           })
-          if (statement[3]) walk(statement[3])
+          if (statement[3]) walk(statement[3], `${path}.else`)
         } else if (kind === 'switch') {
-          const occurrence = nextGuard(statement[1])
-          guards.set(`${scene}:${statement[1]}:${occurrence}:discriminant`, {
+          guards.set(`${scene}:${path}:discriminant`, {
             scene,
-            line: statement[1],
+            line,
             arm: 'discriminant',
             condition: renderExpr(statement[2]),
           })
           statement[3].forEach((arm, armIndex) => {
-            const caseOccurrence = nextGuard(statement[1])
-            guards.set(`${scene}:${statement[1]}:${caseOccurrence}:case:${armIndex}`, {
+            guards.set(`${scene}:${path}:case:${armIndex}`, {
               scene,
-              line: statement[1],
+              line,
               arm: `case:${armIndex}`,
               condition: renderExpr(arm[0]),
             })
-            walk(arm[1])
+            walk(arm[1], `${path}.case.${armIndex}`)
           })
-          if (statement[4]) walk(statement[4])
+          if (statement[4]) walk(statement[4], `${path}.default`)
         } else if (kind === 'while') {
-          walk(statement[3])
-        } else if (['return', 'returnmenu', 'jump', 'farcall'].includes(kind)) {
-          terminals.set(`${scene}:${statement[1]}:${kind}`, {
+          whiles.set(`${scene}:${path}`, {
             scene,
-            line: statement[1],
+            line,
+            condition: renderExpr(statement[2]),
+          })
+          walk(statement[3], `${path}.body`)
+        } else if (kind === 'assign') {
+          assignments.set(`${scene}:${path}`, {
+            scene,
+            line,
+            register: statement[2],
+            operator: statement[3],
+            value: renderExpr(statement[4]),
+          })
+        } else if (kind === 'goto' || kind === 'gosub') {
+          gotos.set(`${scene}:${path}`, {
+            scene,
+            line,
+            kind,
+            target: statement[2],
+          })
+        } else if (kind === 'return' || kind === 'returnmenu' || kind === 'jump' || kind === 'farcall') {
+          terminals.set(`${scene}:${path}`, {
+            scene,
+            line,
             kind,
             target: kind === 'jump' || kind === 'farcall' ? normalizeIrScene(statement[2]) : null,
             entryZ: kind === 'jump' || kind === 'farcall' ? statement[3] : null,
           })
         } else if (kind === 'bg') {
-          backgrounds.set(`${scene}:${statement[1]}`, {
+          backgrounds.set(`${scene}:${path}`, {
             scene,
-            line: statement[1],
+            line,
             hash: statement[2],
           })
         } else if (kind === 'nar') {
-          narratives.set(`${scene}:${statement[1]}:${statement[2]}`, {
+          narratives.set(`${scene}:${path}`, {
             scene,
             startLine: statement[1],
             endLine: statement[2],
@@ -128,12 +146,11 @@ export function collect(ir) {
             hash: statement[6],
           })
         }
-      }
+      })
     }
-    walk(body)
-    scenes.set(scene, { scene, statements: count })
+    walk(body, '')
   }
-  return { scenes, menus, guards, terminals, narratives, backgrounds }
+  return { scenes, menus, guards, assignments, gotos, whiles, terminals, narratives, backgrounds }
 }
 
 function diffKind(a, b, describe = (value) => value) {
@@ -159,13 +176,16 @@ export function compareIr(baseline, candidate) {
     scenes: diffKind(a.scenes, b.scenes, (value) => value),
     menus: diffKind(a.menus, b.menus, (value) => value),
     guards: diffKind(a.guards, b.guards, (value) => value),
+    assignments: diffKind(a.assignments, b.assignments, (value) => value),
+    gotos: diffKind(a.gotos, b.gotos, (value) => value),
+    whiles: diffKind(a.whiles, b.whiles, (value) => value),
     terminals: diffKind(a.terminals, b.terminals, (value) => value),
     narratives: diffKind(a.narratives, b.narratives, (value) => value),
     backgrounds: diffKind(a.backgrounds, b.backgrounds, (value) => value),
   }
 }
 
-const SECTIONS = ['scenes', 'menus', 'guards', 'terminals', 'narratives', 'backgrounds']
+const SECTIONS = ['scenes', 'menus', 'guards', 'assignments', 'gotos', 'whiles', 'terminals', 'narratives', 'backgrounds']
 
 export function summarize(diff) {
   let total = 0

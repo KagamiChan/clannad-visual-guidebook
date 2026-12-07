@@ -17,7 +17,8 @@
 
 import { registerName, buildInitialDomains, narrativeToken, matchEndingWitnessSpan } from './ir-model.mjs'
 import { stateAwareSuccessors, proveEdgeFeasible, resolveChoiceEntry, exploreSuccessors, findGuardEvidence } from './ir-search.mjs'
-import { buildDefUse, derivedWrites, findLocalBypass, guardRegisters, guardCompareValue, armRegionIndices } from './ir-def-use.mjs'
+import { dispatchEntry } from './build-cfg.mjs'
+import { buildDefUse, derivedWrites, linearWritesUntil, findLocalBypass, guardRegisters, guardCompareValue, armRegionIndices } from './ir-def-use.mjs'
 import { normalizeSceneKey, hasPath, hasDirectGuidePath, traverse } from './verify.mjs'
 
 function siteKey(sceneKey, line) {
@@ -210,31 +211,28 @@ function normalizeSerial(value) {
   return String(value ?? '').replace(/\D/g, '').padStart(8, '0')
 }
 
-function targetMatchesNode(op, target) {
-  if (!op || (op.op !== 'narrative' && op.op !== 'staging' && op.op !== 'background' && op.op !== 'bg')) return false
-  const start = Number(op.line)
-  const end = Number(op.endLine ?? op.line)
-  if (Number(target.line) < start || Number(target.line) > end) return false
-  if (target.asset != null && String(op.asset ?? '') === String(target.asset)) return true
-  if (target.serial != null) {
-    const needle = normalizeSerial(target.serial)
-    for (const value of op.serials || (op.serial != null ? [op.serial] : [])) {
-      if (normalizeSerial(value) === needle) return true
+function targetMatchesItem(item, target) {
+  if (!item || item.kind !== 'effect') return false
+  for (const span of narrativePresentationSpans(item)) {
+    const at = Number(target.line)
+    if (at < Number(span.line) || at > Number(span.endLine ?? span.line)) continue
+    if (target.asset != null && String(span.asset ?? '') === String(target.asset)) return true
+    if (target.serial != null && matchEndingWitnessSpan(span, target.line, target.serial) === 'match') {
+      return true
     }
   }
   return false
 }
 
 function bodyHasTarget(body, target) {
-  for (const op of body || []) {
-    if (targetMatchesNode(op, target)) return true
-    if (op.op === 'if') {
-      for (const arm of op.arms || []) if (bodyHasTarget(arm.body, target)) return true
-      if (bodyHasTarget(op.elseBody, target)) return true
-    } else if (op.op === 'switch') {
-      for (const arm of op.cases || []) if (bodyHasTarget(arm.body, target)) return true
-    } else if (op.op === 'while') {
-      if (bodyHasTarget(op.body, target)) return true
+  for (const item of body || []) {
+    if (targetMatchesItem(item, target)) return true
+    if (item.kind === 'if') {
+      for (const arm of item.arms || []) if (bodyHasTarget(arm.body, target)) return true
+      if (bodyHasTarget(item.elseBody, target)) return true
+    } else if (item.kind === 'switch') {
+      for (const arm of item.arms || []) if (bodyHasTarget(arm.body, target)) return true
+      if (bodyHasTarget(item.defaultBody, target)) return true
     }
   }
   return false
@@ -242,38 +240,43 @@ function bodyHasTarget(body, target) {
 
 function findEnclosingGuard(body, target) {
   let found = null
-  for (const op of body || []) {
-    if (op.op === 'if') {
-      for (const arm of op.arms || []) {
+  for (const item of body || []) {
+    if (item.kind === 'if') {
+      for (const arm of item.arms || []) {
         if (!bodyHasTarget(arm.body, target)) continue
         const inner = findEnclosingGuard(arm.body, target)
         if (inner) found = inner
-        else found = { line: arm.line, nodeLine: op.line, condAst: arm.cond, body: arm.body }
+        else found = { line: arm.line, nodeLine: item.line, condAst: arm.condAst, body: arm.body }
       }
-      if (bodyHasTarget(op.elseBody, target)) {
-        const inner = findEnclosingGuard(op.elseBody, target)
+      if (bodyHasTarget(item.elseBody, target)) {
+        const inner = findEnclosingGuard(item.elseBody, target)
         if (inner) found = inner
       }
-    } else if (op.op === 'switch') {
-      for (const arm of op.cases || []) {
+    } else if (item.kind === 'switch') {
+      for (const arm of item.arms || []) {
         if (!bodyHasTarget(arm.body, target)) continue
         const inner = findEnclosingGuard(arm.body, target)
         if (inner) found = inner
-      }
-    } else if (op.op === 'while') {
-      if (bodyHasTarget(op.body, target)) {
-        const inner = findEnclosingGuard(op.body, target)
-        if (inner) found = inner
+        else {
+          found = {
+            line: item.line,
+            nodeLine: item.line,
+            condAst: arm.label != null && item.exprAst
+              ? { op: '==', left: item.exprAst, right: { op: 'lit', value: Number(arm.label) } }
+              : null,
+            body: arm.body,
+          }
+        }
       }
     }
   }
   return found
 }
 
-// Verify an edge-level endingWitness against the source option's actual IR
-// trace. The fact must be a reachable narrative span in the stated scene whose
-// line range covers the witness line and whose serial (or contiguous range)
-// contains the witness serial.
+// Verify an edge-level endingWitness against the source option's actual,
+// guard-consistent IR traces. Finding a line/serial pair in a path-insensitive
+// union is not enough: the fact must be reachable from this exact choice under
+// its assigned state, including guarded alternatives inside the terminal scene.
 function verifyEndingWitness(model, edge, options = {}) {
   const witness = edge.endingWitness
   if (!witness) return { status: 'missing', reason: 'no-endingWitness' }
@@ -293,136 +296,67 @@ function verifyEndingWitness(model, edge, options = {}) {
   const menuNode = adapted.cfg.nodes[scriptMenu.cfgId]
   const resolved = resolveChoiceEntry(model, menuNode, choice.index)
   if (resolved.entry == null) return { status: 'unresolved', reason: resolved.reason || 'dispatch-unresolved' }
-  const result = traverse(model, menu.sceneKey, resolved.entry)
+
   const sceneKey = normalizeSceneKey(witness.scene)
   const line = Number(witness.line)
-  const serial = normalizeSerial(witness.serial)
+  const serial = witness.serial != null ? normalizeSerial(witness.serial) : null
   const asset = witness.asset != null ? String(witness.asset) : null
-  const inScene = result.narratives.filter((span) => span.sceneKey === sceneKey)
-  const hasSerialWitness = witness.serial != null
-  const fact = { scene: sceneKey, line, serial, ...(asset ? { asset } : {}) }
+  const fact = { scene: sceneKey, line, ...(serial != null ? { serial } : {}), ...(asset ? { asset } : {}) }
 
-  // Prefer the actual option's branch state over a path-insensitive union. If
-  // the witness sits in a guarded arm, prove that the source choice reaches that
-  // guard with the required value (assigned on the path, or the register's
-  // default 0 when no definition is written). Otherwise leave an evidence gap.
+  // Guard context is descriptive; reachability is decided by the state-aware
+  // traces below. These helpers operate on the adapted internal items.
   const witnessScene = model.scenes.get(sceneKey)
-  const guard = witnessScene?.ir?.body
-    ? findEnclosingGuard(witnessScene.ir.body, { line, ...(asset ? { asset } : {}), ...(hasSerialWitness ? { serial } : {}) })
+  const guard = witnessScene?.scene?.root?.body
+    ? findEnclosingGuard(witnessScene.scene.root.body, {
+        line,
+        ...(asset ? { asset } : {}),
+        ...(serial != null ? { serial } : {}),
+      })
     : null
-  if (guard && guard.condAst) {
-    let register = null
-    let guardValue = null
-    for (const candidate of guardRegisters(guard.condAst)) {
-      const value = guardCompareValue(guard.condAst, candidate)
-      if (value != null) {
-        register = registerName(candidate)
-        guardValue = value
-        break
-      }
-    }
-    if (register && guardValue != null) {
-      const sameArmHasBoth =
-        (!asset || bodyHasTarget(guard.body, { line, asset })) &&
-        (!hasSerialWitness || bodyHasTarget(guard.body, { line, serial }))
-      if (sameArmHasBoth) {
-        const derived = derivedWrites(model, menu.sceneKey, choice.index, {
-          menuNode,
-          entryId: resolved.entry,
-        })
-        const defs = derived.defs[register] || []
-        const expected = new Map([[register, defs]])
-        const defaults = new Map()
-        if (!defs.length) defaults.set(register, 0)
-        const seed = new Map()
-        if (scriptMenu.register) seed.set(registerName(scriptMenu.register), choice.index)
-        const evidence = findGuardEvidence(model, menu.sceneKey, resolved.entry, {
-          seed,
-          domains: options.domains,
-          defaults,
-          allowDefaults: true,
-          targets: [{ scene: sceneKey, nodeId: guard.nodeLine, line: guard.line, register, value: guardValue }],
-          expected,
-          callersByScene: options.callersByScene,
-          maxSteps: 60000,
-          maxVisits: 12,
-          maxExternalReturns: 16,
-        })
-        if (evidence.matched) {
-          return {
-            status: 'verified',
-            fact,
-            guard: { scene: sceneKey, line: guard.line, register, value: guardValue },
-            definition: evidence.matched.definition,
-            entryState: evidence.matched.source === 'default' ? 'default-0' : 'definition-on-path',
-            source,
-            menuId: menu.id,
-            edgeId: edge.id,
-          }
-        }
-        const excluded = (evidence.guardVisits || []).filter(
-          (visit) => visit.guard.scene === sceneKey && visit.guard.line === guard.line && !visit.valueMatch,
-        )
-        if (excluded.length) {
-          return {
-            status: 'mismatch',
-            reason: 'branch-guard-state-excludes-witness',
-            fact,
-            guard: { scene: sceneKey, line: guard.line, register, value: guardValue },
-            observedValues: excluded.map((visit) => ({
-              value: visit.definition?.value,
-              source: visit.source,
-            })),
-            source,
-            menuId: menu.id,
-            edgeId: edge.id,
-          }
-        }
-        if (evidence.budgetExceeded || !evidence.complete) {
-          return {
-            status: 'unresolved',
-            reason: 'branch-guard-evidence-incomplete',
-            fact,
-            guard: { scene: sceneKey, line: guard.line, register, value: guardValue },
-            source,
-            menuId: menu.id,
-            edgeId: edge.id,
-          }
-        }
-      }
-    }
-  }
-  const assetAtLine = (span) =>
-    asset != null && String(span.asset ?? '') === asset && Number(line) >= Number(span.line) && Number(line) <= Number(span.endLine)
+  const guardFact = guard
+    ? { scene: sceneKey, line: guard.line, nodeLine: guard.nodeLine }
+    : null
 
-  // Combined serial+asset must be observed on one concrete path. Finding each
-  // independently in the path-insensitive union could pair mutually exclusive
-  // branches.
-  if (asset && hasSerialWitness) {
-    const walk = exploreSuccessors(model, menu.sceneKey, resolved.entry, {
-      stopAtMenu: false,
-    })
-    if (walk.budgetExceeded || walk.gaps.length) {
-      return {
-        status: 'unresolved',
-        reason: walk.gaps[0]?.reason || 'terminal-traversal-budget-exceeded',
-        fact,
-        source,
-        menuId: menu.id,
-        edgeId: edge.id,
+  const seed = new Map()
+  if (scriptMenu.register) seed.set(registerName(scriptMenu.register), choice.index)
+  const walk = exploreSuccessors(model, menu.sceneKey, resolved.entry, {
+    stopAtMenu: false,
+    seed,
+    domains: options.domains,
+  })
+  const spansOf = (trace) => (trace.path || []).flatMap((node) => narrativePresentationSpans(node))
+  const supported = walk.traces.filter((trace) => trace.supported)
+  const unsupported = walk.traces.filter((trace) => !trace.supported)
+
+  let sawSupportedLine = false
+  let sawUnsupportedLine = false
+  let mismatchedSpan = null
+  let unresolvedSpan = null
+  for (const trace of supported) {
+    const spans = spansOf(trace)
+    const atLine = spans.filter(
+      (span) => span.scene === sceneKey && Number(line) >= Number(span.line) && Number(line) <= Number(span.endLine ?? span.line),
+    )
+    if (atLine.length) sawSupportedLine = true
+    let serialSpan = null
+    if (serial != null) {
+      for (const span of atLine) {
+        const outcome = matchEndingWitnessSpan(span, line, serial)
+        if (outcome === 'match') {
+          serialSpan = span
+          break
+        }
+        if (outcome === 'mismatch') mismatchedSpan = span
+        else if (outcome === 'unresolved') unresolvedSpan = span
       }
     }
-    let sawSerial = false
-    let sawMismatch = false
-    for (const trace of walk.traces) {
-      const spans = (trace.path || []).flatMap((node) => narrativePresentationSpans(node))
-      const atLine = spans.filter((span) => Number(line) >= Number(span.line) && Number(line) <= Number(span.endLine))
-      const serialSpan = atLine.find((span) => matchEndingWitnessSpan(span, line, serial) === 'match')
-      const assetSpan = spans.find(assetAtLine)
+    const assetSpan = asset != null ? atLine.find((span) => String(span.asset ?? '') === asset) : null
+    if (serial != null && asset != null) {
       if (serialSpan && assetSpan) {
         return {
           status: 'verified',
           fact,
+          guard: guardFact,
           span: serialSpan,
           assetSpan,
           source,
@@ -430,63 +364,48 @@ function verifyEndingWitness(model, edge, options = {}) {
           edgeId: edge.id,
         }
       }
-      if (serialSpan) sawSerial = true
-      if (assetSpan && !serialSpan && atLine.length) sawMismatch = true
-      if (atLine.some((span) => matchEndingWitnessSpan(span, line, serial) === 'mismatch')) {
-        sawMismatch = true
+    } else if (serial != null) {
+      if (serialSpan) {
+        return { status: 'verified', fact, guard: guardFact, span: serialSpan, source, menuId: menu.id, edgeId: edge.id }
       }
-    }
-    if (sawMismatch) {
-      return {
-        status: 'mismatch',
-        reason: 'serial-and-asset-do-not-share-the-exact-line-fact',
-        fact,
-        source,
-        menuId: menu.id,
-        edgeId: edge.id,
+    } else if (asset != null) {
+      if (assetSpan) {
+        return { status: 'verified', fact, guard: guardFact, span: assetSpan, source, menuId: menu.id, edgeId: edge.id }
       }
+    } else if (atLine.length) {
+      return { status: 'verified', fact, guard: guardFact, span: atLine[0], source, menuId: menu.id, edgeId: edge.id }
     }
-    return {
-      status: 'unresolved',
-      reason: sawSerial ? 'serial-and-asset-not-on-the-same-path' : 'serial-and-asset-fact-not-reached',
-      fact,
-      source,
-      menuId: menu.id,
-      edgeId: edge.id,
+  }
+  for (const trace of unsupported) {
+    const spans = spansOf(trace)
+    if (
+      spans.some(
+        (span) => span.scene === sceneKey && Number(line) >= Number(span.line) && Number(line) <= Number(span.endLine ?? span.line),
+      )
+    ) {
+      sawUnsupportedLine = true
     }
   }
 
-  const assetSpan = asset ? inScene.find(assetAtLine) : null
-  let matchedSpan = null
-  let mismatchedSpan = null
-  let unresolvedSpan = null
-  if (hasSerialWitness) {
-    for (const span of inScene) {
-      const outcome = matchEndingWitnessSpan(span, line, serial)
-      if (outcome === 'match') {
-        matchedSpan = span
-        break
-      }
-      if (outcome === 'mismatch') mismatchedSpan = span
-      else if (outcome === 'unresolved') unresolvedSpan = span
+  if (walk.budgetExceeded || walk.gaps.length) {
+    return {
+      status: 'unresolved',
+      reason: walk.gaps[0]?.reason || 'terminal-traversal-budget-exceeded',
+      fact,
+      guard: guardFact,
+      source,
+      menuId: menu.id,
+      edgeId: edge.id,
     }
   }
-  if (asset && !hasSerialWitness) {
-    if (assetSpan) {
-      return {
-        status: 'verified',
-        fact,
-        span: assetSpan,
-        source,
-        menuId: menu.id,
-        edgeId: edge.id,
-      }
-    }
-    if (result.budgetExceeded || result.gaps.length) {
+  if (sawSupportedLine) {
+    if (unresolvedSpan) {
       return {
         status: 'unresolved',
-        reason: result.gaps[0]?.reason || 'traversal-budget-exceeded',
+        reason: 'no-exact-line-serial-pairing-in-span',
         fact,
+        guard: guardFact,
+        spans: [unresolvedSpan],
         source,
         menuId: menu.id,
         edgeId: edge.id,
@@ -494,59 +413,31 @@ function verifyEndingWitness(model, edge, options = {}) {
     }
     return {
       status: 'mismatch',
-      reason: 'witness-asset-line-not-reached',
+      reason: 'witness-fact-not-on-reachable-source-choice-path',
       fact,
-      spans: [],
+      guard: guardFact,
+      spans: mismatchedSpan ? [mismatchedSpan] : [],
       source,
       menuId: menu.id,
       edgeId: edge.id,
     }
   }
-  if (matchedSpan) {
-    return {
-      status: 'verified',
-      fact,
-      span: matchedSpan,
-      source,
-      menuId: menu.id,
-      edgeId: edge.id,
-    }
-  }
-  if (result.budgetExceeded || result.gaps.length) {
+  if (sawUnsupportedLine) {
     return {
       status: 'unresolved',
-      reason: result.gaps[0]?.reason || 'traversal-budget-exceeded',
-      source,
-      menuId: menu.id,
-      edgeId: edge.id,
-    }
-  }
-  if (mismatchedSpan) {
-    return {
-      status: 'mismatch',
-      reason: 'witness-line-and-serial-not-the-same-position',
+      reason: 'witness-fact-only-on-unsupported-state-path',
       fact,
-      spans: [mismatchedSpan],
-      source,
-      menuId: menu.id,
-      edgeId: edge.id,
-    }
-  }
-  if (unresolvedSpan) {
-    return {
-      status: 'unresolved',
-      reason: 'no-exact-line-serial-pairing-in-span',
-      fact,
-      spans: [unresolvedSpan],
+      guard: guardFact,
       source,
       menuId: menu.id,
       edgeId: edge.id,
     }
   }
   return {
-    status: 'unresolved',
-    reason: 'witness-line-not-reached-as-narrative',
+    status: 'mismatch',
+    reason: 'witness-line-not-reachable-from-source-choice',
     fact,
+    guard: guardFact,
     source,
     menuId: menu.id,
     edgeId: edge.id,
@@ -1392,21 +1283,6 @@ export function runIrChecks(model, ir, options = {}) {
     }
     return guardEvidenceCache.get(key)
   }
-  const reachableFrom = (cfg, entry) => {
-    const seen = new Set()
-    if (entry == null || entry === -1) return seen
-    const stack = [entry]
-    let steps = 0
-    while (stack.length && steps++ < 200000) {
-      const id = stack.pop()
-      if (id === -1 || id == null || seen.has(id)) continue
-      seen.add(id)
-      const node = cfg.nodes[id]
-      if (!node) continue
-      for (const next of node.succ || []) stack.push(next)
-    }
-    return seen
-  }
   for (const item of allRefs) {
     if (item.kind === 'conditionRef') stats.refs.conditionRefs++
     else stats.refs.choiceRefs++
@@ -1522,7 +1398,26 @@ export function runIrChecks(model, ir, options = {}) {
     const menuNode = adapted.cfg.nodes[scriptMenu.cfgId]
     const scriptIndex = resolved.index ?? 0
     const entry = resolveChoiceEntry(model, menuNode, scriptIndex).entry
-    const derived = derivedWrites(model, menu.sceneKey, scriptIndex, { menuNode, entryId: entry })
+    const armEntry = menuNode.dispatch?.kind ? dispatchEntry(menuNode, scriptIndex) : null
+    const derived = derivedWrites(model, menu.sceneKey, scriptIndex, {
+      menuNode,
+      entryId: armEntry != null && armEntry !== -1 ? armEntry : entry,
+    })
+    // Intervening assignments between the menu call and its dispatch arm run for
+    // every choice. Merge them into the choice-specific write set so def-use does
+    // not silently skip the prefix.
+    if (armEntry != null && armEntry !== -1 && entry != null && entry !== armEntry) {
+      const prefix = linearWritesUntil(adapted, entry, armEntry)
+      if (prefix.complete) {
+        for (const register of prefix.registers) {
+          if (register in derived.values) continue
+          derived.registers.push(register)
+          derived.values[register] = prefix.values[register]
+          derived.defs[register] = prefix.defs[register] || []
+        }
+        derived.registers.sort()
+      }
+    }
     const defUse = []
     const index = getGuardIndex()
     for (const register of derived.registers) {
@@ -1549,40 +1444,7 @@ export function runIrChecks(model, ir, options = {}) {
             }))
             .filter((item) => item.value != null)
         : []
-      const reachable = exact ? reachableFrom(adapted.cfg, entry) : new Set()
-      const armMatch = []
       if (exact) {
-        for (const want of expected) {
-          for (const site of defUse) {
-            if (site.register !== want.register || site.value !== want.value) continue
-            if (site.scene !== menu.sceneKey) continue
-            if (!reachable.has(site.nodeId)) continue
-            const analysis = getSceneDefUse(site.scene)
-            const reaching = analysis?.reachingByRegister(site.nodeId).get(want.register) || []
-            const matched = reaching.find((def) =>
-              want.defs.some((definition) => definition.line === def.line && definition.value === want.value),
-            )
-            if (matched) armMatch.push({ ...site, matchedDef: { line: matched.line, value: matched.value } })
-          }
-        }
-      }
-      if (exact && armMatch.length) {
-        stats.refs.choiceValueConsumed++
-        finding('INFO', 'REF_CHOICE_VALUE_CONSUMED', {
-          sectionId: item.sectionId,
-          nodeId: item.node.id,
-          refNodeId: item.ref.nodeId,
-          menuId: menu.id,
-          scene: menu.scene,
-          line: menu.menuLine,
-          kind: item.kind,
-          choiceIndex: resolved.index,
-          derivedValues: expected,
-          guards: armMatch.slice(0, 6),
-          crossScene: false,
-          scope: 'exact-choice-value-consumed-by-reachable-guard-not-condition-card',
-        })
-      } else if (exact) {
         const expectedMap = new Map(expected.map((want) => [want.register, want.defs]))
         const targets = defUse.filter((site) => site.value != null)
         const seed = new Map()
@@ -1602,6 +1464,14 @@ export function runIrChecks(model, ir, options = {}) {
         if (evidence.matched) {
           stats.refs.choiceValueConsumed++
           const guard = evidence.matched.target
+          const reachAnalysis = getSceneDefUse(guard.scene)
+          const reachingDefinitions = guard.nodeId != null
+            ? (reachAnalysis?.reachingByRegister(guard.nodeId).get(guard.register) || []).map((def) => ({
+                line: def.line,
+                value: def.value,
+                kind: def.kind,
+              }))
+            : []
           const inverseTargets = defUse.filter(
             (site) =>
               site.value != null &&
@@ -1642,6 +1512,7 @@ export function runIrChecks(model, ir, options = {}) {
             crossScene: guard.scene !== menu.sceneKey,
             definition: evidence.matched.definition,
             guard: { scene: guard.scene, line: guard.line, value: guard.value },
+            reachingDefinitions,
             guardReads,
             evidencePath: evidence.matched.path.slice(-24).map((node) => `${node.sceneKey}:${node.line}`),
             scope: 'exact-choice-value-consumed-by-reachable-guard-not-condition-card',
