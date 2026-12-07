@@ -4292,6 +4292,30 @@
     },
     {
       "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted",
+      "text": "4か所すべて探してもメンバーが見つからなかった？",
+      "sectionTitle": "3対3バスケ",
+      "routeLabel": "特殊イベント",
+      "haystack": "4か所すべて探してもメンバーが見つからなかった？ 3対3バスケ 特殊イベント 条件"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted_yes",
+      "text": "はい",
+      "sectionTitle": "3対3バスケ",
+      "routeLabel": "特殊イベント",
+      "haystack": "はい 3対3バスケ 特殊イベント 分岐"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted_no",
+      "text": "いいえ",
+      "sectionTitle": "3対3バスケ",
+      "routeLabel": "特殊イベント",
+      "haystack": "いいえ 3対3バスケ 特殊イベント 分岐"
+    },
+    {
+      "sectionId": "events/56",
       "nodeId": "p56_box_0_1",
       "text": "捜す場所を決める（一）",
       "sectionTitle": "3対3バスケ",
@@ -4321,6 +4345,30 @@
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
       "haystack": "捜索範囲を絞る（2） 3対3バスケ 特殊イベント 分岐 二階を探す 去二楼寻找 三階を探す 去三楼寻找"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched",
+      "text": "旧校舎の2か所をどちらも探した？",
+      "sectionTitle": "3対3バスケ",
+      "routeLabel": "特殊イベント",
+      "haystack": "旧校舎の2か所をどちらも探した？ 3対3バスケ 特殊イベント 条件"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched_yes",
+      "text": "はい",
+      "sectionTitle": "3対3バスケ",
+      "routeLabel": "特殊イベント",
+      "haystack": "はい 3対3バスケ 特殊イベント 分岐"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched_no",
+      "text": "いいえ",
+      "sectionTitle": "3対3バスケ",
+      "routeLabel": "特殊イベント",
+      "haystack": "いいえ 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
@@ -4389,26 +4437,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_7_0",
-      "text": "17日：春原、智代に挑む（4回目）",
+      "text": "4月15日に智代を知り、17日に生徒会を目指していると知った",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "17日：春原、智代に挑む（4回目） 3対3バスケ 特殊イベント 条件 ついていく 跟着他去 放っておく 不去管他"
+      "haystack": "4月15日に智代を知り、17日に生徒会を目指していると知った 3対3バスケ 特殊イベント 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_8_0",
-      "text": "ついていく",
+      "text": "はい",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "ついていく 3対3バスケ 特殊イベント 分岐 跟着他去 放っておく 不去管他"
+      "haystack": "はい 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_8_1",
-      "text": "放っておく",
+      "text": "いいえ",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "放っておく 3対3バスケ 特殊イベント 分岐 未発生 ついていく 跟着他去 不去管他"
+      "haystack": "いいえ 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
@@ -4416,7 +4464,7 @@
       "text": "智代を誘うか考える",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "智代を誘うか考える 3対3バスケ 特殊イベント 分岐 智代が卒業式に出席 いける 馬鹿のやり収め 能行 もう一度よく考えてみる 再考虑一下"
+      "haystack": "智代を誘うか考える 3対3バスケ 特殊イベント 分岐 学園編で智代が渚と知り合い、バスケのメンバーに加わると、4月22日に智代が渚と知り合い、バスケのメンバーに加わると、智代が卒業式に出席する。する。 いける 馬鹿のやり収め 能行 もう一度よく考えてみる 再考虑一下"
     },
     {
       "sectionId": "events/56",
@@ -4480,7 +4528,7 @@
       "text": "3on3バスケ（1）",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "3on3バスケ（1） 3対3バスケ 特殊イベント 選択肢 3対3バスケ（一）に戻る。戻り先は28日の分岐 捜す場所を決める（一） 。続く も同じ意味。"
+      "haystack": "3on3バスケ（1） 3対3バスケ 特殊イベント 選択肢 4か所すべて探したなら（2）へ。まだなら4月28日の 捜す場所を決める（一） 。続く も同じ意味。"
     },
     {
       "sectionId": "events/56",
@@ -4629,26 +4677,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_12_0",
-      "text": "18日、ひとりで彫刻する風子",
+      "text": "4月18日に彫刻を見守り、風子と知り合った",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "18日、ひとりで彫刻する風子 3対3バスケ 特殊イベント 条件 立ち去る 离开 もう少し見ている 再看一会儿"
+      "haystack": "4月18日に彫刻を見守り、風子と知り合った 3対3バスケ 特殊イベント 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_13_1",
-      "text": "立ち去る",
+      "text": "いいえ",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "立ち去る 3対3バスケ 特殊イベント 分岐 离开 もう少し見ている 再看一会儿"
+      "haystack": "いいえ 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_13_0",
-      "text": "もう少し見ている",
+      "text": "はい",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "もう少し見ている 3対3バスケ 特殊イベント 分岐 立ち去る 离开 再看一会儿"
+      "haystack": "はい 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
@@ -4749,26 +4797,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_4_1",
-      "text": "15日、寮の廊下で美佐枝に会う",
+      "text": "4月15日に美佐枝に助言した",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "15日、寮の廊下で美佐枝に会う 3対3バスケ 特殊イベント 条件 話しかける 向她搭话 放っておく 不去管她"
+      "haystack": "4月15日に美佐枝に助言した 3対3バスケ 特殊イベント 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_5_0",
-      "text": "話しかける",
+      "text": "はい",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "話しかける 3対3バスケ 特殊イベント 分岐 向她搭话 放っておく 不去管她"
+      "haystack": "はい 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_5_1",
-      "text": "放っておく",
+      "text": "いいえ",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "放っておく 3対3バスケ 特殊イベント 分岐 話しかける 向她搭话 不去管她"
+      "haystack": "いいえ 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
@@ -4845,50 +4893,50 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_12_0",
-      "text": "20日、芳野が手伝いを求める",
+      "text": "4月20日に芳野を手伝った",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "20日、芳野が手伝いを求める 3対3バスケ 特殊イベント 条件 手伝う 帮忙 断る 拒绝"
+      "haystack": "4月20日に芳野を手伝った 3対3バスケ 特殊イベント 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_13_0",
-      "text": "手伝う",
+      "text": "はい",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "手伝う 3対3バスケ 特殊イベント 分岐 帮忙 断る 拒绝"
+      "haystack": "はい 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_13_1",
-      "text": "断る",
+      "text": "いいえ",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "断る 3対3バスケ 特殊イベント 分岐 未発生 手伝う 帮忙 拒绝"
+      "haystack": "いいえ 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_14_0",
-      "text": "26日、廊下で幸村に会ったか",
+      "text": "4月26日に幸村に参加を頼んだ",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "26日、廊下で幸村に会ったか 3対3バスケ 特殊イベント 条件 幸村をメンバーに入れる 让幸村加入队伍 入れない 不要他加入"
+      "haystack": "4月26日に幸村に参加を頼んだ 3対3バスケ 特殊イベント 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_15_0",
-      "text": "幸村をメンバーに入れる",
+      "text": "はい",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "幸村をメンバーに入れる 3対3バスケ 特殊イベント 分岐 让幸村加入队伍 入れない 不要他加入"
+      "haystack": "はい 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_15_1",
-      "text": "入れない",
+      "text": "いいえ",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "入れない 3対3バスケ 特殊イベント 分岐 未発生 幸村をメンバーに入れる 让幸村加入队伍 不要他加入"
+      "haystack": "いいえ 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
@@ -4901,26 +4949,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_17_0",
-      "text": "26日、芽衣が遊びに来る",
+      "text": "4月26日に芽衣と一緒に行った",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "26日、芽衣が遊びに来る 3対3バスケ 特殊イベント 条件 ああ 好的 ひとりで行ってくれ 自己一个人去吧"
+      "haystack": "4月26日に芽衣と一緒に行った 3対3バスケ 特殊イベント 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_18_0",
-      "text": "ああ",
+      "text": "はい",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "ああ 3対3バスケ 特殊イベント 分岐 好的 ひとりで行ってくれ 自己一个人去吧"
+      "haystack": "はい 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_18_1",
-      "text": "ひとりで行ってくれ",
+      "text": "いいえ",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "ひとりで行ってくれ 3対3バスケ 特殊イベント 分岐 ああ 好的 自己一个人去吧"
+      "haystack": "いいえ 3対3バスケ 特殊イベント 分岐"
     },
     {
       "sectionId": "events/56",
@@ -4949,10 +4997,10 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_21_0",
-      "text": "秋生がメンバーになる",
+      "text": "試合中に秋生が渚の代わりに入る",
       "sectionTitle": "3対3バスケ",
       "routeLabel": "特殊イベント",
-      "haystack": "秋生がメンバーになる 3対3バスケ 特殊イベント 選択肢"
+      "haystack": "試合中に秋生が渚の代わりに入る 3対3バスケ 特殊イベント エンディング"
     },
     {
       "sectionId": "events/56",
@@ -8512,7 +8560,7 @@
       "text": "バスケの試合に勝てる条件を満たしている",
       "sectionTitle": "4月26日～5月11日",
       "routeLabel": "古河 渚／幸村 俊夫",
-      "haystack": "バスケの試合に勝てる条件を満たしている 4月26日～5月11日 古河 渚／幸村 俊夫 条件 バスケの試合に勝てる条件 3on3バスケ（1）または（2）で、杏、智代、美佐枝、秋生、芳野のいずれかを仲間に誘う。詳しくは「特殊イベント・3on3バスケ」を参照。\n杏を仲間にした場合、次の分岐 最後の一球を誰に託すか 表示される選択肢は 最後は俺に と 最後は杏に 、 は常に表示され、もう一方の選択肢はチームメイトによって変わる（ 最後は智代／美佐枝さん／オッサン／芳野祐介に ）。"
+      "haystack": "バスケの試合に勝てる条件 杏、智代、美佐枝、芳野のいずれかを仲間にするか、秋生に渚の代わりに出場してもらうと、勝てるチャンスがある。詳しくは「特殊イベント・3on3バスケ」を参照。\n杏が仲間の場合、「 最後の一球を誰に託すか 」では 最後は俺に と 最後は杏に が出る。勝つには 最後は俺に を選ぶ。味方に任せる選択肢はメンバーによって変わる（ 最後は智代／美佐枝さん／オッサン／芳野祐介に ）。"
     },
     {
       "sectionId": "nagisa/51",
@@ -8581,10 +8629,10 @@
     {
       "sectionId": "nagisa/51",
       "nodeId": "p53_box_22_0",
-      "text": "幸村の「光」を入手",
+      "text": "初回クリア時に幸村の光の玉を入手",
       "sectionTitle": "4月26日～5月11日",
       "routeLabel": "古河 渚／幸村 俊夫",
-      "haystack": "幸村の「光」を入手 4月26日～5月11日 古河 渚／幸村 俊夫 選択肢"
+      "haystack": "初回クリア時に幸村の光の玉を入手 4月26日～5月11日 古河 渚／幸村 俊夫 選択肢"
     },
     {
       "sectionId": "nagisa/51",

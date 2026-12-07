@@ -4292,6 +4292,30 @@
     },
     {
       "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted",
+      "text": "Searched all four locations without finding a teammate?",
+      "sectionTitle": "Three-on-three basketball",
+      "routeLabel": "Special Events",
+      "haystack": "searched all four locations without finding a teammate? three-on-three basketball special events condition"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted_yes",
+      "text": "Yes",
+      "sectionTitle": "Three-on-three basketball",
+      "routeLabel": "Special Events",
+      "haystack": "yes three-on-three basketball special events branch"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted_no",
+      "text": "No",
+      "sectionTitle": "Three-on-three basketball",
+      "routeLabel": "Special Events",
+      "haystack": "no three-on-three basketball special events branch"
+    },
+    {
+      "sectionId": "events/56",
       "nodeId": "p56_box_0_1",
       "text": "Deciding where to look (1)",
       "sectionTitle": "Three-on-three basketball",
@@ -4321,6 +4345,30 @@
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
       "haystack": "narrowing the search area (2) three-on-three basketball special events branch look around the second floor 去二楼寻找 look around the third floor 去三楼寻找"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched",
+      "text": "Searched both rooms in the old building?",
+      "sectionTitle": "Three-on-three basketball",
+      "routeLabel": "Special Events",
+      "haystack": "searched both rooms in the old building? three-on-three basketball special events condition"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched_yes",
+      "text": "Yes",
+      "sectionTitle": "Three-on-three basketball",
+      "routeLabel": "Special Events",
+      "haystack": "yes three-on-three basketball special events branch"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched_no",
+      "text": "No",
+      "sectionTitle": "Three-on-three basketball",
+      "routeLabel": "Special Events",
+      "haystack": "no three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
@@ -4389,26 +4437,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_7_0",
-      "text": "17th: Sunohara challenges Tomoyo (round 4)",
+      "text": "Learned about Tomoyo on April 15 and her student council plans on April 17",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "17th: sunohara challenges tomoyo (round 4) three-on-three basketball special events condition follow him 跟着他去 do nothing 不去管他"
+      "haystack": "learned about tomoyo on april 15 and her student council plans on april 17 three-on-three basketball special events condition"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_8_0",
-      "text": "Follow him",
+      "text": "Yes",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "follow him three-on-three basketball special events branch 跟着他去 do nothing 不去管他"
+      "haystack": "yes three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_8_1",
-      "text": "Do nothing",
+      "text": "No",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "do nothing three-on-three basketball special events branch not triggered follow him 跟着他去 不去管他"
+      "haystack": "no three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
@@ -4416,7 +4464,7 @@
       "text": "Consider inviting Tomoyo",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "consider inviting tomoyo three-on-three basketball special events branch tomoyo attends graduation she'll work one last chance to have stupid fun 能行 really think about it one more time 再考虑一下"
+      "haystack": "consider inviting tomoyo three-on-three basketball special events branch tomoyo attends graduation if she met nagisa on april 22 and you recruit her for basketball. if she met nagisa in school life and you recruit her for basketball. she'll work one last chance to have stupid fun 能行 really think about it one more time 再考虑一下"
     },
     {
       "sectionId": "events/56",
@@ -4480,7 +4528,7 @@
       "text": "3-on-3 Basketball (1)",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "3-on-3 basketball (1) three-on-three basketball special events choice return to part 1 of the three-on-three basketball event, at the april 28 choice  deciding where to look (1) . the following  3-on-3 basketball (1)  means the same thing."
+      "haystack": "3-on-3 basketball (1) three-on-three basketball special events choice if you’ve searched all four locations, move on to part 2. otherwise return to  deciding where to look (1) . the following  3-on-3 basketball (1)  means the same thing."
     },
     {
       "sectionId": "events/56",
@@ -4629,26 +4677,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_12_0",
-      "text": "18th: Fuko carves alone",
+      "text": "Got to know Fuko while watching her carve on April 18",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "18th: fuko carves alone three-on-three basketball special events condition leave 离开 i'll watch her just a bit more 再看一会儿"
+      "haystack": "got to know fuko while watching her carve on april 18 three-on-three basketball special events condition"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_13_1",
-      "text": "Leave",
+      "text": "No",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "leave three-on-three basketball special events branch 离开 i'll watch her just a bit more 再看一会儿"
+      "haystack": "no three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_13_0",
-      "text": "I'll watch her just a bit more",
+      "text": "Yes",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "i'll watch her just a bit more three-on-three basketball special events branch leave 离开 再看一会儿"
+      "haystack": "yes three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
@@ -4749,26 +4797,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_4_1",
-      "text": "15th: meeting Misae in the dorm hallway",
+      "text": "Gave Misae advice on April 15",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "15th: meeting misae in the dorm hallway three-on-three basketball special events condition talk to her 向她搭话 do nothing 不去管她"
+      "haystack": "gave misae advice on april 15 three-on-three basketball special events condition"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_5_0",
-      "text": "Talk to her",
+      "text": "Yes",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "talk to her three-on-three basketball special events branch 向她搭话 do nothing 不去管她"
+      "haystack": "yes three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_5_1",
-      "text": "Do nothing",
+      "text": "No",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "do nothing three-on-three basketball special events branch talk to her 向她搭话 不去管她"
+      "haystack": "no three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
@@ -4845,50 +4893,50 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_12_0",
-      "text": "20th: Yoshino asks for help",
+      "text": "Helped Yoshino on April 20",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "20th: yoshino asks for help three-on-three basketball special events condition help 帮忙 refuse 拒绝"
+      "haystack": "helped yoshino on april 20 three-on-three basketball special events condition"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_13_0",
-      "text": "Help",
+      "text": "Yes",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "help three-on-three basketball special events branch 帮忙 refuse 拒绝"
+      "haystack": "yes three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_13_1",
-      "text": "Refuse",
+      "text": "No",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "refuse three-on-three basketball special events branch not triggered help 帮忙 拒绝"
+      "haystack": "no three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_14_0",
-      "text": "26th: met Koumura in the hallway",
+      "text": "Asked Koumura to join on April 26",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "26th: met koumura in the hallway three-on-three basketball special events condition get koumura to join 让幸村加入队伍 don't 不要他加入"
+      "haystack": "asked koumura to join on april 26 three-on-three basketball special events condition"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_15_0",
-      "text": "Get Koumura to join",
+      "text": "Yes",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "get koumura to join three-on-three basketball special events branch 让幸村加入队伍 don't 不要他加入"
+      "haystack": "yes three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_15_1",
-      "text": "Don't",
+      "text": "No",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "don't three-on-three basketball special events branch not triggered get koumura to join 让幸村加入队伍 不要他加入"
+      "haystack": "no three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
@@ -4901,26 +4949,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_17_0",
-      "text": "26th: Mei comes to visit",
+      "text": "Went with Mei on April 26",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "26th: mei comes to visit three-on-three basketball special events condition sure 好的 please go alone this time 自己一个人去吧"
+      "haystack": "went with mei on april 26 three-on-three basketball special events condition"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_18_0",
-      "text": "Sure",
+      "text": "Yes",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "sure three-on-three basketball special events branch 好的 please go alone this time 自己一个人去吧"
+      "haystack": "yes three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_18_1",
-      "text": "Please go alone this time",
+      "text": "No",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "please go alone this time three-on-three basketball special events branch sure 好的 自己一个人去吧"
+      "haystack": "no three-on-three basketball special events branch"
     },
     {
       "sectionId": "events/56",
@@ -4949,10 +4997,10 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_21_0",
-      "text": "Akio joins the team",
+      "text": "Akio fills in for Nagisa during the game",
       "sectionTitle": "Three-on-three basketball",
       "routeLabel": "Special Events",
-      "haystack": "akio joins the team three-on-three basketball special events choice"
+      "haystack": "akio fills in for nagisa during the game three-on-three basketball special events ending"
     },
     {
       "sectionId": "events/56",
@@ -8512,7 +8560,7 @@
       "text": "It is possible to win the basketball game",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "it is possible to win the basketball game april 26th~may 11th nagisa furukawa / toshio koumura condition requirements for winning the basketball game  recruit kyou, tomoyo, misae, akio, or yoshino as a teammate in 3-on-3 basketball (1) or (2). see the \"special events · 3-on-3 basketball\" guide.\nif you recruit kyou, the next branch  who takes the last shot?  the available options are  i'll take the last shot  and  let kyou take the last shot ,  is always available; the other choice depends on your teammate ( leave the last shot to tomoyo / misae / the old man / yoshino )."
+      "haystack": "it is possible to win the basketball game april 26th~may 11th nagisa furukawa / toshio koumura condition requirements for winning the basketball game  bring kyou, tomoyo, misae or yoshino, or have akio fill in for nagisa to get a chance at the winning shot. see the \"special events · 3-on-3 basketball\" guide.\nwith kyou, at  who takes the last shot?  the options are  i'll take the last shot  and  let kyou take the last shot . choose  i'll take the last shot  to win. the passing option names your teammate ( leave the last shot to tomoyo / misae / the old man / yoshino )."
     },
     {
       "sectionId": "nagisa/51",
@@ -8581,10 +8629,10 @@
     {
       "sectionId": "nagisa/51",
       "nodeId": "p53_box_22_0",
-      "text": "Obtain Koumura’s light",
+      "text": "Obtain Koumura’s light on the first clear",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "obtain koumura’s light april 26th~may 11th nagisa furukawa / toshio koumura choice"
+      "haystack": "obtain koumura’s light on the first clear april 26th~may 11th nagisa furukawa / toshio koumura choice"
     },
     {
       "sectionId": "nagisa/51",

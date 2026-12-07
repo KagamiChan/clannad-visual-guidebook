@@ -4292,6 +4292,30 @@
     },
     {
       "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted",
+      "text": "四处都找过了，还是没有找到队友？",
+      "sectionTitle": "3对3篮球赛",
+      "routeLabel": "特殊事件",
+      "haystack": "四处都找过了，还是没有找到队友？ 3对3篮球赛 特殊事件 条件"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted_yes",
+      "text": "是",
+      "sectionTitle": "3对3篮球赛",
+      "routeLabel": "特殊事件",
+      "haystack": "是 3对3篮球赛 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_search_exhausted_no",
+      "text": "否",
+      "sectionTitle": "3对3篮球赛",
+      "routeLabel": "特殊事件",
+      "haystack": "否 3对3篮球赛 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/56",
       "nodeId": "p56_box_0_1",
       "text": "寻找范围的确定（一）",
       "sectionTitle": "3对3篮球赛",
@@ -4321,6 +4345,30 @@
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
       "haystack": "寻找范围的确定（二） 3对3篮球赛 特殊事件 剧情分支 在二楼找 去二楼寻找 在三楼找 去三楼寻找"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched",
+      "text": "旧校舍的两个房间都找过了？",
+      "sectionTitle": "3对3篮球赛",
+      "routeLabel": "特殊事件",
+      "haystack": "旧校舍的两个房间都找过了？ 3对3篮球赛 特殊事件 条件"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched_yes",
+      "text": "是",
+      "sectionTitle": "3对3篮球赛",
+      "routeLabel": "特殊事件",
+      "haystack": "是 3对3篮球赛 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/56",
+      "nodeId": "p56_old_rooms_searched_no",
+      "text": "否",
+      "sectionTitle": "3对3篮球赛",
+      "routeLabel": "特殊事件",
+      "haystack": "否 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
@@ -4389,26 +4437,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_7_0",
-      "text": "17日，春原挑战智代（四回目）",
+      "text": "4 月 15 日认识智代，并在 17 日得知她想进学生会",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "17日，春原挑战智代（四回目） 3对3篮球赛 特殊事件 条件 跟过去 跟着他去 还是算了 不去管他"
+      "haystack": "4 月 15 日认识智代，并在 17 日得知她想进学生会 3对3篮球赛 特殊事件 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_8_0",
-      "text": "跟过去",
+      "text": "是",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "跟过去 3对3篮球赛 特殊事件 剧情分支 跟着他去 还是算了 不去管他"
+      "haystack": "是 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p56_box_8_1",
-      "text": "还是算了",
+      "text": "否",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "还是算了 3对3篮球赛 特殊事件 剧情分支 未触发 跟过去 跟着他去 不去管他"
+      "haystack": "否 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
@@ -4416,7 +4464,7 @@
       "text": "考虑邀请智代",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "考虑邀请智代 3对3篮球赛 特殊事件 剧情分支 智代参与毕业典礼 能行的 最后疯狂一次 能行 再考虑一下"
+      "haystack": "考虑邀请智代 3对3篮球赛 特殊事件 剧情分支 如果智代在 4 月 22 日认识了渚，又加入了篮球队，她就会出席毕业式。 能行的 最后疯狂一次 能行 再考虑一下"
     },
     {
       "sectionId": "events/56",
@@ -4480,7 +4528,7 @@
       "text": "3对3篮球赛（一）",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "3对3篮球赛（一） 3对3篮球赛 特殊事件 选项 再次进入3对3篮球赛（一），即跳回到28日分支 寻找范围的确定（一） 。接下来的 同样是这个意思。"
+      "haystack": "3对3篮球赛（一） 3对3篮球赛 特殊事件 选项 如果四处都找过了，就进入第二部分。否则回到 寻找范围的确定（一） 。接下来的 同样是这个意思。"
     },
     {
       "sectionId": "events/56",
@@ -4629,26 +4677,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_12_0",
-      "text": "18日，独自雕刻的风子",
+      "text": "4 月 18 日留下来看风子雕刻，与她相识",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "18日，独自雕刻的风子 3对3篮球赛 特殊事件 条件 转身离开 离开 再看一下 再看一会儿"
+      "haystack": "4 月 18 日留下来看风子雕刻，与她相识 3对3篮球赛 特殊事件 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_13_1",
-      "text": "转身离开",
+      "text": "否",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "转身离开 3对3篮球赛 特殊事件 剧情分支 离开 再看一下 再看一会儿"
+      "haystack": "否 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p57_box_13_0",
-      "text": "再看一下",
+      "text": "是",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "再看一下 3对3篮球赛 特殊事件 剧情分支 转身离开 离开 再看一会儿"
+      "haystack": "是 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
@@ -4749,26 +4797,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_4_1",
-      "text": "15日，宿舍走廊与美佐枝相遇",
+      "text": "4 月 15 日给美佐枝提过建议",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "15日，宿舍走廊与美佐枝相遇 3对3篮球赛 特殊事件 条件 上前搭话 向她搭话 还是算了 不去管她"
+      "haystack": "4 月 15 日给美佐枝提过建议 3对3篮球赛 特殊事件 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_5_0",
-      "text": "上前搭话",
+      "text": "是",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "上前搭话 3对3篮球赛 特殊事件 剧情分支 向她搭话 还是算了 不去管她"
+      "haystack": "是 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_5_1",
-      "text": "还是算了",
+      "text": "否",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "还是算了 3对3篮球赛 特殊事件 剧情分支 上前搭话 向她搭话 不去管她"
+      "haystack": "否 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
@@ -4845,50 +4893,50 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_12_0",
-      "text": "20日，芳野寻求帮手",
+      "text": "4 月 20 日帮了芳野",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "20日，芳野寻求帮手 3对3篮球赛 特殊事件 条件 帮忙 拒绝"
+      "haystack": "4 月 20 日帮了芳野 3对3篮球赛 特殊事件 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_13_0",
-      "text": "帮忙",
+      "text": "是",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "帮忙 3对3篮球赛 特殊事件 剧情分支 拒绝"
+      "haystack": "是 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_13_1",
-      "text": "拒绝",
+      "text": "否",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "拒绝 3对3篮球赛 特殊事件 剧情分支 未触发 帮忙"
+      "haystack": "否 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_14_0",
-      "text": "26日，在走廊遇到幸村",
+      "text": "4 月 26 日邀请过幸村加入",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "26日，在走廊遇到幸村 3对3篮球赛 特殊事件 条件 队员算幸村一个 让幸村加入队伍 不算在内 不要他加入"
+      "haystack": "4 月 26 日邀请过幸村加入 3对3篮球赛 特殊事件 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_15_0",
-      "text": "队员算幸村一个",
+      "text": "是",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "队员算幸村一个 3对3篮球赛 特殊事件 剧情分支 让幸村加入队伍 不算在内 不要他加入"
+      "haystack": "是 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_15_1",
-      "text": "不算在内",
+      "text": "否",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "不算在内 3对3篮球赛 特殊事件 剧情分支 未触发 队员算幸村一个 让幸村加入队伍 不要他加入"
+      "haystack": "否 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
@@ -4901,26 +4949,26 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_17_0",
-      "text": "26日，前来探亲的芽衣",
+      "text": "4 月 26 日和芽衣一起去了",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "26日，前来探亲的芽衣 3对3篮球赛 特殊事件 条件 行啊 好的 让她一个人去 自己一个人去吧"
+      "haystack": "4 月 26 日和芽衣一起去了 3对3篮球赛 特殊事件 条件"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_18_0",
-      "text": "行啊",
+      "text": "是",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "行啊 3对3篮球赛 特殊事件 剧情分支 好的 让她一个人去 自己一个人去吧"
+      "haystack": "是 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_18_1",
-      "text": "让她一个人去",
+      "text": "否",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "让她一个人去 3对3篮球赛 特殊事件 剧情分支 行啊 好的 自己一个人去吧"
+      "haystack": "否 3对3篮球赛 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/56",
@@ -4949,10 +4997,10 @@
     {
       "sectionId": "events/56",
       "nodeId": "p58_box_21_0",
-      "text": "秋生成为参赛伙伴",
+      "text": "秋生在比赛中替补渚上场",
       "sectionTitle": "3对3篮球赛",
       "routeLabel": "特殊事件",
-      "haystack": "秋生成为参赛伙伴 3对3篮球赛 特殊事件 选项"
+      "haystack": "秋生在比赛中替补渚上场 3对3篮球赛 特殊事件 结局"
     },
     {
       "sectionId": "events/56",
@@ -8512,7 +8560,7 @@
       "text": "符合篮球赛可能获胜的条件",
       "sectionTitle": "4月26日～5月11日",
       "routeLabel": "古河 渚/幸村 俊夫",
-      "haystack": "符合篮球赛可能获胜的条件 4月26日～5月11日 古河 渚/幸村 俊夫 条件 篮球赛可以获胜的条件 即3对3篮球赛（一）和（二）中邀请到杏、智代、美佐枝、秋生、芳野当中的一位成为参赛伙伴。相关攻略请参见「特殊事件 · 3对3篮球赛」。\n邀请到杏为参赛伙伴后，接下来的分支 最后一球的配合 出现的选项为 最后就交给我 和 最后就交给杏 ， 总是不变的而另一个选项因具体参赛伙伴而不同（ 最后一球给智代/美佐枝/大叔/芳野先生 ）。"
+      "haystack": "符合篮球赛可能获胜的条件 4月26日～5月11日 古河 渚/幸村 俊夫 条件 篮球赛可以获胜的条件 邀请杏、智代、美佐枝或芳野加入，或让秋生替补渚上场，就有机会赢得比赛。详见「特殊事件 · 3对3篮球赛」。\n如果队友是杏，在「 最后一球的配合 」会出现 最后就交给我 和 最后就交给杏 两个选项。想赢就选 最后就交给我 。传球选项会随队友变化（ 最后一球给智代/美佐枝/大叔/芳野先生 ）。"
     },
     {
       "sectionId": "nagisa/51",
@@ -8581,10 +8629,10 @@
     {
       "sectionId": "nagisa/51",
       "nodeId": "p53_box_22_0",
-      "text": "幸村“光”获得",
+      "text": "首次通关时获得幸村的光玉",
       "sectionTitle": "4月26日～5月11日",
       "routeLabel": "古河 渚/幸村 俊夫",
-      "haystack": "幸村“光”获得 4月26日～5月11日 古河 渚/幸村 俊夫 选项"
+      "haystack": "首次通关时获得幸村的光玉 4月26日～5月11日 古河 渚/幸村 俊夫 选项"
     },
     {
       "sectionId": "nagisa/51",

@@ -148,7 +148,7 @@ try {
   for (const [path, heading, labels, note] of [
     ['/guide/public/apr-15?node=p2_box_7_0', '庭院中孤单的少女', ['前往中庭', '继续听下去'], '64HIT'],
     ['/guide/public/apr-15?node=p2_box_11_0', '校门前的骚动，平息骚动的神秘女生', ['看热闹', '兴趣十足'], '业余棒球'],
-    ['/guide/events/basketball/1?node=p56_box_9_0', '考虑邀请智代', ['能行的', '最后疯狂一次'], '智代参与毕业典礼'],
+    ['/guide/events/basketball/1?node=p56_box_9_0', '考虑邀请智代', ['能行的', '最后疯狂一次'], '4 月 22 日认识了渚，又加入了篮球队，她就会出席毕业式'],
   ]) {
     await page.goto(url + path)
     await page.getByRole('heading', { name: heading }).waitFor()
@@ -269,6 +269,14 @@ try {
     () =>
       new URL(location.href).pathname === '/guide/nagisa' &&
       new URL(location.href).searchParams.get('node') === 'p52_box_1_0',
+  )
+
+  await page.goto(url + '/guide/events/basketball/1')
+  await page.locator('[data-node="p56_old_rooms_searched_yes"] .node-jump').click()
+  await page.waitForURL((location) => location.searchParams.get('node') === 'p56_search_exhausted')
+  await page.locator('[data-node="p56_search_exhausted_yes"] .node-jump').click()
+  await page.waitForURL((location) =>
+    location.pathname.endsWith('/basketball/2') && location.searchParams.get('node') === 'p58_box_12_0',
   )
 
   // Event stages render one stage, and /all keeps every stage visible.

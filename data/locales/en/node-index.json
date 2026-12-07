@@ -2177,15 +2177,15 @@
   },
   "p56_box_7_0": {
     "sectionId": "events/56",
-    "text": "17th: Sunohara challenges Tomoyo (round 4)"
+    "text": "Learned about Tomoyo on April 15 and her student council plans on April 17"
   },
   "p56_box_8_0": {
     "sectionId": "events/56",
-    "text": "Follow him"
+    "text": "Yes"
   },
   "p56_box_8_1": {
     "sectionId": "events/56",
-    "text": "Do nothing"
+    "text": "No"
   },
   "p56_box_9_0": {
     "sectionId": "events/56",
@@ -2297,15 +2297,15 @@
   },
   "p57_box_12_0": {
     "sectionId": "events/56",
-    "text": "18th: Fuko carves alone"
+    "text": "Got to know Fuko while watching her carve on April 18"
   },
   "p57_box_13_1": {
     "sectionId": "events/56",
-    "text": "Leave"
+    "text": "No"
   },
   "p57_box_13_0": {
     "sectionId": "events/56",
-    "text": "I'll watch her just a bit more"
+    "text": "Yes"
   },
   "p57_box_14_0": {
     "sectionId": "events/56",
@@ -2357,15 +2357,15 @@
   },
   "p58_box_4_1": {
     "sectionId": "events/56",
-    "text": "15th: meeting Misae in the dorm hallway"
+    "text": "Gave Misae advice on April 15"
   },
   "p58_box_5_0": {
     "sectionId": "events/56",
-    "text": "Talk to her"
+    "text": "Yes"
   },
   "p58_box_5_1": {
     "sectionId": "events/56",
-    "text": "Do nothing"
+    "text": "No"
   },
   "p58_box_6_0": {
     "sectionId": "events/56",
@@ -2405,27 +2405,27 @@
   },
   "p58_box_12_0": {
     "sectionId": "events/56",
-    "text": "20th: Yoshino asks for help"
+    "text": "Helped Yoshino on April 20"
   },
   "p58_box_13_0": {
     "sectionId": "events/56",
-    "text": "Help"
+    "text": "Yes"
   },
   "p58_box_13_1": {
     "sectionId": "events/56",
-    "text": "Refuse"
+    "text": "No"
   },
   "p58_box_14_0": {
     "sectionId": "events/56",
-    "text": "26th: met Koumura in the hallway"
+    "text": "Asked Koumura to join on April 26"
   },
   "p58_box_15_0": {
     "sectionId": "events/56",
-    "text": "Get Koumura to join"
+    "text": "Yes"
   },
   "p58_box_15_1": {
     "sectionId": "events/56",
-    "text": "Don't"
+    "text": "No"
   },
   "p58_box_16_0": {
     "sectionId": "events/56",
@@ -2433,15 +2433,15 @@
   },
   "p58_box_17_0": {
     "sectionId": "events/56",
-    "text": "26th: Mei comes to visit"
+    "text": "Went with Mei on April 26"
   },
   "p58_box_18_0": {
     "sectionId": "events/56",
-    "text": "Sure"
+    "text": "Yes"
   },
   "p58_box_18_1": {
     "sectionId": "events/56",
-    "text": "Please go alone this time"
+    "text": "No"
   },
   "p58_box_19_0": {
     "sectionId": "events/56",
@@ -2457,7 +2457,7 @@
   },
   "p58_box_21_0": {
     "sectionId": "events/56",
-    "text": "Akio joins the team"
+    "text": "Akio fills in for Nagisa during the game"
   },
   "p58_box_22_0": {
     "sectionId": "events/56",
@@ -4269,7 +4269,7 @@
   },
   "p53_box_22_0": {
     "sectionId": "nagisa/51",
-    "text": "Obtain Koumura’s light"
+    "text": "Obtain Koumura’s light on the first clear"
   },
   "p53_box_22_1": {
     "sectionId": "nagisa/51",
@@ -7394,5 +7394,29 @@
   "p38_yoshino_offer_skipped": {
     "sectionId": "sunohara/38",
     "text": "The offer never appeared"
+  },
+  "p56_search_exhausted": {
+    "sectionId": "events/56",
+    "text": "Searched all four locations without finding a teammate?"
+  },
+  "p56_search_exhausted_yes": {
+    "sectionId": "events/56",
+    "text": "Yes"
+  },
+  "p56_search_exhausted_no": {
+    "sectionId": "events/56",
+    "text": "No"
+  },
+  "p56_old_rooms_searched": {
+    "sectionId": "events/56",
+    "text": "Searched both rooms in the old building?"
+  },
+  "p56_old_rooms_searched_yes": {
+    "sectionId": "events/56",
+    "text": "Yes"
+  },
+  "p56_old_rooms_searched_no": {
+    "sectionId": "events/56",
+    "text": "No"
   }
 }

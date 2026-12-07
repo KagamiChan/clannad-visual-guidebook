@@ -2177,15 +2177,15 @@
   },
   "p56_box_7_0": {
     "sectionId": "events/56",
-    "text": "17日：春原、智代に挑む（4回目）"
+    "text": "4月15日に智代を知り、17日に生徒会を目指していると知った"
   },
   "p56_box_8_0": {
     "sectionId": "events/56",
-    "text": "ついていく"
+    "text": "はい"
   },
   "p56_box_8_1": {
     "sectionId": "events/56",
-    "text": "放っておく"
+    "text": "いいえ"
   },
   "p56_box_9_0": {
     "sectionId": "events/56",
@@ -2297,15 +2297,15 @@
   },
   "p57_box_12_0": {
     "sectionId": "events/56",
-    "text": "18日、ひとりで彫刻する風子"
+    "text": "4月18日に彫刻を見守り、風子と知り合った"
   },
   "p57_box_13_1": {
     "sectionId": "events/56",
-    "text": "立ち去る"
+    "text": "いいえ"
   },
   "p57_box_13_0": {
     "sectionId": "events/56",
-    "text": "もう少し見ている"
+    "text": "はい"
   },
   "p57_box_14_0": {
     "sectionId": "events/56",
@@ -2357,15 +2357,15 @@
   },
   "p58_box_4_1": {
     "sectionId": "events/56",
-    "text": "15日、寮の廊下で美佐枝に会う"
+    "text": "4月15日に美佐枝に助言した"
   },
   "p58_box_5_0": {
     "sectionId": "events/56",
-    "text": "話しかける"
+    "text": "はい"
   },
   "p58_box_5_1": {
     "sectionId": "events/56",
-    "text": "放っておく"
+    "text": "いいえ"
   },
   "p58_box_6_0": {
     "sectionId": "events/56",
@@ -2405,27 +2405,27 @@
   },
   "p58_box_12_0": {
     "sectionId": "events/56",
-    "text": "20日、芳野が手伝いを求める"
+    "text": "4月20日に芳野を手伝った"
   },
   "p58_box_13_0": {
     "sectionId": "events/56",
-    "text": "手伝う"
+    "text": "はい"
   },
   "p58_box_13_1": {
     "sectionId": "events/56",
-    "text": "断る"
+    "text": "いいえ"
   },
   "p58_box_14_0": {
     "sectionId": "events/56",
-    "text": "26日、廊下で幸村に会ったか"
+    "text": "4月26日に幸村に参加を頼んだ"
   },
   "p58_box_15_0": {
     "sectionId": "events/56",
-    "text": "幸村をメンバーに入れる"
+    "text": "はい"
   },
   "p58_box_15_1": {
     "sectionId": "events/56",
-    "text": "入れない"
+    "text": "いいえ"
   },
   "p58_box_16_0": {
     "sectionId": "events/56",
@@ -2433,15 +2433,15 @@
   },
   "p58_box_17_0": {
     "sectionId": "events/56",
-    "text": "26日、芽衣が遊びに来る"
+    "text": "4月26日に芽衣と一緒に行った"
   },
   "p58_box_18_0": {
     "sectionId": "events/56",
-    "text": "ああ"
+    "text": "はい"
   },
   "p58_box_18_1": {
     "sectionId": "events/56",
-    "text": "ひとりで行ってくれ"
+    "text": "いいえ"
   },
   "p58_box_19_0": {
     "sectionId": "events/56",
@@ -2457,7 +2457,7 @@
   },
   "p58_box_21_0": {
     "sectionId": "events/56",
-    "text": "秋生がメンバーになる"
+    "text": "試合中に秋生が渚の代わりに入る"
   },
   "p58_box_22_0": {
     "sectionId": "events/56",
@@ -4269,7 +4269,7 @@
   },
   "p53_box_22_0": {
     "sectionId": "nagisa/51",
-    "text": "幸村の「光」を入手"
+    "text": "初回クリア時に幸村の光の玉を入手"
   },
   "p53_box_22_1": {
     "sectionId": "nagisa/51",
@@ -7394,5 +7394,29 @@
   "p38_yoshino_offer_skipped": {
     "sectionId": "sunohara/38",
     "text": "手伝いを頼まれなかった"
+  },
+  "p56_search_exhausted": {
+    "sectionId": "events/56",
+    "text": "4か所すべて探してもメンバーが見つからなかった？"
+  },
+  "p56_search_exhausted_yes": {
+    "sectionId": "events/56",
+    "text": "はい"
+  },
+  "p56_search_exhausted_no": {
+    "sectionId": "events/56",
+    "text": "いいえ"
+  },
+  "p56_old_rooms_searched": {
+    "sectionId": "events/56",
+    "text": "旧校舎の2か所をどちらも探した？"
+  },
+  "p56_old_rooms_searched_yes": {
+    "sectionId": "events/56",
+    "text": "はい"
+  },
+  "p56_old_rooms_searched_no": {
+    "sectionId": "events/56",
+    "text": "いいえ"
   }
 }

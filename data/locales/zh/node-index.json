@@ -2177,15 +2177,15 @@
   },
   "p56_box_7_0": {
     "sectionId": "events/56",
-    "text": "17日，春原挑战智代（四回目）"
+    "text": "4 月 15 日认识智代，并在 17 日得知她想进学生会"
   },
   "p56_box_8_0": {
     "sectionId": "events/56",
-    "text": "跟过去"
+    "text": "是"
   },
   "p56_box_8_1": {
     "sectionId": "events/56",
-    "text": "还是算了"
+    "text": "否"
   },
   "p56_box_9_0": {
     "sectionId": "events/56",
@@ -2297,15 +2297,15 @@
   },
   "p57_box_12_0": {
     "sectionId": "events/56",
-    "text": "18日，独自雕刻的风子"
+    "text": "4 月 18 日留下来看风子雕刻，与她相识"
   },
   "p57_box_13_1": {
     "sectionId": "events/56",
-    "text": "转身离开"
+    "text": "否"
   },
   "p57_box_13_0": {
     "sectionId": "events/56",
-    "text": "再看一下"
+    "text": "是"
   },
   "p57_box_14_0": {
     "sectionId": "events/56",
@@ -2357,15 +2357,15 @@
   },
   "p58_box_4_1": {
     "sectionId": "events/56",
-    "text": "15日，宿舍走廊与美佐枝相遇"
+    "text": "4 月 15 日给美佐枝提过建议"
   },
   "p58_box_5_0": {
     "sectionId": "events/56",
-    "text": "上前搭话"
+    "text": "是"
   },
   "p58_box_5_1": {
     "sectionId": "events/56",
-    "text": "还是算了"
+    "text": "否"
   },
   "p58_box_6_0": {
     "sectionId": "events/56",
@@ -2405,27 +2405,27 @@
   },
   "p58_box_12_0": {
     "sectionId": "events/56",
-    "text": "20日，芳野寻求帮手"
+    "text": "4 月 20 日帮了芳野"
   },
   "p58_box_13_0": {
     "sectionId": "events/56",
-    "text": "帮忙"
+    "text": "是"
   },
   "p58_box_13_1": {
     "sectionId": "events/56",
-    "text": "拒绝"
+    "text": "否"
   },
   "p58_box_14_0": {
     "sectionId": "events/56",
-    "text": "26日，在走廊遇到幸村"
+    "text": "4 月 26 日邀请过幸村加入"
   },
   "p58_box_15_0": {
     "sectionId": "events/56",
-    "text": "队员算幸村一个"
+    "text": "是"
   },
   "p58_box_15_1": {
     "sectionId": "events/56",
-    "text": "不算在内"
+    "text": "否"
   },
   "p58_box_16_0": {
     "sectionId": "events/56",
@@ -2433,15 +2433,15 @@
   },
   "p58_box_17_0": {
     "sectionId": "events/56",
-    "text": "26日，前来探亲的芽衣"
+    "text": "4 月 26 日和芽衣一起去了"
   },
   "p58_box_18_0": {
     "sectionId": "events/56",
-    "text": "行啊"
+    "text": "是"
   },
   "p58_box_18_1": {
     "sectionId": "events/56",
-    "text": "让她一个人去"
+    "text": "否"
   },
   "p58_box_19_0": {
     "sectionId": "events/56",
@@ -2457,7 +2457,7 @@
   },
   "p58_box_21_0": {
     "sectionId": "events/56",
-    "text": "秋生成为参赛伙伴"
+    "text": "秋生在比赛中替补渚上场"
   },
   "p58_box_22_0": {
     "sectionId": "events/56",
@@ -4269,7 +4269,7 @@
   },
   "p53_box_22_0": {
     "sectionId": "nagisa/51",
-    "text": "幸村“光”获得"
+    "text": "首次通关时获得幸村的光玉"
   },
   "p53_box_22_1": {
     "sectionId": "nagisa/51",
@@ -7394,5 +7394,29 @@
   "p38_yoshino_offer_skipped": {
     "sectionId": "sunohara/38",
     "text": "没出现帮忙选项"
+  },
+  "p56_search_exhausted": {
+    "sectionId": "events/56",
+    "text": "四处都找过了，还是没有找到队友？"
+  },
+  "p56_search_exhausted_yes": {
+    "sectionId": "events/56",
+    "text": "是"
+  },
+  "p56_search_exhausted_no": {
+    "sectionId": "events/56",
+    "text": "否"
+  },
+  "p56_old_rooms_searched": {
+    "sectionId": "events/56",
+    "text": "旧校舍的两个房间都找过了？"
+  },
+  "p56_old_rooms_searched_yes": {
+    "sectionId": "events/56",
+    "text": "是"
+  },
+  "p56_old_rooms_searched_no": {
+    "sectionId": "events/56",
+    "text": "否"
   }
 }

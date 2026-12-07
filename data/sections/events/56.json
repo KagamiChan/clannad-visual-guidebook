@@ -14,7 +14,7 @@
       "id": "p56_box_0_0",
       "kind": "title_badge",
       "textId": "node.p56_box_0_0.text",
-      "attachedTo": "p56_box_0_1",
+      "attachedTo": "p56_search_exhausted",
       "anchors": [
         "p56_33BB"
       ],
@@ -35,6 +35,58 @@
       ],
       "clicks": {
         "box": 1,
+        "line": 0
+      },
+      "page": 56,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p56_search_exhausted",
+      "kind": "condition",
+      "textId": "node.p56_search_exhausted.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 56,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p56_search_exhausted_yes",
+      "kind": "selection",
+      "textId": "node.p56_search_exhausted_yes.text",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/56",
+            "nodeId": "p58_box_12_0",
+            "page": 58
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "page": 56,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p56_search_exhausted_no",
+      "kind": "selection",
+      "textId": "node.p56_search_exhausted_no.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
         "line": 0
       },
       "page": 56,
@@ -153,6 +205,58 @@
       "id": "p56_box_2_0",
       "kind": "selection",
       "textId": "node.p56_box_2_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 56,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p56_old_rooms_searched",
+      "kind": "condition",
+      "textId": "node.p56_old_rooms_searched.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 56,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p56_old_rooms_searched_yes",
+      "kind": "selection",
+      "textId": "node.p56_old_rooms_searched_yes.text",
+      "anchors": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/56",
+            "nodeId": "p56_search_exhausted",
+            "page": 56
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "page": 56,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p56_old_rooms_searched_no",
+      "kind": "selection",
+      "textId": "node.p56_old_rooms_searched_no.text",
       "anchors": [],
       "jumps": [],
       "clicks": {
@@ -1885,8 +1989,26 @@
       "source": "direct"
     },
     {
-      "id": "p56_box_1_1-p56_box_2_1",
+      "id": "p56_box_1_1-p56_old_rooms_searched",
       "from": "p56_box_1_1",
+      "to": "p56_old_rooms_searched",
+      "source": "direct"
+    },
+    {
+      "id": "p56_old_rooms_searched-p56_old_rooms_searched_yes",
+      "from": "p56_old_rooms_searched",
+      "to": "p56_old_rooms_searched_yes",
+      "source": "direct"
+    },
+    {
+      "id": "p56_old_rooms_searched-p56_old_rooms_searched_no",
+      "from": "p56_old_rooms_searched",
+      "to": "p56_old_rooms_searched_no",
+      "source": "direct"
+    },
+    {
+      "id": "p56_old_rooms_searched_no-p56_box_2_1",
+      "from": "p56_old_rooms_searched_no",
       "to": "p56_box_2_1",
       "source": "direct"
     },
@@ -2425,11 +2547,28 @@
       "source": "direct"
     },
     {
-      "id": "p56_box_0_0_to_p56_box_0_1",
+      "id": "p56_box_0_0-p56_search_exhausted",
       "from": "p56_box_0_0",
+      "to": "p56_search_exhausted",
+      "source": "direct"
+    },
+    {
+      "id": "p56_search_exhausted-p56_search_exhausted_yes",
+      "from": "p56_search_exhausted",
+      "to": "p56_search_exhausted_yes",
+      "source": "direct"
+    },
+    {
+      "id": "p56_search_exhausted-p56_search_exhausted_no",
+      "from": "p56_search_exhausted",
+      "to": "p56_search_exhausted_no",
+      "source": "direct"
+    },
+    {
+      "id": "p56_search_exhausted_no-p56_box_0_1",
+      "from": "p56_search_exhausted_no",
       "to": "p56_box_0_1",
-      "kind": "flow",
-      "source": "wire_network"
+      "source": "direct"
     },
     {
       "id": "p58_box_10_0_to_p58_box_10_1",
