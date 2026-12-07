@@ -10,7 +10,7 @@ const auditDir = process.argv[2]
 assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit directory')
 const scenes = new Map()
 const scripts = new Map()
-for (const key of ['0422', '0423', '0424', '2421']) {
+for (const key of ['0422', '0423', '0424', '2421', '3424']) {
   const name = `seen${key}.ss`
   const source = fs.readFileSync(path.join(dir, name), 'utf8')
   const scene = parseScene(source, name)
@@ -88,6 +88,13 @@ for (const answer of [0, 1, 2]) assert.ok(reaches('0424', choice('0424', 249, an
 const recalled = gate('0424', 402, ...Array.from({ length: 6 }, (_, index) => `${penalty}==${index}`))
 for (const arm of recalled.arms) reaches('0424', arm.entry, ends['0424'])
 
+// Two introduction styles leave Kyou in the classroom. Her lunch dialogue
+// reads that choice, then both versions reach the same bento offer.
+assert.match(line('3424', 164), /^IF\(＠春原登場指南２==3 \|\|＠春原登場指南２==4\)/)
+const withKyou = node('3424', 164, 'if')
+reaches('3424', withKyou.arms[0].entry, 1483)
+reaches('3424', other(withKyou), 1483)
+
 function english(key, at) {
   const source = fs.readFileSync(path.join(auditDir, 'english', `SEEN${key}.org`), 'utf8')
   return source.split(/\r?\n/)[at - 1].trim()
@@ -96,6 +103,7 @@ assert.match(english('2421', 1017), /select\('I guess so', 'Is that so'\)/)
 assert.match(english('0423', 565), /React to finding me/)
 assert.equal(english('0423', 808), english('0424', 670))
 assert.match(english('0424', 670), /select\('Say it with water in your mouth'/)
+assert.equal(english('3424', 408), 'goto_unless (intF[816] == 3 || intF[816] == 4) @4')
 
 const chart = JSON.parse(fs.readFileSync('data/sections/events/25.json', 'utf8'))
 const { menus } = JSON.parse(fs.readFileSync('data/menus/pages/25.json', 'utf8'))
@@ -126,4 +134,4 @@ for (const [key, at, parent, exit, main] of [
   assert.deepEqual(card(exit).jumps.map(({ target }) => target.nodeId), [main])
 }
 
-console.log('PASS: all three Sunohara joke scenes, stored choice indices, both greeting menus and their separate continuations')
+console.log('PASS: all three Sunohara joke scenes, both greeting menus, and both versions of Kyou’s lunch dialogue')

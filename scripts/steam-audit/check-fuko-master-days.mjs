@@ -7,7 +7,7 @@ import { traverse } from '../siglus/verify.mjs'
 
 const dir = process.env.CLANNAD_SS_DIR
 assert.ok(dir, 'Set CLANNAD_SS_DIR to the local Siglus export')
-const keys = ['1001', '1002', '1003', '1004', '1005', '1006', '1008', '1009', '1428', '1430', '2422']
+const keys = ['1001', '1002', '1003', '1004', '1005', '1006', '1008', '1009', '1428', '1430', '2422', '5418']
 const sources = new Map()
 const scenes = new Map()
 for (const key of keys) {
@@ -99,6 +99,26 @@ for (const [key, menu, index, gateAt, condition, entryArm, write, assignment] of
   assert.equal(line(key, write), assignment)
 }
 
+const sleptInReferenceRoom = '＠１８日資料室で寝ていった'
+reaches('5418', answer('5418', 527, 0), 677)
+assert.equal(line('5418', 677), `${sleptInReferenceRoom}=1`)
+reaches('5418', answer('5418', 527, 1), 541, [541, 677])
+for (const [key, menu, at, office, referenceRoom] of [
+  ['1003', 84, 191, 277, 353],
+  ['1004', 292, 433, 520, 598],
+  ['1005', 125, 268, 358, 436],
+  ['1006', 52, 228, 364, 468],
+]) {
+  reaches(key, answer(key, menu, 1), at)
+  const arms = node(key, at, 'if').arms
+  for (const [slept, dialogue, room] of [[0, office, '校長室'], [1, referenceRoom, '資料室']]) {
+    const arm = arms[slept + 1]
+    assert.equal(line(key, arm.line), `ELSEIF((${flags.place}==1)&&(${sleptInReferenceRoom}==${slept})){`)
+    reaches(key, arm.entry, dialogue, [office, referenceRoom])
+    assert.ok(line(key, dialogue).includes(room))
+  }
+}
+
 // The April 26 exit and the five unconditional retries correspond to
 // visible choice cards. The conditional retries are distinct MAX arms.
 for (const [key, menu, index, exit] of [
@@ -158,4 +178,4 @@ assert.deepEqual(outgoing('p50_box_13_1'), ['p50_box_14_1'])
 assert.equal(chart.nodes.find(({ id }) => id === 'p50_box_0_1').conditionRef.nodeId, 'p49_box_18_0')
 assert.equal(chart.nodes.find(({ id }) => id === 'p50_box_12_0').conditionRef.nodeId, 'p50_box_4_0')
 
-console.log('PASS: Fuko Master gains, a complete eight-gain path, menu retries and both title gates')
+console.log('PASS: Fuko Master’s eight-gain path, prank locations, menu retries and both title gates')
