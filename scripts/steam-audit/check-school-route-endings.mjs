@@ -11,8 +11,9 @@ assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit director
 const scripts = new Map()
 const scenes = new Map()
 for (const key of [
-  '0001', '0419', '0420', '0421', '0425', '0444', '1005', '2421', '3425', '3426', '3428', '3503', '3504', '3505', '3507', '3514',
-  '4415', '4418', '4419', '4420', '4421', '4423', '4429', '4430', '4503', '4504', '4505', '4508', '4509',
+  '0001', '0419', '0420', '0421', '0422', '0423', '0425', '0444', '1005', '2421',
+  '3421', '3425', '3426', '3428', '3503', '3504', '3505', '3507', '3514',
+  '4415', '4418', '4419', '4420', '4421', '4422', '4423', '4429', '4430', '4503', '4504', '4505', '4508', '4509',
   '4510', '4511', '4512', '4513', '4800', '4904', '4999', '5424', '5425', '5426', '5428', '5430',
   '7100', '7400', '7600', '9999',
 ]) {
@@ -257,6 +258,81 @@ for (const [section, yes, menu, no, join] of [
   chartNext(section, no, join)
 }
 
+// P40: replay the accident and hill choices through their returns to
+// April 21. A résumé delivery sets Kappei's flag even in this route.
+choice('0421', 59, 0, 87, { stops: [74, 87] })
+choice('0421', 59, 1, 74, { stops: [74, 87] })
+const accident = node('0421', 74, 'farcall')
+assert.deepEqual([accident.scene, accident.label], ['3421', 'Z00'])
+trace('3421', scenes.get('3421').cfg.labels.get('Z00'), 31)
+choice('3421', 31, 0, 49, { stops: [49, 544] })
+const passerby = node('3421', 49, 'farcall')
+assert.deepEqual([passerby.scene, passerby.label], ['7600', 'Z00'])
+trace('7600', scenes.get('7600').cfg.labels.get('Z00'), 86)
+for (const index of [0, 1]) choice('7600', 86, index, 235)
+choice('7600', 235, 0, 272, { stops: [272, 369] })
+choice('7600', 235, 1, 369, { stops: [272, 369] })
+assert.match(line('7600', 272), /^＠勝平出現=1\b/)
+trace('7600', node('7600', 272, 'effect').id, 369)
+node('7600', 369, 'return')
+trace('3421', passerby.succ[0], 50)
+node('3421', 50, 'return')
+for (const index of [1, 2]) choice('3421', 31, index, 544, { stops: [49, 544] })
+node('3421', 544, 'return')
+trace('0421', accident.succ[0], 108)
+
+const hillEntry = node('0421', 87, 'if')
+trace('0421', hillEntry.arms[0].entry, 89, { stops: [89, 108] })
+trace('0421', hillEntry.after, 108, { stops: [89, 108] })
+choice('2421', 39, 0, 206, { stops: [53, 206] })
+choice('2421', 39, 1, 53, { stops: [53, 206] })
+assert.equal(line('2421', 206), '＠２１日智代と坂上った=1')
+trace('2421', node('2421', 206, 'effect').id, 208)
+for (const at of [53, 208]) node('2421', at, 'return')
+trace('0421', hillCall.succ[0], 108)
+
+const kotomiLocked = '＠２０日ことみルート確定'
+const nagisaMorning = node('0421', 108, 'if')
+assert.equal(line('0421', 108), 'IF(＠１８日朋也がバスケ部だったことを知る==1){')
+trace('0421', nagisaMorning.after, 133)
+for (const [key, gateLine, armIndex, callLine, scene, label, entryEnd, callerEnd] of [
+  ['0421', 133, 0, 137, '4421', 'Z00', 606, 306],
+  ['0421', 454, 1, 463, '4421', 'Z01', 1400, 725],
+  ['0422', 520, 0, 602, '4422', 'Z01', 913, 1578],
+  ['0423', 856, 0, 921, '4423', 'Z01', 481, 1924],
+]) {
+  const arm = node(key, gateLine, 'if').arms[armIndex]
+  assert.equal(line(key, arm.line), `${armIndex ? 'ELSE' : ''}IF(${kotomiLocked}==1){`)
+  trace(key, arm.entry, callLine)
+  const call = node(key, callLine, 'farcall')
+  assert.deepEqual([call.scene, call.label], [scene, label])
+  trace(scene, scenes.get(scene).cfg.labels.get(label), entryEnd)
+  trace(key, call.succ[0], callerEnd, key === '0422' ? { stops: [905, callerEnd] } : {})
+}
+assert.equal(node('0421', 139, 'goto').label, 'GOGO')
+assert.equal(node('0422', 604, 'goto').label, 'OWARI')
+assert.equal(node('0422', 1578, 'jump').scene, '0423')
+const afternoon = node('0421', 306, 'if')
+trace('0421', afternoon.arms[0].entry, 400)
+assert.equal(line('0421', 400), 'IF(＠２１日昼休み智代と過ごした==0){')
+const yoshino = node('0421', 405, 'if')
+assert.equal(line('0421', 405), `IF((${metYoshino}==1)&&(＠２１日渚の涙パン食べた==0)){`)
+trace('0421', yoshino.after, 438)
+const invitation = node('0421', 438, 'if')
+assert.equal(line('0421', 438), `IF((＠２１日渚の涙パン食べた==1)||(${kotomiLocked}==1)){`)
+trace('0421', invitation.arms[0].entry, 454)
+
+for (const [from, ...targets] of [
+  ['p40_box_2_0', 'p40_box_4_0'], ['p40_box_2_1', 'p40_box_4_0'],
+  ['p40_box_6_0', 'p40_box_7_0'], ['p40_box_6_1', 'p40_box_11_1'],
+  ['p40_box_8_0', 'p40_box_9_0'], ['p40_box_8_1', 'p40_box_15_0'], ['p40_box_8_2', 'p40_box_15_0'],
+  ['p40_box_10_0', 'p40_box_11_0'], ['p40_box_10_1', 'p40_box_11_0'],
+  ['p40_box_12_0', 'p40_box_15_0'], ['p40_box_12_1', 'p40_box_15_0'],
+  ['p40_box_14_0', 'p40_box_15_0'], ['p40_box_14_1', 'p40_box_15_0'],
+  ['p40_box_16_0', 'p40_box_18_0'], ['p40_box_16_1', 'p40_box_18_0'],
+  ['p40_box_20_0', 'p41_box_0_0'], ['p40_box_20_1', 'p41_box_0_0'],
+]) chartNext('kotomi/40', from, ...targets)
+
 choice('4420', 427, 0, 481, { stops: [481, 571] })
 choice('4420', 427, 1, 571, { stops: [481, 571] })
 const affection = '＠ことみ感情度フラグ'
@@ -287,6 +363,17 @@ for (const index of [0, 1]) {
   const route = choice('4420', 571, index, 1060)
   assert.equal(route.assignments.some(({ line: at }) => at === 749), index === 0)
 }
+assert.match(line('4420', 1060), /^＠２０日ことみルート確定=1\b/)
+const libraryEntry = node('0420', 29, 'if')
+assert.equal(line('0420', 42), 'ELSEIF(＠１８日朋也がバスケ部だったことを知る==0){')
+trace('0420', libraryEntry.arms[1].entry, 60)
+assert.equal(line('0420', 60), `IF(${metKotomiOn18}==1){`)
+trace('0420', node('0420', 60, 'if').arms[0].entry, 62)
+assert.equal(node('0420', 62, 'farcall').scene, '4420')
+const keepKotomi = node('0420', 65, 'if')
+assert.equal(line('0420', 65), `IF(${kotomiLocked}==1){`)
+trace('0420', keepKotomi.arms[0].entry, 67)
+assert.equal(node('0420', 67, 'goto').label, 'OWARI')
 const noConfession = '＠５日ことみ告白をやめておいた'
 const threshold = node('4505', 753, 'if')
 assert.equal(line('4505', 753), `IF(${noConfession}==1||${affection}<=5){`)
@@ -304,8 +391,11 @@ chartNext('kotomi/40', 'p42_box_4_0', 'p42_box_5_0')
 chartNext('kotomi/40', 'p42_box_4_1', 'p42_box_9_0')
 
 const skippedOffice = '＠２３日職員室に行かなかった'
-choice('4423', 481, 1, 581)
+choice('4423', 481, 0, 766, { stops: [581, 766] })
+choice('4423', 481, 1, 581, { stops: [581, 766] })
 assert.equal(line('4423', 581), `${skippedOffice}=1`)
+trace('4423', node('4423', 581, 'effect').id, 766)
+node('4423', 766, 'return')
 assert.equal(line('4508', 283), `IF(${skippedOffice}==0){`)
 const teacher = node('4508', 283, 'if')
 trace('4508', teacher.arms[0].entry, 286, { stops: [286, 1992] })
@@ -379,10 +469,16 @@ for (const [key, gate, increment, release] of [
 }
 
 for (const [key, checks] of [
+  ['0421', [[184, 'farcall (3421)'], [205, 'farcall (2421, 0)'], [1215, 'farcall (4421, 1)']]],
+  ['0422', [[1258, 'intF[410] == 1'], [1506, 'farcall (4422, 1)'], [4385, 'jump (423)']]],
+  ['0423', [[2192, 'intF[410] == 1'], [2403, 'farcall (4423, 1)']]],
+  ['3421', [[57, "select('Jump right', 'Stay still and brace for impact', 'Jump left')"]]],
   ['4418', [[1293, "select('Turn a page', 'Call her name', 'Poke her cheek')"],
     [1338, "select('Call her name', 'Poke her cheek')"], [1412, "select('Turn a page', 'Call her name')"]]],
+  ['4420', [[2869, 'intF[410] = 1']]],
+  ['4423', [[1534, 'intF[411] = 1']]],
   ['7100', [[3957, 'intF[610] = 1']]],
-  ['7600', [[22582, '(intF[610] == 1)'], [29043, 'intG[0] = intG[0] + 1']]],
+  ['7600', [[581, 'intF[320] = 1'], [22582, '(intF[610] == 1)'], [29043, 'intG[0] = intG[0] + 1']]],
   ['7400', [[33744, '(intF[610] == 1)'], [48874, 'intG[0] = intG[0] + 1']]],
   ['5423', [[1695, 'intF[128] == 1'], [1975, '(intF[209] == 1) && (intF[214] == 0)'], [2148, 'intF[2] == 1'], [2482, 'intF[632] == 1']]],
   ['5424', [[1789, 'intF[2] == 1'], [1794, '(intF[507] == 1) || (intF[8] == 1)'], [7524, 'jump (5425)']]],
@@ -391,6 +487,7 @@ for (const [key, checks] of [
   ['5428', [[2830, 'jump (5430)']]],
   ['5430', [[18696, 'intG[0] = intG[0] + 1'], [20106, 'ReturnMenu']]],
   ['4505', [[2131, '(intF[414] == 1 || intF[416] <= 5)'], [2330, 'jump (4904, 5)']]],
+  ['4508', [[684, '!intF[411]']]],
   ['4511', [[2416, 'jump (4999)']]],
   ['4800', [[888, 'intG[0] = intG[0] + 1'], [900, 'ReturnMenu']]],
   ['4999', [[107, 'ReturnMenu']]],
@@ -399,4 +496,4 @@ for (const [key, checks] of [
   for (const [at, expected] of checks) assert.ok(lines[at - 1]?.includes(expected), `SEEN${key}.org:${at} ${expected}`)
 }
 
-console.log('PASS: Kotomi’s attention menus and affection choices, P31 and P34–42 route decisions, shared bad endings and first-clear light awards')
+console.log('PASS: Kotomi’s attention, April 21 returns, affection and office choices, P31 and P34–42 endings, and first-clear light awards')
