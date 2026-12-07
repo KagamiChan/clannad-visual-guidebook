@@ -2285,10 +2285,10 @@
     {
       "sectionId": "events/30",
       "nodeId": "p30_box_16_0",
-      "text": "Nagisa adds 8 hits",
+      "text": "A passing man adds 8 hits",
       "sectionTitle": "Tomoyo’s 64-hit combo",
       "routeLabel": "Special Events",
-      "haystack": "nagisa adds 8 hits tomoyo’s 64-hit combo special events choice"
+      "haystack": "a passing man adds 8 hits tomoyo’s 64-hit combo special events choice"
     },
     {
       "sectionId": "events/30",
@@ -14456,7 +14456,7 @@
       "text": "Sunohara comes flying from a kick",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "sunohara comes flying from a kick april 25th~may 11th tomoyo sakagami branch once again, tomoyo kicks sunohara into the air and sends him flying toward tomoya. required for the 64-hit combo choose  kick him back  to trigger the special 64 hit scene on tomoyo's route. kick him back 踢回去 dodge 避开"
+      "haystack": "sunohara comes flying from a kick april 25th~may 11th tomoyo sakagami branch once again, tomoyo kicks sunohara into the air and sends him flying toward tomoya. required for the 64-hit combo choose  kick him back  to continue the combo. each of the six encounters listed in the 64-hit combo guide adds eight more hits. kick him back 踢回去 dodge 避开"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14480,7 +14480,7 @@
       "text": "Tomoyo’s 64-hit combo",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "tomoyo’s 64-hit combo april 25th~may 11th tomoyo sakagami choice this event takes place before noon on the 11th, late in tomoyo sakagami’s route. there are no choices during the scene. what happens depends on several choices on the common route and tomoyo’s route. look for the highlighted tomoyo 64-hit combo icon. see the \"special events · tomoyo 64-hit combo\" guide."
+      "haystack": "tomoyo’s 64-hit combo april 25th~may 11th tomoyo sakagami choice the combo starts with eight hits. kicking sunohara back adds eight more and opens six possible encounters, each worth another eight hits. all six are needed to reach 64. see the \"special events · tomoyo 64-hit combo\" guide for the earlier choices."
     },
     {
       "sectionId": "tomoyo/27",
@@ -14512,7 +14512,7 @@
       "text": "Help Misae find her cat",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "help misae find her cat april 25th~may 11th tomoyo sakagami branch misae’s cat is missing and she asks tomoya to help find it. meanwhile tomoyo, finally free from work, is waiting beside him. this choice appears if you found misae's cat on april 20. on april 18, choose  talk to her  at  meeting misae in the dorm hallway . completing the april 20 yoshino job bypasses the visit. choose  help  to obtain misae's orb of light if you previously finished her route with the good ending. help 帮忙 refuse 拒绝"
+      "haystack": "help misae find her cat april 25th~may 11th tomoyo sakagami branch misae’s cat is missing and she asks tomoya to help find it. meanwhile tomoyo, finally free from work, is waiting beside him. this choice appears if you found misae's cat on april 20. on april 18, choose  talk to her  at  meeting misae in the dorm hallway . completing the april 20 yoshino job bypasses the visit. both answers when leaving misae’s room count as finding the cat. on may 11, choose  help  to obtain misae’s light if you have cleared her story and have not collected her light yet. help 帮忙 refuse 拒绝"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14533,10 +14533,10 @@
     {
       "sectionId": "tomoyo/27",
       "nodeId": "p29_box_17_0",
-      "text": "Previously completed Misae’s route with her Good Ending",
+      "text": "Cleared Misae’s route and still need her light?",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "previously completed misae’s route with her good ending april 25th~may 11th tomoyo sakagami condition"
+      "haystack": "cleared misae’s route and still need her light? april 25th~may 11th tomoyo sakagami condition"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14565,10 +14565,10 @@
     {
       "sectionId": "tomoyo/27",
       "nodeId": "p29_box_20_0",
-      "text": "Obtain Tomoyo's orb of light",
+      "text": "Obtain Tomoyo’s light on the first clear",
       "sectionTitle": "April 25th~May 11th",
       "routeLabel": "Tomoyo Sakagami",
-      "haystack": "obtain tomoyo's orb of light april 25th~may 11th tomoyo sakagami choice"
+      "haystack": "obtain tomoyo’s light on the first clear april 25th~may 11th tomoyo sakagami choice"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14929,6 +14929,46 @@
       "sectionTitle": "April 25th~April 29th",
       "routeLabel": "Gunfight Game / Amateur Baseball",
       "haystack": "the gym april 25th~april 29th gunfight game / amateur baseball choice"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_fuko_visit_skipped",
+      "text": "The classroom visit did not happen",
+      "sectionTitle": "Tomoyo’s 64-hit combo",
+      "routeLabel": "Special Events",
+      "haystack": "the classroom visit did not happen tomoyo’s 64-hit combo special events branch"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_misae_prompt_skipped",
+      "text": "No chance to speak to Misae",
+      "sectionTitle": "Tomoyo’s 64-hit combo",
+      "routeLabel": "Special Events",
+      "haystack": "no chance to speak to misae tomoyo’s 64-hit combo special events branch"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_nap_prompt_skipped",
+      "text": "The nap choice did not appear",
+      "sectionTitle": "Tomoyo’s 64-hit combo",
+      "routeLabel": "Special Events",
+      "haystack": "the nap choice did not appear tomoyo’s 64-hit combo special events branch"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_old_building_prompt_skipped",
+      "text": "The destination choice did not appear",
+      "sectionTitle": "Tomoyo’s 64-hit combo",
+      "routeLabel": "Special Events",
+      "haystack": "the destination choice did not appear tomoyo’s 64-hit combo special events branch"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_nagisa_prompt_skipped",
+      "text": "The courtyard choice did not appear",
+      "sectionTitle": "Tomoyo’s 64-hit combo",
+      "routeLabel": "Special Events",
+      "haystack": "the courtyard choice did not appear tomoyo’s 64-hit combo special events branch"
     }
   ]
 }

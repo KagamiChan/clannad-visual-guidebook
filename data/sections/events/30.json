@@ -139,6 +139,20 @@
       "asideNoteIds": []
     },
     {
+      "id": "p30_fuko_visit_skipped",
+      "kind": "selection",
+      "textId": "node.p30_fuko_visit_skipped.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 30,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
       "id": "p30_box_4_0",
       "kind": "selection",
       "textId": "node.p30_box_4_0.text",
@@ -220,6 +234,20 @@
       "asideNoteIds": []
     },
     {
+      "id": "p30_misae_prompt_skipped",
+      "kind": "selection",
+      "textId": "node.p30_misae_prompt_skipped.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 30,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
       "id": "p30_box_8_0",
       "kind": "option",
       "textId": "node.p30_box_8_0.text",
@@ -255,6 +283,20 @@
       "id": "p30_box_10_0",
       "kind": "selection",
       "textId": "node.p30_box_10_0.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 30,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p30_nap_prompt_skipped",
+      "kind": "selection",
+      "textId": "node.p30_nap_prompt_skipped.text",
       "anchors": [],
       "jumps": [],
       "clicks": {
@@ -340,6 +382,20 @@
       "asideNoteIds": []
     },
     {
+      "id": "p30_old_building_prompt_skipped",
+      "kind": "selection",
+      "textId": "node.p30_old_building_prompt_skipped.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 30,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
       "id": "p30_box_12_0",
       "kind": "selection",
       "textId": "node.p30_box_12_0.text",
@@ -418,6 +474,20 @@
           "key": "not-triggered"
         }
       ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "p30_nagisa_prompt_skipped",
+      "kind": "selection",
+      "textId": "node.p30_nagisa_prompt_skipped.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 30,
+      "routeBadges": [],
       "asideNoteIds": []
     },
     {
@@ -812,6 +882,66 @@
       "to": "p30_return",
       "kind": "flow",
       "source": "wire_network"
+    },
+    {
+      "id": "p30_box_3_0-p30_fuko_visit_skipped",
+      "from": "p30_box_3_0",
+      "to": "p30_fuko_visit_skipped",
+      "source": "direct"
+    },
+    {
+      "id": "p30_fuko_visit_skipped-p30_box_6_0",
+      "from": "p30_fuko_visit_skipped",
+      "to": "p30_box_6_0",
+      "source": "direct"
+    },
+    {
+      "id": "p30_box_6_0-p30_misae_prompt_skipped",
+      "from": "p30_box_6_0",
+      "to": "p30_misae_prompt_skipped",
+      "source": "direct"
+    },
+    {
+      "id": "p30_misae_prompt_skipped-p30_box_9_0",
+      "from": "p30_misae_prompt_skipped",
+      "to": "p30_box_9_0",
+      "source": "direct"
+    },
+    {
+      "id": "p30_box_9_0-p30_nap_prompt_skipped",
+      "from": "p30_box_9_0",
+      "to": "p30_nap_prompt_skipped",
+      "source": "direct"
+    },
+    {
+      "id": "p30_nap_prompt_skipped-p30_box_11_0",
+      "from": "p30_nap_prompt_skipped",
+      "to": "p30_box_11_0",
+      "source": "direct"
+    },
+    {
+      "id": "p30_box_11_0-p30_old_building_prompt_skipped",
+      "from": "p30_box_11_0",
+      "to": "p30_old_building_prompt_skipped",
+      "source": "direct"
+    },
+    {
+      "id": "p30_old_building_prompt_skipped-p30_box_14_0",
+      "from": "p30_old_building_prompt_skipped",
+      "to": "p30_box_14_0",
+      "source": "direct"
+    },
+    {
+      "id": "p30_box_14_0-p30_nagisa_prompt_skipped",
+      "from": "p30_box_14_0",
+      "to": "p30_nagisa_prompt_skipped",
+      "source": "direct"
+    },
+    {
+      "id": "p30_nagisa_prompt_skipped-p30_box_17_0",
+      "from": "p30_nagisa_prompt_skipped",
+      "to": "p30_box_17_0",
+      "source": "direct"
     }
   ],
   "subgraphs": [],

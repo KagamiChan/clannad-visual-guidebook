@@ -33,7 +33,7 @@
     "node.p30_box_15_0.text": "I feel concerned",
     "node.p30_box_15_1.text": "I don't feel concerned",
     "node.p30_box_15_1.badge.0.label": "Not triggered",
-    "node.p30_box_16_0.text": "Nagisa adds 8 hits",
+    "node.p30_box_16_0.text": "A passing man adds 8 hits",
     "node.p30_box_17_0.text": "26th: deciding where to eat on the date",
     "node.p30_box_18_1.text": "Let's eat outside",
     "node.p30_box_18_0.text": "Let's eat in the school cafeteria",
@@ -41,6 +41,11 @@
     "node.p30_box_20_0.text": "Yes",
     "node.p30_box_20_1.text": "No",
     "node.p30_box_21_0.text": "Koumura adds 8 hits",
-    "node.p30_return.text": "Return to main route"
+    "node.p30_return.text": "Return to main route",
+    "node.p30_fuko_visit_skipped.text": "The classroom visit did not happen",
+    "node.p30_misae_prompt_skipped.text": "No chance to speak to Misae",
+    "node.p30_nap_prompt_skipped.text": "The nap choice did not appear",
+    "node.p30_old_building_prompt_skipped.text": "The destination choice did not appear",
+    "node.p30_nagisa_prompt_skipped.text": "The courtyard choice did not appear"
   }
 }

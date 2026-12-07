@@ -1125,7 +1125,7 @@
   },
   "p30_box_16_0": {
     "sectionId": "events/30",
-    "text": "渚が8HIT追加"
+    "text": "通りすがりの男の登場で8ヒット追加"
   },
   "p30_box_17_0": {
     "sectionId": "events/30",
@@ -7217,7 +7217,7 @@
   },
   "p29_box_17_0": {
     "sectionId": "tomoyo/27",
-    "text": "美佐枝ルートをクリア済み（GOOD ENDING）"
+    "text": "美佐枝ルートをクリア済みで、光は未入手？"
   },
   "p29_box_18_0": {
     "sectionId": "tomoyo/27",
@@ -7233,7 +7233,7 @@
   },
   "p29_box_20_0": {
     "sectionId": "tomoyo/27",
-    "text": "智代の光の玉を入手"
+    "text": "初回クリアで智代の光の玉を入手"
   },
   "p29_box_21_0": {
     "sectionId": "tomoyo/27",
@@ -7486,5 +7486,25 @@
   "p59_after_teachers_room_gym": {
     "sectionId": "gunfight/59",
     "text": "体育館"
+  },
+  "p30_fuko_visit_skipped": {
+    "sectionId": "events/30",
+    "text": "空き教室で風子を見かけなかった"
+  },
+  "p30_misae_prompt_skipped": {
+    "sectionId": "events/30",
+    "text": "美佐枝に話しかける機会がなかった"
+  },
+  "p30_nap_prompt_skipped": {
+    "sectionId": "events/30",
+    "text": "昼寝の選択肢が出なかった"
+  },
+  "p30_old_building_prompt_skipped": {
+    "sectionId": "events/30",
+    "text": "行き先の選択肢が出なかった"
+  },
+  "p30_nagisa_prompt_skipped": {
+    "sectionId": "events/30",
+    "text": "中庭の選択肢が出なかった"
   }
 }

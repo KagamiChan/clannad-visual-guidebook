@@ -2285,10 +2285,10 @@
     {
       "sectionId": "events/30",
       "nodeId": "p30_box_16_0",
-      "text": "渚增加8HIT",
+      "text": "路过的男子出场，增加 8 连击",
       "sectionTitle": "智代64HIT",
       "routeLabel": "特殊事件",
-      "haystack": "渚增加8hit 智代64hit 特殊事件 选项"
+      "haystack": "路过的男子出场，增加 8 连击 智代64hit 特殊事件 选项"
     },
     {
       "sectionId": "events/30",
@@ -14456,7 +14456,7 @@
       "text": "被踢飞过来的春原",
       "sectionTitle": "4月25日～5月11日",
       "routeLabel": "坂上 智代",
-      "haystack": "被踢飞过来的春原 4月25日～5月11日 坂上 智代 剧情分支 春原再次被智代踢飞在空中，向朋也飞来。 64hit进入必选 选择 踢回去 ，触发智代线特殊剧情64hit。 躲开 避开"
+      "haystack": "被踢飞过来的春原 4月25日～5月11日 坂上 智代 剧情分支 春原再次被智代踢飞在空中，向朋也飞来。 64hit进入必选 选择 踢回去 可以继续连击。64hit 攻略中列出的六次相遇，各会增加 8 连击。 躲开 避开"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14480,7 +14480,7 @@
       "text": "智代64HIT",
       "sectionTitle": "4月25日～5月11日",
       "routeLabel": "坂上 智代",
-      "haystack": "智代64hit 4月25日～5月11日 坂上 智代 选项 坂上智代线路后期特殊剧情。发生在11日午前，没有选择分支。内容变化与公共线路和智代线众多分支的选择有关，这些相关分支的智代64hit图标都高亮显示。相关攻略请参见「特殊事件 · 智代64hit」。"
+      "haystack": "智代64hit 4月25日～5月11日 坂上 智代 选项 开场有 8 连击，把春原踢回去再加 8 连击。之前的六次相遇各能再加 8 连击，六次都触发才能达到 64 连击。具体选项见「特殊事件 · 智代64hit」。"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14512,7 +14512,7 @@
       "text": "帮美佐枝找她的猫",
       "sectionTitle": "4月25日～5月11日",
       "routeLabel": "坂上 智代",
-      "haystack": "帮美佐枝找她的猫 4月25日～5月11日 坂上 智代 剧情分支 美佐枝的猫不见了并请求朋也帮助寻找，但难得抛开工作的智代却等在一旁。 如果在4月20日找到了美佐枝的猫，该选择分支就会出现。在4月18日，选择 上前搭话 ，地点是 宿舍走廊遇见美佐枝 。完成4月20日的芳野工作会跳过这次拜访。选择 帮忙 ，如果之前完成过美佐枝线（good ending），可以获得美佐枝的“光”。 拒绝"
+      "haystack": "帮美佐枝找她的猫 4月25日～5月11日 坂上 智代 剧情分支 美佐枝的猫不见了并请求朋也帮助寻找，但难得抛开工作的智代却等在一旁。 如果在4月20日找到了美佐枝的猫，该选择分支就会出现。在4月18日，选择 上前搭话 ，地点是 宿舍走廊遇见美佐枝 。4 月 20 日帮芳野做完工作就会错过去找美佐枝的机会。离开美佐枝房间时，无论选哪一项都算找到了猫。5 月 11 日选择 帮忙 。如果已经通关美佐枝线，还没拿到她的光，这时就能获得。 拒绝"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14533,10 +14533,10 @@
     {
       "sectionId": "tomoyo/27",
       "nodeId": "p29_box_17_0",
-      "text": "完成过美佐枝线（GOOD ENDING）",
+      "text": "已通关美佐枝线，且还没拿到她的光吗？",
       "sectionTitle": "4月25日～5月11日",
       "routeLabel": "坂上 智代",
-      "haystack": "完成过美佐枝线（good ending） 4月25日～5月11日 坂上 智代 条件"
+      "haystack": "已通关美佐枝线，且还没拿到她的光吗？ 4月25日～5月11日 坂上 智代 条件"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14565,10 +14565,10 @@
     {
       "sectionId": "tomoyo/27",
       "nodeId": "p29_box_20_0",
-      "text": "智代“光”获得",
+      "text": "首次通关时获得智代的光",
       "sectionTitle": "4月25日～5月11日",
       "routeLabel": "坂上 智代",
-      "haystack": "智代“光”获得 4月25日～5月11日 坂上 智代 选项"
+      "haystack": "首次通关时获得智代的光 4月25日～5月11日 坂上 智代 选项"
     },
     {
       "sectionId": "tomoyo/27",
@@ -14929,6 +14929,46 @@
       "sectionTitle": "4月25日～4月29日",
       "routeLabel": "枪战游戏/业余棒球",
       "haystack": "体育馆 4月25日～4月29日 枪战游戏/业余棒球 选项"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_fuko_visit_skipped",
+      "text": "没去空教室看风子雕刻",
+      "sectionTitle": "智代64HIT",
+      "routeLabel": "特殊事件",
+      "haystack": "没去空教室看风子雕刻 智代64hit 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_misae_prompt_skipped",
+      "text": "没遇到向美佐枝搭话的机会",
+      "sectionTitle": "智代64HIT",
+      "routeLabel": "特殊事件",
+      "haystack": "没遇到向美佐枝搭话的机会 智代64hit 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_nap_prompt_skipped",
+      "text": "没出现午睡选项",
+      "sectionTitle": "智代64HIT",
+      "routeLabel": "特殊事件",
+      "haystack": "没出现午睡选项 智代64hit 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_old_building_prompt_skipped",
+      "text": "没出现目的地选项",
+      "sectionTitle": "智代64HIT",
+      "routeLabel": "特殊事件",
+      "haystack": "没出现目的地选项 智代64hit 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/30",
+      "nodeId": "p30_nagisa_prompt_skipped",
+      "text": "没出现庭院相关选项",
+      "sectionTitle": "智代64HIT",
+      "routeLabel": "特殊事件",
+      "haystack": "没出现庭院相关选项 智代64hit 特殊事件 剧情分支"
     }
   ]
 }

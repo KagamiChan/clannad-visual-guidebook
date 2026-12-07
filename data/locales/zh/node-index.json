@@ -1125,7 +1125,7 @@
   },
   "p30_box_16_0": {
     "sectionId": "events/30",
-    "text": "渚增加8HIT"
+    "text": "路过的男子出场，增加 8 连击"
   },
   "p30_box_17_0": {
     "sectionId": "events/30",
@@ -7217,7 +7217,7 @@
   },
   "p29_box_17_0": {
     "sectionId": "tomoyo/27",
-    "text": "完成过美佐枝线（GOOD ENDING）"
+    "text": "已通关美佐枝线，且还没拿到她的光吗？"
   },
   "p29_box_18_0": {
     "sectionId": "tomoyo/27",
@@ -7233,7 +7233,7 @@
   },
   "p29_box_20_0": {
     "sectionId": "tomoyo/27",
-    "text": "智代“光”获得"
+    "text": "首次通关时获得智代的光"
   },
   "p29_box_21_0": {
     "sectionId": "tomoyo/27",
@@ -7486,5 +7486,25 @@
   "p59_after_teachers_room_gym": {
     "sectionId": "gunfight/59",
     "text": "体育馆"
+  },
+  "p30_fuko_visit_skipped": {
+    "sectionId": "events/30",
+    "text": "没去空教室看风子雕刻"
+  },
+  "p30_misae_prompt_skipped": {
+    "sectionId": "events/30",
+    "text": "没遇到向美佐枝搭话的机会"
+  },
+  "p30_nap_prompt_skipped": {
+    "sectionId": "events/30",
+    "text": "没出现午睡选项"
+  },
+  "p30_old_building_prompt_skipped": {
+    "sectionId": "events/30",
+    "text": "没出现目的地选项"
+  },
+  "p30_nagisa_prompt_skipped": {
+    "sectionId": "events/30",
+    "text": "没出现庭院相关选项"
   }
 }
