@@ -317,6 +317,20 @@
       "asideNoteIds": []
     },
     {
+      "id": "p37_box_13_1",
+      "kind": "quit",
+      "textId": "node.p37_box_13_1.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 37,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
       "id": "p37_box_14_0",
       "kind": "quit",
       "textId": "node.p37_box_14_0.text",
@@ -399,10 +413,15 @@
       "source": "direct"
     },
     {
-      "id": "p37_box_9_1-p37_box_13_0",
+      "id": "p37_box_9_1-p37_box_13_1",
       "from": "p37_box_9_1",
-      "to": "p37_box_13_0",
-      "source": "direct"
+      "to": "p37_box_13_1",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 20,
+        "asset": "374f1a55"
+      }
     },
     {
       "id": "p37_box_10_0-p37_box_11_0",
@@ -426,7 +445,12 @@
       "id": "p37_box_11_1-p37_box_13_0",
       "from": "p37_box_11_1",
       "to": "p37_box_13_0",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 83,
+        "serial": "90780"
+      }
     },
     {
       "id": "p37_box_12_0-p37_box_14_0",
