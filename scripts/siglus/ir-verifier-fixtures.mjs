@@ -665,6 +665,137 @@ function endingWitnessFixture({ mode = 'same', remap = false, missing = false, s
   return runAll(ir, guide)
 }
 
+function stagingWitnessFixture({ witness }) {
+  const m10 = MENU(10, 'SELMSG', 1)
+  const m20 = MENU(20, 'SELMSG', 1)
+  const body = [
+    LABEL(1, 'Z00'),
+    m10,
+    IF(11, [[EQ(1089, 0), [NARRATIVE(12, ['22000011']), STAGING(12, 'a100'), GOTO(13, 'END')]]]),
+    m20,
+    IF(21, [[EQ(1089, 0), [NARRATIVE(22, ['22000021']), STAGING(22, 'a200'), GOTO(23, 'END')]]]),
+    LABEL(30, 'END'),
+    RETURNTITLE(31),
+  ]
+  const ir = makeIr({ '2501': body }, [m10, m20])
+  const guide = makeGuide(ir, {
+    links: { p10_c0: 'quit', p20_c0: 'quit' },
+    extraNodes: [{ id: 'quit', kind: 'quit', terminal: true }],
+  })
+  const edge = guide.sections[0].edges.find((item) => item.from === 'p10_c0' && item.to === 'quit')
+  edge.endingWitness = { scene: 'seen2501.ss', ...witness }
+  return runAll(ir, guide)
+}
+
+function kyouWitnessFixture({ swapped = false } = {}) {
+  const m10 = MENU(10, 'SELMSG', 2)
+  const body = [
+    LABEL(1, 'Z00'),
+    m10,
+    IF(11, [
+      [EQ(1089, 0), [ASSIGN(314, LIT(1), 12), JUMP(13, '2603')]],
+      [EQ(1089, 1), [JUMP(14, '2603')]],
+    ]),
+  ]
+  const witnessScene = [
+    LABEL(1, 'Z00'),
+    IF(5, [
+      [EQ(314, 0), [STAGING(14, 'a0')]],
+      [EQ(314, 1), [STAGING(20, 'a1')]],
+    ]),
+    RETURNTITLE(30),
+  ]
+  const ir = makeIr({ '2601': body, '2603': witnessScene }, [m10])
+  const guide = makeGuide(ir, {
+    links: { p10_c0: 'quit-day', p10_c1: 'quit-eve' },
+    extraNodes: [
+      { id: 'quit-day', kind: 'quit', terminal: true },
+      { id: 'quit-eve', kind: 'quit', terminal: true },
+    ],
+  })
+  const day = guide.sections[0].edges.find((edge) => edge.from === 'p10_c0')
+  const evening = guide.sections[0].edges.find((edge) => edge.from === 'p10_c1')
+  day.endingWitness = { scene: 'seen2603.ss', line: swapped ? 20 : 14, asset: swapped ? 'a1' : 'a0' }
+  evening.endingWitness = { scene: 'seen2603.ss', line: swapped ? 14 : 20, asset: swapped ? 'a0' : 'a1' }
+  return runAll(ir, guide)
+}
+
+function fixtureKyouBranchWitness() {
+  const failures = []
+  const correct = kyouWitnessFixture({ swapped: false })
+  check(
+    failures,
+    correct.irChecks.findings.filter((f) => f.code === 'ENDING_WITNESS_VERIFIED').length === 2,
+    'correct day/evening witnesses: both options must verify',
+  )
+  check(
+    failures,
+    !correct.irChecks.findings.some((f) => f.code === 'ENDING_WITNESS_MISMATCH'),
+    'correct day/evening witnesses: no mismatch',
+  )
+  const swapped = kyouWitnessFixture({ swapped: true })
+  check(
+    failures,
+    swapped.irChecks.findings.filter((f) => f.code === 'ENDING_WITNESS_MISMATCH').length === 2,
+    'swapped day/evening witnesses: both must be rejected by branch state',
+  )
+  check(
+    failures,
+    !swapped.irChecks.findings.some((f) => f.code === 'ENDING_WITNESS_VERIFIED'),
+    'swapped day/evening witnesses: neither may verify',
+  )
+  return { name: 'branch-state ending witnesses (day/evening swap)', failures }
+}
+
+function crossSceneRefFixture({ overwrite = false } = {}) {
+  const m10 = MENU(10, 'SELMSG', 1)
+  const scenes = {
+    '2701': [
+      LABEL(1, 'Z00'),
+      m10,
+      IF(11, [[EQ(1089, 0), [ASSIGN(200, LIT(1), 12), JUMP(13, '2702')]]]),
+    ],
+    '2702': [
+      LABEL(1, 'Z00'),
+      ...(overwrite ? [ASSIGN(200, LIT(0), 5)] : []),
+      JUMP(6, '2703'),
+    ],
+    '2703': [LABEL(1, 'Z00'), IF(10, [[EQ(200, 1), [ASSIGN(201, LIT(1), 11)]]])],
+  }
+  const ir = makeIr(scenes, [m10])
+  const guide = makeGuide(ir, {
+    extraNodes: [{ id: 'cond', kind: 'condition' }],
+  })
+  const cond = guide.sections[0].nodes.find((node) => node.id === 'cond')
+  cond.choiceRef = { sectionId: 'fixture/1', nodeId: 'p10_c0' }
+  return runAll(ir, guide)
+}
+
+function fixtureCrossSceneDefUse() {
+  const failures = []
+  const positive = crossSceneRefFixture({ overwrite: false })
+  const consumed = positive.irChecks.findings.find((f) => f.code === 'REF_CHOICE_VALUE_CONSUMED')
+  check(failures, Boolean(consumed), 'cross-scene definition -> guard: expected consumed value')
+  check(failures, consumed?.crossScene === true, 'cross-scene definition -> guard: expected crossScene=true')
+  check(
+    failures,
+    consumed?.definition?.scene === '2701' && consumed?.guard?.scene === '2703',
+    'cross-scene evidence must preserve definition and guard coordinates',
+  )
+  const overwrite = crossSceneRefFixture({ overwrite: true })
+  check(
+    failures,
+    !overwrite.irChecks.findings.some((f) => f.code === 'REF_CHOICE_VALUE_CONSUMED'),
+    'cross-scene overwrite: must not claim the original definition is consumed',
+  )
+  check(
+    failures,
+    hasCode(overwrite.irChecks, 'REF_CHOICE_OUTCOME_UNPROVEN'),
+    'cross-scene overwrite: expected explicit unproven gap',
+  )
+  return { name: 'cross-scene definition/guard evidence and overwrite', failures }
+}
+
 function fixtureEdgeEndingWitness() {
   const failures = []
   const same = endingWitnessFixture({ mode: 'same' })
@@ -725,6 +856,43 @@ function fixtureEdgeEndingWitness() {
     failures,
     rerun.irChecks.findings.some((f) => f.code === 'ENDING_WITNESS_MISMATCH' && f.level === 'ERROR'),
     'unreachable witness serial: expected mismatch ERROR',
+  )
+
+  const assetSamePath = stagingWitnessFixture({ witness: { line: 12, serial: '22000011', asset: 'a100' } })
+  check(
+    failures,
+    assetSamePath.irChecks.findings.some((f) => f.code === 'ENDING_WITNESS_VERIFIED'),
+    'serial+asset on same path: expected verified fact',
+  )
+  const assetOtherPath = stagingWitnessFixture({ witness: { line: 12, serial: '22000011', asset: 'a200' } })
+  check(
+    failures,
+    assetOtherPath.irChecks.findings.some(
+      (f) => f.code === 'ENDING_WITNESS_UNRESOLVED' && f.reason === 'serial-and-asset-not-on-the-same-path',
+    ),
+    'serial+asset on mutually exclusive paths: expected EVIDENCE_GAP',
+  )
+  const assetWrongLine = stagingWitnessFixture({ witness: { line: 13, asset: 'a100' } })
+  check(
+    failures,
+    assetWrongLine.irChecks.findings.some(
+      (f) => f.code === 'ENDING_WITNESS_MISMATCH' && f.level === 'ERROR',
+    ),
+    'asset-only witness moved off its line: expected mismatch ERROR',
+  )
+  const assetRightLine = stagingWitnessFixture({ witness: { line: 12, asset: 'a100' } })
+  check(
+    failures,
+    assetRightLine.irChecks.findings.some((f) => f.code === 'ENDING_WITNESS_VERIFIED'),
+    'asset-only exact line: expected verified fact',
+  )
+  const wrongCombined = stagingWitnessFixture({ witness: { line: 12, serial: '22000099', asset: 'a100' } })
+  check(
+    failures,
+    wrongCombined.irChecks.findings.some(
+      (f) => f.code === 'ENDING_WITNESS_MISMATCH' && f.level === 'ERROR',
+    ),
+    'wrong serial with matching asset line: expected exact-fact mismatch',
   )
   return { name: 'edge endingWitness verification and mutations', failures }
 }
@@ -806,7 +974,7 @@ function fixtureHistoricalRefs() {
   const good = runAll(ir, refGuide(ir, { includesSkipped: true }))
   check(
     failures,
-    good.irChecks.findings.some((f) => f.code === 'REF_CHOICE_OUTCOME_VERIFIED'),
+    good.irChecks.findings.some((f) => f.code === 'REF_CHOICE_VALUE_CONSUMED'),
     'choiceRef: expected exact choice/guard value proof',
   )
   check(
@@ -818,6 +986,21 @@ function fixtureHistoricalRefs() {
   check(failures, hasCode(missing.irChecks, 'REF_TARGET_NOT_A_CHOICE'), 'missing conditionRef target: expected gap')
   const badChoice = runAll(ir, refGuide(ir, { badSerial: true }))
   check(failures, hasCode(badChoice.irChecks, 'REF_CHOICE_NOT_IN_IR'), 'bad choiceRef serial: expected ERROR')
+
+  const wrongValueIr = JSON.parse(JSON.stringify(ir))
+  const guardIf = wrongValueIr.scenes['1701'].body.find((op) => op.op === 'if' && op.line === 35)
+  guardIf.arms[0].cond.right.value = 1
+  const wrongValue = runAll(wrongValueIr, refGuide(wrongValueIr, { includesSkipped: false }))
+  check(
+    failures,
+    hasCode(wrongValue.irChecks, 'REF_CHOICE_OUTCOME_UNPROVEN'),
+    'wrong guard value: exact choice consumption must not verify',
+  )
+  check(
+    failures,
+    !hasCode(wrongValue.irChecks, 'REF_CHOICE_VALUE_CONSUMED'),
+    'wrong guard value: must not claim consumption',
+  )
 
   const stale = runAll(ir, refGuide(ir, { staleSerial: true }))
   check(failures, hasCode(stale.irChecks, 'REF_CHOICE_PAGE_SERIAL_STALE'), 'stale page serial: expected WARN')
@@ -1012,6 +1195,8 @@ export function runIrVerifierSuite() {
     runCase('ending equivalence and mutation', (f) => fixtureOutcomeEquivalence().failures.push(...f)),
     runCase('terminal narrative presentation', (f) => fixtureTerminalNarrativePresentation().failures.push(...f)),
     runCase('edge endingWitness', (f) => fixtureEdgeEndingWitness().failures.push(...f)),
+    runCase('branch-state ending witnesses', (f) => fixtureKyouBranchWitness().failures.push(...f)),
+    runCase('cross-scene definition/guard evidence', (f) => fixtureCrossSceneDefUse().failures.push(...f)),
     runCase('staging transparency', (f) => fixtureStagingTransparency().failures.push(...f)),
     runCase('historical refs and includesSkipped', (f) => fixtureHistoricalRefs().failures.push(...f)),
     runCase('unsupported witness', (f) => fixtureUnsupportedWitness().failures.push(...f)),

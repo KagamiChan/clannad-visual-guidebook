@@ -50,7 +50,15 @@ export function createEnv(seed, domains = null) {
       established.add(key)
     }
   }
-  const env = { values, established, bounds: new Map(), excluded: new Map(), tainted: new Set(), domains }
+  const env = {
+    values,
+    established,
+    bounds: new Map(),
+    excluded: new Map(),
+    tainted: new Set(),
+    provenance: new Map([...values].map(([key, value]) => [key, { kind: 'seed', value }])),
+    domains,
+  }
   if (domains instanceof Map) {
     for (const [key, domain] of domains) {
       if (values.has(key)) continue
@@ -78,6 +86,7 @@ export function cloneEnv(env) {
     bounds: new Map(env.bounds),
     excluded: new Map(env.excluded),
     tainted: new Set(env.tainted),
+    provenance: new Map(env.provenance || []),
     domains: env.domains,
   }
 }
@@ -840,6 +849,296 @@ export function resolveChoiceEntry(model, menuNode, index) {
 // Direct feasibility of a guide edge: is the target menu reachable under a
 // coherent guard assignment that does not depend on unsupported values?
 // `status` is one of feasible | infeasible | budget | unsupported | incomplete.
+// Bounded inter-scene evidence walk: follow jumps, calls and returns (including
+// returning to known call sites) while carrying concrete register values and
+// their latest definition coordinates. A target guard is only a match when the
+// guard's exact compared value equals a definition from the source choice path.
+export function findGuardEvidence(model, sceneKey, startId, options = {}) {
+  const maxSteps = options.maxSteps ?? 120000
+  const maxVisits = options.maxVisits ?? 16
+  const maxExternalReturns = options.maxExternalReturns ?? 32
+  const targets = options.targets || []
+  const expected = options.expected || new Map()
+  const callers = options.callersByScene || new Map()
+  const targetsBySite = new Map()
+  for (const target of targets) {
+    if (target.value == null) continue
+    const key = `${target.scene}:${target.line}`
+    if (!targetsBySite.has(key)) targetsBySite.set(key, [])
+    targetsBySite.get(key).push(target)
+  }
+  const result = {
+    matched: null,
+    matches: [],
+    reads: [],
+    guardVisits: [],
+    steps: 0,
+    budgetExceeded: false,
+    complete: true,
+    gaps: [],
+    externalReturns: 0,
+  }
+  if (startId == null || startId === -1) {
+    result.complete = false
+    result.gaps.push({ sceneKey, line: null, reason: 'no-dispatch-entry' })
+    return result
+  }
+  const originCfg = model.scenes.get(sceneKey)?.cfg
+  const reaches = (entry, target) => {
+    if (entry == null || entry === target) return entry === target
+    const seen = new Set()
+    const stack = [entry]
+    let steps = 0
+    while (stack.length && steps++ < 50000) {
+      const id = stack.pop()
+      if (id === -1 || id == null || seen.has(id)) continue
+      if (id === target) return true
+      seen.add(id)
+      const node = originCfg?.nodes?.[id]
+      if (!node) continue
+      for (const next of node.succ || []) stack.push(next)
+    }
+    return false
+  }
+  // A return may only resume a caller whose farcall label can actually reach
+  // the origin choice. This prevents arbitrary cross-route caller fan-out.
+  const originCallers = (callers.get(sceneKey) || []).filter((site) => {
+    if (!originCfg) return false
+    const entry = originCfg.labels.get(site.label || 'Z00') ?? ((site.label || 'Z00') === 'Z00' ? originCfg.entryId : null)
+    return reaches(entry, startId)
+  })
+  const visits = new Map()
+  const initialEnv = createEnv(options.seed, options.domains)
+  if (options.defaults instanceof Map) {
+    for (const [key, value] of options.defaults) {
+      if (initialEnv.values.has(key)) continue
+      initialEnv.values.set(key, value)
+      initialEnv.established.add(key)
+      initialEnv.provenance.set(key, { kind: 'default', value })
+    }
+  }
+  const stack = [
+    {
+      sceneKey,
+      id: startId,
+      env: initialEnv,
+      frames: [],
+      path: null,
+      externalReturns: 0,
+    },
+  ]
+  const pathOfLink = (link) => {
+    const out = []
+    for (let item = link; item; item = item.prev) out.push(item)
+    return out.reverse()
+  }
+  const push = (state, next) => {
+    stack.push({ ...state, ...next })
+  }
+  while (stack.length) {
+    const state = stack.pop()
+    if (++result.steps > maxSteps) {
+      result.budgetExceeded = true
+      result.complete = false
+      break
+    }
+    if (state.id === -1 || state.id == null) continue
+    const adapted = model.scenes.get(state.sceneKey)
+    const cfg = adapted?.cfg
+    const node = cfg?.nodes?.[state.id]
+    if (!node) {
+      result.complete = false
+      result.gaps.push({ sceneKey: state.sceneKey, line: null, reason: 'cfg-node-missing' })
+      continue
+    }
+    const visitKey = `${state.sceneKey}:${state.id}`
+    const count = (visits.get(visitKey) || 0) + 1
+    visits.set(visitKey, count)
+    if (count > maxVisits) {
+      result.budgetExceeded = true
+      result.complete = false
+      continue
+    }
+    const nextPath = { sceneKey: state.sceneKey, line: node.line, kind: node.kind, prev: state.path }
+    if (node.kind === 'if') {
+      for (const arm of node.arms) {
+        for (const target of targetsBySite.get(`${state.sceneKey}:${arm.line}`) || []) {
+          const provenance = state.env.provenance.get(target.register)
+          if (!provenance) continue
+          const defs = expected.get(target.register) || []
+          const def = defs.find((item) => item.line === provenance.line && item.value === provenance.value)
+          const usable = def || (options.allowDefaults === true && provenance.kind === 'default')
+          const valueMatch = target.value === provenance.value
+          result.guardVisits.push({
+            guard: { scene: target.scene, line: target.line, value: target.value },
+            definition: provenance,
+            valueMatch,
+            source: def ? 'definition' : provenance.kind === 'default' ? 'default' : 'other',
+          })
+          if (!usable) continue
+          if (valueMatch) {
+            result.matched = {
+              target,
+              definition: provenance,
+              source: def ? 'definition' : 'default',
+              path: pathOfLink(nextPath),
+            }
+            result.matches.push(result.matched)
+            if (options.collectAll !== true) return result
+            continue
+          }
+          result.reads.push({
+            guard: { scene: target.scene, line: target.line, value: target.value },
+            definition: { scene: provenance.scene, line: provenance.line, value: provenance.value },
+            valueMatch: false,
+          })
+        }
+      }
+      let skipEnv = cloneEnv(state.env)
+      let skipPossible = true
+      for (const arm of node.arms) {
+        const condition = evaluate(arm.cond, skipEnv)
+        if (condition.value === 0) {
+          if (!refineFalse(arm.cond, skipEnv)) {
+            skipPossible = false
+            break
+          }
+          continue
+        }
+        const take = cloneEnv(skipEnv)
+        const canTake = condition.value == null ? refineTrue(arm.cond, take) : true
+        if (canTake) push(state, { id: arm.entry, env: take, path: nextPath })
+        if (condition.value != null) {
+          skipPossible = false
+          break
+        }
+        if (!refineFalse(arm.cond, skipEnv)) {
+          skipPossible = false
+          break
+        }
+      }
+      if (skipPossible) {
+        const next = node.elseEntry ?? node.after
+        if (next != null) push(state, { id: next, env: skipEnv, path: nextPath })
+      }
+      continue
+    }
+    switch (node.kind) {
+      case 'effect': {
+        const env = cloneEnv(state.env)
+        if (node.assignment?.ast?.reg) {
+          const key = registerName(node.assignment.ast.reg)
+          const value = evaluate(node.assignment.ast.expr, env)
+          if (value.value != null) {
+            clearRegister(env, key, false)
+            setExact(env, key, value.value)
+            env.provenance.set(key, { scene: state.sceneKey, line: node.line, value: value.value })
+          } else {
+            clearRegister(env, key, false)
+            env.provenance.delete(key)
+          }
+        }
+        push(state, { id: node.succ[0], env, path: nextPath })
+        break
+      }
+      case 'label':
+      case 'break':
+        push(state, { id: node.succ[0], path: nextPath })
+        break
+      case 'goto':
+        if (node.unknown) {
+          result.complete = false
+          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: node.unknown.reason })
+          break
+        }
+        push(state, { id: node.succ[0], path: nextPath })
+        break
+      case 'gosub': {
+        const frames = [...state.frames, { sceneKey: state.sceneKey, id: node.succ[1] ?? null }]
+        push(state, { id: node.succ[0], frames, path: nextPath })
+        break
+      }
+      case 'jump': {
+        const target = model.scenes.get(node.scene)
+        const entry = target?.cfg ? (target.cfg.labels.get('IN') ?? target.cfg.entryId) : null
+        if (entry == null) {
+          result.complete = false
+          result.gaps.push({ sceneKey: node.scene, line: null, reason: 'jump-target-entry-missing' })
+          break
+        }
+        push(state, { sceneKey: node.scene, id: entry, frames: [], path: nextPath })
+        break
+      }
+      case 'farcall': {
+        const target = model.scenes.get(node.scene)
+        const entry = target?.cfg ? (target.cfg.labels.get(node.label) ?? (node.label === 'Z00' ? target.cfg.entryId : null)) : null
+        if (entry == null) {
+          result.complete = false
+          result.gaps.push({ sceneKey: node.scene, line: null, reason: 'farcall-entry-missing' })
+          break
+        }
+        const frames = [...state.frames, { sceneKey: state.sceneKey, id: node.succ[0] ?? null }]
+        push(state, { sceneKey: node.scene, id: entry, frames, path: nextPath })
+        break
+      }
+      case 'return': {
+        if (state.frames.length) {
+          const frame = state.frames[state.frames.length - 1]
+          push(state, {
+            sceneKey: frame.sceneKey,
+            id: frame.id,
+            frames: state.frames.slice(0, -1),
+            path: nextPath,
+          })
+          break
+        }
+        // External return: resume a known caller of the origin scene only when
+        // that call label can reach the origin choice. Scenes reached by JUMP
+        // do not return through arbitrary callers.
+        const sites = state.sceneKey === sceneKey ? originCallers : []
+        if (!sites.length) break
+        for (const site of sites) {
+          if (state.externalReturns + 1 > maxExternalReturns) {
+            result.budgetExceeded = true
+            result.complete = false
+            break
+          }
+          result.externalReturns++
+          push(state, {
+            sceneKey: site.sceneKey,
+            id: site.id,
+            frames: [],
+            path: nextPath,
+            externalReturns: state.externalReturns + 1,
+          })
+        }
+        break
+      }
+      case 'menu': {
+        const choices = node.menu?.entries?.length ? node.menu.entries : [{ index: 0 }]
+        for (const choice of choices) {
+          const env = cloneEnv(state.env)
+          if (node.menu?.register) {
+            const key = registerName(node.menu.register)
+            clearRegister(env, key, false)
+            setExact(env, key, choice.index)
+            env.provenance.set(key, { scene: state.sceneKey, line: node.line, kind: 'menu', value: choice.index })
+          }
+          push(state, { id: node.succ[0], env, path: nextPath })
+        }
+        break
+      }
+      case 'title-menu':
+        break
+      default:
+        for (const next of node.succ || []) push(state, { id: next, path: nextPath })
+        break
+    }
+    if (result.budgetExceeded) break
+  }
+  return result
+}
+
 export function proveEdgeFeasible(model, sceneKey, startId, target, options = {}) {
   const result = exploreSuccessors(model, sceneKey, startId, {
     ...options,

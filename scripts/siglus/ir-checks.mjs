@@ -16,8 +16,8 @@
 // so any claim that needs those is reported as a gap instead of an ERROR.
 
 import { registerName, buildInitialDomains, narrativeToken, matchEndingWitnessSpan } from './ir-model.mjs'
-import { stateAwareSuccessors, proveEdgeFeasible, resolveChoiceEntry, exploreSuccessors } from './ir-search.mjs'
-import { derivedWrites, findLocalBypass, guardRegisters, guardCompareValue, armRegionIndices } from './ir-def-use.mjs'
+import { stateAwareSuccessors, proveEdgeFeasible, resolveChoiceEntry, exploreSuccessors, findGuardEvidence } from './ir-search.mjs'
+import { buildDefUse, derivedWrites, findLocalBypass, guardRegisters, guardCompareValue, armRegionIndices } from './ir-def-use.mjs'
 import { normalizeSceneKey, hasPath, hasDirectGuidePath, traverse } from './verify.mjs'
 
 function siteKey(sceneKey, line) {
@@ -58,28 +58,117 @@ function sectionOfMenu(model, menu) {
 
 function collectGuideNodes(pages, sections) {
   const map = new Map()
+  const add = (id, occurrence) => {
+    if (!map.has(id)) map.set(id, [])
+    map.get(id).push(occurrence)
+  }
   for (const page of pages || []) {
     for (const [id, node] of Object.entries(page.nodes || {})) {
-      map.set(id, { node: { ...node, id }, page: page.page, source: 'page' })
+      add(id, { node: { ...node, id }, page: page.page, source: 'page' })
     }
   }
   for (const section of sections || []) {
     for (const node of section.nodes || []) {
-      if (!map.has(node.id)) map.set(node.id, { node, sectionId: section.sectionId, source: 'section' })
+      add(node.id, { node, sectionId: section.sectionId, source: 'section' })
     }
   }
   return map
 }
 
-function menuForNode(model, guideNodes, nodeId) {
-  const pageNode = guideNodes.get(nodeId)?.node
-  if (pageNode?.menuId) {
-    const menu = model.allMenus.find((item) => item.id === pageNode.menuId)
-    if (menu) return { menu, index: pageNode.index ?? null, serial: pageNode.serial ?? null }
+// A card id can have multiple live occurrences (different menu lines/scenes)
+// with different serials. Resolve the occurrence by the page node's index/serial
+// first, then menuId, then the referenced section's pages. Ambiguity is a gap,
+// not a stale-serial warning.
+function menuForNode(model, guideNodes, ref) {
+  const nodeId = ref.nodeId
+  const occurrences = guideNodes.get(nodeId) || []
+  const candidates = []
+  const add = (menu, index, serial) => {
+    if (!menu) return
+    const key = `${menu.id}:${index ?? 'parent'}`
+    if (candidates.some((item) => item.key === key)) return
+    candidates.push({ key, menu, index, serial })
   }
-  const parents = model.allMenus.filter((item) => item.parentId === nodeId)
-  if (parents.length === 1) return { menu: parents[0], index: null, serial: null }
-  return null
+  for (const menu of model.allMenus) {
+    const choice = menu.choices.find((item) => item.nodeId === nodeId)
+    if (choice) {
+      add(menu, choice.index, choice.serial)
+    } else if (menu.parentId === nodeId) {
+      add(menu, null, null)
+    }
+  }
+  if (!candidates.length) return null
+  if (candidates.length === 1) {
+    const only = candidates[0]
+    const pageNode = occurrences.find((item) => item.node.menuId === only.menu.id)?.node || occurrences[0]?.node
+    return {
+      menu: only.menu,
+      index: only.index ?? pageNode?.index ?? null,
+      serial: only.serial,
+      pageSerial: pageNode?.serial ?? null,
+      ambiguous: null,
+    }
+  }
+  const pageNodes = occurrences
+    .filter((item) => item.source === 'page')
+    .map((item) => item.node)
+  const serials = new Set(pageNodes.map((node) => node.serial).filter(Boolean))
+  const indexes = new Set(pageNodes.map((node) => node.index).filter((value) => value != null))
+  let filtered = candidates
+  if (serials.size) {
+    const bySerial = filtered.filter((candidate) => serials.has(candidate.serial))
+    if (bySerial.length) filtered = bySerial
+  }
+  if (indexes.size) {
+    const byIndex = filtered.filter((candidate) => indexes.has(candidate.index))
+    if (byIndex.length) filtered = byIndex
+  }
+  if (filtered.length === 1) {
+    const only = filtered[0]
+    const pageNode = pageNodes.find((node) => node.serial === only.serial) || pageNodes[0]
+    return {
+      menu: only.menu,
+      index: only.index ?? pageNode?.index ?? null,
+      serial: only.serial,
+      pageSerial: pageNode?.serial ?? null,
+      ambiguous: null,
+    }
+  }
+  const menuIds = new Set(pageNodes.map((node) => node.menuId).filter(Boolean))
+  const byMenuId = filtered.filter((candidate) => menuIds.has(candidate.menu.id))
+  if (byMenuId.length === 1) {
+    const only = byMenuId[0]
+    const pageNode = pageNodes.find((node) => node.menuId === only.menu.id) || pageNodes[0]
+    return {
+      menu: only.menu,
+      index: only.index ?? pageNode?.index ?? null,
+      serial: only.serial,
+      pageSerial: pageNode?.serial ?? null,
+      ambiguous: null,
+    }
+  }
+  const targetSection = ref.sectionId
+    ? (model.sections || []).find((section) => section.sectionId === ref.sectionId)
+    : null
+  if (targetSection?.sourcePages?.length) {
+    const pages = new Set(targetSection.sourcePages)
+    const bySection = filtered.filter((candidate) => candidate.menu.page != null && pages.has(candidate.menu.page))
+    if (bySection.length === 1) {
+      const only = bySection[0]
+      const pageNode = pageNodes.find((node) => node.serial === only.serial) || pageNodes[0]
+      return {
+        menu: only.menu,
+        index: only.index ?? pageNode?.index ?? null,
+        serial: only.serial,
+        pageSerial: pageNode?.serial ?? null,
+        ambiguous: null,
+      }
+    }
+  }
+  return {
+    ambiguous: filtered.length ? filtered : candidates,
+    pageSerial: pageNodes[0]?.serial ?? null,
+  }
 }
 
 function narrativePresentationSpans(node) {
@@ -121,11 +210,71 @@ function normalizeSerial(value) {
   return String(value ?? '').replace(/\D/g, '').padStart(8, '0')
 }
 
+function targetMatchesNode(op, target) {
+  if (!op || (op.op !== 'narrative' && op.op !== 'staging' && op.op !== 'background' && op.op !== 'bg')) return false
+  const start = Number(op.line)
+  const end = Number(op.endLine ?? op.line)
+  if (Number(target.line) < start || Number(target.line) > end) return false
+  if (target.asset != null && String(op.asset ?? '') === String(target.asset)) return true
+  if (target.serial != null) {
+    const needle = normalizeSerial(target.serial)
+    for (const value of op.serials || (op.serial != null ? [op.serial] : [])) {
+      if (normalizeSerial(value) === needle) return true
+    }
+  }
+  return false
+}
+
+function bodyHasTarget(body, target) {
+  for (const op of body || []) {
+    if (targetMatchesNode(op, target)) return true
+    if (op.op === 'if') {
+      for (const arm of op.arms || []) if (bodyHasTarget(arm.body, target)) return true
+      if (bodyHasTarget(op.elseBody, target)) return true
+    } else if (op.op === 'switch') {
+      for (const arm of op.cases || []) if (bodyHasTarget(arm.body, target)) return true
+    } else if (op.op === 'while') {
+      if (bodyHasTarget(op.body, target)) return true
+    }
+  }
+  return false
+}
+
+function findEnclosingGuard(body, target) {
+  let found = null
+  for (const op of body || []) {
+    if (op.op === 'if') {
+      for (const arm of op.arms || []) {
+        if (!bodyHasTarget(arm.body, target)) continue
+        const inner = findEnclosingGuard(arm.body, target)
+        if (inner) found = inner
+        else found = { line: arm.line, nodeLine: op.line, condAst: arm.cond, body: arm.body }
+      }
+      if (bodyHasTarget(op.elseBody, target)) {
+        const inner = findEnclosingGuard(op.elseBody, target)
+        if (inner) found = inner
+      }
+    } else if (op.op === 'switch') {
+      for (const arm of op.cases || []) {
+        if (!bodyHasTarget(arm.body, target)) continue
+        const inner = findEnclosingGuard(arm.body, target)
+        if (inner) found = inner
+      }
+    } else if (op.op === 'while') {
+      if (bodyHasTarget(op.body, target)) {
+        const inner = findEnclosingGuard(op.body, target)
+        if (inner) found = inner
+      }
+    }
+  }
+  return found
+}
+
 // Verify an edge-level endingWitness against the source option's actual IR
 // trace. The fact must be a reachable narrative span in the stated scene whose
 // line range covers the witness line and whose serial (or contiguous range)
 // contains the witness serial.
-function verifyEndingWitness(model, edge) {
+function verifyEndingWitness(model, edge, options = {}) {
   const witness = edge.endingWitness
   if (!witness) return { status: 'missing', reason: 'no-endingWitness' }
   const source = edge.from
@@ -150,8 +299,164 @@ function verifyEndingWitness(model, edge) {
   const serial = normalizeSerial(witness.serial)
   const asset = witness.asset != null ? String(witness.asset) : null
   const inScene = result.narratives.filter((span) => span.sceneKey === sceneKey)
-  const assetSpan = asset ? inScene.find((span) => String(span.asset ?? '') === asset) : null
   const hasSerialWitness = witness.serial != null
+  const fact = { scene: sceneKey, line, serial, ...(asset ? { asset } : {}) }
+
+  // Prefer the actual option's branch state over a path-insensitive union. If
+  // the witness sits in a guarded arm, prove that the source choice reaches that
+  // guard with the required value (assigned on the path, or the register's
+  // default 0 when no definition is written). Otherwise leave an evidence gap.
+  const witnessScene = model.scenes.get(sceneKey)
+  const guard = witnessScene?.ir?.body
+    ? findEnclosingGuard(witnessScene.ir.body, { line, ...(asset ? { asset } : {}), ...(hasSerialWitness ? { serial } : {}) })
+    : null
+  if (guard && guard.condAst) {
+    let register = null
+    let guardValue = null
+    for (const candidate of guardRegisters(guard.condAst)) {
+      const value = guardCompareValue(guard.condAst, candidate)
+      if (value != null) {
+        register = registerName(candidate)
+        guardValue = value
+        break
+      }
+    }
+    if (register && guardValue != null) {
+      const sameArmHasBoth =
+        (!asset || bodyHasTarget(guard.body, { line, asset })) &&
+        (!hasSerialWitness || bodyHasTarget(guard.body, { line, serial }))
+      if (sameArmHasBoth) {
+        const derived = derivedWrites(model, menu.sceneKey, choice.index, {
+          menuNode,
+          entryId: resolved.entry,
+        })
+        const defs = derived.defs[register] || []
+        const expected = new Map([[register, defs]])
+        const defaults = new Map()
+        if (!defs.length) defaults.set(register, 0)
+        const seed = new Map()
+        if (scriptMenu.register) seed.set(registerName(scriptMenu.register), choice.index)
+        const evidence = findGuardEvidence(model, menu.sceneKey, resolved.entry, {
+          seed,
+          domains: options.domains,
+          defaults,
+          allowDefaults: true,
+          targets: [{ scene: sceneKey, nodeId: guard.nodeLine, line: guard.line, register, value: guardValue }],
+          expected,
+          callersByScene: options.callersByScene,
+          maxSteps: 60000,
+          maxVisits: 12,
+          maxExternalReturns: 16,
+        })
+        if (evidence.matched) {
+          return {
+            status: 'verified',
+            fact,
+            guard: { scene: sceneKey, line: guard.line, register, value: guardValue },
+            definition: evidence.matched.definition,
+            entryState: evidence.matched.source === 'default' ? 'default-0' : 'definition-on-path',
+            source,
+            menuId: menu.id,
+            edgeId: edge.id,
+          }
+        }
+        const excluded = (evidence.guardVisits || []).filter(
+          (visit) => visit.guard.scene === sceneKey && visit.guard.line === guard.line && !visit.valueMatch,
+        )
+        if (excluded.length) {
+          return {
+            status: 'mismatch',
+            reason: 'branch-guard-state-excludes-witness',
+            fact,
+            guard: { scene: sceneKey, line: guard.line, register, value: guardValue },
+            observedValues: excluded.map((visit) => ({
+              value: visit.definition?.value,
+              source: visit.source,
+            })),
+            source,
+            menuId: menu.id,
+            edgeId: edge.id,
+          }
+        }
+        if (evidence.budgetExceeded || !evidence.complete) {
+          return {
+            status: 'unresolved',
+            reason: 'branch-guard-evidence-incomplete',
+            fact,
+            guard: { scene: sceneKey, line: guard.line, register, value: guardValue },
+            source,
+            menuId: menu.id,
+            edgeId: edge.id,
+          }
+        }
+      }
+    }
+  }
+  const assetAtLine = (span) =>
+    asset != null && String(span.asset ?? '') === asset && Number(line) >= Number(span.line) && Number(line) <= Number(span.endLine)
+
+  // Combined serial+asset must be observed on one concrete path. Finding each
+  // independently in the path-insensitive union could pair mutually exclusive
+  // branches.
+  if (asset && hasSerialWitness) {
+    const walk = exploreSuccessors(model, menu.sceneKey, resolved.entry, {
+      stopAtMenu: false,
+    })
+    if (walk.budgetExceeded || walk.gaps.length) {
+      return {
+        status: 'unresolved',
+        reason: walk.gaps[0]?.reason || 'terminal-traversal-budget-exceeded',
+        fact,
+        source,
+        menuId: menu.id,
+        edgeId: edge.id,
+      }
+    }
+    let sawSerial = false
+    let sawMismatch = false
+    for (const trace of walk.traces) {
+      const spans = (trace.path || []).flatMap((node) => narrativePresentationSpans(node))
+      const atLine = spans.filter((span) => Number(line) >= Number(span.line) && Number(line) <= Number(span.endLine))
+      const serialSpan = atLine.find((span) => matchEndingWitnessSpan(span, line, serial) === 'match')
+      const assetSpan = spans.find(assetAtLine)
+      if (serialSpan && assetSpan) {
+        return {
+          status: 'verified',
+          fact,
+          span: serialSpan,
+          assetSpan,
+          source,
+          menuId: menu.id,
+          edgeId: edge.id,
+        }
+      }
+      if (serialSpan) sawSerial = true
+      if (assetSpan && !serialSpan && atLine.length) sawMismatch = true
+      if (atLine.some((span) => matchEndingWitnessSpan(span, line, serial) === 'mismatch')) {
+        sawMismatch = true
+      }
+    }
+    if (sawMismatch) {
+      return {
+        status: 'mismatch',
+        reason: 'serial-and-asset-do-not-share-the-exact-line-fact',
+        fact,
+        source,
+        menuId: menu.id,
+        edgeId: edge.id,
+      }
+    }
+    return {
+      status: 'unresolved',
+      reason: sawSerial ? 'serial-and-asset-not-on-the-same-path' : 'serial-and-asset-fact-not-reached',
+      fact,
+      source,
+      menuId: menu.id,
+      edgeId: edge.id,
+    }
+  }
+
+  const assetSpan = asset ? inScene.find(assetAtLine) : null
   let matchedSpan = null
   let mismatchedSpan = null
   let unresolvedSpan = null
@@ -166,7 +471,6 @@ function verifyEndingWitness(model, edge) {
       else if (outcome === 'unresolved') unresolvedSpan = span
     }
   }
-  const fact = { scene: sceneKey, line, serial, ...(asset ? { asset } : {}) }
   if (asset && !hasSerialWitness) {
     if (assetSpan) {
       return {
@@ -178,9 +482,19 @@ function verifyEndingWitness(model, edge) {
         edgeId: edge.id,
       }
     }
+    if (result.budgetExceeded || result.gaps.length) {
+      return {
+        status: 'unresolved',
+        reason: result.gaps[0]?.reason || 'traversal-budget-exceeded',
+        fact,
+        source,
+        menuId: menu.id,
+        edgeId: edge.id,
+      }
+    }
     return {
       status: 'mismatch',
-      reason: 'witness-asset-not-reached',
+      reason: 'witness-asset-line-not-reached',
       fact,
       spans: [],
       source,
@@ -189,17 +503,6 @@ function verifyEndingWitness(model, edge) {
     }
   }
   if (matchedSpan) {
-    if (asset && !assetSpan) {
-      return {
-        status: 'unresolved',
-        reason: 'witness-asset-not-reached',
-        fact,
-        span: matchedSpan,
-        source,
-        menuId: menu.id,
-        edgeId: edge.id,
-      }
-    }
     return {
       status: 'verified',
       fact,
@@ -431,6 +734,8 @@ export function runIrChecks(model, ir, options = {}) {
       irMenuResolved: 0,
       downstreamGuards: 0,
       cardSpecificVerified: 0,
+      choiceValueConsumed: 0,
+      choiceValueReads: 0,
       includesSkipped: 0,
       bypassVerified: 0,
       oppositeArmErrors: 0,
@@ -441,6 +746,16 @@ export function runIrChecks(model, ir, options = {}) {
 
   const inScope = (sectionId) => !sectionFilter || sectionFilter.has(sectionId)
   const domains = buildInitialDomains(ir)
+  const callersByScene = new Map()
+  for (const [sceneKey, adapted] of model.scenes) {
+    if (!adapted?.cfg) continue
+    for (const node of adapted.cfg.nodes) {
+      if (node.kind !== 'farcall' || !node.scene) continue
+      const target = normalizeSceneKey(node.scene)
+      if (!callersByScene.has(target)) callersByScene.set(target, [])
+      callersByScene.get(target).push({ sceneKey, id: node.succ[0] ?? null, label: node.label || 'Z00' })
+    }
+  }
   const delayedDispatch = new Set()
 
   // ---- Rule 1: menu bijection completeness (guide -> IR already exists) ----
@@ -710,7 +1025,7 @@ export function runIrChecks(model, ir, options = {}) {
           continue
         }
         stats.endingWitness.edges++
-        const check = verifyEndingWitness(model, edge)
+        const check = verifyEndingWitness(model, edge, { domains, callersByScene })
         if (check.status === 'verified') {
           stats.endingWitness.verified++
           verified.push({ edge, check })
@@ -1048,6 +1363,13 @@ export function runIrChecks(model, ir, options = {}) {
     }
   }
   let defUseIndex = null
+  const defUseByScene = new Map()
+  const getSceneDefUse = (sceneKey) => {
+    if (defUseByScene.has(sceneKey)) return defUseByScene.get(sceneKey)
+    const analysis = buildDefUse(model.scenes.get(sceneKey))
+    defUseByScene.set(sceneKey, analysis)
+    return analysis
+  }
   const getGuardIndex = () => {
     if (defUseIndex) return defUseIndex
     defUseIndex = new Map()
@@ -1055,25 +1377,82 @@ export function runIrChecks(model, ir, options = {}) {
       if (!adapted?.cfg) continue
       for (const node of adapted.cfg.nodes) {
         if (node.kind !== 'if') continue
-        for (const arm of node.arms) {
+        node.arms.forEach((arm, armIndex) => {
           for (const register of guardRegisters(arm.condAst)) {
             const key = registerName(register)
             if (!defUseIndex.has(key)) defUseIndex.set(key, [])
             defUseIndex.get(key).push({
               scene: sceneKey,
+              nodeId: node.id,
               line: arm.line,
+              armIndex,
               value: guardCompareValue(arm.condAst, register),
             })
           }
-        }
+        })
       }
     }
     return defUseIndex
   }
+  const guardEvidenceCache = new Map()
+  const cachedGuardEvidence = (sceneKey, entry, inputs) => {
+    const key = JSON.stringify({
+      sceneKey,
+      entry,
+      seed: [...(inputs.seed || new Map())].sort((a, b) => a[0].localeCompare(b[0])),
+      expected: [...(inputs.expected || new Map())].map(([register, defs]) => [register, defs]),
+      defaults: [...(inputs.defaults || new Map())].sort((a, b) => a[0].localeCompare(b[0])),
+      targets: (inputs.targets || [])
+        .map((target) => [target.scene, target.line, target.register, target.value])
+        .sort(),
+      allowDefaults: inputs.allowDefaults === true,
+      maxSteps: inputs.maxSteps ?? null,
+      maxVisits: inputs.maxVisits ?? null,
+      maxExternalReturns: inputs.maxExternalReturns ?? null,
+    })
+    if (!guardEvidenceCache.has(key)) {
+      guardEvidenceCache.set(key, findGuardEvidence(model, sceneKey, entry, inputs))
+    }
+    return guardEvidenceCache.get(key)
+  }
+  const reachableFrom = (cfg, entry) => {
+    const seen = new Set()
+    if (entry == null || entry === -1) return seen
+    const stack = [entry]
+    let steps = 0
+    while (stack.length && steps++ < 200000) {
+      const id = stack.pop()
+      if (id === -1 || id == null || seen.has(id)) continue
+      seen.add(id)
+      const node = cfg.nodes[id]
+      if (!node) continue
+      for (const next of node.succ || []) stack.push(next)
+    }
+    return seen
+  }
   for (const item of allRefs) {
     if (item.kind === 'conditionRef') stats.refs.conditionRefs++
     else stats.refs.choiceRefs++
-    const resolved = menuForNode(model, guideNodes, item.ref.nodeId)
+    const resolved = menuForNode(model, guideNodes, item.ref)
+    if (resolved?.ambiguous) {
+      stats.refs.gaps++
+      finding('EVIDENCE_GAP', 'REF_TARGET_AMBIGUOUS_OCCURRENCE', {
+        sectionId: item.sectionId,
+        nodeId: item.node.id,
+        refNodeId: item.ref.nodeId,
+        refSectionId: item.ref.sectionId,
+        kind: item.kind,
+        candidates: resolved.ambiguous.map((candidate) => ({
+          menuId: candidate.menu.id,
+          scene: candidate.menu.scene,
+          line: candidate.menu.menuLine,
+          index: candidate.index,
+          serial: candidate.serial,
+        })),
+        reason: 'card-id-has-multiple-live-occurrences-and-evidence-does-not-choose-one',
+      })
+      continue
+    }
     if (!resolved) {
       stats.refs.gaps++
       finding('EVIDENCE_GAP', 'REF_TARGET_NOT_A_CHOICE', {
@@ -1129,35 +1508,33 @@ export function runIrChecks(model, ir, options = {}) {
         continue
       }
       if (resolved.serial && irChoice.serial !== resolved.serial) {
-        const canonical = menu.choices.find((choice) => choice.index === resolved.index)
-        if (canonical?.serial === irChoice.serial) {
-          finding('WARN', 'REF_CHOICE_PAGE_SERIAL_STALE', {
-            sectionId: item.sectionId,
-            nodeId: item.node.id,
-            refNodeId: item.ref.nodeId,
-            menuId: menu.id,
-            index: resolved.index,
-            pageSerial: resolved.serial,
-            menuSerial: canonical.serial,
-            irSerial: irChoice.serial,
-            kind: item.kind,
-            reason: 'page-node-serial-differs-from-canonical-menu-choice',
-          })
-        } else {
-          stats.refs.errors++
-          finding('ERROR', 'REF_CHOICE_NOT_IN_IR', {
-            sectionId: item.sectionId,
-            nodeId: item.node.id,
-            refNodeId: item.ref.nodeId,
-            menuId: menu.id,
-            index: resolved.index,
-            serial: resolved.serial,
-            irSerial: irChoice.serial,
-            kind: item.kind,
-            reason: 'guide-choice-serial-missing-from-ir-menu',
-          })
-          continue
-        }
+        stats.refs.errors++
+        finding('ERROR', 'REF_CHOICE_NOT_IN_IR', {
+          sectionId: item.sectionId,
+          nodeId: item.node.id,
+          refNodeId: item.ref.nodeId,
+          menuId: menu.id,
+          index: resolved.index,
+          serial: resolved.serial,
+          irSerial: irChoice.serial,
+          kind: item.kind,
+          reason: 'canonical-menu-choice-serial-missing-from-ir-menu',
+        })
+        continue
+      }
+      if (resolved.pageSerial && resolved.pageSerial !== resolved.serial) {
+        finding('WARN', 'REF_CHOICE_PAGE_SERIAL_STALE', {
+          sectionId: item.sectionId,
+          nodeId: item.node.id,
+          refNodeId: item.ref.nodeId,
+          menuId: menu.id,
+          index: resolved.index,
+          pageSerial: resolved.pageSerial,
+          menuSerial: resolved.serial,
+          irSerial: irChoice.serial,
+          kind: item.kind,
+          reason: 'page-node-serial-differs-from-any-matching-live-occurrence',
+        })
       }
     }
 
@@ -1175,9 +1552,11 @@ export function runIrChecks(model, ir, options = {}) {
       for (const site of index.get(register) || []) {
         defUse.push({
           scene: site.scene,
+          nodeId: site.nodeId,
           line: site.line,
+          armIndex: site.armIndex,
           register,
-          defLines: site.defLines,
+          value: site.value,
         })
       }
     }
@@ -1186,18 +1565,33 @@ export function runIrChecks(model, ir, options = {}) {
       const exact = resolved.index != null
       const expected = exact
         ? derived.registers
-            .map((register) => ({ register, value: derived.values[register] }))
+            .map((register) => ({
+              register,
+              value: derived.values[register],
+              defs: derived.defs[register] || [],
+            }))
             .filter((item) => item.value != null)
         : []
-      const armMatch = exact
-        ? defUse.filter((site) => {
-            const want = expected.find((entry) => entry.register === site.register)
-            return want && site.value === want.value
-          })
-        : []
+      const reachable = exact ? reachableFrom(adapted.cfg, entry) : new Set()
+      const armMatch = []
+      if (exact) {
+        for (const want of expected) {
+          for (const site of defUse) {
+            if (site.register !== want.register || site.value !== want.value) continue
+            if (site.scene !== menu.sceneKey) continue
+            if (!reachable.has(site.nodeId)) continue
+            const analysis = getSceneDefUse(site.scene)
+            const reaching = analysis?.reachingByRegister(site.nodeId).get(want.register) || []
+            const matched = reaching.find((def) =>
+              want.defs.some((definition) => definition.line === def.line && definition.value === want.value),
+            )
+            if (matched) armMatch.push({ ...site, matchedDef: { line: matched.line, value: matched.value } })
+          }
+        }
+      }
       if (exact && armMatch.length) {
-        stats.refs.cardSpecificVerified++
-        finding('INFO', 'REF_CHOICE_OUTCOME_VERIFIED', {
+        stats.refs.choiceValueConsumed++
+        finding('INFO', 'REF_CHOICE_VALUE_CONSUMED', {
           sectionId: item.sectionId,
           nodeId: item.node.id,
           refNodeId: item.ref.nodeId,
@@ -1208,25 +1602,106 @@ export function runIrChecks(model, ir, options = {}) {
           choiceIndex: resolved.index,
           derivedValues: expected,
           guards: armMatch.slice(0, 6),
-          scope: 'exact-choice-value-consumed-by-guard',
+          crossScene: false,
+          scope: 'exact-choice-value-consumed-by-reachable-guard-not-condition-card',
         })
       } else if (exact) {
-        stats.refs.gaps++
-        finding('EVIDENCE_GAP', 'REF_CHOICE_OUTCOME_UNPROVEN', {
-          sectionId: item.sectionId,
-          nodeId: item.node.id,
-          refNodeId: item.ref.nodeId,
-          menuId: menu.id,
-          scene: menu.scene,
-          line: menu.menuLine,
-          kind: item.kind,
-          choiceIndex: resolved.index,
-          derivedValues: expected,
-          reason:
-            expected.length === 0
-              ? 'no-unambiguous-choice-defined-value'
-              : 'no-guard-consumes-the-exact-choice-value',
-        })
+        const expectedMap = new Map(expected.map((want) => [want.register, want.defs]))
+        const targets = defUse.filter((site) => site.value != null)
+        const seed = new Map()
+        if (scriptMenu.register) seed.set(registerName(scriptMenu.register), scriptIndex)
+        const evidence = targets.length
+          ? cachedGuardEvidence(menu.sceneKey, entry, {
+              seed,
+              domains,
+              targets,
+              expected: expectedMap,
+              callersByScene,
+              maxSteps: 40000,
+              maxVisits: 8,
+              maxExternalReturns: 16,
+            })
+          : { matched: null, reads: [], complete: false, gaps: [], budgetExceeded: false }
+        if (evidence.matched) {
+          stats.refs.choiceValueConsumed++
+          const guard = evidence.matched.target
+          const inverseTargets = defUse.filter(
+            (site) =>
+              site.value != null &&
+              expected.some((want) => want.register === site.register && want.value !== site.value),
+          )
+          let guardReads = []
+          if (inverseTargets.length) {
+            const inverse = cachedGuardEvidence(menu.sceneKey, entry, {
+              seed,
+              domains,
+              targets: inverseTargets,
+              expected: expectedMap,
+              callersByScene,
+              maxSteps: 20000,
+              maxVisits: 8,
+              maxExternalReturns: 12,
+            })
+            guardReads = [
+              ...new Map(
+                (inverse.reads || []).map((read) => [
+                  `${read.guard.scene}:${read.guard.line}:${read.guard.value}:${read.definition.line}`,
+                  read,
+                ]),
+              ).values(),
+            ].slice(0, 8)
+            if (guardReads.length) stats.refs.choiceValueReads++
+          }
+          finding('INFO', 'REF_CHOICE_VALUE_CONSUMED', {
+            sectionId: item.sectionId,
+            nodeId: item.node.id,
+            refNodeId: item.ref.nodeId,
+            menuId: menu.id,
+            scene: menu.scene,
+            line: menu.menuLine,
+            kind: item.kind,
+            choiceIndex: resolved.index,
+            derivedValues: expected,
+            crossScene: guard.scene !== menu.sceneKey,
+            definition: evidence.matched.definition,
+            guard: { scene: guard.scene, line: guard.line, value: guard.value },
+            guardReads,
+            evidencePath: evidence.matched.path.slice(-24).map((node) => `${node.sceneKey}:${node.line}`),
+            scope: 'exact-choice-value-consumed-by-reachable-guard-not-condition-card',
+          })
+        } else {
+          const reads = [
+            ...new Map(
+              (evidence.reads || []).map((read) => [
+                `${read.guard.scene}:${read.guard.line}:${read.guard.value}:${read.definition.line}`,
+                read,
+              ]),
+            ).values(),
+          ]
+          stats.refs.gaps++
+          finding('EVIDENCE_GAP', 'REF_CHOICE_OUTCOME_UNPROVEN', {
+            sectionId: item.sectionId,
+            nodeId: item.node.id,
+            refNodeId: item.ref.nodeId,
+            menuId: menu.id,
+            scene: menu.scene,
+            line: menu.menuLine,
+            kind: item.kind,
+            choiceIndex: resolved.index,
+            derivedValues: expected,
+            reads: reads.slice(0, 8),
+            externalReturns: evidence.externalReturns || 0,
+            evidenceGaps: (evidence.gaps || []).slice(0, 6),
+            reason:
+              expected.length === 0
+                ? 'no-unambiguous-choice-defined-value'
+                : reads.length
+                  ? 'reachable-guard-compares-a-different-value'
+                  : evidence.budgetExceeded || !evidence.complete
+                    ? 'cross-scene-evidence-incomplete'
+                    : 'no-reachable-guard-reached-by-the-exact-choice-definition',
+          })
+        }
       } else {
         finding('INFO', 'REF_DEPENDENCE_PARTIAL', {
           sectionId: item.sectionId,

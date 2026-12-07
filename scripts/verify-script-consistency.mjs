@@ -477,7 +477,7 @@ function runReal(options) {
     }
   }
   console.log(
-    `rule 4 refs: ${irChecks.stats.refs.conditionRefs} conditionRef, ${irChecks.stats.refs.choiceRefs} choiceRef, ${irChecks.stats.refs.downstreamGuards} partial dependencies, ${irChecks.stats.refs.cardSpecificVerified} exact choice/outcome proofs, ${irChecks.stats.refs.bypassVerified} same-arm skip bypasses`,
+    `rule 4 refs: ${irChecks.stats.refs.conditionRefs} conditionRef, ${irChecks.stats.refs.choiceRefs} choiceRef, ${irChecks.stats.refs.downstreamGuards} partial dependencies, ${irChecks.stats.refs.choiceValueConsumed} consumed choice values, ${irChecks.stats.refs.bypassVerified} same-arm skip bypasses`,
   )
   console.log(
     `findings: ${counts.ERROR} ERROR, ${counts.WARN} WARN, ${counts.EVIDENCE_GAP} EVIDENCE_GAP, ${counts.INFO} INFO`,

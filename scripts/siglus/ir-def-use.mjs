@@ -179,6 +179,7 @@ export function derivedWrites(model, sceneKey, choiceIndex, options = {}) {
   const entry = options.entryId
   if (entry == null) return { registers: [], values: {}, complete: false, reason: 'dispatch-unresolved' }
   const writes = new Map()
+  const defs = new Map()
   const ambiguous = new Set()
   const stack = [entry]
   const visited = new Set()
@@ -194,6 +195,8 @@ export function derivedWrites(model, sceneKey, choiceIndex, options = {}) {
       const key = keyOf(node.assignment.ast.reg)
       const info = assignmentValue(node.assignment)
       if (info.op === 'set') {
+        if (!defs.has(key)) defs.set(key, [])
+        defs.get(key).push({ line: node.line, value: info.value })
         if (writes.has(key) && writes.get(key) !== info.value) ambiguous.add(key)
         else writes.set(key, info.value)
       } else {
@@ -212,6 +215,7 @@ export function derivedWrites(model, sceneKey, choiceIndex, options = {}) {
   return {
     registers: [...writes.keys()].sort(),
     values,
+    defs: Object.fromEntries(defs),
     complete: steps <= (options.maxSteps ?? 50000),
     reason: null,
   }
