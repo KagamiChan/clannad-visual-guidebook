@@ -8,7 +8,7 @@
     "node.p33_box_0_1.text": "The coin-stacking challenge",
     "node.p33_box_1_0.text": "Give it a try",
     "node.p33_box_1_1.text": "Give the coins to Sunohara",
-    "node.p33_box_2_0.text": "April 15: remembering the girl in the courtyard at lunch",
+    "node.p33_box_2_0.text": "April 15: Met Nagisa after school",
     "node.p33_box_2_1.text": "Sunohara’s storeroom scene A",
     "node.p33_box_3_0.text": "I feel concerned",
     "node.p33_box_3_1.text": "I don't feel concerned",
@@ -16,12 +16,12 @@
     "node.p33_box_4_0.text": "Who will go along? (1)",
     "node.p33_box_5_0.text": "Furukawa...",
     "node.p33_box_5_1.text": "Not her...",
-    "node.p33_box_6_0.text": "23rd: encountered Nagisa during the charm game",
-    "node.p33_box_6_0.comment.title": "23rd: encountered Nagisa during the charm game",
+    "node.p33_box_6_0.text": "Nagisa spoke to you during the spell or you met her family",
+    "node.p33_box_6_0.comment.title": "Nagisa spoke to you during the spell or you met her family",
     "node.p33_box_6_0.comment.summary": "",
     "node.p33_box_6_0.comment.caution": "",
     "node.p33_box_6_0.comment.eventNote": "",
-    "node.p33_box_6_0.comment.token.0": "23rd: encountered Nagisa during the charm game",
+    "node.p33_box_6_0.comment.token.0": "Nagisa spoke to you during the spell or you met her family",
     "node.p33_box_6_0.comment.token.1": " This means triggering the following during Yukine’s spell on the 23rd:",
     "node.p33_box_6_0.comment.token.2": " Meeting Nagisa during the spell game",
     "node.p33_box_6_0.comment.token.3": " scene. The following",
@@ -65,6 +65,8 @@
     "node.p33_box_25_0.badge.0.label": "Not triggered",
     "node.p33_box_25_1.text": "Follow her",
     "node.p33_box_26_0.text": "Kyou's storage room scene A (standard)",
-    "node.p33_box_26_1.text": "Kyou’s storeroom scene B (special version)"
+    "node.p33_box_26_1.text": "Kyou’s storeroom scene B (special version)",
+    "node.p33_box_3_1.aside.0": "Use this branch if the April 15 choice never appeared.",
+    "node.p33_box_25_0.aside.0": "Use this branch if Kyou never took Tomoya aside on April 23."
   }
 }

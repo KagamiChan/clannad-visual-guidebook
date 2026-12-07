@@ -2517,10 +2517,10 @@
     {
       "sectionId": "events/33",
       "nodeId": "p33_box_2_0",
-      "text": "April 15: remembering the girl in the courtyard at lunch",
+      "text": "April 15: Met Nagisa after school",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "april 15: remembering the girl in the courtyard at lunch gym storeroom event special events condition i feel concerned 在意 i don't feel concerned 不在意"
+      "haystack": "april 15: met nagisa after school gym storeroom event special events condition i feel concerned 在意 i don't feel concerned 不在意"
     },
     {
       "sectionId": "events/33",
@@ -2544,7 +2544,7 @@
       "text": "I don't feel concerned",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "i don't feel concerned gym storeroom event special events branch not triggered i feel concerned 在意 不在意"
+      "haystack": "i don't feel concerned gym storeroom event special events branch not triggered i feel concerned 在意 不在意 use this branch if the april 15 choice never appeared."
     },
     {
       "sectionId": "events/33",
@@ -2573,10 +2573,10 @@
     {
       "sectionId": "events/33",
       "nodeId": "p33_box_6_0",
-      "text": "23rd: encountered Nagisa during the charm game",
+      "text": "Nagisa spoke to you during the spell or you met her family",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "23rd: encountered nagisa during the charm game gym storeroom event special events condition  this means triggering the following during yukine’s spell on the 23rd:  meeting nagisa during the spell game  scene. the following  23rd: who turns up during the spell game… has the same meaning.\nhere, if at the choice on the 16th  furukawa restarts the drama club , choose  help  (so tomoya later met furukawa's family), this also counts as yes, even if he did not encounter nagisa during the spell game on the 23rd."
+      "haystack": "nagisa spoke to you during the spell or you met her family gym storeroom event special events condition  this means triggering the following during yukine’s spell on the 23rd:  meeting nagisa during the spell game  scene. the following  23rd: who turns up during the spell game… has the same meaning.\nhere, if at the choice on the 16th  furukawa restarts the drama club , choose  help  (so tomoya later met furukawa's family), this also counts as yes, even if he did not encounter nagisa during the spell game on the 23rd."
     },
     {
       "sectionId": "events/33",
@@ -2808,7 +2808,7 @@
       "text": "Run",
       "sectionTitle": "Gym Storeroom Event",
       "routeLabel": "Special Events",
-      "haystack": "run gym storeroom event special events branch not triggered 逃跑 follow her 跟着去"
+      "haystack": "run gym storeroom event special events branch not triggered 逃跑 follow her 跟着去 use this branch if kyou never took tomoya aside on april 23."
     },
     {
       "sectionId": "events/33",
@@ -11976,7 +11976,7 @@
       "text": "Go with Sunohara",
       "sectionTitle": "April 24",
       "routeLabel": "Common Route",
-      "haystack": "go with sunohara april 24 common route branch not triggered"
+      "haystack": "go with sunohara april 24 common route branch not triggered also take this branch if sunohara first met yukine on april 22 and the follow-up choice never appeared."
     },
     {
       "sectionId": "public/21",
