@@ -17,6 +17,31 @@ function siteKey(sceneKey, line) {
   return `${sceneKey}:${line}`
 }
 
+export function inventoryScriptMenus(model) {
+  const serialSignature = (choices) => choices.map((choice) => choice.serial).join(',')
+  const variantKeys = new Set(model.liveMenus.flatMap((menu) => (menu.variants ?? [])
+    .map((variant) => `${menu.sceneKey}:${serialSignature(variant.choices)}`)))
+  const inventory = { parsed: 0, directlyMapped: 0, mappedByVariant: 0, withoutWitness: [] }
+  for (const [sceneKey, entry] of model.scenes) {
+    for (const menu of entry.scene.menus) {
+      inventory.parsed++
+      if (model.bySite.has(siteKey(sceneKey, menu.line))) {
+        inventory.directlyMapped++
+      } else if (menu.entries.length && menu.entries.every((choice) => choice.serial) &&
+                 variantKeys.has(`${sceneKey}:${serialSignature(menu.entries)}`)) {
+        inventory.mappedByVariant++
+      } else {
+        inventory.withoutWitness.push({
+          sceneKey,
+          line: menu.line,
+          serials: menu.entries.map((choice) => choice.serial).filter(Boolean),
+        })
+      }
+    }
+  }
+  return inventory
+}
+
 function addToMapSet(map, key, value) {
   if (!map.has(key)) map.set(key, new Set())
   map.get(key).add(value)

@@ -58,7 +58,15 @@ P00 and the legend portion of P01 contain navigation or instructions. The audit 
 
 Repeated official wording can describe separate decisions. For example, the common-route and Nagisa-route April 26 scenes both offer the same two answers. Conditional variants, recap nodes and the guide author’s eight-icon convention are therefore distinguished from a live game menu. Matching text alone does not establish a branch outcome.
 
-A reverse inventory of the 228 scripts found 309 live menu sites. The guide maps 289 directly and four more by variant serial. The remaining 16 are repeated or condensed menus on P09, P25, P26, P52 and P59. The two P19 hallway menu sites (`seen0423.ss:795` and `seen6423.ss:1113`) represent the same guide card. Each source path reaches the corresponding menu in its own scene.
+The verifier inventories the scripts as well as the guide. Across 228 scripts it found 309 live menu sites, with 289 mapped directly and four more mapped by variant serial. Its JSON report lists the remaining sites by scene, line and serial. The two P19 hallway menu sites (`seen0423.ss:795` and `seen6423.ss:1113`) represent the same guide card. Each source path reaches the corresponding menu in its own scene.
+
+| Guide page | Script sites represented by a shared card or a shortened path |
+| --- | --- |
+| P09 | The two reduced Kotomi retry menus at `seen4418.ss:532,576`. |
+| P25 | The repeated Sunohara greeting menu at `seen0424.ss:249`. |
+| P26 | Ten repeated menus on losing paths at `seen7500.ss:1299,1334,1365,1374,1410,1445,1478,1487,1521,1552`. |
+| P52 | The duplicate practice menu at `seen6428.ss:4542`, which makes the same choice and writes the same flag as the menu at line 4457. |
+| P59 | The two reduced shootout location menus at `seen0425.ss:1663,1758`. |
 
 The local text check compares 856 menu labels, all 829 bound choice cards and 211 linked choice quotations per language. It also compares each card’s wording with the node index and search result. Chinese and Japanese are read by serial from the Steam text tables. English is read at the aligned RealLive choice positions, including the shared base strings for Fuko’s dynamic menus. The audit corrected 53 choice quotations, including the April 27 response “It’s all right” on P53, which previously repeated the April 26 “Sure”. Run it with `node scripts/verify-steam-choice-text.mjs <local-audit-directory>`. The directory contains `tables/`, `english/`, `english-shape-candidates.json` and `english-dynamic-evidence.json` from the Steam extraction and alignment.
 

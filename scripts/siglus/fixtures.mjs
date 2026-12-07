@@ -5,7 +5,7 @@
 
 import { parseScene } from './parse-ss.mjs'
 import { buildCfg, dispatchEntry } from './build-cfg.mjs'
-import { prepareModel, runChecks, traverse } from './verify.mjs'
+import { inventoryScriptMenus, prepareModel, runChecks, traverse } from './verify.mjs'
 
 function scenesFrom(sources) {
   const scenes = new Map()
@@ -191,6 +191,11 @@ ELSEIF(idx==1){
   }), { section: 'fixture/1' })
   check(failures, shared.counts.EVIDENCE_GAP === 0, 'normal menu: one corresponding script site is enough for a shared guide card')
   check(failures, shared.stats.guideToScript.matched === 2, 'normal menu: shared menu sites must not double count a guide edge')
+  const reverse = inventoryScriptMenus(prepareModel({
+    pages, sections, scenes: scenesFrom({ ...sources, 'seen0104.ss': sources['seen0102.ss'] }),
+  }))
+  check(failures, reverse.parsed === 4 && reverse.directlyMapped === 3, 'normal menu: reverse inventory must include the script menu omitted from the guide')
+  check(failures, reverse.withoutWitness.length === 1 && reverse.withoutWitness[0].sceneKey === '0104', 'normal menu: reverse inventory must identify the missing menu site')
   return { name: 'normal SELMSG menu + cross-scene JUMP', failures, result }
 }
 

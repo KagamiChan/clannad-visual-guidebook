@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseScene } from './siglus/parse-ss.mjs'
 import { buildCfg } from './siglus/build-cfg.mjs'
-import { prepareModel, runChecks } from './siglus/verify.mjs'
+import { inventoryScriptMenus, prepareModel, runChecks } from './siglus/verify.mjs'
 import { CONDITION_WITNESSES, OUTCOME_WITNESSES, OUTCOME_PILOT } from './siglus/witnesses.mjs'
 import { runFixtureSuite } from './siglus/fixtures.mjs'
 
@@ -224,6 +224,7 @@ function runReal(options) {
     outcomePilot: OUTCOME_PILOT,
   })
   const data = dataSummary(pages, sections)
+  const scriptMenuInventory = options.section ? null : inventoryScriptMenus(model)
 
   const report = {
     schemaVersion: 1,
@@ -237,6 +238,7 @@ function runReal(options) {
       section: options.section || null,
     },
     data,
+    ...(scriptMenuInventory ? { scriptMenuInventory } : {}),
     coverage: {
       scenesParsed: scenes.size,
       liveMenus: result.stats.menus.liveOccurrences,
@@ -271,6 +273,10 @@ function runReal(options) {
   console.log(
     `live menu coverage: ${result.stats.menus.matchedOccurrences}/${result.stats.menus.liveOccurrences} occurrences across ${result.stats.menus.scriptMenuIds} scriptMenuIds`,
   )
+  if (scriptMenuInventory) {
+    const { parsed, directlyMapped, mappedByVariant, withoutWitness } = scriptMenuInventory
+    console.log(`script menu sites: ${parsed} total, ${directlyMapped} direct, ${mappedByVariant} variant, ${withoutWitness.length} without a guide witness`)
+  }
   console.log(
     `choices: ${result.stats.menus.choicesMatched}/${result.stats.menus.choices} matched (${result.stats.menus.choicesDynamic} dynamic), ${result.stats.menus.choicesUnmatched} unmatched`,
   )
