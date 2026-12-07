@@ -585,9 +585,28 @@ class SceneParser {
           } else {
             this.stack.push({ type: 'if', node, body: arm.body })
           }
+        } else if (after) {
+          // Brace-less single-statement body on the IF line itself:
+          // `IF(cond)\t＠x=1`.
+          arm.body.push(...this.parseInlineNodes(after, this.lineOf(i)))
         } else {
-          // Two Build 6751983 lines put the body after a tab rather than `{`.
-          this.stack.push({ type: 'if', node, body: arm.body })
+          const nextIndex = this.nextCodeIndex(i + 1)
+          const next = nextIndex >= 0 ? stripLineComment(this.lines[nextIndex]).trim() : ''
+          const singleLineBody =
+            next &&
+            !next.startsWith('{') &&
+            !next.startsWith('}') &&
+            !/^(?:ELSE|ELSEIF)\b/i.test(next) &&
+            !MENU_RE.test(next) &&
+            !/^(?:IF|SWITCH|WHILE|FOR)\b/i.test(next)
+          if (singleLineBody) {
+            // Brace-less body on the following line; consume exactly that line
+            // so later statements stay in the enclosing block.
+            arm.body.push(...this.parseInlineNodes(next, this.lineOf(nextIndex)))
+            i = nextIndex
+          } else {
+            this.stack.push({ type: 'if', node, body: arm.body })
+          }
         }
         continue
       }
@@ -780,12 +799,17 @@ class SceneParser {
     return { body: this.root.body, menus: this.menus, stats: this.stats }
   }
 
-  nextCodeLine(start) {
+  nextCodeIndex(start) {
     for (let i = start; i < this.lines.length; i++) {
       const text = stripLineComment(this.lines[i]).trim()
-      if (text) return text
+      if (text) return i
     }
-    return null
+    return -1
+  }
+
+  nextCodeLine(start) {
+    const index = this.nextCodeIndex(start)
+    return index < 0 ? null : stripLineComment(this.lines[index]).trim()
   }
 
   parseInlineNodes(inner, line, depth = this.depth) {

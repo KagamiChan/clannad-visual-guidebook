@@ -116,6 +116,7 @@
       }
     },
     "menu": {
+      "description": "Menu index entry for a scene menu tuple. The tuple's implicit result write is the zero-based selected choice index to F1089.",
       "type": "object",
       "additionalProperties": false,
       "required": ["scene", "line", "kind", "serials"],
@@ -324,6 +325,7 @@
       "maxItems": 3
     },
     "menuStatement": {
+      "description": "A four-element menu tuple intentionally omits its destination register. Its locked implicit semantics are: after the player chooses, the zero-based selected choice index is written to F1089. Source menus targeting any other register are rejected by the compiler rather than represented with a different tuple shape.",
       "type": "array",
       "prefixItems": [
         {

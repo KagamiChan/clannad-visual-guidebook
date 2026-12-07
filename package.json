@@ -29,7 +29,8 @@
     "check:http": "node scripts/check-http.mjs",
     "check:save": "node scripts/check-save.mjs",
     "check:save:browser": "node scripts/check-save-browser.mjs",
-    "check": "pnpm validate && pnpm check:geometry && pnpm lint && pnpm build"
+    "check:ir": "node scripts/export-game-logic-ir.mjs --test",
+    "check": "pnpm validate && pnpm check:geometry && pnpm check:ir && pnpm lint && pnpm build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

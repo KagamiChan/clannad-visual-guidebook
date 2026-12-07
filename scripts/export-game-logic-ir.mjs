@@ -323,9 +323,19 @@ function serializeStatement(node) {
     case 'label':
       return ['label', node.line, node.name]
     case 'menu': {
+      // The four-element menu tuple intentionally omits its destination: the
+      // locked contract is that the zero-based selected choice index is written
+      // to F1089. Reject any source menu that targets a different register or
+      // has no result register instead of silently dropping the destination.
+      const destination = node.var ? `${node.var.scope}${node.var.slot}` : null
+      if (destination !== 'F1089') {
+        throw new Error(
+          `unsupported menu destination at line ${node.line}: ${destination ?? 'none'} (expected F1089)`,
+        )
+      }
       const serials = node.choices.map((choice) => choice.serial)
       if (serials.some((serial) => !Number.isInteger(serial))) {
-        throw new Error(`unresolved menu serial at ${node.line}`)
+        throw new Error(`unresolved menu serial at line ${node.line}`)
       }
       return ['menu', node.line, node.kind, serials]
     }

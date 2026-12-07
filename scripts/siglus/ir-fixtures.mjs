@@ -283,6 +283,26 @@ export async function runIrSuite({
   )
 
   cases.push(
+    runCase('opaque reads keep prior writes live across token/key forms', ({ check }) => {
+      const reduced = reduceScenes({
+        s: [
+          assign('F', 1, lit(1), 10),
+          assign('F', 2, lit(2), 11),
+          { op: 'opaque', line: 12, target: 'input-wait', reads: ['F1'], writes: [] },
+        ],
+      })
+      check(
+        reduced.s.some((node) => node.op === 'assign' && node.reg.scope === 'F' && node.reg.slot === 1),
+        'opaque read token F1 keeps the F[1] write live',
+      )
+      check(
+        !reduced.s.some((node) => node.op === 'assign' && node.reg.scope === 'F' && node.reg.slot === 2),
+        'unread F[2] write is still removed',
+      )
+    }),
+  )
+
+  cases.push(
     runCase('nested braces: }else{ belongs to the outer IF', ({ check }) => {
       const sys = '#DEFINE ＠a F[0001]\n#DEFINE ＠b F[0002]\n'
       const symbols = buildSymbolTable([parseInc(sys, '_CL_sys01.inc')])
@@ -647,6 +667,138 @@ RETURN
       check(flat.some((statement) => statement[0] === 'while' && statement[1] === 2), 'FOR control is preserved')
       check(flat.some((statement) => statement[0] === 'while' && statement[1] === 5), 'WHILE control is preserved')
       check(flat.some((statement) => statement[0] === 'break'), 'loop break is preserved')
+    }),
+  )
+
+  cases.push(
+    runCase('brace-less IF bodies keep exactly one statement in control ancestry', ({ check, equal }) => {
+      const sys = '#DEFINE ＠a F[0001]\n#DEFINE ＠b G[0002]\n'
+      const symbols = buildSymbolTable([parseInc(sys, '_CL_sys01.inc')])
+      const source = `#Z00
+IF(＠a==1)\t＠a=2
+＠b=3
+IF(＠a==2)
+\t＠a=4
+＠b=5
+RETURN
+`
+      const fixture = {
+        incFiles: [{ name: '_CL_sys01.inc', source: sys }],
+        sceneFiles: [{ name: 'seen0002.ss', source }],
+        provenance: {
+          appId: '324160',
+          buildId: '6751983',
+          depotId: '324163',
+          scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
+          includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
+        },
+      }
+      const tupleIr = compile(fixture)
+      const tuples = tupleIr.scenes['0002']
+      const firstIf = tuples.find((statement) => statement[0] === 'if' && statement[1] === 2)
+      check(Boolean(firstIf), 'same-line brace-less IF retained')
+      equal(firstIf?.[2][0][2], [['assign', 2, 'F1', '=', 2]], 'same-line body is the only arm statement')
+      const secondIf = tuples.find((statement) => statement[0] === 'if' && statement[1] === 4)
+      check(Boolean(secondIf), 'next-line brace-less IF retained')
+      equal(secondIf?.[2][0][2], [['assign', 5, 'F1', '=', 4]], 'next-line body is the only arm statement')
+      check(tuples.some((statement) => statement[0] === 'assign' && statement[1] === 3 && statement[2] === 'G2'), 'following statement stays in the enclosing block')
+      check(tuples.some((statement) => statement[0] === 'assign' && statement[1] === 6 && statement[2] === 'G2'), 'second following statement stays in the enclosing block')
+      check(tuples[tuples.length - 1][0] === 'return' && tuples[tuples.length - 1][1] === 7, 'RETURN is not nested by a brace-less body')
+
+      const internal = parseSceneIr(source, 'seen0002.ss', { symbols, macros: { expand: () => null } })
+      equal(internal.body.map((node) => `${node.op}:${node.line}`), ['label:1', 'if:2', 'assign:3', 'if:4', 'assign:6', 'return:7'], 'internal control ancestry is flat')
+    }),
+  )
+
+  cases.push(
+    runCase('macro ancestry through logic-bearing defines is preserved', ({ check }) => {
+      const sys = `#DEFINE ＠flag G[0001]
+#DEFINE @setflag(@n) ＠flag = @n
+#DEFINE @setbare ＠flag = 9
+#DEFINE @color F[0110]
+#MACRO @inner(@n) @setflag(@n)
+#MACRO @outer(@n) @inner(@n)
+#MACRO @outerbare @setbare
+#MACRO @colorset @color = 1
+`
+      const parsed = parseInc(sys, '_CL_sys01.inc')
+      const decisions = classifyEntries([parsed])
+      check(decisions.get('@setflag') === true, 'logic-bearing define is classified logic')
+      check(decisions.get('@inner') === true, 'macro calling the define inherits logic')
+      check(decisions.get('@outer') === true, 'recursive macro ancestry inherits logic')
+      check(decisions.get('@outerbare') === true, 'bare logic-define call inherits logic')
+      check(decisions.get('@colorset') === false, 'register-alias reference does not make a macro logic')
+      const fixture = {
+        incFiles: [{ name: '_CL_sys01.inc', source: sys }],
+        sceneFiles: [{ name: 'seen0003.ss', source: '#Z00\n@outer(7)\n@outerbare\n@colorset\nRETURN\n' }],
+        provenance: {
+          appId: '324160',
+          buildId: '6751983',
+          depotId: '324163',
+          scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
+          includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
+        },
+      }
+      const ir = compile(fixture)
+      const flat = walkTuples(ir.scenes['0003'])
+      check(
+        flat.some((statement) => statement[0] === 'assign' && statement[2] === 'G1' && statement[4] === 7),
+        'macro -> define ancestry expands to the real assignment',
+      )
+      check(
+        flat.some((statement) => statement[0] === 'assign' && statement[2] === 'G1' && statement[4] === 9),
+        'bare macro -> define ancestry expands to the real assignment',
+      )
+      check(
+        !flat.some((statement) => statement[0] === 'assign' && statement[2] === 'F110'),
+        'alias-backed presentation macro stays erased',
+      )
+    }),
+  )
+
+  cases.push(
+    runCase('menu tuples enforce the implicit F1089 destination', ({ check, equal }) => {
+      const positive = compile(buildFixture())
+      equal(positive.menus.length, 2, 'menus targeting ＠選択 (F1089) compile')
+      equal(positive.menus[0].serials, [10, 20], 'menu serials stay intact')
+
+      const makeFixture = (lhs) => ({
+        incFiles: [
+          {
+            name: '_CL_sys01.inc',
+            source: '#DEFINE ＠選択 F[1089]\n#DEFINE ＠other F[0002]\n',
+          },
+        ],
+        sceneFiles: [
+          {
+            name: 'seen0004.ss',
+            source: `#Z00\n${lhs}SELMSG(\n  @mes_sel(00000010, ,a),\n  @mes_sel(00000020, ,b)\n)\nRETURN\n`,
+          },
+        ],
+        provenance: {
+          appId: '324160',
+          buildId: '6751983',
+          depotId: '324163',
+          scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
+          includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
+        },
+      })
+
+      for (const [label, lhs] of [
+        ['different destination', '＠other='],
+        ['missing destination', ''],
+      ]) {
+        let error = null
+        try {
+          compile(makeFixture(lhs))
+        } catch (thrown) {
+          error = thrown
+        }
+        check(
+          error && /unsupported menu destination/.test(error.message),
+          `${label} is rejected explicitly`,
+        )
+      }
     }),
   )
 

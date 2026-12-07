@@ -264,29 +264,40 @@ export function buildSymbolTable(parsedFiles, { sceneLocal = [] } = {}) {
   return symbols
 }
 
-function macroCalls(body) {
-  const calls = []
-  const re = /(^|[\s;{])(@[^\s(=]+)(?=\s*\()/g
+function calledNames(body) {
+  const calls = new Set()
+  // Parenthesised calls (`@foo(args)`) and bare define calls (`@INNER`) both
+  // carry ancestry: a macro may invoke a logic-bearing define without passing
+  // arguments. Register/constant aliases are filtered out by `isAliasEntry`.
+  const re = /(^|[\s;{])(@[^\s(=+*/<>!]+)/g
   let match
-  while ((match = re.exec(body))) calls.push(match[2])
+  while ((match = re.exec(body))) calls.add(match[2])
   return calls
 }
 
+function isAliasEntry(entry) {
+  const first = stripLineComment(String(entry.body || '').split(/\r?\n/)[0] || '').trim()
+  return REGISTER_BODY_RE.test(first) || /^-?\d+$/.test(first)
+}
+
 // Classify every macro/define as presentation or logic. The rule is the one
-// from the execution plan: a macro is logic-bearing only if it touches an F/G
-// register, references a ＠ variable, or contains control flow. Z/A/L/S-only
-// bodies (BGM memory, window state, skill strings) are presentation.
+// from the execution plan: an entry is logic-bearing only if it touches an F/G
+// register, references a ＠ variable, contains control flow, or calls an entry
+// that does. Z/A/L/S-only bodies (BGM memory, window state, skill strings) are
+// presentation.
 export function classifyEntries(parsedFiles) {
   const macros = new Map()
   const defines = []
+  const definesByName = new Map()
   for (const file of parsedFiles) {
     for (const entry of file.entries) {
       if (entry.kind === 'macro') {
-        const key = entry.params && entry.params.length ? entry.name : entry.name
-        if (!macros.has(key)) macros.set(key, [])
-        macros.get(key).push(entry)
+        if (!macros.has(entry.name)) macros.set(entry.name, [])
+        macros.get(entry.name).push(entry)
       } else {
         defines.push(entry)
+        if (!definesByName.has(entry.name)) definesByName.set(entry.name, [])
+        definesByName.get(entry.name).push(entry)
       }
     }
   }
@@ -294,9 +305,28 @@ export function classifyEntries(parsedFiles) {
   const logic = new Map()
   const visiting = new Set()
 
+  // Resolve a call name through the complete entry table, so #MACRO bodies that
+  // call logic-bearing #DEFINE entries (including recursive chains) inherit
+  // that logic. When a name has both macro and define overloads the macro
+  // classification wins, preserving existing presentation overloads such as
+  // @MPLAY.
+  const nameIsLogic = (name) => {
+    const macroEntries = macros.get(name)
+    if (macroEntries) return macroEntries.some((entry) => isLogic(entry))
+    const defineEntries = definesByName.get(name)
+    return defineEntries ? defineEntries.some((entry) => isLogic(entry)) : false
+  }
+
   const isLogic = (entry) => {
     if (logic.has(entry)) return logic.get(entry)
     if (visiting.has(entry)) return false
+    // A `#DEFINE name F[n]` / `#DEFINE name 10` is a symbol alias, not a
+    // statement macro. Its register/constant body must not make callers look
+    // logic-bearing.
+    if (isAliasEntry(entry)) {
+      logic.set(entry, false)
+      return false
+    }
     visiting.add(entry)
     const body = stripCommentsAndStrings(entry.body)
     let result =
@@ -323,9 +353,14 @@ export function classifyEntries(parsedFiles) {
       }
     }
     if (!result) {
-      for (const call of macroCalls(entry.body)) {
-        const candidates = macros.get(call) || []
-        if (candidates.some((candidate) => isLogic(candidate))) {
+      for (const call of calledNames(body)) {
+        const macroEntries = macros.get(call) || []
+        const defineEntries = definesByName.get(call) || []
+        if (!macroEntries.length && !defineEntries.length) continue
+        if (!macroEntries.length && defineEntries.every((candidate) => isAliasEntry(candidate))) {
+          continue
+        }
+        if (nameIsLogic(call)) {
           result = true
           break
         }
@@ -337,17 +372,9 @@ export function classifyEntries(parsedFiles) {
   }
 
   const decisions = new Map()
-  for (const entry of defines) {
-    const key = entry.name
-    const value = isLogic(entry)
-    const previous = decisions.get(key)
-    decisions.set(key, previous === true ? true : value)
-  }
-  for (const [name, entries] of macros) {
-    decisions.set(
-      name,
-      entries.some((entry) => isLogic(entry)),
-    )
+  for (const [name, entries] of macros) decisions.set(name, entries.some((entry) => isLogic(entry)))
+  for (const [name, entries] of definesByName) {
+    if (!decisions.has(name)) decisions.set(name, entries.some((entry) => isLogic(entry)))
   }
   return decisions
 }

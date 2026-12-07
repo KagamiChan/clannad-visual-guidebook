@@ -26,6 +26,13 @@ function registerKey(register) {
   return `${register.scope}[${register.slot}]`
 }
 
+// Opaque effects store compact tokens (`F1`), while liveness keys use the
+// bracketed internal form (`F[1]`). Normalise before comparing.
+function tokenKey(token) {
+  const match = String(token).match(/^([A-Z])(\d+)$/)
+  return match ? `${match[1]}[${Number(match[2])}]` : String(token)
+}
+
 function readsOfExpression(ast, out) {
   if (!ast || typeof ast !== 'object') return
   if (ast.op === 'reg') {
@@ -60,7 +67,7 @@ function collectReads(body, live, out) {
       if (node.assignOp !== '=') out.add(key)
       if (node.reg.scope === 'G' || live.has(key)) readsOfExpression(node.expr, out)
     } else if (node.op === 'opaque') {
-      for (const register of node.reads || []) out.add(register)
+      for (const register of node.reads || []) out.add(tokenKey(register))
     }
   }
 }
