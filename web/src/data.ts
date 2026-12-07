@@ -7,6 +7,9 @@ import type {
 import type { Lang, LangKey } from './i18n'
 import { LANG_KEY } from './i18n'
 import { resolveChoiceRefText } from './choice-ref'
+import type { SearchDoc } from './search-types'
+
+export type { SearchDoc }
 
 export type SteamOutcome = {
   text: string
@@ -161,14 +164,6 @@ const nodeIndexLoaders = import.meta.glob<Record<string, { sectionId: string; te
 const searchLoaders = import.meta.glob<{ docs: SearchDoc[] }>('../../data/locales/*/search.json', {
   import: 'default',
 })
-export type SearchDoc = {
-  sectionId: string
-  nodeId: string
-  text: string
-  sectionTitle: string
-  routeLabel: string
-  haystack: string
-}
 
 const sectionCache = new Map<string, Promise<Section | undefined>>()
 const menuPageCache = new Map<string, Promise<SteamPage | undefined>>()

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import test from 'node:test'
 import { resolveChoiceRefText } from '../web/src/choice-ref.ts'
+import { searchDocs, type SearchDoc } from '../web/src/search-match.ts'
 import {
   checkManualRequiredFields,
   checkRouteRequiredFields,
@@ -122,4 +124,32 @@ test('missing choiceRef target never falls back to a stale branch copy', () => {
 
 test('ordinary nodes keep their section-local text', () => {
   assert.equal(resolveChoiceRefText(index, {}), undefined)
+})
+
+type NodeIndexEntry = { sectionId: string; text: string }
+
+const numberedEndingPattern = /(?:bad ending|game over|バッドエンド)\s+\d+$/i
+
+function readLocale<T>(lang: string, file: string): T {
+  return JSON.parse(
+    fs.readFileSync(new URL(`../data/locales/${lang}/${file}`, import.meta.url), 'utf8'),
+  ) as T
+}
+
+test('numbered ending full names resolve through the search index', () => {
+  for (const lang of ['zh', 'en', 'ja']) {
+    const nodeIndex = readLocale<Record<string, NodeIndexEntry>>(lang, 'node-index.json')
+    const docs = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json').docs
+    const numbered = Object.entries(nodeIndex).filter(([, entry]) =>
+      numberedEndingPattern.test(entry.text),
+    )
+    assert.ok(numbered.length > 0, `${lang} has numbered ending records`)
+    for (const [nodeId, entry] of numbered) {
+      const results = searchDocs(docs, entry.text)
+      assert.ok(
+        results.some((doc) => doc.sectionId === entry.sectionId && doc.nodeId === nodeId),
+        `${lang} ${entry.text} should find ${entry.sectionId}/${nodeId}`,
+      )
+    }
+  }
 })
