@@ -3,12 +3,14 @@
 // presentation statements are discarded at parse time, and expressions are
 // reduced to register/literal/opaque ASTs.
 //
-// Dialogue is not allowed to disappear completely, though. Consecutive message
-// statements become a text-free `narrative` span carrying source lines and
-// message serials; distinct terminal presentation (ending movies, credits and
-// CG calls) becomes a text-free `narrative` cue. Both count as observable
-// effects, so a guard whose only remaining body is a message is not collapsed
-// and the flags it reads stay live.
+// Dialogue is not allowed to disappear completely, though. Messages on
+// consecutive source lines become a text-free `narrative` span carrying source
+// lines and message serials (so `line + index` maps each serial exactly);
+// distinct terminal presentation (ending movies, credits and CG calls) becomes
+// a text-free `narrative` cue. Static background changes
+// become text-free `staging` observations with an opaque asset-equivalence ID.
+// All three count as observable effects, so a guard whose only remaining body
+// is presentation is not collapsed and the flags it reads stay live.
 //
 // Structural constructs mirrored from the actual Build 6751983 scripts:
 //   - `IF/ELSEIF/ELSE` with both block and inline (`{ ... }`) bodies.
@@ -21,6 +23,7 @@
 // It only switches which name is printed, so it is represented as an opaque
 // guard and its branches are reduced normally instead of inlining string ops.
 
+import crypto from 'node:crypto'
 import { foldConstant, parseExpression } from './parse-expr.mjs'
 import { stripBlockComments, stripLineComment } from './parse-inc.mjs'
 
@@ -84,6 +87,38 @@ function isCgCall(text) {
   if (!match) return false
   const asset = (match[1].split(',')[1] ?? '').trim()
   return Boolean(asset) && !/^\d*$/.test(asset)
+}
+
+// Static background changes use `@HAIKEI=(resource)` (the common story
+// macro) and `@BG(resource, mode)`. The engine treats resource names
+// case-insensitively, so normalise before deriving an opaque equivalence ID.
+// The ID is a truncated SHA-256 digest: equal resources share it, differing
+// resources do not, and no raw filename reaches the IR.
+const HAIKEI_RE = /^@HAIKEI\s*=\s*\(([\s\S]*)\)\s*$/i
+const BG_RE = /^@BG\s*\(([^)]*)\)/i
+
+function normalizeAsset(value) {
+  let text = String(value || '').trim()
+  const translated = text.match(/^\$filename_translate\s*\(([\s\S]*)\)$/i)
+  if (translated) text = translated[1].trim()
+  return text
+    .replace(/^["']|["']$/g, '')
+    .replace(/\s+/g, '')
+    .toLowerCase()
+}
+
+function assetId(value) {
+  const normalized = normalizeAsset(value)
+  if (!normalized) return null
+  return `a${crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 16)}`
+}
+
+function backgroundAsset(text) {
+  const haikei = text.match(HAIKEI_RE)
+  if (haikei) return assetId(haikei[1])
+  const bg = text.match(BG_RE)
+  if (bg) return assetId((bg[1].split(',')[0] ?? '').trim())
+  return null
 }
 
 // Backward walk from terminal returns. A CG cue is in a terminal tail when the
@@ -368,6 +403,10 @@ class SceneParser {
   }
 
   noteNarrative(serial, line) {
+    // Group only messages on consecutive source lines. Erased presentation
+    // lines (or repeated messages on one line) split the span so that
+    // `line + index` identifies every serial exactly.
+    if (this.narrative && line !== this.narrative.endLine + 1) this.flushNarrative()
     if (!this.narrative) this.narrative = { line, endLine: line, serials: [] }
     this.narrative.endLine = line
     this.narrative.serials.push(String(serial).padStart(8, '0'))
@@ -826,6 +865,12 @@ class SceneParser {
     }
     if (BREAK_RE.test(text)) {
       this.push({ op: 'break', line })
+      return
+    }
+
+    const asset = backgroundAsset(text)
+    if (asset) {
+      this.push({ op: 'staging', line, endLine: line, kind: 'background', asset })
       return
     }
 

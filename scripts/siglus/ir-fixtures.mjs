@@ -444,6 +444,179 @@ RETURN
   )
 
   cases.push(
+    runCase('background staging keeps evening guards and caller writes live', ({ check, equal }) => {
+      const sys = `#DEFINE ＠evening F[0100]
+`
+      const scene = `#Z00
+IF(＠evening==0){
+  @HAIKEI=(BG010)
+  @BC00(000)
+}
+ELSEIF(＠evening==1){
+  @HAIKEI=(bg010)
+  @BC00(000)
+}
+IF(＠evening==2){
+  @HAIKEI=(BG010Y)
+}
+@BG(BG010,20)
+RETURN
+`
+      const caller = `#Z00
+＠evening=2
+RETURN
+`
+      const fixture = {
+        incFiles: [{ name: '_CL_sys01.inc', source: sys }],
+        sceneFiles: [
+          { name: 'seen0444.ss', source: scene },
+          { name: 'seen1111.ss', source: caller },
+        ],
+        provenance: {
+          appId: '324160',
+          buildId: '6751983',
+          depotId: '324163',
+          scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
+          includes: [{ file: '_CL_sys01.inc', sha256: '1'.repeat(64) }],
+          tool: { name: 'export-game-logic-ir', version: 1 },
+        },
+      }
+      const ir = compile(fixture)
+      assertNoGameText(ir)
+      const body = ir.scenes['0444'].body
+      const flat = []
+      const walk = (nodes) => {
+        for (const node of nodes) {
+          flat.push(node)
+          if (node.op === 'if') {
+            for (const arm of node.arms) walk(arm.body)
+            if (node.elseBody) walk(node.elseBody)
+          } else if (node.op === 'switch') {
+            for (const item of node.cases) walk(item.body)
+          } else if (node.op === 'while') {
+            walk(node.body)
+          }
+        }
+      }
+      walk(body)
+      const guards = flat.filter((node) => node.op === 'if')
+      equal(
+        guards.map((node) => node.line),
+        [2, 10],
+        'both evening guards survive their presentation-only arms',
+      )
+      const firstGuard = guards[0]
+      const secondGuard = guards[1]
+      equal(
+        firstGuard?.arms.map((arm) => arm.line),
+        [2, 6],
+        'evening guard keeps ordered arms',
+      )
+      const staging = (arm) => arm.body.filter((node) => node.op === 'staging')
+      const armA = staging(firstGuard.arms[0])
+      const armB = staging(firstGuard.arms[1])
+      equal(armA.length, 1, 'first arm keeps one background observation')
+      equal(armB.length, 1, 'second arm keeps one background observation')
+      equal(armA[0]?.line, 3, 'BG010 stays at its source line')
+      equal(armB[0]?.line, 7, 'bg010 stays at its source line')
+      check(/^a[0-9a-f]{16}$/.test(armA[0]?.asset || ''), 'asset ID is opaque and stable-shaped')
+      equal(armA[0]?.asset, armB[0]?.asset, 'case-insensitive background names are equivalent')
+      equal(armA[0]?.kind, 'background', 'background staging is tagged')
+      const odd = staging(secondGuard.arms[0])
+      equal(odd[0]?.line, 11, 'BG010Y stays at its source line')
+      check(odd[0]?.asset !== armA[0]?.asset, 'BG010Y is a different background asset')
+      const topLevel = flat.filter((node) => node.op === 'staging' && node.line === 13)
+      equal(topLevel.length, 1, '@BG is captured as a staging observation')
+      equal(topLevel[0]?.asset, armA[0]?.asset, '@BG and @HAIKEI share the same asset ID')
+      const callerBody = []
+      const walkCaller = (nodes) => {
+        for (const node of nodes) {
+          callerBody.push(node)
+          if (node.op === 'if') {
+            for (const arm of node.arms) walkCaller(arm.body)
+            if (node.elseBody) walkCaller(node.elseBody)
+          }
+        }
+      }
+      walkCaller(ir.scenes['1111'].body)
+      check(
+        callerBody.some(
+          (node) => node.op === 'assign' && node.reg.scope === 'F' && node.reg.slot === 100,
+        ),
+        'caller write stays live because the evening guard reads it',
+      )
+    }),
+  )
+
+  cases.push(
+    runCase('narrative spans preserve exact line-to-serial mapping across erased lines', ({ check, equal }) => {
+      const scene = `#Z00
+@mes(30000000, ,a)@RET
+@BC00(000)
+@KOE(30000001,000)
+@mes(30000002, ,b)@RET
+@mes(30000003, ,c)@RET
+RETURN
+`
+      const fixture = {
+        incFiles: [],
+        sceneFiles: [{ name: 'seen3333.ss', source: scene }],
+        provenance: {
+          appId: '324160',
+          buildId: '6751983',
+          depotId: '324163',
+          scenePck: { file: 'SceneZH.pck', sha256: '0'.repeat(64) },
+          includes: [],
+          tool: { name: 'export-game-logic-ir', version: 1 },
+        },
+      }
+      const ir = compile(fixture)
+      assertNoGameText(ir)
+      const narratives = ir.scenes['3333'].body.filter((node) => node.op === 'narrative')
+      equal(narratives.length, 2, 'erased lines split the span')
+      equal(
+        narratives.map((node) => ({
+          line: node.line,
+          endLine: node.endLine,
+          serial: node.serial,
+          firstSerial: node.firstSerial,
+          lastSerial: node.lastSerial,
+          count: node.count,
+        })),
+        [
+          {
+            line: 2,
+            endLine: 2,
+            serial: '30000000',
+            firstSerial: undefined,
+            lastSerial: undefined,
+            count: undefined,
+          },
+          {
+            line: 5,
+            endLine: 6,
+            serial: undefined,
+            firstSerial: '30000002',
+            lastSerial: '30000003',
+            count: 2,
+          },
+        ],
+        'each span maps line + index to its serial',
+      )
+      check(
+        narratives[0]?.line + 0 === 2 && narratives[0]?.serial === '30000000',
+        'line 2 maps to serial 30000000',
+      )
+      check(
+        narratives[1]?.line + 0 === 5 &&
+          narratives[1]?.firstSerial === '30000002' &&
+          narratives[1]?.lastSerial === '30000003',
+        'lines 5-6 map to serials 30000002-30000003',
+      )
+    }),
+  )
+
+  cases.push(
     runCase('deterministic export with no game text', ({ check }) => {
       const fixture = buildFixture()
       const first = compile(fixture)
