@@ -103,23 +103,108 @@ reaches('6800', takeArm('6800', 12951, { [makingCd]: 1 }), 12953)
 assert.equal(takeArm('6800', 12951, { [makingCd]: 0 }), node('6800', 12951, 'if').after)
 assert.deepEqual(target('6800', 12953, 'farcall'), ['7100', 'Z03'])
 reaches('7100', scenes.get('7100').cfg.labels.get('Z03'), 4932)
+for (const cdStarted of [0, 1]) {
+  reaches('6800', takeArm('6800', 12951, { [makingCd]: cdStarted }), 13430)
+}
 chartNext('p65_box_10_0', 'p65_box_11_0', 'p65_box_11_1')
 chartNext('p65_box_11_0', 'p65_box_12_0')
 chartNext('p65_box_11_1', 'p65_box_13_0')
+chartNext('p65_box_12_0', 'p65_box_13_0')
 
 const skippedFather = '＠同棲編・親父に会わなかった'
 const leftFather = '＠同棲編・親父に会ったけど途中で帰った'
 for (const [line, flag] of [[11170, skippedFather], [11862, leftFather]]) {
   assert.equal(sourceLine('6800', line), `${flag}=1`)
+  reaches('6800', node('6800', line, 'effect').id, 12615)
 }
 for (const [skipped, left] of [[0, 0], [1, 0], [0, 1]]) {
   const entry = takeArm('6800', 14591, { [skippedFather]: skipped, [leftFather]: left })
-  if (skipped || left) reaches('6800', entry, 14725)
-  else assert.equal(entry, node('6800', 14591, 'if').after)
+  reaches('6800', entry, skipped || left ? 14725 : 16396, [14725, 16396])
 }
 node('6800', 14725, 'title-menu')
 chartNext('p66_box_1_0', 'p66_box_2_0')
+chartNext('p66_box_1_1', 'p66_box_2_1')
 chartNext('p66_box_1_2', 'p66_box_2_0')
+
+// P65. The father visit and homework choices rejoin before Akio's offer.
+for (const [menu, index, line, card, next] of [
+  [11028, 0, 11170, 'p65_box_1_1', 'p65_box_4_0'],
+  [11028, 1, 11780, 'p65_box_1_0', 'p65_box_2_0'],
+  [11780, 0, 11862, 'p65_box_3_0', 'p65_box_4_0'],
+  [11780, 1, 12615, 'p65_box_3_1', 'p65_box_4_0'],
+  [12615, 0, 12666, 'p65_box_5_0', 'p65_box_6_0'],
+  [12615, 1, 12951, 'p65_box_5_1', 'p65_box_10_0'],
+  [12666, 0, 12704, 'p65_box_7_0', 'p65_box_8_0'],
+  [12666, 1, 12951, 'p65_box_7_1', 'p65_box_10_0'],
+  [12704, 0, 12951, 'p65_box_9_0', 'p65_box_10_0'],
+  [12704, 1, 12951, 'p65_box_9_1', 'p65_box_10_0'],
+]) {
+  reaches('6800', dispatchEntry(node('6800', menu, 'menu'), index), line)
+  chartNext(card, next)
+}
+
+const triedTakingUnderwear = '＠同棲編・パンツ取ろうとした'
+const searchedDrawers = '＠同棲編・タンスを漁った'
+const askedNagisa = '＠同棲編・渚にエッチなことさせようとした'
+const borrowedBooks = '＠同棲編・秋生にエロ本を借りた'
+const declinedBooks = '＠同棲編・エロ本一度断っている'
+for (const [line, flag] of [
+  [3560, triedTakingUnderwear], [4516, askedNagisa], [6603, searchedDrawers],
+  [13446, borrowedBooks], [13516, borrowedBooks], [13517, declinedBooks],
+]) {
+  assert.equal(sourceLine('6800', line), `${flag}=1`)
+}
+for (const [menu, noWriteIndex, noWriteStop, flagWrite] of [
+  [3443, 0, 4303, 3560], [4392, 1, 5482, 4516], [6560, 0, 6897, 6603],
+]) {
+  const source = node('6800', menu, 'menu')
+  reaches('6800', dispatchEntry(source, noWriteIndex), noWriteStop, [noWriteStop, flagWrite])
+  reaches('6800', dispatchEntry(source, 1 - noWriteIndex), flagWrite, [noWriteStop, flagWrite])
+}
+reaches('6800', dispatchEntry(node('6800', 4303, 'menu'), 1), 4392)
+reaches('6800', dispatchEntry(node('6800', 4303, 'menu'), 0), 5482, [4392, 5482])
+
+const offer = node('6800', 13430, 'menu')
+const offerDestinations = [13446, 13598, 13516]
+for (const [choice, destination] of offerDestinations.entries()) {
+  reaches('6800', dispatchEntry(offer, choice), destination, offerDestinations)
+}
+reaches('6800', node('6800', 13446, 'effect').id, 13598)
+reaches('6800', node('6800', 13516, 'effect').id, 13517)
+reaches('6800', node('6800', 13517, 'effect').id, 13598)
+reaches('6800', takeArm('6800', 13598, { [borrowedBooks]: 0 }), 14346, [13795, 14346])
+reaches('6800', takeArm('6800', 13598, { [borrowedBooks]: 1 }), 13795, [13795, 14346])
+reaches('6800', takeArm('6800', 13795, { [declinedBooks]: 1 }), 14080, [13801, 14080])
+reaches('6800', takeArm('6800', 13795, { [declinedBooks]: 0 }), 13801, [13801, 14080])
+for (let flags = 0; flags < 8; flags++) {
+  const entry = takeArm('6800', 13801, {
+    [triedTakingUnderwear]: flags & 1,
+    [askedNagisa]: (flags >> 1) & 1,
+    [searchedDrawers]: (flags >> 2) & 1,
+  })
+  reaches('6800', entry, flags === 7 ? 13847 : 14080, [13847, 14080])
+}
+reaches('6800', scenes.get('6800').cfg.labels.get('GOMIBAKO'), 14346)
+assert.match(sourceLine('6800', 14086), /^@mes\(19053200,/)
+for (const index of [0, 1]) {
+  reaches('6800', dispatchEntry(node('6800', 13847, 'menu'), index), 14346, [14080, 14346])
+}
+reaches('6800', node('6800', 14346, 'if').id, 14591)
+chartNext('p65_box_13_0', 'p65_box_14_0', 'p65_box_14_1', 'p65_box_14_2')
+chartNext('p65_box_14_0', 'p65_box_15_0')
+chartNext('p65_box_15_0', 'p65_box_16_0', 'p65_box_16_1')
+chartNext('p65_box_16_0', 'p65_box_17_0')
+chartNext('p65_box_17_0', 'p65_box_18_0', 'p65_box_18_1')
+chartNext('p65_box_18_0', 'p65_box_19_0')
+chartNext('p65_box_19_0', 'p65_box_20_0', 'p65_box_20_1')
+chartNext('p65_box_20_0', 'p65_box_21_0')
+chartNext('p65_box_21_0', 'p65_box_22_0', 'p65_box_22_1')
+for (const id of ['p65_box_14_2', 'p65_box_16_1', 'p65_box_18_1', 'p65_box_20_1']) {
+  chartNext(id, 'p65_discard_akios_books')
+}
+for (const id of ['p65_box_14_1', 'p65_box_22_0', 'p65_box_22_1', 'p65_discard_akios_books']) {
+  chartNext(id, 'p66_box_0_0')
+}
 
 // P64/P67. Check the orb-count boundaries and both credits continuations.
 const lights = '＠光'
@@ -201,10 +286,15 @@ for (const [key, gate] of [['7000', 2088], ['7100', 4932], ['7200', 2369], ['680
 for (const [key, checks] of [
   ['0422', [[4050, 'intF[613] = 1']]],
   ['6800', [
+    [11781, 'intF[33] = 1'], [14802, 'intF[34] = 1'], [21413, 'intF[43] = 1'],
     [34059, '(intG[0] < 11)'], [34334, '(intF[613] == 1) || (intG[35] == 1)'],
     [34338, 'farcall (7100, 2)'], [34448, '(intF[613] == 1) || (intG[35] == 1)'],
     [34452, 'farcall (7100, 2)'], [41507, '(intF[616] == 1)'],
-    [41508, 'farcall (7100, 3)'], [46706, '(intF[37] == 1) || (intF[38] == 1)'],
+    [41508, 'farcall (7100, 3)'],
+    [43086, 'intF[35] = 1'], [43290, 'intF[35] = 1'], [43291, 'intF[36] = 1'],
+    [43545, 'intF[35] == 1'], [44161, 'intF[36] == 1'], [44162, 'goto @660'],
+    [44165, '(intF[33] == 1) && (intF[43] == 1) && (intF[34] == 1)'],
+    [45029, 'straight into the garbage'], [46706, '(intF[37] == 1) || (intF[38] == 1)'],
   ]],
   ['6801', [[16650, '(intG[0] == 13)'], [16651, 'jump (6803)']]],
   ['6802', [[14828, 'intF[45] = 1'], [15115, "select('Go look', 'Wait here')"], [15270, 'intF[45] = 1'],
@@ -221,4 +311,4 @@ for (const [key, checks] of [
   }
 }
 
-console.log('PASS: After Story Yoshino gates and five returns, father visit, orb thresholds and one-time awards, Nagisa’s survival, and Fuko’s visit and epilogue')
+console.log('PASS: After Story Yoshino gates and five returns, father visit, Akio’s offer and Nagisa’s compromise, orb thresholds and one-time awards, Nagisa’s survival, and Fuko’s visit and epilogue')

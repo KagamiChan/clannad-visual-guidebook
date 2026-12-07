@@ -1921,6 +1921,20 @@
       "asideNoteIds": []
     },
     {
+      "id": "p65_discard_akios_books",
+      "kind": "option",
+      "textId": "node.p65_discard_akios_books.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 65,
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
       "id": "p66_box_0_0",
       "kind": "condition",
       "textId": "node.p66_box_0_0.text",
@@ -3514,21 +3528,21 @@
       "source": "continuation"
     },
     {
-      "id": "p65_box_20_1-p66_box_0_0",
+      "id": "p65_box_20_1-p65_discard_akios_books",
       "from": "p65_box_20_1",
-      "to": "p66_box_0_0",
+      "to": "p65_discard_akios_books",
       "source": "continuation"
     },
     {
-      "id": "p65_box_18_1-p66_box_0_0",
+      "id": "p65_box_18_1-p65_discard_akios_books",
       "from": "p65_box_18_1",
-      "to": "p66_box_0_0",
+      "to": "p65_discard_akios_books",
       "source": "continuation"
     },
     {
-      "id": "p65_box_16_1-p66_box_0_0",
+      "id": "p65_box_16_1-p65_discard_akios_books",
       "from": "p65_box_16_1",
-      "to": "p66_box_0_0",
+      "to": "p65_discard_akios_books",
       "source": "continuation"
     },
     {
@@ -3538,8 +3552,14 @@
       "source": "continuation"
     },
     {
-      "id": "p65_box_14_2-p66_box_0_0",
+      "id": "p65_box_14_2-p65_discard_akios_books",
       "from": "p65_box_14_2",
+      "to": "p65_discard_akios_books",
+      "source": "continuation"
+    },
+    {
+      "id": "p65_discard_akios_books-p66_box_0_0",
+      "from": "p65_discard_akios_books",
       "to": "p66_box_0_0",
       "source": "continuation"
     },
