@@ -49,6 +49,7 @@ export type FlowchartNodeCardProps = {
   conditionBranch?: boolean
   eventReturn?: boolean
   dateExit?: boolean
+  includesSkipped?: boolean
   visited?: boolean
   met?: boolean
   focused?: boolean
@@ -199,6 +200,7 @@ export function FlowchartNodeCard({
   conditionBranch = false,
   eventReturn = false,
   dateExit = false,
+  includesSkipped = false,
   visited = false,
   met = false,
   focused = false,
@@ -320,8 +322,18 @@ export function FlowchartNodeCard({
             </span>
           )}
         </span>
-        {(badges.length > 0 || events.length > 0) && (
+        {(badges.length > 0 || events.length > 0 || includesSkipped) && (
           <span className="flex flex-wrap gap-1">
+            {includesSkipped && (
+              <Badge
+                variant="untrigger"
+                className="px-[7px] py-px"
+                title={m.ui_includes_skipped({}, { locale: lang })}
+              >
+                <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
+                <span>{m.ui_includes_skipped({}, { locale: lang })}</span>
+              </Badge>
+            )}
             {badges.map((badge, badgeIndex) => {
               const effect =
                 badge.effect === 'enter'

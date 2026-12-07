@@ -60,7 +60,12 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_18_0"
+      },
+      "includesSkipped": true
     },
     {
       "id": "p23_box_2_1",
@@ -74,7 +79,11 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_18_1"
+      }
     },
     {
       "id": "p23_box_3_0",

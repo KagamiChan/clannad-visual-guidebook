@@ -6,6 +6,7 @@ import type {
 } from './types'
 import type { Lang, LangKey } from './i18n'
 import { LANG_KEY } from './i18n'
+import { resolveChoiceRefText } from './choice-ref'
 
 export type SteamOutcome = {
   text: string
@@ -239,6 +240,7 @@ export function localizeComment(
 export function localizeSection(
   section: NeutralSection,
   values: Record<string, string>,
+  choiceText?: ReadonlyMap<string, string>,
 ): Section {
   return {
     sectionId: section.sectionId,
@@ -248,7 +250,11 @@ export function localizeSection(
     sourcePages: section.sourcePages,
     nodes: section.nodes.map((node) => ({
       ...node,
-      text: text(values, node.textId),
+      // Linked historical branches read the canonical choice from the active
+      // locale's node index instead of keeping a second copy of the wording.
+      text: node.choiceRef
+        ? (choiceText?.get(node.id) ?? '')
+        : text(values, node.textId),
       asideNotes: node.asideNoteIds.map((id) => text(values, id)).filter(Boolean),
       routeBadges: node.routeBadges.map((badge) => ({
         side: badge.side,
@@ -273,11 +279,18 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
   const key = keyFor(sectionId)
   const localeLoader = sectionLocaleLoaders[localeKey(lang, sectionId)]
   if (!key || !localeLoader) return Promise.resolve(undefined)
-  return cachedLoad(sectionCache, cacheKey, () =>
-    Promise.all([sectionLoaders[key](), localeLoader()]).then(([section, locale]) =>
-      localizeSection(section, locale.values),
-    ),
-  )
+  return cachedLoad(sectionCache, cacheKey, async () => {
+    const [section, locale] = await Promise.all([sectionLoaders[key](), localeLoader()])
+    if (!section.nodes.some((node) => node.choiceRef))
+      return localizeSection(section, locale.values)
+    const index = await loadNodeIndex(lang)
+    const choiceText = new Map<string, string>()
+    for (const node of section.nodes) {
+      const resolved = resolveChoiceRefText(index, node)
+      if (resolved !== undefined) choiceText.set(node.id, resolved)
+    }
+    return localizeSection(section, locale.values, choiceText)
+  })
 }
 
 function localizeMenu(menu: NeutralMenu, values: Record<string, string>): SteamMenu {
