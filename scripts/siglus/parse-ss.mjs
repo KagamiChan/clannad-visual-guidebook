@@ -28,6 +28,7 @@ const JUMP_ANY_RE = /^\s*jump\s*\(\s*(.+?)\s*\)/i
 const FARCALL_RE = /^\s*farcall\s*\(\s*"?seen(\d+)"?\s*(?:,\s*(\d+))?\s*\)/i
 const FARCALL_ANY_RE = /^\s*farcall\s*\(\s*(.+?)\s*\)/i
 const RETURN_RE = /^\s*return\b/i
+const TITLE_MENU_RE = /^\s*@?RETURNMENU(?:_NOFADEOUT)?\b/i
 const SWITCH_RE = /^\s*switch\s*\(/i
 const CASE_RE = /^\s*case\s*\(/i
 const BREAK_RE = /^\s*break\b/i
@@ -289,6 +290,7 @@ function parseStatement(line, lineNo) {
       label: 'Z00',
       unknown: { reason: 'unresolved-farcall-target' },
     }
+  if (TITLE_MENU_RE.test(line)) return { kind: 'title-menu', line: lineNo }
   if (RETURN_RE.test(line)) return { kind: 'return', line: lineNo }
   if (BREAK_RE.test(line)) return { kind: 'break', line: lineNo }
   const embedded = /\b(?:JUMP|FARCALL|GOSUB)\s*\(/i.test(line) || /\bGOTO\s+#/i.test(line)

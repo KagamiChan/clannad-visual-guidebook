@@ -423,6 +423,7 @@ export function traverse(model, sceneKey, startId, options = {}) {
     assignments: [],
     stopped: [],
     gotos: [],
+    titleMenus: [],
     calls: 0,
     conditionals: 0,
     budgetExceeded: false,
@@ -544,6 +545,10 @@ export function traverse(model, sceneKey, startId, options = {}) {
       }
       case 'return':
         result.terminals.push({ sceneKey: currentScene, line: node.line, kind: 'return' })
+        break
+      case 'title-menu':
+        result.titleMenus.push({ sceneKey: currentScene, line: node.line })
+        result.terminals.push({ sceneKey: currentScene, line: node.line, kind: 'title-menu' })
         break
       default:
         for (const next of node.succ) stack.push({ sceneKey: currentScene, id: next })
@@ -807,7 +812,10 @@ export function runChecks(model, options = {}) {
               scene: terminal.sceneKey || menu.scene,
               line: terminal.line ?? menu.menuLine,
               branch: choice.index,
-              reason: 'scene-end-without-known-continuation',
+              reason:
+                terminal.kind === 'title-menu'
+                  ? 'title-menu-termination'
+                  : 'scene-end-without-known-continuation',
             })
             continue
           }

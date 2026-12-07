@@ -102,6 +102,8 @@ export function buildCfg(scene) {
         })
       case 'return':
         return add({ kind: 'return', line: item.line, succ: [] })
+      case 'title-menu':
+        return add({ kind: 'title-menu', line: item.line, succ: [] })
       case 'break':
         return add({ kind: 'break', line: item.line, succ: [next] })
       case 'effect':

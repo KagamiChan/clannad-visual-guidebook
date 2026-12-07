@@ -983,7 +983,17 @@
       "kind": "option",
       "textId": "node.p39_box_24_0.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/39",
+            "nodeId": "p39_box_0_1",
+            "page": 39
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -997,7 +1007,17 @@
       "kind": "option",
       "textId": "node.p39_box_24_1.text",
       "anchors": [],
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "gotolink",
+          "target": {
+            "sectionId": "events/39",
+            "nodeId": "p39_box_0_1",
+            "page": 39
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 0,
         "line": 0
@@ -1357,18 +1377,6 @@
       "id": "p39_box_23_0-p39_box_24_0",
       "from": "p39_box_23_0",
       "to": "p39_box_24_0",
-      "source": "direct"
-    },
-    {
-      "id": "p39_box_24_0-p39_box_25_0",
-      "from": "p39_box_24_0",
-      "to": "p39_box_25_0",
-      "source": "direct"
-    },
-    {
-      "id": "p39_box_24_1-p39_box_25_0",
-      "from": "p39_box_24_1",
-      "to": "p39_box_25_0",
       "source": "direct"
     }
   ],
