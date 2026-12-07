@@ -141,8 +141,12 @@ const withRecruit = gate('6428', 4403, withMei)
 jumps('6428', withRecruit.arms[0].entry, 4405, '6728')
 reaches('6428', other(withRecruit), 4431)
 const practice = gate('6428', 4431, '＠２７日は帰ってしまった==1', '＠２７日は帰ってしまった==0')
-for (const [index, site] of [4457, 4542].entries()) {
+for (const [index, [site, serials]] of [
+  [4457, ['18081970', '18081980']],
+  [4542, ['18082250', '18082260']],
+].entries()) {
   reaches('6428', practice.arms[index].entry, site)
+  assert.deepEqual(node('6428', site, 'menu').menu.entries.map(({ serial }) => serial), serials)
   for (const answer of [0, 1]) {
     const result = jumps('6428', choice('6428', site, answer), 4614, '6429')
     assert.equal(result.assignments.some(({ line: at }) => line('6428', at) === '＠２８日練習すると返事だけした=1'), answer === 1)

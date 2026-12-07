@@ -492,7 +492,7 @@ P00 has directory entries and six source boards. P01 has a separate legend and p
 
 ## Script-audit corrections (Steam build 6751983)
 
-These are modern-layer corrections established by the independent script audit, not 2008 proofreading errata. The original manuscript text and page scripts remain untouched; each change is recorded under `page.scriptCorrections` in `generated/pages/*.json` and `generated/validation-report.json`, with the script anchors below. The player-visible guide uses the corrected text and, where relevant, a trilingual `scriptNote`.
+The Steam script audit established the corrections below. The original manuscript is in `guidebook/`. The earlier correction records are in `scriptCorrections` in the [manuscript audit data](../data/provenance/manuscript-audit.json). See the [Steam script audit](steam-script-audit.md) for later findings and replay commands.
 
 | ID | Page / node | Original | Corrected / visible result | Script anchor |
 | --- | --- | --- | --- | --- |
@@ -550,4 +550,4 @@ The guide also retains two separate witness sets that must not be collapsed:
 
 **P50 titles.** Four regular pranks earn `风子使`; the hidden promotion to `风子大师` requires the April 27 nose prank, the actual April 30 “rub her nose” choice, and the `风子使` title. The final terminal label is `风子大师`, not `风子召唤使`.
 
-**P43 conditional menu.** The three non-bad branches reach the April 26 Fuko prank menu only if an actual prank was performed on April 24 or 25; otherwise they go directly to April 27. The modern page keeps the direct 4/27 continuation and exposes the conditional menu as `referencedMenus` plus a trilingual note.
+**P43 conditional menu.** The surviving branches can open the April 26 Fuko prank menu if the April 24 or 25 prank menu was opened. The game sets the flags at menu entry, so leaving without performing a prank still counts (`seen1004.ss:289–292`, `seen1005.ss:85–121`, `seen1006.ss:7–52`). The guide shows the April 27 continuation and links the conditional April 26 menu from the three applicable choices.

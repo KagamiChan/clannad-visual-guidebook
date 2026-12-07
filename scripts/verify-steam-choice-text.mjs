@@ -100,6 +100,24 @@ for (const file of fs.readdirSync(menuDir).filter((name) => /^\d+\.json$/.test(n
   }
 }
 
+// P52 shows one practice prompt for two branch-specific script occurrences.
+const sharedPracticeChecked = { zh: 0, ja: 0, en: 0 }
+for (const [index, [first, second]] of [['18081970', '18082250'], ['18081980', '18082260']].entries()) {
+  const firstLabel = { ...messages.get(first), en: englishChoice('6428', 4457, { serial: first, index }) }
+  const secondLabel = { ...messages.get(second), en: englishChoice('6428', 4542, { serial: second, index }) }
+  for (const lang of languages) {
+    const id = `${lang} shared practice choice ${first}/${second}`
+    const firstText = normalize(firstLabel[lang])
+    const secondText = normalize(secondLabel[lang])
+    if (!firstText || !secondText) {
+      gaps.push(id)
+      continue
+    }
+    sharedPracticeChecked[lang]++
+    if (firstText !== secondText) differences.push(id)
+  }
+}
+
 const chartChecked = { zh: 0, ja: 0, en: 0 }
 const quotesChecked = { zh: 0, ja: 0, en: 0 }
 const sections = fs.readdirSync('data/sections', { recursive: true })
@@ -139,6 +157,7 @@ for (const lang of languages) {
 }
 
 console.log(`Menu labels compared: ${JSON.stringify(checked)}`)
+console.log(`Shared P52 practice labels compared: ${JSON.stringify(sharedPracticeChecked)}`)
 console.log(`Choice cards compared across the chart, node index and search: ${JSON.stringify(chartChecked)}`)
 console.log(`Linked choice quotations compared: ${JSON.stringify(quotesChecked)}`)
 for (const id of gaps) console.log(`EVIDENCE_GAP ${id}`)

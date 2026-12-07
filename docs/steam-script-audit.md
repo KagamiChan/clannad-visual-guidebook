@@ -111,7 +111,7 @@ The verifier inventories the scripts as well as the guide. Across 228 scripts it
 | Guide page | Script sites represented by a shared card or a shortened path |
 | --- | --- |
 | P26 | Ten repeated menus on losing paths at `seen7500.ss:1299,1334,1365,1374,1410,1445,1478,1487,1521,1552`. |
-| P52 | The duplicate practice menu at `seen6428.ss:4542`, which makes the same choice and writes the same flag as the menu at line 4457. |
+| P52 | The duplicate practice menu at `seen6428.ss:4542`, which makes the same choice and writes the same flag as the menu at line 4457. The Nagisa replay checks both pairs of serials and both continuations. The text verifier compares both pairs in all three languages. |
 
 The local text check compares 827 menu labels, all 801 bound choice cards and 211 linked choice quotations per language. It also compares each card’s wording with the node index and search result. Chinese and Japanese are read by serial from the Steam text tables. English is read at the aligned RealLive choice positions, including the shared base strings for Fuko’s dynamic menus. The audit corrected 53 choice quotations, including the April 27 response “It’s all right” on P53, which previously repeated the April 26 “Sure”.
 
