@@ -16,7 +16,9 @@
 // string register and always opaque). A constant register subscript such as
 // `G[＠アチーブメントベース + 4]` is folded to a literal slot.
 
-const BUILTIN_CONSTANTS = new Map([
+import type { BinaryOperator, ExprAst, ParseExpressionResult, SymbolTable } from './types.ts'
+
+const BUILTIN_CONSTANTS = new Map<string, number>([
   ['@ON', 1],
   ['@OFF', 0],
   ['@on', 1],
@@ -28,15 +30,15 @@ const REGISTER_LETTERS = new Set(['F', 'G', 'Z', 'A', 'L', 'S', 'K'])
 // Engine-local temporaries (A/L) are still real registers for the IR graph;
 // only string registers (S/K) are inherently opaque.
 
-function isIdentStart(ch) {
+function isIdentStart(ch: string): boolean {
   return /[A-Za-z_＠@$]/.test(ch)
 }
 
-function isIdentPart(ch) {
+function isIdentPart(ch: string): boolean {
   return !/[\s=!<>&|()+\-*/%,[\]]/.test(ch)
 }
 
-function classifyUnknown(name) {
+function classifyUnknown(name: string): string {
   if (name.startsWith('＠')) return 'unmapped-variable'
   if (name.startsWith('$')) return 'macro-parameter'
   if (name.startsWith('@')) return 'macro-parameter'
@@ -47,7 +49,14 @@ function classifyUnknown(name) {
 }
 
 class Parser {
-  constructor(text, symbols) {
+  text: string
+  symbols: SymbolTable
+  pos: number
+  unknown: string[]
+  unknownNames: string[]
+  allowStringRegister: boolean
+
+  constructor(text: string, symbols: SymbolTable) {
     this.text = text
     this.symbols = symbols
     this.pos = 0
@@ -56,23 +65,23 @@ class Parser {
     this.allowStringRegister = false
   }
 
-  skip() {
-    while (this.pos < this.text.length && /\s/.test(this.text[this.pos])) this.pos++
+  skip(): void {
+    while (this.pos < this.text.length && /\s/.test(this.text[this.pos] ?? '')) this.pos++
   }
 
-  peek() {
+  peek(): string {
     this.skip()
     return this.text.slice(this.pos, this.pos + 2)
   }
 
-  eat(token) {
+  eat(token: string): boolean {
     this.skip()
     if (this.text.slice(this.pos, this.pos + token.length) !== token) return false
     this.pos += token.length
     return true
   }
 
-  parse() {
+  parse(): ExprAst {
     const ast = this.parseOr()
     this.skip()
     if (this.pos < this.text.length) {
@@ -83,61 +92,61 @@ class Parser {
     return ast
   }
 
-  parseOr() {
+  parseOr(): ExprAst {
     let left = this.parseAnd()
     for (;;) {
       const op = this.peek()
       if (op !== '||') return left
       this.pos += 2
-      left = { op, left, right: this.parseAnd() }
+      left = { op: op as BinaryOperator, left, right: this.parseAnd() }
     }
   }
 
-  parseAnd() {
+  parseAnd(): ExprAst {
     let left = this.parseCmp()
     for (;;) {
       const op = this.peek()
       if (op !== '&&') return left
       this.pos += 2
-      left = { op, left, right: this.parseCmp() }
+      left = { op: op as BinaryOperator, left, right: this.parseCmp() }
     }
   }
 
-  parseCmp() {
+  parseCmp(): ExprAst {
     let left = this.parseAdd()
     for (;;) {
       const two = this.peek()
       const one = two.slice(0, 1)
-      let op = null
-      if (two === '<=' || two === '>=' || two === '==' || two === '!=') op = two
-      else if (one === '<' || one === '>') op = one
+      let op: BinaryOperator | null = null
+      if (two === '<=' || two === '>=' || two === '==' || two === '!=') op = two as BinaryOperator
+      else if (one === '<' || one === '>') op = one as BinaryOperator
       if (!op) return left
       this.pos += op.length
       left = { op, left, right: this.parseAdd() }
     }
   }
 
-  parseAdd() {
+  parseAdd(): ExprAst {
     let left = this.parseMul()
     for (;;) {
       const op = this.peek().slice(0, 1)
       if (op !== '+' && op !== '-') return left
       this.pos += 1
-      left = { op, left, right: this.parseMul() }
+      left = { op: op as BinaryOperator, left, right: this.parseMul() }
     }
   }
 
-  parseMul() {
+  parseMul(): ExprAst {
     let left = this.parseUnary()
     for (;;) {
       const op = this.peek().slice(0, 1)
       if (op !== '*' && op !== '/' && op !== '%') return left
       this.pos += 1
-      left = { op, left, right: this.parseUnary() }
+      left = { op: op as BinaryOperator, left, right: this.parseUnary() }
     }
   }
 
-  parseUnary() {
+  parseUnary(): ExprAst {
     const ch = this.peek().slice(0, 1)
     if (ch === '!') {
       this.pos += 1
@@ -150,7 +159,7 @@ class Parser {
     return this.parsePrimary()
   }
 
-  parsePrimary() {
+  parsePrimary(): ExprAst {
     this.skip()
     const ch = this.text[this.pos]
     if (ch === '(') {
@@ -187,7 +196,7 @@ class Parser {
     return { op: 'opaque', code: 'engine-expression' }
   }
 
-  parseIdentifier() {
+  parseIdentifier(): ExprAst {
     const start = this.pos
     while (this.pos < this.text.length && isIdentPart(this.text[this.pos])) this.pos++
     const name = this.text.slice(start, this.pos)
@@ -303,7 +312,7 @@ class Parser {
       this.unknown.push('opaque-define')
       return { op: 'opaque', code: 'opaque-define' }
     }
-    if (BUILTIN_CONSTANTS.has(name)) return { op: 'lit', value: BUILTIN_CONSTANTS.get(name) }
+    if (BUILTIN_CONSTANTS.has(name)) return { op: 'lit', value: BUILTIN_CONSTANTS.get(name) ?? 0 }
 
     this.unknown.push(classifyUnknown(name))
     this.unknownNames.push(name)
@@ -312,7 +321,7 @@ class Parser {
 
   // Consume a call's first argument text and the whole balanced call. Used for
   // `@mes_str(serial, ...)` where only the serial is retained.
-  consumeFirstArg() {
+  consumeFirstArg(): string {
     let depth = 0
     let quote = ''
     let first = ''
@@ -353,8 +362,8 @@ class Parser {
     return first.trim()
   }
 
-  parseCallArgs() {
-    const args = []
+  parseCallArgs(): ExprAst[] {
+    const args: ExprAst[] = []
     const previous = this.allowStringRegister
     this.allowStringRegister = true
     this.pos++ // consume '('
@@ -386,7 +395,7 @@ class Parser {
     return args
   }
 
-  parseMemberChain(base, isString) {
+  parseMemberChain(base: ExprAst, isString: boolean): ExprAst {
     let node = base
     for (;;) {
       this.skip()
@@ -411,7 +420,7 @@ class Parser {
     return node
   }
 
-  skipBalanced() {
+  skipBalanced(): void {
     let depth = 0
     while (this.pos < this.text.length) {
       const ch = this.text[this.pos]
@@ -438,14 +447,14 @@ class Parser {
   }
 }
 
-export function foldConstant(ast) {
+export function foldConstant(ast: ExprAst | null | undefined): number | null {
   if (!ast) return null
   if (ast.op === 'lit') return ast.value
   if (ast.op === 'neg') {
     const value = foldConstant(ast.value)
     return value == null ? null : -value
   }
-  if (['+', '-', '*', '/', '%'].includes(ast.op)) {
+  if (ast.op === '+' || ast.op === '-' || ast.op === '*' || ast.op === '/' || ast.op === '%') {
     const left = foldConstant(ast.left)
     const right = foldConstant(ast.right)
     if (left == null || right == null) return null
@@ -460,29 +469,31 @@ export function foldConstant(ast) {
 
 // Returns { ast, unknown } where `unknown` is a list of stable diagnostic codes.
 // Names are never returned, so callers can log counts without leaking text.
-export function parseExpression(text, symbols) {
+export function parseExpression(text: unknown, symbols: SymbolTable): ParseExpressionResult {
   const parser = new Parser(String(text || ''), symbols)
   const ast = parser.parse()
   return { ast, unknown: parser.unknown, unknownNames: parser.unknownNames }
 }
 
 // Collect every register read by an AST.
-export function collectRegisterReads(ast, out = new Set()) {
+export function collectRegisterReads(ast: ExprAst | null | undefined, out = new Set<string>()): Set<string> {
   if (!ast || typeof ast !== 'object') return out
   if (ast.op === 'reg') {
     out.add(`${ast.scope}[${ast.slot}]`)
     return out
   }
   for (const key of ['left', 'right', 'value', 'source', 'needle']) {
-    if (ast[key] && typeof ast[key] === 'object') collectRegisterReads(ast[key], out)
+    const child = (ast as unknown as Record<string, unknown>)[key]
+    if (child && typeof child === 'object') collectRegisterReads(child as ExprAst, out)
   }
   return out
 }
 
-export function isNumericAst(ast) {
+export function isNumericAst(ast: ExprAst | null | undefined): boolean {
   if (!ast || typeof ast !== 'object') return false
   if (ast.op === 'reg' || ast.op === 'lit') return true
   if (ast.op === 'opaque') return false
-  if (ast.op === '!' || ast.op === 'neg') return isNumericAst(ast.value)
-  return isNumericAst(ast.left) && isNumericAst(ast.right)
+  if ('value' in ast) return isNumericAst(ast.value)
+  if ('left' in ast && 'right' in ast) return isNumericAst(ast.left) && isNumericAst(ast.right)
+  return false
 }

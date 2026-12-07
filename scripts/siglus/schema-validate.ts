@@ -6,33 +6,40 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
+import type { SchemaDocument } from './types.ts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(HERE, '..', '..')
 export const DEFAULT_SCHEMA = path.join(REPO_ROOT, 'data', 'provenance', 'game-logic-ir.schema.json')
 export const DEFAULT_IR = path.join(REPO_ROOT, 'data', 'provenance', 'game-logic-ir.json')
 
-export function loadSchema(schemaPath = DEFAULT_SCHEMA) {
-  return JSON.parse(fs.readFileSync(schemaPath, 'utf8'))
+export function loadSchema(schemaPath = DEFAULT_SCHEMA): SchemaDocument {
+  return JSON.parse(fs.readFileSync(schemaPath, 'utf8')) as SchemaDocument
 }
 
-export function createValidator(schema = loadSchema()) {
+export function createValidator(schema: object = loadSchema()) {
   const ajv = new Ajv2020({ allErrors: true, strict: true })
   const validate = ajv.compile(schema)
   return {
-    validate(data) {
+    validate(data: unknown) {
       const valid = validate(data)
       return {
         valid,
         errors: valid
           ? []
-          : (validate.errors || []).map((error) => `${error.instancePath || '$'} ${error.message}`),
+          : (validate.errors || []).map(
+              (error: { instancePath?: string; message?: string }) =>
+                `${error.instancePath || '$'} ${error.message}`,
+            ),
       }
     },
   }
 }
 
-export function validateIrAgainstSchema(ir, schema = loadSchema()) {
+export function validateIrAgainstSchema(ir: unknown, schema: object = loadSchema()): {
+  valid: boolean
+  errors: string[]
+} {
   return createValidator(schema).validate(ir)
 }
 

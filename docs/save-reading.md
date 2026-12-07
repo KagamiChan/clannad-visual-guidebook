@@ -100,13 +100,13 @@ The 64-hit and Fuko Master meanings come from the installed
 Synthetic checks, with no save content in the repository:
 
 ```sh
-node scripts/check-save.mjs
+node scripts/check-save.ts
 ```
 
 Checks against copied samples (the path is outside the repository):
 
 ```sh
-CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save.mjs
+CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save.ts
 ```
 
 The browser check rejects a wrong extension before `File.arrayBuffer`, rejects an

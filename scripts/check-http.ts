@@ -2,17 +2,18 @@
 // Raw HTTP checks against the real local Workers runtime.
 //
 //   pnpm build
-//   node scripts/check-http.mjs [base-url]
+//   node scripts/check-http.ts [base-url]
 //
 // Without a base URL this starts `vite preview`, which runs the built app in
 // workerd through @cloudflare/vite-plugin, then verifies that SSR responses
 // contain the requested localized guide content rather than an empty shell.
-import { startLocalWorker } from './local-worker.mjs'
+import { startLocalWorker } from './local-worker.ts'
+import type { LocalWorker } from './siglus/types.ts'
 
 const externalUrl = process.argv[2]
-let worker
+let worker: LocalWorker | undefined
 
-async function get(baseUrl, pathname, cookie) {
+async function get(baseUrl: string, pathname: string, cookie?: string) {
   const response = await fetch(baseUrl + pathname, {
     redirect: 'follow',
     headers: cookie ? { Cookie: cookie } : undefined,
@@ -20,11 +21,11 @@ async function get(baseUrl, pathname, cookie) {
   return { response, text: await response.text() }
 }
 
-function expect(condition, message) {
+function expect(condition: unknown, message: string): void {
   if (!condition) throw new Error(message)
 }
 
-let baseUrl = externalUrl
+let baseUrl: string = externalUrl || ''
 try {
   if (!baseUrl) {
     worker = await startLocalWorker()
@@ -95,6 +96,7 @@ try {
 
   const scriptPath = root.text.match(/src="([^"]+\.js)"/)?.[1]
   expect(scriptPath, 'SSR HTML did not reference a client module')
+  if (!scriptPath) throw new Error('SSR HTML did not reference a client module')
   const asset = await fetch(new URL(scriptPath, baseUrl))
   expect(asset.ok, 'client module ' + scriptPath + ' returned HTTP ' + asset.status)
   expect(

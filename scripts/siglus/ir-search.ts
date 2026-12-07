@@ -1,6 +1,6 @@
 // Path-sensitive (guarded) exploration of the reduced game-logic IR.
 //
-// The existing `verify.mjs` traversal is deliberately path-insensitive: it
+// The existing `verify.ts` traversal is deliberately path-insensitive: it
 // unions every branch and reports conditional dependence as an evidence gap.
 // That is sound but cannot prove that a guide edge is actually possible (or
 // impossible) when guards disagree with the branch taken. This module performs
@@ -20,25 +20,48 @@
 //
 // No game text is read or produced.
 
-import { END_ENTRY } from './build-cfg.mjs'
-import { registerName } from './ir-model.mjs'
+import { END_ENTRY } from './build-cfg.ts'
+import { registerName } from './ir-model.ts'
+import type {
+  AdaptedItem,
+  CallerSite,
+  CfgNode,
+  DefinitionValue,
+  EdgeProof,
+  ExprAst,
+  ExploreOptions,
+  ExploreResult,
+  GuardEvidenceResult,
+  GuardTarget,
+  GuideModel,
+  PathNode,
+  Provenance,
+  Register,
+  RegisterExpr,
+  SearchEnv,
+  SuccessorSite,
+  ValueBound,
+} from './types.ts'
 
-export function registerKey(register) {
-  return registerName(register)
+export function registerKey(register: Register | string | null | undefined): string {
+  return registerName(register) ?? ''
 }
 
-function readRegisters(ast, out = []) {
+function readRegisters(ast: ExprAst | null | undefined, out: RegisterExpr[] = []): RegisterExpr[] {
   if (!ast || typeof ast !== 'object') return out
   if (ast.op === 'reg') out.push(ast)
   for (const value of Object.values(ast)) {
-    if (value && typeof value === 'object') readRegisters(value, out)
+    if (value && typeof value === 'object') readRegisters(value as ExprAst, out)
   }
   return out
 }
 
-export function createEnv(seed, domains = null) {
-  const values = new Map()
-  const established = new Set()
+export function createEnv(
+  seed: Map<string, number> | Record<string, number> | null | undefined,
+  domains: Map<string, Set<number>> | null = null,
+): SearchEnv {
+  const values = new Map<string, number>()
+  const established = new Set<string>()
   if (seed instanceof Map) {
     for (const [key, value] of seed) {
       values.set(key, value)
@@ -50,13 +73,13 @@ export function createEnv(seed, domains = null) {
       established.add(key)
     }
   }
-  const env = {
+  const env: SearchEnv = {
     values,
     established,
-    bounds: new Map(),
-    excluded: new Map(),
-    tainted: new Set(),
-    provenance: new Map([...values].map(([key, value]) => [key, { kind: 'seed', value }])),
+    bounds: new Map<string, ValueBound>(),
+    excluded: new Map<string, Set<number>>(),
+    tainted: new Set<string>(),
+    provenance: new Map<string, Provenance>([...values].map(([key, value]) => [key, { kind: 'seed', value }])),
     domains,
   }
   if (domains instanceof Map) {
@@ -64,10 +87,10 @@ export function createEnv(seed, domains = null) {
       if (values.has(key)) continue
       const sorted = [...domain].sort((a, b) => a - b)
       if (!sorted.length) continue
-      env.bounds.set(key, { min: sorted[0], max: sorted[sorted.length - 1] })
+      env.bounds.set(key, { min: sorted[0] ?? 0, max: sorted[sorted.length - 1] ?? 0 })
       if (sorted.length > 1) {
-        const set = new Set()
-        for (let value = sorted[0]; value <= sorted[sorted.length - 1]; value++) {
+        const set = new Set<number>()
+        for (let value = sorted[0] ?? 0; value <= (sorted[sorted.length - 1] ?? 0); value++) {
           if (!domain.has(value)) set.add(value)
         }
         if (set.size) env.excluded.set(key, set)
@@ -77,7 +100,7 @@ export function createEnv(seed, domains = null) {
   return env
 }
 
-export function cloneEnv(env) {
+export function cloneEnv(env: SearchEnv): SearchEnv {
   // Bounds and excluded value sets are treated as immutable (updates replace
   // their entry), so a shallow map copy is sufficient and much cheaper.
   return {
@@ -91,16 +114,16 @@ export function cloneEnv(env) {
   }
 }
 
-function boundOf(env, key) {
+function boundOf(env: SearchEnv, key: string): ValueBound {
   if (!env.bounds.has(key)) env.bounds.set(key, { min: -Infinity, max: Infinity })
-  return env.bounds.get(key)
+  return env.bounds.get(key) ?? { min: -Infinity, max: Infinity }
 }
 
-function isExcluded(env, key, value) {
+function isExcluded(env: SearchEnv, key: string, value: number): boolean {
   return env.excluded.get(key)?.has(value) === true
 }
 
-function setExact(env, key, value) {
+function setExact(env: SearchEnv, key: string, value: number): boolean {
   if (isExcluded(env, key, value)) return false
   const bound = boundOf(env, key)
   if (value < bound.min || value > bound.max) return false
@@ -110,7 +133,7 @@ function setExact(env, key, value) {
   return true
 }
 
-function setBound(env, key, kind, value) {
+function setBound(env: SearchEnv, key: string, kind: 'min' | 'max', value: number): boolean {
   const bound = boundOf(env, key)
   const exact = env.values.get(key)
   const next = { min: bound.min, max: bound.max }
@@ -128,7 +151,7 @@ function setBound(env, key, kind, value) {
   return true
 }
 
-function exclude(env, key, value) {
+function exclude(env: SearchEnv, key: string, value: number): boolean {
   if (env.values.get(key) === value) return false
   const previous = env.excluded.get(key)
   if (previous?.has(value)) {
@@ -159,7 +182,7 @@ function exclude(env, key, value) {
   return true
 }
 
-function clearRegister(env, key, tainted) {
+function clearRegister(env: SearchEnv, key: string, tainted: boolean): void {
   env.values.delete(key)
   env.bounds.delete(key)
   env.excluded.delete(key)
@@ -167,14 +190,14 @@ function clearRegister(env, key, tainted) {
   else env.tainted.delete(key)
 }
 
-function registerValue(env, key) {
+function registerValue(env: SearchEnv, key: string): number | undefined {
   if (env.values.has(key)) return env.values.get(key)
   const bound = env.bounds.get(key)
   if (bound && bound.min === bound.max && Number.isFinite(bound.min)) return bound.min
   return undefined
 }
 
-function constantValue(ast) {
+function constantValue(ast: ExprAst | null | undefined): number | undefined {
   if (!ast || typeof ast !== 'object') return undefined
   if (ast.op === 'lit' && typeof ast.value === 'number') return ast.value
   if (ast.op === 'neg') {
@@ -185,21 +208,24 @@ function constantValue(ast) {
 }
 
 // Returns { value, supported }. `value === undefined` means "not decidable".
-export function evaluate(ast, env) {
+export function evaluate(
+  ast: ExprAst | null | undefined,
+  env: SearchEnv,
+): { value: number | undefined; supported: boolean } {
   if (!ast || typeof ast !== 'object') return { value: undefined, supported: true }
   switch (ast.op) {
     case 'lit':
       return { value: typeof ast.value === 'number' ? ast.value : undefined, supported: true }
     case 'reg': {
-      const key = registerName(ast)
+      const key = registerName(ast) ?? ''
       return { value: registerValue(env, key), supported: !env.tainted.has(key) }
     }
     case 'neg': {
-      const inner = evaluate(ast.value ?? ast.operand ?? ast.left, env)
+      const inner = evaluate(ast.value, env)
       return { value: inner.value == null ? undefined : -inner.value, supported: inner.supported }
     }
     case '!': {
-      const inner = evaluate(ast.value ?? ast.operand ?? ast.left, env)
+      const inner = evaluate(ast.value, env)
       return { value: inner.value == null ? undefined : inner.value === 0 ? 1 : 0, supported: inner.supported }
     }
     case '&&':
@@ -275,14 +301,14 @@ export function evaluate(ast, env) {
 
 // Bind a `reg == literal` equality or a comparison bound for the true outcome.
 // Returns false when the constraint is impossible.
-export function refineTrue(ast, env) {
+export function refineTrue(ast: ExprAst | null | undefined, env: SearchEnv): boolean {
   if (!ast || typeof ast !== 'object') return true
   if (ast.op === '&&') return refineTrue(ast.left, env) && refineTrue(ast.right, env)
   const compare = comparisonSides(ast)
   if (!compare) return true
   const { reg, value } = compare
   if (reg === null) return true
-  const key = registerName(reg)
+  const key = registerName(reg) ?? ''
   switch (ast.op) {
     case '==':
       return setExact(env, key, value)
@@ -303,7 +329,7 @@ export function refineTrue(ast, env) {
 
 // Constrain the state to the false outcome of a guard. Used for ordered
 // ELSEIF arms and the ELSE arm.
-export function refineFalse(ast, env) {
+export function refineFalse(ast: ExprAst | null | undefined, env: SearchEnv): boolean {
   if (!ast || typeof ast !== 'object') return true
   if (ast.op === '||') return refineFalse(ast.left, env) && refineFalse(ast.right, env)
   // For `&&`, at least one side is false; no single-register constraint is
@@ -313,7 +339,7 @@ export function refineFalse(ast, env) {
   if (!compare) return true
   const { reg, value } = compare
   if (reg === null) return true
-  const key = registerName(reg)
+  const key = registerName(reg) ?? ''
   switch (ast.op) {
     case '==':
       return exclude(env, key, value)
@@ -332,13 +358,16 @@ export function refineFalse(ast, env) {
   }
 }
 
-function comparisonSides(ast) {
-  if (!['==', '!=', '<', '<=', '>', '>='].includes(ast?.op)) return null
-  const leftConst = constantValue(ast.left)
-  const rightConst = constantValue(ast.right)
-  if (ast.left?.op === 'reg' && rightConst != null) return { reg: ast.left, value: rightConst }
-  if (ast.right?.op === 'reg' && leftConst != null) {
-    return { reg: ast.right, value: leftConst }
+function comparisonSides(
+  ast: ExprAst | null | undefined,
+): { reg: RegisterExpr; value: number } | null {
+  if (!ast || !['==', '!=', '<', '<=', '>', '>='].includes(ast.op)) return null
+  const node = ast as { left?: ExprAst; right?: ExprAst }
+  const leftConst = constantValue(node.left)
+  const rightConst = constantValue(node.right)
+  if (node.left?.op === 'reg' && rightConst != null) return { reg: node.left, value: rightConst }
+  if (node.right?.op === 'reg' && leftConst != null) {
+    return { reg: node.right, value: leftConst }
   }
   return null
 }
@@ -348,7 +377,7 @@ function comparisonSides(ast) {
 // A nonzero value that is merely "inside the inferred domain" depends on
 // incoming reachability we cannot prove from the committed IR, so the caller
 // must downgrade that witness to EVIDENCE_GAP.
-function supportsRegister(key, env) {
+function supportsRegister(key: string, env: SearchEnv): boolean {
   if (env.established.has(key)) return true
   // Finite domains still bound what values are possible (used to prune
   // impossible fall-throughs), but a nonzero value that was not written on this
@@ -362,25 +391,25 @@ function supportsRegister(key, env) {
   return true
 }
 
-export function supportsGuard(ast, env) {
+export function supportsGuard(ast: ExprAst | null | undefined, env: SearchEnv): boolean {
   for (const register of readRegisters(ast)) {
-    if (!supportsRegister(registerName(register), env)) return false
+    if (!supportsRegister(registerName(register) ?? '', env)) return false
   }
   return true
 }
 
-function supportsSkipped(conditions, env) {
+function supportsSkipped(conditions: Array<ExprAst | null | undefined>, env: SearchEnv): boolean {
   for (const condition of conditions) {
     for (const register of readRegisters(condition)) {
-      if (!supportsRegister(registerName(register), env)) return false
+      if (!supportsRegister(registerName(register) ?? '', env)) return false
     }
   }
   return true
 }
 
-function applyAssignment(assignment, env) {
+function applyAssignment(assignment: AdaptedItem['assignment'] | undefined, env: SearchEnv): void {
   if (!assignment?.ast) return
-  const key = registerName(assignment.ast.reg)
+  const key = registerName(assignment.ast.reg) ?? ''
   const { value, supported } = evaluate(assignment.ast.expr, env)
   if (!supported) {
     clearRegister(env, key, true)
@@ -402,23 +431,27 @@ function applyAssignment(assignment, env) {
   env.established.add(key)
 }
 
-function siteKey(sceneKey, line) {
+function siteKey(sceneKey: string, line: number | null): string {
   return `${sceneKey}:${line}`
 }
 
-function pathOf(link) {
-  const out = []
+function pathOf(link: PathNode | null): PathNode[] {
+  const out: PathNode[] = []
   for (let item = link; item; item = item.prev) out.push(item)
   return out.reverse()
 }
 
-function registerSnapshot(env) {
+function registerSnapshot(env: SearchEnv): Array<[string, number]> {
   return [...env.values.entries()]
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([register, value]) => [register, value])
 }
 
-function labelEntry(model, sceneKey, label) {
+function labelEntry(
+  model: GuideModel,
+  sceneKey: string,
+  label: string,
+): { id: number | null; reason: string | null } {
   const cfg = model.scenes.get(sceneKey)?.cfg
   if (!cfg) return { id: null, reason: 'scene-not-parsed' }
   if (label === 'IN') return { id: cfg.labels.get('IN') ?? cfg.entryId, reason: null }
@@ -427,15 +460,32 @@ function labelEntry(model, sceneKey, label) {
   return { id, reason: null }
 }
 
+interface WalkState {
+  sceneKey: string
+  id: number | null
+  env: SearchEnv
+  frames: Array<{ sceneKey: string; id: number | null }>
+  guarded: boolean
+  calls: number
+  unsupported: boolean
+  path: PathNode | null
+  externalReturns?: number
+}
+
 // Enumerate the first live menus reachable from `startId`, with one concrete
 // guard-consistent witness path per site. `options.target` limits the walk to a
 // single site (used for direct edge feasibility).
-export function exploreSuccessors(model, sceneKey, startId, options = {}) {
+export function exploreSuccessors(
+  model: GuideModel,
+  sceneKey: string,
+  startId: number | null,
+  options: ExploreOptions = {},
+): ExploreResult {
   const maxSteps = options.maxSteps ?? 200000
   const maxVisits = options.maxVisits ?? 64
   const target = options.target || null
-  const result = {
-    sites: new Map(),
+  const result: ExploreResult = {
+    sites: new Map<string, SuccessorSite>(),
     targetReached: false,
     targetPath: null,
     targetSupported: false,
@@ -454,8 +504,8 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
     result.complete = false
     return result
   }
-  const visits = new Map()
-  const stack = [
+  const visits = new Map<string, number>()
+  const stack: WalkState[] = [
     {
       sceneKey,
       id: startId,
@@ -469,6 +519,7 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
   ]
   while (stack.length) {
     const state = stack.pop()
+    if (!state) continue
     if (state.id === END_ENTRY || state.id == null) continue
     if (++result.steps > maxSteps) {
       result.budgetExceeded = true
@@ -562,10 +613,10 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
         let guarded = state.guarded
         const loopUnsupported = !!node.loop
         if (loopUnsupported) result.unsupportedBranches = true
-        let skipEnv = cloneEnv(state.env)
+        const skipEnv = cloneEnv(state.env)
         let skipPossible = true
         let skipUnsupported = false
-        for (const arm of node.arms) {
+        for (const arm of (node.arms || [])) {
           if (readRegisters(arm.condAst).length) guarded = true
           const condition = evaluate(arm.condAst, skipEnv)
           const unsupported = !condition.supported
@@ -609,7 +660,7 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
         }
         if (skipPossible) {
           const skipSupported = supportsSkipped(
-            node.arms.map((arm) => arm.condAst),
+            (node.arms || []).map((arm) => arm.condAst),
             skipEnv,
           )
           if (!skipSupported) {
@@ -645,7 +696,7 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
         const unsupported = !condition.supported
         if (unsupported) result.unsupportedBranches = true
         if (condition.value != null) {
-          const matched = node.arms.find((arm) => arm.label != null && Number(arm.label) === condition.value)
+          const matched = (node.arms || []).find((arm) => arm.label != null && Number(arm.label) === condition.value)
           if (matched) {
             const caseSupported = supportsGuard(node.exprAst, state.env)
             if (!caseSupported) result.unsupportedBranches = true
@@ -670,7 +721,7 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
         } else {
           // Every case value is a possible match; no matching case falls
           // through to the statement after the switch.
-          for (const arm of node.arms) {
+          for (const arm of (node.arms || [])) {
             const env = cloneEnv(state.env)
             if (node.exprAst?.op === 'reg' && arm.label != null) {
               if (!setExact(env, registerName(node.exprAst), Number(arm.label))) continue
@@ -691,7 +742,7 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
             let defaultPossible = true
             if (node.exprAst?.op === 'reg') {
               const key = registerName(node.exprAst)
-              for (const arm of node.arms) {
+              for (const arm of (node.arms || [])) {
                 if (arm.label == null) continue
                 if (!exclude(defaultEnv, key, Number(arm.label))) {
                   defaultPossible = false
@@ -744,20 +795,25 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
         break
       }
       case 'jump': {
-        if (node.unknown || !node.scene) {
+        const scene = node.scene
+        if (node.unknown || !scene) {
           result.complete = false
-          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: node.unknown?.reason || 'unresolved-jump-target' })
+          result.gaps.push({
+            sceneKey: state.sceneKey,
+            line: node.line,
+            reason: node.unknown?.reason || 'unresolved-jump-target',
+          })
           break
         }
-        const entry = labelEntry(model, node.scene, node.label || 'IN')
+        const entry = labelEntry(model, scene, node.label || 'IN')
         if (entry.id == null) {
           result.complete = false
-          result.gaps.push({ sceneKey: node.scene, line: null, reason: entry.reason })
+          result.gaps.push({ sceneKey: scene, line: null, reason: entry.reason ?? 'label-missing' })
           break
         }
         stack.push({
           ...state,
-          sceneKey: node.scene,
+          sceneKey: scene,
           id: entry.id,
           frames: [],
           path: nextPath,
@@ -765,21 +821,22 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
         break
       }
       case 'farcall': {
-        if (!node.scene || !model.scenes.get(node.scene)?.cfg) {
+        const scene = node.scene
+        if (!scene || !model.scenes.get(scene)?.cfg) {
           result.complete = false
-          result.gaps.push({ sceneKey: node.scene || state.sceneKey, line: node.line, reason: 'unresolved-farcall-target' })
+          result.gaps.push({ sceneKey: scene || state.sceneKey, line: node.line, reason: 'unresolved-farcall-target' })
           break
         }
-        const entry = labelEntry(model, node.scene, node.label)
+        const entry = labelEntry(model, scene, node.label ?? '')
         if (entry.id == null) {
           result.complete = false
-          result.gaps.push({ sceneKey: node.scene, line: null, reason: entry.reason })
+          result.gaps.push({ sceneKey: scene, line: null, reason: entry.reason ?? 'label-missing' })
           break
         }
         const frames = [...state.frames, { sceneKey: state.sceneKey, id: node.succ[0] ?? null }]
         stack.push({
           ...state,
-          sceneKey: node.scene,
+          sceneKey: scene,
           id: entry.id,
           frames,
           calls: state.calls + 1,
@@ -800,6 +857,16 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
           break
         }
         result.terminals.push({ sceneKey: state.sceneKey, line: node.line, kind: 'return', external: true })
+        // An unframed RETURN leaves the caller continuation unknown. It is not a
+        // terminal outcome by itself: ending comparison must not split on the
+        // return scene, and edge feasibility must not claim the target is
+        // impossible. Report the uncertainty and stop this path.
+        result.complete = false
+        result.gaps.push({
+          sceneKey: state.sceneKey,
+          line: node.line,
+          reason: 'unframed-return-caller-unknown',
+        })
         if (result.traces.length < 512) {
           result.traces.push({
             terminal: { sceneKey: state.sceneKey, line: node.line, kind: 'return', external: true },
@@ -839,7 +906,12 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
   return result
 }
 
-export function stateAwareSuccessors(model, sceneKey, startId, options = {}) {
+export function stateAwareSuccessors(
+  model: GuideModel,
+  sceneKey: string,
+  startId: number | null,
+  options: ExploreOptions = {},
+): ExploreResult {
   return exploreSuccessors(model, sceneKey, startId, { ...options, stopAtMenu: true })
 }
 
@@ -848,10 +920,19 @@ export function stateAwareSuccessors(model, sceneKey, startId, options = {}) {
 // dispatch arms must not be jumped to directly: intervening assignments before
 // the dispatch guard (and opaque boundaries) are part of the executed state and
 // can change later guards.
-export function resolveChoiceEntry(model, menuNode, _index) {
-  if (!menuNode) return { entry: null, delayed: false, reason: 'menu-node-missing' }
+export function resolveChoiceEntry(
+  model: GuideModel,
+  menuNode: CfgNode | null | undefined,
+  _index: number,
+): {
+  entry: number | null
+  delayed: boolean
+  staticDispatch: string | null
+  reason: string | null
+} {
+  if (!menuNode) return { entry: null, delayed: false, staticDispatch: null, reason: 'menu-node-missing' }
   const entry = menuNode.succ?.[0] ?? null
-  if (entry == null) return { entry: null, delayed: false, reason: 'no-statement-after-menu' }
+  if (entry == null) return { entry: null, delayed: false, staticDispatch: null, reason: 'no-statement-after-menu' }
   return {
     entry,
     delayed: !menuNode.dispatch?.kind,
@@ -867,21 +948,26 @@ export function resolveChoiceEntry(model, menuNode, _index) {
 // returning to known call sites) while carrying concrete register values and
 // their latest definition coordinates. A target guard is only a match when the
 // guard's exact compared value equals a definition from the source choice path.
-export function findGuardEvidence(model, sceneKey, startId, options = {}) {
+export function findGuardEvidence(
+  model: GuideModel,
+  sceneKey: string,
+  startId: number | null,
+  options: ExploreOptions = {},
+): GuardEvidenceResult {
   const maxSteps = options.maxSteps ?? 120000
   const maxVisits = options.maxVisits ?? 16
   const maxExternalReturns = options.maxExternalReturns ?? 32
-  const targets = options.targets || []
-  const expected = options.expected || new Map()
-  const callers = options.callersByScene || new Map()
-  const targetsBySite = new Map()
+  const targets: GuardTarget[] = options.targets || []
+  const expected: Map<string, DefinitionValue[]> = options.expected || new Map()
+  const callers: Map<string, CallerSite[]> = options.callersByScene || new Map()
+  const targetsBySite = new Map<string, GuardTarget[]>()
   for (const target of targets) {
     if (target.value == null) continue
     const key = `${target.scene}:${target.line}`
     if (!targetsBySite.has(key)) targetsBySite.set(key, [])
-    targetsBySite.get(key).push(target)
+    targetsBySite.get(key)?.push(target)
   }
-  const result = {
+  const result: GuardEvidenceResult = {
     matched: null,
     matches: [],
     reads: [],
@@ -898,10 +984,10 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
     return result
   }
   const originCfg = model.scenes.get(sceneKey)?.cfg
-  const reaches = (entry, target) => {
+  const reaches = (entry: number | null, target: number | null): boolean => {
     if (entry == null || entry === target) return entry === target
-    const seen = new Set()
-    const stack = [entry]
+    const seen = new Set<number>()
+    const stack: Array<number | null> = [entry]
     let steps = 0
     while (stack.length && steps++ < 50000) {
       const id = stack.pop()
@@ -916,12 +1002,14 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
   }
   // A return may only resume a caller whose farcall label can actually reach
   // the origin choice. This prevents arbitrary cross-route caller fan-out.
-  const originCallers = (callers.get(sceneKey) || []).filter((site) => {
+  const originCallers = (callers.get(sceneKey) || []).filter((site: CallerSite) => {
     if (!originCfg) return false
-    const entry = originCfg.labels.get(site.label || 'Z00') ?? ((site.label || 'Z00') === 'Z00' ? originCfg.entryId : null)
+    const entry =
+      originCfg.labels.get(site.label || 'Z00') ??
+      ((site.label || 'Z00') === 'Z00' ? originCfg.entryId : null)
     return reaches(entry, startId)
   })
-  const visits = new Map()
+  const visits = new Map<string, number>()
   const initialEnv = createEnv(options.seed, options.domains)
   if (options.defaults instanceof Map) {
     for (const [key, value] of options.defaults) {
@@ -931,26 +1019,30 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
       initialEnv.provenance.set(key, { kind: 'default', value })
     }
   }
-  const stack = [
+  const stack: WalkState[] = [
     {
       sceneKey,
       id: startId,
       env: initialEnv,
       frames: [],
+      guarded: false,
+      calls: 0,
+      unsupported: false,
       path: null,
       externalReturns: 0,
     },
   ]
-  const pathOfLink = (link) => {
-    const out = []
+  const pathOfLink = (link: PathNode | null): PathNode[] => {
+    const out: PathNode[] = []
     for (let item = link; item; item = item.prev) out.push(item)
     return out.reverse()
   }
-  const push = (state, next) => {
+  const push = (state: WalkState, next: Partial<WalkState>): void => {
     stack.push({ ...state, ...next })
   }
   while (stack.length) {
     const state = stack.pop()
+    if (!state) continue
     if (++result.steps > maxSteps) {
       result.budgetExceeded = true
       result.complete = false
@@ -980,7 +1072,7 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
       continue
     }
     if (node.kind === 'if') {
-      for (const arm of node.arms) {
+      for (const arm of (node.arms || [])) {
         for (const target of targetsBySite.get(`${state.sceneKey}:${arm.line}`) || []) {
           const provenance = state.env.provenance.get(target.register)
           if (!provenance) continue
@@ -1008,14 +1100,14 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
           }
           result.reads.push({
             guard: { scene: target.scene, line: target.line, value: target.value },
-            definition: { scene: provenance.scene, line: provenance.line, value: provenance.value },
+            definition: { scene: provenance.scene, line: provenance.line, value: provenance.value ?? null },
             valueMatch: false,
           })
         }
       }
-      let skipEnv = cloneEnv(state.env)
+      const skipEnv = cloneEnv(state.env)
       let skipPossible = true
-      for (const arm of node.arms) {
+      for (const arm of (node.arms || [])) {
         const condition = evaluate(arm.condAst, skipEnv)
         if (condition.value === 0) {
           if (!refineFalse(arm.condAst, skipEnv)) {
@@ -1064,44 +1156,55 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
       case 'break':
         push(state, { id: node.succ[0], path: nextPath })
         break
-      case 'goto':
-        if (node.unknown) {
+      case 'goto': {
+        const unknown = node.unknown as { reason: string } | null
+        if (unknown) {
           result.complete = false
-          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: node.unknown.reason })
+          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: unknown.reason })
           break
         }
         push(state, { id: node.succ[0], path: nextPath })
         break
+      }
       case 'gosub': {
         const frames = [...state.frames, { sceneKey: state.sceneKey, id: node.succ[1] ?? null }]
         push(state, { id: node.succ[0], frames, path: nextPath })
         break
       }
       case 'jump': {
-        if (node.unknown) {
+        const unknown = node.unknown as { reason: string } | null
+        if (unknown) {
           result.complete = false
-          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: node.unknown.reason })
+          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: unknown.reason })
+          break
+        }
+        if (!node.scene) {
+          result.complete = false
+          result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: 'unresolved-jump-target' })
           break
         }
         const entry = labelEntry(model, node.scene, node.label || 'IN')
         if (entry.id == null) {
           result.complete = false
-          result.gaps.push({ sceneKey: node.scene, line: null, reason: entry.reason })
+          result.gaps.push({ sceneKey: node.scene, line: null, reason: entry.reason ?? 'label-missing' })
           break
         }
         push(state, { sceneKey: node.scene, id: entry.id, frames: [], path: nextPath })
         break
       }
       case 'farcall': {
-        const target = model.scenes.get(node.scene)
-        const entry = target?.cfg ? (target.cfg.labels.get(node.label) ?? (node.label === 'Z00' ? target.cfg.entryId : null)) : null
+        const scene = node.scene ?? state.sceneKey
+        const target = model.scenes.get(scene)
+        const entry = target?.cfg
+          ? (target.cfg.labels.get(node.label ?? '') ?? (node.label === 'Z00' ? target.cfg.entryId : null))
+          : null
         if (entry == null) {
           result.complete = false
-          result.gaps.push({ sceneKey: node.scene, line: null, reason: 'farcall-entry-missing' })
+          result.gaps.push({ sceneKey: scene, line: null, reason: 'farcall-entry-missing' })
           break
         }
         const frames = [...state.frames, { sceneKey: state.sceneKey, id: node.succ[0] ?? null }]
-        push(state, { sceneKey: node.scene, id: entry, frames, path: nextPath })
+        push(state, { sceneKey: scene, id: entry, frames, path: nextPath })
         break
       }
       case 'return': {
@@ -1125,7 +1228,7 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
           break
         }
         for (const site of sites) {
-          if (state.externalReturns + 1 > maxExternalReturns) {
+          if ((state.externalReturns ?? 0) + 1 > maxExternalReturns) {
             result.budgetExceeded = true
             result.complete = false
             break
@@ -1136,7 +1239,7 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
             id: site.id,
             frames: [],
             path: nextPath,
-            externalReturns: state.externalReturns + 1,
+            externalReturns: (state.externalReturns ?? 0) + 1,
           })
         }
         break
@@ -1166,7 +1269,13 @@ export function findGuardEvidence(model, sceneKey, startId, options = {}) {
   return result
 }
 
-export function proveEdgeFeasible(model, sceneKey, startId, target, options = {}) {
+export function proveEdgeFeasible(
+  model: GuideModel,
+  sceneKey: string,
+  startId: number | null,
+  target: { sceneKey: string; line: number },
+  options: ExploreOptions = {},
+): EdgeProof {
   const result = exploreSuccessors(model, sceneKey, startId, {
     ...options,
     stopAtMenu: true,

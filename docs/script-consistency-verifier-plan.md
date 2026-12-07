@@ -2,10 +2,10 @@
 
 ## 1. Goal and Scope
 
-Build a **read-only, deterministic, zero-LLM local verifier** (`scripts/verify-script-consistency.mjs`) that checks structural consistency between the canonical guidebook data (`data/sections/**/*.json`, `data/menus/pages/*.json`) and the extracted Siglus `.ss` scripts from **Steam Build `6751983` (Depot `324163`)**.
+Build a **read-only, deterministic, zero-LLM local verifier** (`scripts/verify-script-consistency.ts`) that checks structural consistency between the canonical guidebook data (`data/sections/**/*.json`, `data/menus/pages/*.json`) and the extracted Siglus `.ss` scripts from **Steam Build `6751983` (Depot `324163`)**.
 
 ### Core Principles
-- **Read-only & local-only**: Reads extracted `.ss` files from a local path supplied via `CLANNAD_SS_DIR` (or `--ss-dir`). Never writes to `data/`, never commits extracted game text, and does not modify existing CI or `scripts/validate.mjs`.
+- **Read-only & local-only**: Reads extracted `.ss` files from a local path supplied via `CLANNAD_SS_DIR` (or `--ss-dir`). Never writes to `data/`, never commits extracted game text, and does not modify existing CI or `scripts/validate.ts`.
 - **Soundness over guesswork**: A hard `ERROR` is emitted **only** when the parser and CFG traversal fully understood every relevant construct along the checked paths. Unparsed instructions, unresolved calls/returns, unmapped intervening menus, or traversal budget exhaustion are reported explicitly as `EVIDENCE_GAP`, never as false `ERROR`s.
 - **Evidence-first**: Leverage the existing menu witnesses already in `data/menus/pages/*.json` rather than heuristic title matching.
 - **Smallest useful first pass**: Defer CI fingerprint snapshots, global Def-Use analysis, and allowlist machinery until Phase 1 findings against Build `6751983` demonstrate a concrete need.
@@ -49,9 +49,9 @@ flowchart LR
 ```
 
 ### Planned Modules (Phase 1)
-- `scripts/siglus/parse-ss.mjs`: Line-preserving parser for the proven Siglus `.ss` control-flow and menu subset.
-- `scripts/siglus/build-cfg.mjs`: Intra-scene and cross-scene CFG builder that explicitly tags unsupported instructions and unresolved jumps/calls instead of silently dropping them.
-- `scripts/verify-script-consistency.mjs`: Minimal read-only CLI that loads `data/` + `.ss`, runs the checks, and emits a terminal summary plus optional JSON report.
+- `scripts/siglus/parse-ss.ts`: Line-preserving parser for the proven Siglus `.ss` control-flow and menu subset.
+- `scripts/siglus/build-cfg.ts`: Intra-scene and cross-scene CFG builder that explicitly tags unsupported instructions and unresolved jumps/calls instead of silently dropping them.
+- `scripts/verify-script-consistency.ts`: Minimal read-only CLI that loads `data/` + `.ss`, runs the checks, and emits a terminal summary plus optional JSON report.
 
 ---
 
@@ -126,16 +126,16 @@ Because a shared destination `seenXXXX` or `#LABEL` can still branch on differen
 
 ```bash
 # Run against local extracted Build 6751983 scripts
-node scripts/verify-script-consistency.mjs --ss-dir "C:/path/to/extracted"
+node scripts/verify-script-consistency.ts --ss-dir "C:/path/to/extracted"
 
 # Filter to a single section while iterating
-node scripts/verify-script-consistency.mjs --ss-dir "C:/path/to/extracted" --section fuuko/43
+node scripts/verify-script-consistency.ts --ss-dir "C:/path/to/extracted" --section fuuko/43
 
 # Write machine-readable report to tmp/ (untracked)
-node scripts/verify-script-consistency.mjs --ss-dir "C:/path/to/extracted" --json tmp/script-consistency.json
+node scripts/verify-script-consistency.ts --ss-dir "C:/path/to/extracted" --json tmp/script-consistency.json
 
 # Run self-contained synthetic fixture suite (no game files required)
-node scripts/verify-script-consistency.mjs --test
+node scripts/verify-script-consistency.ts --test
 ```
 
 Exit codes:
@@ -165,9 +165,9 @@ All automated verifier tests use small synthetic `.ss` scripts and synthetic min
    - Two separate `quit` nodes pointing to the same destination emit `WARN: POTENTIAL_DUPLICATE_ENDING`.
 
 ### 7.2 Phase 1 Acceptance Criteria
-1. All 5 synthetic fixture scenarios pass deterministically via `node scripts/verify-script-consistency.mjs --test` with zero dependency on `CLANNAD_SS_DIR`.
+1. All 5 synthetic fixture scenarios pass deterministically via `node scripts/verify-script-consistency.ts --test` with zero dependency on `CLANNAD_SS_DIR`.
 2. Running against local Build `6751983` (`CLANNAD_SS_DIR`) completes cleanly without crashing, reports exact witness coverage across all 301 `live-choice` menus (and their variants) with explicit reasons for every unmatched instance, and keeps all 47 `historical-reference` and 45 `historical-choice` menus out of the live direct-edge rule.
-3. Zero extracted game text is written into tracked repository files; `data/`, `guidebook/`, `scripts/validate.mjs`, and CI remain untouched by the verifier itself.
+3. Zero extracted game text is written into tracked repository files; `data/`, `guidebook/`, `scripts/validate.ts`, and CI remain untouched by the verifier itself.
 4. Any follow-up expansion (CI fingerprint snapshots, global Def-Use, allowlist file) is decided only after reviewing the real Phase 1 baseline report.
 
 ## Phase 1 Baseline

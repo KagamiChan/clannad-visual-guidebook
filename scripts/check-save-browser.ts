@@ -2,7 +2,7 @@
 // Browser checks for the local save import, orb counter and chart conditions.
 //
 //   pnpm build
-//   CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save-browser.mjs
+//   CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save-browser.ts
 //
 // The real sample path is optional. Synthetic and invalid-input checks always
 // run. No save bytes are written to the repository.
@@ -10,30 +10,45 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
+import type { Browser, Locator, Page } from 'playwright-chromium'
 import {
   countOrbs,
   describeSave,
   parseSaveBuffer,
 } from '../web/src/save.ts'
-import { syntheticGlobal } from './save-fixture.mjs'
-import { startLocalWorker } from './local-worker.mjs'
+import type { SaveReport } from '../web/src/save.ts'
+import { syntheticGlobal } from './save-fixture.ts'
+import { startLocalWorker } from './local-worker.ts'
+import type { LocalWorker } from './siglus/types.ts'
 
-const LANGS = [
+declare global {
+  interface Window {
+    __arrayBufferCalls: number
+  }
+}
+
+interface Language {
+  code: string
+  orbLabel: string
+  met: string
+}
+
+const LANGS: Language[] = [
   { code: 'zh-CN', orbLabel: '当前光玉数', met: '游玩进度已确认' },
   { code: 'en', orbLabel: 'Current orbs of light', met: 'Confirmed by your progress' },
   { code: 'ja', orbLabel: '現在の光の玉数', met: 'プレイ記録で確認済み' },
 ]
 const FULL_ORBS = Array.from({ length: 13 }, (_, index) => '光玉 ' + (index + 1))
 
-function isSubset(required, actual) {
+function isSubset(required: readonly string[], actual: readonly string[]): boolean {
   return required.every((key) => actual.includes(key))
 }
 
-async function readProgress(page) {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress') || '[]'))
+async function readProgress(page: Page): Promise<string[]> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress') || '[]') as string[])
 }
 
-async function seedProgress(page, keys) {
+async function seedProgress(page: Page, keys: string[]): Promise<void> {
   await page.evaluate((value) => {
     sessionStorage.setItem('__progress_seed', JSON.stringify(value))
   }, keys)
@@ -44,26 +59,33 @@ async function seedProgress(page, keys) {
   }, keys)
 }
 
-async function openProgress(page) {
+async function openProgress(page: Page): Promise<void> {
   if ((await page.locator('.drawer .orb-count input').count()) === 0) {
     await page.locator('.progress-btn').click()
   }
   await page.locator('.drawer .orb-count input').waitFor()
 }
 
-async function closeDrawer(page) {
+async function closeDrawer(page: Page): Promise<void> {
   const close = page.locator('.drawer .close')
   if (await close.count()) await close.click()
 }
 
-async function waitOrbValue(page, value) {
+async function waitOrbValue(page: Page, value: number): Promise<void> {
   await page.waitForFunction(
-    (expected) => document.querySelector('.orb-count input')?.value === String(expected),
+    (expected) => document.querySelector<HTMLInputElement>('.orb-count input')?.value === String(expected),
     value,
   )
 }
 
-async function gotoSection(page, baseUrl, sectionId, lang, orbs, node = '') {
+async function gotoSection(
+  page: Page,
+  baseUrl: string,
+  sectionId: string,
+  lang: Language,
+  orbs: number,
+  node = '',
+): Promise<void> {
   await page.goto(baseUrl + '/guide/' + sectionId + (node ? '?node=' + node : ''), {
     waitUntil: 'load',
   })
@@ -78,7 +100,12 @@ async function gotoSection(page, baseUrl, sectionId, lang, orbs, node = '') {
   await closeDrawer(page)
 }
 
-async function assertNodeMet(page, nodeId, expected, metLabel) {
+async function assertNodeMet(
+  page: Page,
+  nodeId: string,
+  expected: boolean,
+  metLabel: string,
+): Promise<void> {
   const node = page.locator(`.node[data-node="${nodeId}"]`)
   await node.waitFor()
   await page.waitForFunction(
@@ -97,7 +124,7 @@ async function assertNodeMet(page, nodeId, expected, metLabel) {
   }
 }
 
-async function assertFacts(result, report) {
+async function assertFacts(result: Locator, report: SaveReport): Promise<void> {
   for (const fact of report.facts) {
     assert.equal(
       await result.locator(`[data-fact="${fact.key}"]`).getAttribute('data-value'),
@@ -107,7 +134,7 @@ async function assertFacts(result, report) {
   }
 }
 
-async function instrumentArrayBuffer(page) {
+async function instrumentArrayBuffer(page: Page): Promise<void> {
   await page.evaluate(() => {
     const original = File.prototype.arrayBuffer
     window.__arrayBufferCalls = 0
@@ -118,8 +145,8 @@ async function instrumentArrayBuffer(page) {
   })
 }
 
-let worker
-let browser
+let worker: LocalWorker | undefined
+let browser: Browser | undefined
 try {
   worker = await startLocalWorker()
   const ssr = await fetch(worker.baseUrl + '/guide/after-story/main', {
@@ -141,8 +168,8 @@ try {
     }
   })
   const page = await context.newPage()
-  const errors = []
-  page.on('pageerror', (error) => errors.push(error.message))
+  const errors: string[] = []
+  page.on('pageerror', (error: Error) => errors.push(error.message))
 
   await page.goto(worker.baseUrl + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()

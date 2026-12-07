@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Browser-side chart regression checks against the built Workers app.
 //
-//   node scripts/check-chart.mjs           # all sections x 3 locales x desktop/mobile
-//   node scripts/check-chart.mjs --quick   # representative sections only
-//   node scripts/check-chart.mjs http://127.0.0.1:4321  # use an existing preview
+//   node scripts/check-chart.ts           # all sections x 3 locales x desktop/mobile
+//   node scripts/check-chart.ts --quick   # representative sections only
+//   node scripts/check-chart.ts http://127.0.0.1:4321  # use an existing preview
 //
 // For every run it reads the rendered DOM and verifies card/edge geometry,
 // canonical source/menu order, text containment and minimap interaction
@@ -12,12 +12,24 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
-import { startLocalWorker } from './local-worker.mjs'
+import type { Browser } from 'playwright-chromium'
+import { startLocalWorker } from './local-worker.ts'
+import type { LocalWorker } from './siglus/types.ts'
+
+interface ChartCheckResult {
+  error?: string
+  engine?: string | null
+  cardCount?: number
+  edgeCount?: number
+  layerCount?: number
+  issues?: Array<{ kind: string; detail: string }>
+}
 
 const ROOT = process.cwd()
 const quick = process.argv.includes('--quick')
-const externalUrl = process.argv
-  .find((argument) => argument.startsWith('http://') || argument.startsWith('https://'))
+const externalUrl = process.argv.find(
+  (argument) => argument.startsWith('http://') || argument.startsWith('https://'),
+)
 const namedSections = [
   'public/7',
   'public/10',
@@ -30,9 +42,9 @@ const namedSections = [
   'nagisa/51',
   'after-story/62',
 ]
-function allSections() {
+function allSections(): string[] {
   const root = path.join(ROOT, 'data/sections')
-  const out = []
+  const out: string[] = []
   for (const route of fs.readdirSync(root)) {
     const dir = path.join(root, route)
     if (!fs.statSync(dir).isDirectory()) continue
@@ -44,40 +56,72 @@ function allSections() {
 }
 const sections = quick ? namedSections : allSections()
 
-const menuOrders = []
+const menuOrders: Array<{
+  parentId: string
+  choices: Array<{ nodeId: string; index: number }>
+}> = []
 const menuRoot = path.join(ROOT, 'data/menus/pages')
 for (const file of fs.readdirSync(menuRoot)) {
   if (!file.endsWith('.json')) continue
-  const page = JSON.parse(fs.readFileSync(path.join(menuRoot, file), 'utf8'))
+  const page = JSON.parse(fs.readFileSync(path.join(menuRoot, file), 'utf8')) as {
+    menus?: Array<{
+      role?: string
+      parentId: string
+      choices?: Array<{ nodeId?: string | null; index?: number }>
+    }>
+  }
   for (const menu of page.menus ?? []) {
     if (menu.role !== 'live-choice') continue
     const choices = (menu.choices ?? [])
       .filter((choice) => choice.nodeId && typeof choice.index === 'number')
-      .map((choice) => ({ nodeId: choice.nodeId, index: choice.index }))
+      .map((choice) => ({ nodeId: choice.nodeId as string, index: choice.index as number }))
     if (choices.length >= 2) menuOrders.push({ parentId: menu.parentId, choices })
   }
 }
 
 const langs = ['zh-CN', 'en', 'ja']
-const viewports = [
+const viewports: Array<{ name: string; width: number; height: number; touch: boolean }> = [
   { name: 'desktop', width: 1440, height: 900, touch: false },
   { name: 'mobile', width: 390, height: 844, touch: true },
 ]
-const problems = []
-const fail = (section, lang, viewport, kind, detail) =>
+const problems: Array<{
+  section: string
+  lang: string
+  viewport: string
+  kind: string
+  detail: string
+}> = []
+const fail = (
+  section: string,
+  lang: string,
+  viewport: string,
+  kind: string,
+  detail: string,
+): void => {
   problems.push({ section, lang, viewport, kind, detail })
+}
 
-let worker
-let browser
+let worker: LocalWorker | undefined
+let browser: Browser | undefined
 try {
-  let baseUrl = externalUrl
+  let baseUrl: string = externalUrl || ''
   if (!baseUrl) {
     worker = await startLocalWorker()
     baseUrl = worker.baseUrl
   }
 
   browser = await chromium.launch()
-  const results = []
+  const results: Array<{
+    section: string
+    lang: string
+    viewport: string
+    cards: number | undefined
+    edges: number | undefined
+    layers: number | undefined
+    issues: number
+    minimapMoved: boolean
+    ms: number
+  }> = []
   let dragChecked = false
 
   for (const viewport of viewports) {
@@ -100,7 +144,7 @@ try {
         localStorage.removeItem('clannad:layout')
       })
       const page = await context.newPage()
-      page.on('pageerror', (error) => fail('*', lang, viewport.name, 'pageerror', String(error)))
+      page.on('pageerror', (error: Error) => fail('*', lang, viewport.name, 'pageerror', String(error)))
 
       for (const section of sections) {
         const started = Date.now()
@@ -112,10 +156,10 @@ try {
         const sectionEdges = JSON.parse(
           fs.readFileSync(path.join(ROOT, 'data/sections', section + '.json'), 'utf8'),
         ).edges
-        const check = await page.evaluate(({ menuOrders, sectionEdges }) => {
+        const check = (await page.evaluate(({ menuOrders, sectionEdges }) => {
           const canvas = document.querySelector('.canvas')
           if (!canvas) return { error: 'no canvas' }
-          const cards = [...document.querySelectorAll('.node')].map((element) => ({
+          const cards = [...document.querySelectorAll<HTMLElement>('.node')].map((element) => ({
             id: element.getAttribute('data-node') || '',
             x: element.offsetLeft,
             y: element.offsetTop,
@@ -253,18 +297,18 @@ try {
           // Match the geometry invariant: only siblings sharing the exact same
           // parent set on the same layer must keep canonical order. The
           // parent-barycenter pass may reorder unrelated subtrees in a layer.
-          const layerKeys = new Set()
-          const parentsByNode = new Map()
+          const layerKeys = new Set<string>()
+          const parentsByNode = new Map<string, string[]>()
           for (const edge of sectionEdges) {
             const list = parentsByNode.get(edge.to) ?? []
             if (!list.includes(edge.from)) list.push(edge.from)
             parentsByNode.set(edge.to, list)
           }
-          const bySiblingGroup = new Map()
+          const bySiblingGroup = new Map<string, typeof cards>()
           for (const card of cards) {
             if (card.label) continue
             layerKeys.add(card.component + ':' + card.layer)
-            const pars = [...(parentsByNode.get(card.id) ?? [])].sort().join(',')
+            const pars = ([...(parentsByNode.get(card.id) ?? [])] as string[]).sort().join(',')
             if (!pars) continue
             const key = card.component + ':' + card.layer + ':' + pars
             const list = bySiblingGroup.get(key) ?? []
@@ -272,7 +316,7 @@ try {
             bySiblingGroup.set(key, list)
           }
           for (const [key, list] of bySiblingGroup) {
-            list.sort((a, b) => a.x - b.x)
+            list.sort((a: (typeof cards)[number], b: (typeof cards)[number]) => a.x - b.x)
             for (let index = 1; index < list.length; index += 1) {
               if (list[index].order < list[index - 1].order)
                 issues.push({
@@ -287,14 +331,18 @@ try {
           for (const menu of menuOrders) {
             if (!byId.has(menu.parentId)) continue
             if (menu.choices.some((choice) => !byId.has(choice.nodeId))) continue
-            const members = menu.choices.map((choice) => byId.get(choice.nodeId))
-            const first = members[0]
-            if (members.some((member) => member.component !== first.component || member.layer !== first.layer))
+            const members = menu.choices.map((choice) => byId.get(choice.nodeId)!)
+            const first = members[0]!
+            if (
+              members.some(
+                (member) => member.component !== first.component || member.layer !== first.layer,
+              )
+            )
               continue
             const sorted = [...menu.choices].sort((a, b) => a.index - b.index)
             for (let index = 1; index < sorted.length; index += 1) {
-              const previous = byId.get(sorted[index - 1].nodeId)
-              const current = byId.get(sorted[index].nodeId)
+              const previous = byId.get(sorted[index - 1]!.nodeId)!
+              const current = byId.get(sorted[index]!.nodeId)!
               if (current.x <= previous.x - 0.5)
                 issues.push({
                   kind: 'official-menu-order',
@@ -314,7 +362,7 @@ try {
             layerCount: layerKeys.size,
             issues,
           }
-        }, { menuOrders, sectionEdges })
+        }, { menuOrders, sectionEdges })) as ChartCheckResult
 
         if (check.error) fail(section, lang, viewport.name, 'dom', check.error)
         for (const issue of check.issues || [])
@@ -324,7 +372,7 @@ try {
         await minimap.waitFor({ timeout: 5000 })
         const minimapBox = await minimap.boundingBox()
         const viewportLocator = page.locator('.viewport')
-        const scrollOf = () =>
+        const scrollOf = (): Promise<{ left: number; top: number }> =>
           viewportLocator.evaluate((element) => ({
             left: element.scrollLeft,
             top: element.scrollTop,
@@ -345,7 +393,7 @@ try {
           }))
           // Tap the quadrant opposite the current view: a fixed corner can map
           // back to the current clamped scroll position on short/wide boards.
-          const fraction = (position, max) =>
+          const fraction = (position: number, max: number): number =>
             max <= 1 ? 0.5 : position > max / 2 ? 0.18 : 0.82
           const x = minimapBox.x + minimapBox.width * fraction(before.left, room.left)
           const y = minimapBox.y + minimapBox.height * fraction(before.top, room.top)
@@ -413,7 +461,7 @@ try {
     sections: sections.length,
     runs: results.length,
     problems: problems.length,
-    byKind: problems.reduce((map, problem) => {
+    byKind: problems.reduce<Record<string, number>>((map, problem) => {
       map[problem.kind] = (map[problem.kind] || 0) + 1
       return map
     }, {}),

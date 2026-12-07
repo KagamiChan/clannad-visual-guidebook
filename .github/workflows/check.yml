@@ -28,8 +28,8 @@ jobs:
       # that exit code; crashes, invalid IR (exit 2), stale/missing reports and
       # --test failures still fail.
       - name: Verify guide against committed IR (Phase 2 baseline report)
-        run: node scripts/check-verifier-baseline.mjs tmp/ir-consistency-report.json
-      - run: node scripts/verify-script-consistency.mjs --test
+        run: node scripts/check-verifier-baseline.ts tmp/ir-consistency-report.json
+      - run: node scripts/verify-script-consistency.ts --test
       # Worker-preview suites run one at a time because they share Vite's
       # preview state.
       - run: pnpm check:http

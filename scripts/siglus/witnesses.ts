@@ -10,7 +10,9 @@
 //   false path continues and ends with JUMP(seen6802)
 // The guide represents the two outcomes as p67_box_2_0 / p67_box_2_1.
 
-export const CONDITION_WITNESSES = [
+import type { ConditionWitness, OutcomePilot } from './types.ts'
+
+export const CONDITION_WITNESSES: ConditionWitness[] = [
   {
     sectionId: 'after-story/62',
     nodeId: 'p67_box_1_0',
@@ -27,7 +29,7 @@ export const CONDITION_WITNESSES = [
 // seen1503.ss writes three mutually exclusive teacher-role flags at lines
 // 1094/1170/1371 and consumes them at 1475/1485/1503. Each entry below follows
 // a live guide choice to the write and checks that the same variable is read.
-export const OUTCOME_PILOT = {
+export const OUTCOME_PILOT: OutcomePilot = {
   id: 'p47-teacher-roles',
   sectionId: 'events/47',
   scene: 'seen1503.ss',

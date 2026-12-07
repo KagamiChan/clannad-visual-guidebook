@@ -14,32 +14,56 @@ import {
   buildSymbolTable,
   classifyEntries,
   parseInc,
-} from './parse-inc.mjs'
-import { parseExpression } from './parse-expr.mjs'
-import { parseSceneIr } from './parse-ss-ir.mjs'
-import { reduceScenes } from './reduce-ir.mjs'
+} from './parse-inc.ts'
+import { parseExpression } from './parse-expr.ts'
+import { parseSceneIr } from './parse-ss-ir.ts'
+import { reduceScenes } from './reduce-ir.ts'
 import {
   DEFAULT_IR,
   DEFAULT_SCHEMA,
   loadSchema,
   validateIrAgainstSchema,
-} from './schema-validate.mjs'
+} from './schema-validate.ts'
+import type {
+  CompileInput,
+  ExprAst,
+  FixtureCase,
+  FixtureContext,
+  IrSuiteOptions,
+  IrSuiteResult,
+  LogicBody,
+  LogicFlowNode,
+  LogicLabelNode,
+  LogicNode,
+  LogicWhileNode,
+  MenuKind,
+  RawIrBody,
+  RawIrDocument,
+  RawIrIf,
+  RawIrOpaque,
+  RawIrStatement,
+  RegisterExpr,
+  SchemaDocument,
+} from './types.ts'
 
-function reg(scope, slot) {
+function reg(scope: string, slot: number): RegisterExpr {
   return { op: 'reg', scope, slot }
 }
 
-function lit(value) {
+function lit(value: number): ExprAst {
   return { op: 'lit', value }
 }
 
-function assign(scope, slot, expr, line = 1) {
+function assign(scope: string, slot: number, expr: ExprAst, line = 1): LogicNode {
   return { op: 'assign', line, reg: { scope, slot }, assignOp: '=', expr }
 }
 
-function walkTuples(body, visit) {
-  const all = []
-  const walk = (nodes) => {
+function walkTuples(
+  body: RawIrBody,
+  visit?: (statement: RawIrStatement) => void,
+): RawIrStatement[] {
+  const all: RawIrStatement[] = []
+  const walk = (nodes: RawIrBody): void => {
     for (const statement of nodes) {
       all.push(statement)
       visit?.(statement)
@@ -58,11 +82,11 @@ function walkTuples(body, visit) {
   return all
 }
 
-function digest(serials) {
+function digest(serials: number[]): string {
   return crypto.createHash('sha256').update(serials.join(',')).digest('hex').slice(0, 8)
 }
 
-export function buildFixture() {
+export function buildFixture(): CompileInput {
   const sys = `#DEFINE ＠flag F[0001]
 #DEFINE ＠other G[0002]
 #DEFINE ＠base 10
@@ -135,12 +159,12 @@ RETURN
   }
 }
 
-function runCase(name, fn) {
-  const failures = []
-  const check = (condition, message) => {
+function runCase(name: string, fn: (context: FixtureContext) => void): FixtureCase {
+  const failures: string[] = []
+  const check = (condition: unknown, message: string): void => {
     if (!condition) failures.push(message)
   }
-  const equal = (actual, expected, message) => {
+  const equal = (actual: unknown, expected: unknown, message: string): void => {
     const a = JSON.stringify(actual)
     const b = JSON.stringify(expected)
     if (a !== b) failures.push(`${message} (got ${a}, want ${b})`)
@@ -148,7 +172,7 @@ function runCase(name, fn) {
   try {
     fn({ check, equal })
   } catch (error) {
-    failures.push(`threw: ${error.message}`)
+    failures.push(`threw: ${error instanceof Error ? error.message : String(error)}`)
   }
   return { name, failures }
 }
@@ -159,8 +183,8 @@ export async function runIrSuite({
   checkIrDomain,
   serializeIr,
   checkSerializedIr,
-}) {
-  const cases = []
+}: IrSuiteOptions): Promise<IrSuiteResult> {
+  const cases: FixtureCase[] = []
 
   cases.push(
     runCase('parse-inc symbol table and macro classification', ({ check, equal }) => {
@@ -229,7 +253,9 @@ export async function runIrSuite({
       check(flat.some((statement) => statement[0] === 'label' && statement[2] === 'Z00'), 'FARCALL entry label retained')
       check(flat.some((statement) => statement[0] === 'jump' && statement[2] === '1234' && statement[3] === 0), 'jump retained with entry 0')
       check(flat.some((statement) => statement[0] === 'farcall' && statement[2] === '5678' && statement[3] === 3), 'farcall retained')
-      const inlineGuard = flat.find((statement) => statement[0] === 'if' && statement[1] === 24)
+      const inlineGuard = flat.find(
+        (statement) => statement[0] === 'if' && statement[1] === 24,
+      ) as RawIrIf | undefined
       check(Boolean(inlineGuard), 'inline IF retained as a guard')
       if (inlineGuard) {
         check(
@@ -247,7 +273,7 @@ export async function runIrSuite({
 
   cases.push(
     runCase('global dead-write elimination across scenes', ({ check }) => {
-      const bodies = {
+      const bodies: Record<string, LogicBody> = {
         a: [
           assign('F', 2, lit(1), 10),
           assign('F', 3, lit(1), 11),
@@ -263,8 +289,8 @@ export async function runIrSuite({
         ],
       }
       const reduced = reduceScenes(bodies)
-      const flat = []
-      const walk = (body) => {
+      const flat: LogicNode[] = []
+      const walk = (body: LogicBody): void => {
         for (const node of body) {
           flat.push(node)
           if (node.op === 'if') for (const arm of node.arms) walk(arm.body)
@@ -352,7 +378,7 @@ RETURN
       const whileNode = ir.body.find((node) => node.op === 'while')
       check(Boolean(whileNode), 'while node retained')
       if (whileNode) {
-        const hasBreak = (body) =>
+        const hasBreak = (body: LogicBody): boolean =>
           body.some(
             (node) =>
               node.op === 'break' ||
@@ -363,7 +389,7 @@ RETURN
       }
       const forInit = ir.body.find((node) => node.op === 'assign' && node.reg.slot === 2)
       check(Boolean(forInit), 'FOR initializer kept as an assignment')
-      const forLoop = ir.body.find((node) => node.op === 'while' && node.line === 5)
+      const forLoop = ir.body.find((node) => node.op === 'while' && node.line === 5) as LogicWhileNode | undefined
       check(Boolean(forLoop), 'FOR lowered to WHILE')
       if (forLoop) {
         check(
@@ -371,8 +397,8 @@ RETURN
           'FOR step appended to the loop body',
         )
       }
-      const gosub = ir.body.find((node) => node.op === 'gosub')
-      const label = ir.body.find((node) => node.op === 'label')
+      const gosub = ir.body.find((node) => node.op === 'gosub') as LogicFlowNode | undefined
+      const label = ir.body.find((node) => node.op === 'label') as LogicLabelNode | undefined
       check(gosub?.label === 'TARGET', 'gosub label upper-cased')
       check(label?.name === 'TARGET', 'label upper-cased')
       const reduced = reduceScenes({ s: [{ op: 'while', line: 1, cond: lit(1), body: [] }] })
@@ -420,13 +446,15 @@ RETURN
       const ir = compile(fixture)
       const body = ir.scenes['2222']
       const flat = walkTuples(body)
-      const writes = (slot) =>
+      const writes = (slot: number): RawIrStatement[] =>
         flat.filter((statement) => statement[0] === 'assign' && statement[2] === `F${slot}`)
       check(writes(2).length === 1, 'role A write survives narration-only branches')
       check(writes(3).length === 1, 'role B write survives narration-only branches')
       const terminal = flat.find((statement) => statement[0] === 'return')
       equal(terminal?.[1], 19, 'both arms share one RETURN')
-      const guard = flat.find((statement) => statement[0] === 'if' && statement[1] === 8)
+      const guard = flat.find(
+        (statement) => statement[0] === 'if' && statement[1] === 8,
+      ) as RawIrIf | undefined
       check(Boolean(guard), 'outcome guard survives')
       if (!guard) return
       equal(guard[2].length, 2, 'two outcome arms')
@@ -444,8 +472,10 @@ RETURN
         { line: 9, endLine: 10, firstSerial: 20000020, lastSerial: 20000021, count: 2 },
         'consecutive message serials collapse to a compact span',
       )
-      const cueTargets = (arm) =>
-        arm.filter((statement) => statement[0] === 'opaque').map((statement) => `${statement[1]}:${statement[2]}`)
+      const cueTargets = (arm: RawIrBody): string[] =>
+        arm
+          .filter((statement) => statement[0] === 'opaque')
+          .map((statement) => `${statement[1]}:${statement[2]}`)
       equal(cueTargets(armA), [], 'pure @BC CG visuals are erased, not boundaries')
       equal(
         cueTargets(armB),
@@ -501,19 +531,20 @@ RETURN
       const flat = walkTuples(body)
       const guards = flat.filter((statement) => statement[0] === 'if')
       equal(guards.map((statement) => statement[1]), [2, 10], 'both evening guards survive their presentation-only arms')
-      const firstGuard = guards[0]
-      const secondGuard = guards[1]
+      const firstGuard = guards[0] as RawIrIf | undefined
+      const secondGuard = guards[1] as RawIrIf | undefined
       equal(firstGuard?.[2].map((arm) => arm[0]), [2, 6], 'evening guard keeps ordered arms')
-      const backgrounds = (arm) => arm.filter((statement) => statement[0] === 'bg')
-      const armA = backgrounds(firstGuard[2][0][2])
-      const armB = backgrounds(firstGuard[2][1][2])
+      const backgrounds = (arm: RawIrBody): RawIrStatement[] =>
+        arm.filter((statement) => statement[0] === 'bg')
+      const armA = backgrounds(firstGuard?.[2][0]?.[2] ?? [])
+      const armB = backgrounds(firstGuard?.[2][1]?.[2] ?? [])
       equal(armA.length, 1, 'first arm keeps one background observation')
       equal(armB.length, 1, 'second arm keeps one background observation')
       equal(armA[0]?.[1], 3, 'BG010 stays at its source line')
       equal(armB[0]?.[1], 7, 'bg010 stays at its source line')
-      check(/^[0-9a-f]{8}$/.test(armA[0]?.[2] || ''), 'asset ID is opaque and stable-shaped')
+      check(/^[0-9a-f]{8}$/.test(String(armA[0]?.[2] ?? '')), 'asset ID is opaque and stable-shaped')
       equal(armA[0]?.[2], armB[0]?.[2], 'case-insensitive background names are equivalent')
-      const odd = backgrounds(secondGuard[2][0][2])
+      const odd = backgrounds(secondGuard?.[2][0]?.[2] ?? [])
       equal(odd[0]?.[1], 11, 'BG010Y stays at its source line')
       check(odd[0]?.[2] !== armA[0]?.[2], 'BG010Y is a different background asset')
       const topLevel = flat.filter((statement) => statement[0] === 'bg' && statement[1] === 13)
@@ -577,7 +608,7 @@ RETURN
         ['nar'],
         'dead write between narrative spans is removed and the spans coalesce',
       )
-      equal(reduced.s[0].serials, [1, 3, 4], 'post-reduction serial list is complete')
+      equal(reduced.s[0]?.op === 'nar' ? reduced.s[0].serials : null, [1, 3, 4], 'post-reduction serial list is complete')
     }),
   )
 
@@ -620,7 +651,9 @@ RETURN
       check(flat.some((statement) => statement[0] === 'farcall' && statement[2] === '9070' && statement[3] === 1), 'fuko event keeps its scene call')
       check(flat.some((statement) => statement[0] === 'while' && statement[1] === 4), 'FOR lowered to WHILE')
       check(flat.some((statement) => statement[0] === 'opaque' && statement[2] === 'dynamic-jump'), 'dynamic JUMP is explicit opaque')
-      const gosub = flat.find((statement) => statement[0] === 'opaque' && statement[2] === 'dynamic-gosub')
+      const gosub = flat.find(
+        (statement) => statement[0] === 'opaque' && statement[2] === 'dynamic-gosub',
+      ) as RawIrOpaque | undefined
       check(Boolean(gosub), 'dynamic GOSUB is explicit opaque')
       equal(gosub?.[3]?.reads, ['K0'], 'dynamic GOSUB reads are preserved')
       equal(gosub?.[3]?.writes, ['L12'], 'dynamic GOSUB write is preserved')
@@ -661,7 +694,9 @@ RETURN
       check(flat.some((statement) => statement[0] === 'opaque' && statement[2] === 'animation-loop'), 'FOR animation loop has an explicit boundary')
       check(flat.some((statement) => statement[0] === 'opaque' && statement[2] === 'interaction-loop'), 'input-polling loop has an explicit boundary')
       check(flat.some((statement) => statement[0] === 'opaque' && statement[2] === 'input-wait'), 'wait_key is an explicit input wait')
-      const dialog = flat.find((statement) => statement[0] === 'opaque' && statement[2] === 'interactive-dialog')
+      const dialog = flat.find(
+        (statement) => statement[0] === 'opaque' && statement[2] === 'interactive-dialog',
+      ) as RawIrOpaque | undefined
       check(Boolean(dialog), 'save dialog is an explicit interaction boundary')
       equal(dialog?.[3]?.writes, ['F1140'], 'dialog result write is truthful')
       check(flat.some((statement) => statement[0] === 'while' && statement[1] === 2), 'FOR control is preserved')
@@ -695,10 +730,14 @@ RETURN
       }
       const tupleIr = compile(fixture)
       const tuples = tupleIr.scenes['0002']
-      const firstIf = tuples.find((statement) => statement[0] === 'if' && statement[1] === 2)
+      const firstIf = tuples.find(
+        (statement) => statement[0] === 'if' && statement[1] === 2,
+      ) as RawIrIf | undefined
       check(Boolean(firstIf), 'same-line brace-less IF retained')
       equal(firstIf?.[2][0][2], [['assign', 2, 'F1', '=', 2]], 'same-line body is the only arm statement')
-      const secondIf = tuples.find((statement) => statement[0] === 'if' && statement[1] === 4)
+      const secondIf = tuples.find(
+        (statement) => statement[0] === 'if' && statement[1] === 4,
+      ) as RawIrIf | undefined
       check(Boolean(secondIf), 'next-line brace-less IF retained')
       equal(secondIf?.[2][0][2], [['assign', 5, 'F1', '=', 4]], 'next-line body is the only arm statement')
       check(tuples.some((statement) => statement[0] === 'assign' && statement[1] === 3 && statement[2] === 'G2'), 'following statement stays in the enclosing block')
@@ -787,7 +826,7 @@ RETURN
       equal(positive.menus.length, 2, 'menus targeting ＠選択 (F1089) compile')
       equal(positive.menus[0].serials, [10, 20], 'menu serials stay intact')
 
-      const makeFixture = (lhs) => ({
+      const makeFixture = (lhs: string): CompileInput => ({
         incFiles: [
           {
             name: '_CL_sys01.inc',
@@ -813,14 +852,14 @@ RETURN
         ['different destination', '＠other='],
         ['missing destination', ''],
       ]) {
-        let error = null
+        let error: unknown = null
         try {
           compile(makeFixture(lhs))
         } catch (thrown) {
           error = thrown
         }
         check(
-          error && /unsupported menu destination/.test(error.message),
+          error instanceof Error && /unsupported menu destination/.test(error.message),
           `${label} is rejected explicitly`,
         )
       }
@@ -851,28 +890,29 @@ RETURN
   cases.push(
     runCase('JSON Schema validation and negative mutations', ({ check, equal }) => {
       const schema = loadSchema()
-      check(schema.$schema.includes('2020-12'), 'schema declares draft 2020-12')
+      check(schema.$schema?.includes('2020-12'), 'schema declares draft 2020-12')
       const valid = compile(buildFixture())
       equal(validateIrAgainstSchema(valid, schema), { valid: true, errors: [] }, 'fixture validates against the schema')
 
-      const mutations = [
-        ['schemaVersion', (ir) => { ir.schemaVersion = 2 }],
+      type MutableIr = RawIrDocument & { $schema?: string; stats?: unknown }
+      const mutations: Array<[string, (ir: MutableIr) => void]> = [
+        ['schemaVersion', (ir) => { ir.schemaVersion = 2 as unknown as 1 }],
         ['schema pointer', (ir) => { ir.$schema = 'https://json-schema.org/draft/2020-12/schema' }],
         ['extra top-level key', (ir) => { ir.stats = {} }],
-        ['string menu serial', (ir) => { ir.menus[0].serials[0] = '10' }],
-        ['bad menu kind', (ir) => { ir.menus[0].kind = 'SELFOO' }],
-        ['bad scene id', (ir) => { ir.scenes['44'] = ir.scenes['4321']; delete ir.scenes['4321'] }],
-        ['bad register token', (ir) => { ir.scenes['4321'].push(['assign', 1, 'F-1', '=', 0]) }],
-        ['bad assign op', (ir) => { ir.scenes['4321'].push(['assign', 1, 'F1', '*=', 0]) }],
-        ['extra tuple element', (ir) => { ir.scenes['4321'].push(['return', 1, 'extra']) }],
-        ['uppercase unknown reason', (ir) => { ir.scenes['4321'].push(['assign', 1, 'F1', '=', ['unknown', 'BAD']]) }],
-        ['bad nar digest', (ir) => { ir.scenes['4321'].push(['nar', 1, 1, 1, 1, 1, 'XYZ']) }],
-        ['opaque extra property', (ir) => { ir.scenes['4321'].push(['opaque', 1, 'cg', { reads: [], writes: [], text: 'x' }]) }],
-        ['missing provenance', (ir) => { delete ir.provenance }],
-        ['bad provenance field', (ir) => { ir.provenance.tool = 'x' }],
+        ['string menu serial', (ir) => { ir.menus[0]!.serials[0] = '10' as unknown as number }],
+        ['bad menu kind', (ir) => { ir.menus[0]!.kind = 'SELFOO' as unknown as MenuKind }],
+        ['bad scene id', (ir) => { ir.scenes['44'] = ir.scenes['4321']!; delete ir.scenes['4321'] }],
+        ['bad register token', (ir) => { ir.scenes['4321']!.push(['assign', 1, 'F-1', '=', 0]) }],
+        ['bad assign op', (ir) => { ir.scenes['4321']!.push(['assign', 1, 'F1', '*=', 0] as unknown as RawIrStatement) }],
+        ['extra tuple element', (ir) => { ir.scenes['4321']!.push(['return', 1, 'extra'] as unknown as RawIrStatement) }],
+        ['uppercase unknown reason', (ir) => { ir.scenes['4321']!.push(['assign', 1, 'F1', '=', ['unknown', 'BAD']]) }],
+        ['bad nar digest', (ir) => { ir.scenes['4321']!.push(['nar', 1, 1, 1, 1, 1, 'XYZ']) }],
+        ['opaque extra property', (ir) => { ir.scenes['4321']!.push(['opaque', 1, 'cg', { reads: [], writes: [], text: 'x' }] as unknown as RawIrStatement) }],
+        ['missing provenance', (ir) => { delete (ir as Partial<RawIrDocument>).provenance }],
+        ['bad provenance field', (ir) => { (ir.provenance as unknown as Record<string, unknown>).tool = 'x' }],
       ]
       for (const [name, mutate] of mutations) {
-        const clone = JSON.parse(JSON.stringify(valid))
+        const clone = JSON.parse(JSON.stringify(valid)) as MutableIr
         mutate(clone)
         const result = validateIrAgainstSchema(clone, schema)
         check(!result.valid, `schema rejects mutation: ${name}`)
@@ -880,7 +920,7 @@ RETURN
 
       if (fs.existsSync(DEFAULT_IR)) {
         const snapshotText = fs.readFileSync(DEFAULT_IR, 'utf8')
-        const snapshot = JSON.parse(snapshotText)
+        const snapshot = JSON.parse(snapshotText) as RawIrDocument
         const result = validateIrAgainstSchema(snapshot, schema)
         check(result.valid, `committed snapshot validates: ${result.errors.slice(0, 3).join('; ')}`)
         equal(checkIrDomain(snapshot), [], 'committed snapshot passes domain self-check')
@@ -892,10 +932,10 @@ RETURN
   cases.push(
     runCase('committed schema is self-contained and path-stable', ({ check, equal }) => {
       check(fs.existsSync(DEFAULT_SCHEMA), 'schema file exists')
-      const schema = loadSchema()
-      check(schema.$id.endsWith('/game-logic-ir.schema.json'), 'schema has a stable id')
-      check(!('$schema' in JSON.parse(fs.readFileSync(DEFAULT_IR, 'utf8'))), 'snapshot has no schema pointer')
-      equal(schema.properties.schemaVersion.const, 1, 'schema locks schemaVersion 1')
+      const schema: SchemaDocument = loadSchema()
+      check(schema.$id?.endsWith('/game-logic-ir.schema.json'), 'schema has a stable id')
+      check(!('$schema' in (JSON.parse(fs.readFileSync(DEFAULT_IR, 'utf8')) as object)), 'snapshot has no schema pointer')
+      equal(schema.properties?.schemaVersion?.const, 1, 'schema locks schemaVersion 1')
     }),
   )
 

@@ -6,40 +6,45 @@
 // (1) while still failing on invalid inputs (2), crashes, missing/stale reports,
 // or an exit code that disagrees with the report's own counts.
 //
-//   node scripts/check-verifier-baseline.mjs [reportPath]
+//   node scripts/check-verifier-baseline.ts [reportPath]
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { runCli } from './verify-script-consistency.mjs'
+import { runCli } from './verify-script-consistency.ts'
+import type { FindingsReport } from './siglus/types.ts'
 
 const reportPath = path.resolve(process.argv[2] || 'tmp/ir-consistency-report.json')
-const errors = []
-const check = (condition, message) => {
+const errors: string[] = []
+const check = (condition: unknown, message: string): void => {
   if (!condition) errors.push(message)
 }
 
 try {
   if (fs.existsSync(reportPath)) fs.rmSync(reportPath)
 } catch (error) {
-  errors.push(`cannot remove stale report: ${error.message}`)
+  errors.push(`cannot remove stale report: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-let code = null
+let code: number | null = null
 try {
   code = runCli(['--json', reportPath])
 } catch (error) {
-  errors.push(`verifier threw instead of returning an exit code: ${error.stack || error.message}`)
+  errors.push(
+    `verifier threw instead of returning an exit code: ${
+      error instanceof Error ? error.stack || error.message : String(error)
+    }`,
+  )
 }
 
 if (code != null) {
   check(code === 0 || code === 1, `unexpected verifier exit code ${code}`)
   check(fs.existsSync(reportPath), `exit ${code} without writing ${reportPath}`)
   if (fs.existsSync(reportPath)) {
-    let report = null
+    let report: FindingsReport | null = null
     try {
-      report = JSON.parse(fs.readFileSync(reportPath, 'utf8'))
+      report = JSON.parse(fs.readFileSync(reportPath, 'utf8')) as FindingsReport
     } catch (error) {
-      errors.push(`report is not parseable JSON: ${error.message}`)
+      errors.push(`report is not parseable JSON: ${error instanceof Error ? error.message : String(error)}`)
     }
     if (report) {
       const counts = report.counts || {}

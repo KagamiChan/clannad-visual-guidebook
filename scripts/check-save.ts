@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Save-import checks. The parser is browser code with no DOM dependency.
 //
-//   CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save.mjs
+//   CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save.ts
 //
 // The sample directory is optional. It is never read from the game directory
 // and no save bytes are written to this repository.
@@ -17,7 +17,7 @@ import {
   SaveFormatError,
   setOrbCount,
 } from '../web/src/save.ts'
-import { syntheticGlobal } from './save-fixture.mjs'
+import { syntheticGlobal } from './save-fixture.ts'
 
 assert.throws(() => parseSaveBuffer(new Uint8Array([1, 2, 3])), SaveFormatError, 'invalid input')
 assert.throws(

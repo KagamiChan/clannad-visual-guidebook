@@ -8,51 +8,83 @@
 // dialogue, choice wording, per-choice line numbers or register names.
 //
 // This module rebuilds the structural scene/CFG shape consumed by
-// `build-cfg.mjs` / `verify.mjs` from those tuples. It never invents evidence:
+// `build-cfg.ts` / `verify.ts` from those tuples. It never invents evidence:
 // a menu tuple has one line and an ordered serial list (its implicit result is
 // the zero-based choice index in F1089), so choice entries carry the serial and
 // index but no fabricated source line. `nar` spans carry first/last/count and a
 // serial-list hash; interior serial-to-line mapping is not representable and is
 // reported as unresolved by the witness matcher.
 
-import { buildCfg } from './build-cfg.mjs'
+import { buildCfg } from './build-cfg.ts'
+import { isAdaptedMenu } from './types.ts'
+import type {
+  AdaptedItem,
+  AdaptedMenu,
+  AdaptedScene,
+  BinaryOperator,
+  ExprAst,
+  IndexedIrDocument,
+  IrMenuRecord,
+  NarrativeSpan,
+  RawIrBody,
+  RawIrDocument,
+  RawIrStatement,
+  Register,
+  RegisterExpr,
+} from './types.ts'
 
 export const IR_SCHEMA_VERSION = 1
 
 const REGISTER = /^([FGZALKS])([0-9]+)$/
-const BINARY_OPS = new Set(['==', '!=', '<', '<=', '>', '>=', '&&', '||', '+', '-', '*', '/', '%'])
+const BINARY_OPS = new Set<string>([
+  '==',
+  '!=',
+  '<',
+  '<=',
+  '>',
+  '>=',
+  '&&',
+  '||',
+  '+',
+  '-',
+  '*',
+  '/',
+  '%',
+])
 
 // The locked implicit menu result register (schema.json menuStatement).
 export const MENU_INDEX_REGISTER = 'F1089'
 
-export function normalizeIrScene(key) {
+export function normalizeIrScene(key: unknown): string {
   return String(key || '')
     .replace(/^seen/i, '')
     .replace(/\.ss$/i, '')
     .padStart(4, '0')
 }
 
-export function padSceneId(scene) {
+export function padSceneId(scene: unknown): string {
   return String(scene || '').padStart(4, '0')
 }
 
-export function normalizeSerial(value) {
-  return String(value ?? '').replace(/\D/g, '').padStart(8, '0')
+export function normalizeSerial(value: unknown): string {
+  return String(value ?? '')
+    .replace(/\D/g, '')
+    .padStart(8, '0')
 }
 
-export function registerName(register) {
-  if (!register) return null
+export function registerName(register: Register | string | null | undefined): string {
+  if (!register) return ''
   if (typeof register === 'string') return register
   return `${register.scope}[${register.slot}]`
 }
 
-export function registerFromToken(token) {
+export function registerFromToken(token: unknown): RegisterExpr | null {
   const match = REGISTER.exec(String(token ?? ''))
   if (!match) return null
-  return { op: 'reg', scope: match[1], slot: Number(match[2]) }
+  return { op: 'reg', scope: match[1] ?? '', slot: Number(match[2]) }
 }
 
-export function exprFromTuple(value) {
+export function exprFromTuple(value: unknown): ExprAst {
   if (typeof value === 'number' && Number.isFinite(value)) return { op: 'lit', value }
   if (typeof value === 'string') {
     const register = registerFromToken(value)
@@ -61,9 +93,9 @@ export function exprFromTuple(value) {
   if (Array.isArray(value)) {
     if (value[0] === 'unknown') return { op: 'opaque', code: String(value[1] ?? 'unknown') }
     if (value[0] === '!') return { op: '!', value: exprFromTuple(value[1]) }
-    if (BINARY_OPS.has(value[0])) {
+    if (typeof value[0] === 'string' && BINARY_OPS.has(value[0])) {
       return {
-        op: value[0],
+        op: value[0] as BinaryOperator,
         left: exprFromTuple(value[1]),
         right: exprFromTuple(value[2]),
       }
@@ -74,21 +106,32 @@ export function exprFromTuple(value) {
 }
 
 // Canonical text form of a tuple expression. Used for structural diffs and for
-// the IF-arm dispatch parser in `build-cfg.mjs`.
-export function renderExpr(ast) {
+// the IF-arm dispatch parser in `build-cfg.ts`.
+export function renderExpr(ast: unknown): string {
   if (ast == null) return ''
   if (typeof ast === 'number') return String(ast)
   if (typeof ast === 'string') {
     const register = registerFromToken(ast)
-    return register ? registerName(register) : ast
+    return register ? registerName(register) ?? ast : ast
   }
   if (!Array.isArray(ast)) return ''
   if (ast[0] === 'unknown') return `unknown(${ast[1]})`
   if (ast[0] === '!') return `!${renderExpr(ast[1])}`
-  return `(${renderExpr(ast[1])} ${ast[0]} ${renderExpr(ast[2])})`
+  return `(${renderExpr(ast[1])} ${String(ast[0])} ${renderExpr(ast[2])})`
 }
 
-export function narrativeToken(span) {
+export function narrativeToken(
+  span:
+    | (Partial<NarrativeSpan> & {
+        hash?: string | null
+        firstSerial?: number | string | null
+        lastSerial?: number | string | null
+        count?: number | null
+        serials?: Array<string | number>
+      })
+    | null
+    | undefined,
+): string {
   if (!span) return ''
   if (span.hash) {
     return `${span.firstSerial ?? '?'}-${span.lastSerial ?? '?'}#${span.count ?? '?'}@${span.hash}`
@@ -100,7 +143,10 @@ export function narrativeToken(span) {
   return ''
 }
 
-export function narrativeHasSerial(span, serial) {
+export function narrativeHasSerial(
+  span: NarrativeSpan | null | undefined,
+  serial: unknown,
+): boolean {
   if (!span || serial == null) return false
   const needle = normalizeSerial(serial)
   for (const value of span.serials || []) {
@@ -116,7 +162,11 @@ export function narrativeHasSerial(span, serial) {
 // Exact line-to-serial pairing against a narrative span. A coalesced span has
 // no interior line mapping, so only endpoints (or explicit 1:1 lists) are
 // decidable. Returns match | mismatch | unresolved | outside.
-export function matchEndingWitnessSpan(span, line, serial) {
+export function matchEndingWitnessSpan(
+  span: NarrativeSpan | null | undefined,
+  line: unknown,
+  serial: unknown,
+): 'match' | 'mismatch' | 'unresolved' | 'outside' {
   if (!span || line == null || serial == null) return 'unresolved'
   const at = Number(line)
   const start = Number(span.line)
@@ -124,7 +174,7 @@ export function matchEndingWitnessSpan(span, line, serial) {
   if (!Number.isFinite(at) || !Number.isFinite(start) || !Number.isFinite(end)) return 'unresolved'
   if (at < start || at > end) return 'outside'
   const needle = normalizeSerial(serial)
-  const same = (value) => normalizeSerial(value) === needle
+  const same = (value: unknown): boolean => normalizeSerial(value) === needle
   const explicit = (span.serials || []).map(String)
   if (explicit.length) {
     if (at === start && same(explicit[0])) return 'match'
@@ -148,8 +198,8 @@ export function matchEndingWitnessSpan(span, line, serial) {
 // ordered serial list as index/serial pairs, matching the schema's implicit
 // F1089 result semantics. `slots` is not a register-name registry: it counts
 // live slot IDs for report metadata only.
-export function indexIr(ir) {
-  const menus = (ir.menus || []).map((menu) => ({
+export function indexIr(ir: RawIrDocument): IndexedIrDocument {
+  const menus = (ir.menus || []).map((menu: IrMenuRecord) => ({
     scene: normalizeIrScene(menu.scene),
     line: menu.line,
     kind: menu.kind,
@@ -157,42 +207,51 @@ export function indexIr(ir) {
     choices: menu.serials.map((serial, index) => ({
       index,
       serial: normalizeSerial(serial),
-      line: null,
+      line: null as null,
     })),
   }))
-  const bySite = new Map()
+  const bySite = new Map<string, typeof menus>()
   for (const menu of menus) {
     const key = `${menu.scene}:${menu.line}`
     if (!bySite.has(key)) bySite.set(key, [])
-    bySite.get(key).push(menu)
+    bySite.get(key)?.push(menu)
   }
   return { ...ir, menus, menuBySite: bySite }
 }
 
 // ---- Tuple -> internal structural adapter -------------------------------
 
-export function padZ(z) {
+export function padZ(z: unknown): string {
   return `Z${String(Number(z) || 0).padStart(2, '0')}`
 }
 
-function assignmentOf(registerToken, operator, exprTuple) {
+function assignmentOf(registerToken: unknown, operator: string, exprTuple: unknown) {
   const reg = registerFromToken(registerToken)
   const expr = exprFromTuple(exprTuple)
   let effective = expr
-  if (operator === '+=') effective = { op: '+', left: reg, right: expr }
-  else if (operator === '-=') effective = { op: '-', left: reg, right: expr }
-  let value = null
+  if (operator === '+=') effective = { op: '+', left: reg ?? { op: 'opaque', code: 'unparsed-register' }, right: expr }
+  else if (operator === '-=')
+    effective = { op: '-', left: reg ?? { op: 'opaque', code: 'unparsed-register' }, right: expr }
+  let value: number | null = null
   if (operator === '=' && typeof exprTuple === 'number' && Number.isFinite(exprTuple)) value = exprTuple
   return {
     var: registerName(reg),
-    op: operator === '=' ? 'set' : operator === '+=' ? 'add' : 'sub',
+    op: operator === '=' ? ('set' as const) : operator === '+=' ? ('add' as const) : ('sub' as const),
     value,
     ast: { reg, expr: effective },
   }
 }
 
-function narrativeSpanOf(tuple) {
-  const [, line, endLine, firstSerial, lastSerial, count, hash] = tuple
+function narrativeSpanOf(tuple: RawIrStatement): NarrativeSpan {
+  const [, line, endLine, firstSerial, lastSerial, count, hash] = tuple as [
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+    string,
+  ]
   return {
     line,
     endLine,
@@ -205,12 +264,11 @@ function narrativeSpanOf(tuple) {
   }
 }
 
-function statementItems(body) {
-  const items = []
+function statementItems(body: RawIrBody | null | undefined): AdaptedItem[] {
+  const items: AdaptedItem[] = []
   for (const statement of body || []) {
-    const kind = statement[0]
     const line = statement[1]
-    switch (kind) {
+    switch (statement[0]) {
       case 'label':
         items.push({ kind: 'label', line, label: statement[2] })
         break
@@ -304,7 +362,7 @@ function statementItems(body) {
       }
       case 'goto':
       case 'gosub':
-        items.push({ kind, line, label: statement[2] })
+        items.push({ kind: statement[0], line, label: statement[2] })
         break
       case 'jump':
         items.push({
@@ -327,7 +385,7 @@ function statementItems(body) {
         break
       case 'return':
       case 'break':
-        items.push({ kind, line })
+        items.push({ kind: statement[0], line })
         break
       case 'returnmenu':
         items.push({ kind: 'title-menu', line })
@@ -392,20 +450,20 @@ function statementItems(body) {
         })
         break
       default:
-        items.push({ kind: 'effect', line, unknown: { reason: `unmodelled-op-${kind}` } })
+        items.push({ kind: 'effect', line, unknown: { reason: `unmodelled-op-${statement[0]}` } })
         break
     }
   }
   return items
 }
 
-export function adaptIrScene(sceneKey, body) {
+export function adaptIrScene(sceneKey: unknown, body: RawIrBody): AdaptedScene {
   const key = normalizeIrScene(sceneKey)
   const items = statementItems(body)
-  const menuItems = []
-  const collect = (list) => {
+  const menuItems: AdaptedMenu[] = []
+  const collect = (list: AdaptedItem[]): void => {
     for (const item of list) {
-      if (item.kind === 'menu') menuItems.push(item)
+      if (isAdaptedMenu(item)) menuItems.push(item)
       if (item.arms) for (const arm of item.arms) collect(arm.body)
       if (item.elseBody) collect(item.elseBody)
       if (item.defaultBody) collect(item.defaultBody)
@@ -415,14 +473,14 @@ export function adaptIrScene(sceneKey, body) {
   const scene = {
     name: `seen${key}.ss`,
     sceneKey: key,
-    root: { kind: 'block', body: items },
+    root: { kind: 'block' as const, body: items },
     menus: menuItems,
   }
   return { scene, cfg: buildCfg(scene), key }
 }
 
-export function buildIrScenes(ir) {
-  const scenes = new Map()
+export function buildIrScenes(ir: { scenes?: Record<string, RawIrBody> }): Map<string, AdaptedScene> {
+  const scenes = new Map<string, AdaptedScene>()
   for (const [key, body] of Object.entries(ir.scenes || {})) {
     const adapted = adaptIrScene(key, body)
     adapted.ir = { body }
@@ -436,21 +494,26 @@ export function buildIrScenes(ir) {
 // opaque write makes a register unbounded. These domains prune impossible
 // fall-throughs; `ir-search` still refuses to treat a merely in-domain nonzero
 // value as a concrete pre-state.
-export function buildInitialDomains(ir) {
-  const writes = new Map()
-  const canonical = (key) => {
-    const register = registerFromToken(key)
-    return register ? registerName(register) : String(key)
+export function buildInitialDomains(ir: { scenes?: Record<string, RawIrBody> }): Map<string, Set<number>> {
+  interface DomainWrite {
+    literals: Set<number>
+    unbounded: boolean
   }
-  const record = (register, kind, value = null) => {
+  const writes = new Map<string, DomainWrite>()
+  const canonical = (key: unknown): string => {
+    const register = registerFromToken(key)
+    return register ? registerName(register) ?? String(key) : String(key)
+  }
+  const record = (register: unknown, kind: 'literal' | 'other', value: number | null = null): void => {
     const key = canonical(register)
     if (!writes.has(key)) writes.set(key, { literals: new Set(), unbounded: false })
     const entry = writes.get(key)
-    if (kind === 'literal') entry.literals.add(value)
+    if (!entry) return
+    if (kind === 'literal' && value != null) entry.literals.add(value)
     else entry.unbounded = true
   }
-  const exprIsLiteral = (value) => typeof value === 'number' && Number.isFinite(value)
-  const walkExpr = (value) => {
+  const exprIsLiteral = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
+  const walkExpr = (value: unknown): void => {
     if (typeof value === 'number') return
     if (typeof value === 'string') return
     if (Array.isArray(value)) {
@@ -459,55 +522,60 @@ export function buildInitialDomains(ir) {
       walkExpr(value[2])
     }
   }
-  const walk = (body) => {
+  const walk = (body: RawIrBody | null | undefined): void => {
     for (const statement of body || []) {
-      const kind = statement[0]
-      if (kind === 'assign') {
-        const key = statement[2]
-        if (statement[3] === '=' && exprIsLiteral(statement[4])) record(key, 'literal', statement[4])
-        else record(key, 'other')
-      } else if (kind === 'menu') {
-        for (let index = 0; index < statement[3].length; index++) {
-          record(MENU_INDEX_REGISTER, 'literal', index)
-        }
-      } else if (kind === 'if') {
-        for (const arm of statement[2]) {
-          walkExpr(arm[1])
-          walk(arm[2])
-        }
-        if (statement[3]) walk(statement[3])
-      } else if (kind === 'switch') {
-        walkExpr(statement[2])
-        for (const arm of statement[3]) {
-          walkExpr(arm[0])
-          walk(arm[1])
-        }
-        if (statement[4]) walk(statement[4])
-      } else if (kind === 'while') {
-        walkExpr(statement[2])
-        walk(statement[3])
-      } else if (kind === 'opaque') {
-        for (const register of statement[3]?.writes || []) {
-          const ref = registerFromToken(register)
-          if (ref) record(registerName(ref), 'other')
-        }
+      switch (statement[0]) {
+        case 'assign':
+          if (statement[3] === '=' && exprIsLiteral(statement[4])) record(statement[2], 'literal', statement[4])
+          else record(statement[2], 'other')
+          break
+        case 'menu':
+          for (let index = 0; index < statement[3].length; index++) {
+            record(MENU_INDEX_REGISTER, 'literal', index)
+          }
+          break
+        case 'if':
+          for (const arm of statement[2]) {
+            walkExpr(arm[1])
+            walk(arm[2])
+          }
+          if (statement[3]) walk(statement[3])
+          break
+        case 'switch':
+          walkExpr(statement[2])
+          for (const arm of statement[3]) {
+            walkExpr(arm[0])
+            walk(arm[1])
+          }
+          if (statement[4]) walk(statement[4])
+          break
+        case 'while':
+          walkExpr(statement[2])
+          walk(statement[3])
+          break
+        case 'opaque':
+          for (const register of statement[3]?.writes || []) {
+            const ref = registerFromToken(register)
+            if (ref) record(registerName(ref), 'other')
+          }
+          break
       }
     }
   }
   for (const body of Object.values(ir.scenes || {})) walk(body)
-  const domains = new Map()
+  const domains = new Map<string, Set<number>>()
   for (const [key, entry] of writes) {
     if (entry.unbounded) continue
     const values = new Set(entry.literals)
     if (/^[FGZAL]\[/.test(key)) values.add(0)
     if (!values.size) continue
     const sorted = [...values].sort((a, b) => a - b)
-    if (sorted.length > 64 || sorted[sorted.length - 1] - sorted[0] > 512) continue
+    if (sorted.length > 64 || (sorted[sorted.length - 1] ?? 0) - (sorted[0] ?? 0) > 512) continue
     domains.set(key, new Set(sorted))
   }
   return domains
 }
 
-export function irBodyOf(adapted) {
+export function irBodyOf(adapted: AdaptedScene | null | undefined): AdaptedItem[] {
   return adapted?.scene?.root?.body || []
 }

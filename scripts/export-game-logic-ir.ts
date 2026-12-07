@@ -3,10 +3,10 @@
 // copyright-free Formal Game Logic IR committed at
 // `data/provenance/game-logic-ir.json`.
 //
-//   CLANNAD_SS_DIR=<extracted dir> node scripts/export-game-logic-ir.mjs
-//   node scripts/export-game-logic-ir.mjs --ss-dir <dir> [--pck <SceneZH.pck>] [--out <file>]
-//   node scripts/export-game-logic-ir.mjs --check
-//   node scripts/export-game-logic-ir.mjs --test
+//   CLANNAD_SS_DIR=<extracted dir> node scripts/export-game-logic-ir.ts
+//   node scripts/export-game-logic-ir.ts --ss-dir <dir> [--pck <SceneZH.pck>] [--out <file>]
+//   node scripts/export-game-logic-ir.ts --check
+//   node scripts/export-game-logic-ir.ts --test
 //
 // The IR contains only coordinates, enums, register slots and numeric/boolean
 // expression tuples. Game dialogue, choice wording, Japanese register names and
@@ -33,9 +33,62 @@ import {
   parseLocalDefines,
   stripBlockComments,
   stripLineComment,
-} from './siglus/parse-inc.mjs'
-import { parseSceneIr, OPAQUE_SCENES } from './siglus/parse-ss-ir.mjs'
-import { reduceScenes, registersByScope, walkExpressions } from './siglus/reduce-ir.mjs'
+} from './siglus/parse-inc.ts'
+import { parseSceneIr, OPAQUE_SCENES } from './siglus/parse-ss-ir.ts'
+import { reduceScenes, registersByScope, walkExpressions } from './siglus/reduce-ir.ts'
+import type {
+  BinaryOperator,
+  CompileInput,
+  ExprAst,
+  IncEntry,
+  IrMenuRecord,
+  IrProvenance,
+  LogicBody,
+  LogicNode,
+  LogicSwitchNode,
+  MacroResolver,
+  MenuKind,
+  ParsedIncFile,
+  ParserStats,
+  RawIrBody,
+  RawIrDocument,
+  RawIrExpr,
+  RawIrStatement,
+  Register,
+  SourceFile,
+  SymbolTable,
+} from './siglus/types.ts'
+
+interface ExportStats {
+  sceneFiles: number
+  sourceLines: number
+  sourceBytes: number
+  incFiles: number
+  rawMenus: number
+  menus: number
+  menuChoices: number
+  dynamicSlots: number
+  variableSerials: number
+  guards: number
+  assignments: number
+  liveRegisters: Record<string, number>
+  opaqueScenes: string[]
+  opCounts: Record<string, number>
+  parser: ParserStats
+  reduction: Record<string, number>
+  unknown: Record<string, number>
+}
+
+interface ExportCliOptions {
+  ssDir: string | null
+  pck: string | null
+  out: string
+  check: boolean
+  test: boolean
+  verbose: boolean
+  help: boolean
+  error?: string
+}
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(HERE, '..')
@@ -83,12 +136,12 @@ const MENU_KINDS = new Set(['SELMSG', 'SELBTN', 'SEL'])
 const ASSIGN_OPS = new Set(['=', '+=', '-='])
 const EVENT_KINDS = new Set(['achievement', 'fuko_master'])
 
-function escapeRegExp(value) {
+function escapeRegExp(value: unknown): string {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-function splitArgs(args) {
-  const out = []
+function splitArgs(args: string | null | undefined): string[] {
+  const out: string[] = []
   let value = ''
   let depth = 0
   let quote = ''
@@ -116,14 +169,14 @@ function splitArgs(args) {
   return out
 }
 
-function paramName(param) {
+function paramName(param: unknown): { name: string; fallback: string | null } {
   const text = String(param || '').trim()
   const open = text.indexOf('(')
   if (open < 0) return { name: text, fallback: null }
   return { name: text.slice(0, open), fallback: text.slice(open + 1, text.lastIndexOf(')')) }
 }
 
-function substituteMacro(entry, argsText) {
+function substituteMacro(entry: IncEntry, argsText: string | null): string {
   const args = argsText == null ? [] : splitArgs(argsText)
   const params = (entry.params || []).map(paramName)
   let body = entry.body
@@ -136,15 +189,18 @@ function substituteMacro(entry, argsText) {
   return body
 }
 
-function createMacroResolver(parsedFiles, decisions) {
-  const byName = new Map()
+function createMacroResolver(
+  parsedFiles: ParsedIncFile[],
+  decisions: Map<string, boolean>,
+): MacroResolver {
+  const byName = new Map<string, IncEntry[]>()
   for (const file of parsedFiles) {
     for (const entry of file.entries) {
       if (!byName.has(entry.name)) byName.set(entry.name, [])
-      byName.get(entry.name).push(entry)
+      byName.get(entry.name)?.push(entry)
     }
   }
-  const pick = (entries, argsText) => {
+  const pick = (entries: IncEntry[], argsText: string | null): IncEntry | null => {
     const args = argsText == null ? [] : splitArgs(argsText)
     const parameterised = entries
       .filter((entry) => entry.kind === 'macro' || (entry.kind === 'define' && entry.params))
@@ -167,7 +223,7 @@ function createMacroResolver(parsedFiles, decisions) {
     return defines.find((entry) => !entry.fixedArgs) || null
   }
   return {
-    expand(name, argsText) {
+    expand(name: string, argsText: string | null) {
       const entries = byName.get(name)
       if (!entries || !entries.length) return null
       if (decisions.get(name) !== true) return null
@@ -176,10 +232,10 @@ function createMacroResolver(parsedFiles, decisions) {
       if (entry.params) return substituteMacro(entry, argsText)
       return entry.body
     },
-    exists(name) {
+    exists(name: string) {
       return byName.has(name) || decisions.has(name)
     },
-    isPresentation(name) {
+    isPresentation(name: string) {
       return decisions.get(name) === false
     },
   }
@@ -188,9 +244,12 @@ function createMacroResolver(parsedFiles, decisions) {
 // Build a map from string-register (S[n]/K[n]) to the `@mes_str` serial that
 // initialises it. The seven Fuko SELBTN menus reference such variables; the
 // serials live in seen9070.ss's SWITCH cases.
-export function buildSerialByRegister(sceneFiles, symbols) {
-  const map = new Map()
-  const conflict = new Set()
+export function buildSerialByRegister(
+  sceneFiles: SourceFile[],
+  symbols: SymbolTable,
+): Map<string, number> {
+  const map = new Map<string, number>()
+  const conflict = new Set<string>()
   for (const file of sceneFiles) {
     const cleaned = stripBlockComments(String(file.source || '').replace(/^\uFEFF/, ''))
     for (const rawLine of cleaned.split(/\r?\n/)) {
@@ -209,12 +268,12 @@ export function buildSerialByRegister(sceneFiles, symbols) {
   return map
 }
 
-function sceneKeyOf(name) {
+function sceneKeyOf(name: unknown): string | null {
   const match = String(name).match(/seen(\d{4})\.ss$/i)
   return match ? match[1] : null
 }
 
-function sortScenes(files) {
+function sortScenes<T extends { name: string }>(files: T[]): T[] {
   return [...files].sort((a, b) => {
     const ka = sceneKeyOf(a.name) || a.name
     const kb = sceneKeyOf(b.name) || b.name
@@ -222,30 +281,33 @@ function sortScenes(files) {
   })
 }
 
-function mergeParserStats(target, stats) {
+function mergeParserStats(target: ParserStats, stats: ParserStats): void {
   for (const [key, value] of Object.entries(stats)) {
     if (typeof value === 'number') target[key] = (target[key] || 0) + value
   }
 }
 
-function registerToken(register) {
+function registerToken(register: Register): string {
   return `${register.scope}${register.slot}`
 }
 
-function collectUnknownCodes(scenes) {
-  const merged = {}
+function collectUnknownCodes(scenes: Record<string, LogicBody>): Record<string, number> {
+  const merged: Record<string, number> = {}
   for (const body of Object.values(scenes)) {
     walkExpressions(body, (ast) => {
       const stack = [ast]
       while (stack.length) {
         const value = stack.pop()
         if (!value || typeof value !== 'object') continue
-        if (value.op === 'opaque') {
-          merged[value.code] = (merged[value.code] || 0) + 1
+        const node = value as { op?: string; code?: string; [key: string]: unknown }
+        if (node.op === 'opaque') {
+          const code = node.code ?? 'opaque'
+          merged[code] = (merged[code] || 0) + 1
           continue
         }
         for (const key of ['left', 'right', 'value', 'source', 'needle']) {
-          if (value[key] && typeof value[key] === 'object') stack.push(value[key])
+          const child = node[key]
+          if (child && typeof child === 'object') stack.push(child as unknown as ExprAst)
         }
       }
     })
@@ -253,22 +315,24 @@ function collectUnknownCodes(scenes) {
   return Object.fromEntries(Object.entries(merged).sort((a, b) => a[0].localeCompare(b[0])))
 }
 
-function collectLiveRegisters(scenes) {
-  const keys = new Set()
-  const visit = (body) => {
+function collectLiveRegisters(scenes: Record<string, LogicBody>): Record<string, number[]> {
+  const keys = new Set<string>()
+  const visit = (body: LogicBody): void => {
     for (const node of body) {
       if (node.op === 'assign') keys.add(registerToken(node.reg))
       else if (node.op === 'menu' && node.var) keys.add(registerToken(node.var))
       else if (node.op === 'opaque') {
         for (const register of [...(node.reads || []), ...(node.writes || [])]) keys.add(register)
       } else if (node.op === 'if') {
-        const stack = node.arms.map((arm) => arm.cond)
+        const stack: ExprAst[] = node.arms.map((arm) => arm.cond)
         while (stack.length) {
           const ast = stack.pop()
           if (!ast || typeof ast !== 'object') continue
           if (ast.op === 'reg') keys.add(registerToken(ast))
+          const record = ast as unknown as Record<string, unknown>
           for (const key of ['left', 'right', 'value', 'source', 'needle']) {
-            if (ast[key] && typeof ast[key] === 'object') stack.push(ast[key])
+            const child = record[key]
+            if (child && typeof child === 'object') stack.push(child as unknown as ExprAst)
           }
         }
         for (const arm of node.arms) visit(arm.body)
@@ -284,11 +348,11 @@ function collectLiveRegisters(scenes) {
   return registersByScope(keys)
 }
 
-function narDigest(serials) {
+function narDigest(serials: number[]): string {
   return crypto.createHash('sha256').update(serials.join(',')).digest('hex').slice(0, 8)
 }
 
-function serializeExpr(ast) {
+function serializeExpr(ast: ExprAst | null | undefined): RawIrExpr {
   if (ast == null) throw new Error('missing expression AST')
   if (ast.op === 'lit') return ast.value
   if (ast.op === 'reg') return registerToken(ast)
@@ -298,27 +362,28 @@ function serializeExpr(ast) {
   if (ast.op === 'search') return ['unknown', 'string-search']
   if (ast.op === 'neg') return ['-', 0, serializeExpr(ast.value)]
   if (ast.op === '!') return ['!', serializeExpr(ast.value)]
-  if (['==', '!=', '<', '<=', '>', '>=', '&&', '||', '+', '-', '*', '/', '%'].includes(ast.op)) {
-    return [ast.op, serializeExpr(ast.left), serializeExpr(ast.right)]
+  if ('left' in ast && 'right' in ast) {
+    return [ast.op as BinaryOperator, serializeExpr(ast.left), serializeExpr(ast.right)]
   }
-  throw new Error(`unsupported expression op: ${ast.op}`)
+  throw new Error(`unsupported expression op: ${(ast as { op: string }).op}`)
 }
 
-function serializeSwitch(node) {
-  const cases = []
-  let defaultBody = null
+function serializeSwitch(node: LogicSwitchNode): RawIrStatement {
+  const cases: Array<[RawIrExpr, RawIrBody]> = []
+  let defaultBody: RawIrBody | null = null
   for (const item of node.cases) {
     if (!item.values.length) {
-      defaultBody = defaultBody ? [...defaultBody, ...serializeBody(item.body)] : serializeBody(item.body)
+      const body = serializeBody(item.body)
+      defaultBody = defaultBody ? [...defaultBody, ...body] : body
       continue
     }
     const body = serializeBody(item.body)
     for (const value of item.values) cases.push([serializeExpr(value), body])
   }
-  return ['switch', node.line, serializeExpr(node.expr), cases, defaultBody]
+  return ['switch', node.line, serializeExpr(node.expr), cases, defaultBody] as RawIrStatement
 }
 
-function serializeStatement(node) {
+function serializeStatement(node: LogicNode): RawIrStatement {
   switch (node.op) {
     case 'label':
       return ['label', node.line, node.name]
@@ -337,17 +402,23 @@ function serializeStatement(node) {
       if (serials.some((serial) => !Number.isInteger(serial))) {
         throw new Error(`unresolved menu serial at line ${node.line}`)
       }
-      return ['menu', node.line, node.kind, serials]
+      return ['menu', node.line, node.kind as MenuKind, serials as number[]]
     }
     case 'assign':
-      return ['assign', node.line, registerToken(node.reg), node.assignOp, serializeExpr(node.expr)]
+      return [
+        'assign',
+        node.line,
+        registerToken(node.reg),
+        node.assignOp as '=' | '+=' | '-=',
+        serializeExpr(node.expr),
+      ]
     case 'if':
       return [
         'if',
         node.line,
         node.arms.map((arm) => [arm.line, serializeExpr(arm.cond), serializeBody(arm.body)]),
         node.elseBody ? serializeBody(node.elseBody) : null,
-      ]
+      ] as RawIrStatement
     case 'switch':
       return serializeSwitch(node)
     case 'while':
@@ -384,18 +455,20 @@ function serializeStatement(node) {
           writes: [...new Set(node.writes || [])].sort(),
         },
       ]
-    default:
-      throw new Error(`unsupported statement op: ${node.op} at line ${node.line}`)
+    default: {
+      const fallback = node as unknown as { op: string; line: number }
+      throw new Error(`unsupported statement op: ${fallback.op} at line ${fallback.line}`)
+    }
   }
 }
 
-function serializeBody(body) {
+function serializeBody(body: LogicBody): RawIrBody {
   return body.map(serializeStatement)
 }
 
-function countTupleTags(scenes) {
-  const counts = {}
-  const walk = (body) => {
+function countTupleTags(scenes: Record<string, RawIrBody>): Record<string, number> {
+  const counts: Record<string, number> = {}
+  const walk = (body: RawIrBody): void => {
     for (const statement of body) {
       counts[statement[0]] = (counts[statement[0]] || 0) + 1
       if (statement[0] === 'if') {
@@ -421,9 +494,9 @@ function countTupleTags(scenes) {
   return Object.fromEntries(Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0])))
 }
 
-function collectMenuTuples(scenes) {
-  const menus = []
-  const walk = (scene, body) => {
+function collectMenuTuples(scenes: Record<string, RawIrBody>): IrMenuRecord[] {
+  const menus: IrMenuRecord[] = []
+  const walk = (scene: string, body: RawIrBody): void => {
     for (const statement of body) {
       if (statement[0] === 'menu') {
         menus.push({ scene, line: statement[1], kind: statement[2], serials: statement[3] })
@@ -446,7 +519,12 @@ function collectMenuTuples(scenes) {
 
 // Compile from in-memory sources. `sceneFiles` and `incFiles` are
 // [{ name, source }]; `provenance` is already hashed by the caller.
-export function compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, onUnknown }) {
+export function compileGameLogicIrDetailed({
+  sceneFiles,
+  incFiles,
+  provenance,
+  onUnknown,
+}: CompileInput): { ir: RawIrDocument; stats: ExportStats } {
   const parsedIncs = incFiles.map((file) => parseInc(file.source, file.name))
   const localDefines = sceneFiles.map((file) => parseLocalDefines(file.source, file.name))
   const symbols = buildSymbolTable(parsedIncs, { sceneLocal: localDefines })
@@ -454,9 +532,9 @@ export function compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, o
   const macros = createMacroResolver([...parsedIncs, ...localDefines], decisions)
   const serialByRegister = buildSerialByRegister(sceneFiles, symbols)
 
-  const scenes = {}
-  const internalScenes = {}
-  const parserStats = {
+  const scenes: Record<string, RawIrBody> = {}
+  const internalScenes: Record<string, LogicBody> = {}
+  const parserStats: ParserStats = {
     rawIfs: 0,
     rawMenus: 0,
     rawAssigns: 0,
@@ -470,14 +548,14 @@ export function compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, o
     opaqueStatements: 0,
     forLoops: 0,
   }
-  const unknownNames = new Map()
-  const parsedScenes = []
+  const unknownNames = new Map<string, number>()
+  const parsedScenes: Array<{ key: string; file: SourceFile; parsed: ReturnType<typeof parseSceneIr> }> = []
 
   for (const file of sortScenes(sceneFiles)) {
     const key = sceneKeyOf(file.name)
     if (!key) continue
     if (OPAQUE_SCENES.has(key)) {
-      scenes[key] = [['opaque', 1, 'opaque-scene', { reads: [], writes: [] }]]
+      scenes[key] = [['opaque', 1, 'opaque-scene', { reads: [], writes: [] }]] as RawIrBody
       continue
     }
     const parsed = parseSceneIr(file.source, file.name, {
@@ -515,9 +593,11 @@ export function compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, o
   const sourceLines = sceneEntries.reduce((sum, file) => sum + String(file.source).split(/\r?\n/).length, 0)
   const sourceBytes = sceneEntries.reduce((sum, file) => sum + Buffer.byteLength(file.source), 0)
   const menuChoices = menus.reduce((sum, menu) => sum + menu.serials.length, 0)
-  const liveCount = Object.fromEntries(Object.entries(live).map(([scope, slots]) => [scope, slots.length]))
+  const liveCount: Record<string, number> = Object.fromEntries(
+    Object.entries(live).map(([scope, slots]) => [scope, slots.length]),
+  )
 
-  const ir = {
+  const ir: RawIrDocument = {
     schemaVersion: 1,
     provenance: {
       appId: provenance.appId,
@@ -530,7 +610,7 @@ export function compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, o
     scenes,
   }
 
-  const stats = {
+  const stats: ExportStats = {
     sceneFiles: sceneEntries.length,
     sourceLines,
     sourceBytes,
@@ -569,14 +649,14 @@ export function compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, o
   return { ir, stats }
 }
 
-export function compileGameLogicIr(input) {
+export function compileGameLogicIr(input: CompileInput): RawIrDocument {
   return compileGameLogicIrDetailed(input).ir
 }
 
 // Reject game text and any string outside the structural vocabulary. The JSON
 // Schema is the exact shape contract; this check is the exporter's standalone
 // defence against accidentally writing dialogue before validation runs.
-export function assertNoGameText(value, trail = '$') {
+export function assertNoGameText(value: unknown, trail = '$'): void {
   if (value == null) return
   if (typeof value === 'number' || typeof value === 'boolean') return
   if (typeof value === 'string') {
@@ -603,7 +683,7 @@ export function assertNoGameText(value, trail = '$') {
     value.forEach((item, index) => assertNoGameText(item, `${trail}[${index}]`))
     return
   }
-  for (const [key, item] of Object.entries(value)) {
+  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
     assertNoGameText(item, `${trail}.${key}`)
   }
 }
@@ -611,8 +691,8 @@ export function assertNoGameText(value, trail = '$') {
 // Domain self-check for properties the flat JSON Schema cannot express:
 // exact top-level keys, menu-index/scene equality, no schema pointer, and no
 // adjacent uncoalesced nar tuples in any block.
-export function checkIrDomain(ir) {
-  const errors = []
+export function checkIrDomain(ir: RawIrDocument): string[] {
+  const errors: string[] = []
   const topKeys = Object.keys(ir)
   if (JSON.stringify(topKeys) !== JSON.stringify(['schemaVersion', 'provenance', 'menus', 'scenes'])) {
     errors.push(`unexpected top-level keys: ${topKeys.join(', ')}`)
@@ -620,8 +700,8 @@ export function checkIrDomain(ir) {
   if (ir.schemaVersion !== 1) errors.push(`schemaVersion must be 1 (got ${ir.schemaVersion})`)
   if ('$schema' in ir) errors.push('snapshot must not contain a schema pointer')
 
-  const indexed = []
-  const visitBlock = (scene, body, trail) => {
+  const indexed: IrMenuRecord[] = []
+  const visitBlock = (scene: string, body: RawIrBody, trail: string): void => {
     if (!Array.isArray(body)) {
       errors.push(`${trail}: scene body is not an array`)
       return
@@ -656,7 +736,8 @@ export function checkIrDomain(ir) {
     visitBlock(scene, body, scene)
   }
 
-  const indexKey = (menu) => `${menu.scene}:${menu.line}:${menu.kind}:${menu.serials.join(',')}`
+  const indexKey = (menu: IrMenuRecord): string =>
+    `${menu.scene}:${menu.line}:${menu.kind}:${menu.serials.join(',')}`
   const sceneIndex = indexed.map(indexKey).sort()
   const menuIndex = (ir.menus || []).map(indexKey).sort()
   if (JSON.stringify(sceneIndex) !== JSON.stringify(menuIndex)) {
@@ -668,7 +749,7 @@ export function checkIrDomain(ir) {
   return errors
 }
 
-export function serializeIr(ir) {
+export function serializeIr(ir: RawIrDocument): string {
   const head = {
     schemaVersion: ir.schemaVersion,
     provenance: ir.provenance,
@@ -685,8 +766,8 @@ export function serializeIr(ir) {
   return `${headBody},\n${scenesBody}\n}\n`
 }
 
-export function checkSerializedIr(text, ir) {
-  const errors = []
+export function checkSerializedIr(text: string, ir: RawIrDocument): string[] {
+  const errors: string[] = []
   const sceneKeys = Object.keys(ir.scenes)
   const lines = text.split('\n')
   const sceneLines = lines.filter((line) => /^ {4}"[0-9]{4}": \[/.test(line))
@@ -701,20 +782,20 @@ export function checkSerializedIr(text, ir) {
     const parsed = JSON.parse(text)
     if (JSON.stringify(parsed) !== JSON.stringify(ir)) errors.push('serialized text does not round-trip')
   } catch (error) {
-    errors.push(`serialized text is not valid JSON: ${error.message}`)
+    errors.push(`serialized text is not valid JSON: ${error instanceof Error ? error.message : String(error)}`)
   }
   return errors
 }
 
-function sha256(buffer) {
+function sha256(buffer: Buffer | Uint8Array): string {
   return crypto.createHash('sha256').update(buffer).digest('hex')
 }
 
-function readSource(file) {
+function readSource(file: string): string {
   return fs.readFileSync(file, 'utf8')
 }
 
-function findPck(ssDir) {
+function findPck(ssDir: string): string | null {
   const candidates = []
   if (process.env.CLANNAD_PCK) candidates.push(process.env.CLANNAD_PCK)
   let dir = path.resolve(ssDir)
@@ -728,7 +809,10 @@ function findPck(ssDir) {
   return candidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()) || null
 }
 
-export function loadInputs(ssDir, pckPath) {
+export function loadInputs(
+  ssDir: string,
+  pckPath?: string | null,
+): { sceneFiles: SourceFile[]; incFiles: SourceFile[]; provenance: IrProvenance } {
   const files = fs.readdirSync(ssDir)
   const sceneNames = files.filter((name) => /^seen\d{4}\.ss$/i.test(name)).sort()
   const incNames = files.filter((name) => /\.inc$/i.test(name)).sort()
@@ -752,7 +836,7 @@ export function loadInputs(ssDir, pckPath) {
   return { sceneFiles, incFiles, provenance }
 }
 
-function summarize(ir, stats, json) {
+function summarize(ir: RawIrDocument, stats: ExportStats, json: string): string[] {
   const live = stats.liveRegisters
   const unknownEntries = Object.entries(stats.unknown)
   return [
@@ -766,7 +850,11 @@ function summarize(ir, stats, json) {
   ]
 }
 
-function buildFromDisk(ssDir, pckPath, onUnknown) {
+function buildFromDisk(
+  ssDir: string,
+  pckPath: string | null | undefined,
+  onUnknown?: (names: Map<string, number>) => void,
+): { ir: RawIrDocument; stats: ExportStats } {
   const { sceneFiles, incFiles, provenance } = loadInputs(ssDir, pckPath)
   const built = compileGameLogicIrDetailed({ sceneFiles, incFiles, provenance, onUnknown })
   assertNoGameText(built.ir)
@@ -775,7 +863,11 @@ function buildFromDisk(ssDir, pckPath, onUnknown) {
   return built
 }
 
-function writeOrCheck(built, outFile, check) {
+function writeOrCheck(
+  built: { ir: RawIrDocument; stats: ExportStats },
+  outFile: string,
+  check: boolean,
+): number {
   const json = serializeIr(built.ir)
   const serializationErrors = checkSerializedIr(json, built.ir)
   if (serializationErrors.length) {
@@ -798,7 +890,9 @@ function writeOrCheck(built, outFile, check) {
       if (errors.length) throw new Error(errors.join('\n'))
       assertNoGameText(committed)
     } catch (error) {
-      console.error(`committed IR fails self-check: ${error.message}`)
+      console.error(
+        `committed IR fails self-check: ${error instanceof Error ? error.message : String(error)}`,
+      )
       return 1
     }
     console.log(`check: ${outFile} matches a fresh export`)
@@ -812,9 +906,9 @@ function writeOrCheck(built, outFile, check) {
 function usage() {
   return [
     'Usage:',
-    '  node scripts/export-game-logic-ir.mjs [--ss-dir <dir>] [--pck <SceneZH.pck>] [--out <file>]',
-    '  node scripts/export-game-logic-ir.mjs --check [--ss-dir <dir>]',
-    '  node scripts/export-game-logic-ir.mjs --test',
+    '  node scripts/export-game-logic-ir.ts [--ss-dir <dir>] [--pck <SceneZH.pck>] [--out <file>]',
+    '  node scripts/export-game-logic-ir.ts --check [--ss-dir <dir>]',
+    '  node scripts/export-game-logic-ir.ts --test',
     '',
     'Environment:',
     '  CLANNAD_SS_DIR  extracted Build 6751983 directory (.ss + .inc)',
@@ -822,8 +916,16 @@ function usage() {
   ].join('\n')
 }
 
-function parseArgs(argv) {
-  const options = { ssDir: process.env.CLANNAD_SS_DIR || null, pck: null, out: DEFAULT_OUT, check: false, test: false, verbose: false, help: false }
+function parseArgs(argv: string[]): ExportCliOptions {
+  const options: ExportCliOptions = {
+    ssDir: process.env.CLANNAD_SS_DIR || null,
+    pck: null,
+    out: DEFAULT_OUT,
+    check: false,
+    test: false,
+    verbose: false,
+    help: false,
+  }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--test') options.test = true
@@ -841,8 +943,8 @@ function parseArgs(argv) {
   return options
 }
 
-async function runTests() {
-  const { runIrSuite } = await import('./siglus/ir-fixtures.mjs')
+async function runTests(): Promise<number> {
+  const { runIrSuite } = await import('./siglus/ir-fixtures.ts')
   const suite = await runIrSuite({
     compile: compileGameLogicIr,
     compileDetailed: compileGameLogicIrDetailed,
@@ -860,7 +962,7 @@ async function runTests() {
   return suite.passed ? 0 : 1
 }
 
-async function main() {
+async function main(): Promise<number> {
   const options = parseArgs(process.argv.slice(2))
   if (options.error || options.help) {
     if (options.error) console.error(options.error)
@@ -878,7 +980,7 @@ async function main() {
     return 2
   }
   // Build twice in memory: a mismatch is a determinism bug, not a formatting nit.
-  let unknownNames = new Map()
+  let unknownNames = new Map<string, number>()
   const first = buildFromDisk(ssDir, options.pck, (names) => {
     unknownNames = names
   })

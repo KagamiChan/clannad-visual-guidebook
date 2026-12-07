@@ -14,6 +14,10 @@
 // returned verbatim to the caller, which is responsible for never writing it to
 // the IR.
 
+import type { IncEntry, ParsedIncFile, Register, SymbolEntry, SymbolTable } from './types.ts'
+
+type MutableIncEntry = Omit<IncEntry, 'body'> & { body: string[] }
+
 const DIRECTIVE_RE = /^\s*#\s*(macro|define)\b(.*)$/i
 const REGISTER_BODY_RE = /^([FGZALKS])\s*\[\s*0*(\d+)\s*\]$/
 const CONST_BODY_RE = /^-?\d+$/
@@ -22,7 +26,7 @@ const FULLWIDTH_VAR_RE = /＠[^\s=!<>&|()+\-*/[\]]+/g
 const CONTROL_FLOW_RE =
   /\b(?:IF|ELSEIF|SWITCH|CASE|GOTO|GOSUB|JUMP|FARCALL|RETURN|RETURNMENU|SELMSG|SELBTN|SEL)\b/i
 
-export function stripBlockComments(source) {
+export function stripBlockComments(source: string): string {
   let out = ''
   let inBlock = false
   let quote = ''
@@ -79,7 +83,7 @@ export function stripBlockComments(source) {
   return out
 }
 
-export function stripLineComment(line) {
+export function stripLineComment(line: string): string {
   let quote = ''
   let escaped = false
   for (let i = 0; i < line.length; i++) {
@@ -100,7 +104,7 @@ export function stripLineComment(line) {
   return line
 }
 
-function splitHeader(rest) {
+function splitHeader(rest: string): { name: string; args: string | null; tail: string } | null {
   const text = rest.replace(/^\s+/, '')
   if (!text) return null
   let end = 0
@@ -120,7 +124,7 @@ function splitHeader(rest) {
   }
 }
 
-function splitArgs(args) {
+function splitArgs(args: string | null | undefined): string[] {
   const out = []
   let value = ''
   let depth = 0
@@ -149,7 +153,7 @@ function splitArgs(args) {
   return out
 }
 
-function normalizeRegisterBody(body) {
+function normalizeRegisterBody(body: unknown): { scope: string; slot: number } | null {
   const text = String(body || '').trim()
   const match = text.match(REGISTER_BODY_RE)
   if (!match) return null
@@ -157,29 +161,31 @@ function normalizeRegisterBody(body) {
 }
 
 // Parse one `.inc` (or `.ss`, for scene-local definitions) into raw entries.
-export function parseInc(source, name = '') {
+export function parseInc(source: unknown, name = ''): ParsedIncFile {
   const cleaned = stripBlockComments(String(source || '').replace(/^\uFEFF/, ''))
   const lines = cleaned.split(/\r?\n/)
-  const entries = []
-  let current = null
+  const entries: IncEntry[] = []
+  let current: MutableIncEntry | null = null
 
-  const flush = () => {
+  const flush = (): void => {
     if (!current) return
-    current.body = current.body.join('\n').trim()
+    const body = current.body.join('\n').trim()
+    let params = current.params
+    let fixedArgs = current.fixedArgs
     // `#DEFINE name(@PARAM) body` is a parameterised preprocessor macro when
     // every argument is an ASCII `@`/`$` placeholder used in the body. Literal
     // selector overloads such as `#DEFINE @MPLAY(＠町) ...` stay fixed.
-    if (current.kind === 'define' && current.fixedArgs && current.fixedArgs.length) {
-      const names = current.fixedArgs.map((arg) => {
+    if (current.kind === 'define' && fixedArgs && fixedArgs.length) {
+      const names: Array<string | null> = fixedArgs.map((arg) => {
         const match = String(arg).match(/^([@$][A-Za-z_][A-Za-z0-9_]*)/)
-        return match ? match[1] : null
+        return match ? match[1] ?? null : null
       })
-      if (names.every(Boolean) && names.some((name) => current.body.includes(name))) {
-        current.params = names
-        current.fixedArgs = null
+      if (names.every((name): name is string => Boolean(name)) && names.some((name) => name && body.includes(name))) {
+        params = names as string[]
+        fixedArgs = null
       }
     }
-    entries.push(current)
+    entries.push({ ...current, body, params, fixedArgs })
     current = null
   }
 
@@ -216,12 +222,12 @@ export function parseInc(source, name = '') {
   return { name, entries }
 }
 
-function bodyResolvesToRegister(body) {
+function bodyResolvesToRegister(body: unknown): { scope: string; slot: number } | null {
   const text = stripLineComment(String(body || '').split(/\r?\n/)[0] || '').trim()
   return normalizeRegisterBody(text)
 }
 
-function bodyResolvesToConstant(body) {
+function bodyResolvesToConstant(body: unknown): number | null {
   const text = stripLineComment(String(body || '').split(/\r?\n/)[0] || '').trim()
   return CONST_BODY_RE.test(text) ? Number(text) : null
 }
@@ -232,17 +238,20 @@ function bodyResolvesToConstant(body) {
 // registers: state classification is by actual effects in the reduced graph,
 // never by which file happened to declare the name. `＠選択` (F[1089]) is the
 // menu result variable.
-function sourceRank(name) {
+function sourceRank(name: string): number {
   return /(^|[\\/])_CL_sys01\.inc$/i.test(name) ? 0 : 1
 }
 
-export function buildSymbolTable(parsedFiles, { sceneLocal = [] } = {}) {
-  const symbols = new Map()
-  const add = (name, symbol) => {
+export function buildSymbolTable(
+  parsedFiles: Iterable<ParsedIncFile>,
+  { sceneLocal = [] }: { sceneLocal?: ParsedIncFile[] } = {},
+): SymbolTable {
+  const symbols: SymbolTable = new Map()
+  const add = (name: string, symbol: SymbolEntry): void => {
     if (!name || symbols.has(name)) return
     symbols.set(name, symbol)
   }
-  const consume = (entries) => {
+  const consume = (entries: IncEntry[]): void => {
     for (const entry of entries) {
       if (entry.kind !== 'define') continue
       const register = bodyResolvesToRegister(entry.body)
@@ -264,33 +273,36 @@ export function buildSymbolTable(parsedFiles, { sceneLocal = [] } = {}) {
   return symbols
 }
 
-function calledNames(body) {
-  const calls = new Set()
+function calledNames(body: string): Set<string> {
+  const calls = new Set<string>()
   // Parenthesised calls (`@foo(args)`) and bare define calls (`@INNER`) both
   // carry ancestry: a macro may invoke a logic-bearing define without passing
   // arguments. Register/constant aliases are filtered out by `isAliasEntry`.
   const re = /(^|[\s;{])(@[^\s(=+*/<>!]+)/g
   let match
-  while ((match = re.exec(body))) calls.add(match[2])
+  while ((match = re.exec(body))) {
+    const name = match[2]
+    if (name) calls.add(name)
+  }
   return calls
 }
 
-function firstBodyLine(entry) {
+function firstBodyLine(entry: IncEntry): string {
   return stripLineComment(String(entry.body || '').split(/\r?\n/)[0] || '').trim()
 }
 
-function registerAliasSlot(entry) {
+function registerAliasSlot(entry: IncEntry): string | null {
   if (entry.kind !== 'define') return null
   const match = firstBodyLine(entry).match(REGISTER_BODY_RE)
   return match ? `${match[1]}${Number(match[2])}` : null
 }
 
-function isAliasEntry(entry) {
+function isAliasEntry(entry: IncEntry): boolean {
   const first = firstBodyLine(entry)
   return REGISTER_BODY_RE.test(first) || /^-?\d+$/.test(first)
 }
 
-function escapeRegExp(value) {
+function escapeRegExp(value: unknown): string {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
@@ -298,7 +310,7 @@ function escapeRegExp(value) {
 // it is a real register write, even though the source only names the alias.
 // Only register aliases are considered; integer constants and member/property
 // writes (`@color.x = ...`) are deliberately excluded.
-function aliasAssignmentPattern(registerAliasNames) {
+function aliasAssignmentPattern(registerAliasNames: Set<string>): RegExp | null {
   if (!registerAliasNames.size) return null
   const names = [...registerAliasNames]
     .sort((a, b) => b.length - a.length)
@@ -312,19 +324,19 @@ function aliasAssignmentPattern(registerAliasNames) {
 // register, references a ＠ variable, contains control flow, or calls an entry
 // that does. Z/A/L/S-only bodies (BGM memory, window state, skill strings) are
 // presentation.
-export function classifyEntries(parsedFiles) {
-  const macros = new Map()
-  const defines = []
-  const definesByName = new Map()
+export function classifyEntries(parsedFiles: ParsedIncFile[]): Map<string, boolean> {
+  const macros = new Map<string, IncEntry[]>()
+  const defines: IncEntry[] = []
+  const definesByName = new Map<string, IncEntry[]>()
   for (const file of parsedFiles) {
     for (const entry of file.entries) {
       if (entry.kind === 'macro') {
         if (!macros.has(entry.name)) macros.set(entry.name, [])
-        macros.get(entry.name).push(entry)
+        macros.get(entry.name)?.push(entry)
       } else {
         defines.push(entry)
         if (!definesByName.has(entry.name)) definesByName.set(entry.name, [])
-        definesByName.get(entry.name).push(entry)
+        definesByName.get(entry.name)?.push(entry)
       }
     }
   }
@@ -344,14 +356,14 @@ export function classifyEntries(parsedFiles) {
   // that logic. When a name has both macro and define overloads the macro
   // classification wins, preserving existing presentation overloads such as
   // @MPLAY.
-  const nameIsLogic = (name) => {
+  const nameIsLogic = (name: string): boolean => {
     const macroEntries = macros.get(name)
     if (macroEntries) return macroEntries.some((entry) => isLogic(entry))
     const defineEntries = definesByName.get(name)
     return defineEntries ? defineEntries.some((entry) => isLogic(entry)) : false
   }
 
-  const isLogic = (entry) => {
+  const isLogic = (entry: IncEntry): boolean => {
     if (logic.has(entry)) return logic.get(entry)
     if (visiting.has(entry)) return false
     // A `#DEFINE name F[n]` / `#DEFINE name 10` is a symbol alias, not a
@@ -410,7 +422,7 @@ export function classifyEntries(parsedFiles) {
     return result
   }
 
-  const decisions = new Map()
+  const decisions = new Map<string, boolean>()
   for (const [name, entries] of macros) decisions.set(name, entries.some((entry) => isLogic(entry)))
   for (const [name, entries] of definesByName) {
     if (!decisions.has(name)) decisions.set(name, entries.some((entry) => isLogic(entry)))
@@ -418,7 +430,7 @@ export function classifyEntries(parsedFiles) {
   return decisions
 }
 
-function stripCommentsAndStrings(body) {
+function stripCommentsAndStrings(body: unknown): string {
   return String(body || '')
     .split(/\r?\n/)
     .map((line) => stripLineComment(line))
@@ -426,17 +438,17 @@ function stripCommentsAndStrings(body) {
     .replace(/"(?:[^"\\]|\\.)*"/g, '""')
 }
 
-function isBuiltinConstant(name) {
+function isBuiltinConstant(name: string): boolean {
   return name === '@ON' || name === '@OFF'
 }
 
-export function registerKey(register) {
+export function registerKey(register: Register): string {
   return `${register.scope}[${register.slot}]`
 }
 
 // Scene files use `#DEFINE` only for local aliases (seen9070/seen9999). Capture
 // the single definition line; .ss continuation lines are not macro bodies.
-export function parseLocalDefines(source, name = '') {
+export function parseLocalDefines(source: unknown, name = ''): ParsedIncFile {
   const cleaned = stripBlockComments(String(source || '').replace(/^\uFEFF/, ''))
   const entries = []
   for (const [index, line] of cleaned.split(/\r?\n/).entries()) {

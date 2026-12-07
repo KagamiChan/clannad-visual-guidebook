@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import os from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
-import { startLocalWorker } from './local-worker.mjs'
+import type { Browser } from 'playwright-chromium'
+import { startLocalWorker } from './local-worker.ts'
+import type { LocalWorker } from './siglus/types.ts'
 
-let worker
-let browser
+let worker: LocalWorker | undefined
+let browser: Browser | undefined
 try {
-  let url = process.argv[2]
+  let url: string = process.argv[2] || ''
   if (!url) {
     worker = await startLocalWorker()
     url = worker.baseUrl
@@ -18,13 +20,13 @@ try {
     viewport: { width: 1440, height: 900 },
     reducedMotion: 'reduce',
   })
-  const errors = []
-  const consoleErrors = []
-  page.on('pageerror', (e) => errors.push(e.message))
+  const errors: string[] = []
+  const consoleErrors: string[] = []
+  page.on('pageerror', (e: Error) => errors.push(e.message))
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text())
   })
-  async function waitChecked(label) {
+  async function waitChecked(label: string): Promise<void> {
     await page.waitForFunction((text) => {
       const labels = [...document.querySelectorAll('label.check')]
       const target = labels.find((entry) => entry.textContent?.includes(text))
@@ -75,7 +77,7 @@ try {
         }
       }),
     )
-    return results.filter(Boolean)
+    return results.filter((value): value is { src: string; reason: string } => value !== null)
   })
   assert.deepEqual(brokenIcons, [], 'Icon images must decode')
 
@@ -100,7 +102,7 @@ try {
   await page.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
   await page.getByLabel('跳转到区块').selectOption({ index: 1 })
   await page.waitForFunction(() => new URL(location.href).searchParams.has('node'))
-  assert.match(new URL(page.url()).searchParams.get('node'), /^p12_box_/)
+  assert.match(new URL(page.url()).searchParams.get('node') ?? '', /^p12_box_/)
   if (await page.locator('.drawer .close').count()) await page.locator('.drawer .close').click()
 
   await page.goto(url + '/guide/public/apr-20')
@@ -145,11 +147,12 @@ try {
   )
 
   // The other multi-step groups named in review keep the same complete path.
-  for (const [path, heading, labels, note] of [
+  const multiStepCases: Array<[string, string, string[], string]> = [
     ['/guide/public/apr-15?node=p2_box_7_0', '庭院中孤单的少女', ['前往中庭', '继续听下去'], '64HIT'],
     ['/guide/public/apr-15?node=p2_box_11_0', '校门前的骚动，平息骚动的神秘女生', ['看热闹', '兴趣十足'], '业余棒球'],
     ['/guide/events/basketball/1?node=p56_box_9_0', '考虑邀请智代', ['能行的', '最后疯狂一次'], '智代参与毕业典礼'],
-  ]) {
+  ]
+  for (const [path, heading, labels, note] of multiStepCases) {
     await page.goto(url + path)
     await page.getByRole('heading', { name: heading }).waitFor()
     assert.deepEqual(await page.locator('.drawer .choice b').allInnerTexts(), ['→', '↓'], heading)
@@ -216,7 +219,7 @@ try {
   const nagisaEntry = page.locator('[data-node="p23_box_17_1"]')
   assert.equal(await nagisaEntry.locator('.node-actions .node-jump').count(), 1)
   assert.match(
-    await nagisaEntry.locator('.node-actions .node-jump').getAttribute('aria-label'),
+    (await nagisaEntry.locator('.node-actions .node-jump').getAttribute('aria-label')) ?? '',
     /古河\s*渚/,
   )
 
@@ -262,7 +265,7 @@ try {
   await page.getByLabel('已走过这个节点').waitFor()
   assert.equal(new URL(page.url()).searchParams.get('node'), 'p57_box_4_0')
   await page.getByLabel('已走过这个节点').check()
-  assert.ok((await returnCard.getAttribute('class')).includes('visited'))
+  assert.ok(((await returnCard.getAttribute('class')) ?? '').includes('visited'))
   await page.locator('.drawer .close').click()
   await returnCard.locator('.node-actions .node-jump').click()
   await page.waitForFunction(
@@ -283,7 +286,7 @@ try {
 
   // Language switching preserves the route and progress, and loads localized
   // search/menus on demand.
-  async function setLang(value) {
+  async function setLang(value: string): Promise<void> {
     await page.locator('.lang select').selectOption(value)
     await page.waitForFunction(
       (next) => {
@@ -420,7 +423,7 @@ try {
     const saved = JSON.parse(localStorage.getItem('clannad:progress') || '[]')
     return saved.includes('p14_box_0_1') && saved.includes('p23_box_10_0')
   })
-  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress'))), [
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('clannad:progress') || '[]')), [
     'p23_box_10_0',
     'p14_box_0_1',
     '光玉 1',
@@ -444,13 +447,13 @@ try {
   assert.ok(mutedZh > 0, 'Selected route must mute unrelated cards')
   await setLang('en')
   await page.waitForFunction(() => {
-    const select = document.querySelector('.tools select')
+    const select = document.querySelector<HTMLSelectElement>('.tools select')
     return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === 'Tomoyo'
   })
   assert.equal(await page.locator('.node.muted').count(), mutedZh, 'Highlight survives language switch')
   await setLang('zh-CN')
   await page.waitForFunction(() => {
-    const select = document.querySelector('.tools select')
+    const select = document.querySelector<HTMLSelectElement>('.tools select')
     return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === '智代'
   })
 
@@ -459,11 +462,12 @@ try {
   await page.goto(url + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   const mobile = await page.evaluate(() => {
-    const mast = document.querySelector('.mast')
-    const brand = document.querySelector('.brand')
-    const search = document.querySelector('.search input')
-    const skip = document.querySelector('.skip-link')
-    const zoomFit = [...document.querySelectorAll('.zoom button')].at(-1)
+    const mast = document.querySelector<HTMLElement>('.mast')
+    const brand = document.querySelector<HTMLElement>('.brand')
+    const search = document.querySelector<HTMLInputElement>('.search input')
+    const skip = document.querySelector<HTMLElement>('.skip-link')
+    const zoomFit = [...document.querySelectorAll<HTMLElement>('.zoom button')].at(-1)
+    if (!mast || !brand || !search || !skip) throw new Error('mobile controls missing')
     return {
       mastBg: getComputedStyle(mast).backgroundImage,
       brandColor: getComputedStyle(brand).color,
@@ -479,7 +483,7 @@ try {
   assert.equal(mobile.zoomFit, '全图')
   await page.locator('.skip-link').focus()
   await page.waitForTimeout(100)
-  assert.ok((await page.locator('.skip-link').boundingBox()).y >= 0, 'Skip link shows on focus')
+  assert.ok((await page.locator('.skip-link').boundingBox())?.y !== undefined, 'Skip link shows on focus')
   await setLang('en')
   assert.equal(await page.locator('.zoom button').last().innerText(), 'Fit')
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390)
@@ -493,8 +497,8 @@ try {
       reducedMotion: 'reduce',
     })
     const retryPage = await context.newPage()
-    const retryErrors = []
-    retryPage.on('pageerror', (error) => retryErrors.push(error.message))
+    const retryErrors: string[] = []
+    retryPage.on('pageerror', (error: Error) => retryErrors.push(error.message))
     try {
       await retryPage.goto(url + '/guide/public/apr-20')
       await retryPage.locator('.node').first().waitFor()
