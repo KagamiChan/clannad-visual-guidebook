@@ -559,7 +559,19 @@ function terminalPresentation(trace) {
   for (let index = 0; index < path.length; index++) {
     if (path[index].kind === 'menu') lastMenu = index
   }
-  const tail = path.slice(lastMenu + 1)
+  // The closing presentation is the part of the path inside the terminal scene
+  // after the last menu. Early-dialogue differences in pre-scenes that
+  // reconverge into a shared closing scene must not split an ending; differences
+  // inside the closing scene (monologue or background) do.
+  const terminalScene = trace.terminal.sceneKey
+  let sceneStart = 0
+  for (let index = 0; index < path.length; index++) {
+    if (path[index].sceneKey === terminalScene) {
+      sceneStart = index
+      break
+    }
+  }
+  const tail = path.slice(Math.max(lastMenu + 1, sceneStart))
   const narratives = tail.flatMap(narrativePresentationSpans)
   const allNarratives = path.flatMap(narrativePresentationSpans)
   const key = [
@@ -573,6 +585,8 @@ function terminalPresentation(trace) {
     narratives,
     allNarratives,
     lastMenuLine: lastMenu >= 0 ? path[lastMenu].line : null,
+    closingScene: terminalScene,
+    registers: trace.registers || [],
   }
 }
 
@@ -757,6 +771,7 @@ export function runIrChecks(model, ir, options = {}) {
     }
   }
   const delayedDispatch = new Set()
+  const resolvedSuccessors = new Map()
 
   // ---- Rule 1: menu bijection completeness (guide -> IR already exists) ----
   const anchoredIr = new Set()
@@ -775,6 +790,8 @@ export function runIrChecks(model, ir, options = {}) {
     stats.ir.unanchored++
     const live = model.bySite.get(siteKey(normalizeSceneKey(menu.scene), menu.line))
     if (live) continue
+    // Unanchored IR menus cannot be attributed to one guide section.
+    if (sectionFilter) continue
     finding('INFO', 'IR_MENU_WITHOUT_LIVE_ANCHOR', {
       scene: normalizeSceneKey(menu.scene),
       line: menu.line,
@@ -804,6 +821,12 @@ export function runIrChecks(model, ir, options = {}) {
       const seed = new Map()
       if (scriptMenu.register) seed.set(registerName(scriptMenu.register), verified.scriptIndex)
       const explored = stateAwareSuccessors(model, menu.sceneKey, entry, { seed, domains })
+      resolvedSuccessors.set(`${menu.id}:${choice.index}`, {
+        complete: explored.complete === true && explored.budgetExceeded !== true,
+        sites: [...explored.sites.entries()]
+          .filter(([_siteKey, site]) => site.supported && !(site.sceneKey === menu.sceneKey && site.line === menu.menuLine))
+          .map(([siteKey]) => siteKey),
+      })
       stats.feasibility.searched++
       if (explored.budgetExceeded) stats.feasibility.budget++
       if (!explored.complete) stats.feasibility.incomplete++
@@ -1209,117 +1232,70 @@ export function runIrChecks(model, ir, options = {}) {
       const terminalLines = new Set(
         perSource.map((item) => `${item.presentation?.terminal?.sceneKey || '?'}:${item.presentation?.terminal?.line ?? ''}`),
       )
+      // The closing sequence is the narrative/staging tail after the last
+      // player-visible menu. Earlier dialogue differences must not split an
+      // ending; only differences in that tail (or the terminal scene) do.
+      const closingSequences = perSource.map((item) =>
+        JSON.stringify((item.presentation?.narratives || []).map((span) => span.token)),
+      )
       const fullSequences = perSource.map((item) =>
         JSON.stringify((item.presentation?.allNarratives || []).map((span) => span.token)),
       )
+      const sameClosing = closingSequences.every((sequence) => sequence === closingSequences[0])
       const sameFull = fullSequences.every((sequence) => sequence === fullSequences[0])
-      const noNarratives = fullSequences.every((sequence) => JSON.parse(sequence).length === 0)
+      const noClosingNarratives = closingSequences.every((sequence) => JSON.parse(sequence).length === 0)
+      const sourceDetail = () =>
+        perSource.map((item) => ({
+          witnessNodeId: item.source,
+          menuId: item.anchor?.menu?.id || null,
+          scene: item.anchor?.menu?.scene || null,
+          menuLine: item.anchor?.menu?.menuLine ?? null,
+          choiceIndex: item.anchor?.choiceIndex ?? null,
+          terminal: item.presentation?.terminal || null,
+          lastMenuLine: item.presentation?.lastMenuLine ?? null,
+          closing: item.presentation?.narratives || [],
+          narrative: item.presentation?.allNarratives || [],
+          outcomeRegisters: item.presentation?.registers || [],
+        }))
       if (terminalScenes.size > 1) {
         stats.outcomes.distinctPresentationErrors++
         finding('ERROR', 'MERGED_QUIT_DISTINCT_ENDING_PRESENTATION', {
           sectionId: section.sectionId,
           nodeId: quit.id,
-          sources: perSource.map((item) => ({
-            witnessNodeId: item.source,
-            menuId: item.anchor?.menu?.id || null,
-            scene: item.anchor?.menu?.scene || null,
-            menuLine: item.anchor?.menu?.menuLine ?? null,
-            choiceIndex: item.anchor?.choiceIndex ?? null,
-            terminal: item.presentation?.terminal || null,
-            lastMenuLine: item.presentation?.lastMenuLine ?? null,
-            narrative: item.presentation?.allNarratives || [],
-          })),
+          sources: sourceDetail(),
           reason: 'merged-quit-sources-reach-distinct-terminal-scenes',
           scope: 'distinct-ending-presentations-must-be-separate-guide-nodes',
         })
         continue
       }
-      if (terminalLines.size > 1) {
-        if (noNarratives) {
-          stats.outcomes.presentationUnobserved++
-          stats.outcomes.gaps++
-          finding('EVIDENCE_GAP', 'ENDING_PRESENTATION_UNOBSERVED', {
-            sectionId: section.sectionId,
-            nodeId: quit.id,
-            sources: perSource.map((item) => ({
-              witnessNodeId: item.source,
-              terminal: item.presentation?.terminal || null,
-            })),
-            reason: 'distinct-return-sites-without-narrative-observations',
-          })
-          continue
-        }
-        if (!sameFull) {
-          stats.outcomes.distinctPresentationErrors++
-          finding('ERROR', 'MERGED_QUIT_DISTINCT_ENDING_PRESENTATION', {
-            sectionId: section.sectionId,
-            nodeId: quit.id,
-            sources: perSource.map((item) => ({
-              witnessNodeId: item.source,
-              menuId: item.anchor?.menu?.id || null,
-              scene: item.anchor?.menu?.scene || null,
-              menuLine: item.anchor?.menu?.menuLine ?? null,
-              choiceIndex: item.anchor?.choiceIndex ?? null,
-              terminal: item.presentation?.terminal || null,
-              lastMenuLine: item.presentation?.lastMenuLine ?? null,
-              narrative: item.presentation?.allNarratives || [],
-            })),
-            reason: 'merged-quit-sources-have-distinct-terminal-presentations',
-            scope: 'distinct-ending-presentations-must-be-separate-guide-nodes',
-          })
-          continue
-        }
-      }
-      if (!sameFull) {
-        const stagingSequences = perSource.map((item) =>
-          JSON.stringify(
-            (item.presentation?.allNarratives || [])
-              .filter((span) => span.kind && span.kind !== 'narrative')
-              .map((span) => span.token),
-          ),
-        )
-        const sameStaging = stagingSequences.every((sequence) => sequence === stagingSequences[0])
-        if (!sameStaging) {
-          stats.outcomes.distinctPresentationErrors++
-          finding('ERROR', 'MERGED_QUIT_DISTINCT_ENDING_PRESENTATION', {
-            sectionId: section.sectionId,
-            nodeId: quit.id,
-            sources: perSource.map((item) => ({
-              witnessNodeId: item.source,
-              menuId: item.anchor?.menu?.id || null,
-              terminal: item.presentation?.terminal || null,
-              staging: (item.presentation?.allNarratives || []).filter(
-                (span) => span.kind && span.kind !== 'narrative',
-              ),
-              narrative: (item.presentation?.allNarratives || []).filter(
-                (span) => !span.kind || span.kind === 'narrative',
-              ),
-            })),
-            reason: 'merged-quit-sources-have-distinct-staging-presentations',
-            scope: 'distinct-ending-presentations-must-be-separate-guide-nodes',
-          })
-          continue
-        }
-        stats.outcomes.presentationAmbiguous++
+      if (terminalLines.size > 1 && noClosingNarratives) {
+        stats.outcomes.presentationUnobserved++
         stats.outcomes.gaps++
-        finding('EVIDENCE_GAP', 'ENDING_PRESENTATION_AMBIGUOUS', {
+        finding('EVIDENCE_GAP', 'ENDING_PRESENTATION_UNOBSERVED', {
           sectionId: section.sectionId,
           nodeId: quit.id,
           sources: perSource.map((item) => ({
             witnessNodeId: item.source,
-            menuId: item.anchor?.menu?.id || null,
             terminal: item.presentation?.terminal || null,
-            lastMenuLine: item.presentation?.lastMenuLine ?? null,
-            postMenuNarrative: item.presentation?.narratives || [],
-            fullNarrative: item.presentation?.allNarratives || [],
           })),
-          reason: 'pre-convergence-dialogue-differs-needs-ending-anchor',
-          scope: 'do-not-treat-all-dialogue-since-last-menu-as-distinct-closing-presentation',
+          reason: 'distinct-return-sites-without-narrative-observations',
         })
         continue
       }
+      if (!sameClosing) {
+        stats.outcomes.distinctPresentationErrors++
+        finding('ERROR', 'MERGED_QUIT_DISTINCT_ENDING_PRESENTATION', {
+          sectionId: section.sectionId,
+          nodeId: quit.id,
+          sources: sourceDetail(),
+          reason: 'merged-quit-sources-have-distinct-closing-presentations',
+          scope: 'distinct-ending-presentations-must-be-separate-guide-nodes',
+        })
+        continue
+      }
+      if (!sameFull) stats.outcomes.presentationAmbiguous++
       stats.outcomes.signatureMatch++
-      const signature = `${[...terminalScenes][0]}|${fullSequences[0]}`
+      const signature = `${[...terminalScenes][0]}|${closingSequences[0]}`
       summaries.push({ quit, signature })
       finding('INFO', 'MERGED_QUIT_TERMINAL_SIGNATURE_MATCH', {
         sectionId: section.sectionId,
@@ -1331,6 +1307,7 @@ export function runIrChecks(model, ir, options = {}) {
           terminal: item.presentation?.terminal || null,
           lastMenuLine: item.presentation?.lastMenuLine ?? null,
           spans: item.presentation?.allNarratives || [],
+          registers: item.presentation?.registers || [],
           serials: (item.presentation?.allNarratives || []).flatMap((span) => span.serials || []).slice(0, 12),
         })),
         scope: 'same-terminal-presentation-sequence-per-editorial-rule',
@@ -1825,5 +1802,5 @@ export function runIrChecks(model, ir, options = {}) {
     }
   }
 
-  return { stats, findings }
+  return { stats, findings, resolvedSuccessors }
 }

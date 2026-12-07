@@ -412,6 +412,12 @@ function pathOf(link) {
   return out.reverse()
 }
 
+function registerSnapshot(env) {
+  return [...env.values.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([register, value]) => [register, value])
+}
+
 function labelEntry(model, sceneKey, label) {
   const cfg = model.scenes.get(sceneKey)?.cfg
   if (!cfg) return { id: null, reason: 'scene-not-parsed' }
@@ -496,6 +502,10 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
     if (node.unknown) {
       result.gaps.push({ sceneKey: state.sceneKey, line: node.line, reason: node.unknown.reason })
       result.complete = false
+      // An opaque/unmodelled statement can write registers the IR does not
+      // model. Any witness that depends on state after it is therefore not
+      // proven, never a concrete ERROR.
+      state.unsupported = true
     }
 
     if (node.kind === 'menu') {
@@ -795,6 +805,7 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
             terminal: { sceneKey: state.sceneKey, line: node.line, kind: 'return' },
             path: pathOf(nextPath),
             supported: !state.unsupported,
+            registers: registerSnapshot(state.env),
           })
         } else {
           result.budgetExceeded = true
@@ -809,6 +820,7 @@ export function exploreSuccessors(model, sceneKey, startId, options = {}) {
             terminal: { sceneKey: state.sceneKey, line: node.line, kind: 'title-menu' },
             path: pathOf(nextPath),
             supported: !state.unsupported,
+            registers: registerSnapshot(state.env),
           })
         } else {
           result.budgetExceeded = true

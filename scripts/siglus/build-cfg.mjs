@@ -59,16 +59,17 @@ export function buildCfg(scene) {
           label: arm.label,
           entry: buildBody(arm.body, next),
         }))
+        // A SWITCH default body executes only when no case matches, then
+        // continues after the switch. Matched cases continue at `next`.
+        const after = item.defaultBody ? buildBody(item.defaultBody, next) : next
         return add({
           kind: 'switch',
           line: item.line,
           expr: item.expr,
           exprAst: item.exprAst || null,
           arms,
-          after: next,
-          // No default arm is modelled; the OR traversal also allows falling
-          // through to the statement after the switch.
-          succ: [...arms.map((arm) => arm.entry), next],
+          after,
+          succ: [...arms.map((arm) => arm.entry), after],
         })
       }
       case 'menu': {

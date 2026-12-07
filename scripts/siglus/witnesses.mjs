@@ -23,11 +23,6 @@ export const CONDITION_WITNESSES = [
   },
 ]
 
-// No explicit terminal outcome witnesses exist in the canonical data for Build
-// 6751983. Merged/split ending checks therefore report evidence gaps rather
-// than asserting equivalence. Fixtures exercise the witness machinery.
-export const OUTCOME_WITNESSES = {}
-
 // One genuine Rule 3 pilot from Build 6751983, verified structurally:
 // seen1503.ss writes three mutually exclusive teacher-role flags at lines
 // 1094/1170/1371 and consumes them at 1475/1485/1503. Each entry below follows

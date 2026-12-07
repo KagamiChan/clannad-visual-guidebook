@@ -22,7 +22,7 @@ function addToMapSet(map, key, value) {
   map.get(key).add(value)
 }
 
-export function prepareModel({ pages, sections, scenes, conditionWitnesses = [], outcomeWitnesses = {} }) {
+export function prepareModel({ pages, sections, scenes, conditionWitnesses = [] }) {
   const pageDocs = pages || []
   const sectionDocs = sections || []
   const sceneMap = scenes instanceof Map ? scenes : new Map(Object.entries(scenes || {}))
@@ -136,7 +136,6 @@ export function prepareModel({ pages, sections, scenes, conditionWitnesses = [],
     nodeAnchors,
     bySite,
     conditionWitnesses,
-    outcomeWitnesses,
   }
 }
 
@@ -658,15 +657,7 @@ export function runChecks(model, options = {}) {
     scriptToGuide: { applicable: 0, matched: 0, missingEdges: 0, retries: 0, blocked: 0, gaps: 0 },
     witnesses: { conditions: 0, branches: 0, matched: 0, missing: 0, gaps: 0 },
     outcomePilot: { branches: 0, matched: 0, mismatched: 0, gaps: 0 },
-    endings: {
-      quitNodes: 0,
-      merged: 0,
-      compatible: 0,
-      incompatible: 0,
-      gaps: 0,
-      duplicateWarnings: 0,
-      splitSections: 0,
-    },
+
   }
 
   const menusInScope = model.liveMenus.filter(inScopeMenu)
@@ -1331,111 +1322,6 @@ export function runChecks(model, options = {}) {
         line: branch.readLine,
         writeLine: branch.writeLine,
         terminalNode: branch.terminalNode,
-      })
-    }
-  }
-
-  // Rule 3: ending merges and duplicate-ending suggestions, only from explicit
-  // terminal outcome witnesses.
-  const sectionsInScope = model.sections.filter(
-    (section) => !sectionFilter || sectionFilter.has(section.sectionId),
-  )
-  for (const section of sectionsInScope) {
-    const terminalQuits = (section.nodes || []).filter(
-      (node) => node.kind === 'quit' && !(node.jumps && node.jumps.length),
-    )
-    if (!terminalQuits.length) continue
-    stats.endings.quitNodes += terminalQuits.length
-    const incoming = new Map()
-    for (const edge of section.edges || []) {
-      if (!incoming.has(edge.to)) incoming.set(edge.to, [])
-      incoming.get(edge.to).push(edge.from)
-    }
-    const witnessed = (nodeId) => model.outcomeWitnesses?.[nodeId] || null
-    let untraced = 0
-    for (const quit of terminalQuits) {
-      const sources = incoming.get(quit.id) || []
-      if (sources.length <= 1) continue
-      stats.endings.merged++
-      const outcomes = sources.map((source) => ({ source, outcome: witnessed(source) }))
-      const missing = outcomes.filter((item) => !item.outcome)
-      if (missing.length) {
-        untraced++
-        continue
-      }
-      const terminalKeys = new Set(
-        outcomes.map((item) => `${item.outcome.terminalScene}:${item.outcome.terminalLabel}`),
-      )
-      let incompatible = terminalKeys.size > 1
-      if (!incompatible) {
-        const effectMaps = outcomes.map((item) => item.outcome.effects || {})
-        const vars = new Set(effectMaps.flatMap((map) => Object.keys(map)))
-        for (const variable of vars) {
-          const values = new Set(effectMaps.map((map) => map[variable]).filter((value) => value != null))
-          if (values.size > 1) incompatible = true
-        }
-      }
-      if (incompatible) {
-        stats.endings.incompatible++
-        finding('ERROR', 'INCOMPATIBLE_ENDING_MERGE', {
-          sectionId: section.sectionId,
-          nodeId: quit.id,
-          sources: outcomes.map((item) => ({
-            nodeId: item.source,
-            terminalScene: item.outcome.terminalScene,
-            terminalLabel: item.outcome.terminalLabel,
-          })),
-          reason: 'distinct-or-contradictory-terminal-outcomes',
-        })
-      } else {
-        stats.endings.compatible++
-      }
-    }
-    if (untraced) {
-      stats.endings.gaps += untraced
-      finding('EVIDENCE_GAP', 'ENDING_MERGE_UNWITNESSED', {
-        sectionId: section.sectionId,
-        count: untraced,
-        reason: 'merged-quit-without-terminal-outcome-witness',
-      })
-    }
-
-    const withOutcome = terminalQuits
-      .map((quit) => ({ quit, outcome: witnessed(quit.id) }))
-      .filter((item) => item.outcome)
-    for (let i = 0; i < withOutcome.length; i++) {
-      for (let j = i + 1; j < withOutcome.length; j++) {
-        const a = withOutcome[i]
-        const b = withOutcome[j]
-        if (
-          a.outcome.terminalScene === b.outcome.terminalScene &&
-          a.outcome.terminalLabel === b.outcome.terminalLabel
-        ) {
-          stats.endings.duplicateWarnings++
-          finding('WARN', 'POTENTIAL_DUPLICATE_ENDING', {
-            sectionId: section.sectionId,
-            nodes: [a.quit.id, b.quit.id],
-            terminalScene: a.outcome.terminalScene,
-            terminalLabel: a.outcome.terminalLabel,
-            reason: 'separate-quits-share-terminal-witness',
-          })
-        }
-      }
-    }
-
-    if (!withOutcome.length && terminalQuits.length > 1) {
-      stats.endings.gaps++
-      finding('EVIDENCE_GAP', 'ENDING_SPLIT_UNWITNESSED', {
-        sectionId: section.sectionId,
-        quitNodes: terminalQuits.map((quit) => quit.id),
-        reason: 'separate-terminal-guide-nodes-without-outcome-witness',
-      })
-      stats.endings.splitSections++
-    } else if (!withOutcome.length && terminalQuits.length === 1) {
-      finding('INFO', 'ENDING_SINGLE_UNWITNESSED', {
-        sectionId: section.sectionId,
-        nodeId: terminalQuits[0].id,
-        reason: 'single-terminal-guide-node-without-outcome-witness',
       })
     }
   }

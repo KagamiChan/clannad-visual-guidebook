@@ -1,15 +1,29 @@
-// Adapt the committed Formal Game Logic IR (`data/provenance/game-logic-ir.json`)
-// into the structural scene shape consumed by `build-cfg.mjs` / `verify.mjs`.
+// Adapter for the committed compact tuple Formal Game Logic IR
+// (`data/provenance/game-logic-ir.json`, schemaVersion 1).
 //
-// The IR is a reduced, presentation-free AST with exact `(line, serial)`
-// coordinates. Rebuilding the same intra-scene CFG from it lets the read-only
-// verifier run offline (no Steam `.ss` files) while keeping the original
-// data-driven checks intact. The adapter never invents coordinates: every label,
-// menu, guard, assignment and control-flow edge comes from the IR.
+// The snapshot is a closed structural schema:
+//   scenes: { "0444": [ ["if", line, [[armLine, expr, body], ...], elseBody], ... ] }
+// with integer/register/op expression tuples (see
+// `data/provenance/game-logic-ir.schema.json`). It deliberately contains no
+// dialogue, choice wording, per-choice line numbers or register names.
+//
+// This module rebuilds the structural scene/CFG shape consumed by
+// `build-cfg.mjs` / `verify.mjs` from those tuples. It never invents evidence:
+// a menu tuple has one line and an ordered serial list (its implicit result is
+// the zero-based choice index in F1089), so choice entries carry the serial and
+// index but no fabricated source line. `nar` spans carry first/last/count and a
+// serial-list hash; interior serial-to-line mapping is not representable and is
+// reported as unresolved by the witness matcher.
 
 import { buildCfg } from './build-cfg.mjs'
 
-export const IR_SCENE_FILE = /^seen(\d{4})\.ss$/
+export const IR_SCHEMA_VERSION = 1
+
+const REGISTER = /^([FGZALKS])([0-9]+)$/
+const BINARY_OPS = new Set(['==', '!=', '<', '<=', '>', '>=', '&&', '||', '+', '-', '*', '/', '%'])
+
+// The locked implicit menu result register (schema.json menuStatement).
+export const MENU_INDEX_REGISTER = 'F1089'
 
 export function normalizeIrScene(key) {
   return String(key || '')
@@ -18,26 +32,64 @@ export function normalizeIrScene(key) {
     .padStart(4, '0')
 }
 
+export function padSceneId(scene) {
+  return String(scene || '').padStart(4, '0')
+}
+
+export function normalizeSerial(value) {
+  return String(value ?? '').replace(/\D/g, '').padStart(8, '0')
+}
+
 export function registerName(register) {
   if (!register) return null
+  if (typeof register === 'string') return register
   return `${register.scope}[${register.slot}]`
 }
 
-function narrativeSpanOf(op) {
-  return {
-    line: op.line,
-    endLine: op.endLine ?? op.line,
-    serials: op.serials || (op.serial != null ? [op.serial] : []),
-    firstSerial: op.firstSerial ?? null,
-    lastSerial: op.lastSerial ?? null,
-    count: op.count ?? null,
-  }
+export function registerFromToken(token) {
+  const match = REGISTER.exec(String(token ?? ''))
+  if (!match) return null
+  return { op: 'reg', scope: match[1], slot: Number(match[2]) }
 }
 
-// Compact identity for a narrative span. Contiguous blocks carry
-// firstSerial/lastSerial/count instead of an explicit list.
+export function exprFromTuple(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return { op: 'lit', value }
+  if (typeof value === 'string') {
+    const register = registerFromToken(value)
+    return register || { op: 'opaque', code: 'unparsed-register' }
+  }
+  if (Array.isArray(value)) {
+    if (value[0] === 'unknown') return { op: 'opaque', code: String(value[1] ?? 'unknown') }
+    if (value[0] === '!') return { op: '!', value: exprFromTuple(value[1]) }
+    if (BINARY_OPS.has(value[0])) {
+      return {
+        op: value[0],
+        left: exprFromTuple(value[1]),
+        right: exprFromTuple(value[2]),
+      }
+    }
+    return { op: 'opaque', code: `unparsed-op-${String(value[0])}` }
+  }
+  return { op: 'opaque', code: 'unparsed-expression' }
+}
+
+// Canonical text form of a tuple expression. Used for structural diffs and for
+// the IF-arm dispatch parser in `build-cfg.mjs`.
+export function renderExpr(ast) {
+  if (ast == null) return ''
+  if (typeof ast === 'number') return String(ast)
+  if (typeof ast === 'string') return ast
+  if (!Array.isArray(ast)) return ''
+  if (ast[0] === 'unknown') return `unknown(${ast[1]})`
+  if (ast[0] === '!') return `!${renderExpr(ast[1])}`
+  return `(${renderExpr(ast[1])} ${ast[0]} ${renderExpr(ast[2])})`
+}
+
 export function narrativeToken(span) {
   if (!span) return ''
+  if (span.hash) {
+    return `${span.firstSerial ?? '?'}-${span.lastSerial ?? '?'}#${span.count ?? '?'}@${span.hash}`
+  }
   if (span.serials?.length) return span.serials.join(',')
   if (span.firstSerial != null || span.lastSerial != null) {
     return `${span.firstSerial ?? '?'}-${span.lastSerial ?? '?'}#${span.count ?? '?'}`
@@ -47,25 +99,20 @@ export function narrativeToken(span) {
 
 export function narrativeHasSerial(span, serial) {
   if (!span || serial == null) return false
-  const needle = String(serial).replace(/\D/g, '').padStart(8, '0')
+  const needle = normalizeSerial(serial)
   for (const value of span.serials || []) {
-    if (String(value).replace(/\D/g, '').padStart(8, '0') === needle) return true
+    if (normalizeSerial(value) === needle) return true
   }
-  if (span.firstSerial != null || span.lastSerial != null) {
-    const first = Number(String(span.firstSerial ?? span.lastSerial).replace(/\D/g, ''))
-    const last = Number(String(span.lastSerial ?? span.firstSerial).replace(/\D/g, ''))
-    const value = Number(needle)
-    if (Number.isFinite(first) && Number.isFinite(last) && Number.isFinite(value)) {
-      return value >= Math.min(first, last) && value <= Math.max(first, last)
-    }
-  }
+  // Endpoints are exact; the interior of a coalesced contiguous span is not
+  // individually addressable in the committed IR.
+  if (span.firstSerial != null && normalizeSerial(span.firstSerial) === needle) return true
+  if (span.lastSerial != null && normalizeSerial(span.lastSerial) === needle) return true
   return false
 }
 
-// Exact line-to-serial pairing. A serial range is NOT a Cartesian product: an
-// endpoint serial only belongs to its endpoint line. Explicit serial lists map
-// by index only when one serial exists per line (or for unambiguous endpoints).
-// Returns match | mismatch | unresolved.
+// Exact line-to-serial pairing against a narrative span. A coalesced span has
+// no interior line mapping, so only endpoints (or explicit 1:1 lists) are
+// decidable. Returns match | mismatch | unresolved | outside.
 export function matchEndingWitnessSpan(span, line, serial) {
   if (!span || line == null || serial == null) return 'unresolved'
   const at = Number(line)
@@ -73,335 +120,312 @@ export function matchEndingWitnessSpan(span, line, serial) {
   const end = Number(span.endLine ?? span.line)
   if (!Number.isFinite(at) || !Number.isFinite(start) || !Number.isFinite(end)) return 'unresolved'
   if (at < start || at > end) return 'outside'
-  const needle = String(serial).replace(/\D/g, '').padStart(8, '0')
-  const same = (value) => String(value).replace(/\D/g, '').padStart(8, '0') === needle
-  const explicit = (span.serials || []).map((value) => String(value))
+  const needle = normalizeSerial(serial)
+  const same = (value) => normalizeSerial(value) === needle
+  const explicit = (span.serials || []).map(String)
   if (explicit.length) {
-    // Unambiguous endpoints even when multiple messages share the span.
     if (at === start && same(explicit[0])) return 'match'
     if (at === end && same(explicit[explicit.length - 1])) return 'match'
     if (at === start && !same(explicit[0])) return 'mismatch'
     if (at === end && !same(explicit[explicit.length - 1])) return 'mismatch'
     const lineCount = end - start + 1
-    if (explicit.length === lineCount) {
-      return same(explicit[at - start]) ? 'match' : 'mismatch'
-    }
-    if (explicit.length === 1 && at === start) return same(explicit[0]) ? 'match' : 'mismatch'
+    if (explicit.length === lineCount) return same(explicit[at - start]) ? 'match' : 'mismatch'
     return 'unresolved'
   }
   if (span.firstSerial != null || span.lastSerial != null) {
-    const first = span.firstSerial ?? span.lastSerial
-    const last = span.lastSerial ?? span.firstSerial
-    if (at === start) return same(first) ? 'match' : 'mismatch'
-    if (at === end) return same(last) ? 'match' : 'mismatch'
+    if (at === start) return same(span.firstSerial ?? span.lastSerial) ? 'match' : 'mismatch'
+    if (at === end) return same(span.lastSerial ?? span.firstSerial) ? 'match' : 'mismatch'
     return 'unresolved'
   }
   return 'unresolved'
 }
 
-function padScene(scene) {
-  return String(scene || '').padStart(4, '0')
+// Return the IR with derived (schema-preserving, non-file) indexes used by the
+// verifier. The tuple is the only source of truth; `choices` merely exposes the
+// ordered serial list as index/serial pairs, matching the schema's implicit
+// F1089 result semantics. `slots` is not a register-name registry: it counts
+// live slot IDs for report metadata only.
+export function indexIr(ir) {
+  const menus = (ir.menus || []).map((menu) => ({
+    scene: normalizeIrScene(menu.scene),
+    line: menu.line,
+    kind: menu.kind,
+    serials: menu.serials.map((serial) => normalizeSerial(serial)),
+    choices: menu.serials.map((serial, index) => ({
+      index,
+      serial: normalizeSerial(serial),
+      line: null,
+    })),
+  }))
+  const bySite = new Map()
+  for (const menu of menus) {
+    const key = `${menu.scene}:${menu.line}`
+    if (!bySite.has(key)) bySite.set(key, [])
+    bySite.get(key).push(menu)
+  }
+  return { ...ir, menus, menuBySite: bySite }
 }
 
-function padZ(z) {
+// ---- Tuple -> internal structural adapter -------------------------------
+
+export function padZ(z) {
   return `Z${String(Number(z) || 0).padStart(2, '0')}`
 }
 
-// Canonical text form, matching the parser's condition strings so the existing
-// dispatch resolver can extract `F[k] == v` arms without a second grammar.
-export function renderExpr(ast) {
-  if (ast == null) return ''
-  switch (ast.op) {
-    case 'lit':
-      return String(ast.value)
-    case 'reg':
-      return registerName(ast)
-    case 'neg':
-      return `-${renderExpr(ast.value ?? ast.operand ?? ast.left)}`
-    case '!':
-      return `!${renderExpr(ast.value ?? ast.operand ?? ast.left)}`
-    case 'opaque':
-      return `opaque(${ast.code || 'unknown'})`
-    case 'mes':
-      return `mes(${ast.serial || '?'})`
-    case 'search':
-      return `search(${renderExpr(ast.source ?? ast.index ?? ast.expr)},${renderExpr(ast.needle)})`
-    case 'external':
-      return `external(${ast.code || '?'})`
-    default: {
-      const left = renderExpr(ast.left)
-      const right = renderExpr(ast.right)
-      if (left === '' && right === '') return `opaque(${ast.op || 'unknown'})`
-      return `(${left} ${ast.op} ${right})`
-    }
+function assignmentOf(registerToken, operator, exprTuple) {
+  const reg = registerFromToken(registerToken)
+  const expr = exprFromTuple(exprTuple)
+  let effective = expr
+  if (operator === '+=') effective = { op: '+', left: reg, right: expr }
+  else if (operator === '-=') effective = { op: '-', left: reg, right: expr }
+  let value = null
+  if (operator === '=' && typeof exprTuple === 'number' && Number.isFinite(exprTuple)) value = exprTuple
+  return {
+    var: registerName(reg),
+    op: operator === '=' ? 'set' : operator === '+=' ? 'add' : 'sub',
+    value,
+    ast: { reg, expr: effective },
   }
 }
 
-function assignmentOf(op) {
-  const name = registerName(op.reg)
-  const expr = op.expr
-  let assignment
-  if (expr && expr.op === 'lit' && typeof expr.value === 'number') {
-    assignment = { var: name, op: 'set', value: expr.value }
-  } else if (
-    expr &&
-    (expr.op === '+' || expr.op === '-') &&
-    expr.left &&
-    expr.left.op === 'reg' &&
-    expr.left.scope === op.reg.scope &&
-    expr.left.slot === op.reg.slot &&
-    expr.right &&
-    expr.right.op === 'lit'
-  ) {
-    assignment = { var: name, op: expr.op === '+' ? 'add' : 'sub', value: expr.right.value }
-  } else {
-    assignment = { var: name, op: 'expr', value: null }
+function narrativeSpanOf(tuple) {
+  const [, line, endLine, firstSerial, lastSerial, count, hash] = tuple
+  return {
+    line,
+    endLine,
+    serials: [],
+    firstSerial,
+    lastSerial,
+    count,
+    hash,
+    token: narrativeToken({ firstSerial, lastSerial, count, hash }),
   }
-  return { ...assignment, ast: { reg: op.reg, expr } }
 }
 
-function statementItems(body, sceneKey) {
+function statementItems(body) {
   const items = []
-  for (const op of body || []) {
-    switch (op.op) {
+  for (const statement of body || []) {
+    const kind = statement[0]
+    const line = statement[1]
+    switch (kind) {
       case 'label':
-        items.push({ kind: 'label', line: op.line, label: op.name })
+        items.push({ kind: 'label', line, label: statement[2] })
         break
-      case 'assign':
+      case 'assign': {
+        const assignment = assignmentOf(statement[2], statement[3], statement[4])
         items.push({
           kind: 'effect',
-          line: op.line,
-          assignment: assignmentOf(op),
-          register: op.reg,
-          expr: op.expr,
+          line,
+          assignment,
+          register: assignment.ast.reg,
+          expr: assignment.ast.expr,
         })
         break
+      }
       case 'if':
         items.push({
           kind: 'if',
-          line: op.line,
-          arms: (op.arms || []).map((arm) => ({
-            line: arm.line,
-            cond: renderExpr(arm.cond),
-            condAst: arm.cond,
-            body: statementItems(arm.body, sceneKey),
+          line,
+          arms: statement[2].map((arm) => ({
+            line: arm[0],
+            cond: renderExpr(arm[1]),
+            condAst: exprFromTuple(arm[1]),
+            body: statementItems(arm[2]),
           })),
-          elseBody: op.elseBody ? statementItems(op.elseBody, sceneKey) : null,
+          elseBody: statement[3] ? statementItems(statement[3]) : null,
         })
         break
       case 'switch': {
         const arms = []
-        for (const arm of op.cases || []) {
-          const armBody = statementItems(arm.body, sceneKey)
-          const values = (arm.values || []).filter((value) => value && value.op === 'lit')
-          const numeric = values.map((value) => value.value).filter((value) => Number.isFinite(value))
-          if (!numeric.length) {
-            arms.push({ line: arm.line, label: null, body: armBody })
-            continue
-          }
-          for (const value of numeric) {
-            arms.push({ line: arm.line, label: String(value), body: armBody })
+        for (const [valueExpr, caseBody] of statement[3]) {
+          const caseItems = statementItems(caseBody)
+          if (typeof valueExpr === 'number') {
+            arms.push({ line, label: String(valueExpr), body: caseItems })
+          } else {
+            // A non-literal case value is retained as an unresolved arm: the
+            // walker must not claim a concrete match for it.
+            arms.push({ line, label: null, body: caseItems })
           }
         }
-        // Statement after the switch is represented by buildCfg falling
-        // through to `next`; only the discriminant and arms matter here.
         items.push({
           kind: 'switch',
-          line: op.line,
-          expr: renderExpr(op.expr),
-          exprAst: op.expr,
+          line,
+          expr: renderExpr(statement[2]),
+          exprAst: exprFromTuple(statement[2]),
           arms,
+          defaultBody: statement[4] ? statementItems(statement[4]) : null,
         })
         break
       }
-      case 'menu':
+      case 'while':
+        // Real-time loops only survive in minigame/system scenes. Model the
+        // body once and keep the unknown back edge as a gap witness.
         items.push({
-          kind: 'menu',
-          type: op.kind,
-          line: op.line,
-          endLine: op.endLine,
-          var: registerName(op.var),
-          register: op.var,
-          entries: (op.choices || []).map((choice) => ({
-            index: choice.index,
-            line: choice.line,
-            serial: choice.serial || null,
-            serialKind: choice.kind || null,
-            dynamic: choice.dynamic === true,
-          })),
-          ir: op,
+          kind: 'if',
+          line,
+          arms: [
+            {
+              line,
+              cond: renderExpr(statement[2]),
+              condAst: exprFromTuple(statement[2]),
+              body: statementItems(statement[3]),
+            },
+          ],
+          elseBody: null,
+          loop: { condAst: exprFromTuple(statement[2]), body: statement[3] },
         })
         break
+      case 'menu': {
+        const register = registerFromToken(MENU_INDEX_REGISTER)
+        items.push({
+          kind: 'menu',
+          type: statement[2],
+          line,
+          endLine: line,
+          // Dispatch parsing compares the arm condition text with this token, so
+          // it uses the bare register token; the typed register object below is
+          // what the state-aware walker uses to seed F[1089].
+          var: MENU_INDEX_REGISTER,
+          register,
+          entries: statement[3].map((serial, index) => ({
+            index,
+            line: null,
+            serial: normalizeSerial(serial),
+            serialKind: null,
+            dynamic: false,
+          })),
+          serials: statement[3].map((serial) => normalizeSerial(serial)),
+          ir: { kind: statement[2], line, serials: statement[3] },
+        })
+        break
+      }
       case 'goto':
       case 'gosub':
-        items.push({ kind: op.op, line: op.line, label: op.label })
+        items.push({ kind, line, label: statement[2] })
         break
       case 'jump':
-        items.push({ kind: 'jump', line: op.line, scene: padScene(op.scene) })
+        items.push({ kind: 'jump', line, scene: padSceneId(statement[2]), entryZ: statement[3] })
         break
       case 'farcall':
         items.push({
           kind: 'farcall',
-          line: op.line,
-          scene: padScene(op.scene),
-          label: padZ(op.z),
-          z: op.z,
+          line,
+          scene: padSceneId(statement[2]),
+          label: padZ(statement[3]),
+          z: statement[3],
         })
         break
       case 'return':
-        items.push({ kind: 'return', line: op.line })
+      case 'break':
+        items.push({ kind, line })
         break
       case 'returnmenu':
-        items.push({ kind: 'title-menu', line: op.line })
+        items.push({ kind: 'title-menu', line })
         break
-      case 'break':
-        items.push({ kind: 'break', line: op.line })
-        break
-      case 'while':
-        // The reduced IR only keeps real-time loops in the minigame scenes.
-        // Model the body once and record the unresolved back edge as a gap.
-        items.push({
-          kind: 'if',
-          line: op.line,
-          arms: [
-            {
-              line: op.line,
-              cond: renderExpr(op.cond),
-              condAst: op.cond,
-              body: statementItems(op.body, sceneKey),
-            },
-          ],
-          elseBody: null,
-          loop: { condAst: op.cond, body: op.body },
-        })
-        break
-      case 'mes':
-        items.push({ kind: 'effect', line: op.line, dialogue: true })
-        break
-      case 'narrative': {
-        // Typed narrative span retained by the compiler. It has no control-flow
-        // effect (menu reachability treats it as transparent) but its serial
-        // coordinates are useful as outcome evidence and in the IR diff.
-        // Consecutive spans are compacted into one node; all serials and
-        // coordinates are preserved for terminal-presentation comparisons.
-        const span = narrativeSpanOf(op)
-        const previous = items[items.length - 1]
-        if (
-          previous &&
-          previous.kind === 'effect' &&
-          previous.narrative &&
-          !previous.assignment &&
-          !previous.unknown
-        ) {
-          previous.narrative.spans.push(span)
-          previous.narrative.serials.push(...span.serials)
-          previous.narrative.endLine = span.endLine
-          previous.endLine = span.endLine
-        } else {
-          items.push({
-            kind: 'effect',
-            line: op.line,
-            endLine: op.endLine ?? op.line,
-            narrative: {
-              line: op.line,
-              endLine: op.endLine ?? op.line,
-              serials: [...span.serials],
-              spans: [span],
-            },
-          })
-        }
-        break
-      }
-      case 'background':
       case 'bg':
-      case 'staging': {
-        // Compiler-side staging/background observation. Presentation-only,
-        // therefore transparent for menu reachability, but retained as terminal
-        // staging evidence (distinct staging must remain distinguishable). For
-        // `staging`, the asset ID is the equivalence token: the same asset on
-        // different lines denotes the same resource.
         items.push({
           kind: 'effect',
-          line: op.line,
-          endLine: op.endLine ?? op.line,
+          line,
+          endLine: line,
           presentation: {
-            kind: op.kind || (op.op === 'staging' ? 'staging' : 'background'),
-            line: op.line,
-            endLine: op.endLine ?? op.line,
-            serials: op.serials || (op.serial != null ? [op.serial] : []),
-            asset: op.asset ?? null,
-            id: op.id ?? null,
-            code: op.code ?? null,
+            kind: 'background',
+            line,
+            endLine: line,
+            serials: [],
+            asset: statement[2],
+            id: statement[2],
+            code: null,
+          },
+        })
+        break
+      case 'nar': {
+        const span = narrativeSpanOf(statement)
+        items.push({
+          kind: 'effect',
+          line,
+          endLine: statement[2],
+          narrative: {
+            line: span.line,
+            endLine: span.endLine,
+            serials: [],
+            firstSerial: span.firstSerial,
+            lastSerial: span.lastSerial,
+            count: span.count,
+            hash: span.hash,
+            spans: [span],
           },
         })
         break
       }
+      case 'event':
+        // The compiler records achievement/fuko side effects as typed events
+        // without register writes. Dialogue/movie presentation is erased, so the
+        // event is transparent for control flow; any guard that reads the
+        // underlying flag stays unestablished and therefore cannot become a
+        // false positive witness.
+        items.push({
+          kind: 'effect',
+          line,
+          event: { kind: statement[2], id: statement[3] },
+        })
+        break
       case 'opaque':
         items.push({
           kind: 'effect',
-          line: op.line,
-          unknown: { reason: `opaque-${op.code || 'statement'}` },
+          line,
+          unknown: { reason: `opaque-${statement[2]}` },
+          opaque: {
+            target: statement[2],
+            reads: [...(statement[3]?.reads || [])],
+            writes: [...(statement[3]?.writes || [])],
+          },
         })
         break
       default:
-        items.push({
-          kind: 'effect',
-          line: op.line,
-          unknown: { reason: `unmodelled-op-${op.op}` },
-        })
+        items.push({ kind: 'effect', line, unknown: { reason: `unmodelled-op-${kind}` } })
         break
     }
   }
   return items
 }
 
-// Build one `{ scene, cfg }` entry from a reduced IR scene body.
-export function adaptIrScene(sceneKey, irScene) {
+export function adaptIrScene(sceneKey, body) {
   const key = normalizeIrScene(sceneKey)
-  const body = statementItems(irScene?.body, key)
+  const items = statementItems(body)
   const menuItems = []
-  const collect = (items) => {
-    for (const item of items) {
+  const collect = (list) => {
+    for (const item of list) {
       if (item.kind === 'menu') menuItems.push(item)
       if (item.arms) for (const arm of item.arms) collect(arm.body)
       if (item.elseBody) collect(item.elseBody)
+      if (item.defaultBody) collect(item.defaultBody)
     }
   }
-  collect(body)
+  collect(items)
   const scene = {
-    name: irScene?.file || `seen${key}.ss`,
+    name: `seen${key}.ss`,
     sceneKey: key,
-    root: { kind: 'block', body },
+    root: { kind: 'block', body: items },
     menus: menuItems,
-    ir: irScene,
   }
-  return { scene, cfg: buildCfg(scene), key, ir: irScene }
+  return { scene, cfg: buildCfg(scene), key }
 }
 
 export function buildIrScenes(ir) {
   const scenes = new Map()
-  for (const [key, irScene] of Object.entries(ir.scenes || {})) {
-    if (!irScene || irScene.opaque) {
-      scenes.set(normalizeIrScene(key), {
-        scene: { name: irScene?.file || key, sceneKey: normalizeIrScene(key), root: { body: [] }, menus: [] },
-        cfg: null,
-        opaque: true,
-        ir: irScene,
-      })
-      continue
-    }
-    const adapted = adaptIrScene(key, irScene)
+  for (const [key, body] of Object.entries(ir.scenes || {})) {
+    const adapted = adaptIrScene(key, body)
+    adapted.ir = { body }
     scenes.set(adapted.key, adapted)
   }
   return scenes
 }
 
-// Finite initial value domains derived from the whole IR. Siglus registers
-// start at 0; if every write is a literal (or a menu selection), the possible
-// values are bounded by those literals. Any arithmetic/opaque/string write makes
-// the register unbounded and it is left out of the map (callers then explore all
-// integer values). This lets guarded searches prune "impossible other value"
-// fall-throughs without inventing game data.
+// Finite initial value domains. Siglus numeric registers default to 0 and the
+// tuple IR only records literal/selection writes. Any arithmetic, string or
+// opaque write makes a register unbounded. These domains prune impossible
+// fall-throughs; `ir-search` still refuses to treat a merely in-domain nonzero
+// value as a concrete pre-state.
 export function buildInitialDomains(ir) {
   const writes = new Map()
   const record = (key, kind, value = null) => {
@@ -410,34 +434,56 @@ export function buildInitialDomains(ir) {
     if (kind === 'literal') entry.literals.add(value)
     else entry.unbounded = true
   }
-  const walk = (body, sceneLocal) => {
-    for (const op of body || []) {
-      if (op.op === 'assign' && op.reg) {
-        const key = registerName(op.reg)
-        if (op.expr?.op === 'lit' && typeof op.expr.value === 'number') record(key, 'literal', op.expr.value)
+  const exprIsLiteral = (value) => typeof value === 'number' && Number.isFinite(value)
+  const walkExpr = (value) => {
+    if (typeof value === 'number') return
+    if (typeof value === 'string') return
+    if (Array.isArray(value)) {
+      if (value[0] === 'unknown') return
+      walkExpr(value[1])
+      walkExpr(value[2])
+    }
+  }
+  const walk = (body) => {
+    for (const statement of body || []) {
+      const kind = statement[0]
+      if (kind === 'assign') {
+        const key = statement[2]
+        if (statement[3] === '=' && exprIsLiteral(statement[4])) record(key, 'literal', statement[4])
         else record(key, 'other')
-      } else if (op.op === 'menu' && op.var) {
-        const key = registerName(op.var)
-        for (const choice of op.choices || []) record(key, 'literal', choice.index)
-      } else if (op.op === 'if') {
-        for (const arm of op.arms || []) walk(arm.body, sceneLocal)
-        if (op.elseBody) walk(op.elseBody, sceneLocal)
-      } else if (op.op === 'switch') {
-        for (const arm of op.cases || []) walk(arm.body, sceneLocal)
-      } else if (op.op === 'while') {
-        walk(op.body, sceneLocal)
+      } else if (kind === 'menu') {
+        for (let index = 0; index < statement[3].length; index++) {
+          record(MENU_INDEX_REGISTER, 'literal', index)
+        }
+      } else if (kind === 'if') {
+        for (const arm of statement[2]) {
+          walkExpr(arm[1])
+          walk(arm[2])
+        }
+        if (statement[3]) walk(statement[3])
+      } else if (kind === 'switch') {
+        walkExpr(statement[2])
+        for (const arm of statement[3]) {
+          walkExpr(arm[0])
+          walk(arm[1])
+        }
+        if (statement[4]) walk(statement[4])
+      } else if (kind === 'while') {
+        walkExpr(statement[2])
+        walk(statement[3])
+      } else if (kind === 'opaque') {
+        for (const register of statement[3]?.writes || []) {
+          const ref = registerFromToken(register)
+          if (ref) record(registerName(ref), 'other')
+        }
       }
     }
   }
-  for (const [key, scene] of Object.entries(ir.scenes || {})) {
-    if (!scene || scene.opaque) continue
-    walk(scene.body, key)
-  }
+  for (const body of Object.values(ir.scenes || {})) walk(body)
   const domains = new Map()
   for (const [key, entry] of writes) {
     if (entry.unbounded) continue
     const values = new Set(entry.literals)
-    // F/G/Z/A/L registers default to zero; S/K string registers do not.
     if (/^[FGZAL]\[/.test(key)) values.add(0)
     if (!values.size) continue
     const sorted = [...values].sort((a, b) => a - b)
@@ -447,8 +493,6 @@ export function buildInitialDomains(ir) {
   return domains
 }
 
-// Expose the reduced statement list for IR-native analyses (def-use, symbolic
-// traversal) without forcing every caller to know the adapter internals.
 export function irBodyOf(adapted) {
   return adapted?.scene?.root?.body || []
 }
