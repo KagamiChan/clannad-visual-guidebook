@@ -178,3 +178,15 @@ The verifier processed 228 scripts and 35 guide sections. All 301 live menu occu
 - P63 has one missing edge. The second choice at `seen6800.ss:6911` jumps at line 6974 to the menu at line 7011. The guide sends `p63_box_10_1` straight to May 16.
 - P39 has two retry warnings. Both choices at `seen7400.ss:1712` return to the earlier menu at line 183, while the guide advances to the event.
 - The report records 300 evidence gaps, including unresolved continuations and ambiguous successors.
+
+---
+
+## 8. Game-side structural snapshot and refresh
+
+A local exporter will reuse `parse-ss` and `build-cfg` to produce a deterministic snapshot from the Steam scripts. Store the structural fields the verifier uses, identified by game scene, line and choice serial. Record the Steam build and the SHA-256 of each source resource represented. Keep dialogue and choice text in the local game resources. Guide bindings stay in `data/menus/`, so the snapshot can be reused across guide ID changes.
+
+CI will run `verify-script-consistency.mjs` against the committed snapshot and the current guide. The three-language choice comparison will continue to read the local Steam resources. The 18 route replays are evidence for this audit revision. Keep them at that revision when changing guide IDs.
+
+If a reader reports a discrepancy after a game update, export that build and compare the affected path and fingerprints with the audited baseline. A difference on that path establishes a change in the game data. If the snapshots agree, inspect the guide and the player's relevant state. The parser currently identifies variables within each scene, so cross-scene state and unsupported control flow can still require direct script evidence.
+
+Before adopting the snapshot in CI, confirm it reproduces the direct script verifier’s menu inventory, check counts and diagnostics. Deliberately change one real guide choice or relation in a temporary copy and confirm the verifier detects it.
