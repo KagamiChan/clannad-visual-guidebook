@@ -6717,10 +6717,42 @@
     {
       "sectionId": "gunfight/59",
       "nodeId": "p60_box_10_0",
-      "text": "公共 BAD ENDING",
+      "text": "公共 BAD ENDING 1",
       "sectionTitle": "4月25日～4月29日",
       "routeLabel": "枪战游戏/业余棒球",
-      "haystack": "公共 bad ending 4月25日～4月29日 枪战游戏/业余棒球 条件"
+      "haystack": "公共 bad ending 1 4月25日～4月29日 枪战游戏/业余棒球 终点"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_10_1",
+      "text": "公共 BAD ENDING 2",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "公共 bad ending 2 4月25日～4月29日 枪战游戏/业余棒球 终点"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_10_2",
+      "text": "4月24日拒绝杏的便当",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "4月24日拒绝杏的便当 4月25日～4月29日 枪战游戏/业余棒球 条件 不，还是算了 否"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_10_3",
+      "text": "不，还是算了",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "不，还是算了 4月25日～4月29日 枪战游戏/业余棒球 剧情分支 否"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_10_4",
+      "text": "否",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "否 4月25日～4月29日 枪战游戏/业余棒球 剧情分支 不，还是算了"
     },
     {
       "sectionId": "gunfight/59",
