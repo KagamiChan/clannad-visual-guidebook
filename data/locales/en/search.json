@@ -9349,10 +9349,10 @@
     {
       "sectionId": "public/12",
       "nodeId": "p12_box_1_0",
-      "text": "Entered Nagisa’s or Fuko’s route",
+      "text": "On April 18, did Tomoya tell Nagisa he used to play basketball?",
       "sectionTitle": "April 20",
       "routeLabel": "Common Route",
-      "haystack": "entered nagisa’s or fuko’s route april 20 common route condition here  enter nagisa’s route  specifically, on the 16th, at  furukawa restarts the drama club  choose  help ; on the 18th, at the branch  kotomi’s invitation and the promise to furukawa  continue eating with nagisa as usual , or if this choice never appeared. count it as no if you missed the required choice or never reached the earlier branch. count it as yes if you picked correctly at the earlier branch but never reached the later one.  enter fuko's route  fuko carves alone  i'll watch her just a bit more . both choices must be correct to enter fuko's route."
+      "haystack": "on april 18, did tomoya tell nagisa he used to play basketball? april 20 common route condition to reach this conversation, at “ furukawa restarts the drama club ” on april 16, choose “ help ”. if the april 18 menu “ kotomi’s invitation and the promise to furukawa ” appeared, choose “ continue eating with nagisa as usual ” to stay with nagisa."
     },
     {
       "sectionId": "public/12",
@@ -9397,10 +9397,10 @@
     {
       "sectionId": "public/12",
       "nodeId": "p12_box_4_2",
-      "text": "18th: had lunch with Kotomi",
+      "text": "Did you have lunch with Kotomi on April 18?",
       "sectionTitle": "April 20",
       "routeLabel": "Common Route",
-      "haystack": "18th: had lunch with kotomi april 20 common route condition  requires that on the 18th, at  kotomi’s invitation and the promise to furukawa  choose  start eating with kotomi , or if no choice appeared but you ate lunch with kotomi (on the 18th you were on neither nagisa’s nor fuko’s route, meaning that on the 16th, at  furukawa restarts the drama club  choose to let  make her do it alone  or the choice never appeared, at  looking for sunohara, and what’s on tomoya’s mind  choose, respectively,  the library  and  i can't leave her alone , you get the scene where tomoya eats lunch with kotomi). all other cases count as no."
+      "haystack": "did you have lunch with kotomi on april 18? april 20 common route condition choose yes if you saw the lunch scene. it follows “ start eating with kotomi ” when that choice appears. if you reached kotomi’s lunch scene without promising to help nagisa, lunch starts automatically."
     },
     {
       "sectionId": "public/12",
@@ -9432,7 +9432,7 @@
       "text": "A stranger calls out on the way to the dorm",
       "sectionTitle": "April 20",
       "routeLabel": "Common Route",
-      "haystack": "a stranger calls out on the way to the dorm april 20 common route branch on his way to find sunohara, tomoya is stopped by a stranger. he seems to have something important to say… yoshino becomes eligible for basketball and amateur baseball. kouko may attend graduation. on april 20, choose  follow him  to meet  yoshino . after the accident on april 21, choose  find the address and give it back  to continue kappei hiiragi’s story. choosing  help  when yoshino asks is required for kappei hiiragi’s good ending. you can enter his story without it.\non nagisa’s route, at the third choice,  yoshino asks for help , choose  help  to make it possible to obtain yoshino’s light in after story. follow him see what happens for a bit longer help 跟他过去 ignore him 不理他"
+      "haystack": "a stranger calls out on the way to the dorm april 20 common route branch on his way to find sunohara, tomoya is stopped by a stranger. he seems to have something important to say… helping yoshino makes him eligible for basketball and amateur baseball. on april 20, choose  follow him  to meet  yoshino . after the accident on april 21, choose  find the address and give it back  to continue kappei hiiragi’s story. choosing  help  when yoshino asks is required for kappei hiiragi’s good ending. you can enter his story without it.\non nagisa’s route, at the third choice,  yoshino asks for help , choose  help  to make the later cd purchase possible. yoshino’s full after story scene requires that cd. follow him see what happens for a bit longer help 跟他过去 ignore him 不理他"
     },
     {
       "sectionId": "public/12",

@@ -9,7 +9,7 @@ const source = new Map()
 const scenes = new Map()
 for (const key of [
   '0415', '0418', '0420', '0421', '0422', '0423', '0424', '0426', '0666', '2421', '2422',
-  '2423', '2424', '5421', '5422', '5423', '6418', '6421', '6423', '7100', '7500', '7600', '1004',
+  '2423', '2424', '4418', '4420', '5421', '5422', '5423', '6418', '6420', '6421', '6423', '7100', '7500', '7600', '1004',
   '1005', '1006', '1008', '1009', '1428',
 ]) {
   const name = `seen${key}.ss`
@@ -70,6 +70,37 @@ for (const [index, end] of [[0, 208], [1, 53]]) {
 assert.equal(line('0421', 276), `IF(${upTheHill}==1){`)
 reaches('0421', node('0421', 276, 'if').arms[0].entry, [346], ['2421', 346])
 
+// April 20 first checks the basketball conversation. Kotomi's lunch is
+// checked only on the common branch.
+const basketballConversation = '＠１８日朋也がバスケ部だったことを知る'
+const kotomiLunch = '＠１８日ことみに会った'
+const nagisaOn18 = node('6418', 583, 'if')
+assert.equal(line('6418', 583), `IF(${kotomiLunch}==1){`)
+reaches('6418', nagisaOn18.arms[0].entry, [1252, 1263], ['6418', 1263])
+reaches('6418', nagisaOn18.after, [671], ['6418', 671])
+for (const answer of [0, 1]) {
+  reaches('6418', dispatchEntry(node('6418', 671, 'menu'), answer), [1252], ['6418', 1252])
+}
+assert.equal(line('6418', 1252), `${basketballConversation}=1`)
+
+const april18Lunch = node('4418', 1019, 'if')
+assert.equal(line('4418', 1019), 'IF(＠１６日演劇部を手伝う約束をした==0){')
+reaches('4418', april18Lunch.arms[0].entry, [1180, 1269], ['4418', 1180])
+reaches('4418', april18Lunch.arms[1].entry, [1027], ['4418', 1027])
+for (const [answer, end] of [[0, 1180], [1, 1269]]) {
+  reaches('4418', dispatchEntry(node('4418', 1027, 'menu'), answer), [1180, 1269], ['4418', end])
+}
+assert.equal(line('4418', 1180), `${kotomiLunch}=1`)
+
+const morning20 = node('0420', 29, 'if')
+assert.equal(line('0420', 29), `IF(${basketballConversation}==1){`)
+reaches('0420', morning20.arms[0].entry, [52, 60], ['6420', 52])
+reaches('0420', morning20.arms[1].entry, [52, 60], ['0420', 60])
+const library20 = node('0420', 60, 'if')
+assert.equal(line('0420', 60), `IF(${kotomiLunch}==1){`)
+reaches('0420', library20.arms[0].entry, [427], ['4420', 427])
+reaches('0420', library20.after, [115, 427], ['0420', 115])
+
 // April 20: the common dorm branch reads the April 18 conversation flag.
 assert.match(line('0418', 604), /^IF\(\(＠１５日に美佐枝にアドバイスした==1\)&&\(＠１７日に美佐枝にアドバイスした==1\)\)/)
 assert.equal(line('0418', 728), '＠１８日に美佐枝にアドバイスした=1')
@@ -86,6 +117,17 @@ for (const [menu, answer, returns, helped] of [[56, 0, 64, false], [270, 1, 306,
   const writes = reaches('7100', dispatchEntry(node('7100', menu, 'menu'), answer), [64, 306, 1277], ['7100', returns])
   assert.equal(writes.includes('＠芳野に学生編で出会った=1'), helped)
 }
+for (const [key, guard, call] of [['0421', 590, 693], ['6421', 1002, 1126]]) {
+  assert.equal(line(key, guard), 'IF(＠芳野に学生編で出会った==1){')
+  reaches(key, node(key, guard, 'if').arms[0].entry, [call], [key, call])
+  const guitarLesson = node(key, call, 'farcall')
+  assert.deepEqual([guitarLesson.scene, guitarLesson.label], ['7100', 'Z01'])
+}
+reaches('7100', scenes.get('7100').cfg.labels.get('Z01'), [1589], ['7100', 1589])
+assert.equal(line('7100', 1589), '＠春原、芳野にギターを教わった=1')
+assert.equal(line('0422', 1410), 'IF(＠春原、芳野にギターを教わった==1){')
+reaches('0422', node('0422', 1410, 'if').arms[0].entry, [1473], ['0422', 1473])
+assert.equal(line('0422', 1473), '＠芳野のＣＤを買った=1')
 const visit = node('0420', 145, 'farcall')
 assert.deepEqual([visit.scene, visit.label], ['7500', 'Z00'])
 reaches('0420', advice.arms[0].entry, [626], ['7500', 626])
@@ -145,6 +187,8 @@ assert.deepEqual(chart.nodes.find(({ id }) => id === 'p14_box_10_1').conditionRe
 })
 const april20 = JSON.parse(fs.readFileSync('data/sections/public/12.json', 'utf8'))
 for (const [from, to] of [
+  ['p12_box_2_0', 'p12_box_3_0'], ['p12_box_2_1', 'p12_box_4_2'],
+  ['p12_box_5_0', 'p12_box_7_0'], ['p12_box_5_1', 'p12_box_6_0'],
   ['p12_box_7_1', 'p12_box_16_1'], ['p12_box_9_1', 'p12_box_16_1'],
   ['p12_box_11_1', 'p12_box_16_1'], ['p12_box_13_1', 'p12_box_16_1'],
   ['p12_box_13_0', 'p12_box_15_0'], ['p12_box_17_0', 'p12_box_18_0'],
@@ -156,7 +200,7 @@ for (const [from, to] of [
 const auditDir = process.argv[2]
 assert.ok(auditDir, 'Pass the local audit directory')
 for (const [key, coordinates] of [
-  ['0420', [[308, 'farcall (7500, 0)']]],
+  ['0420', [[57, 'goto_unless (intF[9] == 1) @6'], [58, 'farcall (6420)'], [158, 'goto_unless (intF[405] == 1) @13'], [159, 'farcall (4420)'], [308, 'farcall (7500, 0)']]],
   ['0421', [[205, 'farcall (2421, 0)'], [715, 'farcall (2421, 1)'], [1252, 'farcall (5421)'], [1324, 'jump (7500, 1)'], [1352, 'jump (7500, 1)'], [1362, 'jump (7500, 1)']]],
   ['0422', [[742, 'farcall (5422)'], [747, 'farcall (5421)'], [1797, "select('Help', 'Don\\'t help')"], [2323, "select('Help', 'Don\\'t help')"]]],
   ['0423', [[1586, 'jump (666)'], [3743, "select('Talk to her in Sunohara\\'s place', 'Don\\'t talk to her')"]]],
