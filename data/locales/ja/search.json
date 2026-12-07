@@ -10781,26 +10781,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_1_0",
-      "text": "21日：遅刻した日の昼休み",
+      "text": "4月21日の昼休みに渚のそばに残った？",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "21日：遅刻した日の昼休み 4月23日 共通ルート 条件"
+      "haystack": "4月21日の昼休みに渚のそばに残った？ 4月23日 共通ルート 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_2_0",
-      "text": "窓の外を見る",
+      "text": "はい",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "窓の外を見る 4月23日 共通ルート 分岐"
+      "haystack": "はい 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_2_1",
-      "text": "学生食堂へ急ぐ",
+      "text": "いいえ、または選択肢が出なかった",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "学生食堂へ急ぐ 4月23日 共通ルート 分岐 未発生"
+      "haystack": "いいえ、または選択肢が出なかった 4月23日 共通ルート 分岐 未発生"
     },
     {
       "sectionId": "public/18",
@@ -10885,26 +10885,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_9_0",
-      "text": "21日：遅刻した日の昼休み",
+      "text": "4月21日の昼休みに渚のそばに残った？",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "21日：遅刻した日の昼休み 4月23日 共通ルート 条件"
+      "haystack": "4月21日の昼休みに渚のそばに残った？ 4月23日 共通ルート 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_10_0",
-      "text": "窓の外を見る",
+      "text": "はい",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "窓の外を見る 4月23日 共通ルート 分岐"
+      "haystack": "はい 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_10_1",
-      "text": "学生食堂へ急ぐ",
+      "text": "いいえ、または選択肢が出なかった",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "学生食堂へ急ぐ 4月23日 共通ルート 分岐 未発生"
+      "haystack": "いいえ、または選択肢が出なかった 4月23日 共通ルート 分岐 未発生"
     },
     {
       "sectionId": "public/18",
@@ -10989,26 +10989,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_0_0",
-      "text": "22日：春原に利用されて困る智代",
+      "text": "4月22日の放課後に智代と一緒にいた？",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "22日：春原に利用されて困る智代 4月23日 共通ルート 条件"
+      "haystack": "4月22日の放課後に智代と一緒にいた？ 4月23日 共通ルート 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_1_0",
-      "text": "春原と一緒に楽しむ",
+      "text": "いいえ",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "春原と一緒に楽しむ 4月23日 共通ルート 分岐 未発生"
+      "haystack": "いいえ 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_1_1",
-      "text": "そろそろ止める",
+      "text": "はい",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "そろそろ止める 4月23日 共通ルート 分岐"
+      "haystack": "はい 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
@@ -11069,10 +11069,10 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_7_0",
-      "text": "21日または22日：春原が有紀寧と知り合う",
+      "text": "春原は有紀寧に会ったことがある？",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "21日または22日：春原が有紀寧と知り合う 4月23日 共通ルート 条件 つまり、 渚・風子ルートに入る （共通ルート22日・注1参照）と 18日または19日：資料室で有紀寧と知り合った （共通ルート22日・注4参照）を前提として、20日の分岐で 芳野が手伝いを求める で 断る 、または分岐そのものが発生しなかった場合、21日の午後に春原が有紀寧と知り合う。初対面の場面に選択肢はなく、分岐は22日に現れる。20日の分岐で 手伝う 、さらに22日の分岐 智代の問いに答える 迷惑だ 、またはその分岐が発生しなかった場合、初対面は21日から22日に延期され、22日は通常の場面に代わって分岐イベントが起こる（共通ルート22日の注4参照）。分岐 で選んだのが いや、そういうのじゃなくて… なら、春原は有紀寧と知り合わない。\n春原と有紀寧が知り合う場面を見た場合は「ああ」。"
+      "haystack": "春原は有紀寧に会ったことがある？ 4月23日 共通ルート 春原が有紀寧に初めて会うのは4月21日か22日。初回は一緒に行くかどうかの選択肢が出ない。詳しくは4月22日に有紀寧を訪ねる分岐を参照。"
     },
     {
       "sectionId": "public/18",
@@ -11093,26 +11093,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_9_0",
-      "text": "22日、有紀寧に会いに行く春原に付き合う",
+      "text": "4月22日に春原から有紀寧に会いに行こうと誘われて断った？",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "22日、有紀寧に会いに行く春原に付き合う 4月23日 共通ルート 条件"
+      "haystack": "4月22日に春原から有紀寧に会いに行こうと誘われて断った？ 4月23日 共通ルート 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_10_0",
-      "text": "行く",
+      "text": "いいえ、または選択肢が出なかった",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "行く 4月23日 共通ルート 分岐 未発生"
+      "haystack": "いいえ、または選択肢が出なかった 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_10_1",
-      "text": "行かない",
+      "text": "はい",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "行かない 4月23日 共通ルート 分岐"
+      "haystack": "はい 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
@@ -11149,26 +11149,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_14_0",
-      "text": "18日、ひとりで彫刻する風子",
+      "text": "4月18日に教室で風子と知り合った？",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "18日、ひとりで彫刻する風子 4月23日 共通ルート 条件"
+      "haystack": "4月18日に教室で風子と知り合った？ 4月23日 共通ルート 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_15_0",
-      "text": "もう少し見ている",
+      "text": "はい",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "もう少し見ている 4月23日 共通ルート 分岐"
+      "haystack": "はい 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_15_1",
-      "text": "立ち去る",
+      "text": "いいえ、または選択肢が出なかった",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "立ち去る 4月23日 共通ルート 分岐 未発生"
+      "haystack": "いいえ、または選択肢が出なかった 4月23日 共通ルート 分岐 未発生"
     },
     {
       "sectionId": "public/18",
@@ -11229,26 +11229,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_0_0",
-      "text": "22日：春原に利用されて困る智代",
+      "text": "4月22日の放課後に智代と一緒にいた？",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "22日：春原に利用されて困る智代 4月23日 共通ルート 条件"
+      "haystack": "4月22日の放課後に智代と一緒にいた？ 4月23日 共通ルート 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_1_0",
-      "text": "春原と一緒に楽しむ",
+      "text": "いいえ",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "春原と一緒に楽しむ 4月23日 共通ルート 分岐 未発生"
+      "haystack": "いいえ 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_1_1",
-      "text": "そろそろ止める",
+      "text": "はい",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "そろそろ止める 4月23日 共通ルート 分岐"
+      "haystack": "はい 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",
@@ -11277,26 +11277,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_4_0",
-      "text": "15日、中庭の少女との会話",
+      "text": "渚が演劇部を志望していると知った？",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "15日、中庭の少女との会話 4月23日 共通ルート 条件"
+      "haystack": "渚が演劇部を志望していると知った？ 4月23日 共通ルート 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_5_0",
-      "text": "もう立ち去る",
+      "text": "いいえ",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "もう立ち去る 4月23日 共通ルート 分岐 未発生"
+      "haystack": "いいえ 4月23日 共通ルート 分岐 未発生"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_5_1",
-      "text": "まだ話を続ける",
+      "text": "はい",
       "sectionTitle": "4月23日",
       "routeLabel": "共通ルート",
-      "haystack": "まだ話を続ける 4月23日 共通ルート 分岐"
+      "haystack": "はい 4月23日 共通ルート 分岐"
     },
     {
       "sectionId": "public/18",

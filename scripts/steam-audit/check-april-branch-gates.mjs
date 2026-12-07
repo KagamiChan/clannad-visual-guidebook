@@ -8,8 +8,9 @@ import { traverse } from '../siglus/verify.mjs'
 const source = new Map()
 const scenes = new Map()
 for (const key of [
-  '0418', '0420', '0421', '0422', '0423', '0424', '0426', '0666', '2421', '5421', '5422',
-  '6418', '6421', '7100', '7500', '7600', '1004', '1005', '1006', '1008', '1009', '1428',
+  '0415', '0418', '0420', '0421', '0422', '0423', '0424', '0426', '0666', '2421', '2422',
+  '2423', '5421', '5422', '5423', '6418', '6421', '6423', '7100', '7500', '7600', '1004',
+  '1005', '1006', '1008', '1009', '1428',
 ]) {
   const name = `seen${key}.ss`
   const script = fs.readFileSync(path.join(process.env.CLANNAD_SS_DIR, name), 'utf8')
@@ -159,6 +160,8 @@ for (const [key, coordinates] of [
   ['0421', [[205, 'farcall (2421, 0)'], [715, 'farcall (2421, 1)'], [1252, 'farcall (5421)'], [1324, 'jump (7500, 1)'], [1352, 'jump (7500, 1)'], [1362, 'jump (7500, 1)']]],
   ['0422', [[742, 'farcall (5422)'], [747, 'farcall (5421)'], [1797, "select('Help', 'Don\\'t help')"], [2323, "select('Help', 'Don\\'t help')"]]],
   ['0423', [[1586, 'jump (666)'], [3743, "select('Talk to her in Sunohara\\'s place', 'Don\\'t talk to her')"]]],
+  ['6423', [[3265, "select('Sleep', 'Go for a walk')"], [3393, "select('Call out to it', 'Do nothing')"]]],
+  ['2423', [[6174, "select('About how for a long time, she had to stop school', 'About the fact that she\\'s trying to reform the drama club', 'About the fact that I saw her eating anpan')"]]],
   ['7500', [[2044, "select('Ask whether I can come again', 'Don\\'t come again')"]]],
 ]) {
   const english = fs.readFileSync(path.join(auditDir, 'english', `SEEN${key}.org`), 'utf8').split(/\r?\n/)
@@ -214,6 +217,82 @@ assert.equal(line('0666', 568), '@RETURNMENU_NOFADEOUT')
 const april23 = JSON.parse(fs.readFileSync('data/sections/public/18.json', 'utf8'))
 assert.deepEqual(april23.edges.filter(({ from }) => from === 'p19_box_5_0').map(({ to }) => to), ['p19_box_6_0'])
 assert.equal(april23.nodes.find(({ id }) => id === 'p19_box_6_0').kind, 'quit')
+
+// Nagisa's scene contains its own version of the Fuko hallway. It returns
+// straight to the TV or phone, bypassing the common lunch and afternoon.
+assert.equal(line('0423', 31), `IF(${bread}==1){`)
+const nagisaDay = node('0423', 33, 'farcall')
+assert.equal(nagisaDay.scene, '6423')
+const puzzled = node('6423', 924, 'menu')
+for (const answer of [0, 1]) {
+  reaches('6423', dispatchEntry(puzzled, answer), [1063], ['6423', 1063])
+}
+const callsToFuko = '＠風子を呼び止めた回数=＠風子を呼び止めた回数+1'
+for (const [key, at, walkAt, callAt, prankAt, next] of [
+  ['0423', 744, 756, 795, 803, 837],
+  ['6423', 1063, 1073, 1113, 1121, 1190],
+]) {
+  const knowsFuko = node(key, at, 'if')
+  assert.equal(line(key, at), 'IF(＠風子と知り合った==1){')
+  reaches(key, knowsFuko.arms[0].entry, [walkAt, next], [key, walkAt])
+  reaches(key, knowsFuko.after, [walkAt, next], [key, next])
+  const walkOrSleep = node(key, walkAt, 'menu')
+  reaches(key, dispatchEntry(walkOrSleep, 0), [callAt, next], [key, next])
+  reaches(key, dispatchEntry(walkOrSleep, 1), [callAt, next], [key, callAt])
+  const callOrIgnore = node(key, callAt, 'menu')
+  assert.ok(reaches(key, dispatchEntry(callOrIgnore, 0), [prankAt, next], [key, prankAt]).includes(callsToFuko))
+  assert.equal(node(key, prankAt, 'farcall').scene, '1003')
+  assert.ok(!reaches(key, dispatchEntry(callOrIgnore, 1), [prankAt, next], [key, next]).includes(callsToFuko))
+}
+reaches('0423', nagisaDay.succ[0], [619, 744, 1344], ['0423', 1344])
+
+// On the common path, a previous explicit refusal skips the spell.
+assert.equal(line('0423', 711), 'IF(＠春原と有紀寧出会った==1){')
+const yukineLunch = node('0423', 713, 'farcall')
+assert.equal(yukineLunch.scene, '5423')
+const declinedYukine = '＠２２日有紀寧に会いにいくのをやめた'
+const visitYukine = node('5422', 49, 'menu')
+assert.ok(!reaches('5422', dispatchEntry(visitYukine, 0), [404], ['5422', 404]).includes(`${declinedYukine}=1`))
+assert.ok(reaches('5422', dispatchEntry(visitYukine, 1), [169], ['5422', 169]).includes(`${declinedYukine}=1`))
+assert.equal(line('5423', 8), `IF(${declinedYukine}==1){`)
+const spellGate = node('5423', 8, 'if')
+reaches('5423', spellGate.arms[0].entry, [51, 438], ['5423', 51])
+reaches('5423', spellGate.after, [51, 438], ['5423', 438])
+
+// Staying with Tomoyo bypasses the common lunch and Mei's phone call. In
+// Tomoyo's scene, knowledge of Nagisa's plans unlocks the excuse menu.
+const staysWithTomoyo = '＠２２日智代と一緒にいることにした'
+for (const [index, end] of [[0, 1837], [1, 1595]]) {
+  const writes = reaches('2422', dispatchEntry(node('2422', 1395, 'menu'), index), [1595, 1837], ['2422', end])
+  assert.equal(writes.includes(`${staysWithTomoyo}=1`), index === 0)
+}
+for (const at of [579, 849]) assert.equal(line('0423', at), `IF(${staysWithTomoyo}==1){`)
+assert.equal(node('0423', 588, 'goto').label, 'GOGO')
+assert.equal(node('0423', 853, 'goto').label, 'OWARI')
+const dramaClub = '＠渚が演劇部志望だと知る'
+const courtyard = node('0415', 1500, 'menu')
+for (const answer of [0, 1]) {
+  const writes = reaches('0415', dispatchEntry(courtyard, answer), [1618], ['0415', 1618])
+  assert.equal(writes.includes(`${dramaClub}=1`), answer === 1)
+}
+assert.equal(line('2423', 1774), `IF(${dramaClub}==0){`)
+const excuseGate = node('2423', 1774, 'if')
+reaches('2423', excuseGate.arms[0].entry, [1920, 1927], ['2423', 1920])
+reaches('2423', excuseGate.after, [1920, 1927], ['2423', 1927])
+const excuse = node('2423', 1927, 'menu')
+for (const [answer, end] of [[0, 1920], [1, 2083], [2, 1920]]) {
+  const writes = reaches('2423', dispatchEntry(excuse, answer), [1920, 2083], ['2423', end])
+  assert.equal(writes.includes('＠智代２３日に教師に追及された=1'), answer !== 1)
+}
+
+for (const [from, to] of [
+  ['p18_box_12_0', 'p19_box_14_0'], ['p18_box_12_1', 'p19_box_14_0'],
+  ['p19_box_1_1', 'p19_box_14_0'], ['p19_box_1_0', 'p19_box_2_0'],
+  ['p19_box_10_0', 'p19_box_11_0'], ['p19_box_10_1', 'p19_box_14_0'],
+  ['p20_box_1_0', 'p20_box_2_0'], ['p20_box_1_1', 'p20_box_4_0'],
+]) {
+  assert.deepEqual(april23.edges.filter((edge) => edge.from === from).map((edge) => edge.to), [to], from)
+}
 
 // Avoiding Mei on April 24 rejoins the day, but her visit flag still
 // takes precedence over the baseball route on April 26.

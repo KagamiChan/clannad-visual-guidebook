@@ -10781,26 +10781,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_1_0",
-      "text": "21st: Lunchtime after arriving late",
+      "text": "Did you stay with Nagisa at lunch on April 21?",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "21st: lunchtime after arriving late april 23 common route condition"
+      "haystack": "did you stay with nagisa at lunch on april 21? april 23 common route condition"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_2_0",
-      "text": "Look out the window",
+      "text": "Yes",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "look out the window april 23 common route branch"
+      "haystack": "yes april 23 common route branch"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_2_1",
-      "text": "Hurry to the cafeteria",
+      "text": "No, or the choice never appeared",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "hurry to the cafeteria april 23 common route branch not triggered"
+      "haystack": "no, or the choice never appeared april 23 common route branch not triggered"
     },
     {
       "sectionId": "public/18",
@@ -10885,26 +10885,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_9_0",
-      "text": "21st: Lunchtime after arriving late",
+      "text": "Did you stay with Nagisa at lunch on April 21?",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "21st: lunchtime after arriving late april 23 common route condition"
+      "haystack": "did you stay with nagisa at lunch on april 21? april 23 common route condition"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_10_0",
-      "text": "Look out the window",
+      "text": "Yes",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "look out the window april 23 common route branch"
+      "haystack": "yes april 23 common route branch"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_10_1",
-      "text": "Hurry to the cafeteria",
+      "text": "No, or the choice never appeared",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "hurry to the cafeteria april 23 common route branch not triggered"
+      "haystack": "no, or the choice never appeared april 23 common route branch not triggered"
     },
     {
       "sectionId": "public/18",
@@ -10989,26 +10989,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_0_0",
-      "text": "22nd: Sunohara puts Tomoyo in a tight spot",
+      "text": "Did you stay with Tomoyo after school on April 22?",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "22nd: sunohara puts tomoyo in a tight spot april 23 common route condition"
+      "haystack": "did you stay with tomoyo after school on april 22? april 23 common route condition"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_1_0",
-      "text": "Have fun together with Sunohara",
+      "text": "No",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "have fun together with sunohara april 23 common route branch not triggered"
+      "haystack": "no april 23 common route branch"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_1_1",
-      "text": "Time to stop him",
+      "text": "Yes",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "time to stop him april 23 common route branch"
+      "haystack": "yes april 23 common route branch"
     },
     {
       "sectionId": "public/18",
@@ -11069,10 +11069,10 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_7_0",
-      "text": "21st or 22nd: Sunohara meets Yukine",
+      "text": "Has Sunohara met Yukine?",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "21st or 22nd: sunohara meets yukine april 23 common route condition  that is, without  enter nagisa's and fuko's routes  (see common route, april 22, note 1) and  18th or 19th: met yukine in the reference room  (see common route, april 22, note 4), if at the choice on the 20th  yoshino asks for help , choose  refuse  or missed that branch altogether, sunohara meets yukine on the afternoon of the 21st. there are no choices during their first meeting. the choice comes on the 22nd. if on the 20th you chose  help , and at the choice on the 22nd,  answering tomoyo’s question  you are bothering me  or missed that branch, the meeting moves from the 21st to the 22nd, when the branching scene replaces the usual event (see common route, note 4 for the 22nd). if, at the branch  chose  no, it's not like that , sunohara never meets yukine.\nanswer yes if you saw the scene where they meet."
+      "haystack": "has sunohara met yukine? april 23 common route sunohara can meet yukine on april 21 or 22. his first visit has no choice. see the april 22 yukine visit for the difference between a first visit and a repeat visit."
     },
     {
       "sectionId": "public/18",
@@ -11093,26 +11093,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_9_0",
-      "text": "22nd: Tomoya goes with Sunohara to see Yukine",
+      "text": "Did you decline Sunohara’s invitation to see Yukine on April 22?",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "22nd: tomoya goes with sunohara to see yukine april 23 common route condition"
+      "haystack": "did you decline sunohara’s invitation to see yukine on april 22? april 23 common route condition"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_10_0",
-      "text": "Go with Sunohara",
+      "text": "No, or the choice never appeared",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "go with sunohara april 23 common route branch not triggered"
+      "haystack": "no, or the choice never appeared april 23 common route branch"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_10_1",
-      "text": "Don’t go",
+      "text": "Yes",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "don’t go april 23 common route branch"
+      "haystack": "yes april 23 common route branch"
     },
     {
       "sectionId": "public/18",
@@ -11149,26 +11149,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_14_0",
-      "text": "18th: Fuko carves alone",
+      "text": "Did you get to know Fuko in the classroom on April 18?",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "18th: fuko carves alone april 23 common route condition"
+      "haystack": "did you get to know fuko in the classroom on april 18? april 23 common route condition"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_15_0",
-      "text": "I'll watch her just a bit more",
+      "text": "Yes",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "i'll watch her just a bit more april 23 common route branch"
+      "haystack": "yes april 23 common route branch"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_15_1",
-      "text": "Leave",
+      "text": "No, or the choice never appeared",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "leave april 23 common route branch not triggered"
+      "haystack": "no, or the choice never appeared april 23 common route branch not triggered"
     },
     {
       "sectionId": "public/18",
@@ -11229,26 +11229,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_0_0",
-      "text": "22nd: Sunohara puts Tomoyo in a tight spot",
+      "text": "Did you stay with Tomoyo after school on April 22?",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "22nd: sunohara puts tomoyo in a tight spot april 23 common route condition"
+      "haystack": "did you stay with tomoyo after school on april 22? april 23 common route condition"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_1_0",
-      "text": "Have fun together with Sunohara",
+      "text": "No",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "have fun together with sunohara april 23 common route branch not triggered"
+      "haystack": "no april 23 common route branch"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_1_1",
-      "text": "Time to stop him",
+      "text": "Yes",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "time to stop him april 23 common route branch"
+      "haystack": "yes april 23 common route branch"
     },
     {
       "sectionId": "public/18",
@@ -11277,26 +11277,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_4_0",
-      "text": "The courtyard girl’s conversation on the 15th",
+      "text": "Did you learn that Nagisa wanted to join the drama club?",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "the courtyard girl’s conversation on the 15th april 23 common route condition"
+      "haystack": "did you learn that nagisa wanted to join the drama club? april 23 common route condition"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_5_0",
-      "text": "Just leave",
+      "text": "No",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "just leave april 23 common route branch not triggered"
+      "haystack": "no april 23 common route branch not triggered"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_5_1",
-      "text": "Keep talking",
+      "text": "Yes",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "keep talking april 23 common route branch"
+      "haystack": "yes april 23 common route branch"
     },
     {
       "sectionId": "public/18",

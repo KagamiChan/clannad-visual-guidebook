@@ -10781,26 +10781,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_1_0",
-      "text": "21日，迟到后的午间",
+      "text": "4月21日午休留下陪渚了吗？",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "21日，迟到后的午间 4月23日 公共路线 条件"
+      "haystack": "4月21日午休留下陪渚了吗？ 4月23日 公共路线 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_2_0",
-      "text": "看看窗外",
+      "text": "是",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "看看窗外 4月23日 公共路线 剧情分支"
+      "haystack": "是 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_2_1",
-      "text": "赶去学生食堂",
+      "text": "否，或未出现选项",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "赶去学生食堂 4月23日 公共路线 剧情分支 未触发"
+      "haystack": "否，或未出现选项 4月23日 公共路线 剧情分支 未触发"
     },
     {
       "sectionId": "public/18",
@@ -10885,26 +10885,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_9_0",
-      "text": "21日，迟到后的午间",
+      "text": "4月21日午休留下陪渚了吗？",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "21日，迟到后的午间 4月23日 公共路线 条件"
+      "haystack": "4月21日午休留下陪渚了吗？ 4月23日 公共路线 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_10_0",
-      "text": "看看窗外",
+      "text": "是",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "看看窗外 4月23日 公共路线 剧情分支"
+      "haystack": "是 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p18_box_10_1",
-      "text": "赶去学生食堂",
+      "text": "否，或未出现选项",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "赶去学生食堂 4月23日 公共路线 剧情分支 未触发"
+      "haystack": "否，或未出现选项 4月23日 公共路线 剧情分支 未触发"
     },
     {
       "sectionId": "public/18",
@@ -10989,26 +10989,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_0_0",
-      "text": "22日，被春原利用，智代陷入窘境",
+      "text": "4月22日放学后留下陪智代了吗？",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "22日，被春原利用，智代陷入窘境 4月23日 公共路线 条件"
+      "haystack": "4月22日放学后留下陪智代了吗？ 4月23日 公共路线 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_1_0",
-      "text": "和春原一起享受",
+      "text": "否",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "和春原一起享受 4月23日 公共路线 剧情分支 未触发"
+      "haystack": "否 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_1_1",
-      "text": "该阻止他了",
+      "text": "是",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "该阻止他了 4月23日 公共路线 剧情分支"
+      "haystack": "是 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
@@ -11069,10 +11069,10 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_7_0",
-      "text": "21日或22日，春原认识有纪宁",
+      "text": "春原已经见过有纪宁了吗？",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "21日或22日，春原认识有纪宁 4月23日 公共路线 条件 即在没有 进入渚、风子线 （具体请参见公共线路22日的注释1）和 18日或19日，在资料室认识有纪宁 （具体请参见公共线路22日注释4）的前提下，如果在20日的分支 芳野寻求帮手 中选择 拒绝 或者未触发这个分支，则21日午后会触发春原认识有纪宁的剧情；该次相遇没有选择分支，分支出现在22日。如果20日的分支中选择了 帮忙 ，并且在22日的分支 回答智代的询问 很烦人 或者未触发这个分支，那么21日的相遇会延迟到22日，22日的分支剧情取代原本剧情（参考公共线路22日注释4）；如果在分支 中选择了 不，我不是这个意思… ，则春原不会认识有纪宁。\n只要触发了这段春原认识有纪宁的剧情，就符合“是的”的条件。"
+      "haystack": "春原已经见过有纪宁了吗？ 4月23日 公共路线 春原可能在4月21日或22日第一次见到有纪宁。初次见面时没有同行选项。两次拜访的区别见4月22日拜访有纪宁的分支。"
     },
     {
       "sectionId": "public/18",
@@ -11093,26 +11093,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_9_0",
-      "text": "22日，春原去见有纪宁，朋也陪同",
+      "text": "4月22日拒绝了春原一起去见有纪宁的邀请吗？",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "22日，春原去见有纪宁，朋也陪同 4月23日 公共路线 条件"
+      "haystack": "4月22日拒绝了春原一起去见有纪宁的邀请吗？ 4月23日 公共路线 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_10_0",
-      "text": "去",
+      "text": "否，或未出现选项",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "去 4月23日 公共路线 剧情分支 未触发"
+      "haystack": "否，或未出现选项 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_10_1",
-      "text": "不去",
+      "text": "是",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "不去 4月23日 公共路线 剧情分支"
+      "haystack": "是 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
@@ -11149,26 +11149,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_14_0",
-      "text": "18日，独自雕刻的风子",
+      "text": "4月18日在教室里认识风子了吗？",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "18日，独自雕刻的风子 4月23日 公共路线 条件"
+      "haystack": "4月18日在教室里认识风子了吗？ 4月23日 公共路线 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_15_0",
-      "text": "再看一会儿",
+      "text": "是",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "再看一会儿 4月23日 公共路线 剧情分支"
+      "haystack": "是 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p19_box_15_1",
-      "text": "离开",
+      "text": "否，或未出现选项",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "离开 4月23日 公共路线 剧情分支 未触发"
+      "haystack": "否，或未出现选项 4月23日 公共路线 剧情分支 未触发"
     },
     {
       "sectionId": "public/18",
@@ -11229,26 +11229,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_0_0",
-      "text": "22日，被春原利用，智代陷入窘境",
+      "text": "4月22日放学后留下陪智代了吗？",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "22日，被春原利用，智代陷入窘境 4月23日 公共路线 条件"
+      "haystack": "4月22日放学后留下陪智代了吗？ 4月23日 公共路线 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_1_0",
-      "text": "和春原一起享受",
+      "text": "否",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "和春原一起享受 4月23日 公共路线 剧情分支 未触发"
+      "haystack": "否 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_1_1",
-      "text": "该阻止他了",
+      "text": "是",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "该阻止他了 4月23日 公共路线 剧情分支"
+      "haystack": "是 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
@@ -11277,26 +11277,26 @@
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_4_0",
-      "text": "15日庭院中少女的谈话",
+      "text": "知道渚想加入演剧部了吗？",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "15日庭院中少女的谈话 4月23日 公共路线 条件"
+      "haystack": "知道渚想加入演剧部了吗？ 4月23日 公共路线 条件"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_5_0",
-      "text": "是时候离开了",
+      "text": "否",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "是时候离开了 4月23日 公共路线 剧情分支 未触发"
+      "haystack": "否 4月23日 公共路线 剧情分支 未触发"
     },
     {
       "sectionId": "public/18",
       "nodeId": "p20_box_5_1",
-      "text": "再继续谈话",
+      "text": "是",
       "sectionTitle": "4月23日",
       "routeLabel": "公共路线",
-      "haystack": "再继续谈话 4月23日 公共路线 剧情分支"
+      "haystack": "是 4月23日 公共路线 剧情分支"
     },
     {
       "sectionId": "public/18",
