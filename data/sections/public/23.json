@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "public/23",
   "route": "public",
-  "titleId": "section.public/23.title",
   "subtitle": "April 25th",
   "sourcePages": [
     23
@@ -56,7 +55,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p23_box_2_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -132,7 +130,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p23_box_4_1.badge.0.label",
           "key": "not-triggered"
         }
       ],

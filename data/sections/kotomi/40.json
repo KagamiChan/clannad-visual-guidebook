@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "kotomi/40",
   "route": "kotomi",
-  "titleId": "section.kotomi/40.title",
   "subtitle": "April 20th~Kotomi",
   "sourcePages": [
     40,
@@ -40,7 +39,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p40_box_1_0.comment.title",
         "summaryId": "node.p40_box_1_0.comment.summary",
         "cautionId": "node.p40_box_1_0.comment.caution",
         "eventNoteId": "node.p40_box_1_0.comment.eventNote",
@@ -356,7 +354,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p40_box_12_3.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -423,7 +420,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p40_box_15_0.comment.title",
         "summaryId": "node.p40_box_15_0.comment.summary",
         "cautionId": "node.p40_box_15_0.comment.caution",
         "eventNoteId": "node.p40_box_15_0.comment.eventNote",
@@ -635,7 +631,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p41_box_5_0.comment.title",
         "summaryId": "node.p41_box_5_0.comment.summary",
         "cautionId": "node.p41_box_5_0.comment.caution",
         "eventNoteId": "node.p41_box_5_0.comment.eventNote",
@@ -747,7 +742,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p41_box_10_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -768,7 +762,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p41_box_10_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -818,7 +811,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p41_box_14_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -839,7 +831,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p41_box_14_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -931,7 +922,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p41_box_20_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -952,7 +942,6 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p41_box_20_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -988,7 +977,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p42_box_1_0.comment.title",
         "summaryId": "node.p42_box_1_0.comment.summary",
         "cautionId": "node.p42_box_1_0.comment.caution",
         "eventNoteId": "node.p42_box_1_0.comment.eventNote",
@@ -1071,7 +1059,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p42_box_3_0.comment.title",
         "summaryId": "node.p42_box_3_0.comment.summary",
         "cautionId": "node.p42_box_3_0.comment.caution",
         "eventNoteId": "node.p42_box_3_0.comment.eventNote",
@@ -1232,7 +1219,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p42_box_6_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -1253,7 +1239,6 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p42_box_6_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -1414,7 +1399,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p42_box_17_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -1435,7 +1419,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p42_box_17_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -1470,7 +1453,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p42_box_19_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -1491,7 +1473,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p42_box_19_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -1526,7 +1507,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p42_box_21_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -1547,7 +1527,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p42_box_21_0.badge.0.label",
           "key": "kotomi"
         }
       ],

@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "events/25",
   "route": "events",
-  "titleId": "section.events/25.title",
   "subtitle": "Sunohara's Jokes",
   "sourcePages": [
     25
@@ -177,7 +176,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p25_box_3_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -389,7 +387,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p25_box_10_1.badge.0.label",
           "key": "not-triggered"
         }
       ],

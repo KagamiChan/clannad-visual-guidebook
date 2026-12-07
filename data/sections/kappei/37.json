@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "kappei/37",
   "route": "kappei",
-  "titleId": "section.kappei/37.title",
   "subtitle": "April 25th~Kappei",
   "sourcePages": [
     37
@@ -56,7 +55,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p37_box_2_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -200,7 +198,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p37_box_9_1.badge.0.label",
           "key": "kappei"
         }
       ],
@@ -221,7 +218,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p37_box_9_0.badge.0.label",
           "key": "kappei"
         }
       ],
@@ -278,7 +274,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p37_box_11_1.badge.0.label",
           "key": "not-triggered"
         }
       ],

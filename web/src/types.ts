@@ -71,7 +71,7 @@ export type Section = {
 // Stored graph nodes refer to text in the matching section locale.
 export type NeutralComment = {
   number: string
-  titleId: string
+  titleId?: string
   summaryId: string
   cautionId: string
   eventNoteId: string
@@ -87,13 +87,12 @@ export type NeutralComment = {
 }
 export type NeutralNode = Omit<GraphNode, 'text' | 'asideNotes' | 'routeBadges' | 'comment'> & {
   textId: string
-  routeBadges: { side: string; effect: string; labelId: string; key: string }[]
+  routeBadges: { side: string; effect: string; key: string }[]
   asideNoteIds: string[]
   comment?: NeutralComment
 }
 export type NeutralSection = Omit<Section, 'title' | 'nodes' | 'subgraphs'> & {
   schemaVersion: number
-  titleId: string
   nodes: NeutralNode[]
   subgraphs: { boardId: string; anchor?: string; members: string[]; labelId: string }[]
 }
@@ -113,7 +112,7 @@ export type Manifest = {
     id: string
     label?: string
     labelId?: string
-    sections: { sectionId: string; title?: string; titleId?: string; sourcePages: number[] }[]
+    sections: { sectionId: string; title?: string; sourcePages: number[] }[]
   }[]
   assets?: {
     root: string

@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "events/56",
   "route": "events",
-  "titleId": "section.events/56.title",
   "subtitle": "3 on 3 Basketball Match",
   "sourcePages": [
     56,
@@ -260,7 +259,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p56_box_5_1.comment.title",
         "summaryId": "node.p56_box_5_1.comment.summary",
         "cautionId": "node.p56_box_5_1.comment.caution",
         "eventNoteId": "node.p56_box_5_1.comment.eventNote",
@@ -400,7 +398,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p56_box_8_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -426,7 +423,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p56_box_9_0.comment.title",
         "summaryId": "node.p56_box_9_0.comment.summary",
         "cautionId": "node.p56_box_9_0.comment.caution",
         "eventNoteId": "node.p56_box_9_0.comment.eventNote",
@@ -621,7 +617,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "4",
-        "titleId": "node.p56_box_14_0.comment.title",
         "summaryId": "node.p56_box_14_0.comment.summary",
         "cautionId": "node.p56_box_14_0.comment.caution",
         "eventNoteId": "node.p56_box_14_0.comment.eventNote",
@@ -1012,7 +1007,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p57_box_13_1.badge.0.label",
           "key": "leave"
         }
       ],
@@ -1205,7 +1199,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "5",
-        "titleId": "node.p58_box_2_0.comment.title",
         "summaryId": "node.p58_box_2_0.comment.summary",
         "cautionId": "node.p58_box_2_0.comment.caution",
         "eventNoteId": "node.p58_box_2_0.comment.eventNote",
@@ -1595,7 +1588,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p58_box_13_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1656,7 +1648,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p58_box_15_1.badge.0.label",
           "key": "not-triggered"
         }
       ],

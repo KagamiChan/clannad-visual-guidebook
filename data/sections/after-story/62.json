@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "after-story/62",
   "route": "after-story",
-  "titleId": "section.after-story/62.title",
   "subtitle": "Nagisa·Some Day After~Ushio",
   "sourcePages": [
     62,
@@ -646,7 +645,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p64_box_2_1.badge.0.label",
           "key": "akio"
         }
       ],
@@ -667,7 +665,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p64_box_2_0.badge.0.label",
           "key": "akio"
         }
       ],
@@ -1024,7 +1021,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p64_box_15_0.comment.title",
         "summaryId": "node.p64_box_15_0.comment.summary",
         "cautionId": "node.p64_box_15_0.comment.caution",
         "eventNoteId": "node.p64_box_15_0.comment.eventNote",
@@ -1093,7 +1089,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p64_box_16_0.badge.0.label",
           "key": "yoshino"
         }
       ],
@@ -1114,7 +1109,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p64_box_16_1.badge.0.label",
           "key": "yoshino"
         }
       ],
@@ -1149,7 +1143,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p64_box_18_1.badge.0.label",
           "key": "yoshino"
         }
       ],
@@ -1170,7 +1163,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p64_box_18_0.badge.0.label",
           "key": "yoshino"
         }
       ],
@@ -1205,7 +1197,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p64_box_20_1.badge.0.label",
           "key": "yoshino"
         }
       ],
@@ -1226,7 +1217,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p64_box_20_0.badge.0.label",
           "key": "yoshino"
         }
       ],
@@ -1247,7 +1237,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p64_box_21_0.comment.title",
         "summaryId": "node.p64_box_21_0.comment.summary",
         "cautionId": "node.p64_box_21_0.comment.caution",
         "eventNoteId": "node.p64_box_21_0.comment.eventNote",
@@ -1344,25 +1333,21 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p65_box_1_1.badge.0.label",
           "key": "kouko"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p65_box_1_1.badge.1.label",
           "key": "naoyuki"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p65_box_1_1.badge.2.label",
           "key": "ushio"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p65_box_1_1.badge.3.label",
           "key": "fuko"
         }
       ],
@@ -1383,25 +1368,21 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p65_box_1_0.badge.0.label",
           "key": "naoyuki"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p65_box_1_0.badge.1.label",
           "key": "ushio"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p65_box_1_0.badge.2.label",
           "key": "fuko"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p65_box_1_0.badge.3.label",
           "key": "kouko"
         }
       ],
@@ -1436,25 +1417,21 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p65_box_3_0.badge.0.label",
           "key": "kouko"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p65_box_3_0.badge.1.label",
           "key": "naoyuki-minus"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p65_box_3_0.badge.2.label",
           "key": "ushio"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p65_box_3_0.badge.3.label",
           "key": "fuko"
         }
       ],
@@ -1475,25 +1452,21 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p65_box_3_1.badge.0.label",
           "key": "fuko"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p65_box_3_1.badge.1.label",
           "key": "kouko"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p65_box_3_1.badge.2.label",
           "key": "naoyuki"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p65_box_3_1.badge.3.label",
           "key": "ushio"
         }
       ],
@@ -1658,7 +1631,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p65_box_11_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1861,7 +1833,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p65_box_18_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -2000,7 +1971,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p66_box_1_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -2320,19 +2290,16 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p67_box_6_0.badge.0.label",
           "key": "ushio"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p67_box_6_0.badge.1.label",
           "key": "fuko"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p67_box_6_0.badge.2.label",
           "key": "kouko"
         }
       ],
@@ -2353,19 +2320,16 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p67_box_6_1.badge.0.label",
           "key": "ushio"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p67_box_6_1.badge.1.label",
           "key": "fuko"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p67_box_6_1.badge.2.label",
           "key": "kouko"
         }
       ],
@@ -2527,13 +2491,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p67_box_15_0.badge.0.label",
           "key": "fuko"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p67_box_15_0.badge.1.label",
           "key": "kouko"
         }
       ],
@@ -2554,13 +2516,11 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p67_box_15_1.badge.0.label",
           "key": "fuko"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p67_box_15_1.badge.1.label",
           "key": "kouko"
         }
       ],

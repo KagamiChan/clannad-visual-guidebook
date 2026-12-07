@@ -57,7 +57,7 @@ const sectionLookup = new Map(
   manifest.routes.flatMap((r) =>
     r.sections.map((s) => [
       s.sectionId,
-      { routeId: r.id, routeCount: r.sections.length, titleId: s.titleId, title: s.title },
+      { routeId: r.id, routeCount: r.sections.length },
     ] as const),
   ),
 )
@@ -65,7 +65,7 @@ function jumpTargetTitle(sectionId: string, lang: Lang) {
   const info = sectionLookup.get(sectionId)
   if (!info) return sectionId
   if (info.routeCount === 1) return routeLabel(lang, info.routeId)
-  return info.titleId ? coreValue(lang, info.titleId, info.title || sectionId) : info.title || sectionId
+  return coreValue(lang, 'section.' + sectionId + '.title', sectionId)
 }
 const assets = manifest.assets!
 const marks = assets.eventMarks ?? []
@@ -609,7 +609,7 @@ export function Guide({
                       <Link
                         key={s.sectionId}
                         {...sectionLink(s.sectionId)}
-                        title={lookup(s.titleId, s.title || s.sectionId)}
+                        title={lookup('section.' + s.sectionId + '.title', s.sectionId)}
                         aria-current={isCurrent ? 'page' : undefined}
                         className={cn(
                           'block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.84rem] no-underline transition-colors',
@@ -624,7 +624,7 @@ export function Guide({
                           setGuideOpen(false)
                         }}
                       >
-                        {lookup(s.titleId, s.title || s.sectionId)}
+                        {lookup('section.' + s.sectionId + '.title', s.sectionId)}
                       </Link>
                     )
                   })}

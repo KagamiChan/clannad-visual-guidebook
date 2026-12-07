@@ -38,7 +38,7 @@ interface MenuChoice {
   serial?: string | null
   index: number
   extra?: boolean
-  textId: string
+  textId?: string
   outcome?: { textId: string } | null
 }
 
@@ -183,6 +183,11 @@ for (const [route, ids] of Object.entries(CANONICAL)) {
     `route ${route} section list mismatch`,
   )
   check(entry.labelId && typeof entry.labelId === 'string', 'route labelId missing: ' + route)
+  for (const section of entry.sections as unknown as Array<{ titleId?: unknown }>)
+    check(
+      section.titleId === undefined,
+      `route ${route} section keeps titleId; section titles live only in core.json`,
+    )
   for (const sectionId of ids) check(sections.has(sectionId), 'missing canonical section ' + sectionId)
 }
 checkRouteRequiredFields(manifest.routes, check)
@@ -218,7 +223,10 @@ const routeIds = new Set(manifest.routes.map((route) => route.id))
 const nodeIndex = new Map<string, { sectionId: string; node: NeutralNode }>() // nodeId -> { sectionId, node }
 for (const [sectionId, section] of sections) {
   check(section.route === sectionId.split('/')[0], 'route/section mismatch ' + sectionId)
-  check(section.titleId === `section.${sectionId}.title`, 'titleId mismatch ' + sectionId)
+  check(
+    (section as NeutralSection & { titleId?: unknown }).titleId === undefined,
+    `section ${sectionId} still carries titleId; keep section.<id>.title only in core.json`,
+  )
   check(typeof section.subtitle === 'string', 'subtitle missing ' + sectionId)
   check(Array.isArray(section.sourcePages) && section.sourcePages.length > 0, 'sourcePages ' + sectionId)
   check(Array.isArray(section.nodes), 'nodes missing ' + sectionId)
@@ -242,7 +250,10 @@ for (const [sectionId, section] of sections) {
     check(Array.isArray(node.asideNoteIds), `asideNoteIds missing on ${node.id}`)
     check(Array.isArray(node.routeBadges), `routeBadges missing on ${node.id}`)
     for (const [i, badge] of node.routeBadges.entries()) {
-      check(typeof badge.labelId === 'string', `badge.labelId ${node.id}[${i}]`)
+      check(
+        (badge as { labelId?: unknown }).labelId === undefined,
+        `badge.labelId still present on ${node.id}[${i}]; labels live in core.json`,
+      )
       check(typeof badge.key === 'string' && badge.key.length > 0, `badge.key ${node.id}[${i}]`)
       check((badge as { label?: unknown }).label === undefined, `raw badge label leaked ${node.id}[${i}]`)
     }
@@ -252,7 +263,8 @@ for (const [sectionId, section] of sections) {
     }
     if (node.comment) {
       check((node.comment as NeutralComment & { title?: unknown }).title === undefined, `raw comment title leaked ${node.id}`)
-      check(typeof node.comment.titleId === 'string', `comment titleId ${node.id}`)
+      if (node.comment.titleId !== undefined)
+        check(typeof node.comment.titleId === 'string', `comment titleId ${node.id}`)
       check(typeof node.comment.summaryId === 'string', `comment summaryId ${node.id}`)
       check(typeof node.comment.cautionId === 'string', `comment cautionId ${node.id}`)
       check(typeof node.comment.eventNoteId === 'string', `comment eventNoteId ${node.id}`)
@@ -791,6 +803,10 @@ if (localePresent) {
       } else keys.add(key)
     }
     const signature = JSON.stringify([...keys].sort())
+    // Locale menu chunks may legitimately differ by one occurrence-specific
+    // label (see §1.5 F.3); their keys are checked per language below.
+    const strictParity = name === 'core' || name.startsWith('sections/')
+    if (!strictParity) return values
     if (!keysByChunk.has(name)) keysByChunk.set(name, signature)
     else check(signature === keysByChunk.get(name), `locale key mismatch in ${lang}/${name}`)
     return values
@@ -803,7 +819,7 @@ if (localePresent) {
     choice: NonNullable<NeutralNode['comment']>['optionGroups'][number]['choices'][number]
   }> = []
   for (const section of sections.values()) {
-    referenced.add(section.titleId)
+    referenced.add(`section.${section.sectionId}.title`)
     for (const node of section.nodes) {
       if (node.choiceRef) {
         const target = sections
@@ -812,9 +828,9 @@ if (localePresent) {
         choiceRefNodes.push({ node, target })
       } else referenced.add(node.textId)
       for (const id of node.asideNoteIds) referenced.add(id)
-      for (const badge of node.routeBadges) referenced.add(badge.labelId)
+      for (const badge of node.routeBadges) referenced.add(`badge.${badge.key}.label`)
       if (node.comment) {
-        referenced.add(node.comment.titleId)
+        if (node.comment.titleId) referenced.add(node.comment.titleId)
         referenced.add(node.comment.summaryId)
         referenced.add(node.comment.cautionId)
         referenced.add(node.comment.eventNoteId)
@@ -832,7 +848,6 @@ if (localePresent) {
   }
   for (const route of manifest.routes) {
     if (route.labelId) referenced.add(route.labelId)
-    for (const section of route.sections) if (section.titleId) referenced.add(section.titleId)
   }
   const localeKeys: Record<string, Set<string>> = {}
   const values: Record<string, Record<string, string>> = {}
@@ -846,6 +861,45 @@ if (localePresent) {
     localeKeys[lang] = new Set(Object.keys(map))
     values[lang] = map
   }
+  // PR 5b hard gates: section titles live only in core.json; badge labels and
+  // duplicated comment titles may not survive in section chunks.
+  const commentTitleKeys = new Set<string>()
+  for (const section of sections.values())
+    for (const node of section.nodes)
+      if (node.comment?.titleId) commentTitleKeys.add(node.comment.titleId)
+  for (const lang of LANGS) {
+    for (const key of Object.keys(chunkValues(lang, 'core'))) {
+      const title = /^section\.(.+)\.title$/.exec(key)
+      if (!key.startsWith('section.')) continue
+      check(!!title, `core ${lang} has a non-title section key ${key}`)
+      check(
+        !!title && CANONICAL_SET.has(title[1]),
+        `core ${lang} keeps a dead section title ${key}`,
+      )
+    }
+    for (const id of CANONICAL_IDS) {
+      for (const key of Object.keys(chunkValues(lang, 'sections/' + id))) {
+        check(
+          !/^section\..+\.title$/.test(key),
+          `locale ${lang}/${id} duplicates the section title in the chunk: ${key}`,
+        )
+        check(
+          !/^node\..+\.badge\.\d+\.label$/.test(key),
+          `locale ${lang}/${id} keeps a per-node badge label: ${key}`,
+        )
+        check(
+          !/^node\..+\.comment\.title$/.test(key) || commentTitleKeys.has(key),
+          `locale ${lang}/${id} keeps an orphan comment title: ${key}`,
+        )
+      }
+    }
+  }
+  for (const section of sections.values())
+    for (const lang of LANGS)
+      check(
+        typeof values[lang][`section.${section.sectionId}.title`] === 'string',
+        `core ${lang} missing section.${section.sectionId}.title`,
+      )
   const nodeIndices: Record<string, Record<string, { sectionId: string; text: string }>> = {}
   for (const lang of LANGS) {
     const file = 'data/locales/' + lang + '/node-index.json'
@@ -853,6 +907,38 @@ if (localePresent) {
     nodeIndices[lang] = fs.existsSync(path.join(ROOT, file))
       ? readJson<Record<string, { sectionId: string; text: string }>>(file)
       : {}
+  }
+  // Optional comment titles: omit the key only when every locale repeats the
+  // owning card label; a retained titleId must genuinely differ somewhere.
+  for (const section of sections.values()) {
+    for (const node of section.nodes) {
+      const comment = node.comment
+      if (!comment) continue
+      const nodeTexts = LANGS.map((lang) => {
+        if (!node.choiceRef) return values[lang][node.textId]
+        const target = sections
+          .get(node.choiceRef.sectionId)
+          ?.nodes.find((item) => item.id === node.choiceRef!.nodeId)
+        return target ? values[lang][target.textId] : undefined
+      })
+      if (comment.titleId) {
+        const differs = LANGS.some(
+          (lang, index) =>
+            typeof values[lang][comment.titleId!] === 'string' &&
+            values[lang][comment.titleId!] !== nodeTexts[index],
+        )
+        check(
+          differs,
+          `comment title ${comment.titleId} duplicates ${node.id} in every locale; omit titleId`,
+        )
+      } else {
+        for (const lang of LANGS)
+          check(
+            !(node.comment && `node.${node.id}.comment.title` in values[lang]),
+            `locale ${lang} keeps comment title for ${node.id} without titleId`,
+          )
+      }
+    }
   }
   for (const { node, target } of choiceRefNodes) {
     for (const lang of LANGS) {
@@ -1013,8 +1099,8 @@ if (localePresent) {
         const entry = labelsByKey.get(badge.key) ?? { zh: new Set(), en: new Set(), ja: new Set() }
         labelsByKey.set(badge.key, entry)
         for (const lang of LANGS) {
-          const label = values[lang][badge.labelId]
-          check(!!label, `badge label missing ${lang}/${badge.labelId}`)
+          const label = values[lang][`badge.${badge.key}.label`]
+          check(!!label, `badge label missing ${lang}/badge.${badge.key}.label`)
           if (!label) continue
           entry[lang].add(label)
           const known = keysByLabel[lang].get(label)
@@ -1033,6 +1119,11 @@ if (localePresent) {
       check(entry[lang].size === 1, `badge key ${key} has multiple ${lang} labels: ${[...entry[lang]].join(', ')}`)
     }
   }
+  for (const lang of LANGS)
+    for (const key of Object.keys(chunkValues(lang, 'core'))) {
+      const badge = /^badge\.(.+)\.label$/.exec(key)
+      if (badge) check(labelsByKey.has(badge[1]), `core ${lang} keeps an unused badge label ${key}`)
+    }
 
   // Manual page.
   const manualKeys = new Set<string>()
@@ -1043,7 +1134,8 @@ if (localePresent) {
     if (entry.textId) manualKeys.add(entry.textId)
     const comment = entry.comment
     if (!comment) continue
-    manualKeys.add(comment.titleId)
+    check(typeof comment.titleId === 'string', `manual comment titleId ${entry.id}`)
+    if (comment.titleId) manualKeys.add(comment.titleId)
     manualKeys.add(comment.summaryId)
     manualKeys.add(comment.cautionId)
     manualKeys.add(comment.eventNoteId)
@@ -1073,34 +1165,88 @@ if (localePresent) {
     }
   }
 
-  // Menu chunk parity: every referenced menu id must exist in all languages.
+  // Menu chunk parity: shared ids must exist in every language. Graph choices
+  // resolve from the node index; only a non-graph choice (shared Fuko label and
+  // route variants) or an occurrence-specific wording exception keeps a key.
   const menuKeys = new Set<string>()
+  const menuTextKeys: Record<(typeof LANGS)[number], Set<string>> = {
+    zh: new Set(),
+    en: new Set(),
+    ja: new Set(),
+  }
+  const graphChoices: Array<{ choice: MenuChoice; label: string }> = []
   for (const page of menuPages) {
     for (const menu of [...page.menus, ...(page.referencedMenus || [])]) {
       if (menu.noteId) menuKeys.add(menu.noteId)
       if (menu.variantNoteId) menuKeys.add(menu.variantNoteId)
       for (const variant of menu.variants || []) {
         menuKeys.add(variant.partnerId)
-        for (const choice of variant.choices) menuKeys.add(choice.textId)
+        for (const choice of variant.choices) {
+          menuKeys.add(choice.textId)
+          for (const lang of LANGS) menuTextKeys[lang].add(choice.textId)
+        }
       }
       for (const choice of menu.choices) {
-        menuKeys.add(choice.textId)
+        if (choice.nodeId) {
+          graphChoices.push({ choice, label: `${menu.id}[${choice.index}]` })
+        } else {
+          check(
+            typeof choice.textId === 'string' && choice.textId.length > 0,
+            `non-graph menu choice ${menu.id}[${choice.index}] has no textId`,
+          )
+          if (choice.textId) {
+            menuKeys.add(choice.textId)
+            for (const lang of LANGS) menuTextKeys[lang].add(choice.textId)
+          }
+        }
         if (choice.outcome) menuKeys.add(choice.outcome.textId)
       }
     }
     for (const node of Object.values(page.nodes)) if (node.scriptNoteId) menuKeys.add(node.scriptNoteId)
   }
+  const menuValues: Record<(typeof LANGS)[number], Record<string, string>> = {
+    zh: {},
+    en: {},
+    ja: {},
+  }
   for (const lang of LANGS) {
-    const map: Record<string, string> = {}
     for (const page of menuPages) {
       const file = 'data/locales/' + lang + '/menus/pages/' + page.page + '.json'
       check(fs.existsSync(path.join(ROOT, file)), `missing menu locale ${lang} page ${page.page}`)
-      if (fs.existsSync(path.join(ROOT, file))) Object.assign(map, chunkValues(lang, 'menus/pages/' + page.page))
+      if (fs.existsSync(path.join(ROOT, file)))
+        Object.assign(menuValues[lang], chunkValues(lang, 'menus/pages/' + page.page))
     }
-    for (const key of menuKeys) {
-      check(map[key] !== undefined, `menu locale ${lang} missing ${key}`)
+  }
+  for (const { choice, label } of graphChoices) {
+    if (!choice.textId) continue
+    let present = false
+    for (const lang of LANGS) {
+      const nodeText = nodeIndices[lang][choice.nodeId!]?.text
+      check(!!nodeText, `menu choice ${label} node ${choice.nodeId} missing from ${lang} node index`)
+      const text = menuValues[lang][choice.textId]
+      if (text === undefined) continue
+      present = true
+      menuTextKeys[lang].add(choice.textId)
+      check(
+        nodeText === undefined || text !== nodeText,
+        `menu choice ${label} keeps a redundant ${lang} label ${choice.textId}`,
+      )
+      check(text.length > 0, `menu choice ${label} keeps an empty ${lang} label ${choice.textId}`)
+    }
+    check(present, `menu choice ${label} keeps textId ${choice.textId} in no locale`)
+  }
+  for (const lang of LANGS) {
+    for (const key of menuKeys) check(menuValues[lang][key] !== undefined, `menu locale ${lang} missing ${key}`)
+    for (const key of menuTextKeys[lang])
+      check(menuValues[lang][key] !== undefined, `menu locale ${lang} missing ${key}`)
+    for (const [key, value] of Object.entries(menuValues[lang])) {
+      if (/^menu\..*\.text$/.test(key))
+        check(
+          menuTextKeys[lang].has(key),
+          `menu locale ${lang} keeps a stale choice text ${key}`,
+        )
       if (key.endsWith('.text') || key.endsWith('.outcome'))
-        check((map[key] || '').length > 0, `menu locale ${lang} empty ${key}`)
+        check(value.length > 0, `menu locale ${lang} empty ${key}`)
     }
   }
 }

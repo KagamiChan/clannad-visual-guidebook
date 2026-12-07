@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "public/3",
   "route": "public",
-  "titleId": "section.public/3.title",
   "subtitle": "April 16th",
   "sourcePages": [
     3,
@@ -141,13 +140,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p3_box_6_0.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p3_box_6_0.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -168,13 +165,11 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p3_box_6_1.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p3_box_6_1.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -227,7 +222,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p3_box_8_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -322,7 +316,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p3_box_12_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -343,7 +336,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p3_box_13_0.comment.title",
         "summaryId": "node.p3_box_13_0.comment.summary",
         "cautionId": "node.p3_box_13_0.comment.caution",
         "eventNoteId": "node.p3_box_13_0.comment.eventNote",
@@ -398,7 +390,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p3_box_14_0.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -419,7 +410,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p3_box_14_1.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -500,7 +490,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p3_box_18_0.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -521,7 +510,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p3_box_18_1.badge.0.label",
           "key": "kotomi"
         }
       ],
@@ -542,7 +530,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p3_box_19_0.comment.title",
         "summaryId": "node.p3_box_19_0.comment.summary",
         "cautionId": "node.p3_box_19_0.comment.caution",
         "eventNoteId": "node.p3_box_19_0.comment.eventNote",
@@ -657,7 +644,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p4_box_1_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -738,13 +724,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p4_box_5_0.badge.0.label",
           "key": "nagisa"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p4_box_5_0.badge.1.label",
           "key": "fuko"
         }
       ],
@@ -765,13 +749,11 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p4_box_5_1.badge.0.label",
           "key": "nagisa"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p4_box_5_1.badge.1.label",
           "key": "fuko"
         }
       ],
@@ -792,7 +774,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p4_box_6_0.comment.title",
         "summaryId": "node.p4_box_6_0.comment.summary",
         "cautionId": "node.p4_box_6_0.comment.caution",
         "eventNoteId": "node.p4_box_6_0.comment.eventNote",
@@ -862,31 +843,26 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p4_box_7_1.badge.0.label",
           "key": "nagisa"
         },
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p4_box_7_1.badge.1.label",
           "key": "fuko"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p4_box_7_1.badge.2.label",
           "key": "tomoyo"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p4_box_7_1.badge.3.label",
           "key": "kappei"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p4_box_7_1.badge.4.label",
           "key": "misae"
         }
       ],
@@ -907,31 +883,26 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p4_box_7_0.badge.0.label",
           "key": "tomoyo"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p4_box_7_0.badge.1.label",
           "key": "kappei"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p4_box_7_0.badge.2.label",
           "key": "misae"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p4_box_7_0.badge.3.label",
           "key": "nagisa"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p4_box_7_0.badge.4.label",
           "key": "fuko"
         }
       ],

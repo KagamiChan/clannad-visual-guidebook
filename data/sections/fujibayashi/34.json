@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "fujibayashi/34",
   "route": "fujibayashi",
-  "titleId": "section.fujibayashi/34.title",
   "subtitle": "April 25th~May 7th",
   "sourcePages": [
     34,
@@ -54,13 +53,11 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p34_box_2_1.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p34_box_2_1.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -81,13 +78,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p34_box_2_0.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p34_box_2_0.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -207,13 +202,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p34_box_8_0.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p34_box_8_0.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -234,13 +227,11 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p34_box_8_1.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p34_box_8_1.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -360,13 +351,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p34_box_14_0.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p34_box_14_0.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -387,13 +376,11 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p34_box_14_1.badge.0.label",
           "key": "ryou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p34_box_14_1.badge.1.label",
           "key": "kyou"
         }
       ],
@@ -500,7 +487,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p35_box_2_0.badge.0.label",
           "key": "kyou"
         }
       ],
@@ -521,7 +507,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p35_box_2_1.badge.0.label",
           "key": "kyou"
         }
       ],
@@ -571,13 +556,11 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p35_box_6_1.badge.0.label",
           "key": "ryou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p35_box_6_1.badge.1.label",
           "key": "kyou"
         }
       ],
@@ -598,13 +581,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p35_box_6_0.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p35_box_6_0.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -710,13 +691,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p35_box_12_0.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p35_box_12_0.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -737,13 +716,11 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p35_box_12_1.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p35_box_12_1.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -901,7 +878,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p36_box_1_0.comment.title",
         "summaryId": "node.p36_box_1_0.comment.summary",
         "cautionId": "node.p36_box_1_0.comment.caution",
         "eventNoteId": "node.p36_box_1_0.comment.eventNote",
@@ -948,7 +924,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p36_box_2_0.badge.0.label",
           "key": "kyou"
         }
       ],
@@ -969,7 +944,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p36_box_2_1.badge.0.label",
           "key": "kyou"
         }
       ],

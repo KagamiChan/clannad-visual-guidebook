@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "public/18",
   "route": "public",
-  "titleId": "section.public/18.title",
   "subtitle": "April 23rd",
   "sourcePages": [
     18,
@@ -72,7 +71,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p18_box_2_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -167,7 +165,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p18_box_6_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -276,7 +273,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p18_box_10_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -311,7 +307,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p18_box_12_1.badge.0.label",
           "key": "nagisa"
         }
       ],
@@ -332,7 +327,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p18_box_12_0.badge.0.label",
           "key": "nagisa"
         }
       ],
@@ -385,7 +379,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p18_box_13_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -406,7 +399,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p18_box_14_0.comment.title",
         "summaryId": "node.p18_box_14_0.comment.summary",
         "cautionId": "node.p18_box_14_0.comment.caution",
         "eventNoteId": "node.p18_box_14_0.comment.eventNote",
@@ -483,13 +475,11 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p18_box_15_1.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p18_box_15_1.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -510,13 +500,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p18_box_15_0.badge.0.label",
           "key": "kyou"
         },
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p18_box_15_0.badge.1.label",
           "key": "ryou"
         }
       ],
@@ -585,7 +573,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p19_box_1_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -620,7 +607,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p19_box_2_0.comment.title",
         "summaryId": "node.p19_box_2_0.comment.summary",
         "cautionId": "node.p19_box_2_0.comment.caution",
         "eventNoteId": "node.p19_box_2_0.comment.eventNote",
@@ -901,7 +887,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p19_box_7_0.comment.title",
         "summaryId": "node.p19_box_7_0.comment.summary",
         "cautionId": "node.p19_box_7_0.comment.caution",
         "eventNoteId": "node.p19_box_7_0.comment.eventNote",
@@ -1030,7 +1015,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p19_box_10_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1065,7 +1049,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "4",
-        "titleId": "node.p19_box_11_0.comment.title",
         "summaryId": "node.p19_box_11_0.comment.summary",
         "cautionId": "node.p19_box_11_0.comment.caution",
         "eventNoteId": "node.p19_box_11_0.comment.eventNote",
@@ -1164,7 +1147,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "5",
-        "titleId": "node.p19_box_13_0.comment.title",
         "summaryId": "node.p19_box_13_0.comment.summary",
         "cautionId": "node.p19_box_13_0.comment.caution",
         "eventNoteId": "node.p19_box_13_0.comment.eventNote",
@@ -1228,7 +1210,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p19_box_15_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1249,7 +1230,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "6",
-        "titleId": "node.p19_box_16_0.comment.title",
         "summaryId": "node.p19_box_16_0.comment.summary",
         "cautionId": "node.p19_box_16_0.comment.caution",
         "eventNoteId": "node.p19_box_16_0.comment.eventNote",
@@ -1422,7 +1402,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p20_box_1_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1457,7 +1436,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "7",
-        "titleId": "node.p20_box_2_0.comment.title",
         "summaryId": "node.p20_box_2_0.comment.summary",
         "cautionId": "node.p20_box_2_0.comment.caution",
         "eventNoteId": "node.p20_box_2_0.comment.eventNote",
@@ -1534,7 +1512,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p20_box_3_0.badge.0.label",
           "key": "mei"
         }
       ],
@@ -1555,7 +1532,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p20_box_3_1.badge.0.label",
           "key": "mei"
         }
       ],
@@ -1594,7 +1570,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p20_box_5_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1643,7 +1618,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p20_box_7_1.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -1664,7 +1638,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p20_box_7_0.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -1685,7 +1658,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p20_box_7_2.badge.0.label",
           "key": "tomoyo"
         }
       ],

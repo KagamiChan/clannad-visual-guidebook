@@ -25,7 +25,7 @@ interface MenuChoice {
   nodeId?: string | null
   serial: string
   index: number
-  textId: string
+  textId?: string
 }
 
 interface MenuVariant {
@@ -163,6 +163,12 @@ const choicesByNode: Record<Language, Map<string, Set<string>>> = {
   ja: new Map(),
   en: new Map(),
 }
+const nodeIndexes = Object.fromEntries(
+  languages.map((lang) => [
+    lang,
+    readJson<Record<string, NodeIndexEntry>>(`data/locales/${lang}/node-index.json`),
+  ]),
+) as Record<Language, Record<string, NodeIndexEntry>>
 const menuDir = 'data/menus/pages'
 for (const file of fs.readdirSync(menuDir).filter((name) => /^\d+\.json$/.test(name))) {
   const { menus } = readJson<MenuPage>(path.join(menuDir, file))
@@ -183,13 +189,21 @@ for (const file of fs.readdirSync(menuDir).filter((name) => /^\d+\.json$/.test(n
         en: englishChoice(scene, menu.menuLine, choice),
       }
       for (const lang of languages) {
-        const id = `${lang} ${choice.textId}`
+        const id = `${lang} ${choice.textId ?? choice.nodeId ?? choice.serial}`
         if (!normalize(expected[lang])) {
           gaps.push(id)
           continue
         }
         checked[lang]++
-        if (normalize(catalog[lang][choice.textId]) !== normalize(expected[lang])) differences.push(id)
+        // An occurrence-specific label wins only where its locale key exists;
+        // otherwise the ordinary graph choice reads the canonical node index.
+        const label =
+          choice.textId && catalog[lang][choice.textId] !== undefined
+            ? catalog[lang][choice.textId]
+            : choice.nodeId
+              ? nodeIndexes[lang][choice.nodeId]?.text
+              : catalog[lang][choice.textId ?? '']
+        if (normalize(label) !== normalize(expected[lang])) differences.push(id)
         if (choice.nodeId) {
           const labels = choicesByNode[lang].get(choice.nodeId) ?? new Set<string>()
           labels.add(normalize(expected[lang])!)

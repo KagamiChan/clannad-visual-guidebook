@@ -415,42 +415,48 @@ function localize(
   )
   return {
     ...section,
-    title: get(section.titleId, section.sectionId),
-    nodes: section.nodes.map((node) => ({
-      ...node,
-      text: get(node.textId) || nodeTexts[node.id]?.text || '',
-      asideNotes: node.asideNoteIds.map((id) => get(id)).filter(Boolean),
-      routeBadges: node.routeBadges.map((badge) => ({ ...badge, label: get(badge.labelId) })),
-      boardLabel: node.boardId ? subgraphLabel.get(node.boardId) : undefined,
-      comment: node.comment
-        ? {
-            ...node.comment,
-            title: get(node.comment.titleId),
-            summary: get(node.comment.summaryId),
-            caution: get(node.comment.cautionId),
-            eventNote: get(node.comment.eventNoteId),
-            selectSegments: node.comment.selectId
-              ? parseSelectTemplate(
-                  get(node.comment.selectId),
-                  node.comment.selectRefs ?? [],
-                  (ref) =>
-                    ref.kind === 'node' ? index[ref.nodeId]?.text ?? '' : routeText(ref.routeId),
-                )
-              : [],
-            optionGroups: node.comment.optionGroups.map((group) => ({
-              ...group,
-              choices: group.choices.map((choice) => ({
-                ...choice,
-                text: choice.choiceRef
-                  ? index[choice.choiceRef.nodeId]?.text ?? ''
-                  : get(choice.textId ?? ''),
-                ref: choice.choiceRef,
+    title: get('section.' + section.sectionId + '.title', section.sectionId),
+    nodes: section.nodes.map((node) => {
+      const nodeText = get(node.textId) || nodeTexts[node.id]?.text || ''
+      return {
+        ...node,
+        text: nodeText,
+        asideNotes: node.asideNoteIds.map((id) => get(id)).filter(Boolean),
+        routeBadges: node.routeBadges.map((badge) => ({
+          ...badge,
+          label: get('badge.' + badge.key + '.label'),
+        })),
+        boardLabel: node.boardId ? subgraphLabel.get(node.boardId) : undefined,
+        comment: node.comment
+          ? {
+              ...node.comment,
+              title: node.comment.titleId ? get(node.comment.titleId) : nodeText,
+              summary: get(node.comment.summaryId),
+              caution: get(node.comment.cautionId),
+              eventNote: get(node.comment.eventNoteId),
+              selectSegments: node.comment.selectId
+                ? parseSelectTemplate(
+                    get(node.comment.selectId),
+                    node.comment.selectRefs ?? [],
+                    (ref) =>
+                      ref.kind === 'node' ? index[ref.nodeId]?.text ?? '' : routeText(ref.routeId),
+                  )
+                : [],
+              optionGroups: node.comment.optionGroups.map((group) => ({
+                ...group,
+                choices: group.choices.map((choice) => ({
+                  ...choice,
+                  text: choice.choiceRef
+                    ? index[choice.choiceRef.nodeId]?.text ?? ''
+                    : get(choice.textId ?? ''),
+                  ref: choice.choiceRef,
+                })),
+                eventNote: get(group.eventNoteId),
               })),
-              eventNote: get(group.eventNoteId),
-            })),
-          }
-        : undefined,
-    })),
+            }
+          : undefined,
+      }
+    }),
     subgraphs: section.subgraphs.map((subgraph) => ({ ...subgraph, label: get(subgraph.labelId) })),
   }
 }

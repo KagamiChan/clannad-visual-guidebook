@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "fuuko/43",
   "route": "fuuko",
-  "titleId": "section.fuuko/43.title",
   "subtitle": "April 26th~May 11th",
   "sourcePages": [
     43,
@@ -100,7 +99,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p43_box_4_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -200,7 +198,6 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p43_box_8_1.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -221,7 +218,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p43_box_8_0.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -942,7 +938,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p45_box_7_0.comment.title",
         "summaryId": "node.p45_box_7_0.comment.summary",
         "cautionId": "node.p45_box_7_0.comment.caution",
         "eventNoteId": "node.p45_box_7_0.comment.eventNote",
@@ -1003,7 +998,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p45_box_11_1.badge.0.label",
           "key": "fuko"
         }
       ],
@@ -1024,7 +1018,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p45_box_11_0.badge.0.label",
           "key": "fuko"
         }
       ],

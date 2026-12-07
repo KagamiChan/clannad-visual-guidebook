@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "public/10",
   "route": "public",
-  "titleId": "section.public/10.title",
   "subtitle": "April 19th",
   "sourcePages": [
     10,
@@ -71,7 +70,6 @@
         {
           "side": "right",
           "effect": "untrigger",
-          "labelId": "node.p10_box_2_1.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -106,7 +104,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p10_box_4_0.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -127,7 +124,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p10_box_4_1.badge.0.label",
           "key": "tomoyo"
         }
       ],
@@ -148,7 +144,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "1",
-        "titleId": "node.p10_box_5_0.comment.title",
         "summaryId": "node.p10_box_5_0.comment.summary",
         "cautionId": "node.p10_box_5_0.comment.caution",
         "eventNoteId": "node.p10_box_5_0.comment.eventNote",
@@ -285,7 +280,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "2",
-        "titleId": "node.p10_box_7_1.comment.title",
         "summaryId": "node.p10_box_7_1.comment.summary",
         "cautionId": "node.p10_box_7_1.comment.caution",
         "eventNoteId": "node.p10_box_7_1.comment.eventNote",
@@ -396,7 +390,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "3",
-        "titleId": "node.p10_box_10_0.comment.title",
         "summaryId": "node.p10_box_10_0.comment.summary",
         "cautionId": "node.p10_box_10_0.comment.caution",
         "eventNoteId": "node.p10_box_10_0.comment.eventNote",
@@ -539,7 +532,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "4",
-        "titleId": "node.p10_box_13_0.comment.title",
         "summaryId": "node.p10_box_13_0.comment.summary",
         "cautionId": "node.p10_box_13_0.comment.caution",
         "eventNoteId": "node.p10_box_13_0.comment.eventNote",
@@ -622,7 +614,6 @@
       "asideNoteIds": [],
       "comment": {
         "number": "5",
-        "titleId": "node.p10_box_15_0.comment.title",
         "summaryId": "node.p10_box_15_0.comment.summary",
         "cautionId": "node.p10_box_15_0.comment.caution",
         "eventNoteId": "node.p10_box_15_0.comment.eventNote",
@@ -767,7 +758,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p11_box_1_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1000,7 +990,6 @@
         {
           "side": "left",
           "effect": "untrigger",
-          "labelId": "node.p11_box_7_0.badge.0.label",
           "key": "not-triggered"
         }
       ],
@@ -1052,13 +1041,11 @@
         {
           "side": "right",
           "effect": "enter",
-          "labelId": "node.p11_box_9_1.badge.0.label",
           "key": "kappei"
         },
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p11_box_9_1.badge.1.label",
           "key": "yukine"
         }
       ],
@@ -1080,13 +1067,11 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p11_box_9_0.badge.0.label",
           "key": "yukine"
         },
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p11_box_9_0.badge.1.label",
           "key": "kappei"
         }
       ],

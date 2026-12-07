@@ -2,7 +2,6 @@
   "schemaVersion": 2,
   "sectionId": "misae/26",
   "route": "misae",
-  "titleId": "section.misae/26.title",
   "subtitle": "April 21st",
   "sourcePages": [
     26
@@ -139,7 +138,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p26_box_2_0.badge.0.label",
           "key": "misae"
         }
       ],
@@ -160,7 +158,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p26_box_2_2.badge.0.label",
           "key": "misae"
         }
       ],
@@ -181,7 +178,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p26_box_2_1.badge.0.label",
           "key": "misae"
         }
       ],
@@ -216,7 +212,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p26_box_5_0.badge.0.label",
           "key": "misae"
         }
       ],
@@ -237,7 +232,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p26_box_5_2.badge.0.label",
           "key": "misae"
         }
       ],
@@ -258,7 +252,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p26_box_5_1.badge.0.label",
           "key": "misae"
         }
       ],
@@ -293,7 +286,6 @@
         {
           "side": "left",
           "effect": "enter",
-          "labelId": "node.p26_box_8_0.badge.0.label",
           "key": "misae"
         }
       ],
@@ -314,7 +306,6 @@
         {
           "side": "right",
           "effect": "exit",
-          "labelId": "node.p26_box_8_2.badge.0.label",
           "key": "misae"
         }
       ],
@@ -335,7 +326,6 @@
         {
           "side": "left",
           "effect": "exit",
-          "labelId": "node.p26_box_8_1.badge.0.label",
           "key": "misae"
         }
       ],

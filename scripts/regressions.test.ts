@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { resolveChoiceRefText, resolveNodeLabel } from '../web/src/choice-ref.ts'
+import {
+  resolveChoiceLabel,
+  resolveChoiceRefText,
+  resolveCommentTitle,
+  resolveNodeLabel,
+} from '../web/src/choice-ref.ts'
 import { parseSelectTemplate, selectSegmentText } from '../web/src/comment-template.ts'
 import { searchDocs, type SearchDoc } from '../web/src/search-match.ts'
 import {
@@ -37,7 +42,7 @@ function validRoutes(): RouteFields[] {
     {
       id: 'public',
       labelId: 'route.public.label',
-      sections: [{ sectionId: 'public/1', titleId: 'section.public/1.title' }],
+      sections: [{ sectionId: 'public/1' }],
     },
   ]
 }
@@ -79,15 +84,10 @@ for (const [name, mutate] of manualCases)
 
 const routeCases: Array<[string, (routes: RouteFields[]) => void]> = [
   [
-    'section titleId missing',
-    (routes) =>
-      delete (routes[0]!.sections as Array<Record<string, unknown>>)[0]!.titleId,
-  ],
-  [
-    'section titleId mismatched',
+    'section titleId still present',
     (routes) => {
       ;(routes[0]!.sections as Array<Record<string, unknown>>)[0]!.titleId =
-        'section.public/2.title'
+        'section.public/1.title'
     },
   ],
 ]
@@ -237,6 +237,32 @@ test('search indexes comment templates expanded through node and route refs', ()
       }
     }
   }
+})
+
+test('menu labels resolve canonical nodes except for a retained occurrence override', () => {
+  const index = new Map([
+    ['p17_box_16_1', { text: '帮忙' }],
+    ['p21_box_2_0', { text: '看窗外' }],
+  ])
+  assert.equal(
+    resolveChoiceLabel({}, index, { nodeId: 'p17_box_16_1', textId: 'menu.override' }),
+    '帮忙',
+  )
+  assert.equal(
+    resolveChoiceLabel(
+      { 'menu.override': '帮他' },
+      index,
+      { nodeId: 'p17_box_16_1', textId: 'menu.override' },
+    ),
+    '帮他',
+  )
+  assert.equal(resolveChoiceLabel({ 'menu.shared': '去' }, index, { textId: 'menu.shared' }), '去')
+  assert.equal(resolveChoiceLabel({}, index, { nodeId: 'missing' }), undefined)
+})
+
+test('comment titles fall back to the node label only when omitted', () => {
+  assert.equal(resolveCommentTitle({}, {}, '帮忙'), '帮忙')
+  assert.equal(resolveCommentTitle({ 'node.x.comment.title': '帮他' }, { titleId: 'node.x.comment.title' }, '帮忙'), '帮他')
 })
 
 test('numbered ending full names resolve through the search index', () => {
