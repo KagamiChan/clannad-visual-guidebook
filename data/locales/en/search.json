@@ -9557,26 +9557,26 @@
     {
       "sectionId": "public/12",
       "nodeId": "p12_box_16_1",
-      "text": "18th: meeting Misae in the dorm hallway",
+      "text": "Did you speak to Misae in the dorm hallway on April 18?",
       "sectionTitle": "April 20",
       "routeLabel": "Common Route",
-      "haystack": "18th: meeting misae in the dorm hallway april 20 common route condition"
+      "haystack": "did you speak to misae in the dorm hallway on april 18? april 20 common route condition"
     },
     {
       "sectionId": "public/12",
       "nodeId": "p12_box_17_0",
-      "text": "Talk to her",
+      "text": "Yes",
       "sectionTitle": "April 20",
       "routeLabel": "Common Route",
-      "haystack": "talk to her april 20 common route branch"
+      "haystack": "yes april 20 common route branch"
     },
     {
       "sectionId": "public/12",
       "nodeId": "p12_box_17_1",
-      "text": "Watch as she leaves",
+      "text": "No",
       "sectionTitle": "April 20",
       "routeLabel": "Common Route",
-      "haystack": "watch as she leaves april 20 common route branch not triggered"
+      "haystack": "no april 20 common route branch not triggered"
     },
     {
       "sectionId": "public/12",
@@ -9584,7 +9584,7 @@
       "text": "Leaving Misae's room",
       "sectionTitle": "April 20",
       "routeLabel": "Common Route",
-      "haystack": "leaving misae's room april 20 common route branch misae invites tomoya to her room after he helps find her cat. now it is time for him to leave… choose  ask whether i can come again . if you are on neither nagisa’s nor fuko’s route by noon on the 21st and have left tomoyo’s or yukine’s route, you are locked into misae’s route. the daytime scenes are still part of the common route. misae’s story starts that evening. if you are still on tomoyo’s or yukine’s route that afternoon, either route gives you one more choice that can lead to misae. if you are still on nagisa’s or fuko’s route (see april 22 in the common route), you have missed your chance to enter misae’s route. continue in the misae sagara route guide. ask whether i can come again 问她还可以再来吗 don't come again 不会再来了"
+      "haystack": "leaving misae's room april 20 common route branch misae invites tomoya to her room after he helps find her cat. now it is time for him to leave… choose  ask whether i can come again . when you reach the common evening on april 21, you get another choice if you kept talking to yukine earlier or spent that day’s lunch break with tomoyo. if neither happened, tomoya visits misae automatically. ask whether i can come again 问她还可以再来吗 don't come again 不会再来了"
     },
     {
       "sectionId": "public/12",
@@ -10061,34 +10061,34 @@
     {
       "sectionId": "public/13",
       "nodeId": "p14_box_10_1",
-      "text": "20th: leaving Misae’s room",
+      "text": "Did you ask to visit Misae again on April 20?",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "20th: leaving misae’s room april 21 common route condition"
+      "haystack": "did you ask to visit misae again on april 20? april 21 common route condition"
     },
     {
       "sectionId": "public/13",
       "nodeId": "p14_box_11_0",
-      "text": "Ask whether I can come again",
+      "text": "Yes",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "ask whether i can come again april 21 common route branch"
+      "haystack": "yes april 21 common route branch"
     },
     {
       "sectionId": "public/13",
       "nodeId": "p14_box_11_1",
-      "text": "I won’t come here again",
+      "text": "No, or the choice never appeared",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "i won’t come here again april 21 common route branch not triggered"
+      "haystack": "no, or the choice never appeared april 21 common route branch not triggered"
     },
     {
       "sectionId": "public/13",
       "nodeId": "p14_box_12_0",
-      "text": "Entered Tomoyo’s or Yukine’s route",
+      "text": "Spoke with Yukine or spent lunch with Tomoyo?",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "entered tomoyo’s or yukine’s route april 21 common route condition on tomoyo's or yukine's route here  enter tomoyo's route  that afternoon, at the branch  with tomoyo for company  choose  i guess so . count this as no if you chose a different option or never saw the branch.  entered yukine’s route  specifically, on the 18th, at  where to nap while skipping class  go sleep , and at the following branch,  a girl enters the reference room after class  talk to her a bit more ; alternatively, on the 18th, at  return to the classroom after all  or the choice never appeared, and on the 19th, at . in all other cases you are off yukine's route. if you asked to visit misae again on april 20 and neither spoke with yukine nor spent april 21 lunch with tomoyo, the game takes you to misae’s room automatically."
+      "haystack": "spoke with yukine or spent lunch with tomoyo? april 21 common route condition yukine’s conversation or april 21 lunch with tomoyo either of these counts as yes.  spent lunch with tomoyo  on april 21. at  with tomoyo for company  choose  i guess so .  spoke with yukine  specifically, on the 18th, at  where to nap while skipping class  go sleep , and at the following branch,  a girl enters the reference room after class  talk to her a bit more ; alternatively, on the 18th, at  return to the classroom after all  or the choice never appeared, and on the 19th, at . if you asked to visit misae again on april 20 and neither spoke with yukine nor spent april 21 lunch with tomoyo, the game takes you to misae’s room automatically."
     },
     {
       "sectionId": "public/13",

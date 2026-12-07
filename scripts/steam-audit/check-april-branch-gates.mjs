@@ -7,7 +7,7 @@ import { traverse } from '../siglus/verify.mjs'
 
 const source = new Map()
 const scenes = new Map()
-for (const key of ['0421', '0422', '0424', '5421', '5422', '6418', '6421', '7500', '1004', '1005', '1006', '1008', '1428', '1009']) {
+for (const key of ['0418', '0420', '0421', '0422', '0424', '7100', '5421', '5422', '6418', '6421', '7500', '1004', '1005', '1006', '1008', '1428', '1009']) {
   const name = `seen${key}.ss`
   const script = fs.readFileSync(path.join(process.env.CLANNAD_SS_DIR, name), 'utf8')
   source.set(key, script.split(/\r?\n/))
@@ -37,11 +37,64 @@ assert.deepEqual(commonMorning.stopped.map(({ sceneKey, line }) => [sceneKey, li
 assert.match(line('0421', 169), /^IF\(＠風子と知り合った==1\)/)
 assert.match(line('0421', 171), /^FARCALL\(seen1421\)/)
 
-// The two Misae prompts and the automatic path share the same entry label.
+function reaches(key, entry, candidates, expected) {
+  const result = walk(key, entry, candidates)
+  assert.deepEqual(result.stopped.map(({ sceneKey, line }) => [sceneKey, line]), [expected])
+  assert.deepEqual(result.gaps, [])
+  assert.deepEqual(result.menus, [])
+  assert.deepEqual(result.terminals, [])
+  return result.assignments.map(({ sceneKey, line: at }) => line(sceneKey, at))
+}
+
+// April 20: the common dorm branch reads the April 18 conversation flag.
+assert.match(line('0418', 604), /^IF\(\(＠１５日に美佐枝にアドバイスした==1\)&&\(＠１７日に美佐枝にアドバイスした==1\)\)/)
+assert.equal(line('0418', 728), '＠１８日に美佐枝にアドバイスした=1')
+const advice = node('0420', 142, 'if')
+assert.equal(line('0420', 142), 'IF(＠１８日に美佐枝にアドバイスした==1){')
+assert.equal(node('0420', 76, 'goto').label, 'RYOU')
+const stranger = node('0420', 115, 'menu')
+reaches('0420', dispatchEntry(stranger, 1), [142], ['0420', 142])
+const yoshino = node('0420', 125, 'if')
+assert.equal(line('0420', 125), 'IF(＠芳野に学生編で出会った==0){')
+reaches('0420', yoshino.arms[0].entry, [142, 310], ['0420', 142])
+reaches('0420', yoshino.after, [142, 310], ['0420', 310])
+for (const [menu, answer, returns, helped] of [[56, 0, 64, false], [270, 1, 306, false], [270, 0, 1277, true]]) {
+  const writes = reaches('7100', dispatchEntry(node('7100', menu, 'menu'), answer), [64, 306, 1277], ['7100', returns])
+  assert.equal(writes.includes('＠芳野に学生編で出会った=1'), helped)
+}
+const visit = node('0420', 145, 'farcall')
+assert.deepEqual([visit.scene, visit.label], ['7500', 'Z00'])
+reaches('0420', advice.arms[0].entry, [626], ['7500', 626])
+const leaveRoom = node('7500', 626, 'menu')
+const askAgain = '＠また美佐枝さんの部屋に来ることにした'
+for (const answer of [0, 1]) {
+  const writes = reaches('7500', dispatchEntry(leaveRoom, answer), [788], ['7500', 788])
+  assert.equal(writes.includes(`${askAgain}=1`), answer === 0)
+  assert.ok(writes.includes('＠２０日美佐枝の猫を見つけた=1'))
+}
+
+// April 21: a skipped or declined request leaves the return flag at zero.
+// On the common evening, Yukine's prompt takes priority over Tomoyo's.
 assert.match(line('0421', 499), /^ELSEIF\(＠また美佐枝さんの部屋に来ることにした==1\)/)
 assert.match(line('0421', 503), /^IF\(\(＠有紀寧と会った==1\)&&\(＠有紀寧と話をした==1\)\)/)
 assert.match(line('0421', 525), /^IF\(＠２１日昼休み智代と過ごした==1\)/)
 assert.match(line('0421', 546), /^ELSEIF\(＠２１日昼休み智代と過ごした==0\)/)
+const decide = node('0421', 495, 'if')
+assert.equal(line('0421', 495), `IF(${askAgain}==0){`)
+const withYukine = node('0421', 503, 'if')
+const withTomoyo = node('0421', 525, 'if')
+const eveningStops = [508, 530, 519, 541, 550, 725]
+reaches('0421', decide.arms[0].entry, eveningStops, ['0421', 725])
+reaches('0421', decide.arms[1].entry, [503], ['0421', 503])
+reaches('0421', withYukine.arms[0].entry, eveningStops, ['0421', 508])
+reaches('0421', withYukine.arms[1].entry, [525], ['0421', 525])
+reaches('0421', withTomoyo.arms[0].entry, eveningStops, ['0421', 530])
+reaches('0421', withTomoyo.arms[1].entry, eveningStops, ['0421', 550])
+for (const [at, accept] of [[508, 519], [530, 541]]) {
+  const prompt = node('0421', at, 'menu')
+  reaches('0421', dispatchEntry(prompt, 0), eveningStops, ['0421', 725])
+  reaches('0421', dispatchEntry(prompt, 1), eveningStops, ['0421', accept])
+}
 assert.ok(scenes.get('7500').cfg.labels.has('Z01'))
 for (const at of [519, 541, 550]) {
   const transfer = node('0421', at, 'jump')
@@ -53,6 +106,32 @@ assert.deepEqual(outgoing('p13_box_2_0'), ['p13_box_3_0'])
 assert.deepEqual(outgoing('p13_box_2_1'), ['p14_box_0_1'])
 assert.deepEqual(outgoing('p14_box_13_1'), ['p14_box_14_1'])
 assert.equal(chart.nodes.find(({ id }) => id === 'p14_box_14_1').jumps[0].target.nodeId, 'p26_box_0_0')
+assert.deepEqual(outgoing('p14_box_11_0'), ['p14_box_12_0'])
+assert.deepEqual(outgoing('p14_box_11_1'), ['p13_box_19_0'])
+assert.deepEqual(outgoing('p14_box_13_0'), ['p14_box_14_0'])
+assert.deepEqual(chart.nodes.find(({ id }) => id === 'p14_box_10_1').conditionRef, {
+  sectionId: 'public/12', nodeId: 'p12_box_18_0',
+})
+const april20 = JSON.parse(fs.readFileSync('data/sections/public/12.json', 'utf8'))
+for (const [from, to] of [
+  ['p12_box_7_1', 'p12_box_16_1'], ['p12_box_9_1', 'p12_box_16_1'],
+  ['p12_box_11_1', 'p12_box_16_1'], ['p12_box_13_1', 'p12_box_16_1'],
+  ['p12_box_13_0', 'p12_box_15_0'], ['p12_box_17_0', 'p12_box_18_0'],
+  ['p12_box_17_1', 'p12_box_18_1'],
+]) {
+  assert.deepEqual(april20.edges.filter((edge) => edge.from === from).map((edge) => edge.to), [to], from)
+}
+
+const auditDir = process.argv[2]
+assert.ok(auditDir, 'Pass the local audit directory')
+for (const [key, coordinates] of [
+  ['0420', [[308, 'farcall (7500, 0)']]],
+  ['0421', [[1324, 'jump (7500, 1)'], [1352, 'jump (7500, 1)'], [1362, 'jump (7500, 1)']]],
+  ['7500', [[2044, "select('Ask whether I can come again', 'Don\\'t come again')"]]],
+]) {
+  const english = fs.readFileSync(path.join(auditDir, 'english', `SEEN${key}.org`), 'utf8').split(/\r?\n/)
+  for (const [at, expected] of coordinates) assert.equal(english[at - 1].trim(), expected)
+}
 
 // Running from Mei rejoins the ordinary afternoon. If the April 22 encounter
 // was Sunohara's first meeting with Yukine, it sets the meeting flag and
@@ -112,4 +191,4 @@ node('1008', 21, 'menu')
 assert.match(line('1009', 15), /^IF\(＠２８日は悪戯をした==0\)/)
 assert.match(line('1009', 19), /^GOTO #SANAEPAN$/)
 
-console.log('PASS: April 21 morning and Misae paths, April 24 Mei and Yukine paths, and Fuko’s later prank-menu prerequisites')
+console.log('PASS: April 20–21 Misae entry, April 21 morning, April 24 Mei and Yukine paths, and Fuko’s later prank-menu prerequisites')
