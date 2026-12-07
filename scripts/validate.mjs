@@ -351,8 +351,8 @@ for (const [sectionId, section] of sections) {
   }
 }
 
-check(totalNodes === 1877, `expected 1877 nodes, got ${totalNodes}`)
-check(totalEdges === 2335, `expected 2335 edges, got ${totalEdges}`)
+check(totalNodes === 1880, `expected 1880 nodes, got ${totalNodes}`)
+check(totalEdges === 2341, `expected 2341 edges, got ${totalEdges}`)
 check(manifest.counts?.sections === 35, 'manifest.counts.sections')
 check(manifest.counts?.nodes === totalNodes, 'manifest.counts.nodes')
 check(manifest.counts?.edges === totalEdges, 'manifest.counts.edges')
@@ -547,13 +547,13 @@ for (const page of menuPages) {
     }
   }
 }
-check(menuCount === 387, `expected 387 guide menus, got ${menuCount}`)
-check(choiceOccurrences === 834, `expected 834 choice occurrences, got ${choiceOccurrences}`)
-check(serials.size === 612, `expected 612 unique Steam choice serials, got ${serials.size}`)
-check(choiceNodeIds.size === 817, `expected 817 Steam choice nodes, got ${choiceNodeIds.size}`)
+check(menuCount === 386, `expected 386 guide menus, got ${menuCount}`)
+check(choiceOccurrences === 833, `expected 833 choice occurrences, got ${choiceOccurrences}`)
+check(serials.size === 615, `expected 615 unique Steam choice serials, got ${serials.size}`)
+check(choiceNodeIds.size === 816, `expected 816 Steam choice nodes, got ${choiceNodeIds.size}`)
 check(manifest.build?.buildId === '6751983', 'manifest.build.buildId must be 6751983')
-check(manifest.build?.coverage?.choices?.total === 612, 'manifest build coverage choices')
-check(manifest.steam?.choices === 612, 'manifest.steam.choices')
+check(manifest.build?.coverage?.choices?.total === 615, 'manifest build coverage choices')
+check(manifest.steam?.choices === 615, 'manifest.steam.choices')
 
 // ---------------------------------------------------------------------------
 // Locale key parity

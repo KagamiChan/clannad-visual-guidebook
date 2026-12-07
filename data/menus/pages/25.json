@@ -68,30 +68,30 @@
       "scriptNoteId": null
     },
     "p25_box_10_0": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 25,
-      "scene": "seen2421.ss",
-      "line": 347,
-      "serial": "05015470",
-      "index": 0,
-      "parentId": "p25_box_9_1",
-      "menuId": "25:p25_box_9_1:2421:346",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
-      "scriptNoteId": "node.p25_box_10_0.scriptNote"
+      "scriptNoteId": null
     },
     "p25_box_10_1": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 25,
-      "scene": "seen2421.ss",
-      "line": 348,
-      "serial": "05015480",
-      "index": 1,
-      "parentId": "p25_box_9_1",
-      "menuId": "25:p25_box_9_1:2421:346",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
-      "scriptNoteId": "node.p25_box_10_1.scriptNote"
+      "scriptNoteId": null
     },
     "p25_box_11_0": {
       "status": "author-only",
@@ -315,28 +315,28 @@
       "scriptNoteId": null
     },
     "p25_box_3_0": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 25,
-      "scene": "seen2421.ss",
-      "line": 347,
-      "serial": "05015470",
-      "index": 0,
-      "parentId": "p25_box_2_1",
-      "menuId": "25:p25_box_2_1:2421:346",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
     "p25_box_3_1": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 25,
-      "scene": "seen2421.ss",
-      "line": 348,
-      "serial": "05015480",
-      "index": 1,
-      "parentId": "p25_box_2_1",
-      "menuId": "25:p25_box_2_1:2421:346",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
@@ -508,6 +508,45 @@
       "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
+    },
+    "p25_apr24_greeting_water": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 25,
+      "scene": "seen0424.ss",
+      "line": 250,
+      "serial": "00052150",
+      "index": 0,
+      "parentId": "p25_apr24_greeting",
+      "menuId": "25:p25_apr24_greeting:0424:249",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p25_apr24_greeting_toilet_seat": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 25,
+      "scene": "seen0424.ss",
+      "line": 251,
+      "serial": "00052160",
+      "index": 1,
+      "parentId": "p25_apr24_greeting",
+      "menuId": "25:p25_apr24_greeting:0424:249",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p25_apr24_greeting_ventriloquist": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 25,
+      "scene": "seen0424.ss",
+      "line": 252,
+      "serial": "00052170",
+      "index": 2,
+      "parentId": "p25_apr24_greeting",
+      "menuId": "25:p25_apr24_greeting:0424:249",
+      "menuRefs": null,
+      "scriptNoteId": null
     }
   },
   "menus": [
@@ -664,66 +703,6 @@
       ]
     },
     {
-      "id": "25:p25_box_2_1:2421:346",
-      "scriptMenuId": "2421:346",
-      "page": 25,
-      "parentId": "p25_box_2_1",
-      "scene": "seen2421.ss",
-      "menuLine": 346,
-      "role": "historical-reference",
-      "noteId": null,
-      "variantNoteId": null,
-      "variants": null,
-      "choices": [
-        {
-          "nodeId": "p25_box_3_0",
-          "serial": "05015470",
-          "index": 0,
-          "extra": false,
-          "textId": "menu.25:p25_box_2_1:2421:346.choice.05015470.text",
-          "outcome": null
-        },
-        {
-          "nodeId": "p25_box_3_1",
-          "serial": "05015480",
-          "index": 1,
-          "extra": false,
-          "textId": "menu.25:p25_box_2_1:2421:346.choice.05015480.text",
-          "outcome": null
-        }
-      ]
-    },
-    {
-      "id": "25:p25_box_9_1:2421:346",
-      "scriptMenuId": "2421:346",
-      "page": 25,
-      "parentId": "p25_box_9_1",
-      "scene": "seen2421.ss",
-      "menuLine": 346,
-      "role": "historical-reference",
-      "noteId": null,
-      "variantNoteId": null,
-      "variants": null,
-      "choices": [
-        {
-          "nodeId": "p25_box_10_0",
-          "serial": "05015470",
-          "index": 0,
-          "extra": false,
-          "textId": "menu.25:p25_box_9_1:2421:346.choice.05015470.text",
-          "outcome": null
-        },
-        {
-          "nodeId": "p25_box_10_1",
-          "serial": "05015480",
-          "index": 1,
-          "extra": false,
-          "textId": "menu.25:p25_box_9_1:2421:346.choice.05015480.text",
-          "outcome": null
-        }
-      ]
-    },
-    {
       "id": "25:p25_box_14_1:0423:353",
       "scriptMenuId": "0423:353",
       "page": 25,
@@ -795,6 +774,44 @@
           "index": 2,
           "extra": false,
           "textId": "menu.25:p25_box_16_1:0423:508.choice.00046650.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "25:p25_apr24_greeting:0424:249",
+      "scriptMenuId": "0424:249",
+      "page": 25,
+      "parentId": "p25_apr24_greeting",
+      "scene": "seen0424.ss",
+      "menuLine": 249,
+      "role": "live-choice",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p25_apr24_greeting_water",
+          "serial": "00052150",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.25:p25_apr24_greeting:0424:249.choice.00052150.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p25_apr24_greeting_toilet_seat",
+          "serial": "00052160",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.25:p25_apr24_greeting:0424:249.choice.00052160.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p25_apr24_greeting_ventriloquist",
+          "serial": "00052170",
+          "index": 2,
+          "extra": false,
+          "textId": "menu.25:p25_apr24_greeting:0424:249.choice.00052170.text",
           "outcome": null
         }
       ]

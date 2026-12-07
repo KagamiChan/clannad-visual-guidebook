@@ -921,15 +921,15 @@
   },
   "p25_box_2_1": {
     "sectionId": "events/25",
-    "text": "21st: accompanied by Tomoyo"
+    "text": "Spent lunch with Tomoyo on April 21?"
   },
   "p25_box_3_0": {
     "sectionId": "events/25",
-    "text": "I guess so"
+    "text": "Yes"
   },
   "p25_box_3_1": {
     "sectionId": "events/25",
-    "text": "Is that so"
+    "text": "No"
   },
   "p25_box_4_0": {
     "sectionId": "events/25",
@@ -969,15 +969,15 @@
   },
   "p25_box_9_1": {
     "sectionId": "events/25",
-    "text": "Lunch with Tomoyo on the 21st (checked on the 24th)"
+    "text": "Spent lunch with Tomoyo on April 21?"
   },
   "p25_box_10_0": {
     "sectionId": "events/25",
-    "text": "I guess so"
+    "text": "Yes"
   },
   "p25_box_10_1": {
     "sectionId": "events/25",
-    "text": "Is that so"
+    "text": "No"
   },
   "p25_box_11_0": {
     "sectionId": "events/25",
@@ -7323,10 +7323,6 @@
     "sectionId": "events/25",
     "text": "Return to main route"
   },
-  "p25_return_2_3": {
-    "sectionId": "events/25",
-    "text": "Return to main route"
-  },
   "p30_return": {
     "sectionId": "events/30",
     "text": "Return to main route"
@@ -7506,5 +7502,21 @@
   "p30_nagisa_prompt_skipped": {
     "sectionId": "events/30",
     "text": "The courtyard choice did not appear"
+  },
+  "p25_apr24_greeting": {
+    "sectionId": "events/25",
+    "text": "An extra forfeit for the greeting"
+  },
+  "p25_apr24_greeting_water": {
+    "sectionId": "events/25",
+    "text": "Say it with water in your mouth"
+  },
+  "p25_apr24_greeting_toilet_seat": {
+    "sectionId": "events/25",
+    "text": "Always add \"and a toilet seat cover\" to the end of your sentences"
+  },
+  "p25_apr24_greeting_ventriloquist": {
+    "sectionId": "events/25",
+    "text": "Say it like Ikkokudou"
   }
 }

@@ -1877,26 +1877,26 @@
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_2_1",
-      "text": "21日，有智代的陪同",
+      "text": "4 月 21 日午休时和智代待在一起了吗？",
       "sectionTitle": "春原的玩笑",
       "routeLabel": "特殊事件",
-      "haystack": "21日，有智代的陪同 春原的玩笑 特殊事件 条件 确实是 的确不错 是吗？ 是这样吗"
+      "haystack": "4 月 21 日午休时和智代待在一起了吗？ 春原的玩笑 特殊事件 条件"
     },
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_3_0",
-      "text": "确实是",
+      "text": "是",
       "sectionTitle": "春原的玩笑",
       "routeLabel": "特殊事件",
-      "haystack": "确实是 春原的玩笑 特殊事件 剧情分支 的确不错 是吗？ 是这样吗"
+      "haystack": "是 春原的玩笑 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_3_1",
-      "text": "是吗？",
+      "text": "否",
       "sectionTitle": "春原的玩笑",
       "routeLabel": "特殊事件",
-      "haystack": "是吗？ 春原的玩笑 特殊事件 剧情分支 未触发 确实是 的确不错 是这样吗"
+      "haystack": "否 春原的玩笑 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/25",
@@ -1973,26 +1973,26 @@
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_9_1",
-      "text": "21日与智代共进午餐（24日判定）",
+      "text": "4 月 21 日午休时和智代待在一起了吗？",
       "sectionTitle": "春原的玩笑",
       "routeLabel": "特殊事件",
-      "haystack": "21日与智代共进午餐（24日判定） 春原的玩笑 特殊事件 条件 确实是 的确不错 是吗？ 是这样吗？"
+      "haystack": "4 月 21 日午休时和智代待在一起了吗？ 春原的玩笑 特殊事件 条件"
     },
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_10_0",
-      "text": "确实是",
+      "text": "是",
       "sectionTitle": "春原的玩笑",
       "routeLabel": "特殊事件",
-      "haystack": "确实是 春原的玩笑 特殊事件 剧情分支 的确不错 是吗？ 是这样吗？"
+      "haystack": "是 春原的玩笑 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_10_1",
-      "text": "是吗？",
+      "text": "否",
       "sectionTitle": "春原的玩笑",
       "routeLabel": "特殊事件",
-      "haystack": "是吗？ 春原的玩笑 特殊事件 剧情分支 未触发 确实是 的确不错 是这样吗？"
+      "haystack": "否 春原的玩笑 特殊事件 剧情分支"
     },
     {
       "sectionId": "events/25",
@@ -14969,6 +14969,38 @@
       "sectionTitle": "智代64HIT",
       "routeLabel": "特殊事件",
       "haystack": "没出现庭院相关选项 智代64hit 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/25",
+      "nodeId": "p25_apr24_greeting",
+      "text": "问候时的附加惩罚",
+      "sectionTitle": "春原的玩笑",
+      "routeLabel": "特殊事件",
+      "haystack": "问候时的附加惩罚 春原的玩笑 特殊事件 剧情分支"
+    },
+    {
+      "sectionId": "events/25",
+      "nodeId": "p25_apr24_greeting_water",
+      "text": "含口水在嘴里说话",
+      "sectionTitle": "春原的玩笑",
+      "routeLabel": "特殊事件",
+      "haystack": "含口水在嘴里说话 春原的玩笑 特殊事件 选项"
+    },
+    {
+      "sectionId": "events/25",
+      "nodeId": "p25_apr24_greeting_toilet_seat",
+      "text": "句尾加上『还有马桶盖子』",
+      "sectionTitle": "春原的玩笑",
+      "routeLabel": "特殊事件",
+      "haystack": "句尾加上『还有马桶盖子』 春原的玩笑 特殊事件 选项"
+    },
+    {
+      "sectionId": "events/25",
+      "nodeId": "p25_apr24_greeting_ventriloquist",
+      "text": "学腹语师说话",
+      "sectionTitle": "春原的玩笑",
+      "routeLabel": "特殊事件",
+      "haystack": "学腹语师说话 春原的玩笑 特殊事件 选项"
     }
   ]
 }

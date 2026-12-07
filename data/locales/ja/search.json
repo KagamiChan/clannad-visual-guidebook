@@ -1877,26 +1877,26 @@
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_2_1",
-      "text": "21日、智代が一緒にいたか",
+      "text": "4月21日の昼休みを智代と過ごした？",
       "sectionTitle": "春原の冗談",
       "routeLabel": "特殊イベント",
-      "haystack": "21日、智代が一緒にいたか 春原の冗談 特殊イベント 条件 そうだな 的确不错 そうか？ 是这样吗"
+      "haystack": "4月21日の昼休みを智代と過ごした？ 春原の冗談 特殊イベント 条件"
     },
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_3_0",
-      "text": "そうだな",
+      "text": "はい",
       "sectionTitle": "春原の冗談",
       "routeLabel": "特殊イベント",
-      "haystack": "そうだな 春原の冗談 特殊イベント 分岐 的确不错 そうか？ 是这样吗"
+      "haystack": "はい 春原の冗談 特殊イベント 分岐"
     },
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_3_1",
-      "text": "そうか？",
+      "text": "いいえ",
       "sectionTitle": "春原の冗談",
       "routeLabel": "特殊イベント",
-      "haystack": "そうか？ 春原の冗談 特殊イベント 分岐 未発生 そうだな 的确不错 是这样吗"
+      "haystack": "いいえ 春原の冗談 特殊イベント 分岐"
     },
     {
       "sectionId": "events/25",
@@ -1973,26 +1973,26 @@
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_9_1",
-      "text": "21日に智代と昼食（24日に判定）",
+      "text": "4月21日の昼休みを智代と過ごした？",
       "sectionTitle": "春原の冗談",
       "routeLabel": "特殊イベント",
-      "haystack": "21日に智代と昼食（24日に判定） 春原の冗談 特殊イベント 条件 そうだな 的确不错 そうか？ 是这样吗？"
+      "haystack": "4月21日の昼休みを智代と過ごした？ 春原の冗談 特殊イベント 条件"
     },
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_10_0",
-      "text": "そうだな",
+      "text": "はい",
       "sectionTitle": "春原の冗談",
       "routeLabel": "特殊イベント",
-      "haystack": "そうだな 春原の冗談 特殊イベント 分岐 的确不错 そうか？ 是这样吗？"
+      "haystack": "はい 春原の冗談 特殊イベント 分岐"
     },
     {
       "sectionId": "events/25",
       "nodeId": "p25_box_10_1",
-      "text": "そうか？",
+      "text": "いいえ",
       "sectionTitle": "春原の冗談",
       "routeLabel": "特殊イベント",
-      "haystack": "そうか？ 春原の冗談 特殊イベント 分岐 未発生 そうだな 的确不错 是这样吗？"
+      "haystack": "いいえ 春原の冗談 特殊イベント 分岐"
     },
     {
       "sectionId": "events/25",
@@ -14969,6 +14969,38 @@
       "sectionTitle": "智代の64HIT",
       "routeLabel": "特殊イベント",
       "haystack": "中庭の選択肢が出なかった 智代の64hit 特殊イベント 分岐"
+    },
+    {
+      "sectionId": "events/25",
+      "nodeId": "p25_apr24_greeting",
+      "text": "挨拶に追加の罰ゲーム",
+      "sectionTitle": "春原の冗談",
+      "routeLabel": "特殊イベント",
+      "haystack": "挨拶に追加の罰ゲーム 春原の冗談 特殊イベント 分岐"
+    },
+    {
+      "sectionId": "events/25",
+      "nodeId": "p25_apr24_greeting_water",
+      "text": "水を口に含んでから言え",
+      "sectionTitle": "春原の冗談",
+      "routeLabel": "特殊イベント",
+      "haystack": "水を口に含んでから言え 春原の冗談 特殊イベント 選択肢"
+    },
+    {
+      "sectionId": "events/25",
+      "nodeId": "p25_apr24_greeting_toilet_seat",
+      "text": "常に語尾に『それと便座カバー』と付けろ",
+      "sectionTitle": "春原の冗談",
+      "routeLabel": "特殊イベント",
+      "haystack": "常に語尾に『それと便座カバー』と付けろ 春原の冗談 特殊イベント 選択肢"
+    },
+    {
+      "sectionId": "events/25",
+      "nodeId": "p25_apr24_greeting_ventriloquist",
+      "text": "いっこくどう風に言え",
+      "sectionTitle": "春原の冗談",
+      "routeLabel": "特殊イベント",
+      "haystack": "いっこくどう風に言え 春原の冗談 特殊イベント 選択肢"
     }
   ]
 }

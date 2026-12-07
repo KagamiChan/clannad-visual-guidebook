@@ -14,13 +14,13 @@
         "total": 69
       },
       "menus": {
-        "total": 387,
-        "scriptMenus": 291,
-        "live": 291,
+        "total": 386,
+        "scriptMenus": 292,
+        "live": 292,
         "historical": 26,
-        "liveOccurrences": 304,
+        "liveOccurrences": 305,
         "historicalOccurrences": 37,
-        "other": 46
+        "other": 44
       },
       "nodes": {
         "total": 2028,
@@ -32,12 +32,12 @@
         "ambiguous": 0
       },
       "choices": {
-        "total": 612,
-        "occurrences": 834,
-        "zh": 612,
-        "ja": 612,
-        "en": 612,
-        "enVerified": 612
+        "total": 615,
+        "occurrences": 833,
+        "zh": 615,
+        "ja": 615,
+        "en": 615,
+        "enVerified": 615
       },
       "english": {
         "shapeCandidates": 818,
@@ -793,17 +793,17 @@
     ]
   },
   "steam": {
-    "menus": 387,
-    "choices": 612,
-    "choiceOccurrences": 834,
-    "choiceNodeIds": 817
+    "menus": 386,
+    "choices": 615,
+    "choiceOccurrences": 833,
+    "choiceNodeIds": 816
   },
   "counts": {
     "routes": 13,
     "sections": 35,
-    "nodes": 1877,
-    "edges": 2335,
-    "menus": 387,
-    "choices": 612
+    "nodes": 1880,
+    "edges": 2341,
+    "menus": 386,
+    "choices": 615
   }
 }

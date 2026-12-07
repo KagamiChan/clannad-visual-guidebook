@@ -921,15 +921,15 @@
   },
   "p25_box_2_1": {
     "sectionId": "events/25",
-    "text": "21日，有智代的陪同"
+    "text": "4 月 21 日午休时和智代待在一起了吗？"
   },
   "p25_box_3_0": {
     "sectionId": "events/25",
-    "text": "确实是"
+    "text": "是"
   },
   "p25_box_3_1": {
     "sectionId": "events/25",
-    "text": "是吗？"
+    "text": "否"
   },
   "p25_box_4_0": {
     "sectionId": "events/25",
@@ -969,15 +969,15 @@
   },
   "p25_box_9_1": {
     "sectionId": "events/25",
-    "text": "21日与智代共进午餐（24日判定）"
+    "text": "4 月 21 日午休时和智代待在一起了吗？"
   },
   "p25_box_10_0": {
     "sectionId": "events/25",
-    "text": "确实是"
+    "text": "是"
   },
   "p25_box_10_1": {
     "sectionId": "events/25",
-    "text": "是吗？"
+    "text": "否"
   },
   "p25_box_11_0": {
     "sectionId": "events/25",
@@ -7323,10 +7323,6 @@
     "sectionId": "events/25",
     "text": "返回主线"
   },
-  "p25_return_2_3": {
-    "sectionId": "events/25",
-    "text": "返回主线"
-  },
   "p30_return": {
     "sectionId": "events/30",
     "text": "返回主线"
@@ -7506,5 +7502,21 @@
   "p30_nagisa_prompt_skipped": {
     "sectionId": "events/30",
     "text": "没出现庭院相关选项"
+  },
+  "p25_apr24_greeting": {
+    "sectionId": "events/25",
+    "text": "问候时的附加惩罚"
+  },
+  "p25_apr24_greeting_water": {
+    "sectionId": "events/25",
+    "text": "含口水在嘴里说话"
+  },
+  "p25_apr24_greeting_toilet_seat": {
+    "sectionId": "events/25",
+    "text": "句尾加上『还有马桶盖子』"
+  },
+  "p25_apr24_greeting_ventriloquist": {
+    "sectionId": "events/25",
+    "text": "学腹语师说话"
   }
 }
