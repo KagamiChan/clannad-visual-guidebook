@@ -1,348 +1,217 @@
 #!/usr/bin/env node
-// Read-only static verifier for CLANNAD guidebook <-> Siglus script consistency.
+// Read-only, offline verifier for the CLANNAD guidebook <-> Formal Game Logic IR.
 //
-//   CLANNAD_SS_DIR=<extracted Build 6751983 directory> node scripts/verify-script-consistency.mjs
-//   node scripts/verify-script-consistency.mjs --test
+//   node scripts/verify-script-consistency.mjs [--ir data/provenance/game-logic-ir.json]
+//                                             [--section <sectionId>] [--json <outPath>] [--test]
 //
-// Phase 1. No writes to data/, guidebook/, CI or scripts/validate.mjs.
+// Exit codes (locked PR 2 contract):
+//   0  0 ERROR findings
+//   1  >=1 ERROR finding, or a --test failure
+//   2  invalid CLI arguments, unreadable input, or an invalid IR snapshot
+//
+// The verifier reads only data/provenance/game-logic-ir.json (schemaVersion 1,
+// compact statement tuples) and the guide JSON under data/. It never writes
+// under data/, web/ or guidebook/; the optional JSON report is written where
+// the caller asks.
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { parseScene } from './siglus/parse-ss.mjs'
-import { buildCfg } from './siglus/build-cfg.mjs'
-import { prepareModel, runChecks } from './siglus/verify.mjs'
-import { CONDITION_WITNESSES, OUTCOME_WITNESSES, OUTCOME_PILOT } from './siglus/witnesses.mjs'
-import { runFixtureSuite } from './siglus/fixtures.mjs'
+import { fileURLToPath } from 'node:url'
+import { indexIr } from './siglus/ir-model.mjs'
+import { validateIrAgainstSchema } from './siglus/schema-validate.mjs'
+import { buildReport, RULES } from './siglus/verify-report.mjs'
+import { runIrVerifierSuite } from './siglus/ir-verifier-fixtures.mjs'
 
-const ROOT = process.cwd()
-const DATA = path.join(ROOT, 'data')
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '..')
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
 }
 
-function walkJson(dir) {
-  const files = []
-  if (!fs.existsSync(dir)) return files
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const file = path.join(dir, entry.name)
-    if (entry.isDirectory()) files.push(...walkJson(file))
-    else if (entry.name.endsWith('.json')) files.push(file)
-  }
-  return files
-}
-
-function loadGuide() {
-  const pages = fs
-    .readdirSync(path.join(DATA, 'menus', 'pages'))
-    .filter((name) => name.endsWith('.json'))
-    .map((name) => readJson(path.join(DATA, 'menus', 'pages', name)))
-    .sort((a, b) => a.page - b.page)
-  const sections = walkJson(path.join(DATA, 'sections'))
-    .map(readJson)
-    .sort((a, b) => String(a.sectionId).localeCompare(String(b.sectionId)))
-  return { pages, sections }
-}
-
-function loadScenes(ssDir) {
-  const scenes = new Map()
-  const files = fs
-    .readdirSync(ssDir)
-    .filter((name) => name.toLowerCase().endsWith('.ss'))
-    .sort()
-  for (const name of files) {
-    const source = fs.readFileSync(path.join(ssDir, name), 'utf8')
-    const scene = parseScene(source, name)
-    scenes.set(scene.sceneKey, { scene, cfg: buildCfg(scene) })
-  }
-  return { scenes, fileCount: files.length }
+function usage() {
+  return [
+    'Usage:',
+    '  node scripts/verify-script-consistency.mjs [--ir <file>] [--section <sectionId>] [--json <file>] [--test]',
+    '',
+    'Exit codes:',
+    '  0  0 ERROR findings',
+    '  1  >=1 ERROR finding, or a --test failure',
+    '  2  invalid CLI arguments, unreadable input, or invalid IR',
+  ].join('\n')
 }
 
 function parseArgs(argv) {
-  const options = {
-    ssDir: process.env.CLANNAD_SS_DIR || null,
-    section: null,
-    json: null,
-    test: false,
-    help: false,
-  }
-  const requireValue = (flag) => {
-    const value = argv[options.index + 1]
-    if (value == null || value.startsWith('--') || value === '') {
-      options.error = `${flag} requires a value`
-      return null
+  const options = { ir: null, section: null, json: null, test: false, help: false, error: null }
+  for (let index = 0; index < argv.length; index++) {
+    const arg = argv[index]
+    const value = () => {
+      const next = argv[index + 1]
+      if (next == null || next === '' || next.startsWith('--')) {
+        options.error = `${arg} requires a value`
+        return null
+      }
+      index++
+      return next
     }
-    options.index++
-    return value
-  }
-  options.index = 0
-  for (; options.index < argv.length; options.index++) {
-    const arg = argv[options.index]
     if (arg === '--test') options.test = true
     else if (arg === '--help' || arg === '-h') options.help = true
-    else if (arg === '--ss-dir') {
-      const value = requireValue('--ss-dir')
-      if (value == null) break
-      options.ssDir = value
-    } else if (arg.startsWith('--ss-dir=')) {
-      const value = arg.slice('--ss-dir='.length)
-      if (!value) options.error = '--ss-dir requires a value'
-      else options.ssDir = value
+    else if (arg === '--ir') {
+      const next = value()
+      if (next == null) break
+      options.ir = next
+    } else if (arg.startsWith('--ir=')) {
+      const next = arg.slice('--ir='.length)
+      if (!next) options.error = '--ir requires a value'
+      else options.ir = next
     } else if (arg === '--section') {
-      const value = requireValue('--section')
-      if (value == null) break
-      options.section = value
+      const next = value()
+      if (next == null) break
+      options.section = next
     } else if (arg.startsWith('--section=')) {
-      const value = arg.slice('--section='.length)
-      if (!value) options.error = '--section requires a value'
-      else options.section = value
+      const next = arg.slice('--section='.length)
+      if (!next) options.error = '--section requires a value'
+      else options.section = next
     } else if (arg === '--json') {
-      const value = requireValue('--json')
-      if (value == null) break
-      options.json = value
+      const next = value()
+      if (next == null) break
+      options.json = next
     } else if (arg.startsWith('--json=')) {
-      const value = arg.slice('--json='.length)
-      if (!value) options.error = '--json requires a value'
-      else options.json = value
+      const next = arg.slice('--json='.length)
+      if (!next) options.error = '--json requires a value'
+      else options.json = next
     } else {
       options.error = `unknown argument: ${arg}`
     }
   }
-  delete options.index
   return options
 }
 
-function validateReportTarget(jsonPath) {
-  const target = path.resolve(jsonPath)
-  const tmpRoot = path.resolve(ROOT, 'tmp')
-  const relative = path.relative(tmpRoot, target)
-  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
-    return { error: '--json must write inside the repository tmp/ directory' }
-  }
-  if (fs.existsSync(target) && !fs.statSync(target).isFile()) {
-    return { error: '--json target exists and is not a regular file' }
-  }
-  return { target }
-}
-
-function usage() {
-  return [
-    'Usage:',
-    '  node scripts/verify-script-consistency.mjs [--ss-dir <dir>] [--section <route/page>] [--json <file>]',
-    '  node scripts/verify-script-consistency.mjs --test',
-    '',
-    'Environment:',
-    '  CLANNAD_SS_DIR  directory containing the extracted Build 6751983 .ss files',
-    '',
-    'Exit codes:',
-    '  0  no ERRORs (WARN/EVIDENCE_GAP may be present)',
-    '  1  one or more proven ERRORs, or fixture failure',
-    '  2  invalid arguments or unreadable/missing .ss directory',
-  ].join('\n')
-}
-
-function dataSummary(pages, sections) {
-  let nodes = 0
-  let edges = 0
-  let menus = 0
-  let live = 0
-  for (const section of sections) {
-    nodes += section.nodes?.length || 0
-    edges += section.edges?.length || 0
-  }
-  for (const page of pages) {
-    for (const menu of page.menus || []) {
-      menus++
-      if (menu.role === 'live-choice') live++
+function printReport(report, summary, options, irPath) {
+  const counts = report.counts
+  const coverage = report.coverage
+  console.log('Guide/IR consistency verifier (Phase 2 baseline report)')
+  console.log(`IR: ${path.relative(process.cwd(), irPath) || irPath}   sha256: ${report.irSha256.slice(0, 16)}...`)
+  console.log(
+    `scenes: ${summary.irScenes}   IR menus: ${summary.irMenus}   guide: ${summary.guideSections} sections, ${summary.guideMenus} menu occurrences (${summary.liveMenus} live)`,
+  )
+  console.log(`live menu coverage: ${coverage.liveMenusMatched}/${coverage.liveMenusTotal} exact IR matches`)
+  if (coverage.unmatched.length) {
+    for (const item of coverage.unmatched.slice(0, 20)) {
+      console.log(
+        `  unmatched ${item.sectionId || '?'} ${item.nodeId || '?'} ${item.scene}:${item.line} reason=${item.reason}`,
+      )
     }
+    if (coverage.unmatched.length > 20) console.log(`  ... ${coverage.unmatched.length - 20} more`)
   }
-  return { pages: pages.length, sections: sections.length, nodes, edges, menus, liveMenus: live }
-}
-
-function printFindings(findings, level, limit) {
-  const list = findings.filter((finding) => finding.level === level)
-  if (!list.length) return
-  console.log(`\n${level} (${list.length})`)
-  for (const finding of list.slice(0, limit)) {
-    const parts = [finding.code]
-    if (finding.sectionId) parts.push(`section=${finding.sectionId}`)
-    if (finding.menuId) parts.push(`menu=${finding.menuId}`)
-    if (finding.scene) parts.push(`scene=${finding.scene}`)
-    if (finding.line != null) parts.push(`line=${finding.line}`)
-    if (finding.nodeId) parts.push(`node=${finding.nodeId}`)
-    if (finding.count != null) parts.push(`count=${finding.count}`)
-    if (finding.reason) parts.push(`reason=${finding.reason}`)
-    console.log('  ' + parts.join(' '))
-    if (finding.sites) {
-      for (const site of finding.sites.slice(0, limit)) {
-        console.log('    site ' + JSON.stringify(site))
-      }
+  console.log(
+    `findings: ${counts.error} ERROR, ${counts.warn} WARN, ${counts.evidenceGap} EVIDENCE_GAP, ${counts.info} INFO`,
+  )
+  console.log(
+    `rules: ${RULES.map((rule) => `${rule}=${summary.rules[rule] || 0}`).join(' ')}`,
+  )
+  const byCode = new Map()
+  for (const finding of report.findings) {
+    const code = finding.witness?.code || finding.rule
+    byCode.set(code, (byCode.get(code) || 0) + 1)
+  }
+  const topCodes = [...byCode.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12)
+  if (topCodes.length) console.log(`top codes: ${topCodes.map(([code, count]) => `${code}=${count}`).join(', ')}`)
+  for (const level of ['ERROR', 'WARN']) {
+    const list = report.findings.filter((finding) => finding.level === level)
+    if (!list.length) continue
+    console.log(`\n${level} (${list.length})`)
+    for (const finding of list.slice(0, 25)) {
+      const where = [
+        finding.sectionId ? `section=${finding.sectionId}` : null,
+        finding.nodeId ? `node=${finding.nodeId}` : null,
+        finding.scene ? `scene=${finding.scene}` : null,
+        finding.line != null ? `line=${finding.line}` : null,
+      ]
+        .filter(Boolean)
+        .join(' ')
+      console.log(`  ${finding.rule} ${where} :: ${finding.message}`)
     }
+    if (list.length > 25) console.log(`  ... ${list.length - 25} more`)
   }
-  if (list.length > limit) console.log(`  ... ${list.length - limit} more`)
+  console.log(`\nresult: ${counts.error ? 'FAIL' : 'PASS'}`)
+  if (options.json) console.log(`report: ${options.json}`)
 }
 
-function runReal(options) {
-  if (!options.ssDir) {
-    console.error('Missing .ss directory. Set CLANNAD_SS_DIR or pass --ss-dir.')
-    console.error(usage())
+export function runReal(options, { dataRoot }) {
+  const irPath = path.resolve(options.ir || path.join(dataRoot, 'provenance', 'game-logic-ir.json'))
+  if (!fs.existsSync(irPath) || !fs.statSync(irPath).isFile()) {
+    console.error(`IR snapshot is not readable: ${irPath}`)
     return 2
   }
-  const ssDir = path.resolve(options.ssDir)
-  if (!fs.existsSync(ssDir) || !fs.statSync(ssDir).isDirectory()) {
-    console.error(`.ss directory is not readable: ${ssDir}`)
+  let raw
+  try {
+    raw = readJson(irPath)
+  } catch (error) {
+    console.error(`IR snapshot is not valid JSON: ${error.message}`)
     return 2
   }
-  const { pages, sections } = loadGuide()
-  if (options.section && !sections.some((section) => section.sectionId === options.section)) {
-    console.error(`unknown section: ${options.section}`)
+  const schema = validateIrAgainstSchema(raw)
+  if (!schema.valid) {
+    console.error(`IR snapshot does not match data/provenance/game-logic-ir.schema.json: ${irPath}`)
+    for (const error of schema.errors.slice(0, 20)) console.error(`  ${error}`)
+    if (schema.errors.length > 20) console.error(`  ... ${schema.errors.length - 20} more`)
     return 2
   }
-  let reportTarget = null
+  let built
+  try {
+    built = buildReport({ ir: indexIr(raw), irPath, dataRoot, section: options.section })
+  } catch (error) {
+    console.error(error.stack || error.message)
+    return 2
+  }
+  if (built.error) {
+    console.error(built.error)
+    return 2
+  }
+  const { report, summary } = built
   if (options.json) {
-    const validation = validateReportTarget(options.json)
-    if (validation.error) {
-      console.error(validation.error)
+    const target = path.resolve(options.json)
+    try {
+      fs.mkdirSync(path.dirname(target), { recursive: true })
+      fs.writeFileSync(target, `${JSON.stringify(report, null, 2)}\n`)
+    } catch (error) {
+      console.error(`cannot write report: ${error.message}`)
       return 2
     }
-    reportTarget = validation.target
   }
-  const { scenes, fileCount } = loadScenes(ssDir)
-  if (!fileCount) {
-    console.error(`No .ss files found in: ${ssDir}`)
-    return 2
-  }
-  const model = prepareModel({
-    pages,
-    sections,
-    scenes,
-    conditionWitnesses: CONDITION_WITNESSES,
-    outcomeWitnesses: OUTCOME_WITNESSES,
-  })
-  const result = runChecks(model, {
-    section: options.section,
-    outcomePilot: OUTCOME_PILOT,
-  })
-  const data = dataSummary(pages, sections)
-
-  const report = {
-    schemaVersion: 1,
-    tool: 'verify-script-consistency',
-    phase: 1,
-    build: '6751983',
-    mode: 'real',
-    inputs: {
-      ssDir,
-      ssFiles: fileCount,
-      section: options.section || null,
-    },
-    data,
-    coverage: {
-      scenesParsed: scenes.size,
-      liveMenus: result.stats.menus.liveOccurrences,
-      liveScriptMenuIds: result.stats.menus.scriptMenuIds,
-      menuOccurrencesMatched: result.stats.menus.matchedOccurrences,
-      menuOccurrencesUnmatched: result.stats.menus.unmatchedOccurrences,
-      choices: result.stats.menus.choices,
-      choicesMatched: result.stats.menus.choicesMatched,
-      choicesDynamic: result.stats.menus.choicesDynamic,
-      choicesUnmatched: result.stats.menus.choicesUnmatched,
-      variants: result.stats.menus.variants,
-      variantsMatched: result.stats.menus.variantsMatched,
-      variantsUnmatched: result.stats.menus.variantsUnmatched,
-    },
-    checks: {
-      fanout: result.stats.fanout,
-      guideToScript: result.stats.guideToScript,
-      scriptToGuide: result.stats.scriptToGuide,
-      witnesses: result.stats.witnesses,
-      outcomePilot: result.stats.outcomePilot,
-      endings: result.stats.endings,
-    },
-    counts: result.counts,
-    findings: result.findings,
-  }
-
-  console.log('Script consistency verifier (Phase 1, read-only)')
-  console.log(`build: 6751983   ss files: ${fileCount}   scenes parsed: ${scenes.size}`)
-  console.log(
-    `data: ${data.sections} sections, ${data.nodes} nodes, ${data.edges} edges, ${data.menus} menus (${data.liveMenus} live)`,
-  )
-  console.log(
-    `live menu coverage: ${result.stats.menus.matchedOccurrences}/${result.stats.menus.liveOccurrences} occurrences across ${result.stats.menus.scriptMenuIds} scriptMenuIds`,
-  )
-  console.log(
-    `choices: ${result.stats.menus.choicesMatched}/${result.stats.menus.choices} matched (${result.stats.menus.choicesDynamic} dynamic), ${result.stats.menus.choicesUnmatched} unmatched`,
-  )
-  console.log(
-    `variants: ${result.stats.menus.variantsMatched}/${result.stats.menus.variants} matched`,
-  )
-  console.log(
-    `fan-out: ${result.stats.fanout.applicable - result.stats.fanout.failed}/${result.stats.fanout.applicable} choices direct children`,
-  )
-  console.log(
-    `guide->script edges: ${result.stats.guideToScript.matched}/${result.stats.guideToScript.applicable} matched, ${result.stats.guideToScript.unreachable} unreachable, ${result.stats.guideToScript.gaps} evidence gaps`,
-  )
-  console.log(
-    `script->guide successors: ${result.stats.scriptToGuide.matched}/${result.stats.scriptToGuide.applicable} matched, ${result.stats.scriptToGuide.missingEdges} missing, ${result.stats.scriptToGuide.retries} retry mismatches, ${result.stats.scriptToGuide.blocked} blocked, ${result.stats.scriptToGuide.gaps} evidence gaps`,
-  )
-  console.log(
-    `condition witnesses: ${result.stats.witnesses.matched}/${result.stats.witnesses.branches} branches matched (${result.stats.witnesses.conditions} witnesses, ${result.stats.witnesses.missing} missing, ${result.stats.witnesses.gaps} evidence gaps)`,
-  )
-  console.log(
-    `P47 outcome pilot: ${result.stats.outcomePilot.matched}/${result.stats.outcomePilot.branches} branches verified (${result.stats.outcomePilot.mismatched} mismatched, ${result.stats.outcomePilot.gaps} evidence gaps)`,
-  )
-  console.log(
-    `endings: ${result.stats.endings.compatible} compatible merges, ${result.stats.endings.incompatible} incompatible, ${result.stats.endings.gaps} gaps, ${result.stats.endings.duplicateWarnings} duplicate warnings (${result.stats.endings.quitNodes} terminal quits)`,
-  )
-  console.log(
-    `findings: ${result.counts.ERROR} ERROR, ${result.counts.WARN} WARN, ${result.counts.EVIDENCE_GAP} EVIDENCE_GAP, ${result.counts.INFO} INFO`,
-  )
-  const gapSummary = {}
-  for (const item of result.findings) {
-    if (item.level !== 'EVIDENCE_GAP') continue
-    gapSummary[item.code] = (gapSummary[item.code] || 0) + 1
-  }
-  const gapEntries = Object.entries(gapSummary).sort((a, b) => b[1] - a[1])
-  report.gapSummary = Object.fromEntries(gapEntries)
-  if (gapEntries.length) {
-    console.log('evidence gap reasons: ' + gapEntries.map(([code, count]) => `${code}=${count}`).join(', '))
-  }
-
-  printFindings(result.findings, 'ERROR', 40)
-  printFindings(result.findings, 'WARN', 20)
-  printFindings(result.findings, 'EVIDENCE_GAP', 20)
-  printFindings(result.findings, 'INFO', 10)
-
-  console.log(`\nresult: ${result.counts.ERROR ? 'FAIL' : 'PASS'}`)
-  if (reportTarget) {
-    fs.mkdirSync(path.dirname(reportTarget), { recursive: true })
-    fs.writeFileSync(reportTarget, JSON.stringify(report, null, 2) + '\n')
-    console.log(`report: ${reportTarget}`)
-  }
-  return result.counts.ERROR ? 1 : 0
+  printReport(report, summary, options, irPath)
+  return report.counts.error ? 1 : 0
 }
 
-function runTests() {
-  const suite = runFixtureSuite()
-  console.log('Script consistency verifier fixture suite')
+export function runTests() {
+  const suite = runIrVerifierSuite()
+  console.log('Guide/IR verifier fixture + mutation suite')
   for (const item of suite.cases) {
     console.log(`  ${item.failures.length ? 'FAIL' : 'PASS'}  ${item.name}`)
     for (const failure of item.failures) console.log(`        ${failure}`)
   }
-  console.log(`\n${suite.passed ? 'PASS' : 'FAIL'}: ${suite.cases.length} fixture cases`)
+  console.log(`\n${suite.passed ? 'PASS' : 'FAIL'}: ${suite.cases.length} cases`)
   return suite.passed ? 0 : 1
 }
 
-function main() {
-  const options = parseArgs(process.argv.slice(2))
+// Testable CLI entry point. `dataRoot` lets the fixture suite run against a
+// synthetic guide without adding any extra production flag.
+export function runCli(argv, { dataRoot = path.join(ROOT, 'data') } = {}) {
+  const options = parseArgs(argv)
   if (options.error || options.help) {
     if (options.error) console.error(options.error)
     console.log(usage())
     return options.error ? 2 : 0
   }
   if (options.test) return runTests()
-  return runReal(options)
+  return runReal(options, { dataRoot })
 }
 
-process.exitCode = main()
+function main() {
+  return runCli(process.argv.slice(2))
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = main()
+}

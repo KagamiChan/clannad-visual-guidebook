@@ -35,6 +35,7 @@ export function buildCfg(scene) {
         const arms = item.arms.map((arm) => ({
           line: arm.line,
           cond: arm.cond,
+          condAst: arm.condAst || null,
           entry: buildBody(arm.body, next),
         }))
         const elseEntry = item.elseBody ? buildBody(item.elseBody, next) : null
@@ -48,6 +49,8 @@ export function buildCfg(scene) {
           elseEntry,
           after: next,
           succ,
+          loop: item.loop || null,
+          unknown: item.unknown || null,
         })
       }
       case 'switch': {
@@ -56,15 +59,17 @@ export function buildCfg(scene) {
           label: arm.label,
           entry: buildBody(arm.body, next),
         }))
+        // A SWITCH default body executes only when no case matches, then
+        // continues after the switch. Matched cases continue at `next`.
+        const after = item.defaultBody ? buildBody(item.defaultBody, next) : next
         return add({
           kind: 'switch',
           line: item.line,
           expr: item.expr,
+          exprAst: item.exprAst || null,
           arms,
-          after: next,
-          // No default arm is modelled; the OR traversal also allows falling
-          // through to the statement after the switch.
-          succ: [...arms.map((arm) => arm.entry), next],
+          after,
+          succ: [...arms.map((arm) => arm.entry), after],
         })
       }
       case 'menu': {
@@ -88,6 +93,7 @@ export function buildCfg(scene) {
           kind: 'jump',
           line: item.line,
           scene: item.scene,
+          label: item.label || null,
           unknown: item.unknown || null,
           succ: [],
         })
@@ -111,7 +117,10 @@ export function buildCfg(scene) {
         return add({
           kind: 'effect',
           line: item.line,
+          endLine: item.endLine ?? item.line,
           assignment: item.assignment || null,
+          narrative: item.narrative || null,
+          presentation: item.presentation || null,
           unknown: item.unknown || null,
           succ: [next],
         })
