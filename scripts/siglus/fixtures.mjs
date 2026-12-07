@@ -4,8 +4,8 @@
 // deterministic and does not read CLANNAD_SS_DIR.
 
 import { parseScene } from './parse-ss.mjs'
-import { buildCfg } from './build-cfg.mjs'
-import { prepareModel, runChecks } from './verify.mjs'
+import { buildCfg, dispatchEntry } from './build-cfg.mjs'
+import { prepareModel, runChecks, traverse } from './verify.mjs'
 
 function scenesFrom(sources) {
   const scenes = new Map()
@@ -1037,6 +1037,98 @@ ELSEIF(idx==1){
   return { name: 'plain SEL menu boundary', failures, result }
 }
 
+// Fixture 14: an explicit title-menu terminal stops an arm before a following
+// menu, including unreachable statements after the terminal.
+function fixtureTitleMenuTermination() {
+  const failures = []
+  const sources = {
+    'seen1101.ss': `#IN
+idx=SELMSG(
+@mes_sel(99100001, ,[opt]),
+@mes_sel(99100002, ,[opt])
+)
+IF(idx==0){
+IF(flag==1){
+@RETURNMENU_NOFADEOUT
+JUMP(seen1103)
+}
+JUMP(seen1102)
+}
+ELSEIF(idx==1){
+}
+`,
+    'seen1102.ss': `#IN
+idx=SELMSG(
+@mes_sel(99200001, ,[opt]),
+@mes_sel(99200002, ,[opt])
+)
+IF(idx==0){
+}
+ELSEIF(idx==1){
+}
+`,
+    'seen1103.ss': `#IN
+idx=SELMSG(
+@mes_sel(99300001, ,[opt]),
+@mes_sel(99300002, ,[opt])
+)
+IF(idx==0){
+}
+ELSEIF(idx==1){
+}
+`,
+  }
+  const pages = [
+    {
+      page: 1,
+      menus: [
+        menu({
+          id: '1:p1:1101:2',
+          parentId: 'p1',
+          scene: 'seen1101.ss',
+          menuLine: 2,
+          choices: [choice('a0', '99100001', 0), choice('a1', '99100002', 1)],
+        }),
+        menu({
+          id: '1:p2:1102:2',
+          parentId: 'p2',
+          scene: 'seen1102.ss',
+          menuLine: 2,
+          choices: [choice('b0', '99200001', 0), choice('b1', '99200002', 1)],
+        }),
+        menu({
+          id: '1:p3:1103:2',
+          parentId: 'p3',
+          scene: 'seen1103.ss',
+          menuLine: 2,
+          choices: [choice('c0', '99300001', 0), choice('c1', '99300002', 1)],
+        }),
+      ],
+    },
+  ]
+  const nodes = [node('p1', 'selection'), node('a0', 'option'), node('a1', 'option'), node('p2', 'selection'), node('b0', 'option'), node('b1', 'option'), node('p3', 'selection'), node('c0', 'option'), node('c1', 'option')]
+  const edges = [edge('p1', 'a0'), edge('p1', 'a1'), edge('a0', 'p2'), edge('p2', 'b0'), edge('p2', 'b1'), edge('p3', 'c0'), edge('p3', 'c1')]
+  const model = prepareModel({ pages, sections: [section('fixture/14', nodes, edges)], scenes: scenesFrom(sources) })
+  const scene = model.scenes.get('1101')
+  const scriptMenu = scene.scene.menus.find((item) => item.line === 2)
+  const menuNode = scene.cfg.nodes[scriptMenu.cfgId]
+  const trace = traverse(model, '1101', dispatchEntry(menuNode, 0))
+  check(failures, trace.titleMenus.some((item) => item.line === 8), 'title-menu: expected terminal at line 8')
+  check(
+    failures,
+    !trace.scenes.some((item) => item.sceneKey === '1103'),
+    'title-menu: expected no fallthrough to scene 1103',
+  )
+  check(
+    failures,
+    trace.menus.some((item) => item.sceneKey === '1102' && item.line === 2),
+    'title-menu: expected flag-false path to reach menu 1102',
+  )
+  const result = run(model, { section: 'fixture/14' })
+  check(failures, result.counts.ERROR === 0, 'title-menu: expected 0 ERRORs')
+  return { name: 'title-menu termination before following menu', failures, result }
+}
+
 export function runFixtureSuite() {
   const cases = [
     fixtureNormalMenu(),
@@ -1053,6 +1145,7 @@ export function runFixtureSuite() {
     fixtureDirectGuideWalk(),
     fixtureMissingSiteAccounting(),
     fixturePlainSelMenu(),
+    fixtureTitleMenuTermination(),
     endingMergeCase('compatible'),
     endingMergeCase('incompatible'),
     endingMergeCase('contradictory'),

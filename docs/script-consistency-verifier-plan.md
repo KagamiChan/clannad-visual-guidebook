@@ -20,7 +20,7 @@ Build a **read-only, deterministic, zero-LLM local verifier** (`scripts/verify-s
 
 ## 2. Inputs and Existing Witnesses
 
-### Guidebook Inventory (Verified Against Current Repo)
+### Guidebook Inventory (Phase 1 Baseline)
 - **Sections**: 35 canonical sections (`data/sections/**/*.json`), 1,838 nodes, 2,275 edges.
 - **Steam Menu Witnesses** (`data/menus/pages/*.json`):
   - **393** guide menus total:
