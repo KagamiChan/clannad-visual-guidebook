@@ -68,10 +68,31 @@ The verifier inventories the scripts as well as the guide. Across 228 scripts it
 | P52 | The duplicate practice menu at `seen6428.ss:4542`, which makes the same choice and writes the same flag as the menu at line 4457. |
 | P59 | The two reduced shootout location menus at `seen0425.ss:1663,1758`. |
 
-The local text check compares 856 menu labels, all 829 bound choice cards and 211 linked choice quotations per language. It also compares each card’s wording with the node index and search result. Chinese and Japanese are read by serial from the Steam text tables. English is read at the aligned RealLive choice positions, including the shared base strings for Fuko’s dynamic menus. The audit corrected 53 choice quotations, including the April 27 response “It’s all right” on P53, which previously repeated the April 26 “Sure”. Run it with `node scripts/verify-steam-choice-text.mjs <local-audit-directory>`. The directory contains `tables/`, `english/`, `english-shape-candidates.json` and `english-dynamic-evidence.json` from the Steam extraction and alignment.
+The local text check compares 856 menu labels, all 829 bound choice cards and 211 linked choice quotations per language. It also compares each card’s wording with the node index and search result. Chinese and Japanese are read by serial from the Steam text tables. English is read at the aligned RealLive choice positions, including the shared base strings for Fuko’s dynamic menus. The audit corrected 53 choice quotations, including the April 27 response “It’s all right” on P53, which previously repeated the April 26 “Sure”.
 
 The structural verifier matched all 302 guide live menu occurrences. It verified 219 of 459 candidate script successors and reported 288 evidence gaps overall. Those include returns to calling scenes, paths that depend on earlier state, and ending cards without a script witness. Some have separate source traces in this audit. This run establishes menu and choice-text coverage and leaves branch and guide-note proof incomplete.
 
 P68’s five guest outcomes agreed with the Steam attendance predicates in 192 combinations of the relevant flags, including a skipped Mei visit, a solo visit and an accompanied visit. The conditions compared are `seen6800.ss:18024,18030,18039,18288,18318,18342,18367`. The combinations test the attendance decisions once the School Life snapshot is loaded.
 
-For the data contract and commands used to reproduce this audit, see the [archived Steam data guide](https://github.com/KagamiChan/clannad-visual-guidebook/blob/e77e6a657469445f8b8a3e8018171bbaa7261aed/scripts/steam/README.md).
+## Reproducing the checks
+
+Use the Steam packages identified above. The baseline used SiglusSSU 0.5.9 for `SceneZH.pck` and RLdev 2026 Go 1.4.0 for the English `Seen.txt`. Keep the exported `.ss` files together and place `text*.dbs.csv` under `tables/` and `SEEN####.org` under `english/` in a local audit directory. Use the same script export format to preserve line numbers. [Archived Steam data guide](https://github.com/KagamiChan/clannad-visual-guidebook/blob/e77e6a657469445f8b8a3e8018171bbaa7261aed/scripts/steam/README.md).
+
+The repository records the English alignment as source coordinates. Literal entries map a Siglus serial to the RealLive scene, one-based source line and zero-based choice index. Dynamic entries give the Siglus and RealLive menu lines, followed by the ordered serials and any string definition line in `SEEN9070.org`. Both checks read game resources from the local export. [English choice coordinates](../scripts/steam-audit/english-choice-sites.json).
+
+Run from the repository root in PowerShell. `CLANNAD_SS_DIR` points to the directory containing the exported `.ss` files. `$auditDir` is the local directory containing `tables/` and `english/`.
+
+```powershell
+$env:CLANNAD_SS_DIR = 'path-to-exported-siglus-scripts'
+$auditDir = 'path-to-local-audit-directory'
+node scripts/verify-script-consistency.mjs --test
+node scripts/verify-script-consistency.mjs --json tmp/steam-audit-replay.json
+node scripts/verify-steam-choice-text.mjs $auditDir
+node scripts/steam-audit/check-misae-three-choices.mjs $auditDir
+node scripts/steam-audit/check-fujibayashi-endings.mjs
+node scripts/steam-audit/check-fuko-endings.mjs
+node scripts/steam-audit/check-graduation-attendance.mjs
+node scripts/steam-audit/check-fuko-master-days.mjs
+```
+
+The JSON report regenerates the menu inventory and structural findings. The targeted checks reproduce the Misae, Fujibayashi, Fuko and P68 condition checks. The Fuko Master day check enumerates the regular prank advancements described above. For manual judgments, the audit tables give the scene and line ranges to inspect.

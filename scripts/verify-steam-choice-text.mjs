@@ -9,8 +9,11 @@ if (!depot) {
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 const readLines = (file) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/)
-const englishSites = readJson(path.join(depot, 'english-shape-candidates.json'))
-const dynamicSites = readJson(path.join(depot, 'english-dynamic-evidence.json'))
+// Columns are documented in docs/steam-script-audit.md. The game text is
+// read from the local extraction at each recorded location.
+const { literal: englishSites, dynamic: dynamicSites } = readJson(
+  new URL('./steam-audit/english-choice-sites.json', import.meta.url),
+)
 const englishScripts = new Map()
 
 function englishLine(scene, number) {
@@ -25,22 +28,24 @@ const strings = (line) => [...(line ?? '').matchAll(quoted)].map((match) => matc
 
 function englishChoice(scene, menuLine, { serial, index }) {
   const dynamic = dynamicSites[scene]
-  if (dynamic?.zhCallLine === menuLine) {
-    const witness = dynamic.choices[index]
-    if (witness?.serial !== serial) return undefined
-    const menu = englishLine(scene, dynamic.enCallLine)
+  if (dynamic?.[0] === menuLine) {
+    const [, englishMenuLine, choices] = dynamic
+    const [choiceSerial, definitionLine] = choices[index] ?? []
+    if (choiceSerial !== serial) return undefined
+    const menu = englishLine(scene, englishMenuLine)
     if (!/^\s*select_s\(/.test(menu ?? '')) return undefined
     const label = strings(menu)[index]
-    if (witness.definitionEnLine == null) return label
+    if (definitionLine == null) return label
     const variable = label?.match(/^\\s\{(strS\[\d+\])\}$/)?.[1]
-    const definition = englishLine('9070', witness.definitionEnLine)
+    const definition = englishLine('9070', definitionLine)
     if (variable && definition?.trimStart().startsWith(`${variable} = `)) return strings(definition)[0]
     return undefined
   }
   const site = englishSites[serial]
-  if (site?.scene !== scene) return undefined
-  const menu = englishLine(scene, site.enLine)
-  if (/^\s*select\(/.test(menu ?? '')) return strings(menu)[site.enIndex]
+  if (site?.[0] !== scene) return undefined
+  const [, englishMenuLine, englishIndex] = site
+  const menu = englishLine(scene, englishMenuLine)
+  if (/^\s*select\(/.test(menu ?? '')) return strings(menu)[englishIndex]
   return undefined
 }
 
