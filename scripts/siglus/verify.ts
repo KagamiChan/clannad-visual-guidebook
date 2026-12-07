@@ -2,42 +2,77 @@
 // checker. All inputs are structural: parsed `.ss` scenes and guidebook JSON.
 // Findings never contain game dialogue; only IDs, serials, scenes and lines.
 
-import { END_ENTRY, dispatchEntry } from './build-cfg.mjs'
+import { END_ENTRY, dispatchEntry } from './build-cfg.ts'
+import type {
+  AdaptedMenu,
+  AdaptedScene,
+  CfgArm,
+  ConditionWitness,
+  Counts,
+  ExprAst,
+  Finding,
+  FindingDetail,
+  FindingSink,
+  Gap,
+  GuideChoice,
+  GuideChoiceVerification,
+  GuideMenu,
+  GuideModel,
+  GuidePage,
+  GuideSection,
+  GuideSectionNode,
+  NodeAnchor,
+  NumericStats,
+  SiteMenuBucket,
+  OutcomePilot,
+  TraversalResult,
+} from './types.ts'
 
-export const LEVELS = ['ERROR', 'WARN', 'EVIDENCE_GAP', 'INFO']
+export const LEVELS = ['ERROR', 'WARN', 'EVIDENCE_GAP', 'INFO'] as const
 
-export function normalizeSceneKey(scene) {
+export function normalizeSceneKey(scene: unknown): string {
   return String(scene || '')
     .replace(/^seen/i, '')
     .replace(/\.ss$/i, '')
     .padStart(4, '0')
 }
 
-function siteKey(sceneKey, line) {
+function siteKey(sceneKey: string, line: number): string {
   return `${sceneKey}:${line}`
 }
 
-function addToMapSet(map, key, value) {
+function addToMapSet<K, V>(map: Map<K, Set<V>>, key: K, value: V): void {
   if (!map.has(key)) map.set(key, new Set())
-  map.get(key).add(value)
+  map.get(key)?.add(value)
 }
 
-export function prepareModel({ pages, sections, scenes, conditionWitnesses = [] }) {
+export function prepareModel({
+  pages,
+  sections,
+  scenes,
+  conditionWitnesses = [],
+}: {
+  pages?: GuidePage[]
+  sections?: GuideSection[]
+  scenes: Map<string, AdaptedScene> | Record<string, AdaptedScene>
+  conditionWitnesses?: ConditionWitness[]
+}): GuideModel {
   const pageDocs = pages || []
   const sectionDocs = sections || []
-  const sceneMap = scenes instanceof Map ? scenes : new Map(Object.entries(scenes || {}))
+  const sceneMap =
+    scenes instanceof Map ? scenes : new Map<string, AdaptedScene>(Object.entries(scenes || {}))
 
-  const pageToSections = new Map()
-  const sectionById = new Map()
+  const pageToSections = new Map<number, Set<string>>()
+  const sectionById = new Map<string, GuideSection>()
   for (const section of sectionDocs) {
     sectionById.set(section.sectionId, section)
     for (const page of section.sourcePages || []) {
       if (!pageToSections.has(page)) pageToSections.set(page, new Set())
-      pageToSections.get(page).add(section.sectionId)
+      pageToSections.get(page)?.add(section.sectionId)
     }
   }
 
-  const allMenus = []
+  const allMenus: GuideMenu[] = []
   for (const pageDoc of pageDocs) {
     for (const menu of pageDoc.menus || []) {
       allMenus.push({
@@ -51,9 +86,9 @@ export function prepareModel({ pages, sections, scenes, conditionWitnesses = [] 
   const liveMenus = allMenus.filter((menu) => menu.role === 'live-choice')
 
   // Guide graph: canonical section edges plus external jump targets.
-  const nodeById = new Map()
-  const guideOut = new Map()
-  const guideIn = new Map()
+  const nodeById = new Map<string, { node: GuideSectionNode; sectionId: string }>()
+  const guideOut = new Map<string, Set<string>>()
+  const guideIn = new Map<string, Set<string>>()
   for (const section of sectionDocs) {
     for (const node of section.nodes || []) {
       nodeById.set(node.id, { node, sectionId: section.sectionId })
@@ -76,26 +111,26 @@ export function prepareModel({ pages, sections, scenes, conditionWitnesses = [] 
   }
 
   // Anchors derived from live menu witnesses, plus explicit plan witnesses.
-  const nodeAnchors = new Map()
-  const bySite = new Map()
+  const nodeAnchors = new Map<string, NodeAnchor[]>()
+  const bySite = new Map<string, SiteMenuBucket>()
   for (const menu of allMenus) {
-    const direct = nodeById.get(menu.parentId)?.sectionId
-    const pageSections = pageToSections.get(menu.page)
+    const direct = menu.parentId ? nodeById.get(menu.parentId)?.sectionId : undefined
+    const pageSections = menu.page == null ? undefined : pageToSections.get(menu.page)
     menu.sectionId = direct || (pageSections ? [...pageSections][0] : null)
   }
-  const addAnchor = (nodeId, anchor) => {
+  const addAnchor = (nodeId: string | null | undefined, anchor: NodeAnchor): void => {
     if (!nodeId) return
     if (!nodeAnchors.has(nodeId)) nodeAnchors.set(nodeId, [])
-    nodeAnchors.get(nodeId).push(anchor)
+    nodeAnchors.get(nodeId)?.push(anchor)
   }
   for (const menu of liveMenus) {
-    const key = siteKey(menu.sceneKey, menu.menuLine)
-    if (!bySite.has(key)) bySite.set(key, { sceneKey: menu.sceneKey, line: menu.menuLine, menus: [] })
-    bySite.get(key).menus.push(menu)
+    const key = siteKey(menu.sceneKey, menu.menuLine ?? 0)
+    if (!bySite.has(key)) bySite.set(key, { sceneKey: menu.sceneKey, line: menu.menuLine ?? 0, menus: [] })
+    bySite.get(key)?.menus.push(menu)
     addAnchor(menu.parentId, {
       kind: 'menu-parent',
       sceneKey: menu.sceneKey,
-      line: menu.menuLine,
+      line: menu.menuLine ?? 0,
       menuId: menu.id,
       role: menu.role,
     })
@@ -104,7 +139,7 @@ export function prepareModel({ pages, sections, scenes, conditionWitnesses = [] 
       addAnchor(choice.nodeId, {
         kind: 'menu-choice',
         sceneKey: menu.sceneKey,
-        line: menu.menuLine,
+        line: menu.menuLine ?? 0,
         index: choice.index,
         serial: choice.serial,
         menuId: menu.id,
@@ -139,11 +174,22 @@ export function prepareModel({ pages, sections, scenes, conditionWitnesses = [] 
   }
 }
 
-function menuMatchFindings(menu, scriptMenu, finding) {
+function menuMatchFindings(
+  menu: GuideMenu,
+  scriptMenu: AdaptedMenu,
+  finding: FindingSink,
+): {
+  matched: boolean
+  dynamic: number
+  unmatched: number
+  verification: Map<GuideChoice, GuideChoiceVerification>
+} {
   const guideChoices = menu.choices
   const entries = scriptMenu.entries
-  const verification = new Map()
-  const mark = (choice, result) => verification.set(choice, result)
+  const verification = new Map<GuideChoice, GuideChoiceVerification>()
+  const mark = (choice: GuideChoice, result: GuideChoiceVerification): void => {
+    verification.set(choice, result)
+  }
 
   if (scriptMenu.type === 'SELMSG') {
     const guideSerials = guideChoices.filter((choice) => choice.serial).map((choice) => choice.serial)
@@ -274,7 +320,11 @@ function menuMatchFindings(menu, scriptMenu, finding) {
   return { matched: matched === guideChoices.length, dynamic, unmatched, verification }
 }
 
-function variantFindings(menu, scene, finding) {
+function variantFindings(
+  menu: GuideMenu,
+  scene: AdaptedScene | undefined,
+  finding: FindingSink,
+): { applicable: number; matched: number; unmatched: number } {
   if (!menu.variants) return { applicable: 0, matched: 0, unmatched: 0 }
   let matched = 0
   let unmatched = 0
@@ -306,14 +356,17 @@ function variantFindings(menu, scene, finding) {
   return { applicable: menu.variants.length, matched, unmatched }
 }
 
-function fanoutFindings(menu, model, finding) {
+function fanoutFindings(menu: GuideMenu, model: GuideModel, finding: FindingSink): {
+  applicable: number
+  failed: number
+} {
   let applicable = 0
   let failed = 0
   const outgoing = model.guideOut
   for (const choice of menu.choices) {
     if (!choice.nodeId) continue
     applicable++
-    if (!outgoing.get(menu.parentId)?.has(choice.nodeId)) {
+    if (menu.parentId == null || !outgoing.get(menu.parentId)?.has(choice.nodeId)) {
       failed++
       finding('ERROR', 'MENU_CHOICE_NOT_FANOUT', {
         menuId: menu.id,
@@ -328,7 +381,7 @@ function fanoutFindings(menu, model, finding) {
   for (const a of siblings) {
     for (const b of siblings) {
       if (a.nodeId === b.nodeId) continue
-      if (outgoing.get(a.nodeId)?.has(b.nodeId)) {
+      if (a.nodeId != null && b.nodeId != null && outgoing.get(a.nodeId)?.has(b.nodeId)) {
         failed++
         finding('ERROR', 'MENU_SIBLING_SERIAL_CHAIN', {
           menuId: menu.id,
@@ -343,29 +396,31 @@ function fanoutFindings(menu, model, finding) {
   return { applicable, failed }
 }
 
-function sectionForMenu(model, menu) {
+function sectionForMenu(model: GuideModel, menu: GuideMenu): string | null {
   if (menu.sectionId) return menu.sectionId
   const anchored = menu.parentId ? model.nodeById.get(menu.parentId) : null
   if (anchored) return anchored.sectionId
   return sectionForPage(model, menu.page)
 }
 
-function sectionForNode(model, nodeId) {
+function sectionForNode(model: GuideModel, nodeId: string): string | null {
   return model.nodeById.get(nodeId)?.sectionId || null
 }
 
-function sectionForPage(model, page) {
+function sectionForPage(model: GuideModel, page: number | null | undefined): string | null {
+  if (page == null) return null
   const ids = model.pageToSections.get(page)
   return ids ? [...ids][0] : null
 }
 
-export function hasPath(model, from, to, maxSteps = 50000) {
+export function hasPath(model: GuideModel, from: string, to: string, maxSteps = 50000): boolean {
   if (from === to) return true
   const stack = [from]
   const visited = new Set([from])
   let steps = 0
   while (stack.length) {
     const id = stack.pop()
+    if (id == null) continue
     if (++steps > maxSteps) return false
     for (const next of model.guideOut.get(id) || []) {
       if (next === to) return true
@@ -379,14 +434,22 @@ export function hasPath(model, from, to, maxSteps = 50000) {
 
 // Direct successor proof: a guide path may pass through ordinary cards but must
 // not pass through another live anchored menu before the target.
-export function hasDirectGuidePath(model, from, to) {
+export function hasDirectGuidePath(
+  model: GuideModel,
+  from: string,
+  to: string,
+):
+  | { status: 'path' }
+  | { status: 'none' }
+  | { status: 'blocked'; blocker: { nodeId: string; anchors: NodeAnchor[] } } {
   if (from === to) return { status: 'path' }
   const stack = [from]
   const visited = new Set([from])
-  const reachCache = new Map()
-  let blocker = null
+  const reachCache = new Map<string, boolean>()
+  let blocker: { nodeId: string; anchors: NodeAnchor[] } | null = null
   while (stack.length) {
     const id = stack.pop()
+    if (id == null) continue
     for (const next of model.guideOut.get(id) || []) {
       if (next === to) return { status: 'path' }
       if (visited.has(next)) continue
@@ -409,12 +472,22 @@ export function hasDirectGuidePath(model, from, to) {
   return blocker ? { status: 'blocked', blocker } : { status: 'none' }
 }
 
-export function traverse(model, sceneKey, startId, options = {}) {
+export function traverse(
+  model: GuideModel,
+  sceneKey: string,
+  startId: number | null,
+  options: {
+    stopAtMenu?: boolean
+    maxSteps?: number
+    stopScenes?: Set<string> | null
+    stopLines?: Set<number> | null
+  } = {},
+): TraversalResult {
   const stopAtMenu = options.stopAtMenu !== false
   const maxSteps = options.maxSteps ?? 50000
   const stopScenes = options.stopScenes || null
   const stopLines = options.stopLines || null
-  const result = {
+  const result: TraversalResult = {
     menus: [],
     scenes: [],
     gaps: [],
@@ -433,10 +506,12 @@ export function traverse(model, sceneKey, startId, options = {}) {
     result.terminals.push({ sceneKey, kind: 'unresolved' })
     return result
   }
-  const stack = [{ sceneKey, id: startId }]
-  const visited = new Set()
+  const stack: Array<{ sceneKey: string; id: number | null }> = [{ sceneKey, id: startId }]
+  const visited = new Set<string>()
   while (stack.length) {
-    const { sceneKey: currentScene, id } = stack.pop()
+    const current = stack.pop()
+    if (!current) continue
+    const { sceneKey: currentScene, id } = current
     if (id === END_ENTRY || id == null) {
       result.terminals.push({ sceneKey: currentScene, kind: 'end' })
       continue
@@ -553,20 +628,21 @@ export function traverse(model, sceneKey, startId, options = {}) {
           const target = model.scenes.get(node.scene)
           if (!target) {
             result.gaps.push({ sceneKey: currentScene, line: node.line, reason: 'farcall-target-scene-not-parsed' })
-          } else {
+          } else if (node.scene) {
+            const scene = node.scene
             result.scenes.push({
-              sceneKey: node.scene,
-              label: node.label,
+              sceneKey: scene,
+              label: node.label ?? '',
               fromScene: currentScene,
               line: node.line,
             })
             result.calls++
-            if (!stopScenes?.has(node.scene)) {
-              const targetId = target.cfg.labels.get(node.label) ?? (node.label === 'Z00' ? target.cfg.entryId : null)
+            if (!stopScenes?.has(scene)) {
+              const targetId = target.cfg.labels.get(node.label ?? '') ?? (node.label === 'Z00' ? target.cfg.entryId : null)
               if (targetId == null) {
-                result.gaps.push({ sceneKey: node.scene, line: null, reason: 'farcall-target-label-missing' })
+                result.gaps.push({ sceneKey: scene, line: null, reason: 'farcall-target-label-missing' })
               } else {
-                stack.push({ sceneKey: node.scene, id: targetId })
+                stack.push({ sceneKey: scene, id: targetId })
               }
             }
           }
@@ -589,11 +665,16 @@ export function traverse(model, sceneKey, startId, options = {}) {
   return result
 }
 
-function firstGap(result) {
-  return result.gaps[0] ?? (result.budgetExceeded ? { reason: 'traversal-budget-exceeded' } : null)
+function firstGap(result: TraversalResult): Gap | null {
+  return (
+    result.gaps[0] ??
+    (result.budgetExceeded
+      ? { sceneKey: '', line: null, reason: 'traversal-budget-exceeded' }
+      : null)
+  )
 }
 
-function conditionVar(cond, condAst) {
+function conditionVar(cond: string | null | undefined, condAst: ExprAst | null | undefined): string | null {
   // Prefer the IR's native AST: register names are F[slot]/G[slot], which the
   // legacy bare-identifier regex did not accept.
   if (condAst && condAst.op === '==' && condAst.left?.op === 'reg' && condAst.right?.op === 'lit') {
@@ -605,41 +686,44 @@ function conditionVar(cond, condAst) {
   return match ? match[1] : null
 }
 
-function conditionArmAt(scene, line) {
+function conditionArmAt(scene: AdaptedScene, line: number): CfgArm | null {
   for (const node of scene.cfg.nodes) {
     if (node.kind !== 'if') continue
-    const arm = node.arms.find((item) => item.line === line)
+    const arm = (node.arms || []).find((item) => item.line === line)
     if (arm) return arm
   }
   return null
 }
 
-export function runChecks(model, options = {}) {
+export function runChecks(
+  model: GuideModel,
+  options: { section?: string | null; outcomePilot?: OutcomePilot | null; maxSteps?: number } = {},
+): { stats: NumericStats; findings: Finding[]; counts: Counts } {
   const sectionFilter = options.section ? new Set([options.section]) : null
-  const findings = []
-  const finding = (level, code, detail) => {
+  const findings: Finding[] = []
+  const finding = (level: Finding['level'], code: string, detail: FindingDetail = {}): void => {
     const menuForFinding = detail.menuId
       ? model.liveMenus.find((menu) => menu.id === detail.menuId)
       : null
     const findingSection =
       detail.sectionId ??
       menuForFinding?.sectionId ??
-      (detail.page != null ? sectionForPage(model, detail.page) : null)
+      (typeof detail.page === 'number' ? sectionForPage(model, detail.page) : null)
     findings.push({ level, code, ...detail, sectionId: findingSection ?? detail.sectionId ?? null })
   }
 
-  const menuSections = (menu) => {
+  const menuSections = (menu: GuideMenu): string[] => {
     const direct = sectionForMenu(model, menu)
     if (direct) return [direct]
-    const ids = model.pageToSections.get(menu.page)
+    const ids = menu.page == null ? undefined : model.pageToSections.get(menu.page)
     return ids ? [...ids] : []
   }
-  const inScopeMenu = (menu) => {
+  const inScopeMenu = (menu: GuideMenu): boolean => {
     if (!sectionFilter) return true
     return menuSections(menu).some((id) => sectionFilter.has(id))
   }
 
-  const stats = {
+  const stats: NumericStats = {
     menus: {
       total: 0,
       liveOccurrences: 0,
@@ -714,19 +798,22 @@ export function runChecks(model, options = {}) {
   }
 
   // Rule 2 + explicit condition witnesses.
-  const traversalCache = new Map()
+  const traversalCache = new Map<string, TraversalResult>()
   const maxSteps = options.maxSteps
-  const traverseChoice = (sceneKey, entryId) => {
+  const traverseChoice = (sceneKey: string, entryId: number): TraversalResult => {
     const key = `${sceneKey}:${entryId}`
-    if (!traversalCache.has(key)) traversalCache.set(key, traverse(model, sceneKey, entryId, { maxSteps }))
-    return traversalCache.get(key)
+    const cached = traversalCache.get(key)
+    if (cached) return cached
+    const fresh = traverse(model, sceneKey, entryId, { maxSteps })
+    traversalCache.set(key, fresh)
+    return fresh
   }
 
   for (const menu of menusInScope) {
     const scene = model.scenes.get(menu.sceneKey)
     const scriptMenu = menu.scriptMenu
     if (!scene || !scriptMenu) continue
-    const menuNode = scene.cfg.nodes[scriptMenu.cfgId]
+    const menuNode = scene.cfg.nodes[scriptMenu.cfgId ?? -1]
     if (!menuNode) continue
 
     for (const choice of menu.choices) {
@@ -742,7 +829,7 @@ export function runChecks(model, options = {}) {
         })
         continue
       }
-      const entryId = dispatchEntry(menuNode, verified.scriptIndex)
+      const entryId = dispatchEntry(menuNode, verified.scriptIndex ?? 0)
       if (entryId == null) {
         finding('EVIDENCE_GAP', 'MENU_DISPATCH_UNRESOLVED', {
           menuId: menu.id,
@@ -936,15 +1023,16 @@ export function runChecks(model, options = {}) {
       }
       const direct = targetMenus.map((targetMenu) => ({
         targetMenu,
-        path: hasDirectGuidePath(model, choice.nodeId, targetMenu.parentId),
+        path: hasDirectGuidePath(model, choice.nodeId ?? '', targetMenu.parentId ?? ''),
       }))
       const reachable = direct.filter((item) => item.path.status === 'path')
       if (reachable.length) {
         stats.scriptToGuide.matched++
         continue
       }
-      const blocked = direct.find((item) => item.path.status === 'blocked')
-      if (blocked) {
+      const blockedEntry = direct.find((item) => item.path.status === 'blocked')
+      if (blockedEntry && blockedEntry.path.status === 'blocked') {
+        const blocked = blockedEntry.path
         stats.scriptToGuide.blocked++
         finding('EVIDENCE_GAP', 'SUCCESSOR_BLOCKED_BY_LIVE_MENU', {
           menuId: menu.id,
@@ -952,9 +1040,9 @@ export function runChecks(model, options = {}) {
           line: menu.menuLine,
           index: choice.index,
           from: choice.nodeId,
-          to: blocked.targetMenu.parentId,
-          blockerNodeId: blocked.path.blocker.nodeId,
-          blockerMenus: blocked.path.blocker.anchors.map((anchor) => ({
+          to: blockedEntry.targetMenu.parentId,
+          blockerNodeId: blocked.blocker.nodeId,
+          blockerMenus: blocked.blocker.anchors.map((anchor: NodeAnchor) => ({
             menuId: anchor.menuId,
             scene: anchor.sceneKey,
             line: anchor.line,
@@ -965,10 +1053,12 @@ export function runChecks(model, options = {}) {
         continue
       }
       const sourceSection = sectionForNode(model, choice.nodeId)
-      const targetSections = new Set(
-        targetMenus.map((targetMenu) => sectionForNode(model, targetMenu.parentId)).filter(Boolean),
+      const targetSections = new Set<string>(
+        targetMenus
+          .map((targetMenu) => sectionForNode(model, targetMenu.parentId ?? ''))
+          .filter((sectionId): sectionId is string => Boolean(sectionId)),
       )
-      if (!targetSections.has(sourceSection)) {
+      if (sourceSection == null || !targetSections.has(sourceSection)) {
         stats.scriptToGuide.gaps++
         finding('EVIDENCE_GAP', 'CROSS_OCCURRENCE_SUCCESSOR', {
           menuId: menu.id,
@@ -982,7 +1072,7 @@ export function runChecks(model, options = {}) {
         continue
       }
       const backward =
-        target.sceneKey === menu.sceneKey && target.line < menu.menuLine
+        target.sceneKey === menu.sceneKey && target.line < (menu.menuLine ?? 0)
       if (backward) {
         stats.scriptToGuide.retries++
         finding('WARN', 'RETRY_TOPOLOGY_MISMATCH', {
@@ -1018,7 +1108,9 @@ export function runChecks(model, options = {}) {
         menuId: menu.id,
         sectionId: sectionForMenu(model, menu),
         from: choice.nodeId,
-        to: targetMenus.map((targetMenu) => targetMenu.parentId),
+        to: targetMenus
+          .map((targetMenu) => targetMenu.parentId)
+          .filter((parentId): parentId is string => Boolean(parentId)),
         scene: menu.scene,
         line: menu.menuLine,
         index: choice.index,
@@ -1064,10 +1156,10 @@ export function runChecks(model, options = {}) {
     for (const branch of witness.branches || []) {
       stats.witnesses.branches++
       let entryId = null
-      if (branch.arm === 'then') entryId = ifNode.arms[0]?.entry ?? null
+      if (branch.arm === 'then') entryId = (ifNode.arms || [])[0]?.entry ?? null
       else if (branch.arm === 'else') entryId = ifNode.elseEntry ?? ifNode.after ?? null
       else if (branch.arm === 'elseif') {
-        const arm = ifNode.arms.find((item, index) => index > 0 && index === branch.armIndex)
+        const arm = (ifNode.arms || []).find((item, index) => index > 0 && index === branch.armIndex)
         entryId = arm?.entry ?? null
       }
       if (entryId == null) {
@@ -1132,7 +1224,7 @@ export function runChecks(model, options = {}) {
       const menu = model.liveMenus.find((item) => item.id === branch.menuId)
       const scriptMenu =
         menu?.scriptMenu || scene?.scene.menus.find((item) => item.line === menu?.menuLine)
-      const menuNode = scriptMenu ? scene?.cfg.nodes[scriptMenu.cfgId] : null
+      const menuNode = scriptMenu ? scene?.cfg.nodes[scriptMenu.cfgId ?? -1] : null
       if (!scene || !menu || !scriptMenu || !menuNode) {
         stats.outcomePilot.gaps++
         finding('EVIDENCE_GAP', 'OUTCOME_PILOT_WITNESS_UNRESOLVED', {
@@ -1166,7 +1258,9 @@ export function runChecks(model, options = {}) {
         })
         continue
       }
-      const entryId = dispatchEntry(menuNode, verifiedChoice.verification.scriptIndex)
+      const verification = verifiedChoice.verification
+      if (!verification) continue
+      const entryId = dispatchEntry(menuNode, verification.scriptIndex ?? 0)
       if (entryId == null) {
         stats.outcomePilot.gaps++
         finding('EVIDENCE_GAP', 'OUTCOME_PILOT_DISPATCH_UNRESOLVED', {
@@ -1176,7 +1270,7 @@ export function runChecks(model, options = {}) {
           menuId: branch.menuId,
           scene: pilot.scene,
           line: menu.menuLine,
-          scriptIndex: verifiedChoice.verification.scriptIndex,
+          scriptIndex: verification.scriptIndex,
           reason: menuNode.dispatch?.reason || 'dispatch-arm-not-understood',
         })
         continue
@@ -1282,7 +1376,8 @@ export function runChecks(model, options = {}) {
         continue
       }
       const choiceNode = verifiedChoice.item.nodeId
-      if (!branch.terminalNode || !choiceNode) {
+      const terminalNode = branch.terminalNode
+      if (!terminalNode || !choiceNode) {
         stats.outcomePilot.gaps++
         finding('EVIDENCE_GAP', 'OUTCOME_PILOT_TERMINAL_UNRESOLVED', {
           sectionId: pilot.sectionId,
@@ -1291,14 +1386,14 @@ export function runChecks(model, options = {}) {
           menuId: branch.menuId,
           scene: pilot.scene,
           line: menu.menuLine,
-          scriptIndex: verifiedChoice.verification.scriptIndex,
+          scriptIndex: verification.scriptIndex,
           choiceNode: choiceNode || null,
-          terminalNode: branch.terminalNode || null,
+          terminalNode: terminalNode || null,
           reason: 'verified-choice-or-terminal-node-missing',
         })
         continue
       }
-      if (!hasPath(model, choiceNode, branch.terminalNode)) {
+      if (!hasPath(model, choiceNode, terminalNode)) {
         stats.outcomePilot.mismatched++
         finding('ERROR', 'OUTCOME_PILOT_TERMINAL_MISMATCH', {
           sectionId: pilot.sectionId,
@@ -1307,9 +1402,9 @@ export function runChecks(model, options = {}) {
           menuId: branch.menuId,
           scene: pilot.scene,
           line: menu.menuLine,
-          scriptIndex: verifiedChoice.verification.scriptIndex,
+          scriptIndex: verification.scriptIndex,
           choiceNode,
-          terminalNode: branch.terminalNode,
+          terminalNode,
           reason: 'guide-choice-does-not-reach-declared-terminal',
         })
         continue
@@ -1328,7 +1423,7 @@ export function runChecks(model, options = {}) {
     }
   }
 
-  const counts = { ERROR: 0, WARN: 0, EVIDENCE_GAP: 0, INFO: 0 }
+  const counts: Counts = { ERROR: 0, WARN: 0, EVIDENCE_GAP: 0, INFO: 0 }
   for (const item of findings) counts[item.level] = (counts[item.level] || 0) + 1
   return { stats, findings, counts }
 }

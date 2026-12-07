@@ -14,17 +14,54 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { buildReport } from './verify-report.mjs'
-import { buildIrScenes, indexIr } from './ir-model.mjs'
-import { diffIrFiles, runCli as runDiffCli } from '../diff-game-logic-ir.mjs'
-import { runCli as runVerifierCli } from '../verify-script-consistency.mjs'
+import { buildReport } from './verify-report.ts'
+import { buildIrScenes, indexIr } from './ir-model.ts'
+import { diffIrFiles, runCli as runDiffCli } from '../diff-game-logic-ir.ts'
+import { runCli as runVerifierCli } from '../verify-script-consistency.ts'
+import type {
+  BuildReportSuccess,
+  CfgArm,
+  CfgNode,
+  EndingWitness,
+  IrDiffResult,
+  RawIrJump,
+  FindingsReport,
+  FixtureCase,
+  FixtureEdge,
+  GuideEdge,
+  GuideMenu,
+  GuideSection,
+  GuideSectionNode,
+  IrMenuRecord,
+  Level,
+  MenuKind,
+  RawIrAssign,
+  RawIrBinaryExpr,
+  RawIrBody,
+  RawIrDocument,
+  RawIrExpr,
+  RawIrGoto,
+  RawIrIf,
+  RawIrWhile,
+  Rule,
+} from './types.ts'
 
-const HASH = (char) => char.repeat(8)
-const SHA = (char) => char.repeat(64)
+interface FixtureSpec {
+  ir: RawIrDocument
+  menus: GuideMenu[]
+  sections: GuideSection[]
+}
+
+const HASH = (char: string): string => char.repeat(8)
+const SHA = (char: string): string => char.repeat(64)
 
 // ---- Builders -------------------------------------------------------------
 
-export function irSnapshot(scenes, menus) {
+export function irSnapshot(
+  scenes: Record<string, unknown[]>,
+  menus: IrMenuRecord[],
+): RawIrDocument {
+  const typedScenes = scenes as Record<string, RawIrBody>
   return {
     schemaVersion: 1,
     provenance: {
@@ -35,21 +72,39 @@ export function irSnapshot(scenes, menus) {
       includes: [{ file: '_CL_sys01.inc', sha256: SHA('b') }],
     },
     menus,
-    scenes,
+    scenes: typedScenes,
   }
 }
 
-export function menuEntry(scene, line, serials, kind = 'SELMSG') {
+export function menuEntry(
+  scene: string,
+  line: number,
+  serials: number[],
+  kind: MenuKind = 'SELMSG',
+): IrMenuRecord {
   return { scene, line, kind, serials }
 }
 
-export function pageMenu({ page = 1, parentId, scene, line, choices }) {
+export function pageMenu({
+  page = 1,
+  parentId,
+  scene,
+  line,
+  choices,
+}: {
+  page?: number
+  parentId: string
+  scene: string
+  line: number
+  choices: Array<{ nodeId: string; serial: number | string }>
+}): GuideMenu {
   return {
     id: `${page}:${parentId}:${scene}:${line}`,
     scriptMenuId: `${scene}:${line}`,
     page,
     parentId,
     scene: `seen${scene}.ss`,
+    sceneKey: scene,
     menuLine: line,
     role: 'live-choice',
     noteId: null,
@@ -66,7 +121,11 @@ export function pageMenu({ page = 1, parentId, scene, line, choices }) {
   }
 }
 
-export function guideNode(id, kind = 'selection', extra = {}) {
+export function guideNode(
+  id: string,
+  kind = 'selection',
+  extra: Partial<GuideSectionNode> = {},
+): GuideSectionNode {
   return {
     id,
     kind,
@@ -81,7 +140,12 @@ export function guideNode(id, kind = 'selection', extra = {}) {
   }
 }
 
-export function sectionDoc(sectionId, nodes, edges, route = 'fixture') {
+export function sectionDoc(
+  sectionId: string,
+  nodes: GuideSectionNode[],
+  edges: Array<Partial<GuideEdge> & { from: string; to: string }>,
+  route = 'fixture',
+): GuideSection {
   return {
     schemaVersion: 2,
     sectionId,
@@ -102,17 +166,25 @@ export function sectionDoc(sectionId, nodes, edges, route = 'fixture') {
   }
 }
 
-export function menuGraph(menu, extraEdges = []) {
-  const nodes = [guideNode(menu.parentId)]
-  const edges = []
+export function menuGraph(
+  menu: GuideMenu,
+  extraEdges: FixtureEdge[] = [],
+): { nodes: GuideSectionNode[]; edges: FixtureEdge[] } {
+  const nodes: GuideSectionNode[] = [guideNode(menu.parentId ?? '')]
+  const edges: FixtureEdge[] = []
   for (const choice of menu.choices) {
+    if (!choice.nodeId) continue
     nodes.push(guideNode(choice.nodeId, 'option'))
-    edges.push({ from: menu.parentId, to: choice.nodeId })
+    edges.push({ id: `e${edges.length}`, from: menu.parentId ?? '', to: choice.nodeId })
   }
   return { nodes, edges: [...edges, ...extraEdges] }
 }
 
-function writeFixture({ ir, menus, sections }) {
+function writeFixture({ ir, menus, sections }: FixtureSpec): {
+  root: string
+  dataRoot: string
+  irPath: string
+} {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'clannad-ir-fixture-'))
   const dataRoot = path.join(root, 'data')
   const irPath = path.join(root, 'game-logic-ir.json')
@@ -132,38 +204,88 @@ function writeFixture({ ir, menus, sections }) {
   return { root, dataRoot, irPath }
 }
 
-function cliReport(spec) {
+function cliReport(spec: FixtureSpec): {
+  root: string
+  dataRoot: string
+  irPath: string
+  code: number
+  report: FindingsReport
+} {
   const fixture = writeFixture(spec)
   const reportPath = path.join(fixture.root, 'cli-report.json')
   const code = runVerifierCli(['--ir', fixture.irPath, '--json', reportPath], { dataRoot: fixture.dataRoot })
-  return { ...fixture, code, report: JSON.parse(fs.readFileSync(reportPath, 'utf8')) }
+  return {
+    ...fixture,
+    code,
+    report: JSON.parse(fs.readFileSync(reportPath, 'utf8')) as FindingsReport,
+  }
 }
 
-function reportFor({ ir, menus, sections, section }) {
-  const fixture = writeFixture({ ir, menus, sections })
-  const built = buildReport({ ir: indexIr(ir), irPath: fixture.irPath, dataRoot: fixture.dataRoot, section })
+function diffOrThrow(baseline: string, candidate: string): IrDiffResult {
+  const result = diffIrFiles(baseline, candidate)
+  if ('error' in result) throw new Error(result.error)
+  return result
+}
+
+function reportFor(spec: FixtureSpec & { section?: string | null }): {
+  root: string
+  dataRoot: string
+  irPath: string
+  built: BuildReportSuccess
+} {
+  const fixture = writeFixture(spec)
+  const built = buildReport({
+    ir: indexIr(spec.ir),
+    irPath: fixture.irPath,
+    dataRoot: fixture.dataRoot,
+    section: spec.section,
+  })
+  if ('error' in built) throw new Error(built.error)
   return { ...fixture, built }
 }
 
 // ---- Assertions -----------------------------------------------------------
 
-function check(failures, condition, message) {
+function check(failures: string[], condition: unknown, message: string): void {
   if (!condition) failures.push(message)
 }
 
-function hasFinding(report, { level, rule, code, nodeId, scene, line }) {
-  return report.findings.some(
-    (finding) =>
+function hasFinding(
+  report: FindingsReport,
+  query: {
+    level?: Level
+    rule?: Rule
+    code?: string
+    nodeId?: string | null
+    scene?: string
+    line?: number | null
+  },
+): boolean {
+  const { level, rule, code, nodeId, scene, line } = query
+  return report.findings.some((finding) => {
+    const witness = finding.witness as { code?: string } | null
+    return (
       (!level || finding.level === level) &&
       (!rule || finding.rule === rule) &&
-      (!code || finding.witness?.code === code) &&
+      (!code || witness?.code === code) &&
       (!nodeId || finding.nodeId === nodeId) &&
       (!scene || finding.scene === scene) &&
-      (line == null || finding.line === line),
-  )
+      (line == null || finding.line === line)
+    )
+  })
 }
 
-function assertReportShape(failures, report) {
+interface WitnessView {
+  code?: string
+  definition?: { line?: number }
+  reachingDefinitions?: Array<{ line?: number }>
+}
+
+function witnessOf(finding: { witness: unknown }): WitnessView {
+  return (finding.witness ?? {}) as WitnessView
+}
+
+function assertReportShape(failures: string[], report: FindingsReport): void {
   const keys = Object.keys(report).sort().join(',')
   check(
     failures,
@@ -218,7 +340,16 @@ function assertReportShape(failures, report) {
 
 // ---- Fixture 1: menus, fan-out, cross-scene successor ---------------------
 
-export function fixtureTwoStep({ mutateMenus, mutateEdges } = {}) {
+export function fixtureTwoStep({
+  mutateMenus,
+  mutateEdges,
+}: {
+  mutateMenus?: (
+    menus: GuideMenu[],
+    context: { menuA: GuideMenu; menuB: GuideMenu; menuC: GuideMenu },
+  ) => GuideMenu[]
+  mutateEdges?: (edges: FixtureEdge[]) => FixtureEdge[]
+} = {}) {
   const ir = irSnapshot(
     {
       1000: [
@@ -305,8 +436,8 @@ export function fixtureTwoStep({ mutateMenus, mutateEdges } = {}) {
   const a = menuGraph(menuA)
   const b = menuGraph(menuB)
   const c = menuGraph(menuC)
-  let nodes = [...a.nodes, ...b.nodes, ...c.nodes]
-  let edges = [
+  const nodes = [...a.nodes, ...b.nodes, ...c.nodes]
+  let edges: FixtureEdge[] = [
     ...a.edges,
     ...b.edges,
     ...c.edges,
@@ -323,7 +454,10 @@ export function fixtureTwoStep({ mutateMenus, mutateEdges } = {}) {
   }
 }
 
-export function fixturePostMenuDispatch({ opaque = false, dropEdge = null } = {}) {
+export function fixturePostMenuDispatch({
+  opaque = false,
+  dropEdge = null,
+}: { opaque?: boolean; dropEdge?: 'c0' | 'c1' | null } = {}) {
   const ir = irSnapshot(
     {
       1200: [
@@ -408,7 +542,7 @@ export function fixturePostMenuDispatch({ opaque = false, dropEdge = null } = {}
 }
 
 function casePostMenuDispatch() {
-  const failures = []
+  const failures: string[] = []
   const positive = reportFor(fixturePostMenuDispatch()).built.report
   check(failures, positive.counts.error === 0, 'post-menu dispatch fixture must have 0 ERROR')
   check(failures, positive.coverage.liveMenusMatched === 3, 'post-menu coverage must match all menus')
@@ -418,17 +552,18 @@ function casePostMenuDispatch() {
     'selection-dependent assignment and opposite-branch overwrite must be executed before dispatch',
   )
   const consumed = positive.findings.find(
-    (finding) => finding.witness?.code === 'REF_CHOICE_VALUE_CONSUMED' && finding.nodeId === 'p9_box_6_0',
+    (finding) => witnessOf(finding).code === 'REF_CHOICE_VALUE_CONSUMED' && finding.nodeId === 'p9_box_6_0',
   )
   check(failures, Boolean(consumed), 'overwritten F10=3 must be proven consumed for choice 1')
-  check(failures, consumed?.witness?.definition?.line === 13, 'consumed definition must be the overwrite at line 13')
+  const consumedWitness = consumed ? witnessOf(consumed) : null
+  check(failures, consumedWitness?.definition?.line === 13, 'consumed definition must be the overwrite at line 13')
   check(
     failures,
-    (consumed?.witness?.reachingDefinitions || []).some((definition) => definition.line === 13),
+    (consumedWitness?.reachingDefinitions || []).some((definition) => definition.line === 13),
     'reaching definitions must include the overwrite (def-use id keys)',
   )
 
-  for (const dropEdge of ['c0', 'c1']) {
+  for (const dropEdge of ['c0', 'c1'] as const) {
     const missing = reportFor(fixturePostMenuDispatch({ dropEdge })).built.report
     check(
       failures,
@@ -463,7 +598,7 @@ function casePostMenuDispatch() {
   check(failures, cliOpaque.code === 0, 'opaque post-menu gap must keep CLI exit 0')
   check(
     failures,
-    cliOpaque.report.findings.some((finding) => finding.witness?.code === 'SUCCESSOR_UNSUPPORTED_WITNESS'),
+    cliOpaque.report.findings.some((finding) => witnessOf(finding).code === 'SUCCESSOR_UNSUPPORTED_WITNESS'),
     'CLI report must retain the opaque evidence gap',
   )
   return { name: 'post-menu dispatch state and opaque boundary', failures }
@@ -519,7 +654,7 @@ export function fixtureUnreachableConsumption() {
 }
 
 function caseUnreachableConsumption() {
-  const failures = []
+  const failures: string[] = []
   const report = reportFor(fixtureUnreachableConsumption()).built.report
   check(
     failures,
@@ -536,13 +671,13 @@ function caseUnreachableConsumption() {
   check(failures, cli.code === 0, 'unreachable consumption must keep CLI exit 0')
   check(
     failures,
-    cli.report.findings.some((finding) => finding.witness?.code === 'REF_CHOICE_OUTCOME_UNPROVEN'),
+    cli.report.findings.some((finding) => witnessOf(finding).code === 'REF_CHOICE_OUTCOME_UNPROVEN'),
     'CLI report must retain the unreachable-consumption gap',
   )
   return { name: 'def-use rejects unreachable guard consumption', failures }
 }
 
-export function fixtureEndingWitness({ witness }) {
+export function fixtureEndingWitness({ witness }: { witness: EndingWitness }) {
   const ir = irSnapshot(
     {
       1400: [
@@ -597,7 +732,7 @@ export function fixtureEndingWitness({ witness }) {
 }
 
 function caseEndingWitness() {
-  const failures = []
+  const failures: string[] = []
   const good = reportFor(
     fixtureEndingWitness({
       witness: { scene: 'seen1400.ss', line: 21, serial: '00008001', asset: HASH('1') },
@@ -664,13 +799,17 @@ function caseEndingWitness() {
   check(failures, cliWrongScene.code === 1, 'CLI must exit 1 for a wrong-scene ending witness')
   check(
     failures,
-    cliWrongScene.report.findings.some((finding) => finding.witness?.code === 'ENDING_WITNESS_MISMATCH'),
+    cliWrongScene.report.findings.some((finding) => witnessOf(finding).code === 'ENDING_WITNESS_MISMATCH'),
     'CLI report must contain the wrong-scene ending mismatch',
   )
   return { name: 'ending witness scene/guard reachability', failures }
 }
 
-export function fixtureCallerWitness({ mode = 'farcall' }) {
+export function fixtureCallerWitness({
+  mode = 'farcall',
+}: {
+  mode?: 'farcall' | 'jump'
+}) {
   const arm =
     mode === 'farcall'
       ? [
@@ -717,7 +856,7 @@ export function fixtureCallerWitness({ mode = 'farcall' }) {
 }
 
 function caseCallerAndUnknownReturn() {
-  const failures = []
+  const failures: string[] = []
   const caller = reportFor(fixtureCallerWitness({ mode: 'farcall' })).built.report
   check(
     failures,
@@ -741,13 +880,13 @@ function caseCallerAndUnknownReturn() {
   check(failures, cli.code === 0, 'unknown-origin return must keep CLI exit 0')
   check(
     failures,
-    cli.report.findings.some((finding) => finding.witness?.code === 'ENDING_WITNESS_UNRESOLVED'),
+    cli.report.findings.some((finding) => witnessOf(finding).code === 'ENDING_WITNESS_UNRESOLVED'),
     'CLI report must retain the unknown-origin return gap',
   )
   return { name: 'FARCALL caller continuation and unknown-origin return', failures }
 }
 
-export function fixtureExplicitJumpEntry({ swap = false } = {}) {
+export function fixtureExplicitJumpEntry({ swap = false }: { swap?: boolean } = {}) {
   const ir = irSnapshot(
     {
       1600: [
@@ -825,7 +964,7 @@ export function fixtureExplicitJumpEntry({ swap = false } = {}) {
 }
 
 function caseExplicitJumpEntry() {
-  const failures = []
+  const failures: string[] = []
   const positive = reportFor(fixtureExplicitJumpEntry()).built.report
   check(failures, positive.counts.error === 0, 'explicit jump entry fixture must have 0 ERROR')
   check(failures, positive.coverage.liveMenusMatched === 3, 'explicit jump entry coverage must match all menus')
@@ -843,8 +982,10 @@ function caseExplicitJumpEntry() {
 
   // Real committed case: seen0421.ss:519 JUMP(seen7500,01); seen7500 Z00:7
   // reaches menu 626 while Z01:795 reaches menu 1243.
-  const real = JSON.parse(fs.readFileSync(new URL('../../data/provenance/game-logic-ir.json', import.meta.url), 'utf8'))
-  const findJump = (body) => {
+  const real = JSON.parse(
+    fs.readFileSync(new URL('../../data/provenance/game-logic-ir.json', import.meta.url), 'utf8'),
+  ) as RawIrDocument
+  const findJump = (body: RawIrBody | null | undefined): RawIrJump | null => {
     for (const statement of body || []) {
       if (statement[0] === 'jump' && statement[1] === 519) return statement
       if (statement[0] === 'if') {
@@ -861,7 +1002,7 @@ function caseExplicitJumpEntry() {
   const jump = findJump(real.scenes['0421'])
   check(failures, Boolean(jump), 'real seen0421 jump at line 519 must exist')
   check(failures, jump?.[2] === '7500' && jump?.[3] === 1, 'real jump must carry explicit seen7500 entry 01')
-  const target = real.scenes['7500'] || []
+  const target: RawIrBody = real.scenes['7500'] || []
   check(
     failures,
     target.some((statement) => statement[0] === 'label' && statement[1] === 7 && statement[2] === 'Z00'),
@@ -883,16 +1024,17 @@ function caseExplicitJumpEntry() {
     'real seen7500 must expose the Z01 menu at line 1243',
   )
   const adapted = buildIrScenes(indexIr(real)).get('7500')
-  const menuLineFrom = (label) => {
-    let id = adapted?.cfg?.labels.get(label)
+  if (!adapted) throw new Error('real seen7500 must be parseable')
+  const menuLineFrom = (label: string): number | null => {
+    let id: number | null | undefined = adapted.cfg.labels.get(label)
     let steps = 0
     while (id != null && steps++ < 200) {
-      const node = adapted.cfg.nodes[id]
+      const node: CfgNode | undefined = adapted.cfg.nodes[id]
       if (!node) return null
       if (node.kind === 'menu') return node.line
       if (node.kind === 'if') {
-        const arm = node.arms[0]
-        id = arm?.entry ?? node.after
+        const arm: CfgArm | undefined = node.arms?.[0]
+        id = arm?.entry ?? node.after ?? null
         continue
       }
       if (node.kind === 'return' || node.kind === 'title-menu') return null
@@ -905,8 +1047,8 @@ function caseExplicitJumpEntry() {
   return { name: 'explicit JUMP entry through CFG (real seen0421/7500)', failures }
 }
 
-function structureFixtureBody({ mutated = null } = {}) {
-  const base = [
+function structureFixtureBody({ mutated = null }: { mutated?: string | null } = {}): RawIrBody {
+  const base: RawIrBody = [
     ['label', 1, 'Z00'],
     ['assign', 2, 'F50', '=', 1],
     ['goto', 3, 'L'],
@@ -917,9 +1059,9 @@ function structureFixtureBody({ mutated = null } = {}) {
   ]
   if (!mutated) return base
   const body = structuredClone(base)
-  if (mutated === 'assign') body[1][4] = 2
-  else if (mutated === 'goto') body[2][2] = 'M'
-  else if (mutated === 'while') body[3][2][2] = 4
+  if (mutated === 'assign') (body[1] as RawIrAssign)[4] = 2
+  else if (mutated === 'goto') (body[2] as RawIrGoto)[2] = 'M'
+  else if (mutated === 'while') (body[3] as RawIrWhile)[2] = 4
   else if (mutated === 'branch') {
     return [
       ['label', 1, 'Z00'],
@@ -927,19 +1069,19 @@ function structureFixtureBody({ mutated = null } = {}) {
       ['if', 5, [[5, ['==', 'F50', 1], [['assign', 6, 'F52', '=', 1]]]], null],
       ['assign', 7, 'F51', '=', 1],
       ['return', 30],
-    ]
+    ] as RawIrBody
   }
   return body
 }
 
 function caseDiffStructure() {
-  const failures = []
+  const failures: string[] = []
   const fixture = writeFixture({ ir: irSnapshot({ 4000: structureFixtureBody() }, []), menus: [], sections: [] })
-  const changes = {}
+  const changes: Record<string, { target: string; diff: IrDiffResult }> = {}
   for (const mutated of ['assign', 'goto', 'while', 'branch']) {
     const target = path.join(fixture.root, `changed-${mutated}.json`)
     fs.writeFileSync(target, `${JSON.stringify(irSnapshot({ 4000: structureFixtureBody({ mutated }) }, []), null, 2)}\n`)
-    changes[mutated] = { target, diff: diffIrFiles(fixture.irPath, target) }
+    changes[mutated] = { target, diff: diffOrThrow(fixture.irPath, target) }
   }
   check(failures, changes.assign.diff.summary.assignments.changed === 1, 'assignment RHS change must be detected')
   check(failures, changes.assign.diff.summary.scenes.changed === 1, 'assignment RHS change must alter the scene digest')
@@ -961,7 +1103,7 @@ function caseDiffStructure() {
 }
 
 function caseTwoStep() {
-  const failures = []
+  const failures: string[] = []
   const positive = reportFor(fixtureTwoStep()).built
   assertReportShape(failures, positive.report)
   const good = positive.report
@@ -1023,7 +1165,7 @@ function caseTwoStep() {
 
 // ---- Fixture 2: guard makes a guide edge unreachable ----------------------
 
-export function fixtureGuardInfeasible({ wrongEdge }) {
+export function fixtureGuardInfeasible({ wrongEdge }: { wrongEdge: boolean }) {
   const ir = irSnapshot(
     {
       1100: [
@@ -1039,7 +1181,7 @@ export function fixtureGuardInfeasible({ wrongEdge }) {
           null,
         ],
         ['if', 20, [[20, ['==', 'F10', 2], [['menu', 30, 'SELMSG', [700, 800]]]]], null],
-        ['return', 40],
+        ['returnmenu', 40],
       ],
     },
     [menuEntry('1100', 10, [100, 200]), menuEntry('1100', 30, [700, 800])],
@@ -1074,7 +1216,7 @@ export function fixtureGuardInfeasible({ wrongEdge }) {
 }
 
 function caseGuardInfeasible() {
-  const failures = []
+  const failures: string[] = []
   const positive = reportFor(fixtureGuardInfeasible({ wrongEdge: false })).built.report
   check(failures, positive.counts.error === 0, 'positive guarded flow must have 0 ERROR')
   const negative = reportFor(fixtureGuardInfeasible({ wrongEdge: true })).built.report
@@ -1088,16 +1230,30 @@ function caseGuardInfeasible() {
 
 // ---- Fixture 3: staged and equivalent ending merges -----------------------
 
-export function fixtureEnding({ variant, split = false }) {
+export function fixtureEnding({
+  variant,
+  split = false,
+}: {
+  variant: 'same' | 'early' | 'monologue' | 'bg'
+  split?: boolean
+}) {
   // Every variant starts from the same menu and ends in one identifiable
   // closing scene (2003 for "early", 2000 otherwise).
-  const arm = ({ nar, bg, variance }) => {
-    const body = []
+  const arm = ({
+    nar,
+    bg,
+    variance,
+  }: {
+    nar?: { line: number; serial: number; hash: string } | null
+    bg?: { line: number; hash: string } | null
+    variance?: { earlyJump?: string; endJump?: string } | null
+  }): RawIrBody => {
+    const body: RawIrBody = []
     if (variance?.earlyJump) body.push(['jump', 20, variance.earlyJump, 0])
     if (nar) body.push(['nar', nar.line, nar.line, nar.serial, nar.serial, 1, nar.hash])
     if (bg) body.push(['bg', bg.line, bg.hash])
     if (variance?.endJump) body.push(['jump', 30, variance.endJump, 0])
-    if (!variance?.earlyJump && !variance?.endJump) body.push(['return', 40])
+    if (!variance?.earlyJump && !variance?.endJump) body.push(['returnmenu', 40])
     return body
   }
   const closing = {
@@ -1108,7 +1264,7 @@ export function fixtureEnding({ variant, split = false }) {
   const earlyB = { line: 14, serial: 8002, hash: HASH('f') }
   const monoA = { line: 12, serial: 9101, hash: HASH('c') }
   const monoB = { line: 14, serial: 9102, hash: HASH('d') }
-  let scenes
+  let scenes: Record<string, RawIrBody>
   if (variant === 'early') {
     scenes = {
       2000: [
@@ -1130,7 +1286,7 @@ export function fixtureEnding({ variant, split = false }) {
         ['label', 1, 'Z00'],
         ['nar', closing.nar.line, closing.nar.line, closing.nar.serial, closing.nar.serial, 1, closing.nar.hash],
         ['bg', closing.bg.line, closing.bg.hash],
-        ['return', 40],
+        ['returnmenu', 40],
       ],
     }
   } else {
@@ -1179,12 +1335,12 @@ export function fixtureEnding({ variant, split = false }) {
   }
 }
 
-export function fixtureDuplicateEnding({ distinct = false }) {
-  const closing = (bgHash) => [
+export function fixtureDuplicateEnding({ distinct = false }: { distinct?: boolean } = {}) {
+  const closing = (bgHash: string): RawIrBody => [
     ['label', 1, 'Z00'],
     ['nar', 31, 31, 9001, 9001, 1, HASH('a')],
     ['bg', 33, bgHash],
-    ['return', 40],
+    ['returnmenu', 40],
   ]
   const ir = irSnapshot(
     {
@@ -1259,7 +1415,7 @@ export function fixtureDuplicateEnding({ distinct = false }) {
 }
 
 function caseEndingMerges() {
-  const failures = []
+  const failures: string[] = []
   const same = reportFor(fixtureEnding({ variant: 'same' })).built.report
   check(failures, same.counts.error === 0, 'same terminal presentation must not be an ERROR')
   check(
@@ -1309,7 +1465,7 @@ function caseEndingMerges() {
 
 // ---- Fixture 4: conditionRef def-use -------------------------------------
 
-export function fixtureConditionRef({ refNode }) {
+export function fixtureConditionRef({ refNode }: { refNode: string }) {
   const ir = irSnapshot(
     {
       3000: [
@@ -1359,7 +1515,7 @@ export function fixtureConditionRef({ refNode }) {
 }
 
 function caseConditionRef() {
-  const failures = []
+  const failures: string[] = []
   const positive = reportFor(fixtureConditionRef({ refNode: 'p6_box_1_0' })).built.report
   check(
     failures,
@@ -1378,7 +1534,7 @@ function caseConditionRef() {
 
 // ---- Fixture 5: includesSkipped same vs opposite arm ----------------------
 
-export function fixtureIncludesSkipped({ label }) {
+export function fixtureIncludesSkipped({ label }: { label: string }) {
   const ir = irSnapshot(
     {
       3100: [
@@ -1430,7 +1586,7 @@ export function fixtureIncludesSkipped({ label }) {
 }
 
 function caseIncludesSkipped() {
-  const failures = []
+  const failures: string[] = []
   const same = reportFor(fixtureIncludesSkipped({ label: 'SAME' })).built.report
   check(
     failures,
@@ -1450,20 +1606,24 @@ function caseIncludesSkipped() {
 // ---- Fixture 6: IR diff + CLI contract ------------------------------------
 
 function caseIrDiff() {
-  const failures = []
+  const failures: string[] = []
   const base = fixtureTwoStep()
   const fixture = writeFixture(base)
-  const identical = diffIrFiles(fixture.irPath, fixture.irPath)
+  const identical = diffOrThrow(fixture.irPath, fixture.irPath)
   check(failures, identical.summary.total === 0, 'identical IR must have 0 differences')
   const changed = structuredClone(base.ir)
-  changed.scenes['1000'][2][2][0][1][2] = 101
+  const changedScene = changed.scenes['1000']
+  if (!changedScene) throw new Error('fixture scene 1000 missing')
+  const changedArm = (changedScene[2] as RawIrIf)[2][0]
+  const changedCond = changedArm?.[1] as RawIrBinaryExpr | undefined
+  if (changedCond) changedCond[2] = 101 as RawIrExpr
   changed.scenes['1000'].push(['bg', 90, HASH('9')])
   changed.scenes['1000'].push(['nar', 91, 91, 9100, 9100, 1, HASH('8')])
   changed.scenes['1000'].push(['returnmenu', 92])
   changed.menus[0].serials = [100, 999]
   const changedPath = path.join(fixture.root, 'changed.json')
   fs.writeFileSync(changedPath, `${JSON.stringify(changed, null, 2)}\n`)
-  const diff = diffIrFiles(fixture.irPath, changedPath)
+  const diff = diffOrThrow(fixture.irPath, changedPath)
   check(failures, diff.summary.total > 0, 'changed IR must have differences')
   check(failures, diff.summary.menus.changed === 1, 'menu serial change must be detected')
   check(failures, diff.summary.guards.changed === 1, 'nested guard change must be detected')
@@ -1473,8 +1633,8 @@ function caseIrDiff() {
   return { root: fixture.root, irPath: fixture.irPath, changedPath, failures, name: 'IR diff nested guard/background/nar/terminal' }
 }
 
-function caseCliContract(diffCase) {
-  const failures = []
+function caseCliContract(diffCase: ReturnType<typeof caseIrDiff>) {
+  const failures: string[] = []
   const positive = fixtureTwoStep()
   const fixture = writeFixture(positive)
   check(
@@ -1538,7 +1698,7 @@ function caseCliContract(diffCase) {
 }
 
 function caseDuplicateEndings() {
-  const failures = []
+  const failures: string[] = []
   const duplicate = reportFor(fixtureDuplicateEnding({ distinct: false })).built.report
   check(
     failures,
@@ -1556,18 +1716,203 @@ function caseDuplicateEndings() {
   return { name: 'potential duplicate endings (positive and distinct control)', failures }
 }
 
-export function runIrVerifierSuite() {
+// Issue #22: an unframed RETURN has an unknown caller continuation. Ending
+// comparison must not turn it into a distinct ending, and edge feasibility must
+// not use it as proof that a guide edge is impossible.
+export function fixtureUnframedReturnEnding() {
+  const ir = irSnapshot(
+    {
+      3000: [
+        ['label', 1, 'Z00'],
+        ['menu', 10, 'SELMSG', [100, 200]],
+        [
+          'if',
+          11,
+          [
+            [11, ['==', 'F1089', 0], [['jump', 12, '3001', 0]]],
+            [13, ['==', 'F1089', 1], [['jump', 14, '3002', 0]]],
+          ],
+          null,
+        ],
+      ],
+      3001: [['label', 1, 'Z00'], ['return', 5]],
+      3002: [['label', 1, 'Z00'], ['return', 6]],
+    },
+    [menuEntry('3000', 10, [100, 200])],
+  )
+  const menu = pageMenu({
+    parentId: 'pr_box_0_0',
+    scene: '3000',
+    line: 10,
+    choices: [
+      { nodeId: 'pr_box_1_0', serial: 100 },
+      { nodeId: 'pr_box_1_1', serial: 200 },
+    ],
+  })
+  const graph = menuGraph(menu)
+  const nodes = [...graph.nodes, guideNode('pr_box_2_0', 'quit')]
+  const edges: FixtureEdge[] = [
+    ...graph.edges,
+    { from: 'pr_box_1_0', to: 'pr_box_2_0' },
+    { from: 'pr_box_1_1', to: 'pr_box_2_0' },
+  ]
+  return {
+    ir,
+    menus: [menu],
+    sections: [sectionDoc('fixture/unframed-return-ending', nodes, edges)],
+  }
+}
+
+export function caseUnframedReturnEnding() {
+  const failures: string[] = []
+  const report = reportFor(fixtureUnframedReturnEnding()).built.report
+  check(
+    failures,
+    hasFinding(report, {
+      level: 'EVIDENCE_GAP',
+      code: 'ENDING_TERMINAL_UNPROVEN',
+      nodeId: 'pr_box_2_0',
+    }),
+    'unframed returns must leave the merged ending unproven',
+  )
+  check(
+    failures,
+    !hasFinding(report, { level: 'ERROR', code: 'MERGED_QUIT_DISTINCT_ENDING_PRESENTATION' }),
+    'unframed returns must not be treated as distinct terminal presentations',
+  )
+  const finding = report.findings.find(
+    (entry) => witnessOf(entry).code === 'ENDING_TERMINAL_UNPROVEN',
+  )
+  const witness = finding ? witnessOf(finding) : null
+  check(
+    failures,
+    (witness as { reason?: string } | null)?.reason === 'unframed-return-caller-unknown',
+    'ending gap must name the unknown caller',
+  )
+  return { name: 'unframed RETURN cannot distinguish merged endings', failures }
+}
+
+export function fixtureUnframedReturnEdge() {
+  const ir = irSnapshot(
+    {
+      3100: [
+        ['label', 1, 'Z00'],
+        ['menu', 10, 'SELMSG', [100, 200]],
+        ['assign', 11, 'F10', '=', 0],
+        [
+          'if',
+          12,
+          [
+            [
+              12,
+              ['==', 'F1089', 0],
+              [
+                [
+                  'if',
+                  13,
+                  [[13, ['==', 'F10', 1], [['jump', 14, '3101', 0]]]],
+                  [['return', 15]],
+                ],
+              ],
+            ],
+            [16, ['==', 'F1089', 1], [['return', 17]]],
+          ],
+          null,
+        ],
+      ],
+      3101: [
+        ['label', 1, 'Z00'],
+        ['menu', 40, 'SELMSG', [300, 400]],
+        [
+          'if',
+          41,
+          [
+            [41, ['==', 'F1089', 0], [['return', 42]]],
+            [43, ['==', 'F1089', 1], [['return', 44]]],
+          ],
+          null,
+        ],
+      ],
+    },
+    [menuEntry('3100', 10, [100, 200]), menuEntry('3101', 40, [300, 400])],
+  )
+  const source = pageMenu({
+    parentId: 'ps_box_0_0',
+    scene: '3100',
+    line: 10,
+    choices: [
+      { nodeId: 'ps_box_1_0', serial: 100 },
+      { nodeId: 'ps_box_1_1', serial: 200 },
+    ],
+  })
+  const target = pageMenu({
+    parentId: 'pt_box_0_0',
+    scene: '3101',
+    line: 40,
+    choices: [
+      { nodeId: 'pt_box_1_0', serial: 300 },
+      { nodeId: 'pt_box_1_1', serial: 400 },
+    ],
+  })
+  const a = menuGraph(source)
+  const b = menuGraph(target)
+  const edges: FixtureEdge[] = [
+    ...a.edges,
+    ...b.edges,
+    { from: 'ps_box_1_0', to: 'pt_box_0_0' },
+  ]
+  return {
+    ir,
+    menus: [source, target],
+    sections: [
+      sectionDoc('fixture/unframed-return-edge', [...a.nodes, ...b.nodes], edges),
+    ],
+  }
+}
+
+export function caseUnframedReturnEdge() {
+  const failures: string[] = []
+  const report = reportFor(fixtureUnframedReturnEdge()).built.report
+  check(
+    failures,
+    hasFinding(report, {
+      level: 'EVIDENCE_GAP',
+      code: 'GUIDE_EDGE_FEASIBILITY_LIMIT',
+    }),
+    'unframed returns must leave the guide-edge feasibility unproven',
+  )
+  check(
+    failures,
+    !hasFinding(report, { level: 'ERROR', code: 'GUIDE_EDGE_INFEASIBLE' }),
+    'unframed returns must not make a guide edge infeasible',
+  )
+  const finding = report.findings.find(
+    (entry) => witnessOf(entry).code === 'GUIDE_EDGE_FEASIBILITY_LIMIT',
+  )
+  const witness = finding ? witnessOf(finding) : null
+  check(
+    failures,
+    (witness as { reason?: string } | null)?.reason === 'guarded-search-incomplete',
+    'edge gap must be an incomplete guarded search, not a budget or unsupported value',
+  )
+  return { name: 'unframed RETURN cannot make a guide edge infeasible', failures }
+}
+
+export function runIrVerifierSuite(): { cases: FixtureCase[]; passed: boolean } {
   const diffCase = caseIrDiff()
-  const cases = []
-  const runCase = (name, build) => {
+  const cases: FixtureCase[] = []
+  const runCase = (name: string, build: () => FixtureCase): void => {
     try {
       cases.push(build())
     } catch (error) {
-      cases.push({ name, failures: [error.stack || error.message] })
+      const message = error instanceof Error ? error.stack || error.message : String(error)
+      cases.push({ name, failures: [message] })
     }
   }
   runCase('explicit JUMP entry through CFG (real seen0421/7500)', caseExplicitJumpEntry)
   runCase('FARCALL caller continuation and unknown-origin return', caseCallerAndUnknownReturn)
+  runCase('unframed RETURN cannot distinguish merged endings', caseUnframedReturnEnding)
+  runCase('unframed RETURN cannot make a guide edge infeasible', caseUnframedReturnEdge)
   runCase('post-menu dispatch state and opaque boundary', casePostMenuDispatch)
   runCase('def-use rejects unreachable guard consumption', caseUnreachableConsumption)
   runCase('ending witness scene/guard reachability', caseEndingWitness)

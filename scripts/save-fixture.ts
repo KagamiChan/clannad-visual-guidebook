@@ -7,7 +7,7 @@ const TPC = Uint8Array.from(
   ),
 )
 
-function concat(parts) {
+function concat(parts: Uint8Array[]): Uint8Array {
   const size = parts.reduce((total, part) => total + part.length, 0)
   const out = new Uint8Array(size)
   let offset = 0
@@ -18,19 +18,19 @@ function concat(parts) {
   return out
 }
 
-function i32(value) {
+function i32(value: number): Uint8Array {
   const out = new Uint8Array(4)
   new DataView(out.buffer).setInt32(0, value, true)
   return out
 }
 
-function u32(value) {
+function u32(value: number): Uint8Array {
   const out = new Uint8Array(4)
   new DataView(out.buffer).setUint32(0, value, true)
   return out
 }
 
-function fixedList(values, start) {
+function fixedList(values: number[], start: number): Uint8Array {
   const out = new Uint8Array(8 + values.length * 4)
   const view = new DataView(out.buffer)
   view.setInt32(0, start + out.length, true)
@@ -39,11 +39,11 @@ function fixedList(values, start) {
   return out
 }
 
-function emptyStringList(start) {
+function emptyStringList(start: number): Uint8Array {
   return concat([i32(start + 8), i32(0)])
 }
 
-function literalLzss(data) {
+function literalLzss(data: Uint8Array): Uint8Array {
   const header = new Uint8Array(8)
   const view = new DataView(header.buffer)
   view.setUint32(0, 0, true)
@@ -59,7 +59,7 @@ function literalLzss(data) {
   return concat(out)
 }
 
-export function syntheticGlobal(G) {
+export function syntheticGlobal(G: number[]): Uint8Array {
   const leading64 = new Uint8Array(8).fill(0xff)
   leading64[7] = 0x7f
   const gStart = 8

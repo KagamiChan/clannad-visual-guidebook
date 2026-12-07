@@ -25,15 +25,43 @@
 // guard and its branches are reduced normally instead of inlining string ops.
 
 import crypto from 'node:crypto'
-import { foldConstant, parseExpression } from './parse-expr.mjs'
-import { stripBlockComments, stripLineComment } from './parse-inc.mjs'
+import { foldConstant, parseExpression } from './parse-expr.ts'
+import { stripBlockComments, stripLineComment } from './parse-inc.ts'
+import type {
+  BinaryOperator,
+  ExprAst,
+  LogicArm,
+  LogicBody,
+  LogicIfNode,
+  LogicMenuNode,
+  LogicNode,
+  LogicSwitchNode,
+  LogicWhileNode,
+  MacroResolver,
+  ParsedMenuChoice,
+  ParsedScene,
+  ParsedSceneMenu,
+  ParseExpressionResult,
+  ParserStats,
+  Register,
+  SceneParseResult,
+  SceneParserOptions,
+  SymbolTable,
+} from './types.ts'
+
+interface BlockFrame {
+  type: 'root' | 'if' | 'switch' | 'while'
+  node?: LogicNode
+  body: LogicBody
+  onClose?: () => void
+}
 
 // Real-time visual subroutines are compiled like every other scene: counters,
 // entry labels and guards are kept at their own coordinates, while front/screen
 // drawing calls are erased by the statement parser. This set is the escape
 // hatch for a scene that later proves untranslatable; it is intentionally empty
 // for Build 6751983.
-export const OPAQUE_SCENES = new Set()
+export const OPAQUE_SCENES = new Set<string>()
 
 const IF_RE = /^\s*(?:(@@?)IF|IF)\s*\(/i
 const ELSEIF_RE = /^\s*ELSEIF\s*\(/i
@@ -67,7 +95,7 @@ const MESSAGE_RE = /@?mes(?:_par\d+)?\s*\(\s*(\d+)/g
 // Named ending presentations and movie calls. These are rare enough to keep
 // whenever they occur; CG cues are scoped to terminal tails below so ordinary
 // scene visuals do not flood the IR.
-const NAMED_CUE_RES = [
+const NAMED_CUE_RES: Array<[RegExp, string]> = [
   [/^@KOTOMI_EPILOGUE\b/i, 'epilogue'],
   // `@You_Are_Die!` is a logic macro (FARCALL(seen9074,01)); it is kept as
   // structured control flow instead of being swallowed as a cue.
@@ -103,7 +131,7 @@ const PRESENTATION_COMMAND_RE = new RegExp(
   'i',
 )
 
-function namedCue(text) {
+function namedCue(text: string): string | null {
   for (const [re, cue] of NAMED_CUE_RES) {
     if (re.test(text)) return cue
   }
@@ -118,7 +146,7 @@ function namedCue(text) {
 const HAIKEI_RE = /^@HAIKEI\s*=\s*\(([\s\S]*)\)\s*$/i
 const BG_RE = /^@BG\s*\(([^)]*)\)/i
 
-function normalizeAsset(value) {
+function normalizeAsset(value: unknown): string {
   let text = String(value || '').trim()
   const translated = text.match(/^\$filename_translate\s*\(([\s\S]*)\)$/i)
   if (translated) text = translated[1].trim()
@@ -128,13 +156,13 @@ function normalizeAsset(value) {
     .toLowerCase()
 }
 
-function assetId(value) {
+function assetId(value: unknown): string | null {
   const normalized = normalizeAsset(value)
   if (!normalized) return null
   return crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 8)
 }
 
-function backgroundAsset(text) {
+function backgroundAsset(text: string): string | null {
   const haikei = text.match(HAIKEI_RE)
   if (haikei) return assetId(haikei[1])
   const bg = text.match(BG_RE)
@@ -142,8 +170,8 @@ function backgroundAsset(text) {
   return null
 }
 
-function registerTokensIn(text) {
-  const tokens = new Set()
+function registerTokensIn(text: unknown): string[] {
+  const tokens = new Set<string>()
   REGISTER_REF_RE.lastIndex = 0
   let match
   while ((match = REGISTER_REF_RE.exec(String(text || '')))) {
@@ -152,14 +180,16 @@ function registerTokensIn(text) {
   return [...tokens].sort()
 }
 
-function exprRegisters(ast, out) {
+function exprRegisters(ast: ExprAst | null | undefined, out: Set<string>): Set<string> {
   if (!ast || typeof ast !== 'object') return out
   if (ast.op === 'reg') {
     out.add(`${ast.scope}${ast.slot}`)
     return out
   }
+  const record = ast as unknown as Record<string, unknown>
   for (const key of ['left', 'right', 'value', 'source', 'needle']) {
-    if (ast[key] && typeof ast[key] === 'object') exprRegisters(ast[key], out)
+    const child = record[key]
+    if (child && typeof child === 'object') exprRegisters(child as ExprAst, out)
   }
   return out
 }
@@ -167,7 +197,7 @@ function exprRegisters(ast, out) {
 // Conservative but honest effect summary for an opaque interaction boundary:
 // reads are guard/expression reads, writes are assignment/menu targets and
 // explicit opaque writes. No register is invented.
-function collectNodeEffects(body, reads, writes) {
+function collectNodeEffects(body: LogicBody, reads: Set<string>, writes: Set<string>): { reads: string[]; writes: string[] } {
   for (const node of body) {
     if (node.op === 'assign') {
       exprRegisters(node.expr, reads)
@@ -198,13 +228,13 @@ function collectNodeEffects(body, reads, writes) {
   return { reads: [...reads].sort(), writes: [...writes].sort() }
 }
 
-function lineStarts(text) {
+function lineStarts(text: string): number[] {
   const starts = [0]
   for (let i = 0; i < text.length; i++) if (text[i] === '\n') starts.push(i + 1)
   return starts
 }
 
-function lineAt(starts, offset) {
+function lineAt(starts: number[], offset: number): number {
   let lo = 0
   let hi = starts.length - 1
   while (lo <= hi) {
@@ -215,7 +245,7 @@ function lineAt(starts, offset) {
   return hi + 1
 }
 
-function findMatching(text, openIndex, openChar, closeChar) {
+function findMatching(text: string, openIndex: number, openChar: string, closeChar: string): number {
   let depth = 0
   let quote = ''
   let escaped = false
@@ -240,8 +270,12 @@ function findMatching(text, openIndex, openChar, closeChar) {
   return -1
 }
 
-function splitTopLevel(body, starts, baseOffset) {
-  const args = []
+function splitTopLevel(
+  body: string,
+  starts: number[],
+  baseOffset: number,
+): Array<{ text: string; offset: number }> {
+  const args: Array<{ text: string; offset: number }> = []
   let value = ''
   let depth = 0
   let quote = ''
@@ -278,12 +312,12 @@ function splitTopLevel(body, starts, baseOffset) {
   })
 }
 
-function normalizeSerial(raw) {
+function normalizeSerial(raw: unknown): number | null {
   const digits = String(raw || '').replace(/\D/g, '')
   return digits ? Number(digits) : null
 }
 
-function lookupRegister(value, symbols) {
+function lookupRegister(value: unknown, symbols: SymbolTable): Register | null {
   const text = String(value || '').trim()
   if (!text) return null
   const direct = text.match(/^([FGZALKS])\s*\[\s*([\s\S]+?)\s*\]$/)
@@ -301,7 +335,7 @@ function lookupRegister(value, symbols) {
   return null
 }
 
-function assignmentOperator(text) {
+function assignmentOperator(text: string): { index: number; op: string } | null {
   let depth = 0
   let quote = ''
   for (let i = 0; i < text.length; i++) {
@@ -330,8 +364,8 @@ function assignmentOperator(text) {
 
 // Split statements that share a line, e.g. `＠x = @STR FARCALL(seen9071,12)`
 // or `@mes(...)FARCALL(seen0001)@RET` (no whitespace between commands).
-function splitStatements(text) {
-  const parts = []
+function splitStatements(text: string): string[] {
+  const parts: string[] = []
   let start = 0
   let depth = 0
   let quote = ''
@@ -368,7 +402,22 @@ function splitStatements(text) {
 }
 
 class SceneParser {
-  constructor(source, options) {
+  file: string
+  symbols: SymbolTable
+  macros: MacroResolver
+  serialByRegister: Map<string, number>
+  lineOverride: number | null
+  depth: number
+  cleaned: string
+  starts: number[]
+  lines: string[]
+  menus: ParsedSceneMenu[]
+  stats: ParserStats
+  unknownNames: Map<string, number>
+  root: { body: LogicBody }
+  stack: BlockFrame[]
+
+  constructor(source: unknown, options: SceneParserOptions) {
     this.file = options.file
     this.symbols = options.symbols
     this.macros = options.macros
@@ -400,46 +449,46 @@ class SceneParser {
     this.stack = [{ type: 'root', body: this.root.body }]
   }
 
-  lineOf(index) {
+  lineOf(index: number): number {
     return this.lineOverride == null ? index + 1 : this.lineOverride
   }
 
-  push(node) {
-    this.stack[this.stack.length - 1].body.push(node)
+  push(node: LogicNode): void {
+    this.top().body.push(node)
   }
 
-  pushNarrative(serials, line) {
+  pushNarrative(serials: number[], line: number): void {
     if (!serials.length) return
     this.push({ op: 'nar', line, endLine: line, serials })
   }
 
-  top() {
-    return this.stack[this.stack.length - 1]
+  top(): BlockFrame {
+    return this.stack[this.stack.length - 1] ?? { type: 'root', body: this.root.body }
   }
 
-  noteUnknown(name) {
+  noteUnknown(name: string): void {
     this.unknownNames.set(name, (this.unknownNames.get(name) || 0) + 1)
   }
 
-  parseCondition(text) {
+  parseCondition(text: string): ExprAst {
     const parsed = parseExpression(text, this.symbols)
     this.noteUnknownFrom(parsed)
     if (parsed.ast.op === 'opaque') this.stats.opaqueConditions++
     return parsed.ast
   }
 
-  noteUnknownFrom(parsed) {
+  noteUnknownFrom(parsed: ParseExpressionResult): void {
     for (const name of parsed.unknownNames || []) {
       if (String(name).startsWith('＠')) this.noteUnknown(name)
     }
   }
 
-  opaque(line, target, text) {
+  opaque(line: number, target: string, text: unknown): LogicNode {
     this.stats.opaqueStatements++
     return { op: 'opaque', line, target, reads: registerTokensIn(text), writes: [] }
   }
 
-  loopSourceText(lineIndex) {
+  loopSourceText(lineIndex: number): string {
     const brace = this.lines[lineIndex].indexOf('{')
     if (brace < 0) return ''
     const open = this.starts[lineIndex] + brace
@@ -447,16 +496,21 @@ class SceneParser {
     return close < 0 ? '' : this.cleaned.slice(open + 1, close)
   }
 
-  insertLoopBoundary(parentBody, node, lineIndex, extraBody = []) {
+  insertLoopBoundary(
+    parentBody: LogicBody,
+    node: LogicWhileNode,
+    lineIndex: number,
+    extraBody: LogicNode[] = [],
+  ): void {
     const bodyText = this.loopSourceText(lineIndex)
     const interactive = /\binput\.|mouse\.|script\.check_skip/i.test(bodyText)
     const animated = /front\.object|rotate_z_eve|\.wait_key|counter\[|@PSC_/i.test(bodyText)
     if (!interactive && !animated) return
-    const reads = new Set()
+    const reads = new Set<string>()
     exprRegisters(node.cond, reads)
-    collectNodeEffects([...node.body, ...extraBody], reads, new Set())
-    const writes = new Set()
-    collectNodeEffects([...node.body, ...extraBody], new Set(), writes)
+    collectNodeEffects([...node.body, ...extraBody], reads, new Set<string>())
+    const writes = new Set<string>()
+    collectNodeEffects([...node.body, ...extraBody], new Set<string>(), writes)
     const index = parentBody.indexOf(node)
     if (index < 0) return
     this.stats.opaqueStatements++
@@ -469,10 +523,10 @@ class SceneParser {
     })
   }
 
-  run() {
+  run(): SceneParseResult {
     for (let i = 0; i < this.lines.length; i++) {
-      const raw = this.lines[i]
-      let text = stripLineComment(raw).trim()
+      const raw = this.lines[i] ?? ''
+      const text = stripLineComment(raw).trim()
       if (!text) continue
       if (DIRECTIVE_RE.test(text)) continue
 
@@ -480,13 +534,14 @@ class SceneParser {
       if (CLOSE_ELSEIF_RE.test(text) || CLOSE_ELSE_RE.test(text)) {
         const ifNode = this.top()
         if (ifNode.type === 'if') {
+          const node = ifNode.node as LogicIfNode
           const isElseIf = CLOSE_ELSEIF_RE.test(text)
           if (isElseIf) {
             const open = text.indexOf('(', text.indexOf('IF'))
             const close = findMatching(text, open, '(', ')')
             const cond = close >= 0 ? text.slice(open + 1, close) : ''
-            const body = []
-            ifNode.node.arms.push({ line: this.lineOf(i), cond: this.parseCondition(cond), body })
+            const body: LogicBody = []
+            node.arms.push({ line: this.lineOf(i), cond: this.parseCondition(cond), body })
             ifNode.body = body
             const after = close >= 0 ? text.slice(close + 1).trim() : ''
             if (after.startsWith('{') && after.includes('}')) {
@@ -494,8 +549,8 @@ class SceneParser {
               body.push(...this.parseInlineNodes(inner, this.lineOf(i)))
             }
           } else {
-            const body = []
-            ifNode.node.elseBody = body
+            const body: LogicBody = []
+            node.elseBody = body
             ifNode.body = body
             const after = text.replace(/^\s*\}\s*ELSE\s*/i, '').trim()
             if (after.startsWith('{') && after.includes('}')) {
@@ -509,17 +564,18 @@ class SceneParser {
 
       if (ELSE_RE.test(text)) {
         const top = this.top()
-        let target = top.type === 'if' ? top : null
+        let target: BlockFrame | null = top.type === 'if' ? top : null
         if (!target) {
           const body = top.body
           const last = body[body.length - 1]
           if (last && last.op === 'if' && last.elseBody == null) {
-            target = { type: 'if', node: last, body: last.arms[0].body }
+            target = { type: 'if', node: last, body: last.arms?.[0]?.body ?? [] }
           }
         }
         if (target) {
-          const body = []
-          target.node.elseBody = body
+          const node = target.node as LogicIfNode
+          const body: LogicBody = []
+          node.elseBody = body
           const after = text.replace(/^\s*ELSE\s*/i, '').trim()
           if (after.startsWith('{') && after.includes('}')) {
             const inner = after.slice(1, after.lastIndexOf('}')).trim()
@@ -537,17 +593,18 @@ class SceneParser {
         const close = findMatching(text, open, '(', ')')
         const cond = close >= 0 ? text.slice(open + 1, close) : ''
         const top = this.top()
-        let target = top.type === 'if' ? top : null
+        let target: BlockFrame | null = top.type === 'if' ? top : null
         if (!target) {
           const body = top.body
           const last = body[body.length - 1]
           if (last && last.op === 'if') {
-            target = { type: 'if', node: last, body: last.arms[0].body }
+            target = { type: 'if', node: last, body: last.arms?.[0]?.body ?? [] }
           }
         }
         if (target) {
-          const body = []
-          target.node.arms.push({ line: this.lineOf(i), cond: this.parseCondition(cond), body })
+          const node = target.node as LogicIfNode
+          const body: LogicBody = []
+          node.arms.push({ line: this.lineOf(i), cond: this.parseCondition(cond), body })
           const after = close >= 0 ? text.slice(close + 1).trim() : ''
           if (after.startsWith('{') && after.includes('}')) {
             const inner = after.slice(1, after.lastIndexOf('}')).trim()
@@ -562,18 +619,18 @@ class SceneParser {
 
       const ifMatch = text.match(IF_RE)
       if (ifMatch) {
-        const open = text.indexOf('(', ifMatch.index)
+        const open = text.indexOf('(', ifMatch.index ?? 0)
         const close = findMatching(text, open, '(', ')')
         const condText = close >= 0 ? text.slice(open + 1, close) : ''
         const isNameVariant = ifMatch[1] === '@@'
-        const arm = {
+        const arm: LogicArm = {
           line: this.lineOf(i),
           cond: isNameVariant
             ? { op: 'opaque', code: 'name-variant' }
             : this.parseCondition(condText),
           body: [],
         }
-        const node = { op: 'if', line: this.lineOf(i), arms: [arm], elseBody: null }
+        const node: LogicIfNode = { op: 'if', line: this.lineOf(i), arms: [arm], elseBody: null }
         this.stats.rawIfs++
         this.push(node)
         const after = close >= 0 ? text.slice(close + 1).trim() : ''
@@ -618,15 +675,18 @@ class SceneParser {
         const inner = close >= 0 ? text.slice(open + 1, close) : ''
         const args = splitTopLevel(inner, this.starts, this.starts[i] + open + 1).map((arg) => arg.text)
         const init = args[0] ? this.parseAssignment(args[0], this.lineOf(i)) : null
-        const cond = args[1] ? this.parseCondition(args[1]) : { op: 'opaque', code: 'unparsed-tail' }
+        const cond: ExprAst = args[1]
+          ? this.parseCondition(args[1])
+          : { op: 'opaque', code: 'unparsed-tail' }
         const step = args[2] ? this.parseAssignment(args[2], this.lineOf(i)) : null
         this.stats.forLoops++
         if (init?.node) this.push(init.node)
         const parentBody = this.top().body
-        const node = { op: 'while', line: this.lineOf(i), cond, body: [] }
+        const node: LogicWhileNode = { op: 'while', line: this.lineOf(i), cond, body: [] }
         this.push(node)
-        const stepNodes = step?.node ? [step.node] : []
-        const appendStep = step?.node ? () => node.body.push(step.node) : null
+        const stepNode = step?.node ?? null
+        const stepNodes: LogicNode[] = stepNode ? [stepNode] : []
+        const appendStep = stepNode ? () => node.body.push(stepNode) : null
         const after = close >= 0 ? text.slice(close + 1).trim() : ''
         if (after.startsWith('{')) {
           const inline = after.slice(1)
@@ -664,14 +724,14 @@ class SceneParser {
         const open = text.indexOf('(')
         const close = findMatching(text, open, '(', ')')
         const exprText = close >= 0 ? text.slice(open + 1, close) : ''
-        const node = {
+        const node: LogicSwitchNode = {
           op: 'switch',
           line: this.lineOf(i),
           expr: this.parseCondition(exprText),
           cases: [],
         }
         this.push(node)
-        this.stack.push({ type: 'switch', node, body: null })
+        this.stack.push({ type: 'switch', node, body: [] })
         continue
       }
 
@@ -680,7 +740,7 @@ class SceneParser {
         const close = findMatching(text, open, '(', ')')
         const condText = close >= 0 ? text.slice(open + 1, close) : ''
         const parentBody = this.top().body
-        const node = {
+        const node: LogicWhileNode = {
           op: 'while',
           line: this.lineOf(i),
           cond: this.parseCondition(condText),
@@ -705,16 +765,17 @@ class SceneParser {
 
       if (CASE_RE.test(text) && this.top().type === 'switch') {
         const match = text.match(CASE_RE)
-        const switchNode = this.top().node
-        const values = []
-        if (match[1].toUpperCase() !== 'DEFAULT' && match[2] != null) {
+        if (!match) continue
+        const switchNode = this.top().node as LogicSwitchNode
+        const values: ExprAst[] = []
+        if ((match[1] ?? '').toUpperCase() !== 'DEFAULT' && match[2] != null) {
           for (const part of match[2].split(',')) {
             const parsed = parseExpression(part.trim(), this.symbols)
             this.noteUnknownFrom(parsed)
             values.push(parsed.ast)
           }
         }
-        const body = []
+        const body: LogicBody = []
         switchNode.cases.push({ line: this.lineOf(i), values, body })
         this.top().body = body
         const rest = text.slice(match[0].length).trim()
@@ -732,7 +793,7 @@ class SceneParser {
         }
         if (this.stack.length > 1) {
           const frame = this.stack.pop()
-          if (typeof frame.onClose === 'function') frame.onClose()
+          if (frame && typeof frame.onClose === 'function') frame.onClose()
         }
         continue
       }
@@ -748,10 +809,15 @@ class SceneParser {
       const jump = text.match(JUMP_RE) || text.match(FARCALL_RE)
       if (jump) {
         const isFar = /^FARCALL/i.test(text)
-        const node = { op: isFar ? 'farcall' : 'jump', line: this.lineOf(i), scene: jump[1].padStart(4, '0') }
-        node.z = jump[2] != null ? Number(jump[2]) : 0
+        const node: LogicNode = {
+          op: isFar ? 'farcall' : 'jump',
+          line: this.lineOf(i),
+          scene: (jump[1] ?? '').padStart(4, '0'),
+          z: jump[2] != null ? Number(jump[2]) : 0,
+        }
         this.push(node)
-        if (isFar && node.scene === '9999') this.push({ op: 'cue', line: this.lineOf(i), cue: 'credits' })
+        if (isFar && node.op === 'farcall' && node.scene === '9999')
+          this.push({ op: 'cue', line: this.lineOf(i), cue: 'credits' })
         continue
       }
       if (JUMP_ANY_RE.test(text) || FARCALL_ANY_RE.test(text)) {
@@ -799,7 +865,7 @@ class SceneParser {
     return { body: this.root.body, menus: this.menus, stats: this.stats }
   }
 
-  nextCodeIndex(start) {
+  nextCodeIndex(start: number): number {
     for (let i = start; i < this.lines.length; i++) {
       const text = stripLineComment(this.lines[i]).trim()
       if (text) return i
@@ -807,12 +873,12 @@ class SceneParser {
     return -1
   }
 
-  nextCodeLine(start) {
+  nextCodeLine(start: number): string | null {
     const index = this.nextCodeIndex(start)
     return index < 0 ? null : stripLineComment(this.lines[index]).trim()
   }
 
-  parseInlineNodes(inner, line, depth = this.depth) {
+  parseInlineNodes(inner: string, line: number, depth = this.depth): LogicBody {
     const sub = new SceneParser(inner, {
       file: this.file,
       symbols: this.symbols,
@@ -830,18 +896,18 @@ class SceneParser {
     return result.body
   }
 
-  appendInline(inner, line) {
+  appendInline(inner: string, line: number): void {
     if (!inner) return
     for (const node of this.parseInlineNodes(inner, line)) this.push(node)
   }
 
-  mergeStats(stats) {
+  mergeStats(stats: ParserStats): void {
     for (const key of Object.keys(this.stats)) {
       if (typeof stats[key] === 'number') this.stats[key] += stats[key]
     }
   }
 
-  tryParseMenu(start) {
+  tryParseMenu(start: number): { endLine: number } | null {
     const line = this.lines[start]
     const match = line.match(MENU_RE)
     if (!match) return null
@@ -852,12 +918,12 @@ class SceneParser {
     const endLine = lineAt(this.starts, closeIndex)
     const body = this.cleaned.slice(openIndex + 1, closeIndex)
     const args = splitTopLevel(body, this.starts, openIndex + 1)
-    const choices = args.map((arg, index) => {
+    const choices: ParsedMenuChoice[] = args.map((arg, index) => {
       const mesSel = arg.text.match(/@mes_sel\s*\(\s*(\d+)/)
       const mesStr = mesSel ? null : arg.text.match(/@mes_str\s*\(\s*(\d+)/)
       const serialMatch = mesSel || mesStr
       let serial = serialMatch ? normalizeSerial(serialMatch[1]) : null
-      let evidence = serial != null ? 'literal' : null
+      let evidence: 'literal' | 'variable' | null = serial != null ? 'literal' : null
       if (serial == null) {
         const ref = lookupRegister(arg.text.replace(/\s+/g, ''), this.symbols)
         if (ref && (ref.scope === 'S' || ref.scope === 'K')) {
@@ -878,11 +944,11 @@ class SceneParser {
       }
     })
     const register = lookupRegister(match[1], this.symbols)
-    const node = {
+    const node: LogicMenuNode = {
       op: 'menu',
       line: this.lineOf(start),
       endLine,
-      kind: match[2],
+      kind: match[2] ?? 'SEL',
       var:
         register && register.scope !== 'S' && register.scope !== 'K'
           ? { scope: register.scope, slot: register.slot }
@@ -909,7 +975,7 @@ class SceneParser {
     return { endLine }
   }
 
-  parseAssignment(text, line) {
+  parseAssignment(text: string, line: number): { matched: boolean; node: LogicNode | null } {
     const assignment = assignmentOperator(text)
     if (!assignment) return { matched: false, node: null }
     const lhs = text.slice(0, assignment.index).trim()
@@ -951,19 +1017,28 @@ class SceneParser {
       // The tuple contract only has =, += and -=. Preserve *=, /= and %= by
       // lowering them to an explicit binary expression under `=`.
       op = '='
-      expr = { op: assignment.op.slice(0, 1), left: { op: 'reg', scope: register.scope, slot: register.slot }, right: parsed.ast }
+      expr = {
+        op: assignment.op.slice(0, 1) as BinaryOperator,
+        left: { op: 'reg', scope: register.scope, slot: register.slot },
+        right: parsed.ast,
+      }
     }
     return { matched: true, node: { op: 'assign', line, reg: register, assignOp: op, expr } }
   }
 
-  parseSimple(text, line) {
+  parseSimple(text: string, line: number): void {
     const jump = text.match(JUMP_RE) || text.match(FARCALL_RE)
     if (jump) {
       const isFar = /^FARCALL/i.test(text)
-      const node = { op: isFar ? 'farcall' : 'jump', line, scene: jump[1].padStart(4, '0') }
-      node.z = jump[2] != null ? Number(jump[2]) : 0
+      const node: LogicNode = {
+        op: isFar ? 'farcall' : 'jump',
+        line,
+        scene: (jump[1] ?? '').padStart(4, '0'),
+        z: jump[2] != null ? Number(jump[2]) : 0,
+      }
       this.push(node)
-      if (isFar && node.scene === '9999') this.push({ op: 'cue', line, cue: 'credits' })
+      if (isFar && node.op === 'farcall' && node.scene === '9999')
+        this.push({ op: 'cue', line, cue: 'credits' })
       return
     }
     if (JUMP_ANY_RE.test(text) || FARCALL_ANY_RE.test(text)) {
@@ -1062,7 +1137,7 @@ class SceneParser {
     this.stats.droppedPresentation++
   }
 
-  expandMacro(name, argsText, line) {
+  expandMacro(name: string, argsText: string | null, line: number): void {
     // Achievement and Fuko-master macros are observable events in their own
     // right. Keep the event statement and also expand the body so its guards,
     // counters and scene calls are not silently lost.
@@ -1120,7 +1195,15 @@ class SceneParser {
   }
 }
 
-export function parseSceneIr(source, file, { symbols, macros, serialByRegister }) {
+export function parseSceneIr(
+  source: string,
+  file: string,
+  {
+    symbols,
+    macros,
+    serialByRegister,
+  }: { symbols: SymbolTable; macros: MacroResolver; serialByRegister?: Map<string, number> },
+): ParsedScene {
   const parser = new SceneParser(source, { file, symbols, macros, serialByRegister })
   const result = parser.run()
   return {

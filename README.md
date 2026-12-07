@@ -10,7 +10,7 @@ Requires Node `^22.18.0` or `>=24.0.0` and pnpm 12 (pinned in `package.json`).
 pnpm install --frozen-lockfile
 pnpm dev                # development server
 pnpm build              # production build
-pnpm check              # validate data, chart geometry, lint and build
+pnpm check              # validate data, chart geometry, typecheck scripts, lint and build
 pnpm check:http         # SSR and redirects in the local Workers runtime
 pnpm check:browser      # Playwright reader flows
 pnpm check:chart        # rendered chart geometry and minimap

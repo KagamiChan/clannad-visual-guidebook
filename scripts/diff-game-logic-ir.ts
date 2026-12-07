@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Structural diff for two committed game-logic IR snapshots (schemaVersion 1).
 //
-//   node scripts/diff-game-logic-ir.mjs <baseline.json> <candidate.json> [--json <outPath>]
+//   node scripts/diff-game-logic-ir.ts <baseline.json> <candidate.json> [--json <outPath>]
 //
 // Exit codes:
 //   0  structurally identical
@@ -15,13 +15,26 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { normalizeIrScene, renderExpr } from './siglus/ir-model.mjs'
-import { validateIrAgainstSchema } from './siglus/schema-validate.mjs'
+import { normalizeIrScene, renderExpr } from './siglus/ir-model.ts'
+import { validateIrAgainstSchema } from './siglus/schema-validate.ts'
+import type {
+  DiffCounts,
+  DiffItem,
+  DiffOutcome,
+  DiffSection,
+  DiffSectionName,
+  DiffSummary,
+  IrDiff,
+  RawIrArm,
+  RawIrBody,
+  RawIrCase,
+  RawIrDocument,
+} from './siglus/types.ts'
 
 function usage() {
   return [
     'Usage:',
-    '  node scripts/diff-game-logic-ir.mjs <baseline.json> <candidate.json> [--json <outPath>]',
+    '  node scripts/diff-game-logic-ir.ts <baseline.json> <candidate.json> [--json <outPath>]',
     '',
     'Exit codes:',
     '  0  structurally identical',
@@ -30,24 +43,34 @@ function usage() {
   ].join('\n')
 }
 
-function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
+function readJson(file: string): RawIrDocument {
+  return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) as RawIrDocument
 }
 
-function sha256(file) {
+function sha256(file: string): string {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 }
 
-export function collect(ir) {
-  const scenes = new Map()
-  const menus = new Map()
-  const guards = new Map()
-  const assignments = new Map()
-  const gotos = new Map()
-  const whiles = new Map()
-  const terminals = new Map()
-  const narratives = new Map()
-  const backgrounds = new Map()
+export function collect(ir: RawIrDocument): {
+  scenes: Map<string, Record<string, unknown>>
+  menus: Map<string, Record<string, unknown>>
+  guards: Map<string, Record<string, unknown>>
+  assignments: Map<string, Record<string, unknown>>
+  gotos: Map<string, Record<string, unknown>>
+  whiles: Map<string, Record<string, unknown>>
+  terminals: Map<string, Record<string, unknown>>
+  narratives: Map<string, Record<string, unknown>>
+  backgrounds: Map<string, Record<string, unknown>>
+} {
+  const scenes = new Map<string, Record<string, unknown>>()
+  const menus = new Map<string, Record<string, unknown>>()
+  const guards = new Map<string, Record<string, unknown>>()
+  const assignments = new Map<string, Record<string, unknown>>()
+  const gotos = new Map<string, Record<string, unknown>>()
+  const whiles = new Map<string, Record<string, unknown>>()
+  const terminals = new Map<string, Record<string, unknown>>()
+  const narratives = new Map<string, Record<string, unknown>>()
+  const backgrounds = new Map<string, Record<string, unknown>>()
 
   for (const menu of ir.menus || []) {
     const scene = normalizeIrScene(menu.scene)
@@ -66,13 +89,13 @@ export function collect(ir) {
     const digest = crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 16)
     scenes.set(scene, { scene, statements: body.length, digest })
 
-    const walk = (statements, prefix) => {
+    const walk = (statements: RawIrBody, prefix: string): void => {
       statements.forEach((statement, index) => {
         const path = prefix ? `${prefix}.${index}` : String(index)
         const kind = statement[0]
         const line = statement[1]
         if (kind === 'if') {
-          statement[2].forEach((arm, armIndex) => {
+          ;(statement[2] as RawIrArm[]).forEach((arm: RawIrArm, armIndex: number) => {
             guards.set(`${scene}:${path}:arm:${armIndex}`, {
               scene,
               line,
@@ -89,7 +112,7 @@ export function collect(ir) {
             arm: 'discriminant',
             condition: renderExpr(statement[2]),
           })
-          statement[3].forEach((arm, armIndex) => {
+          ;(statement[3] as RawIrCase[]).forEach((arm, armIndex: number) => {
             guards.set(`${scene}:${path}:case:${armIndex}`, {
               scene,
               line,
@@ -153,14 +176,18 @@ export function collect(ir) {
   return { scenes, menus, guards, assignments, gotos, whiles, terminals, narratives, backgrounds }
 }
 
-function diffKind(a, b, describe = (value) => value) {
-  const added = []
-  const removed = []
-  const changed = []
+function diffKind<T extends Record<string, unknown>>(
+  a: Map<string, T>,
+  b: Map<string, T>,
+  describe: (value: T) => Record<string, unknown> = (value) => value,
+): DiffSection {
+  const added: DiffItem[] = []
+  const removed: DiffItem[] = []
+  const changed: DiffSection['changed'] = []
   for (const [key, value] of b) {
     if (!a.has(key)) added.push({ key, ...describe(value) })
     else if (JSON.stringify(a.get(key)) !== JSON.stringify(value)) {
-      changed.push({ key, before: describe(a.get(key)), after: describe(value) })
+      changed.push({ key, before: describe(a.get(key) as T), after: describe(value) })
     }
   }
   for (const [key, value] of a) {
@@ -169,7 +196,7 @@ function diffKind(a, b, describe = (value) => value) {
   return { added, removed, changed }
 }
 
-export function compareIr(baseline, candidate) {
+export function compareIr(baseline: RawIrDocument, candidate: RawIrDocument): IrDiff {
   const a = collect(baseline)
   const b = collect(candidate)
   return {
@@ -185,13 +212,23 @@ export function compareIr(baseline, candidate) {
   }
 }
 
-const SECTIONS = ['scenes', 'menus', 'guards', 'assignments', 'gotos', 'whiles', 'terminals', 'narratives', 'backgrounds']
+const SECTIONS = [
+  'scenes',
+  'menus',
+  'guards',
+  'assignments',
+  'gotos',
+  'whiles',
+  'terminals',
+  'narratives',
+  'backgrounds',
+] as const satisfies readonly DiffSectionName[]
 
-export function summarize(diff) {
+export function summarize(diff: IrDiff): DiffSummary {
   let total = 0
-  const summary = {}
+  const summary = {} as DiffSummary
   for (const section of SECTIONS) {
-    const counts = {
+    const counts: DiffCounts = {
       added: diff[section].added.length,
       removed: diff[section].removed.length,
       changed: diff[section].changed.length,
@@ -203,7 +240,7 @@ export function summarize(diff) {
   return summary
 }
 
-export function diffIrFiles(baselinePath, candidatePath) {
+export function diffIrFiles(baselinePath: string, candidatePath: string): DiffOutcome {
   const baseline = readJson(baselinePath)
   const candidate = readJson(candidatePath)
   for (const [label, ir] of [
@@ -237,9 +274,13 @@ export function diffIrFiles(baselinePath, candidatePath) {
   }
 }
 
-export function runCli(argv) {
-  const args = []
-  const options = { json: null, help: false, error: null }
+export function runCli(argv: string[]): number {
+  const args: string[] = []
+  const options: { json: string | null; help: boolean; error: string | null } = {
+    json: null,
+    help: false,
+    error: null,
+  }
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index]
     if (arg === '--help' || arg === '-h') options.help = true
@@ -274,10 +315,10 @@ export function runCli(argv) {
   try {
     result = diffIrFiles(args[0], args[1])
   } catch (error) {
-    console.error(`cannot read IR: ${error.message}`)
+    console.error(`cannot read IR: ${error instanceof Error ? error.message : String(error)}`)
     return 2
   }
-  if (result.error) {
+  if ('error' in result) {
     console.error(result.error)
     return 2
   }
@@ -301,7 +342,7 @@ export function runCli(argv) {
       fs.writeFileSync(target, `${JSON.stringify(report, null, 2)}\n`)
       console.log(`report: ${target}`)
     } catch (error) {
-      console.error(`cannot write report: ${error.message}`)
+      console.error(`cannot write report: ${error instanceof Error ? error.message : String(error)}`)
       return 2
     }
   }

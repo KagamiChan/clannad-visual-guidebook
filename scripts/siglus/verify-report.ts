@@ -5,12 +5,27 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { buildInitialDomains, buildIrScenes, normalizeIrScene, normalizeSerial } from './ir-model.mjs'
-import { prepareModel, runChecks } from './verify.mjs'
-import { runIrChecks } from './ir-checks.mjs'
-import { CONDITION_WITNESSES, OUTCOME_PILOT } from './witnesses.mjs'
+import { buildInitialDomains, buildIrScenes, normalizeIrScene, normalizeSerial } from './ir-model.ts'
+import { prepareModel, runChecks } from './verify.ts'
+import { runIrChecks } from './ir-checks.ts'
+import { CONDITION_WITNESSES, OUTCOME_PILOT } from './witnesses.ts'
+import type {
+  BuildReportInput,
+  BuildReportResult,
+  Coverage,
+  Finding,
+  GuideMenu,
+  GuideModel,
+  GuidePage,
+  GuideSection,
+  IndexedIrDocument,
+  JsonValue,
+  ReportFinding,
+  ReportSummary,
+  Rule,
+} from './types.ts'
 
-export const RULES = [
+export const RULES: Rule[] = [
   'MENU_BIJECTION',
   'UNREACHABLE_EDGE',
   'MISSING_GUIDE_EDGE',
@@ -21,12 +36,12 @@ export const RULES = [
 
 export const LEVELS = ['ERROR', 'WARN', 'EVIDENCE_GAP', 'INFO']
 
-function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
+function readJson<T = unknown>(file: string): T {
+  return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) as T
 }
 
-function walkJson(dir) {
-  const files = []
+function walkJson(dir: string): string[] {
+  const files: string[] = []
   if (!fs.existsSync(dir)) return files
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name)
@@ -36,27 +51,27 @@ function walkJson(dir) {
   return files
 }
 
-function loadGuide(dataRoot) {
+function loadGuide(dataRoot: string): { pages: GuidePage[]; sections: GuideSection[] } {
   const pagesDir = path.join(dataRoot, 'menus', 'pages')
   if (!fs.existsSync(pagesDir)) throw new Error(`guide menu pages are not readable: ${pagesDir}`)
   const pages = fs
     .readdirSync(pagesDir)
     .filter((name) => name.endsWith('.json'))
-    .map((name) => readJson(path.join(pagesDir, name)))
+    .map((name) => readJson<GuidePage>(path.join(pagesDir, name)))
     .sort((a, b) => a.page - b.page)
   const sectionsDir = path.join(dataRoot, 'sections')
   if (!fs.existsSync(sectionsDir)) throw new Error(`guide sections are not readable: ${sectionsDir}`)
   const sections = walkJson(sectionsDir)
-    .map(readJson)
+    .map((file) => readJson<GuideSection>(file))
     .sort((a, b) => String(a.sectionId).localeCompare(String(b.sectionId)))
   return { pages, sections }
 }
 
-function fileSha256(file) {
+function fileSha256(file: string): string {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 }
 
-function sectionForMenu(model, menu) {
+function sectionForMenu(model: GuideModel, menu: GuideMenu): string | null {
   if (menu.sectionId) return menu.sectionId
   const parent = menu.parentId ? model.nodeById.get(menu.parentId) : null
   return parent?.sectionId || null
@@ -64,13 +79,17 @@ function sectionForMenu(model, menu) {
 
 // ---- Rule 1 coverage (exact guide menu -> IR menu bijection) --------------
 
-function guideMenuSerials(menu) {
+function guideMenuSerials(menu: GuideMenu): Array<string | null> {
   return [...(menu.choices || [])]
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
     .map((choice) => (choice.serial == null ? null : normalizeSerial(choice.serial)))
 }
 
-function computeCoverage(model, ir, sectionFilter) {
+function computeCoverage(
+  model: GuideModel,
+  ir: IndexedIrDocument,
+  sectionFilter: Set<string> | null,
+): Coverage {
   const liveMenus = model.liveMenus.filter((menu) => {
     if (!sectionFilter) return true
     const sectionId = sectionForMenu(model, menu)
@@ -98,7 +117,7 @@ function computeCoverage(model, ir, sectionFilter) {
       nodeId: menu.parentId || null,
       menuId: menu.id,
       scene: menu.sceneKey,
-      line: menu.menuLine,
+      line: menu.menuLine ?? 0,
       reason,
       guideSerials,
       irSerials: irMenus.length ? irMenus[0].serials : null,
@@ -110,7 +129,7 @@ function computeCoverage(model, ir, sectionFilter) {
 
 // ---- Finding taxonomy -----------------------------------------------------
 
-function startsWithAny(code, prefixes) {
+function startsWithAny(code: string, prefixes: string[]): boolean {
   return prefixes.some((prefix) => code.startsWith(prefix))
 }
 
@@ -171,7 +190,7 @@ const CONDITION_CODES = new Set([
   'INCLUDES_SKIPPED_OPPOSITE_ARM',
 ])
 
-function ruleFor(code, detail) {
+function ruleFor(code: string, detail: Finding): Rule {
   if (MENU_CODES.has(code)) return 'MENU_BIJECTION'
   if (ENDING_MERGE_CODES.has(code)) return 'INCOMPATIBLE_ENDING_MERGE'
   if (code === 'POTENTIAL_DUPLICATE_ENDING') return 'POTENTIAL_DUPLICATE_ENDING'
@@ -204,7 +223,7 @@ function ruleFor(code, detail) {
   return 'MISSING_GUIDE_EDGE'
 }
 
-const MESSAGES = {
+const MESSAGES: Record<string, string> = {
   MENU_BIJECTION_MISMATCH: 'guided live menu does not match the IR menu serial list',
   MENU_CHOICE_COUNT_MISMATCH: 'guide choice count differs from the IR menu serial list',
   MENU_CHOICE_SERIAL_MISSING: 'guide choice serial is absent from the IR menu',
@@ -269,7 +288,7 @@ const MESSAGES = {
   INCLUDES_SKIPPED_OPPOSITE_ARM: 'every includesSkipped bypass reaches the opposite choice arm',
 }
 
-function messageFor(code, detail) {
+function messageFor(code: string, detail: Finding): string {
   const base = MESSAGES[code] || code.toLowerCase().replaceAll('_', ' ')
   const reason = detail.reason ? ` (${detail.reason})` : ''
   return `${base}${reason}`
@@ -277,7 +296,7 @@ function messageFor(code, detail) {
 
 const GUIDE_NODE = /^p[0-9]+_box_[0-9]+_[0-9]+$/
 
-function nodeIdFor(detail, model) {
+function nodeIdFor(detail: Finding, model: GuideModel): string | null {
   if (detail.nodeId) return detail.nodeId
   if (typeof detail.from === 'string' && GUIDE_NODE.test(detail.from)) return detail.from
   if (typeof detail.choiceNode === 'string' && GUIDE_NODE.test(detail.choiceNode)) return detail.choiceNode
@@ -287,13 +306,16 @@ function nodeIdFor(detail, model) {
     if (menu?.parentId) return menu.parentId
   }
   if (detail.parentId) return detail.parentId
-  if (Array.isArray(detail.to) && detail.to.length === 1) return detail.to[0]
+  if (Array.isArray(detail.to) && detail.to.length === 1) return detail.to[0] ?? null
   if (typeof detail.to === 'string' && GUIDE_NODE.test(detail.to)) return detail.to
-  if (Array.isArray(detail.nodes) && detail.nodes.length === 1) return detail.nodes[0]
+  if (Array.isArray(detail.nodes) && detail.nodes.length === 1) {
+    const nodeId = detail.nodes[0]
+    return typeof nodeId === 'string' ? nodeId : null
+  }
   return null
 }
 
-function sceneFor(detail, model) {
+function sceneFor(detail: Finding, model: GuideModel): string | null {
   const raw = detail.scene || detail.targetScene || detail.witness?.scene || null
   if (raw) return normalizeIrScene(raw)
   if (detail.menuId) {
@@ -303,21 +325,22 @@ function sceneFor(detail, model) {
   return null
 }
 
-function lineFor(detail) {
-  if (Number.isInteger(detail.line)) return detail.line
-  if (Number.isInteger(detail.menuLine)) return detail.menuLine
+function lineFor(detail: Finding): number | null {
+  if (typeof detail.line === 'number' && Number.isInteger(detail.line)) return detail.line
+  if (typeof detail.menuLine === 'number' && Number.isInteger(detail.menuLine)) return detail.menuLine
   return null
 }
 
-function sanitize(value, depth = 0) {
+function sanitize(value: unknown, depth = 0): JsonValue {
   if (depth > 8) return '[max-depth]'
-  if (value == null || typeof value === 'number' || typeof value === 'boolean') return value
+  if (value == null) return null
+  if (typeof value === 'number' || typeof value === 'boolean') return value
   if (typeof value === 'string') return value.length > 240 ? `${value.slice(0, 240)}...` : value
   if (Array.isArray(value)) return value.slice(0, 48).map((item) => sanitize(item, depth + 1))
   if (value instanceof Map) return sanitize([...value.entries()], depth + 1)
   if (value instanceof Set) return [...value].map((item) => sanitize(item, depth + 1))
   if (typeof value === 'object') {
-    const out = {}
+    const out: Record<string, JsonValue> = {}
     for (const [key, item] of Object.entries(value)) {
       if (key === 'sectionId' || key === 'level') continue
       out[key] = sanitize(item, depth + 1)
@@ -327,7 +350,7 @@ function sanitize(value, depth = 0) {
   return String(value)
 }
 
-function findingKey(finding) {
+function findingKey(finding: Finding): string {
   return JSON.stringify([
     finding.level,
     finding.code,
@@ -345,7 +368,11 @@ function findingKey(finding) {
   ])
 }
 
-function mergeFindings(legacy, extra, resolvedSuccessors = new Map()) {
+function mergeFindings(
+  legacy: Finding[],
+  extra: Finding[],
+  resolvedSuccessors = new Map<string, { complete: boolean; sites: string[] }>(),
+): Finding[] {
   const provenSuccessors = new Set(
     extra
       .filter((finding) => finding.level === 'ERROR' && finding.code === 'MISSING_FEASIBLE_SUCCESSOR')
@@ -354,7 +381,7 @@ function mergeFindings(legacy, extra, resolvedSuccessors = new Map()) {
   const delayedMenus = new Set(
     extra.filter((finding) => finding.code === 'DELAYED_DISPATCH_MODELED').map((finding) => finding.menuId),
   )
-  const stateResolved = (finding) => {
+  const stateResolved = (finding: Finding): boolean => {
     if (finding.level !== 'EVIDENCE_GAP') return false
     if (!['SUCCESSOR_FLAG_DEPENDENT', 'AMBIGUOUS_SUCCESSOR_MENUS', 'SUCCESSOR_NOT_DETERMINISTIC'].includes(finding.code)) {
       return false
@@ -389,7 +416,7 @@ function mergeFindings(legacy, extra, resolvedSuccessors = new Map()) {
   return merged
 }
 
-function shapeFinding(finding, model) {
+function shapeFinding(finding: Finding, model: GuideModel): ReportFinding {
   const rule = ruleFor(finding.code, finding)
   const nodeId = nodeIdFor(finding, model)
   const scene = sceneFor(finding, model)
@@ -402,12 +429,12 @@ function shapeFinding(finding, model) {
     scene: scene || null,
     line,
     message: messageFor(finding.code, finding),
-    witness: sanitize({ code: finding.code, ...finding }),
+    witness: sanitize({ ...finding, code: finding.code }),
   }
 }
 
-function addCoverageFindings(merged, coverage) {
-  const extras = []
+function addCoverageFindings(merged: Finding[], coverage: Coverage): Finding[] {
+  const extras: Finding[] = []
   for (const item of coverage.unmatched) {
     const hasError = merged.some(
       (finding) => finding.level === 'ERROR' && (finding.menuId === item.menuId || finding.nodeId === item.nodeId),
@@ -430,7 +457,7 @@ function addCoverageFindings(merged, coverage) {
   return [...merged, ...extras]
 }
 
-export function buildReport({ ir, irPath, dataRoot, section }) {
+export function buildReport({ ir, irPath, dataRoot, section }: BuildReportInput): BuildReportResult {
   const { pages, sections } = loadGuide(dataRoot)
   if (section && !sections.some((doc) => doc.sectionId === section)) {
     return { error: `unknown section: ${section}` }
@@ -457,8 +484,8 @@ export function buildReport({ ir, irPath, dataRoot, section }) {
   )
   const findings = merged.map((finding) => shapeFinding(finding, model))
   const counts = { error: 0, warn: 0, evidenceGap: 0, info: 0 }
-  const rules = Object.fromEntries(RULES.map((rule) => [rule, 0]))
-  const levels = Object.fromEntries(LEVELS.map((level) => [level, 0]))
+  const rules = Object.fromEntries(RULES.map((rule) => [rule, 0])) as ReportSummary['rules']
+  const levels = Object.fromEntries(LEVELS.map((level) => [level, 0])) as ReportSummary['levels']
   for (const finding of findings) {
     levels[finding.level]++
     if (finding.level === 'ERROR') counts.error++

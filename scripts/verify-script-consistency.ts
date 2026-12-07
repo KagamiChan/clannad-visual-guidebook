@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Read-only, offline verifier for the CLANNAD guidebook <-> Formal Game Logic IR.
 //
-//   node scripts/verify-script-consistency.mjs [--ir data/provenance/game-logic-ir.json]
+//   node scripts/verify-script-consistency.ts [--ir data/provenance/game-logic-ir.json]
 //                                             [--section <sectionId>] [--json <outPath>] [--test]
 //
 // Exit codes (locked PR 2 contract):
@@ -17,22 +17,38 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { indexIr } from './siglus/ir-model.mjs'
-import { validateIrAgainstSchema } from './siglus/schema-validate.mjs'
-import { buildReport, RULES } from './siglus/verify-report.mjs'
-import { runIrVerifierSuite } from './siglus/ir-verifier-fixtures.mjs'
+import { indexIr } from './siglus/ir-model.ts'
+import { validateIrAgainstSchema } from './siglus/schema-validate.ts'
+import { buildReport, RULES } from './siglus/verify-report.ts'
+import { runIrVerifierSuite } from './siglus/ir-verifier-fixtures.ts'
+import type {
+  BuildReportResult,
+  FindingsReport,
+  RawIrDocument,
+  ReportSummary,
+  Rule,
+} from './siglus/types.ts'
+
+interface VerifierCliOptions {
+  ir: string | null
+  section: string | null
+  json: string | null
+  test: boolean
+  help: boolean
+  error: string | null
+}
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
 
-function readJson(file) {
+function readJson(file: string): unknown {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
 }
 
 function usage() {
   return [
     'Usage:',
-    '  node scripts/verify-script-consistency.mjs [--ir <file>] [--section <sectionId>] [--json <file>] [--test]',
+    '  node scripts/verify-script-consistency.ts [--ir <file>] [--section <sectionId>] [--json <file>] [--test]',
     '',
     'Exit codes:',
     '  0  0 ERROR findings',
@@ -41,8 +57,15 @@ function usage() {
   ].join('\n')
 }
 
-function parseArgs(argv) {
-  const options = { ir: null, section: null, json: null, test: false, help: false, error: null }
+function parseArgs(argv: string[]): VerifierCliOptions {
+  const options: VerifierCliOptions = {
+    ir: null,
+    section: null,
+    json: null,
+    test: false,
+    help: false,
+    error: null,
+  }
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index]
     const value = () => {
@@ -87,7 +110,12 @@ function parseArgs(argv) {
   return options
 }
 
-function printReport(report, summary, options, irPath) {
+function printReport(
+  report: FindingsReport,
+  summary: ReportSummary,
+  options: { json: string | null },
+  irPath: string,
+): void {
   const counts = report.counts
   const coverage = report.coverage
   console.log('Guide/IR consistency verifier (Phase 2 baseline report)')
@@ -108,11 +136,12 @@ function printReport(report, summary, options, irPath) {
     `findings: ${counts.error} ERROR, ${counts.warn} WARN, ${counts.evidenceGap} EVIDENCE_GAP, ${counts.info} INFO`,
   )
   console.log(
-    `rules: ${RULES.map((rule) => `${rule}=${summary.rules[rule] || 0}`).join(' ')}`,
+    `rules: ${RULES.map((rule) => `${rule}=${summary.rules[rule as Rule] || 0}`).join(' ')}`,
   )
-  const byCode = new Map()
+  const byCode = new Map<string, number>()
   for (const finding of report.findings) {
-    const code = finding.witness?.code || finding.rule
+    const witness = finding.witness as { code?: string } | null
+    const code: string = witness?.code || finding.rule
     byCode.set(code, (byCode.get(code) || 0) + 1)
   }
   const topCodes = [...byCode.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12)
@@ -138,17 +167,20 @@ function printReport(report, summary, options, irPath) {
   if (options.json) console.log(`report: ${options.json}`)
 }
 
-export function runReal(options, { dataRoot }) {
+export function runReal(
+  options: VerifierCliOptions,
+  { dataRoot }: { dataRoot: string },
+): number {
   const irPath = path.resolve(options.ir || path.join(dataRoot, 'provenance', 'game-logic-ir.json'))
   if (!fs.existsSync(irPath) || !fs.statSync(irPath).isFile()) {
     console.error(`IR snapshot is not readable: ${irPath}`)
     return 2
   }
-  let raw
+  let raw: unknown
   try {
     raw = readJson(irPath)
   } catch (error) {
-    console.error(`IR snapshot is not valid JSON: ${error.message}`)
+    console.error(`IR snapshot is not valid JSON: ${error instanceof Error ? error.message : String(error)}`)
     return 2
   }
   const schema = validateIrAgainstSchema(raw)
@@ -158,14 +190,14 @@ export function runReal(options, { dataRoot }) {
     if (schema.errors.length > 20) console.error(`  ... ${schema.errors.length - 20} more`)
     return 2
   }
-  let built
+  let built: BuildReportResult
   try {
-    built = buildReport({ ir: indexIr(raw), irPath, dataRoot, section: options.section })
+    built = buildReport({ ir: indexIr(raw as RawIrDocument), irPath, dataRoot, section: options.section })
   } catch (error) {
-    console.error(error.stack || error.message)
+    console.error(error instanceof Error ? error.stack || error.message : String(error))
     return 2
   }
-  if (built.error) {
+  if ('error' in built) {
     console.error(built.error)
     return 2
   }
@@ -176,7 +208,7 @@ export function runReal(options, { dataRoot }) {
       fs.mkdirSync(path.dirname(target), { recursive: true })
       fs.writeFileSync(target, `${JSON.stringify(report, null, 2)}\n`)
     } catch (error) {
-      console.error(`cannot write report: ${error.message}`)
+      console.error(`cannot write report: ${error instanceof Error ? error.message : String(error)}`)
       return 2
     }
   }
@@ -197,7 +229,10 @@ export function runTests() {
 
 // Testable CLI entry point. `dataRoot` lets the fixture suite run against a
 // synthetic guide without adding any extra production flag.
-export function runCli(argv, { dataRoot = path.join(ROOT, 'data') } = {}) {
+export function runCli(
+  argv: string[],
+  { dataRoot = path.join(ROOT, 'data') }: { dataRoot?: string } = {},
+): number {
   const options = parseArgs(argv)
   if (options.error || options.help) {
     if (options.error) console.error(options.error)

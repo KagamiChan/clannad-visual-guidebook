@@ -3,7 +3,7 @@
 Read-only baseline captured against the committed snapshot:
 
 ```bash
-node scripts/verify-script-consistency.mjs --json tmp/ir-consistency-report.json
+node scripts/verify-script-consistency.ts --json tmp/ir-consistency-report.json
 ```
 
 - IR: `data/provenance/game-logic-ir.json`, `schemaVersion` 1, build `6751983`
@@ -22,12 +22,12 @@ process exit code.
 | Rule | ERROR | WARN | EVIDENCE_GAP | INFO |
 | --- | ---: | ---: | ---: | ---: |
 | `MENU_BIJECTION` | 0 | 0 | 0 | 21 |
-| `UNREACHABLE_EDGE` | 0 | 0 | 58 | 0 |
-| `MISSING_GUIDE_EDGE` | 0 | 0 | 709 | 0 |
+| `UNREACHABLE_EDGE` | 0 | 0 | 79 | 0 |
+| `MISSING_GUIDE_EDGE` | 0 | 0 | 717 | 0 |
 | `INCOMPATIBLE_ENDING_MERGE` | 1 | 0 | 31 | 0 |
 | `POTENTIAL_DUPLICATE_ENDING` | 0 | 0 | 0 | 0 |
 | `CONDITION_REF` | 0 | 0 | 65 | 102 |
-| **Total** | **1** | **0** | **863** | **123** |
+| **Total** | **1** | **0** | **892** | **123** |
 
 ## The single baseline ERROR
 
@@ -47,9 +47,9 @@ zero errors, and remerging them is rejected by the mutation suite.
 | `SUCCESSOR_UNSUPPORTED_WITNESS` | 470 | The successor guard reads a register written before the anchored menu; the live IR has no save/route entry state to prove the incoming value. |
 | `SUCCESSOR_TRAVERSAL_INCOMPLETE` | 118 | The path crosses an `opaque` boundary, unresolved call continuation or traversal gap. |
 | `REF_DEPENDENCE_PARTIAL` | 99 | A condition card references a menu parent, so only a shared derived-register dependence can be proven, not a card-specific guard. |
-| `SUCCESSOR_NOT_DETERMINISTIC` | 71 | Some path-invariant branch terminates or retries before a unique next menu; the state-aware walker did not resolve it to one supported site. |
+| `SUCCESSOR_NOT_DETERMINISTIC` | 79 | Some path-invariant branch terminates or retries before a unique next menu; the state-aware walker did not resolve it to one supported site. |
+| `GUIDE_EDGE_FEASIBILITY_LIMIT` | 50 | Guarded feasibility hit the evidence budget, an unsupported external/call value, or an unframed return with an unknown caller. |
 | `REF_NO_DOWNSTREAM_GUARD` | 47 | The referenced choice value is never consulted by a later retained guard. |
-| `GUIDE_EDGE_FEASIBILITY_LIMIT` | 29 | Guarded feasibility hit the evidence budget or an unsupported external/call value. |
 | `GUIDE_EDGE_SCENE_END` | 25 | The IR reaches a scene end/title return before the guide edge target. |
 | `MERGED_RETRY_QUIT_ENDING_REVIEW` | 20 | Merged retry/return quits need a per-source ending boundary anchor. |
 | `ENDING_TERMINAL_UNPROVEN` | 11 | A merged terminal quit has no complete single-presentation anchored trace. |
@@ -64,6 +64,14 @@ was resolved from actual post-menu state (intervening assignments, F1089
 canonicalization and opaque boundaries) and initial register domains were keyed
 canonically. That removed unproven successor witnesses without manufacturing new
 ERRORs; preserving explicit JUMP entries removed 5 more.
+
+The current baseline is **892** evidence gaps: the previous 863 plus 29
+unframed-return uncertainties. An unframed Siglus `RETURN` has an unknown
+external caller, so it can neither distinguish two merged endings nor prove a
+guide edge infeasible. Those paths now stop with
+`unframed-return-caller-unknown` (`ENDING_TERMINAL_UNPROVEN` or
+`GUIDE_EDGE_FEASIBILITY_LIMIT`) instead of being treated as complete terminal
+evidence.
 
 ## What this baseline does not claim
 
@@ -84,7 +92,7 @@ ERRORs; preserving explicit JUMP entries removed 5 more.
 
 ## Phase 2 CI policy
 
-`scripts/check-verifier-baseline.mjs` removes any stale report, runs the
+`scripts/check-verifier-baseline.ts` removes any stale report, runs the
 verifier programmatically (so exceptions propagate), and requires:
 
 - exit `0` or `1` (never `2`),
@@ -92,6 +100,6 @@ verifier programmatically (so exceptions propagate), and requires:
 - `counts.error + counts.warn + counts.evidenceGap + counts.info === findings.length`,
 - exit `1` **iff** `counts.error > 0`.
 
-`node scripts/verify-script-consistency.mjs --test` remains a hard failure. Once
+`node scripts/verify-script-consistency.ts --test` remains a hard failure. Once
 PR 4 clears the one ERROR, the wrapper can be replaced by the plain verifier and
 the `0 ERROR` gate becomes active.

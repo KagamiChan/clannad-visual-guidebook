@@ -15,7 +15,7 @@ const viteBin = path.join(
   requireFromWeb(vitePackagePath).bin.vite,
 )
 
-function freePort() {
+function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const server = net.createServer()
     server.once('error', reject)
@@ -27,22 +27,22 @@ function freePort() {
   })
 }
 
-async function waitFor(baseUrl) {
-  let lastError
+async function waitFor(baseUrl: string): Promise<void> {
+  let lastError: Error = new Error('Local Worker preview did not start')
   for (let attempt = 0; attempt < 120; attempt += 1) {
     try {
       const response = await fetch(baseUrl + '/guide/public/apr-14', { redirect: 'follow' })
       if (response.ok) return
       lastError = new Error('HTTP ' + response.status)
     } catch (error) {
-      lastError = error
+      lastError = error instanceof Error ? error : new Error(String(error))
     }
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
   throw lastError ?? new Error('Local Worker preview did not start')
 }
 
-function stop(child) {
+function stop(child: import('node:child_process').ChildProcess | null | undefined): void {
   if (!child?.pid) return
   if (process.platform === 'win32') {
     spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' })
@@ -57,7 +57,7 @@ function stop(child) {
  * not run against the Vite dev server: SSR, cookies and the Worker entry are
  * part of what they verify.
  */
-export async function startLocalWorker() {
+export async function startLocalWorker(): Promise<{ baseUrl: string; stop: () => void }> {
   if (!fs.existsSync(path.join(webDir, 'dist/server/index.js'))) {
     throw new Error('Build the app first: pnpm build')
   }

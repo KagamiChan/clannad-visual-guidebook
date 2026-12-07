@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Automatic layout regression checks over the canonical 34-section tree.
 //
-//   node scripts/check-geometry.mjs
+//   node scripts/check-geometry.ts
 //
 // Verifies, for every section and every supported language:
 //   - every canonical card and flow edge is placed with finite coordinates
@@ -16,16 +16,25 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { computeLayout, measureCardHeight } from '../web/src/layout.ts'
+import type { CardContent, LayoutResult, PlacedNode } from '../web/src/layout.ts'
+import type { GraphNode, NeutralSection, Pt, Section } from '../web/src/types.ts'
 
 const ROOT = process.cwd()
 const LANGS = ['zh', 'en', 'ja']
-const problems = []
-const fail = (section, lang, kind, detail) => problems.push({ section, lang, kind, detail })
-const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
+const problems: Array<{ section: string; lang: string; kind: string; detail: string }> = []
+const fail = (section: string, lang: string, kind: string, detail: string): number =>
+  problems.push({ section, lang, kind, detail })
+const readJson = <T = unknown>(file: string): T =>
+  JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')) as T
 
-function sectionIds() {
+interface MenuOrder {
+  parentId: string
+  choices: Array<{ nodeId: string; index: number }>
+}
+
+function sectionIds(): string[] {
   const root = path.join(ROOT, 'data/sections')
-  const out = []
+  const out: string[] = []
   for (const route of fs.readdirSync(root)) {
     const dir = path.join(root, route)
     if (!fs.statSync(dir).isDirectory()) continue
@@ -38,15 +47,21 @@ function sectionIds() {
 
 // Live menus: the canonical card array is emitted in Steam choice order. The
 // verifier independently checks the rendered x positions against that order.
-const menuOrders = []
+const menuOrders: MenuOrder[] = []
 for (const file of fs.readdirSync(path.join(ROOT, 'data/menus/pages'))) {
   if (!file.endsWith('.json')) continue
-  const page = readJson('data/menus/pages/' + file)
+  const page = readJson<{
+    menus?: Array<{
+      role?: string
+      parentId: string
+      choices?: Array<{ nodeId?: string | null; index?: number; serial?: unknown }>
+    }>
+  }>('data/menus/pages/' + file)
   for (const menu of page.menus ?? []) {
     if (menu.role !== 'live-choice') continue
     const choices = (menu.choices ?? [])
       .filter((choice) => choice.nodeId && typeof choice.index === 'number')
-      .map((choice) => ({ nodeId: choice.nodeId, index: choice.index }))
+      .map((choice) => ({ nodeId: choice.nodeId as string, index: choice.index as number }))
     if (choices.length >= 2) menuOrders.push({ parentId: menu.parentId, choices })
   }
 }
@@ -54,7 +69,7 @@ for (const file of fs.readdirSync(path.join(ROOT, 'data/menus/pages'))) {
 let menuChecks = 0
 let menuPairs = 0
 
-function verifyMenuOrder(label, lang, layout) {
+function verifyMenuOrder(label: string, lang: string, layout: LayoutResult): void {
   for (const menu of menuOrders) {
     if (!layout.nodes[menu.parentId]) continue
     const cards = menu.choices.map((choice) => layout.nodes[choice.nodeId])
@@ -79,7 +94,7 @@ function verifyMenuOrder(label, lang, layout) {
   }
 }
 
-function intersectSegment(a, b, card) {
+function intersectSegment(a: Pt, b: Pt, card: PlacedNode): boolean {
   const left = Math.min(a.x, b.x)
   const right = Math.max(a.x, b.x)
   const top = Math.min(a.y, b.y)
@@ -93,8 +108,24 @@ function intersectSegment(a, b, card) {
   )
 }
 
-function segmentsOf(layout) {
-  const out = []
+function segmentsOf(layout: LayoutResult): Array<{
+  edge: string
+  from: string
+  to: string
+  orient: 'h' | 'v'
+  fixed: number
+  lo: number
+  hi: number
+}> {
+  const out: Array<{
+    edge: string
+    from: string
+    to: string
+    orient: 'h' | 'v'
+    fixed: number
+    lo: number
+    hi: number
+  }> = []
   for (const route of layout.edges) {
     for (let index = 1; index < route.points.length; index += 1) {
       const a = route.points[index - 1]
@@ -109,14 +140,21 @@ function segmentsOf(layout) {
   return out
 }
 
-function verify(label, lang, section, layout, contentOf) {
+function verify(
+  label: string,
+  lang: string,
+  section: Section,
+  layout: LayoutResult,
+  contentOf: (node: GraphNode) => CardContent,
+): void {
   const nodeIds = new Set(section.nodes.map((node) => node.id))
   const placed = Object.keys(layout.nodes)
   if (placed.length !== nodeIds.size) fail(label, lang, 'nodes', `expected ${nodeIds.size}, placed ${placed.length}`)
   for (const id of nodeIds) if (!layout.nodes[id]) fail(label, lang, 'nodes', `missing card ${id}`)
 
   for (const [id, card] of Object.entries(layout.nodes)) {
-    for (const key of ['x', 'y', 'width', 'height']) {
+    const finiteKeys = ['x', 'y', 'width', 'height'] as const
+    for (const key of finiteKeys) {
       if (!Number.isFinite(card[key])) fail(label, lang, 'finite', `${id}.${key} is not finite`)
     }
     if (card.x < -0.5 || card.y < -0.5) fail(label, lang, 'bounds', `${id} is outside the canvas`)
@@ -225,7 +263,7 @@ function verify(label, lang, section, layout, contentOf) {
     if (!list.includes(edge.from)) list.push(edge.from)
     parentsByNode.set(edge.to, list)
   }
-  const bySiblingGroup = new Map()
+  const bySiblingGroup = new Map<string, PlacedNode[]>()
   for (const card of cards) {
     if (card.label) continue
     const pars = [...(parentsByNode.get(card.id) ?? [])].sort().join(',')
@@ -247,7 +285,7 @@ function verify(label, lang, section, layout, contentOf) {
   // Root ranking: independent roots in one component are bottom-aligned by
   // their branch height. This prevents a second root from running as a
   // full-height parallel rail beside the main spine.
-  const components = new Map()
+  const components = new Map<number, PlacedNode[]>()
   for (const card of cards) {
     if (card.label) continue
     const list = components.get(card.component) ?? []
@@ -256,24 +294,25 @@ function verify(label, lang, section, layout, contentOf) {
   }
   for (const list of components.values()) {
     const ids = new Set(list.map((card) => card.id))
-    const children = new Map([...ids].map((id) => [id, []]))
-    const parents = new Map([...ids].map((id) => [id, []]))
+    const children = new Map<string, string[]>([...ids].map((id) => [id, [] as string[]]))
+    const parents = new Map<string, string[]>([...ids].map((id) => [id, [] as string[]]))
     for (const edge of section.edges) {
       if (!ids.has(edge.from) || !ids.has(edge.to)) continue
-      children.get(edge.from).push(edge.to)
-      parents.get(edge.to).push(edge.from)
+      children.get(edge.from)?.push(edge.to)
+      parents.get(edge.to)?.push(edge.from)
     }
-    const height = new Map()
-    const branchHeight = (id) => {
-      if (height.has(id)) return height.get(id)
-      const next = children.get(id)
+    const height = new Map<string, number>()
+    const branchHeight = (id: string): number => {
+      const cached = height.get(id)
+      if (cached != null) return cached
+      const next = children.get(id) ?? []
       const value = next.length ? 1 + Math.max(...next.map(branchHeight)) : 0
       height.set(id, value)
       return value
     }
     const maxLayer = Math.max(...list.map((card) => card.layer))
     for (const card of list) {
-      if (parents.get(card.id).length) continue
+      if ((parents.get(card.id) ?? []).length) continue
       const expected = maxLayer - branchHeight(card.id)
       if (card.layer !== expected)
         fail(
@@ -327,9 +366,10 @@ function verify(label, lang, section, layout, contentOf) {
   }
 }
 
-function cardContent(values) {
-  return (node) => {
-    const board = node.boardId ? node.boardLabel ?? '' : ''
+function cardContent(values: Record<string, string>): (node: GraphNode) => CardContent {
+  return (node: GraphNode) => {
+    const boardLabel = (node as GraphNode & { boardLabel?: string }).boardLabel
+    const board = node.boardId ? boardLabel ?? '' : ''
     const meta =
       values['ui.kinds.' + node.kind] ?? node.kind
     return {
@@ -351,8 +391,8 @@ function cardContent(values) {
   }
 }
 
-function localize(section, values) {
-  const get = (id, fallback = '') => values[id] ?? fallback
+function localize(section: NeutralSection, values: Record<string, string>): Section {
+  const get = (id: string, fallback = ''): string => values[id] ?? fallback
   const subgraphLabel = new Map(
     section.subgraphs.map((subgraph) => [subgraph.boardId, get(subgraph.labelId)]),
   )
@@ -386,12 +426,16 @@ function localize(section, values) {
 }
 
 const ids = sectionIds()
-const timings = []
+const timings: number[] = []
 for (const sectionId of ids) {
-  const neutral = readJson('data/sections/' + sectionId + '.json')
+  const neutral = readJson<NeutralSection>('data/sections/' + sectionId + '.json')
   for (const lang of LANGS) {
-    const values = readJson('data/locales/' + lang + '/sections/' + sectionId + '.json').values
-    const core = readJson('data/locales/' + lang + '/core.json').values
+    const values = readJson<{ values: Record<string, string> }>(
+      'data/locales/' + lang + '/sections/' + sectionId + '.json',
+    ).values
+    const core = readJson<{ values: Record<string, string> }>(
+      'data/locales/' + lang + '/core.json',
+    ).values
     const section = localize(neutral, { ...core, ...values })
     const contentOf = cardContent({ ...core, ...values })
     const label = sectionId + ' [' + lang + ']'
@@ -409,13 +453,13 @@ for (const sectionId of ids) {
 }
 
 const times = timings.sort((a, b) => a - b)
-const pct = (q) => times[Math.min(times.length - 1, Math.floor(times.length * q))] ?? 0
+const pct = (q: number): number => times[Math.min(times.length - 1, Math.floor(times.length * q))] ?? 0
 const summary = {
   sections: ids.length,
   languages: LANGS,
   runs: timings.length,
   problems: problems.length,
-  byKind: problems.reduce((map, problem) => {
+  byKind: problems.reduce<Record<string, number>>((map, problem) => {
     map[problem.kind] = (map[problem.kind] ?? 0) + 1
     return map
   }, {}),
