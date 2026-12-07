@@ -7261,10 +7261,10 @@
     {
       "sectionId": "kotomi/40",
       "nodeId": "p40_box_11_1",
-      "text": "19th: Sunohara plans to threaten Tomoyo",
+      "text": "Did you learn about Tomoyo’s student council plans on April 17 and stop Sunohara on April 19?",
       "sectionTitle": "April 20th~Kotomi",
       "routeLabel": "Kotomi Ichinose",
-      "haystack": "19th: sunohara plans to threaten tomoyo april 20th~kotomi kotomi ichinose condition have him stop it already 劝他放弃 let him go 不去管他"
+      "haystack": "did you learn about tomoyo’s student council plans on april 17 and stop sunohara on april 19? april 20th~kotomi kotomi ichinose"
     },
     {
       "sectionId": "kotomi/40",
@@ -7285,18 +7285,18 @@
     {
       "sectionId": "kotomi/40",
       "nodeId": "p40_box_12_2",
-      "text": "Have him stop it already",
+      "text": "Yes",
       "sectionTitle": "April 20th~Kotomi",
       "routeLabel": "Kotomi Ichinose",
-      "haystack": "have him stop it already april 20th~kotomi kotomi ichinose branch 劝他放弃 let him go 不去管他"
+      "haystack": "yes april 20th~kotomi kotomi ichinose"
     },
     {
       "sectionId": "kotomi/40",
       "nodeId": "p40_box_12_3",
-      "text": "Let him go",
+      "text": "No",
       "sectionTitle": "April 20th~Kotomi",
       "routeLabel": "Kotomi Ichinose",
-      "haystack": "let him go april 20th~kotomi kotomi ichinose branch not triggered have him stop it already 劝他放弃 不去管他"
+      "haystack": "no april 20th~kotomi kotomi ichinose"
     },
     {
       "sectionId": "kotomi/40",
@@ -7600,7 +7600,7 @@
       "text": "Affection above 5",
       "sectionTitle": "April 20th~Kotomi",
       "routeLabel": "Kotomi Ichinose",
-      "haystack": "affection above 5 april 20th~kotomi kotomi ichinose condition kotomi’s route has seven opportunities to raise her affection. on the 15th or 16th, at  library: a strange girl invites you to share her lunch  choose  eat  (only one of the two can occur). on the 19th, at  spotting kotomi going into a bookstore  follow her into the bookstore , at the branch  leaving the bookstore with kotomi  offer to walk her home ; on the 20th, at the branch  an invitation to read  read . that invitation appears only if you first choose “ask if it’s all right to stay” on april 20. on the 21st, at  something’s bothering kotomi  tease her a bit ; on the 29th, at  plans for the day off  go outside ; today, at  a day off together  confess .\nthis check uses the affection value after the confession's +1; the confession itself counts among the seven opportunities, so there is no “confession does not count” exception."
+      "haystack": "affection above 5 april 20th~kotomi kotomi ichinose condition kotomi’s route has seven opportunities to raise her affection. on the 15th or 16th, at  library: a strange girl invites you to share her lunch  choose  eat  (only one of the two can occur). on the 19th, at  spotting kotomi going into a bookstore  follow her into the bookstore , at the branch  leaving the bookstore with kotomi  offer to walk her home ; on the 20th, at the branch  an invitation to read  read . that invitation appears only if you first choose “ask if it’s all right to stay” on april 20. on the 21st, at  something’s bothering kotomi  tease her a bit ; on the 29th, at  plans for the day off  go outside ; today, at  a day off together  confess .\nthe game checks the score after adding the confession point. if you decline to confess or end up with five or fewer, the gentleman makes a request. keeping his message to yourself lets you continue kotomi’s route."
     },
     {
       "sectionId": "kotomi/40",
@@ -9005,10 +9005,10 @@
     {
       "sectionId": "public/10",
       "nodeId": "p10_box_5_0",
-      "text": "Entered Nagisa’s or Fuko’s route",
+      "text": "Is Nagisa’s April 19 scene active?",
       "sectionTitle": "April 19",
       "routeLabel": "Common Route",
-      "haystack": "entered nagisa’s or fuko’s route april 19 common route condition here  enter nagisa’s route  specifically, on the 16th, at  furukawa restarts the drama club  choose  help ; on the 18th, at the branch  kotomi’s invitation and the promise to furukawa  continue eating with nagisa as usual , or if this choice never appeared. count it as no if you missed the required choice or never reached the earlier branch. count it as yes if you picked correctly at the earlier branch but never reached the later one.  enter fuko's route  fuko carves alone  i'll watch her just a bit more . both choices must be correct to enter fuko's route."
+      "haystack": "is nagisa’s april 19 scene active? april 19 common route this afternoon scene follows nagisa’s april 18 path. on april 16, at furukawa restarts the drama club, choose help. if the april 18 lunch choice appears at kotomi’s invitation and the promise to furukawa, choose continue eating with nagisa as usual."
     },
     {
       "sectionId": "public/10",
@@ -9973,10 +9973,10 @@
     {
       "sectionId": "public/13",
       "nodeId": "p14_box_6_1",
-      "text": "19th: Sunohara plans to threaten Tomoyo",
+      "text": "Did you learn about Tomoyo’s student council plans on April 17 and stop Sunohara on April 19?",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "19th: sunohara plans to threaten tomoyo april 21 common route condition"
+      "haystack": "did you learn about tomoyo’s student council plans on april 17 and stop sunohara on april 19? april 21 common route"
     },
     {
       "sectionId": "public/13",
@@ -9997,18 +9997,18 @@
     {
       "sectionId": "public/13",
       "nodeId": "p14_box_7_2",
-      "text": "Try to talk him out of it",
+      "text": "Yes",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "try to talk him out of it april 21 common route branch"
+      "haystack": "yes april 21 common route"
     },
     {
       "sectionId": "public/13",
       "nodeId": "p14_box_7_3",
-      "text": "Leave him alone",
+      "text": "No",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "leave him alone april 21 common route branch not triggered"
+      "haystack": "no april 21 common route"
     },
     {
       "sectionId": "public/13",
@@ -13760,7 +13760,7 @@
       "text": "Trying to get Kotomi’s attention",
       "sectionTitle": "April 18",
       "routeLabel": "Common Route",
-      "haystack": "trying to get kotomi’s attention april 18 common route branch kotomi is so absorbed in her book that she has no idea what is going on around her. here, you must choose  call her name  or wait until it’s the only option left to proceed. choosing  turn a page  or  poke her cheek  returns you to this branch after a short scene. the option you just picked disappears, leaving two. if you still don’t choose , you return here once more. only one option remains, so the game takes it automatically without showing the menu. turn a page 翻动书页 call her name 叫她名字 poke her cheek 戳她脸蛋"
+      "haystack": "trying to get kotomi’s attention april 18 common route kotomi is so absorbed in her book that she has no idea what is going on around her. you can call her name right away. if you choose turn a page or poke her cheek, the game offers the other two options. if you choose the remaining action instead of call her name, tomoya calls her name automatically."
     },
     {
       "sectionId": "public/7",
@@ -13832,7 +13832,7 @@
       "text": "Make her do it alone",
       "sectionTitle": "April 18",
       "routeLabel": "Common Route",
-      "haystack": "make her do it alone april 18 common route branch not triggered"
+      "haystack": "make her do it alone april 18 common route branch not triggered without a promise to help nagisa, tomoya has lunch with kotomi automatically."
     },
     {
       "sectionId": "public/7",
@@ -14969,6 +14969,54 @@
       "sectionTitle": "April 21",
       "routeLabel": "Misae Sagara",
       "haystack": "answer the remaining questions april 21 misae sagara choice"
+    },
+    {
+      "sectionId": "public/7",
+      "nodeId": "p9_attention_after_page",
+      "text": "Kotomi keeps reading after the page turns",
+      "sectionTitle": "April 18",
+      "routeLabel": "Common Route",
+      "haystack": "kotomi keeps reading after the page turns april 18 common route"
+    },
+    {
+      "sectionId": "public/7",
+      "nodeId": "p9_attention_page_call",
+      "text": "Call her name",
+      "sectionTitle": "April 18",
+      "routeLabel": "Common Route",
+      "haystack": "call her name april 18 common route"
+    },
+    {
+      "sectionId": "public/7",
+      "nodeId": "p9_attention_page_poke",
+      "text": "Poke her cheek",
+      "sectionTitle": "April 18",
+      "routeLabel": "Common Route",
+      "haystack": "poke her cheek april 18 common route tomoya then calls her name automatically."
+    },
+    {
+      "sectionId": "public/7",
+      "nodeId": "p9_attention_after_poke",
+      "text": "Kotomi keeps reading after the poke",
+      "sectionTitle": "April 18",
+      "routeLabel": "Common Route",
+      "haystack": "kotomi keeps reading after the poke april 18 common route"
+    },
+    {
+      "sectionId": "public/7",
+      "nodeId": "p9_attention_poke_turn",
+      "text": "Turn a page",
+      "sectionTitle": "April 18",
+      "routeLabel": "Common Route",
+      "haystack": "turn a page april 18 common route tomoya then calls her name automatically."
+    },
+    {
+      "sectionId": "public/7",
+      "nodeId": "p9_attention_poke_call",
+      "text": "Call her name",
+      "sectionTitle": "April 18",
+      "routeLabel": "Common Route",
+      "haystack": "call her name april 18 common route"
     }
   ]
 }

@@ -3585,7 +3585,7 @@
   },
   "p40_box_11_1": {
     "sectionId": "kotomi/40",
-    "text": "19日，春原准备威胁智代"
+    "text": "4月17日得知智代打算竞选学生会，并在4月19日阻止了春原吗？"
   },
   "p40_box_12_0": {
     "sectionId": "kotomi/40",
@@ -3597,11 +3597,11 @@
   },
   "p40_box_12_2": {
     "sectionId": "kotomi/40",
-    "text": "劝他收手"
+    "text": "是"
   },
   "p40_box_12_3": {
     "sectionId": "kotomi/40",
-    "text": "随他去吧"
+    "text": "否"
   },
   "p40_box_13_0": {
     "sectionId": "kotomi/40",
@@ -4457,7 +4457,7 @@
   },
   "p10_box_5_0": {
     "sectionId": "public/10",
-    "text": "渚线或者风子线进入"
+    "text": "4月19日会触发渚的放学后剧情吗？"
   },
   "p10_box_6_0": {
     "sectionId": "public/10",
@@ -4941,7 +4941,7 @@
   },
   "p14_box_6_1": {
     "sectionId": "public/13",
-    "text": "19日，春原准备威胁智代"
+    "text": "4月17日得知智代打算竞选学生会，并在4月19日阻止了春原吗？"
   },
   "p14_box_7_0": {
     "sectionId": "public/13",
@@ -4953,11 +4953,11 @@
   },
   "p14_box_7_2": {
     "sectionId": "public/13",
-    "text": "劝他放弃"
+    "text": "是"
   },
   "p14_box_7_3": {
     "sectionId": "public/13",
-    "text": "不去管他"
+    "text": "否"
   },
   "p14_box_8_0": {
     "sectionId": "public/13",
@@ -7502,5 +7502,29 @@
   "p26_remaining_questions": {
     "sectionId": "misae/26",
     "text": "继续回答剩下的问题"
+  },
+  "p9_attention_after_page": {
+    "sectionId": "public/7",
+    "text": "翻页后，琴美继续看书"
+  },
+  "p9_attention_page_call": {
+    "sectionId": "public/7",
+    "text": "叫她名字"
+  },
+  "p9_attention_page_poke": {
+    "sectionId": "public/7",
+    "text": "戳她的脸"
+  },
+  "p9_attention_after_poke": {
+    "sectionId": "public/7",
+    "text": "戳过脸颊后，琴美继续看书"
+  },
+  "p9_attention_poke_turn": {
+    "sectionId": "public/7",
+    "text": "翻她的书"
+  },
+  "p9_attention_poke_call": {
+    "sectionId": "public/7",
+    "text": "叫她名字"
   }
 }

@@ -11,8 +11,8 @@ assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit director
 const scripts = new Map()
 const scenes = new Map()
 for (const key of [
-  '0001', '0420', '0425', '0444', '1005', '3425', '3426', '3428', '3503', '3504', '3505', '3507', '3514',
-  '4420', '4423', '4430', '4503', '4504', '4505', '4508', '4509',
+  '0001', '0419', '0420', '0421', '0425', '0444', '1005', '2421', '3425', '3426', '3428', '3503', '3504', '3505', '3507', '3514',
+  '4415', '4418', '4419', '4420', '4421', '4423', '4429', '4430', '4503', '4504', '4505', '4508', '4509',
   '4510', '4511', '4512', '4513', '4800', '4904', '4999', '5424', '5425', '5426', '5428', '5430',
   '7100', '7400', '7600', '9999',
 ]) {
@@ -47,7 +47,7 @@ function choice(key, menu, index, expected, options) {
   return trace(key, dispatchEntry(node(key, menu, 'menu'), index), expected, options)
 }
 
-const charts = new Map(['fujibayashi/34', 'kappei/37', 'sunohara/38', 'yukine/31', 'kotomi/40'].map((section) => [
+const charts = new Map(['public/7', 'public/13', 'fujibayashi/34', 'kappei/37', 'sunohara/38', 'yukine/31', 'kotomi/40'].map((section) => [
   section, JSON.parse(fs.readFileSync(`data/sections/${section}.json`, 'utf8')),
 ]))
 function chartNext(section, from, ...destinations) {
@@ -197,6 +197,66 @@ chartNext('yukine/31', 'p31_box_12_0', 'p31_box_14_0')
 
 // P40–42: the library requirement, the confession threshold, and the
 // forced early exits all use state written by the preceding choices.
+const callAutomatically = '＠１８日三回目の選択で名前を呼ぶ'
+const attentionStops = [525, 532, 569, 576, 592]
+for (const [answer, at] of [[0, 525], [1, 592], [2, 569]]) {
+  const result = choice('4418', 503, answer, at, { stops: attentionStops })
+  assert.ok(!result.assignments.some(({ line: at }) => line('4418', at) === `${callAutomatically}=1`))
+}
+for (const [at, menu, call, otherAnswer, otherGate] of [[525, 532, 0, 1, 569], [569, 576, 1, 0, 525]]) {
+  const gate = node('4418', at, 'if')
+  assert.equal(line('4418', at), `IF(${callAutomatically}==1){`)
+  trace('4418', gate.arms[0].entry, 592, { stops: attentionStops })
+  trace('4418', gate.after, menu, { stops: attentionStops })
+  choice('4418', menu, call, 592, { stops: attentionStops })
+  const retry = choice('4418', menu, otherAnswer, otherGate, { stops: attentionStops })
+  assert.ok(retry.assignments.some(({ line: at }) => line('4418', at) === `${callAutomatically}=1`))
+}
+trace('4418', node('4418', 592, 'label').id, 855)
+for (const [from, to] of [
+  ['p9_box_5_0', 'p9_attention_after_page'], ['p9_box_5_1', 'p9_box_6_0'], ['p9_box_5_2', 'p9_attention_after_poke'],
+  ['p9_attention_page_call', 'p9_box_6_0'], ['p9_attention_page_poke', 'p9_box_6_0'],
+  ['p9_attention_poke_turn', 'p9_box_6_0'], ['p9_attention_poke_call', 'p9_box_6_0'],
+]) chartNext('public/7', from, to)
+
+const metKotomiOn18 = '＠１８日ことみに会った'
+const readLunch = node('4418', 1019, 'if')
+assert.equal(line('4418', 1019), 'IF(＠１６日演劇部を手伝う約束をした==0){')
+assert.equal(line('4418', 1025), 'ELSEIF(＠１６日演劇部を手伝う約束をした==1){')
+choice('4418', 855, 0, 1019, { stops: [917, 1019] })
+choice('4418', 855, 1, 917, { stops: [917, 1019] })
+assert.ok(trace('4418', readLunch.arms[0].entry, 1193, { stops: [1027, 1193] }).assignments
+  .some(({ line: at }) => line('4418', at) === `${metKotomiOn18}=1`))
+trace('4418', readLunch.arms[1].entry, 1027, { stops: [1027, 1193] })
+for (const [index, at] of [[0, 1193], [1, 1269]]) {
+  const route = choice('4418', 1027, index, at, { stops: [1193, 1269] })
+  assert.equal(route.assignments.some(({ line: at }) => line('4418', at) === `${metKotomiOn18}=1`), index === 0)
+}
+assert.equal(line('0419', 533), `IF(${metKotomiOn18}==1){`)
+assert.equal(node('0419', 535, 'farcall').scene, '4419')
+const nagisaAfternoon = node('0419', 321, 'if')
+assert.equal(line('0419', 321), 'IF(＠１８日朋也がバスケ部だったことを知る==1){')
+trace('0419', nagisaAfternoon.arms[0].entry, 323, { stops: [323, 340] })
+trace('0419', nagisaAfternoon.after, 340, { stops: [323, 340] })
+assert.deepEqual([node('0419', 323, 'farcall').scene, node('0419', 323, 'farcall').label], ['6419', 'Z01'])
+
+const council = '＠１７日智代が生徒会を目指していることを知った'
+const stoppedSunohara = '＠春原に智代リベンジやめさせた'
+assert.equal(line('0421', 87), `IF(${council}==1){`)
+const hillCall = node('0421', 89, 'farcall')
+assert.deepEqual([hillCall.scene, hillCall.label], ['2421', 'Z00'])
+assert.equal(line('2421', 33), `IF(${stoppedSunohara}==0){`)
+const hillGate = node('2421', 33, 'if')
+trace('2421', hillGate.arms[0].entry, 53, { stops: [39, 53] })
+trace('2421', hillGate.after, 39, { stops: [39, 53] })
+for (const [section, yes, menu, no, join] of [
+  ['public/13', 'p14_box_7_2', 'p14_box_8_0', 'p14_box_7_3', 'p13_box_5_0'],
+  ['kotomi/40', 'p40_box_12_2', 'p40_box_13_0', 'p40_box_12_3', 'p40_box_15_0'],
+]) {
+  chartNext(section, yes, menu)
+  chartNext(section, no, join)
+}
+
 choice('4420', 427, 0, 481, { stops: [481, 571] })
 choice('4420', 427, 1, 571, { stops: [481, 571] })
 const affection = '＠ことみ感情度フラグ'
@@ -209,6 +269,20 @@ assert.deepEqual(affectionWrites, [
   'seen4415.ss:298', 'seen4419.ss:537', 'seen4419.ss:803', 'seen4420.ss:749',
   'seen4421.ss:1442', 'seen4429.ss:298', 'seen4505.ss:300',
 ])
+for (const [key, menu, withPoint, withoutPoint, answer, write] of [
+  ['4415', 243, 385, 385, 0, 298],
+  ['4419', 72, 635, 635, 0, 537],
+  ['4419', 635, 872, 872, 1, 803],
+  ['4421', 1400, 1527, 1527, 1, 1442],
+  ['4429', 65, 313, 313, 1, 298],
+]) {
+  for (const index of [0, 1]) {
+    const { assignments } = choice(key, menu, index, index === answer ? withPoint : withoutPoint, {
+      stops: [withPoint, withoutPoint],
+    })
+    assert.equal(assignments.some(({ line: at }) => at === write), index === answer, `seen${key}.ss:${menu} answer ${index}`)
+  }
+}
 for (const index of [0, 1]) {
   const route = choice('4420', 571, index, 1060)
   assert.equal(route.assignments.some(({ line: at }) => at === 749), index === 0)
@@ -305,6 +379,8 @@ for (const [key, gate, increment, release] of [
 }
 
 for (const [key, checks] of [
+  ['4418', [[1293, "select('Turn a page', 'Call her name', 'Poke her cheek')"],
+    [1338, "select('Call her name', 'Poke her cheek')"], [1412, "select('Turn a page', 'Call her name')"]]],
   ['7100', [[3957, 'intF[610] = 1']]],
   ['7600', [[22582, '(intF[610] == 1)'], [29043, 'intG[0] = intG[0] + 1']]],
   ['7400', [[33744, '(intF[610] == 1)'], [48874, 'intG[0] = intG[0] + 1']]],
@@ -323,4 +399,4 @@ for (const [key, checks] of [
   for (const [at, expected] of checks) assert.ok(lines[at - 1]?.includes(expected), `SEEN${key}.org:${at} ${expected}`)
 }
 
-console.log('PASS: P31, P34–38 and P40–42 route decisions, shared bad-ending paths and first-clear light awards')
+console.log('PASS: Kotomi’s attention menus and affection choices, P31 and P34–42 route decisions, shared bad endings and first-clear light awards')

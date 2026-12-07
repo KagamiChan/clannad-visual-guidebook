@@ -3585,7 +3585,7 @@
   },
   "p40_box_11_1": {
     "sectionId": "kotomi/40",
-    "text": "19th: Sunohara plans to threaten Tomoyo"
+    "text": "Did you learn about Tomoyo’s student council plans on April 17 and stop Sunohara on April 19?"
   },
   "p40_box_12_0": {
     "sectionId": "kotomi/40",
@@ -3597,11 +3597,11 @@
   },
   "p40_box_12_2": {
     "sectionId": "kotomi/40",
-    "text": "Have him stop it already"
+    "text": "Yes"
   },
   "p40_box_12_3": {
     "sectionId": "kotomi/40",
-    "text": "Let him go"
+    "text": "No"
   },
   "p40_box_13_0": {
     "sectionId": "kotomi/40",
@@ -4457,7 +4457,7 @@
   },
   "p10_box_5_0": {
     "sectionId": "public/10",
-    "text": "Entered Nagisa’s or Fuko’s route"
+    "text": "Is Nagisa’s April 19 scene active?"
   },
   "p10_box_6_0": {
     "sectionId": "public/10",
@@ -4941,7 +4941,7 @@
   },
   "p14_box_6_1": {
     "sectionId": "public/13",
-    "text": "19th: Sunohara plans to threaten Tomoyo"
+    "text": "Did you learn about Tomoyo’s student council plans on April 17 and stop Sunohara on April 19?"
   },
   "p14_box_7_0": {
     "sectionId": "public/13",
@@ -4953,11 +4953,11 @@
   },
   "p14_box_7_2": {
     "sectionId": "public/13",
-    "text": "Try to talk him out of it"
+    "text": "Yes"
   },
   "p14_box_7_3": {
     "sectionId": "public/13",
-    "text": "Leave him alone"
+    "text": "No"
   },
   "p14_box_8_0": {
     "sectionId": "public/13",
@@ -7502,5 +7502,29 @@
   "p26_remaining_questions": {
     "sectionId": "misae/26",
     "text": "Answer the remaining questions"
+  },
+  "p9_attention_after_page": {
+    "sectionId": "public/7",
+    "text": "Kotomi keeps reading after the page turns"
+  },
+  "p9_attention_page_call": {
+    "sectionId": "public/7",
+    "text": "Call her name"
+  },
+  "p9_attention_page_poke": {
+    "sectionId": "public/7",
+    "text": "Poke her cheek"
+  },
+  "p9_attention_after_poke": {
+    "sectionId": "public/7",
+    "text": "Kotomi keeps reading after the poke"
+  },
+  "p9_attention_poke_turn": {
+    "sectionId": "public/7",
+    "text": "Turn a page"
+  },
+  "p9_attention_poke_call": {
+    "sectionId": "public/7",
+    "text": "Call her name"
   }
 }

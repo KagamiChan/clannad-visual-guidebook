@@ -3585,7 +3585,7 @@
   },
   "p40_box_11_1": {
     "sectionId": "kotomi/40",
-    "text": "19日：智代を脅そうとする春原"
+    "text": "4月17日に智代が生徒会を目指していると知り、4月19日に春原を止めた？"
   },
   "p40_box_12_0": {
     "sectionId": "kotomi/40",
@@ -3597,11 +3597,11 @@
   },
   "p40_box_12_2": {
     "sectionId": "kotomi/40",
-    "text": "もう、やめさせる"
+    "text": "はい"
   },
   "p40_box_12_3": {
     "sectionId": "kotomi/40",
-    "text": "放っておく"
+    "text": "いいえ"
   },
   "p40_box_13_0": {
     "sectionId": "kotomi/40",
@@ -4457,7 +4457,7 @@
   },
   "p10_box_5_0": {
     "sectionId": "public/10",
-    "text": "渚または風子ルートに入ったか"
+    "text": "4月19日に渚の放課後シーンに進む？"
   },
   "p10_box_6_0": {
     "sectionId": "public/10",
@@ -4941,7 +4941,7 @@
   },
   "p14_box_6_1": {
     "sectionId": "public/13",
-    "text": "19日：智代を脅そうとする春原"
+    "text": "4月17日に智代が生徒会を目指していると知り、4月19日に春原を止めた？"
   },
   "p14_box_7_0": {
     "sectionId": "public/13",
@@ -4953,11 +4953,11 @@
   },
   "p14_box_7_2": {
     "sectionId": "public/13",
-    "text": "あきらめるよう説得する"
+    "text": "はい"
   },
   "p14_box_7_3": {
     "sectionId": "public/13",
-    "text": "放っておく"
+    "text": "いいえ"
   },
   "p14_box_8_0": {
     "sectionId": "public/13",
@@ -7502,5 +7502,29 @@
   "p26_remaining_questions": {
     "sectionId": "misae/26",
     "text": "残りの質問にも答える"
+  },
+  "p9_attention_after_page": {
+    "sectionId": "public/7",
+    "text": "ページをめくっても、ことみは読み続ける"
+  },
+  "p9_attention_page_call": {
+    "sectionId": "public/7",
+    "text": "名前を呼ぶ"
+  },
+  "p9_attention_page_poke": {
+    "sectionId": "public/7",
+    "text": "ほっぺたをつつく"
+  },
+  "p9_attention_after_poke": {
+    "sectionId": "public/7",
+    "text": "頬をつついても、ことみは読み続ける"
+  },
+  "p9_attention_poke_turn": {
+    "sectionId": "public/7",
+    "text": "ページをめくる"
+  },
+  "p9_attention_poke_call": {
+    "sectionId": "public/7",
+    "text": "名前を呼ぶ"
   }
 }

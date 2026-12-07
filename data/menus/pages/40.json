@@ -107,28 +107,28 @@
       "scriptNoteId": null
     },
     "p40_box_12_2": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 40,
-      "scene": "seen2419.ss",
-      "line": 134,
-      "serial": "05013290",
-      "index": 0,
-      "parentId": "p40_box_11_1",
-      "menuId": "40:p40_box_11_1:2419:133",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
     "p40_box_12_3": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 40,
-      "scene": "seen2419.ss",
-      "line": 135,
-      "serial": "05013300",
-      "index": 1,
-      "parentId": "p40_box_11_1",
-      "menuId": "40:p40_box_11_1:2419:133",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
@@ -570,36 +570,6 @@
           "index": 1,
           "extra": false,
           "textId": "menu.40:p40_box_9_0:7600:86.choice.11000240.text",
-          "outcome": null
-        }
-      ]
-    },
-    {
-      "id": "40:p40_box_11_1:2419:133",
-      "scriptMenuId": "2419:133",
-      "page": 40,
-      "parentId": "p40_box_11_1",
-      "scene": "seen2419.ss",
-      "menuLine": 133,
-      "role": "historical-reference",
-      "noteId": null,
-      "variantNoteId": null,
-      "variants": null,
-      "choices": [
-        {
-          "nodeId": "p40_box_12_2",
-          "serial": "05013290",
-          "index": 0,
-          "extra": false,
-          "textId": "menu.40:p40_box_11_1:2419:133.choice.05013290.text",
-          "outcome": null
-        },
-        {
-          "nodeId": "p40_box_12_3",
-          "serial": "05013300",
-          "index": 1,
-          "extra": false,
-          "textId": "menu.40:p40_box_11_1:2419:133.choice.05013300.text",
           "outcome": null
         }
       ]

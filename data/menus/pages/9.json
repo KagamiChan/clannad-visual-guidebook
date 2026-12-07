@@ -339,6 +339,84 @@
       "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
+    },
+    "p9_attention_after_page": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 9,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p9_attention_page_call": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 9,
+      "scene": "seen4418.ss",
+      "line": 533,
+      "serial": "03008450",
+      "index": 0,
+      "parentId": "p9_attention_after_page",
+      "menuId": "9:p9_attention_after_page:4418:532",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p9_attention_page_poke": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 9,
+      "scene": "seen4418.ss",
+      "line": 534,
+      "serial": "03008460",
+      "index": 1,
+      "parentId": "p9_attention_after_page",
+      "menuId": "9:p9_attention_after_page:4418:532",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p9_attention_after_poke": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 9,
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p9_attention_poke_turn": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 9,
+      "scene": "seen4418.ss",
+      "line": 577,
+      "serial": "03008720",
+      "index": 0,
+      "parentId": "p9_attention_after_poke",
+      "menuId": "9:p9_attention_after_poke:4418:576",
+      "menuRefs": null,
+      "scriptNoteId": null
+    },
+    "p9_attention_poke_call": {
+      "status": "confirmed",
+      "role": "live-choice",
+      "page": 9,
+      "scene": "seen4418.ss",
+      "line": 578,
+      "serial": "03008730",
+      "index": 1,
+      "parentId": "p9_attention_after_poke",
+      "menuId": "9:p9_attention_after_poke:4418:576",
+      "menuRefs": null,
+      "scriptNoteId": null
     }
   },
   "menus": [
@@ -586,6 +664,66 @@
           "index": 1,
           "extra": false,
           "textId": "menu.9:p9_box_10_0:4418:1027.choice.03010960.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "9:p9_attention_after_page:4418:532",
+      "scriptMenuId": "4418:532",
+      "page": 9,
+      "parentId": "p9_attention_after_page",
+      "scene": "seen4418.ss",
+      "menuLine": 532,
+      "role": "live-choice",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p9_attention_page_call",
+          "serial": "03008450",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.9:p9_attention_after_page:4418:532.choice.03008450.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p9_attention_page_poke",
+          "serial": "03008460",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.9:p9_attention_after_page:4418:532.choice.03008460.text",
+          "outcome": null
+        }
+      ]
+    },
+    {
+      "id": "9:p9_attention_after_poke:4418:576",
+      "scriptMenuId": "4418:576",
+      "page": 9,
+      "parentId": "p9_attention_after_poke",
+      "scene": "seen4418.ss",
+      "menuLine": 576,
+      "role": "live-choice",
+      "noteId": null,
+      "variantNoteId": null,
+      "variants": null,
+      "choices": [
+        {
+          "nodeId": "p9_attention_poke_turn",
+          "serial": "03008720",
+          "index": 0,
+          "extra": false,
+          "textId": "menu.9:p9_attention_after_poke:4418:576.choice.03008720.text",
+          "outcome": null
+        },
+        {
+          "nodeId": "p9_attention_poke_call",
+          "serial": "03008730",
+          "index": 1,
+          "extra": false,
+          "textId": "menu.9:p9_attention_after_poke:4418:576.choice.03008730.text",
           "outcome": null
         }
       ]
