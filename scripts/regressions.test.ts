@@ -153,3 +153,21 @@ test('numbered ending full names resolve through the search index', () => {
     }
   }
 })
+
+test('route-qualified ending names match the lowercase search haystack', () => {
+  const docs = readLocale<{ docs: SearchDoc[] }>('en', 'search.json').docs
+  const cases = [
+    { query: 'Kyou common bad ending', sectionId: 'fujibayashi/34', nodeId: 'p36_box_12_0' },
+    { query: 'Kyou common bad ending 2', sectionId: 'fujibayashi/34', nodeId: 'p34_box_9_1' },
+    { query: 'Kyou common bad ending 3', sectionId: 'fujibayashi/34', nodeId: 'p34_box_3_1' },
+    { query: 'Yukine common bad ending 2', sectionId: 'yukine/31', nodeId: 'p31_box_13_1' },
+    { query: 'Kappei common bad ending 2', sectionId: 'kappei/37', nodeId: 'p37_box_13_1' },
+  ]
+  for (const entry of cases) {
+    const results = searchDocs(docs, entry.query)
+    assert.ok(
+      results.some((doc) => doc.sectionId === entry.sectionId && doc.nodeId === entry.nodeId),
+      `${entry.query} should find ${entry.sectionId}/${entry.nodeId}`,
+    )
+  }
+})
