@@ -1256,8 +1256,9 @@
             "color": "blue",
             "textId": "node.p17_box_0_1.comment.token.22",
             "ref": {
-              "kind": "route",
-              "routeId": "yukine"
+              "kind": "node",
+              "sectionId": "public/13",
+              "nodeId": "p14_box_12_0"
             }
           },
           {
@@ -1320,11 +1321,7 @@
       },
       "page": 17,
       "routeBadges": [],
-      "asideNoteIds": [],
-      "conditionRef": {
-        "sectionId": "public/12",
-        "nodeId": "p12_box_12_0"
-      }
+      "asideNoteIds": []
     },
     {
       "id": "p17_box_3_0",
@@ -1338,14 +1335,7 @@
         "line": 0
       },
       "page": 17,
-      "routeBadges": [
-        {
-          "side": "left",
-          "effect": "untrigger",
-          "labelId": "node.p17_box_3_0.badge.0.label",
-          "key": "not-triggered"
-        }
-      ],
+      "routeBadges": [],
       "asideNoteIds": []
     },
     {

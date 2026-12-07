@@ -7,7 +7,10 @@ import { traverse } from '../siglus/verify.mjs'
 
 const source = new Map()
 const scenes = new Map()
-for (const key of ['0418', '0420', '0421', '0422', '0424', '7100', '5421', '5422', '6418', '6421', '7500', '1004', '1005', '1006', '1008', '1428', '1009']) {
+for (const key of [
+  '0418', '0420', '0421', '0422', '0423', '0424', '0426', '0666', '2421', '5421', '5422',
+  '6418', '6421', '7100', '7500', '7600', '1004', '1005', '1006', '1008', '1009', '1428',
+]) {
   const name = `seen${key}.ss`
   const script = fs.readFileSync(path.join(process.env.CLANNAD_SS_DIR, name), 'utf8')
   source.set(key, script.split(/\r?\n/))
@@ -45,6 +48,26 @@ function reaches(key, entry, candidates, expected) {
   assert.deepEqual(result.terminals, [])
   return result.assignments.map(({ sceneKey, line: at }) => line(sceneKey, at))
 }
+
+// The common morning skips Nagisa's cafeteria menu. Both declining to
+// stay with her and skipping that menu leave its bread flag unset.
+const bread = '＠２１日渚の涙パン食べた'
+const cafeteria = node('6421', 104, 'menu')
+for (const [index, end] of [[0, 240], [1, 384]]) {
+  const writes = reaches('6421', dispatchEntry(cafeteria, index), [240, 384], ['6421', end])
+  assert.equal(writes.includes(`${bread}=1`), index === 1)
+  assert.equal(writes.includes('＠２１日風邪引かせたまま離脱=1'), index === 0)
+}
+assert.equal(line('0421', 454), `IF(${bread}==1){`)
+assert.equal(node('0421', 456, 'farcall').scene, '6421')
+const hill = node('2421', 39, 'menu')
+const upTheHill = '＠２１日智代と坂上った'
+for (const [index, end] of [[0, 208], [1, 53]]) {
+  const writes = reaches('2421', dispatchEntry(hill, index), [53, 208], ['2421', end])
+  assert.equal(writes.includes(`${upTheHill}=1`), index === 0)
+}
+assert.equal(line('0421', 276), `IF(${upTheHill}==1){`)
+reaches('0421', node('0421', 276, 'if').arms[0].entry, [346], ['2421', 346])
 
 // April 20: the common dorm branch reads the April 18 conversation flag.
 assert.match(line('0418', 604), /^IF\(\(＠１５日に美佐枝にアドバイスした==1\)&&\(＠１７日に美佐枝にアドバイスした==1\)\)/)
@@ -109,6 +132,13 @@ assert.equal(chart.nodes.find(({ id }) => id === 'p14_box_14_1').jumps[0].target
 assert.deepEqual(outgoing('p14_box_11_0'), ['p14_box_12_0'])
 assert.deepEqual(outgoing('p14_box_11_1'), ['p13_box_19_0'])
 assert.deepEqual(outgoing('p14_box_13_0'), ['p14_box_14_0'])
+for (const [from, to] of [
+  ['p13_box_9_0', 'p13_box_10_0'], ['p13_box_9_1', 'p13_box_12_1'],
+  ['p13_box_13_2', 'p13_box_14_0'], ['p13_box_13_3', 'p14_box_10_1'],
+]) assert.deepEqual(outgoing(from), [to], from)
+assert.deepEqual(chart.nodes.find(({ id }) => id === 'p13_box_12_1').conditionRef, {
+  sectionId: 'public/13', nodeId: 'p14_box_8_0',
+})
 assert.deepEqual(chart.nodes.find(({ id }) => id === 'p14_box_10_1').conditionRef, {
   sectionId: 'public/12', nodeId: 'p12_box_18_0',
 })
@@ -126,7 +156,9 @@ const auditDir = process.argv[2]
 assert.ok(auditDir, 'Pass the local audit directory')
 for (const [key, coordinates] of [
   ['0420', [[308, 'farcall (7500, 0)']]],
-  ['0421', [[1324, 'jump (7500, 1)'], [1352, 'jump (7500, 1)'], [1362, 'jump (7500, 1)']]],
+  ['0421', [[205, 'farcall (2421, 0)'], [715, 'farcall (2421, 1)'], [1252, 'farcall (5421)'], [1324, 'jump (7500, 1)'], [1352, 'jump (7500, 1)'], [1362, 'jump (7500, 1)']]],
+  ['0422', [[742, 'farcall (5422)'], [747, 'farcall (5421)'], [1797, "select('Help', 'Don\\'t help')"], [2323, "select('Help', 'Don\\'t help')"]]],
+  ['0423', [[1586, 'jump (666)'], [3743, "select('Talk to her in Sunohara\\'s place', 'Don\\'t talk to her')"]]],
   ['7500', [[2044, "select('Ask whether I can come again', 'Don\\'t come again')"]]],
 ]) {
   const english = fs.readFileSync(path.join(auditDir, 'english', `SEEN${key}.org`), 'utf8').split(/\r?\n/)
@@ -144,8 +176,57 @@ for (const [index, expected] of [[0, 1101], [1, 1040]]) {
 }
 assert.equal(node('0424', 1040, 'jump').scene, '7400')
 assert.match(line('0422', 299), /^ELSEIF\(＠春原と有紀寧出会った==0\)/)
+assert.equal(line('0422', 292), 'IF((＠有紀寧と会った==1)&&(＠有紀寧と話をした==1)){')
+assert.equal(line('0422', 294), 'IF(＠春原と有紀寧出会った==1){')
+assert.equal(node('0421', 484, 'farcall').scene, '5421')
+assert.equal(node('0422', 296, 'farcall').scene, '5422')
 assert.equal(node('0422', 301, 'farcall').scene, '5421')
-assert.match(line('5421', 675), /^＠春原と有紀寧出会った=1$/)
+reaches('0422', node('0422', 296, 'farcall').id, [49], ['5422', 49])
+const firstMeeting = node('0422', 301, 'farcall')
+assert.ok(reaches('0422', firstMeeting.id, [677], ['5421', 677])
+  .includes('＠春原と有紀寧出会った=1'))
+node('5421', 677, 'return')
+reaches('0422', firstMeeting.succ[0], [323], ['0422', 323])
+const april22 = JSON.parse(fs.readFileSync('data/sections/public/15.json', 'utf8'))
+for (const [from, to] of [['p17_box_3_0', 'p17_box_4_0'], ['p17_box_3_1', 'p15_box_10_0']]) {
+  assert.deepEqual(april22.edges.filter((edge) => edge.from === from).map((edge) => edge.to), [to], from)
+}
+
+// Both variants show the same answers. Only the Kappei variant uses
+// those answers to decide whether his story continues.
+assert.equal(line('0422', 416), `IF(${bread}==1){`)
+assert.equal(line('0422', 420), '＠２２日春原と一緒に帰られずにテレビイベントへ=1')
+assert.equal(line('0422', 628), 'IF(＠２２日春原と一緒に帰られずにテレビイベントへ==1){')
+assert.equal(line('0422', 905), 'IF(＠勝平出現==1){')
+reaches('0422', node('0422', 628, 'if').arms[0].entry, [714, 914], ['0422', 714])
+reaches('0422', node('0422', 905, 'if').arms[0].entry, [714, 914], ['0422', 914])
+const carry = node('0422', 914, 'menu')
+assert.ok(reaches('0422', dispatchEntry(carry, 0), [1072, 1137], ['0422', 1137])
+  .some((write) => /^＠勝平出現=0\b/.test(write)))
+reaches('0422', dispatchEntry(carry, 1), [1072, 1137], ['0422', 1072])
+assert.deepEqual([node('0422', 1072, 'farcall').scene, node('0422', 1072, 'farcall').label], ['7600', 'Z01'])
+assert.match(line('7600', 785), /^＠勝平出現=2\b/)
+
+const forbidden = node('0423', 621, 'menu')
+reaches('0423', dispatchEntry(forbidden, 0), [568, 639], ['0666', 568])
+reaches('0423', dispatchEntry(forbidden, 1), [568, 639], ['0423', 639])
+assert.equal(line('0666', 568), '@RETURNMENU_NOFADEOUT')
+const april23 = JSON.parse(fs.readFileSync('data/sections/public/18.json', 'utf8'))
+assert.deepEqual(april23.edges.filter(({ from }) => from === 'p19_box_5_0').map(({ to }) => to), ['p19_box_6_0'])
+assert.equal(april23.nodes.find(({ id }) => id === 'p19_box_6_0').kind, 'quit')
+
+// Avoiding Mei on April 24 rejoins the day, but her visit flag still
+// takes precedence over the baseball route on April 26.
+const phone = node('0423', 1344, 'menu')
+for (const answer of [0, 1]) {
+  const writes = reaches('0423', dispatchEntry(phone, answer), [1924], ['0423', 1924])
+  assert.equal(writes.includes('＠芽衣が来ることになった=1'), answer === 0)
+}
+assert.equal(line('0426', 490), 'IF(＠芽衣が来ることになった==1){')
+const meiVisit = node('0426', 490, 'if')
+reaches('0426', meiVisit.arms[0].entry, [515, 876], ['0426', 876])
+reaches('0426', meiVisit.after, [515, 876], ['0426', 515])
+assert.equal(node('0426', 876, 'jump').scene, '0444')
 assert.match(line('5422', 167), /^＠２２日有紀寧に会いにいくのをやめた=1$/)
 assert.match(line('0424', 1101), /^IF\(\(＠春原と有紀寧出会った==1\)&&\(＠２２日有紀寧に会いにいくのをやめた==0\)\)/)
 assert.equal(node('0424', 1105, 'jump').scene, '5424')
@@ -191,4 +272,4 @@ node('1008', 21, 'menu')
 assert.match(line('1009', 15), /^IF\(＠２８日は悪戯をした==0\)/)
 assert.match(line('1009', 19), /^GOTO #SANAEPAN$/)
 
-console.log('PASS: April 20–21 Misae entry, April 21 morning, April 24 Mei and Yukine paths, and Fuko’s later prank-menu prerequisites')
+console.log('PASS: April 20–24 branch conditions, Misae and Kappei continuations, the Forbidden Relationship ending, and Fuko’s later prank-menu prerequisites')

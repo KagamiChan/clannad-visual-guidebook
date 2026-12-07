@@ -9749,26 +9749,26 @@
     {
       "sectionId": "public/13",
       "nodeId": "p13_box_8_0",
-      "text": "Noon: lunch after arriving late",
+      "text": "Did you look out the window at lunch?",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "noon: lunch after arriving late april 21 common route condition"
+      "haystack": "did you look out the window at lunch? april 21 common route condition"
     },
     {
       "sectionId": "public/13",
       "nodeId": "p13_box_9_0",
-      "text": "Look out the window",
+      "text": "Yes",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "look out the window april 21 common route branch"
+      "haystack": "yes april 21 common route branch"
     },
     {
       "sectionId": "public/13",
       "nodeId": "p13_box_9_1",
-      "text": "Hurry to the cafeteria",
+      "text": "No, or the choice never appeared",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "hurry to the cafeteria april 21 common route branch not triggered"
+      "haystack": "no, or the choice never appeared april 21 common route branch not triggered"
     },
     {
       "sectionId": "public/13",
@@ -9805,10 +9805,10 @@
     {
       "sectionId": "public/13",
       "nodeId": "p13_box_12_1",
-      "text": "Morning: Tomoyo gazes at the cherry blossoms on the hill",
+      "text": "Did you speak to Tomoyo on the hill this morning?",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "morning: tomoyo gazes at the cherry blossoms on the hill april 21 common route condition"
+      "haystack": "did you speak to tomoyo on the hill this morning? april 21 common route condition"
     },
     {
       "sectionId": "public/13",
@@ -9829,18 +9829,18 @@
     {
       "sectionId": "public/13",
       "nodeId": "p13_box_13_2",
-      "text": "Say something",
+      "text": "Yes",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "say something april 21 common route branch"
+      "haystack": "yes april 21 common route branch"
     },
     {
       "sectionId": "public/13",
       "nodeId": "p13_box_13_3",
-      "text": "Ignore her",
+      "text": "No, or the choice never appeared",
       "sectionTitle": "April 21",
       "routeLabel": "Common Route",
-      "haystack": "ignore her april 21 common route branch not triggered"
+      "haystack": "no, or the choice never appeared april 21 common route branch not triggered"
     },
     {
       "sectionId": "public/13",
@@ -10565,10 +10565,10 @@
     {
       "sectionId": "public/15",
       "nodeId": "p17_box_0_1",
-      "text": "18th or 19th: Met Yukine in the reference room",
+      "text": "Did you keep talking with Yukine on April 18 or 19?",
       "sectionTitle": "April 22",
       "routeLabel": "Common Route",
-      "haystack": "18th or 19th: met yukine in the reference room april 22 common route condition  requires that on the 18th, at  where to nap while skipping class  choose  go sleep , and at the next choice  a girl enters the reference room after class  talk to her a bit more ; or, on the 18th, at  return to the classroom after all  or missed this branch, and at the branch on the 19th  where to go in the old school building (1)  to the reference room , and at the next branch . either way, you qualify as having met yukine, but only one of these scenes can occur. (see also common route, 21st, note 2,  entered yukine’s route  for details)"
+      "haystack": "did you keep talking with yukine on april 18 or 19? april 22 common route continuing the conversation with yukine sunohara offers to take you along on april 22 if he already met yukine the previous evening. if this is his first meeting, the visit happens without the choice. on april 18, at where to nap while skipping class choose go sleep , and at the next choice a girl enters the reference room after class talk to her a bit more ; or, on the 18th, at return to the classroom after all or missed this branch, and at the branch on the 19th where to go in the old school building (1) to the reference room , and at the next branch . either answer sequence lets you continue the conversation. see also the april 21 conditions ."
     },
     {
       "sectionId": "public/15",
@@ -10589,26 +10589,26 @@
     {
       "sectionId": "public/15",
       "nodeId": "p17_box_2_0",
-      "text": "20th: Yoshino asks for help",
+      "text": "Did Sunohara meet Yukine on April 21?",
       "sectionTitle": "April 22",
       "routeLabel": "Common Route",
-      "haystack": "20th: yoshino asks for help april 22 common route condition"
+      "haystack": "did sunohara meet yukine on april 21? april 22 common route condition"
     },
     {
       "sectionId": "public/15",
       "nodeId": "p17_box_3_0",
-      "text": "Refuse",
+      "text": "Yes",
       "sectionTitle": "April 22",
       "routeLabel": "Common Route",
-      "haystack": "refuse april 22 common route branch not triggered"
+      "haystack": "yes april 22 common route branch"
     },
     {
       "sectionId": "public/15",
       "nodeId": "p17_box_3_1",
-      "text": "Help",
+      "text": "No",
       "sectionTitle": "April 22",
       "routeLabel": "Common Route",
-      "haystack": "help april 22 common route branch"
+      "haystack": "no april 22 common route branch"
     },
     {
       "sectionId": "public/15",
@@ -10725,10 +10725,10 @@
     {
       "sectionId": "public/15",
       "nodeId": "p17_box_13_0",
-      "text": "Entered Kappei’s route or the Nagisa/Fuko route",
+      "text": "Still on Kappei’s path or stayed with Nagisa at lunch?",
       "sectionTitle": "April 22",
       "routeLabel": "Common Route",
-      "haystack": "entered kappei’s route or the nagisa/fuko route april 22 common route condition here  enter kappei's route  specifically, on the 21st, at  the résumé the victim left behind  choose  find the address and give it back , and at this morning's choice,  what to do with botan before class  throw botan toward kyou , or if this choice never appeared. count it as no if you missed the required choice or never reached the earlier branch. count it as yes if you picked correctly at the earlier branch but never reached the later one.  enter nagisa’s and fuko’s routes  lunchtime after arriving late  look out the window . count this as no if you chose a different option or never saw the branch.\nonce you enter nagisa’s or fuko’s route, kappei’s good ending is out of reach regardless of your choices. on april 21 choose “be late” and then “jump right” to see kappei’s accident. the résumé decision below determines whether his story continues."
+      "haystack": "still on kappei’s path or stayed with nagisa at lunch? april 22 common route kappei’s path or staying with nagisa at lunch on april 21 choose “be late” and “jump right” to see kappei’s accident. if you’re still on his path when sunohara asks for help with the tv, choose “don’t help” to meet kappei again. helping sunohara ends kappei’s path. here enter kappei's route specifically, on the 21st, at the résumé the victim left behind choose find the address and give it back , and at this morning's choice, what to do with botan before class throw botan toward kyou , or if this choice never appeared. count it as no if you missed the required choice or never reached the earlier branch. count it as yes if you picked correctly at the earlier branch but never reached the later one. stayed with nagisa at lunch lunchtime after arriving late look out the window . count this as no if you chose a different option or never saw the branch."
     },
     {
       "sectionId": "public/15",
@@ -11256,7 +11256,7 @@
       "text": "Sunohara’s sister calls",
       "sectionTitle": "April 23",
       "routeLabel": "Common Route",
-      "haystack": "sunohara’s sister calls april 23 common route branch required for amateur baseball talk to her in sunohara's place akio may join the basketball game. mei and misae may attend graduation. this is the preferred of the two ways to get misae to attend. don't talk to her 代春原接听 不代他接听"
+      "haystack": "sunohara’s sister calls april 23 common route sunohara’s sister calls mei’s visit takes precedence over sandlot baseball on april 26. let the call go unanswered to keep baseball available. talk to her in sunohara's place akio may join the basketball game. mei and misae may attend graduation. this is the preferred of the two ways to get misae to attend. don't talk to her"
     },
     {
       "sectionId": "public/18",
