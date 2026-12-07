@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { buildCfg, dispatchEntry } from '../siglus/build-cfg.mjs'
+import { parseScene } from '../siglus/parse-ss.mjs'
+import { traverse } from '../siglus/verify.mjs'
+
+const dir = process.env.CLANNAD_SS_DIR
+const auditDir = process.argv[2]
+assert.ok(dir && auditDir, 'Set CLANNAD_SS_DIR and pass the local audit directory')
+const sources = new Map()
+const scenes = new Map()
+const keys = ['0001', '6426', '6427', '6428', '6429', '6501', '6502', '6503', '6510', '6511', '6512', '6513', '6514', '6726', '6727', '6728', '6729', '6900']
+for (const key of keys) {
+  const name = `seen${key}.ss`
+  const source = fs.readFileSync(path.join(dir, name), 'utf8')
+  sources.set(key, source.split(/\r?\n/))
+  const scene = parseScene(source, name)
+  scenes.set(key, { scene, cfg: buildCfg(scene) })
+}
+const cfg = (key) => scenes.get(key).cfg
+const line = (key, at) => sources.get(key)[at - 1].trim()
+const entry = (key) => cfg(key).labels.get('Z00')
+function node(key, at, kind) {
+  const found = cfg(key).nodeAtLine.get(at)?.find((candidate) => candidate.kind === kind)
+  assert.ok(found, `seen${key}.ss:${at} ${kind}`)
+  return found
+}
+const choice = (key, at, index) => dispatchEntry(node(key, at, 'menu'), index)
+const other = (condition) => condition.elseEntry ?? condition.after
+function gate(key, at, ...conditions) {
+  const found = node(key, at, 'if')
+  assert.deepEqual(found.arms.map((arm) => line(key, arm.line).match(/^(?:ELSE)?IF\((.*)\)\s*\{/)[1]), conditions)
+  return found
+}
+function reaches(key, start, expected, stops = [expected]) {
+  const result = traverse({ scenes }, key, start, { stopLines: new Set(stops) })
+  const location = `seen${key}.ss:${cfg(key).nodes[start]?.line} → ${expected}`
+  assert.deepEqual(result.gaps, [], location)
+  assert.equal(result.budgetExceeded, false, location)
+  assert.deepEqual(result.menus, [], location)
+  assert.deepEqual(result.terminals, [], location)
+  assert.deepEqual(result.stopped.map(({ sceneKey, line: stop }) => [sceneKey, stop]), [[key, expected]], location)
+  return result
+}
+function jumps(key, start, at, target) {
+  const result = reaches(key, start, at)
+  assert.equal(node(key, at, 'jump').scene, target)
+  return result
+}
+
+// P51: April 26 branches according to the visit flag even if Mei's menu
+// never appeared. On April 27 the two versions rejoin before recruitment.
+const visit = '＠芽衣が来ることになった'
+const alone = '＠芽衣が来ているが関わらない'
+const leftBakery = '＠２７日よくないと言って帰った'
+reaches('6426', choice('6426', 1191, 0), 1216)
+reaches('6426', choice('6426', 1191, 1), 1365)
+for (const index of [0, 1]) {
+  const invited = reaches('6426', choice('6426', 1216, index), 1365)
+  assert.equal(invited.assignments.some(({ line: at }) => at === 1286), index === 0)
+}
+const visitGate = gate('6426', 1365, `${visit}==1`, `${visit}==0`)
+reaches('6426', visitGate.arms[0].entry, 1929)
+jumps('6426', visitGate.arms[1].entry, 2232, '6427')
+jumps('6426', choice('6426', 1929, 0), 1935, '6726')
+const wentAlone = jumps('6426', choice('6426', 1929, 1), 2232, '6427')
+assert.ok(wentAlone.assignments.some(({ line: at }) => line('6426', at) === `${alone}=1`))
+jumps('6726', entry('6726'), 1594, '6727')
+jumps('6727', choice('6727', 114, 0), 1013, '6428')
+const left = jumps('6727', choice('6727', 114, 1), 199, '6428')
+assert.ok(left.assignments.some(({ line: at }) => line('6727', at) === `${leftBakery}=1`))
+jumps('6427', choice('6427', 121, 0), 1653, '6428')
+reaches('6427', choice('6427', 121, 1), 691)
+for (const index of [0, 1]) jumps('6427', choice('6427', 691, index), 1653, '6428')
+
+// P52/P53: the two recruitment outcomes each use the same Mei guard.
+// Finding a teammate bypasses the practice/Mei menu. Failing to find one
+// without Mei bypasses the other practice menu and goes straight to April 29.
+const withMei = `(${visit}==1)&&(${alone}==0)`
+const withoutRecruit = gate('6428', 534, withMei)
+reaches('6428', withoutRecruit.arms[0].entry, 578)
+jumps('6428', other(withoutRecruit), 4614, '6429')
+jumps('6428', choice('6428', 578, 0), 4614, '6429')
+jumps('6428', choice('6428', 578, 1), 702, '6728')
+const withRecruit = gate('6428', 4403, withMei)
+jumps('6428', withRecruit.arms[0].entry, 4405, '6728')
+reaches('6428', other(withRecruit), 4431)
+const practice = gate('6428', 4431, '＠２７日は帰ってしまった==1', '＠２７日は帰ってしまった==0')
+for (const [index, site] of [4457, 4542].entries()) {
+  reaches('6428', practice.arms[index].entry, site)
+  for (const answer of [0, 1]) {
+    const result = jumps('6428', choice('6428', site, answer), 4614, '6429')
+    assert.equal(result.assignments.some(({ line: at }) => line('6428', at) === '＠２８日練習すると返事だけした=1'), answer === 1)
+  }
+}
+const meiEvening = gate('6728', 93, `${leftBakery}==1`)
+jumps('6728', meiEvening.arms[0].entry, 167, '6729')
+reaches('6728', other(meiEvening), 510)
+const idea = '＠２８日渚ナルシスト化計画発動'
+for (const index of [0, 1]) {
+  const result = jumps('6728', choice('6728', 510, index), 588, '6729')
+  assert.equal(result.assignments.some(({ line: at }) => line('6728', at) === `${idea}=1`), index === 0)
+}
+const meiBakery = gate('6729', 26, `${leftBakery}==1`)
+const bypassedBakery = jumps('6729', meiBakery.arms[0].entry, 1821, '6430')
+assert.ok(!bypassedBakery.assignments.some(({ line: at }) => at === 463))
+const practiceBakery = gate('6429', 22, '＠２８日練習すると返事だけした==1')
+const missedKouko = jumps('6429', other(practiceBakery), 697, '6430')
+assert.ok(!missedKouko.assignments.some(({ line: at }) => at === 543))
+for (const [key, start, met] of [
+  ['6429', practiceBakery.arms[0].entry, 543], ['6729', other(meiBakery), 463],
+]) {
+  reaches(key, start, met)
+  assert.equal(line(key, met), '＠２９日渚シナリオで公子さんと出会った=1')
+}
+const plan = gate('6729', 470, `${idea}==0`)
+jumps('6729', plan.arms[0].entry, 1821, '6430')
+reaches('6729', other(plan), 1254)
+for (const index of [0, 1]) jumps('6729', choice('6729', 1254, index), 1821, '6430')
+
+// P54/P55: the May 10 options rejoin. The two bad endings are the two
+// title returns before the good path, which continues to the clear scene.
+for (const index of [0, 1, 2]) {
+  jumps('6501', choice('6501', 957, index), 1696, '6502')
+  jumps('6510', choice('6510', 91, index), 1009, '6511')
+}
+for (const index of [0, 1]) {
+  const result = jumps('6502', choice('6502', 725, index), 1238, '6503')
+  assert.equal(result.assignments.some(({ line: at }) => line('6502', at) === '＠早苗さんを好きだと開き直った=1'), index === 0)
+}
+const failed = '＠１１日秋生に父親失格'
+const father = gate('6511', 675, `${failed}==1`)
+for (const index of [0, 1]) {
+  const result = reaches('6511', choice('6511', 136, index), 675)
+  assert.equal(result.assignments.some(({ line: at }) => line('6511', at) === `${failed}=1`), index === 1)
+}
+reaches('6511', father.arms[0].entry, 764, [764, 837])
+reaches('6511', other(father), 837, [764, 837])
+reaches('6511', choice('6511', 837, 1), 946, [946, 1179])
+for (const at of [764, 946]) assert.equal(line('6511', at), '@RETURNMENU_NOFADEOUT')
+reaches('6511', choice('6511', 837, 0), 997)
+const interlude = node('6511', 997, 'farcall')
+assert.deepEqual([interlude.scene, interlude.label], ['6900', 'Z10'])
+jumps('6511', interlude.succ[0], 1179, '6512')
+jumps('6512', entry('6512'), 436, '6513')
+jumps('6513', entry('6513'), 99, '6514')
+reaches('6514', entry('6514'), 708)
+reaches('6514', node('6514', 708, 'farcall').succ[0], 754)
+assert.equal(line('6514', 713), '＠渚シナリオをクリアした=1')
+assert.equal(line('6514', 714), 'steam.set_achievement(ACH_NAGISA)')
+assert.match(line('6514', 754), /^@RETURNMENU_NOFADEOUT\b/)
+
+const chart = JSON.parse(fs.readFileSync('data/sections/nagisa/51.json', 'utf8'))
+for (const [card, ...targets] of [
+  ['p51_box_11_0', 'p51_box_12_0', 'p51_box_12_1', 'p51_mei_prompt_skipped'],
+  ['p51_box_12_0', 'p51_box_13_0'],
+  ['p51_box_12_1', 'p51_box_13_1'],
+  ['p51_mei_prompt_skipped', 'p51_box_13_1'],
+  ['p52_box_2_0', 'p52_box_3_0', 'p52_box_3_1', 'p52_mei_prompt_skipped'],
+  ['p52_mei_prompt_skipped', 'p52_box_11_2'],
+  ['p52_box_5_1', 'p52_box_8_0'],
+  ['p52_box_7_0', 'p53_box_0_0'],
+  ['p52_box_7_1', 'p52_box_8_0'],
+  ['p52_box_9_0', 'p53_box_0_0'],
+  ['p52_box_9_1', 'p52_box_10_0'],
+  ['p53_box_1_0', 'p53_box_2_0', 'p53_box_2_1', 'p53_mei_prompt_skipped'],
+  ['p53_mei_prompt_skipped', 'p53_box_3_1'],
+  ['p53_box_3_0', 'p53_box_4_0', 'p53_box_4_1', 'p53_plans_prompt_skipped'],
+  ['p53_box_4_0', 'p53_box_5_0'],
+  ['p53_box_4_1', 'p53_box_13_0'],
+  ['p53_plans_prompt_skipped', 'p53_box_5_0'],
+  ['p53_box_3_1', 'p53_box_4_2', 'p53_box_4_3', 'p53_practice_prompt_skipped'],
+  ['p53_box_4_2', 'p53_box_13_0'],
+  ['p53_box_4_3', 'p53_box_5_1'],
+  ['p53_practice_prompt_skipped', 'p53_box_13_0'],
+  ['p53_box_6_1', 'p53_box_13_0'],
+  ['p53_box_8_1', 'p53_mei_idea'],
+  ['p53_box_9_0', 'p53_mei_idea'],
+  ['p53_mei_idea', 'p53_mei_idea_yes', 'p53_mei_idea_no'],
+  ['p53_mei_idea_yes', 'p53_box_10_0'],
+  ['p53_mei_idea_no', 'p53_box_13_0'],
+  ['p55_box_2_0', 'p55_box_3_0'],
+  ['p55_box_2_1', 'p55_box_6_0'],
+  ['p55_box_4_0', 'p55_box_5_0'],
+  ['p55_box_4_1', 'p55_box_6_0'],
+  ['p55_box_5_0', 'p55_box_7_0'],
+]) {
+  assert.deepEqual(chart.edges.filter(({ from }) => from === card).map(({ to }) => to).sort(), targets.sort(), card)
+}
+
+for (const [key, checks] of [
+  ['6428', [[2212, 'jump (6728)'], [13783, 'jump (6728)'], [14340, 'jump (6429)']]],
+  ['6728', [[560, 'jump (6729)'], [1600, 'Stop her'], [1824, 'jump (6729)']]],
+  ['6729', [[4185, 'Ask her why she did it'], [5967, 'jump (6430)']]],
+  ['6511', [[687, 'intF[32] = 1'], [2322, 'intF[32] == 1'], [2626, 'ReturnMenu'], [2837, 'Watch silently'], [3195, 'ReturnMenu']]],
+  ['6514', [[2421, 'ACH_NAGISA'], [2427, 'ReturnMenu']]],
+]) {
+  const english = fs.readFileSync(path.join(auditDir, 'english', `SEEN${key}.org`), 'utf8').split(/\r?\n/)
+  for (const [at, fragment] of checks) assert.ok(english[at - 1]?.includes(fragment), `SEEN${key}.org:${at}`)
+}
+
+console.log('PASS: Nagisa’s Mei and bakery branches, both May 11 bad-ending paths, and the good ending')

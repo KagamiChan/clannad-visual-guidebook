@@ -8080,7 +8080,7 @@
       "text": "Please go alone this time",
       "sectionTitle": "April 26th~May 11th",
       "routeLabel": "Nagisa Furukawa / Toshio Koumura",
-      "haystack": "please go alone this time april 26th~may 11th nagisa furukawa / toshio koumura branch not triggered sure 好的 自己一个人去吧 also follow this bakery path if the april 26 visit prompt never appeared."
+      "haystack": "please go alone this time april 26th~may 11th nagisa furukawa / toshio koumura branch not triggered sure 好的 自己一个人去吧"
     },
     {
       "sectionId": "nagisa/51",
@@ -14793,6 +14793,70 @@
       "sectionTitle": "How to Use This Guide",
       "routeLabel": "",
       "haystack": "text title scene summary. a brief account of what happens just before the annotated branch. notes introduce special events and explain features of a route or of the game. special event note. briefly describes the effect on special events."
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p51_mei_prompt_skipped",
+      "text": "Mei’s visit prompt did not appear",
+      "sectionTitle": "April 26th~May 11th",
+      "routeLabel": "Nagisa Furukawa / Toshio Koumura",
+      "haystack": "mei’s visit prompt did not appear april 26th~may 11th nagisa furukawa / toshio koumura branch"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p52_mei_prompt_skipped",
+      "text": "Mei’s visit prompt did not appear",
+      "sectionTitle": "April 26th~May 11th",
+      "routeLabel": "Nagisa Furukawa / Toshio Koumura",
+      "haystack": "mei’s visit prompt did not appear april 26th~may 11th nagisa furukawa / toshio koumura branch"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_prompt_skipped",
+      "text": "Mei’s visit prompt did not appear",
+      "sectionTitle": "April 26th~May 11th",
+      "routeLabel": "Nagisa Furukawa / Toshio Koumura",
+      "haystack": "mei’s visit prompt did not appear april 26th~may 11th nagisa furukawa / toshio koumura branch"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_plans_prompt_skipped",
+      "text": "A teammate had already joined",
+      "sectionTitle": "April 26th~May 11th",
+      "routeLabel": "Nagisa Furukawa / Toshio Koumura",
+      "haystack": "a teammate had already joined april 26th~may 11th nagisa furukawa / toshio koumura branch"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_practice_prompt_skipped",
+      "text": "No teammate found in the search",
+      "sectionTitle": "April 26th~May 11th",
+      "routeLabel": "Nagisa Furukawa / Toshio Koumura",
+      "haystack": "no teammate found in the search april 26th~may 11th nagisa furukawa / toshio koumura branch"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea",
+      "text": "Let Mei carry out her idea on April 28?",
+      "sectionTitle": "April 26th~May 11th",
+      "routeLabel": "Nagisa Furukawa / Toshio Koumura",
+      "haystack": "let mei carry out her idea on april 28? april 26th~may 11th nagisa furukawa / toshio koumura condition"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea_yes",
+      "text": "Yes",
+      "sectionTitle": "April 26th~May 11th",
+      "routeLabel": "Nagisa Furukawa / Toshio Koumura",
+      "haystack": "yes april 26th~may 11th nagisa furukawa / toshio koumura branch"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea_no",
+      "text": "No",
+      "sectionTitle": "April 26th~May 11th",
+      "routeLabel": "Nagisa Furukawa / Toshio Koumura",
+      "haystack": "no april 26th~may 11th nagisa furukawa / toshio koumura branch"
     }
   ]
 }

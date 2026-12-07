@@ -8080,7 +8080,7 @@
       "text": "ひとりで行ってくれ",
       "sectionTitle": "4月26日～5月11日",
       "routeLabel": "古河 渚／幸村 俊夫",
-      "haystack": "ひとりで行ってくれ 4月26日～5月11日 古河 渚／幸村 俊夫 分岐 未発生 ああ 好的 自己一个人去吧 4月26日に芽衣の訪問の選択肢が出なかった場合も、こちらのパン屋の分岐へ進む。"
+      "haystack": "ひとりで行ってくれ 4月26日～5月11日 古河 渚／幸村 俊夫 分岐 未発生 ああ 好的 自己一个人去吧"
     },
     {
       "sectionId": "nagisa/51",
@@ -14793,6 +14793,70 @@
       "sectionTitle": "本書の使い方",
       "routeLabel": "",
       "haystack": "文字 タイトル 場面の説明。注釈のついた分岐の直前に何が起きたかを簡潔に紹介する。 解説。主に特殊イベントの紹介や、ルート・ゲームの特徴を説明する。 特殊イベントの注釈。選択が特殊イベントに及ぼす影響を簡潔に示す。"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p51_mei_prompt_skipped",
+      "text": "芽衣の訪問の選択肢が出なかった",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚／幸村 俊夫",
+      "haystack": "芽衣の訪問の選択肢が出なかった 4月26日～5月11日 古河 渚／幸村 俊夫 分岐"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p52_mei_prompt_skipped",
+      "text": "芽衣の訪問の選択肢が出なかった",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚／幸村 俊夫",
+      "haystack": "芽衣の訪問の選択肢が出なかった 4月26日～5月11日 古河 渚／幸村 俊夫 分岐"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_prompt_skipped",
+      "text": "芽衣の訪問の選択肢が出なかった",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚／幸村 俊夫",
+      "haystack": "芽衣の訪問の選択肢が出なかった 4月26日～5月11日 古河 渚／幸村 俊夫 分岐"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_plans_prompt_skipped",
+      "text": "すでにメンバーが見つかった",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚／幸村 俊夫",
+      "haystack": "すでにメンバーが見つかった 4月26日～5月11日 古河 渚／幸村 俊夫 分岐"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_practice_prompt_skipped",
+      "text": "勧誘でメンバーが見つからなかった",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚／幸村 俊夫",
+      "haystack": "勧誘でメンバーが見つからなかった 4月26日～5月11日 古河 渚／幸村 俊夫 分岐"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea",
+      "text": "4月28日に芽衣の作戦を止めなかった？",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚／幸村 俊夫",
+      "haystack": "4月28日に芽衣の作戦を止めなかった？ 4月26日～5月11日 古河 渚／幸村 俊夫 条件"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea_yes",
+      "text": "はい",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚／幸村 俊夫",
+      "haystack": "はい 4月26日～5月11日 古河 渚／幸村 俊夫 分岐"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea_no",
+      "text": "いいえ",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚／幸村 俊夫",
+      "haystack": "いいえ 4月26日～5月11日 古河 渚／幸村 俊夫 分岐"
     }
   ]
 }

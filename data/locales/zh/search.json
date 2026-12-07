@@ -8080,7 +8080,7 @@
       "text": "让她一个人去",
       "sectionTitle": "4月26日～5月11日",
       "routeLabel": "古河 渚/幸村 俊夫",
-      "haystack": "让她一个人去 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支 未触发 行啊 好的 自己一个人去吧 如果4月26日没有出现探亲选项，也走这条面包店分支。"
+      "haystack": "让她一个人去 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支 未触发 行啊 好的 自己一个人去吧"
     },
     {
       "sectionId": "nagisa/51",
@@ -14793,6 +14793,70 @@
       "sectionTitle": "使用指南",
       "routeLabel": "",
       "haystack": "文字 标题 剧情描述。对注释所在分支前的剧情的简要概括。 说明。一般为对特殊事件的介绍，以及线路或游戏特点的说明。 特殊事件注释。简要说明特殊事件影响。"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p51_mei_prompt_skipped",
+      "text": "没出现芽衣来访的选项",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚/幸村 俊夫",
+      "haystack": "没出现芽衣来访的选项 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p52_mei_prompt_skipped",
+      "text": "没出现芽衣来访的选项",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚/幸村 俊夫",
+      "haystack": "没出现芽衣来访的选项 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_prompt_skipped",
+      "text": "没出现芽衣来访的选项",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚/幸村 俊夫",
+      "haystack": "没出现芽衣来访的选项 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_plans_prompt_skipped",
+      "text": "已经找到队友",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚/幸村 俊夫",
+      "haystack": "已经找到队友 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_practice_prompt_skipped",
+      "text": "招募时没找到队友",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚/幸村 俊夫",
+      "haystack": "招募时没找到队友 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea",
+      "text": "4 月 28 日答应让芽衣按计划行动了吗？",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚/幸村 俊夫",
+      "haystack": "4 月 28 日答应让芽衣按计划行动了吗？ 4月26日～5月11日 古河 渚/幸村 俊夫 条件"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea_yes",
+      "text": "是",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚/幸村 俊夫",
+      "haystack": "是 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支"
+    },
+    {
+      "sectionId": "nagisa/51",
+      "nodeId": "p53_mei_idea_no",
+      "text": "否",
+      "sectionTitle": "4月26日～5月11日",
+      "routeLabel": "古河 渚/幸村 俊夫",
+      "haystack": "否 4月26日～5月11日 古河 渚/幸村 俊夫 剧情分支"
     }
   ]
 }
