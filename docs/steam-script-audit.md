@@ -61,6 +61,9 @@ The conversion records individual corrections, affected nodes and their script l
 - **P65 Yoshino’s light.** The manuscript used “Ask if there’s more” as the branch condition. Either answer at the subsequent Ibuki visit menu (`seen7100.ss:2729`) starts work on the CD at line 4473. Earlier exits never set that flag. The award scene requires it (`seen6800.ss:12951–12953`, `SEEN6800.org:41507–41508`; English flag write at `SEEN7100.org:13299`). The guide now names that condition and links to the Ibuki menu. The light cards for Sanae, Yoshino, Akio, Naoyuki and Kouko say the award occurs on the first clear. Fuko’s light is recovered once. The guards and increments are at `seen7000.ss:2088–2090`, `seen7100.ss:4932–4934`, `seen7200.ss:2369–2371` and `seen6802.ss:4028–4030,5622–5624,5755–5757`.
 - **P67 True Ending credits and epilogue.** The manuscript shows a single post-credits path and uses a previous True Ending to explain when the hill menu appears. The game shows that menu if Nagisa was saved on a previous playthrough (`seen6803.ss:46–62,433`, `SEEN6803.org:150,533`). Both True Ending paths share the credits and achievement (`seen6803.ss:647–651`). A previous Fuko visit in the Ushio route adds the Fuko and Kouko epilogue before returning to title. The visit flag is set at `seen6802.ss:6673` (`SEEN6802.org:22406`). The game returns immediately after the credits without that flag (`seen6803.ss:656–663`, `SEEN6803.org:1146–1153)). With it, the epilogue starts at line 670 and sets its completion flag at line 1275 before returning at line 1282 (`SEEN6803.org:3380–3387`). The chart shows both paths and one shared True Ending.
 - **P02, P05–P07 early-route notes.** P02 now names the seven point-gain choices on P42 instead of making a game-wide uniqueness claim. The third April 17 challenge controls the student-council flag (`seen0417.ss:925–953`, `seen2417.ss:1279`). Earlier choices at `seen2417.ss:76` and `seen0417.ss:446` still change their scenes. Tomoyo’s fake-girlfriend appearance is conditional (`seen7400.ss:1068`). The ending of the Fuko Master instructions now forms a complete sentence. Meeting Fuko enables specific later appearances (`seen1418.ss:498`), while Heartbeat High (`seen0555.ss`) has no Fuko cameo.
+- **P05 April 17 Tomoyo challenges.** The retrospective condition is watching the April 16 rematch (`seen0416.ss:318,324,1916,1937`, `seen2416.ss:510,1026`). Both skipping and watching the first April 17 challenge return to the common day. Skipping both of the first two challenges changes the dialogue and still reaches the third choice (`seen2417.ss:76,137,358`, `seen0417.ss:390,446,587,606,912–925`). Following Sunohara at the third choice sets the student-council flag (`seen0417.ss:953`, `seen2417.ss:1279`). The English scene makes the same three calls at `SEEN0417.org:828,1531,2738`.
+- **P06, P07 and P13 early Fuko encounters.** The P06 manuscript treats the two April 17 meetings as being on and off Fuko’s route. The April 16 drama-club promise selects the afternoon sequence, and either sequence can reach the same menu (`seen0416.ss:1231`, `seen0417.ss:1793,1843,1932`, `SEEN0417.org:5139,5340`). Both answers register the visit, and talking sets the flag read by the April 18 classroom branches (`seen1417.ss:75,335,361`, `seen0418.ss:341–424`). Staying to watch in the empty classroom sets the acquaintance flag. Leaving comes before the write (`seen1418.ss:288,299,498`). P13 now asks about that flag, which opens the first prank on either April 21 morning (`seen0421.ss:169–171`, `seen1421.ss:145`). Finishing the series requires entering Fuko’s story through the ghost question on Nagisa’s path (`seen6444.ss:374,392,470`, `SEEN6444.org:1514`).
+- **P07 April 18 search.** The manuscript describes the library condition as entering Kotomi’s route. The search reads whether Tomoya spent time with her on April 17 and whether he talked to Fuko that day. Each flag adds one destination. With both set the game offers both destinations, and with neither it skips the menu (`seen0418.ss:364–424`). To spend time with Kotomi, Tomoya first meets her while skipping class on April 15 or 16, keeps talking with Nagisa in the courtyard on April 15, then skips class and follows Kotomi on April 17 (`seen0415.ss:445,924,1500,1598`, `seen0416.ss:462–470`, `seen4415.ss:382`, `seen0417.ss:1188–1291`, `seen4417.ss:96,677,765,907`). The fortune flag can prevent the April 17 class skip (`seen0417.ss:1215–1291`).
 - **P09 and P26 reduced menus.** The P09 note clarifies what happens to a discarded choice (`seen4418.ss:532,576`). The P26 note now says both what is removed and what is added after each answer. All 27 three-answer paths across the 13 Misae menu sites were traced. The sole successful sequence writes the flag at `seen7500.ss:1266–1272`, and every other sequence reaches the bad-ending check at line 4289.
 - **P42, P46 and P50 guide wording.** P42 now includes the April 20 library prerequisite (`seen4420.ss:427,481,571,749`). P46 now uses the linked card’s dorm label in all three languages. The hallway condition remains at least one call on an available day (`seen1517.ss:200`, `seen6425.ss:668,1102,1424`). P50 identifies the eight days available for eight regular prank level gains (`seen1001`–`seen1006`, `seen1008` and `seen1009`). The April 28 menu-entry check still gates the bread shortcut (`seen1009.ss:15–19`). Fuko User requires four mastered regular pranks (`seen1009.ss:570–579`), and the hidden nose prank on April 27 and 30 gates the later Fuko Master promotion (`seen1427.ss:484–515`, `seen1430.ss:1722,1802–1819`).
 
@@ -102,17 +105,42 @@ The basketball replay follows the building and room menus, six recruit outcomes 
 
 ## Reproducing the checks
 
-Use the Steam packages identified above. The baseline used SiglusSSU 0.5.9 for `SceneZH.pck` and RLdev 2026 Go 1.4.0 for the English `Seen.txt`. Keep the exported `.ss` files together and place `text*.dbs.csv` under `tables/` and `SEEN####.org` under `english/` in a local audit directory. Use the same script export format to preserve line numbers. [Archived Steam data guide](https://github.com/KagamiChan/clannad-visual-guidebook/blob/e77e6a657469445f8b8a3e8018171bbaa7261aed/scripts/steam/README.md).
+Use the Steam packages identified above and compare the hashes before running the audit. The Simplified Chinese installation supplies `SceneZH.pck` and `dat/text*.dbs`. The English installation or English depot supplies `Seen.txt`. SiglusSSU 0.5.9 exports the original `.ss` files and text tables. RLdev 2026 Go 1.4.0 exports the English `.org` files. Its `-s` option keeps the strings inline so the recorded line numbers match. Use a fresh local output directory for extraction.
+
+```powershell
+python -m pip install siglus-ssu==0.5.9
+$chinese = 'path-to-chinese-Steam-installation'
+$english = 'path-to-english-Steam-installation-or-depot'
+$rldev = 'path-to-RLdev-1.4.0-Windows'
+$auditDir = Join-Path $env:TEMP ('clannad-audit-' + [guid]::NewGuid())
+$siglus = Join-Path $auditDir 'siglus'
+$tables = Join-Path $auditDir 'tables'
+$englishOut = Join-Path $auditDir 'english'
+New-Item -ItemType Directory -Path $siglus,$tables,$englishOut | Out-Null
+$scenePack = Join-Path $chinese 'SceneZH.pck'
+$seenPack = Join-Path $english 'Seen.txt'
+Get-FileHash $scenePack,$seenPack
+python -m siglus_ssu -x $scenePack $siglus
+$env:CLANNAD_SS_DIR = (Get-ChildItem -Directory $siglus).FullName
+@'
+from pathlib import Path
+from sys import argv
+from siglus_ssu.dbs import export_one_dbs_to_csv
+
+for table in Path(argv[1]).glob('text*.dbs'):
+    export_one_dbs_to_csv(str(table), str(Path(argv[2]) / (table.name + '.csv')))
+'@ | python - (Join-Path $chinese 'dat') $tables
+& (Join-Path $rldev 'bin/kprl16.exe') -d -s -e UTF-8 `
+  -kfn (Join-Path $rldev 'KFN/reallive.kfn') -o $englishOut $seenPack
+```
 
 The repository records the English alignment as source coordinates. Literal entries map a Siglus serial to the RealLive scene, one-based source line and zero-based choice index. Dynamic entries give the Siglus and RealLive menu lines, followed by the ordered serials and any string definition line in `SEEN9070.org`. Both checks read game resources from the local export. [English choice coordinates](../scripts/steam-audit/english-choice-sites.json).
 
-Run from the repository root in PowerShell. `CLANNAD_SS_DIR` points to the directory containing the exported `.ss` files. `$auditDir` is the local directory containing `tables/` and `english/`.
+Run the checks from the repository root in the same PowerShell session. To reuse an existing export, set `CLANNAD_SS_DIR` to the directory containing `.ss` files and `$auditDir` to the directory containing `tables/` and `english/`.
 
 ```powershell
-$env:CLANNAD_SS_DIR = 'path-to-exported-siglus-scripts'
-$auditDir = 'path-to-local-audit-directory'
 node scripts/verify-script-consistency.mjs --test
-node scripts/verify-script-consistency.mjs --json tmp/steam-audit-replay.json
+node scripts/verify-script-consistency.mjs --json (Join-Path $auditDir 'structural.json')
 node scripts/verify-steam-choice-text.mjs $auditDir
 node scripts/steam-audit/check-misae-three-choices.mjs $auditDir
 node scripts/steam-audit/check-april-branch-gates.mjs
@@ -125,6 +153,7 @@ node scripts/steam-audit/check-after-story.mjs $auditDir
 node scripts/steam-audit/check-school-route-endings.mjs $auditDir
 node scripts/steam-audit/check-prologue-and-fortune.mjs $auditDir
 node scripts/steam-audit/check-basketball.mjs $auditDir
+node scripts/steam-audit/check-april-17-and-fuko-entry.mjs $auditDir
 ```
 
-The JSON report regenerates the menu inventory and structural findings. The targeted checks reproduce the Misae, Fujibayashi, Fuko and P68 condition checks. The Fuko Master day check enumerates the regular prank advancements described above. For manual judgments, the audit tables give the scene and line ranges to inspect.
+The JSON report regenerates the menu inventory and structural findings. The targeted checks replay the branch and state assertions in `scripts/steam-audit/`. For manual judgments, the audit tables give the scene and line ranges to inspect. The raw game resources and exports are local inputs.

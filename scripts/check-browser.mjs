@@ -222,7 +222,7 @@ try {
 
   // Corrected manuscript copy and option arrows.
   await page.goto(url + '/guide/public/apr-17?node=p6_box_14_1')
-  await page.getByRole('heading', { name: '与风子相遇（风子线未进入版）' }).waitFor()
+  await page.getByRole('heading', { name: '在旧校舍遇见风子' }).waitFor()
   const errataChoices = page.locator('.drawer .choice')
   assert.deepEqual(await errataChoices.locator('b').allInnerTexts(), ['→', '→', '↓'])
   assert.deepEqual(
