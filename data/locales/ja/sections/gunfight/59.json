@@ -24,15 +24,6 @@
     "node.p59_box_11_0.comment.summary": "朋也と春原は「敵」の心理を読みながら、奇襲されにくい決戦の場を探す……。",
     "node.p59_box_11_0.comment.caution": "",
     "node.p59_box_11_0.comment.eventNote": "",
-    "node.p59_box_11_0.comment.token.0": "ここでは",
-    "node.p59_box_11_0.comment.token.1": "グラウンド",
-    "node.p59_box_11_0.comment.token.2": "を選ぶか、それだけが残ったときに先に進める。",
-    "node.p59_box_11_0.comment.token.3": "体育館",
-    "node.p59_box_11_0.comment.token.4": "または",
-    "node.p59_box_11_0.comment.token.5": "職員室",
-    "node.p59_box_11_0.comment.token.6": "と、短い場面の後で同じ分岐に戻る。今選んだ項目は消え、残る選択肢は二つ。それでも",
-    "node.p59_box_11_0.comment.token.7": "グラウンド",
-    "node.p59_box_11_0.comment.token.8": "を選ぶと再びここへ戻る。残りは一択なので、選択肢は表示されず、そのまま進む。",
     "node.p59_box_12_1.text": "グラウンド",
     "node.p59_box_12_0.text": "体育館",
     "node.p59_box_12_2.text": "職員室",
@@ -80,6 +71,7 @@
     "node.p61_box_17_0.text": "草野球 GOOD ENDING",
     "node.p61_box_17_1.text": "1点差敗北（草野球 BAD ENDING）",
     "node.p61_box_17_2.text": "2点差敗北（草野球 BAD ENDING）",
-    "node.p61_box_17_3.text": "試合中断（草野球 BAD ENDING）"
+    "node.p61_box_17_3.text": "試合中断（草野球 BAD ENDING）",
+    "node.p59_box_11_0.comment.select": "ここでは{0}を選ぶか、それだけが残ったときに先に進める。{1}または{2}と、短い場面の後で同じ分岐に戻る。今選んだ項目は消え、残る選択肢は二つ。それでも{3}を選ぶと再びここへ戻る。残りは一択なので、選択肢は表示されず、そのまま進む。"
   }
 }

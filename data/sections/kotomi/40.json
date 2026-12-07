@@ -44,7 +44,6 @@
         "summaryId": "node.p40_box_1_0.comment.summary",
         "cautionId": "node.p40_box_1_0.comment.caution",
         "eventNoteId": "node.p40_box_1_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -60,7 +59,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p40_box_1_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "kotomi/40",
+                  "nodeId": "p40_box_2_0"
+                }
               }
             ],
             "events": [
@@ -73,7 +75,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p40_box_1_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p40_box_1_0.comment.optionNote.0"
           }
         ]
       }
@@ -425,7 +427,6 @@
         "summaryId": "node.p40_box_15_0.comment.summary",
         "cautionId": "node.p40_box_15_0.comment.caution",
         "eventNoteId": "node.p40_box_15_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -441,7 +442,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p40_box_15_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "kotomi/40",
+                  "nodeId": "p40_box_16_1"
+                }
               }
             ],
             "events": [
@@ -454,7 +458,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p40_box_15_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p40_box_15_0.comment.optionNote.0"
           }
         ]
       }
@@ -635,7 +639,6 @@
         "summaryId": "node.p41_box_5_0.comment.summary",
         "cautionId": "node.p41_box_5_0.comment.caution",
         "eventNoteId": "node.p41_box_5_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -651,7 +654,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p41_box_5_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "kotomi/40",
+                  "nodeId": "p41_box_6_1"
+                }
               }
             ],
             "events": [
@@ -664,7 +670,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p41_box_5_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p41_box_5_0.comment.optionNote.0"
           }
         ]
       }
@@ -986,7 +992,6 @@
         "summaryId": "node.p42_box_1_0.comment.summary",
         "cautionId": "node.p42_box_1_0.comment.caution",
         "eventNoteId": "node.p42_box_1_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -1002,7 +1007,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p42_box_1_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "kotomi/40",
+                  "nodeId": "p42_box_2_1"
+                }
               }
             ],
             "events": [
@@ -1015,7 +1023,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p42_box_1_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p42_box_1_0.comment.optionNote.0"
           }
         ]
       }
@@ -1067,177 +1075,91 @@
         "summaryId": "node.p42_box_3_0.comment.summary",
         "cautionId": "node.p42_box_3_0.comment.caution",
         "eventNoteId": "node.p42_box_3_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p42_box_3_0.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p42_box_3_0.comment.token.0"
+            "kind": "node",
+            "sectionId": "public/2",
+            "nodeId": "p2_box_5_0",
+            "color": "blue"
           },
           {
-            "color": "blue",
-            "textId": "node.p42_box_3_0.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/2",
-              "nodeId": "p2_box_5_0"
-            }
+            "kind": "node",
+            "sectionId": "public/2",
+            "nodeId": "p2_box_6_0",
+            "color": "red"
           },
           {
-            "textId": "node.p42_box_3_0.comment.token.2"
+            "kind": "node",
+            "sectionId": "public/10",
+            "nodeId": "p10_box_13_0",
+            "color": "blue"
           },
           {
-            "color": "red",
-            "textId": "node.p42_box_3_0.comment.token.3",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/2",
-              "nodeId": "p2_box_6_0"
-            }
+            "kind": "node",
+            "sectionId": "public/10",
+            "nodeId": "p10_box_14_0",
+            "color": "red"
           },
           {
-            "textId": "node.p42_box_3_0.comment.token.4"
+            "kind": "node",
+            "sectionId": "public/10",
+            "nodeId": "p10_box_15_0",
+            "color": "blue"
           },
           {
-            "color": "blue",
-            "textId": "node.p42_box_3_0.comment.token.5",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/10",
-              "nodeId": "p10_box_13_0"
-            }
+            "kind": "node",
+            "sectionId": "public/10",
+            "nodeId": "p10_box_16_0",
+            "color": "red"
           },
           {
-            "textId": "node.p42_box_3_0.comment.token.6"
+            "kind": "node",
+            "sectionId": "kotomi/40",
+            "nodeId": "p40_box_1_0",
+            "color": "blue"
           },
           {
-            "color": "red",
-            "textId": "node.p42_box_3_0.comment.token.7",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/10",
-              "nodeId": "p10_box_14_0"
-            }
+            "kind": "node",
+            "sectionId": "kotomi/40",
+            "nodeId": "p40_box_2_0",
+            "color": "red"
           },
           {
-            "textId": "node.p42_box_3_0.comment.token.8"
+            "kind": "node",
+            "sectionId": "kotomi/40",
+            "nodeId": "p40_box_15_0",
+            "color": "blue"
           },
           {
-            "color": "blue",
-            "textId": "node.p42_box_3_0.comment.token.9",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/10",
-              "nodeId": "p10_box_15_0"
-            }
+            "kind": "node",
+            "sectionId": "kotomi/40",
+            "nodeId": "p40_box_16_1",
+            "color": "red"
           },
           {
-            "textId": "node.p42_box_3_0.comment.token.10"
+            "kind": "node",
+            "sectionId": "kotomi/40",
+            "nodeId": "p41_box_5_0",
+            "color": "blue"
           },
           {
-            "color": "red",
-            "textId": "node.p42_box_3_0.comment.token.11",
-            "ref": {
-              "kind": "node",
-              "sectionId": "public/10",
-              "nodeId": "p10_box_16_0"
-            }
+            "kind": "node",
+            "sectionId": "kotomi/40",
+            "nodeId": "p41_box_6_1",
+            "color": "red"
           },
           {
-            "textId": "node.p42_box_3_0.comment.token.12"
+            "kind": "node",
+            "sectionId": "kotomi/40",
+            "nodeId": "p42_box_1_0",
+            "color": "blue"
           },
           {
-            "color": "blue",
-            "textId": "node.p42_box_3_0.comment.token.13",
-            "ref": {
-              "kind": "node",
-              "sectionId": "kotomi/40",
-              "nodeId": "p40_box_1_0"
-            }
-          },
-          {
-            "textId": "node.p42_box_3_0.comment.token.14"
-          },
-          {
-            "color": "red",
-            "textId": "node.p42_box_3_0.comment.token.15",
-            "ref": {
-              "kind": "node",
-              "sectionId": "kotomi/40",
-              "nodeId": "p40_box_2_0"
-            }
-          },
-          {
-            "textId": "node.p42_box_3_0.comment.token.16"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p42_box_3_0.comment.token.17",
-            "ref": {
-              "kind": "node",
-              "sectionId": "kotomi/40",
-              "nodeId": "p40_box_15_0"
-            }
-          },
-          {
-            "textId": "node.p42_box_3_0.comment.token.18"
-          },
-          {
-            "color": "red",
-            "textId": "node.p42_box_3_0.comment.token.19",
-            "ref": {
-              "kind": "node",
-              "sectionId": "kotomi/40",
-              "nodeId": "p40_box_16_1"
-            }
-          },
-          {
-            "textId": "node.p42_box_3_0.comment.token.20"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p42_box_3_0.comment.token.21",
-            "ref": {
-              "kind": "node",
-              "sectionId": "kotomi/40",
-              "nodeId": "p41_box_5_0"
-            }
-          },
-          {
-            "textId": "node.p42_box_3_0.comment.token.22"
-          },
-          {
-            "color": "red",
-            "textId": "node.p42_box_3_0.comment.token.23",
-            "ref": {
-              "kind": "node",
-              "sectionId": "kotomi/40",
-              "nodeId": "p41_box_6_1"
-            }
-          },
-          {
-            "textId": "node.p42_box_3_0.comment.token.24"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p42_box_3_0.comment.token.25",
-            "ref": {
-              "kind": "node",
-              "sectionId": "kotomi/40",
-              "nodeId": "p42_box_1_0"
-            }
-          },
-          {
-            "textId": "node.p42_box_3_0.comment.token.26"
-          },
-          {
-            "color": "red",
-            "textId": "node.p42_box_3_0.comment.token.27",
-            "ref": {
-              "kind": "node",
-              "sectionId": "kotomi/40",
-              "nodeId": "p42_box_2_1"
-            }
-          },
-          {
-            "textId": "node.p42_box_3_0.comment.token.28"
+            "kind": "node",
+            "sectionId": "kotomi/40",
+            "nodeId": "p42_box_2_1",
+            "color": "red"
           }
         ],
         "events": [

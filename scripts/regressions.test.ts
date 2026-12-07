@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { resolveChoiceRefText } from '../web/src/choice-ref.ts'
+import { resolveChoiceRefText, resolveNodeLabel } from '../web/src/choice-ref.ts'
+import { parseSelectTemplate, selectSegmentText } from '../web/src/comment-template.ts'
 import { searchDocs, type SearchDoc } from '../web/src/search-match.ts'
 import {
   checkManualRequiredFields,
@@ -126,6 +127,47 @@ test('ordinary nodes keep their section-local text', () => {
   assert.equal(resolveChoiceRefText(index, {}), undefined)
 })
 
+test('linked choice-path chips and select refs resolve the canonical node label', () => {
+  assert.equal(
+    resolveNodeLabel(index, { sectionId: 'public/21', nodeId: 'p21_box_18_1' }),
+    '抱住她',
+  )
+  assert.equal(resolveNodeLabel(index, { sectionId: 'public/21', nodeId: 'missing' }), undefined)
+  assert.equal(resolveNodeLabel(index, undefined), undefined)
+})
+
+test('comment templates resolve placeholders, emphasis tags and route refs', () => {
+  const refs = [
+    { kind: 'node' as const, sectionId: 'public/21', nodeId: 'p21_box_18_1', color: 'red' as const },
+    { kind: 'route' as const, routeId: 'nagisa', effect: 'enter' as const, color: 'blue' as const },
+  ]
+  const segments = parseSelectTemplate(
+    'Choose {0}; <blue>or</blue> {1}.',
+    refs,
+    (ref) => (ref.kind === 'node' ? resolveNodeLabel(index, ref)! : '渚线进入'),
+  )
+  assert.deepEqual(segments, [
+    { kind: 'text', text: 'Choose ' },
+    {
+      kind: 'ref',
+      color: 'red',
+      text: '抱住她',
+      ref: { kind: 'node', sectionId: 'public/21', nodeId: 'p21_box_18_1' },
+    },
+    { kind: 'text', text: '; ' },
+    { kind: 'emphasis', color: 'blue', text: 'or' },
+    { kind: 'text', text: ' ' },
+    {
+      kind: 'ref',
+      color: 'blue',
+      text: '渚线进入',
+      ref: { kind: 'route', routeId: 'nagisa' },
+    },
+    { kind: 'text', text: '.' },
+  ])
+  assert.equal(selectSegmentText(segments), 'Choose 抱住她; or 渚线进入.')
+})
+
 type NodeIndexEntry = { sectionId: string; text: string }
 
 const numberedEndingPattern = /(?:bad ending|game over|バッドエンド)\s+\d+$/i
@@ -135,6 +177,67 @@ function readLocale<T>(lang: string, file: string): T {
     fs.readFileSync(new URL(`../data/locales/${lang}/${file}`, import.meta.url), 'utf8'),
   ) as T
 }
+
+type CommentSelectRef =
+  | { kind: 'node'; sectionId: string; nodeId: string }
+  | { kind: 'route'; routeId: string }
+
+type TemplateSection = {
+  sectionId: string
+  nodes: {
+    id: string
+    comment?: { selectId?: string; selectRefs?: CommentSelectRef[] }
+  }[]
+}
+
+test('search indexes comment templates expanded through node and route refs', () => {
+  const safeFile = (file: string): string => file.replaceAll('\\', '/')
+  const sectionFiles = fs
+    .readdirSync(new URL('../data/sections', import.meta.url), {
+      recursive: true,
+      encoding: 'utf8',
+    })
+    .filter((file) => file.endsWith('.json'))
+  for (const lang of ['zh', 'en', 'ja']) {
+    const nodeIndex = readLocale<Record<string, NodeIndexEntry>>(lang, 'node-index.json')
+    const core = readLocale<{ values: Record<string, string> }>(lang, 'core.json').values
+    const docs = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json').docs
+    const byNode = new Map(docs.map((doc) => [doc.sectionId + '/' + doc.nodeId, doc]))
+    const routeText = (routeId: string): string =>
+      (core.ui_route_enter ?? '{route}').replace(
+        '{route}',
+        core['route.' + routeId + '.title'] ?? core['route.' + routeId + '.label'] ?? routeId,
+      )
+    for (const file of sectionFiles) {
+      const section = JSON.parse(
+        fs.readFileSync(new URL('../data/sections/' + safeFile(file), import.meta.url), 'utf8'),
+      ) as TemplateSection
+      for (const node of section.nodes) {
+        const comment = node.comment
+        if (!comment?.selectId) continue
+        const doc = byNode.get(section.sectionId + '/' + node.id)
+        assert.ok(doc, `${lang} search doc missing ${section.sectionId}/${node.id}`)
+        assert.doesNotMatch(
+          doc.haystack,
+          /\{\d+\}|<\/?(?:blue|red)>/,
+          `${lang} search doc ${section.sectionId}/${node.id} keeps template markup`,
+        )
+        for (const ref of comment.selectRefs ?? []) {
+          const expected =
+            ref.kind === 'node' ? nodeIndex[ref.nodeId]?.text : routeText(ref.routeId)
+          assert.ok(
+            expected,
+            `${lang} ${section.sectionId}/${node.id} cannot resolve ${ref.kind} ref`,
+          )
+          assert.ok(
+            doc.haystack.includes(expected.toLowerCase()),
+            `${lang} search doc ${section.sectionId}/${node.id} misses resolved text ${expected}`,
+          )
+        }
+      }
+    }
+  }
+})
 
 test('numbered ending full names resolve through the search index', () => {
   for (const lang of ['zh', 'en', 'ja']) {

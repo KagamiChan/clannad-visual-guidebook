@@ -7,34 +7,40 @@ const EVENT_MARKS = manifest.assets?.eventMarks ?? []
 
 export type OptionAttribution = {
   eventMarksByNode: Map<string, string[]>
-  optionGroupsByNode: Map<string, CommentOptionGroup[]>
-  unmatchedGroupsByParent: Map<string, CommentOptionGroup[]>
+  /** Groups whose special-event marks/note belong to the target child card. */
+  attributedGroupsByNode: Map<string, CommentOptionGroup[]>
+  /**
+   * Every option group stays visible as clickable path chips on the card that
+   * owns the comment. For attributed groups the event marks are stripped here
+   * so the same events are not shown on both parent and child.
+   */
+  pathGroupsByParent: Map<string, CommentOptionGroup[]>
 }
 
 /**
- * Attributes each comment optionGroup (its active special-event marks and
- * eventNote) to a child `option` node only when the group is a single step
+ * Attributes each comment optionGroup's active special-event marks and
+ * eventNote to a child `option` node only when the group is a single step
  * naming exactly one direct child. A group with several choices is an ordered
- * path through several cards, so it stays on its parent and keeps its complete
- * sequence visible instead of implying that the first child is sufficient.
- * Unmatched and ambiguous groups also remain on their parent as fallback.
+ * path through several cards, so its events stay on its parent instead of
+ * implying that the first child is sufficient. The path chips themselves
+ * always remain on their owning card, so every target keeps a direct entry.
  */
 export function hasRemainingCommentBody(
   node: GraphNode,
-  unmatchedGroups: CommentOptionGroup[],
+  pathGroups: CommentOptionGroup[],
 ): boolean {
   const c = node.comment
   if (!c) return false
-  if (c.summary || c.caution || c.selectTokens.length > 0) return true
-  if (unmatchedGroups.length > 0) return true
+  if (c.summary || c.caution || c.selectSegments.length > 0) return true
+  if (pathGroups.length > 0) return true
   if (!c.optionGroups.length && (c.events.some(Boolean) || c.eventNote)) return true
   return false
 }
 
 export function buildOptionAttribution(data: Section): OptionAttribution {
   const marksMap = new Map<string, Set<string>>()
-  const optionGroupsByNode = new Map<string, CommentOptionGroup[]>()
-  const unmatchedGroupsByParent = new Map<string, CommentOptionGroup[]>()
+  const attributedGroupsByNode = new Map<string, CommentOptionGroup[]>()
+  const pathGroupsByParent = new Map<string, CommentOptionGroup[]>()
 
   const addMark = (nodeId: string, mark: string) => {
     let set = marksMap.get(nodeId)
@@ -70,13 +76,22 @@ export function buildOptionAttribution(data: Section): OptionAttribution {
     for (const group of groups) {
       const marks = EVENT_MARKS.filter((_, i) => Boolean(group.events?.[i]))
       if (group.choices.length > 1) {
-        addGroup(unmatchedGroupsByParent, node.id, group)
+        addGroup(pathGroupsByParent, node.id, group)
         for (const mark of marks) addMark(node.id, mark)
         continue
       }
 
       const matchedChildren = new Set<GraphNode>()
       for (const ch of group.choices) {
+        // A linked chip names its canonical card directly. Trust that target
+        // instead of re-matching by text, so two options with identical wording
+        // can never swap their event attribution.
+        if (ch.ref) {
+          if (ch.ref.sectionId !== data.sectionId) continue
+          const child = children.find((candidate) => candidate.id === ch.ref!.nodeId)
+          if (child) matchedChildren.add(child)
+          continue
+        }
         const chText = ch.text.trim()
         if (!chText) continue
         for (const child of children) {
@@ -87,10 +102,15 @@ export function buildOptionAttribution(data: Section): OptionAttribution {
       if (matchedChildren.size === 1) {
         attributedAnyGroup = true
         const [child] = matchedChildren
-        addGroup(optionGroupsByNode, child.id, group)
+        addGroup(attributedGroupsByNode, child.id, group)
+        addGroup(pathGroupsByParent, node.id, {
+          ...group,
+          events: group.events.map(() => false),
+          eventNote: '',
+        })
         for (const mark of marks) addMark(child.id, mark)
       } else {
-        addGroup(unmatchedGroupsByParent, node.id, group)
+        addGroup(pathGroupsByParent, node.id, group)
         for (const mark of marks) addMark(node.id, mark)
       }
     }
@@ -104,7 +124,7 @@ export function buildOptionAttribution(data: Section): OptionAttribution {
 
   return {
     eventMarksByNode: new Map([...marksMap.entries()].map(([id, set]) => [id, [...set]])),
-    optionGroupsByNode,
-    unmatchedGroupsByParent,
+    attributedGroupsByNode,
+    pathGroupsByParent,
   }
 }

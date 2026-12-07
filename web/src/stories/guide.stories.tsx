@@ -25,10 +25,10 @@ const comment: NonNullable<GraphNode['comment']> = {
     'Kyou is waiting by the school gate. Choosing to follow her opens the Fujibayashi route and changes the next day’s available scenes.',
   caution:
     'Do not pick this if you still need the Sunohara baseball event on April 22; the two branches cannot both be seen in one playthrough.',
-  selectTokens: [
-    { text: 'Follow Kyou', color: 'blue' },
-    { text: '  ·  ', color: '' },
-    { text: 'Stay with Nagisa', color: 'red' },
+  selectSegments: [
+    { kind: 'ref', text: 'Follow Kyou', color: 'blue', ref: { kind: 'route', routeId: 'fujibayashi' } },
+    { kind: 'text', text: '  ·  ' },
+    { kind: 'emphasis', text: 'Stay with Nagisa', color: 'red' },
   ],
   events: noEvents.map((_, index) => index === 1 || index === 4),
   eventNote: 'Both marks are optional and only affect the route gallery.',

@@ -1,12 +1,14 @@
 import type {
+  CommentSelectRef,
   GraphNode,
   NeutralComment,
   NeutralSection,
   Section,
 } from './types'
 import type { Lang, LangKey } from './i18n'
-import { LANG_KEY } from './i18n'
-import { resolveChoiceRefText } from './choice-ref'
+import { LANG_KEY, loadCore } from './i18n'
+import { resolveChoiceRefText, resolveNodeLabel } from './choice-ref'
+import { parseSelectTemplate } from './comment-template'
 import type { SearchDoc } from './search-types'
 
 export type { SearchDoc }
@@ -203,9 +205,20 @@ function text(values: Record<string, string>, id: string, fallback = ''): string
   return values[id] ?? fallback
 }
 
+export type CommentContext = {
+  nodeIndex?: ReadonlyMap<string, { text: string }>
+  routeText?: (routeId: string) => string
+}
+
+function selectRefText(ref: CommentSelectRef, context: CommentContext): string {
+  if (ref.kind === 'node') return resolveNodeLabel(context.nodeIndex, ref) ?? ''
+  return context.routeText?.(ref.routeId) ?? ref.routeId
+}
+
 export function localizeComment(
   comment: NeutralComment | undefined,
   values: Record<string, string>,
+  context: CommentContext = {},
 ): GraphNode['comment'] {
   if (!comment) return undefined
   return {
@@ -213,18 +226,25 @@ export function localizeComment(
     title: text(values, comment.titleId),
     summary: text(values, comment.summaryId),
     caution: text(values, comment.cautionId),
-    selectTokens: comment.selectTokens.map((token) => ({
-      text: text(values, token.textId),
-      color: token.color,
-      ref: token.ref,
-    })),
+    selectSegments: comment.selectId
+      ? parseSelectTemplate(
+          text(values, comment.selectId),
+          comment.selectRefs ?? [],
+          (ref) => selectRefText(ref, context),
+        )
+      : [],
     events: comment.events,
     eventNote: text(values, comment.eventNoteId),
     sharedFrom: comment.sharedFrom,
     optionGroups: comment.optionGroups.map((group) => ({
       choices: group.choices.map((choice) => ({
-        text: text(values, choice.textId),
+        // A linked path chip reads the canonical option label; only the
+        // manual legend sample keeps plain example text.
+        text: choice.choiceRef
+          ? (resolveNodeLabel(context.nodeIndex, choice.choiceRef) ?? '')
+          : text(values, choice.textId ?? ''),
         style: choice.style,
+        ref: choice.choiceRef,
       })),
       events: group.events,
       eventNote: text(values, group.eventNoteId),
@@ -235,7 +255,7 @@ export function localizeComment(
 export function localizeSection(
   section: NeutralSection,
   values: Record<string, string>,
-  choiceText?: ReadonlyMap<string, string>,
+  context: CommentContext = {},
 ): Section {
   return {
     sectionId: section.sectionId,
@@ -248,7 +268,7 @@ export function localizeSection(
       // Linked historical branches read the canonical choice from the active
       // locale's node index instead of keeping a second copy of the wording.
       text: node.choiceRef
-        ? (choiceText?.get(node.id) ?? '')
+        ? (context.nodeIndex ? (resolveChoiceRefText(context.nodeIndex, node) ?? '') : '')
         : text(values, node.textId),
       asideNotes: node.asideNoteIds.map((id) => text(values, id)).filter(Boolean),
       routeBadges: node.routeBadges.map((badge) => ({
@@ -257,7 +277,7 @@ export function localizeSection(
         key: badge.key,
         label: text(values, badge.labelId),
       })),
-      comment: localizeComment(node.comment, values),
+      comment: localizeComment(node.comment, values, context),
     })),
     edges: section.edges,
     subgraphs: section.subgraphs.map((subgraph) => ({
@@ -269,6 +289,15 @@ export function localizeSection(
   }
 }
 
+function routeTextResolver(core: Readonly<Record<string, string>>): (routeId: string) => string {
+  const pattern = core.ui_route_enter ?? '{route}'
+  return (routeId) =>
+    pattern.replace(
+      '{route}',
+      core['route.' + routeId + '.title'] ?? core['route.' + routeId + '.label'] ?? routeId,
+    )
+}
+
 export function loadSection(sectionId: string, lang: Lang): Promise<Section | undefined> {
   const cacheKey = LANG_KEY[lang] + ':' + sectionId
   const key = keyFor(sectionId)
@@ -276,15 +305,29 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
   if (!key || !localeLoader) return Promise.resolve(undefined)
   return cachedLoad(sectionCache, cacheKey, async () => {
     const [section, locale] = await Promise.all([sectionLoaders[key](), localeLoader()])
-    if (!section.nodes.some((node) => node.choiceRef))
-      return localizeSection(section, locale.values)
-    const index = await loadNodeIndex(lang)
-    const choiceText = new Map<string, string>()
-    for (const node of section.nodes) {
-      const resolved = resolveChoiceRefText(index, node)
-      if (resolved !== undefined) choiceText.set(node.id, resolved)
-    }
-    return localizeSection(section, locale.values, choiceText)
+    const comments = section.nodes
+      .map((node) => node.comment)
+      .filter((comment): comment is NeutralComment => !!comment)
+    const needsIndex =
+      section.nodes.some((node) => node.choiceRef) ||
+      comments.some(
+        (comment) =>
+          (comment.selectRefs ?? []).some((ref) => ref.kind === 'node') ||
+          comment.optionGroups.some((group) =>
+            group.choices.some((choice) => choice.choiceRef),
+          ),
+      )
+    const needsRoute = comments.some((comment) =>
+      (comment.selectRefs ?? []).some((ref) => ref.kind === 'route'),
+    )
+    const [nodeIndex, core] = await Promise.all([
+      needsIndex ? loadNodeIndex(lang) : undefined,
+      needsRoute ? loadCore(lang) : undefined,
+    ])
+    return localizeSection(section, locale.values, {
+      nodeIndex,
+      routeText: core ? routeTextResolver(core) : undefined,
+    })
   })
 }
 

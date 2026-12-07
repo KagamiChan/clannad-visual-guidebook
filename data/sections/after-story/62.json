@@ -818,7 +818,6 @@
         "summaryId": "node.p64_box_8_2.comment.summary",
         "cautionId": "node.p64_box_8_2.comment.caution",
         "eventNoteId": "node.p64_box_8_2.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -1029,7 +1028,6 @@
         "summaryId": "node.p64_box_15_0.comment.summary",
         "cautionId": "node.p64_box_15_0.comment.caution",
         "eventNoteId": "node.p64_box_15_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -1045,15 +1043,24 @@
             "choices": [
               {
                 "style": "+",
-                "textId": "node.p64_box_15_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "after-story/62",
+                  "nodeId": "p64_box_16_0"
+                }
               },
               {
                 "style": "+",
-                "textId": "node.p64_box_15_0.comment.option.0.1"
+                "choiceRef": {
+                  "sectionId": "after-story/62",
+                  "nodeId": "p64_box_18_0"
+                }
               },
               {
                 "style": "-",
-                "textId": "node.p64_box_15_0.comment.option.0.2"
+                "choiceRef": {
+                  "sectionId": "after-story/62",
+                  "nodeId": "p64_box_20_0"
+                }
               }
             ],
             "events": [
@@ -1066,7 +1073,7 @@
               false,
               true
             ],
-            "eventNoteId": "node.p64_box_15_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p64_box_15_0.comment.optionNote.0"
           }
         ]
       }
@@ -1244,7 +1251,6 @@
         "summaryId": "node.p64_box_21_0.comment.summary",
         "cautionId": "node.p64_box_21_0.comment.caution",
         "eventNoteId": "node.p64_box_21_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -1260,7 +1266,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p64_box_21_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "after-story/62",
+                  "nodeId": "p64_box_22_0"
+                }
               }
             ],
             "events": [
@@ -1273,7 +1282,7 @@
               false,
               true
             ],
-            "eventNoteId": "node.p64_box_21_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p64_box_21_0.comment.optionNote.0"
           }
         ]
       }

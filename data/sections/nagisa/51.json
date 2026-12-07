@@ -46,7 +46,6 @@
         "summaryId": "node.p51_box_1_0.comment.summary",
         "cautionId": "node.p51_box_1_0.comment.caution",
         "eventNoteId": "node.p51_box_1_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -62,7 +61,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p51_box_1_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "nagisa/51",
+                  "nodeId": "p51_box_2_0"
+                }
               }
             ],
             "events": [
@@ -75,7 +77,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p51_box_1_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p51_box_1_0.comment.optionNote.0"
           }
         ]
       }
@@ -127,7 +129,6 @@
         "summaryId": "node.p51_box_3_0.comment.summary",
         "cautionId": "node.p51_box_3_0.comment.caution",
         "eventNoteId": "node.p51_box_3_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -143,7 +144,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p51_box_3_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "nagisa/51",
+                  "nodeId": "p51_box_4_0"
+                }
               }
             ],
             "events": [
@@ -156,13 +160,16 @@
               false,
               false
             ],
-            "eventNoteId": "node.p51_box_3_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p51_box_3_0.comment.optionNote.0"
           },
           {
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p51_box_3_0.comment.option.1.0"
+                "choiceRef": {
+                  "sectionId": "nagisa/51",
+                  "nodeId": "p51_box_4_1"
+                }
               }
             ],
             "events": [
@@ -175,7 +182,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p51_box_3_0.comment.option.1.eventNote"
+            "eventNoteId": "node.p51_box_3_0.comment.optionNote.1"
           }
         ]
       }
@@ -288,7 +295,6 @@
         "summaryId": "node.p51_box_7_0.comment.summary",
         "cautionId": "node.p51_box_7_0.comment.caution",
         "eventNoteId": "node.p51_box_7_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -304,7 +310,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p51_box_7_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "nagisa/51",
+                  "nodeId": "p51_box_8_0"
+                }
               }
             ],
             "events": [
@@ -317,7 +326,7 @@
               false,
               true
             ],
-            "eventNoteId": "node.p51_box_7_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p51_box_7_0.comment.optionNote.0"
           }
         ]
       }
@@ -445,7 +454,6 @@
         "summaryId": "node.p51_box_13_0.comment.summary",
         "cautionId": "node.p51_box_13_0.comment.caution",
         "eventNoteId": "node.p51_box_13_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -461,7 +469,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p51_box_13_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "nagisa/51",
+                  "nodeId": "p51_box_14_0"
+                }
               }
             ],
             "events": [
@@ -474,7 +485,7 @@
               false,
               true
             ],
-            "eventNoteId": "node.p51_box_13_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p51_box_13_0.comment.optionNote.0"
           }
         ]
       }
@@ -655,7 +666,6 @@
         "summaryId": "node.p52_box_1_0.comment.summary",
         "cautionId": "node.p52_box_1_0.comment.caution",
         "eventNoteId": "node.p52_box_1_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -749,15 +759,7 @@
         "summaryId": "node.p52_box_4_0.comment.summary",
         "cautionId": "node.p52_box_4_0.comment.caution",
         "eventNoteId": "node.p52_box_4_0.comment.eventNote",
-        "selectTokens": [
-          {
-            "color": "blue",
-            "textId": "node.p52_box_4_0.comment.token.0"
-          },
-          {
-            "textId": "node.p52_box_4_0.comment.token.1"
-          }
-        ],
+        "selectId": "node.p52_box_4_0.comment.select",
         "events": [
           false,
           false,
@@ -818,7 +820,6 @@
         "summaryId": "node.p52_box_6_0.comment.summary",
         "cautionId": "node.p52_box_6_0.comment.caution",
         "eventNoteId": "node.p52_box_6_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -834,7 +835,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p52_box_6_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "nagisa/51",
+                  "nodeId": "p52_box_7_0"
+                }
               }
             ],
             "events": [
@@ -847,7 +851,7 @@
               false,
               false
             ],
-            "eventNoteId": "node.p52_box_6_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p52_box_6_0.comment.optionNote.0"
           }
         ]
       }
@@ -1037,7 +1041,6 @@
         "summaryId": "node.p52_box_13_0.comment.summary",
         "cautionId": "node.p52_box_13_0.comment.caution",
         "eventNoteId": "node.p52_box_13_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -1053,7 +1056,10 @@
             "choices": [
               {
                 "style": "-",
-                "textId": "node.p52_box_13_0.comment.option.0.0"
+                "choiceRef": {
+                  "sectionId": "nagisa/51",
+                  "nodeId": "p52_box_14_0"
+                }
               }
             ],
             "events": [
@@ -1066,7 +1072,7 @@
               false,
               true
             ],
-            "eventNoteId": "node.p52_box_13_0.comment.option.0.eventNote"
+            "eventNoteId": "node.p52_box_13_0.comment.optionNote.0"
           }
         ]
       }
@@ -1334,15 +1340,7 @@
         "summaryId": "node.p53_box_5_1.comment.summary",
         "cautionId": "node.p53_box_5_1.comment.caution",
         "eventNoteId": "node.p53_box_5_1.comment.eventNote",
-        "selectTokens": [
-          {
-            "color": "blue",
-            "textId": "node.p53_box_5_1.comment.token.0"
-          },
-          {
-            "textId": "node.p53_box_5_1.comment.token.1"
-          }
-        ],
+        "selectId": "node.p53_box_5_1.comment.select",
         "events": [
           false,
           false,
@@ -1439,15 +1437,7 @@
         "summaryId": "node.p53_box_7_0.comment.summary",
         "cautionId": "node.p53_box_7_0.comment.caution",
         "eventNoteId": "node.p53_box_7_0.comment.eventNote",
-        "selectTokens": [
-          {
-            "color": "blue",
-            "textId": "node.p53_box_7_0.comment.token.0"
-          },
-          {
-            "textId": "node.p53_box_7_0.comment.token.1"
-          }
-        ],
+        "selectId": "node.p53_box_7_0.comment.select",
         "events": [
           false,
           false,
@@ -1458,8 +1448,7 @@
           false,
           false
         ],
-        "optionGroups": [],
-        "sharedFrom": "p53_box_5_1"
+        "optionGroups": []
       }
     },
     {
@@ -1481,7 +1470,6 @@
         "summaryId": "node.p53_box_7_1.comment.summary",
         "cautionId": "node.p53_box_7_1.comment.caution",
         "eventNoteId": "node.p53_box_7_1.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -1542,7 +1530,6 @@
         "summaryId": "node.p53_box_9_0.comment.summary",
         "cautionId": "node.p53_box_9_0.comment.caution",
         "eventNoteId": "node.p53_box_9_0.comment.eventNote",
-        "selectTokens": [],
         "events": [
           false,
           false,
@@ -1553,8 +1540,7 @@
           false,
           false
         ],
-        "optionGroups": [],
-        "sharedFrom": "p53_box_7_1"
+        "optionGroups": []
       }
     },
     {
@@ -1663,68 +1649,31 @@
         "summaryId": "node.p53_box_15_0.comment.summary",
         "cautionId": "node.p53_box_15_0.comment.caution",
         "eventNoteId": "node.p53_box_15_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p53_box_15_0.comment.select",
+        "selectRefs": [
           {
-            "color": "blue",
-            "textId": "node.p53_box_15_0.comment.token.0"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p53_box_17_0",
+            "color": "blue"
           },
           {
-            "textId": "node.p53_box_15_0.comment.token.1"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p53_box_18_0",
+            "color": "red"
           },
           {
-            "color": "blue",
-            "textId": "node.p53_box_15_0.comment.token.2",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p53_box_17_0"
-            }
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p53_box_18_1",
+            "color": "red"
           },
           {
-            "textId": "node.p53_box_15_0.comment.token.3"
-          },
-          {
-            "color": "red",
-            "textId": "node.p53_box_15_0.comment.token.4",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p53_box_18_0"
-            }
-          },
-          {
-            "textId": "node.p53_box_15_0.comment.token.5"
-          },
-          {
-            "color": "red",
-            "textId": "node.p53_box_15_0.comment.token.6",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p53_box_18_1"
-            }
-          },
-          {
-            "textId": "node.p53_box_15_0.comment.token.7"
-          },
-          {
-            "color": "red",
-            "textId": "node.p53_box_15_0.comment.token.8",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p53_box_18_0"
-            }
-          },
-          {
-            "textId": "node.p53_box_15_0.comment.token.9"
-          },
-          {
-            "color": "red",
-            "textId": "node.p53_box_15_0.comment.token.10"
-          },
-          {
-            "textId": "node.p53_box_15_0.comment.token.11"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p53_box_18_0",
+            "color": "red"
           }
         ],
         "events": [
@@ -1855,133 +1804,67 @@
         "summaryId": "node.p53_box_20_0.comment.summary",
         "cautionId": "node.p53_box_20_0.comment.caution",
         "eventNoteId": "node.p53_box_20_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p53_box_20_0.comment.select",
+        "selectRefs": [
           {
-            "color": "blue",
-            "textId": "node.p53_box_20_0.comment.token.0"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_7_0",
+            "color": "blue"
           },
           {
-            "textId": "node.p53_box_20_0.comment.token.1"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_8_0",
+            "color": "red"
           },
           {
-            "color": "blue",
-            "textId": "node.p53_box_20_0.comment.token.2",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p51_box_7_0"
-            }
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_13_0",
+            "color": "blue"
           },
           {
-            "textId": "node.p53_box_20_0.comment.token.3"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_14_0",
+            "color": "red"
           },
           {
-            "color": "red",
-            "textId": "node.p53_box_20_0.comment.token.4",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p51_box_8_0"
-            }
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p52_box_6_0",
+            "color": "blue"
           },
           {
-            "textId": "node.p53_box_20_0.comment.token.5"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p52_box_7_1",
+            "color": "red"
           },
           {
-            "color": "blue",
-            "textId": "node.p53_box_20_0.comment.token.6",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p51_box_13_0"
-            }
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_7_0",
+            "color": "blue"
           },
           {
-            "textId": "node.p53_box_20_0.comment.token.7"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p51_box_8_1",
+            "color": "red"
           },
           {
-            "color": "red",
-            "textId": "node.p53_box_20_0.comment.token.8",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p51_box_14_0"
-            }
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p52_box_13_0",
+            "color": "blue"
           },
           {
-            "textId": "node.p53_box_20_0.comment.token.9"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p53_box_20_0.comment.token.10",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p52_box_6_0"
-            }
-          },
-          {
-            "textId": "node.p53_box_20_0.comment.token.11"
-          },
-          {
-            "color": "red",
-            "textId": "node.p53_box_20_0.comment.token.12",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p52_box_7_1"
-            }
-          },
-          {
-            "textId": "node.p53_box_20_0.comment.token.13"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p53_box_20_0.comment.token.14",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p51_box_7_0"
-            }
-          },
-          {
-            "textId": "node.p53_box_20_0.comment.token.15"
-          },
-          {
-            "color": "red",
-            "textId": "node.p53_box_20_0.comment.token.16",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p51_box_8_1"
-            }
-          },
-          {
-            "textId": "node.p53_box_20_0.comment.token.17"
-          },
-          {
-            "color": "blue",
-            "textId": "node.p53_box_20_0.comment.token.18",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p52_box_13_0"
-            }
-          },
-          {
-            "textId": "node.p53_box_20_0.comment.token.19"
-          },
-          {
-            "color": "red",
-            "textId": "node.p53_box_20_0.comment.token.20",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p52_box_14_0"
-            }
-          },
-          {
-            "textId": "node.p53_box_20_0.comment.token.21"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p52_box_14_0",
+            "color": "red"
           }
         ],
         "events": [
@@ -2172,21 +2055,13 @@
         "summaryId": "node.p54_box_5_0.comment.summary",
         "cautionId": "node.p54_box_5_0.comment.caution",
         "eventNoteId": "node.p54_box_5_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p54_box_5_0.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p54_box_5_0.comment.token.0"
-          },
-          {
-            "color": "red",
-            "textId": "node.p54_box_5_0.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "nagisa/51",
-              "nodeId": "p54_box_6_0"
-            }
-          },
-          {
-            "textId": "node.p54_box_5_0.comment.token.2"
+            "kind": "node",
+            "sectionId": "nagisa/51",
+            "nodeId": "p54_box_6_0",
+            "color": "red"
           }
         ],
         "events": [

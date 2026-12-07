@@ -5,9 +5,20 @@ export type PageJump = {
   clickLine?: number
   internal?: boolean
 }
-export type CommentTokenRef =
-  | { kind: 'node'; sectionId: string; nodeId: string }
-  | { kind: 'route'; routeId: string }
+export type NodeRef = { kind: 'node'; sectionId: string; nodeId: string }
+export type ChoiceRef = { sectionId: string; nodeId: string }
+export type CommentSelectRef =
+  | { kind: 'node'; sectionId: string; nodeId: string; color: 'red' | 'blue' }
+  | { kind: 'route'; routeId: string; effect: 'enter'; color: 'red' | 'blue' }
+export type CommentSelectSegment =
+  | { kind: 'text'; text: string }
+  | { kind: 'emphasis'; color: 'red' | 'blue'; text: string }
+  | {
+      kind: 'ref'
+      color: 'red' | 'blue'
+      text: string
+      ref: { kind: 'node'; sectionId: string; nodeId: string } | { kind: 'route'; routeId: string }
+    }
 export type GraphNode = {
   id: string
   kind: string
@@ -21,7 +32,7 @@ export type GraphNode = {
   routeBadges: { side: string; key: string; label: string; effect: string }[]
   jumps: (PageJump & { target: { sectionId: string; nodeId: string; page: number } })[]
   conditionRef?: { sectionId: string; nodeId: string }
-  choiceRef?: { sectionId: string; nodeId: string }
+  choiceRef?: ChoiceRef
   includesSkipped?: boolean
   terminal?: boolean
   comment?: {
@@ -29,12 +40,12 @@ export type GraphNode = {
     title: string
     summary: string
     caution: string
-    selectTokens: { text: string; color?: string; ref?: CommentTokenRef }[]
+    selectSegments: CommentSelectSegment[]
     events: boolean[]
     eventNote: string
     sharedFrom?: string
     optionGroups: {
-      choices: { text: string; style: string }[]
+      choices: { text: string; style: string; ref?: ChoiceRef }[]
       events: boolean[]
       eventNote: string
     }[]
@@ -64,10 +75,11 @@ export type NeutralComment = {
   summaryId: string
   cautionId: string
   eventNoteId: string
-  selectTokens: { color?: string; textId: string; ref?: CommentTokenRef }[]
+  selectId?: string
+  selectRefs?: CommentSelectRef[]
   events: boolean[]
   optionGroups: {
-    choices: { style: string; textId: string }[]
+    choices: { style: '+' | '-'; choiceRef?: ChoiceRef; textId?: string }[]
     events: boolean[]
     eventNoteId: string
   }[]

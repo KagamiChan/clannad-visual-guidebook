@@ -77,10 +77,6 @@
     "node.p64_box_15_0.comment.summary": "",
     "node.p64_box_15_0.comment.caution": "",
     "node.p64_box_15_0.comment.eventNote": "Kouko may attend graduation. If you met her outside Furukawa Bakery on the 29th in School Life, her attendance is already assured and this choice has no effect.",
-    "node.p64_box_15_0.comment.option.0.0": "Answer honestly",
-    "node.p64_box_15_0.comment.option.0.1": "Sing",
-    "node.p64_box_15_0.comment.option.0.2": "Ask if there's more",
-    "node.p64_box_15_0.comment.option.0.eventNote": "Kouko may attend graduation. If you met her outside Furukawa Bakery on the 29th in School Life, her attendance is already assured and this choice has no effect.",
     "node.p64_box_16_0.text": "Answer honestly",
     "node.p64_box_16_0.badge.0.label": "Yoshino",
     "node.p64_box_16_1.text": "Try and deceive him somehow",
@@ -100,8 +96,6 @@
     "node.p64_box_21_0.comment.summary": "",
     "node.p64_box_21_0.comment.caution": "",
     "node.p64_box_21_0.comment.eventNote": "Kouko attends graduation. If you met her outside Furukawa Bakery on the 29th in School Life, her attendance is already assured and this choice has no effect.",
-    "node.p64_box_21_0.comment.option.0.0": "Wait until the day after tomorrow and go together",
-    "node.p64_box_21_0.comment.option.0.eventNote": "Kouko attends graduation. If you met her outside Furukawa Bakery on the 29th in School Life, her attendance is already assured and this choice has no effect.",
     "node.p64_box_22_0.text": "Wait until the day after tomorrow and go together",
     "node.p64_box_22_1.text": "Let Nagisa go alone",
     "node.p65_box_0_0.text": "Nagisa asks to visit Tomoya’s father",
@@ -202,6 +196,8 @@
     "node.p67_box_18_0.text": "Illusionary World (12)",
     "node.p67_box_19_0.text": "Ushio ENDING",
     "subgraph.p63_board_0.label": "A",
-    "subgraph.p63_board_1.label": "B"
+    "subgraph.p63_board_1.label": "B",
+    "node.p64_box_15_0.comment.optionNote.0": "Kouko may attend graduation. If you met her outside Furukawa Bakery on the 29th in School Life, her attendance is already assured and this choice has no effect.",
+    "node.p64_box_21_0.comment.optionNote.0": "Kouko attends graduation. If you met her outside Furukawa Bakery on the 29th in School Life, her attendance is already assured and this choice has no effect."
   }
 }

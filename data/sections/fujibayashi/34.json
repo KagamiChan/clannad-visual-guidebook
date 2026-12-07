@@ -905,33 +905,19 @@
         "summaryId": "node.p36_box_1_0.comment.summary",
         "cautionId": "node.p36_box_1_0.comment.caution",
         "eventNoteId": "node.p36_box_1_0.comment.eventNote",
-        "selectTokens": [
+        "selectId": "node.p36_box_1_0.comment.select",
+        "selectRefs": [
           {
-            "textId": "node.p36_box_1_0.comment.token.0"
+            "kind": "node",
+            "sectionId": "fujibayashi/34",
+            "nodeId": "p36_box_2_0",
+            "color": "red"
           },
           {
-            "color": "red",
-            "textId": "node.p36_box_1_0.comment.token.1",
-            "ref": {
-              "kind": "node",
-              "sectionId": "fujibayashi/34",
-              "nodeId": "p36_box_2_0"
-            }
-          },
-          {
-            "textId": "node.p36_box_1_0.comment.token.2"
-          },
-          {
-            "color": "red",
-            "textId": "node.p36_box_1_0.comment.token.3",
-            "ref": {
-              "kind": "node",
-              "sectionId": "fujibayashi/34",
-              "nodeId": "p36_box_2_1"
-            }
-          },
-          {
-            "textId": "node.p36_box_1_0.comment.token.4"
+            "kind": "node",
+            "sectionId": "fujibayashi/34",
+            "nodeId": "p36_box_2_1",
+            "color": "red"
           }
         ],
         "events": [

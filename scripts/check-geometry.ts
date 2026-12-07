@@ -18,6 +18,7 @@ import path from 'node:path'
 import { computeLayout, measureCardHeight } from '../web/src/layout.ts'
 import type { CardContent, LayoutResult, PlacedNode } from '../web/src/layout.ts'
 import type { GraphNode, NeutralSection, Pt, Section } from '../web/src/types.ts'
+import { parseSelectTemplate } from '../web/src/comment-template.ts'
 
 const ROOT = process.cwd()
 const LANGS = ['zh', 'en', 'ja']
@@ -400,8 +401,15 @@ function localize(
   section: NeutralSection,
   values: Record<string, string>,
   nodeTexts: Record<string, { text: string }> = {},
+  index: Record<string, { text: string }> = {},
+  core: Record<string, string> = {},
 ): Section {
   const get = (id: string, fallback = ''): string => values[id] ?? fallback
+  const routeText = (routeId: string): string =>
+    (core.ui_route_enter ?? '{route}').replace(
+      '{route}',
+      core['route.' + routeId + '.title'] ?? core['route.' + routeId + '.label'] ?? routeId,
+    )
   const subgraphLabel = new Map(
     section.subgraphs.map((subgraph) => [subgraph.boardId, get(subgraph.labelId)]),
   )
@@ -421,10 +429,23 @@ function localize(
             summary: get(node.comment.summaryId),
             caution: get(node.comment.cautionId),
             eventNote: get(node.comment.eventNoteId),
-            selectTokens: node.comment.selectTokens.map((token) => ({ ...token, text: get(token.textId) })),
+            selectSegments: node.comment.selectId
+              ? parseSelectTemplate(
+                  get(node.comment.selectId),
+                  node.comment.selectRefs ?? [],
+                  (ref) =>
+                    ref.kind === 'node' ? index[ref.nodeId]?.text ?? '' : routeText(ref.routeId),
+                )
+              : [],
             optionGroups: node.comment.optionGroups.map((group) => ({
               ...group,
-              choices: group.choices.map((choice) => ({ ...choice, text: get(choice.textId) })),
+              choices: group.choices.map((choice) => ({
+                ...choice,
+                text: choice.choiceRef
+                  ? index[choice.choiceRef.nodeId]?.text ?? ''
+                  : get(choice.textId ?? ''),
+                ref: choice.choiceRef,
+              })),
               eventNote: get(group.eventNoteId),
             })),
           }
@@ -443,11 +464,17 @@ for (const sectionId of ids) {
 // Linked branch cards keep no local text key. Their canonical label is the
 // referenced choice's active-locale node-index entry, the same lookup the app
 // renders.
+const nodeIndices = new Map(
+  LANGS.map((lang) => [
+    lang,
+    readJson<Record<string, { sectionId: string; text: string }>>(
+      'data/locales/' + lang + '/node-index.json',
+    ),
+  ]),
+)
 const nodeTexts = new Map(
   LANGS.map((lang) => {
-    const index = readJson<Record<string, { sectionId: string; text: string }>>(
-      'data/locales/' + lang + '/node-index.json',
-    )
+    const index = nodeIndices.get(lang)!
     return [
       lang,
       Object.fromEntries([...choiceTargets].map(([id, target]) => [id, index[target]])),
@@ -472,7 +499,13 @@ for (const sectionId of ids) {
     const core = readJson<{ values: Record<string, string> }>(
       'data/locales/' + lang + '/core.json',
     ).values
-    const section = localize(neutral, { ...core, ...values }, nodeTexts.get(lang) ?? {})
+    const section = localize(
+      neutral,
+      { ...core, ...values },
+      nodeTexts.get(lang) ?? {},
+      nodeIndices.get(lang) ?? {},
+      core,
+    )
     const contentOf = cardContent({
       ...core,
       ...values,

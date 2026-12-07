@@ -297,10 +297,10 @@ export function Guide({
     () => (data ? buildOptionAttribution(data) : null),
     [data],
   )
-  const attributedOptionGroups = n ? (optionAttribution?.optionGroupsByNode.get(n.id) ?? []) : []
-  const parentUnmatchedGroups = n
-    ? (optionAttribution?.unmatchedGroupsByParent.get(n.id) ?? [])
+  const attributedOptionGroups = n
+    ? (optionAttribution?.attributedGroupsByNode.get(n.id) ?? [])
     : []
+  const pathOptionGroups = n ? (optionAttribution?.pathGroupsByParent.get(n.id) ?? []) : []
   const met = useMemo(
     () => (data ? metNodeIds(data.sectionId, data.nodes, value) : []),
     [data, value],
@@ -994,7 +994,7 @@ export function Guide({
                   </section>
                 )}
                 {c && (
-                  <CommentBody comment={c} lang={lang} optionGroups={parentUnmatchedGroups} />
+                  <CommentBody comment={c} lang={lang} optionGroups={pathOptionGroups} />
                 )}
                 {attributedOptionGroups.length > 0 && (
                   <OptionEventSection groups={attributedOptionGroups} lang={lang} />

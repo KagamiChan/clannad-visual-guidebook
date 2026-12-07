@@ -77,10 +77,6 @@
     "node.p64_box_15_0.comment.summary": "",
     "node.p64_box_15_0.comment.caution": "",
     "node.p64_box_15_0.comment.eventNote": "公子が条件付きで卒業式に出席する。学園編の29日に古河パンの前で公子に会っていれば出席は確定し、ここでの選択は影響しない。",
-    "node.p64_box_15_0.comment.option.0.0": "正直に答える",
-    "node.p64_box_15_0.comment.option.0.1": "歌う",
-    "node.p64_box_15_0.comment.option.0.2": "さらに続きを訊く",
-    "node.p64_box_15_0.comment.option.0.eventNote": "公子が条件付きで卒業式に出席する。学園編の29日に古河パンの前で公子に会っていれば出席は確定し、ここでの選択は影響しない。",
     "node.p64_box_16_0.text": "正直に答える",
     "node.p64_box_16_0.badge.0.label": "芳野",
     "node.p64_box_16_1.text": "適当にごまかす",
@@ -100,8 +96,6 @@
     "node.p64_box_21_0.comment.summary": "",
     "node.p64_box_21_0.comment.caution": "",
     "node.p64_box_21_0.comment.eventNote": "公子が卒業式に出席する。学園編の29日に古河パンの前で公子に会っていれば出席は確定し、ここでの選択は影響しない。",
-    "node.p64_box_21_0.comment.option.0.0": "明後日まで待って、一緒にいく",
-    "node.p64_box_21_0.comment.option.0.eventNote": "公子が卒業式に出席する。学園編の29日に古河パンの前で公子に会っていれば出席は確定し、ここでの選択は影響しない。",
     "node.p64_box_22_0.text": "明後日まで待って、一緒にいく",
     "node.p64_box_22_1.text": "渚ひとりに行かせる",
     "node.p65_box_0_0.text": "渚が朋也の父を訪ねたいと言う",
@@ -202,6 +196,8 @@
     "node.p67_box_18_0.text": "幻想世界（12）",
     "node.p67_box_19_0.text": "汐 ENDING",
     "subgraph.p63_board_0.label": "A",
-    "subgraph.p63_board_1.label": "B"
+    "subgraph.p63_board_1.label": "B",
+    "node.p64_box_15_0.comment.optionNote.0": "公子が条件付きで卒業式に出席する。学園編の29日に古河パンの前で公子に会っていれば出席は確定し、ここでの選択は影響しない。",
+    "node.p64_box_21_0.comment.optionNote.0": "公子が卒業式に出席する。学園編の29日に古河パンの前で公子に会っていれば出席は確定し、ここでの選択は影響しない。"
   }
 }
