@@ -110,3 +110,12 @@ The page 39 alternatives `p39_box_14_2/3` and `p39_box_19_2/3` use the canonical
 | --- | --- | --- |
 | Page 25, `p25_box_14_1` | `seen0423.ss:353` (00046100, 00046110, 00046120) and `seen0424.ss:249` (00052150, 00052160, 00052170) | The true guards at `0423:313` and `0424:209` each lead to their own menu. All three choices reach the return card at `0423:422` or `0424:318` on the same day. |
 | Page 52, `p52_box_13_0` | `seen6428.ss:4457` (18081970, 18081980) and `:4542` (18082250, 18082260) | The previous day's decision selects the occurrence at `:4431` or `:4519`. Only option 1 performs the practice-promise write at `:4505` or `:4590`. Both options reach `:4604` and April 29. |
+
+## Public route successors on April 18, 21 and 22
+
+| Guide card | Checked script continuation |
+| --- | --- |
+| April 18, `p8_box_3_1` | Arm 1 at `seen2418.ss:697` returns at line 757, before the drama-club test at line 900. The caller at `seen0418.ss:559` continues through line 563 to the menu at `seen6418.ss:368`. The caller at `seen0418.ss:586` continues to the Misae test at line 604. |
+| April 21, `p13_box_9_0/1` | Both cards use the canonical labels of `seen6421.ss:104` (cafeteria 18026430, window 18026440). The cafeteria card's original “not triggered” badge includes skipping the lunch menu. A checked skipped history reaches `seen0421.ss:276`; explicit cafeteria histories take the basketball-history branch at line 196 and jump at line 243. |
+| April 21, `p13_box_9_1/15_1/17_0/17_1` | Each has checked continuations to the Misae test at `seen0421.ss:495` and to April 22 at `seen0422.ss:12`. On the latter histories, the Yoshino sequence is reached through `seen0421.ss:405–407` or line 590. Line 725 advances the day. |
+| April 22, `p15_box_17_1` | Arm 1 at `seen2422.ss:1395` returns at line 1595. The caller at `seen0422.ss:343` takes the test at line 345 and jumps to the TV sequence at line 407. The route decision at lines 628 and 905 precedes the April 23 date card. |

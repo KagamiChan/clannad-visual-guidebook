@@ -487,7 +487,11 @@
           },
           "branch": true
         }
-      ]
+      ],
+      "choiceRef": {
+        "sectionId": "public/13",
+        "nodeId": "p13_box_4_1"
+      }
     },
     {
       "id": "p13_box_9_1",
@@ -519,7 +523,12 @@
           },
           "branch": false
         }
-      ]
+      ],
+      "choiceRef": {
+        "sectionId": "public/13",
+        "nodeId": "p13_box_4_0"
+      },
+      "includesSkipped": true
     },
     {
       "id": "p13_box_10_0",
@@ -2191,6 +2200,36 @@
       "from": "p14_box_15_1",
       "to": "p13_box_19_0",
       "source": "wire_network"
+    },
+    {
+      "id": "p13_box_9_1-p14_box_10_1",
+      "from": "p13_box_9_1",
+      "to": "p14_box_10_1",
+      "source": "direct"
+    },
+    {
+      "id": "p13_box_9_1-p13_box_19_0",
+      "from": "p13_box_9_1",
+      "to": "p13_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p13_box_15_1-p13_box_19_0",
+      "from": "p13_box_15_1",
+      "to": "p13_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p13_box_17_0-p13_box_19_0",
+      "from": "p13_box_17_0",
+      "to": "p13_box_19_0",
+      "source": "direct"
+    },
+    {
+      "id": "p13_box_17_1-p13_box_19_0",
+      "from": "p13_box_17_1",
+      "to": "p13_box_19_0",
+      "source": "direct"
     }
   ],
   "subgraphs": [
