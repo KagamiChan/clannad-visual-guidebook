@@ -560,8 +560,65 @@ def affectionTest (p : Program) (c : Catalog) : R Unit := do
         hit "p42_box_4_0" == (i == 0 && low) && hit "p42_box_4_1" == (i == 0 && !low) do
       throw s!"4505:184/{i}: affection cards disagree with the actual nested test"
 
+private def eventWriterTest : IO Unit := do
+  let flag : Slot := ⟨.f,1⟩
+  let other : Slot := ⟨.f,2⟩
+  let test := Expr.bin .or (.read flag) (.read other)
+  let scene := Scene.mk 1 #[] (.flat #[⟨1,.set flag (.lit 1)⟩,⟨2,.test test 2⟩,⟨3,.returnmenu⟩])
+  let p := Program.mk [scene] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let writer : Observation := ⟨⟨1,0⟩,some .advance,none,none,0⟩
+  let target := {writer with cursor := ⟨1,1⟩}
+  let some sensitive := sensitiveGuard test flag target 1 | throw (IO.userError "missing sensitive register")
+  let moves := [.enter 0,.advance,.advance]
+  let some state := replay p {} moves | throw (IO.userError "invalid writer fixture")
+  unless uniqueWrite p flag writer.cursor &&
+      checkEventRun p flag [writer,sensitive] ⟨.steamDefault,[],moves,state⟩ do
+    throw (IO.userError "missed a local event and its sensitive guard")
+  let masked : State := {cursor := some target.cursor,regs := [(flag,1),(other,1)]}
+  if sensitive.matches masked .advance then throw (IO.userError "masked OR literal accepted")
+  let second := moves ++ [.advance,.enter 0]
+  let some entry := replay p {} second | throw (IO.userError "invalid second entry")
+  if checkEventRun p flag [writer] ⟨.steamDefault,[],second,entry⟩ then
+    throw (IO.userError "an earlier run satisfied a local event claim")
+
+/-- The mapped first conjunct and an explicit predicate at the same source
+instruction depend on different event writers. Both physical flags vary. -/
+private def mappedEventTest : IO Unit := do
+  let a : Slot := ⟨.f,1⟩
+  let b : Slot := ⟨.f,2⟩
+  let writer := fun id slot => Scene.mk id #[] (.flat #[⟨1,.set slot (.lit 1)⟩,⟨2,.ret⟩])
+  let dest := Scene.mk 30 #[] (.flat #[⟨1,.test (.bin .and (.read a) (.read b)) 1⟩,
+    ⟨2,.test (.read b) 2⟩,⟨3,.returnmenu⟩])
+  let first := Scene.mk 1 #[] (.flat #[⟨1,.call 10 0⟩,⟨2,.call 20 0⟩,⟨3,.jump 30 0⟩])
+  let onlyA := Scene.mk 2 #[] (.flat #[⟨1,.call 10 0⟩,⟨2,.jump 30 0⟩])
+  let onlyB := Scene.mk 3 #[] (.flat #[⟨1,.call 20 0⟩,⟨2,.jump 30 0⟩])
+  let p := Program.mk [first,onlyA,onlyB,writer 10 a,writer 20 b,dest]
+    #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩,⟨3,3,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let node := fun id kind (point : Guide.ScriptPoint) =>
+    ({id,kind,page := 1,scriptPoints := some #[point],jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let wa := node "A" "option" {scene := "seen10.ss",line := 1}
+  let wb := node "B" "option" {scene := "seen20.ss",line := 1}
+  let parent := node "conjunct" "condition" {scene := "seen30.ss",line := 1,conjunct := some 0,stage := some 1}
+  let explicit := node "predicate" "condition" {
+    scene := "seen30.ss",line := 1
+    predicate := some {scene := "seen30.ss",line := 2,taken := true}}
+  let ch : Guide.Section := {
+    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    subgraphs := #[],nodes := #[wa,wb,parent,explicit], edges := #[]}
+  let c ← IO.ofExcept (catalog p #[ch] #[])
+  let mut db : Corpus := {}
+  for i in [:3] do
+    let some entry := ({} : Path).step p (.enter i) | throw (IO.userError "unreachable test entry")
+    db ← IO.ofExcept (db.add p (tags #[ch] c) (continueFork p entry))
+  for (question,yes,no) in [(parent,wa,wb),(explicit,wb,wa)] do
+    let check := fun (event : Guide.Node) => conditionEvidence p c ch question ⟨"test",event.id⟩ {} db.atSite false
+    discard <| IO.ofExcept (check yes)
+    if (check no).isOk then throw (IO.userError "an unrelated event satisfied a mapped predicate")
+
 set_option compiler.extract_closed false in
 def referenceTests : IO Unit := do
+  eventWriterTest
+  mappedEventTest
   let p := program
   let c ← IO.ofExcept (catalog p)
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
@@ -1037,16 +1094,13 @@ private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog) :
       if let some ref := n.conditionRef then
         if (checkRefSection c ref).isOk then
           let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
-          if c.nodes[ref.nodeId]?.any (·.kind == "quit") then
-            for writer in c.goals[ref.nodeId]?.getD #[] do
-              let some (.set slot (.lit 1)) := (p.fetch writer.cursor).map Instr.op | continue
-              unless slot.bank == .g && uniqueWrite p slot writer.cursor do continue
-              for o in c.goals[n.id]?.getD #[] do
+          let writers := eventWriters p c ref
+          if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
+            for (writer,slot) in writers do
+              for (o,e) in c.conditionTests[n.id]?.getD #[] do
                 for v in [0,1] do
-                  let some g := sensitiveGuard p slot o v | continue
-                  let check := fun (cert : Certificate) => checkCertificate p
-                    (if v == 1 then [writer,g] else [g])
-                    {cert with history := [],actions := cert.history ++ cert.actions} .acrossRuns
+                  let some g := sensitiveGuard e slot o v | continue
+                  let check := fun cert => checkEventRun p slot (if v == 1 then [writer,g] else [g]) cert
                   work := work.push ⟨("conditionWitness",s!"{n.id}/{writer.cursor.scene}/{o.cursor.pc}/{v}"),
                     [[g]],fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
                       (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩,
