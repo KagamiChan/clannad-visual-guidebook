@@ -1,4 +1,4 @@
-import Clannad.Verify
+import Clannad.Persistent
 import Clannad.SavedChoice
 import Clannad.ArmExclusion
 
@@ -252,15 +252,59 @@ def testAt (p : Program) (o : Observation) : Option Expr := do
   | .test e _ => return e
   | _ => none
 
-/-- An event can leave a persistent clear flag or a flag local to this playthrough.
-The referenced card must identify the unique assignment of one to that flag. -/
-def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array (Observation × Slot) := Id.run do
+structure EventWriter where
+  site : Observation
+  slot : Slot
+  /-- Extra evidence when the referenced ending follows a separately displayed award. -/
+  completed : Observation → Certificate → Bool := fun _ _ => true
+
+/-- The clear flag can be written before the light and the title return. Require
+the checked award and its direct ending edge on one run before the later guard. -/
+private def completedAward (p : Program) (c : Catalog) (ch : Guide.Section)
+    (b : PersistentBinding) (ending : String) (g : Observation) (cert : Certificate) : Bool := Id.run do
+  let moves := (cert.history ++ cert.actions).toArray
+  let idx := sectionIndex c ch
+  let returns := (c.goals[ending]?.getD #[]).filter fun o =>
+    o.cursor.scene == b.site.cursor.scene && (p.fetch o.cursor).any (·.op == .returnmenu)
+  let mut start := none
+  let mut complete := false
+  let mut s : State := {names := cert.names}
+  for i in [:moves.size] do
+    let a := moves[i]!
+    let some t := transition p s a | return false
+    if complete && g.matches s a then return true
+    if a matches .enter _ | .interrupt then start := none
+    if b.site.matches s a && checkPersistent p c b ⟨cert.names,(moves.extract 0 i).toList,[a],t⟩ then
+      start := some i
+    if let some j := start then
+      if returns.any (fun o => o.matches s a) then
+        let interval := Certificate.mk cert.names (moves.extract 0 j).toList (moves.extract j (i+1)).toList t
+        complete := complete || acceptsEdge p c ch b.card ending idx interval
+        start := none
+    s := t
+  return false
+
+/-- A historical event must identify a unique writer. For a separate ending
+card, the declared first-clear award and its outgoing edge supply that link. -/
+def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array EventWriter := Id.run do
   let some n := c.nodes[ref.nodeId]? | return #[]
   if n.choiceRef.isSome || n.unlessChoice.isSome then return #[]
-  return (c.goals[ref.nodeId]?.getD #[]).filterMap fun writer => do
+  let sites := c.goals[ref.nodeId]?.getD #[]
+  let mut writers := sites.filterMap fun writer => do
     let .set slot (.lit 1) := (← p.fetch writer.cursor).op | none
     guard ((slot.bank == .f || (slot.bank == .g && n.kind == "quit")) && uniqueWrite p slot writer.cursor)
-    return (writer,slot)
+    return {site := writer, slot := slot : EventWriter}
+  unless n.kind == "quit" do return writers
+  let some ch := c.chapters[ref.sectionId]? | return writers
+  for award in ch.clearAwards.getD #[] do
+    unless ch.edges.any (fun e => e.fromId == award.cardId && e.to == n.id) do continue
+    let .ok (w,bs) := clearAwardBindings p c ch award | continue
+    let slot := Slot.mk .g award.flag
+    unless sites.any (fun o => o.cursor.scene == w.scene && (p.fetch o.cursor).any (·.op == .returnmenu)) &&
+        uniqueWrite p slot w do continue
+    for b in bs do
+      writers := writers.push ⟨⟨w,some .advance,none,none,0⟩,slot,completedAward p c ch b n.id⟩
+  return writers
 
 /-- Local flags reset on entry. Their positive witness has to contain the
 writer after the last title entry. Persistent events may span playthroughs. -/
@@ -272,6 +316,11 @@ def checkEventRun (p : Program) (slot : Slot) (goals : List Observation) (cert :
     let suffix := moves.reverse.takeWhile (fun a => !(a matches .enter _))
     checkCertificate p goals {cert with history := moves.take (moves.length-suffix.length),actions := suffix.reverse}
 
+def EventWriter.check (w : EventWriter) (p : Program) (positive : Bool) (guardSite : Observation)
+    (cert : Certificate) : Bool :=
+  checkEventRun p w.slot (if positive then [w.site,guardSite] else [guardSite]) cert &&
+    (!positive || w.completed guardSite cert)
+
 /-- Constrain the actual mapped predicate as well as its sensitivity at this
 flag value. A pair uses complementary outcomes at the same mapped site. -/
 def eventGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) (taken : Bool) :
@@ -280,12 +329,13 @@ def eventGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) (taken :
   let g ← sensitiveGuard e slot o value
   return {g with scope := requireGuard g.scope (e,taken)}
 
-private def eventSide (p : Program) (writer : Observation) (k : Slot) (value : Int)
+private def eventSide (p : Program) (writer : EventWriter) (value : Int)
     (g : Observation) (pool : Array Path) (searchMore : Bool) : Option Nat := Id.run do
-  let goals := if value == 1 then [writer,g] else [g]
+  let k := writer.slot
+  let goals := if value == 1 then [writer.site,g] else [g]
   let accept := fun (path : Path) => Id.run do
     let moves := expand path.moves
-    if checkEventRun p k goals ⟨path.state.names,[],moves,path.state⟩ then return some moves.length
+    if writer.check p (value == 1) g ⟨path.state.names,[],moves,path.state⟩ then return some moves.length
     return none
   for path in pool do
     if g.matches path.state .advance then
@@ -299,17 +349,18 @@ private def eventSide (p : Program) (writer : Observation) (k : Slot) (value : I
       return accept path
   return none
 
-def eventCondition (p : Program) (c : Catalog) (parent : Guide.Node) (writers : Array (Observation × Slot))
+def eventCondition (p : Program) (c : Catalog) (parent : Guide.Node) (writers : Array EventWriter)
     (pool : Cursor → Array Path) (searchMore := true) : R Nat := do
   let some sites := c.conditionTests[parent.id]? | throw "missing current script guard"
-  for (writer,k) in writers do
+  for writer in writers do
+    let k := writer.slot
     for (o,e) in sites do
       for searchNow in (if searchMore then [false,true] else [false]) do
         for positive in [true,false] do
           let some on := eventGuard e k o 1 positive | continue
           let some off := eventGuard e k o 0 (!positive) | continue
-          let some a := eventSide p writer k 1 on (pool o.cursor) searchNow | continue
-          let some b := eventSide p writer k 0 off (pool o.cursor) searchNow | continue
+          let some a := eventSide p writer 1 on (pool o.cursor) searchNow | continue
+          let some b := eventSide p writer 0 off (pool o.cursor) searchNow | continue
           return max a b
   throw "no verified event writer with opposite outcomes of the mapped predicate"
 
