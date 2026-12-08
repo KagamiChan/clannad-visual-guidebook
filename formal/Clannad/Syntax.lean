@@ -1,3 +1,5 @@
+import Std.Data.HashMap.Lemmas
+
 namespace Clannad
 
 inductive Reg where
@@ -96,13 +98,42 @@ structure Promotion where
   mode : Int
   deriving Inhabited
 
+private def indexScenes (scenes : List Scene) : Std.HashMap Nat Scene :=
+  scenes.foldr (fun scene index => index.insert scene.id scene) ∅
+
+private theorem indexScenes_lookup (scenes : List Scene) (id : Nat) :
+    (indexScenes scenes)[id]? = scenes.find? (·.id == id) := by
+  induction scenes with
+  | nil => simp [indexScenes]
+  | cons scene rest ih =>
+    change ((indexScenes rest).insert scene.id scene)[id]? = _
+    rw [Std.HashMap.getElem?_insert, ih]
+    cases h : scene.id == id <;> simp [List.find?, h]
+
+/-- Build the scene index when constructing the program. The source list determines
+the result even for repeated scene IDs, where the first occurrence wins. -/
+structure SceneTable where
+  toList : List Scene
+  index : Std.HashMap Nat Scene
+  lookup_eq_find : ∀ id, index[id]? = toList.find? (·.id == id)
+
+def SceneTable.ofList (scenes : List Scene) : SceneTable :=
+  ⟨scenes, indexScenes scenes, indexScenes_lookup scenes⟩
+
+instance : Inhabited SceneTable := ⟨SceneTable.ofList []⟩
+instance : Coe (List Scene) SceneTable := ⟨SceneTable.ofList⟩
+
 structure Program where
-  sceneList : List Scene
+  sceneTable : SceneTable
   entries : Array Entry
   mode : Slot
   promotions : Array Promotion
   nameProfiles : Array Nat
   deriving Inhabited
+
+def Program.sceneList (p : Program) := p.sceneTable.toList
+
+def Program.findScene? (p : Program) (id : Nat) : Option Scene := p.sceneTable.index[id]?
 
 def Program.scenes (p : Program) := p.sceneList.toArray
 

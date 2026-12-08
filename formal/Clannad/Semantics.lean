@@ -68,6 +68,14 @@ def Program.fetch (p : Program) (c : Cursor) : Option Instr := do
   let scene ← p.sceneList.find? (·.id == c.scene)
   scene.stream.fetch c.pc
 
+private def Program.fetchIndexed (p : Program) (c : Cursor) : Option Instr := do
+  let scene ← p.findScene? c.scene
+  scene.stream.fetch c.pc
+
+@[csimp] theorem Program.fetch_eq_fetchIndexed : Program.fetch = Program.fetchIndexed := by
+  funext p c
+  simp only [Program.fetch, Program.fetchIndexed, Program.findScene?, SceneTable.lookup_eq_find, Program.sceneList]
+
 def enterTitle (p : Program) (s : State) (action : Action) : Option State := do
   let .enter i := action | none
   let entry ← p.entries[i]?

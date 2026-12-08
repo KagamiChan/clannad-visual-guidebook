@@ -1719,7 +1719,7 @@ def crossEntryInputs (p : Program) (idx : Tags) (initial : Corpus)
 /-- Forward intraprocedural reachability is used only to rank search seeds.
 Calls may return and retries are left to concrete execution. -/
 private def localGuards (p : Program) (target : Cursor) : Array (Cursor × Expr × Bool) := Id.run do
-  let some sc := p.scenes.find? (·.id == target.scene) | return #[]
+  let some sc := p.findScene? target.scene | return #[]
   let code := sc.code
   let mut reaches := (Array.mkArray (target.pc+1) false).set! target.pc true
   let mut guards := #[]
