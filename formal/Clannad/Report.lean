@@ -1,4 +1,4 @@
-import Clannad.GuideHistory
+import Clannad.SchoolRoutes
 import Clannad.Hidden
 import Lean.Data.Json.Printer
 
@@ -56,7 +56,7 @@ def Corpus.add (db : Corpus) (p : Program) (byPC : Tags) (path : Path) : R Corpu
   let mut db := {db with traces := db.traces.push moves}
   let mut last : Std.HashMap String (Array String × Nat) := {}
   let mut current : Path := {}
-  let mut mem : Choices := []
+  let mut mem : Choices := {}
   for i in [:moves.size] do
     let a := moves[i]!
     let s := current.state
@@ -83,7 +83,7 @@ def Corpus.add (db : Corpus) (p : Program) (byPC : Tags) (path : Path) : R Corpu
                   db := {db with edges := db.edges.insert (src,dst) ⟨startIndex,i+1,trace⟩}
           last := last.insert ch (ids,i)
     let some t := current.step p a | throw s!"illegal action at trace {trace} step {i}"
-    mem := recordChoice mem s a
+    mem := recordChoice p mem s a
     current := t
   unless current.state == path.state do throw "corpus endpoint disagrees with replay"
   return db
@@ -168,8 +168,8 @@ def validateEnding (p : Program) (c : Catalog) (e : Guide.Edge) (cert : Certific
   unless s == cert.target && s.cursor.isNone && Ending.checkEndingCard start xs ins do
     throw "full presentation at the actual ending entry differs"
 
-def result (kind id : String) (r : R Nat) : Finding := match r with
-  | .ok n => ⟨kind,id,"PASS","replayed from the fresh title",some n⟩
+def result (kind id : String) (r : R Nat) (message := "replayed from the fresh title") : Finding := match r with
+  | .ok n => ⟨kind,id,"PASS",message,some n⟩
   | .error e => ⟨kind,id,"EVIDENCE_GAP",e,none⟩
 
 /-- Replay the current playthrough and compare the guide's event and incoming
@@ -191,7 +191,7 @@ def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path 
   let some branch := c.nodes[arm]? | throw s!"missing light condition outcome {arm}"
   let guards := (c.goals[arm]?.getD #[]).map (mappedSite c branch)
   let mut s : State := {}
-  let mut mem := ([] : Choices)
+  let mut mem := ({} : Choices)
   let mut events := (#[] : Array Nat)
   let moves := expand path.moves
   for a in moves do
@@ -208,7 +208,7 @@ def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path 
     if s.cursor == some meeting then
       unless s.regs.read ⟨.f,29⟩ == 0 && t.regs.read ⟨.f,29⟩ == 1 do throw "missing meeting event"
       events := events.push 3
-    mem := recordChoice mem s a
+    mem := recordChoice p mem s a
     s := t
   unless s == path.state && events == ((if spent then #[0,1,2] else #[]) ++ (if met then #[3] else #[])) &&
       checkWitness p ⟨{},moves,s⟩ do throw s!"{id}: wrong downstream events on the replay"
@@ -321,7 +321,7 @@ def affectionTest (p : Program) (c : Catalog) : R Unit := do
   for i in [0,1] do
     let some chosen := root.step p (.choose i) | throw "invalid confession choice"
     let (cert,_) ← search p [⟨loc,some .advance,none,none,0⟩] chosen
-    let some (state,mem) := withHistory p {} [] cert.history | throw "illegal confession history"
+    let some (state,mem) := withHistory p {} {} cert.history | throw "illegal confession history"
     let hit := fun id => (sitesFor c id).any (fun card => card.matches state .advance mem)
     let low := threshold.eval state.regs != 0
     unless cert.actions == [.advance] && hit "p42_box_3_0" == (i == 0) &&
@@ -368,6 +368,41 @@ def endingCardTests : IO Unit := do
       if (validateEnding p swapped e cert).isOk then
         throw (IO.userError "shared narration at 0444:33 accepted the wrong full presentation")
 
+def kappeiMenuPath (p : Program) : R Path := do
+  let before ← [(1418,498),(7600,272),(7600,785),(7600,1130)].mapM fun (sc,l) => do
+    return Observation.mk (← atLine p sc l) none none none 0
+  let stage ← atLine p 7600 1380
+  let after ← atLine p 425 326
+  for site in [(423,756),(6423,1073)] do
+    let menu ← atLine p site.1 site.2
+    if let .ok (_,path) := search p (before ++ [⟨menu,some (.choose 1),none,none,0⟩,
+        ⟨stage,none,none,none,0⟩,⟨after,none,none,none,0⟩]) then return path
+  throw "no school run meeting Fuko and reaching Kappei after the juice choice"
+
+def kappeiSkippedTest : IO Unit := do
+  let p := program
+  let c ← IO.ofExcept (catalog p)
+  let ch := (sections.find? (·.sectionId == "kappei/37")).get!
+  let goals ← IO.ofExcept <| [(7600,272),(7600,785),(7600,1130),(7600,1380),(425,326),(7600,7857)].mapM
+    fun (sc,l) => do return Observation.mk (← atLine p sc l) none none none 0
+  let (_,path) ← IO.ofExcept (search p goals)
+  let done ← IO.ofExcept (toNaturalTitle p path {})
+  let db ← IO.ofExcept (({} : Corpus).add p (tags #[ch] c) done)
+  let lookup := fun pos => db.pool[pos]?.getD #[]
+  for (parent,arm,dst) in [("p37_box_1_0","p37_box_2_1","p37_box_7_0"),
+      ("p37_box_10_0","p37_box_11_1","p37_box_13_0")] do
+    discard <| IO.ofExcept (precedingChoice p c c.nodes[arm]! true lookup lookup)
+    discard <| IO.ofExcept (edgeFromTrace p c ch db parent arm)
+    discard <| IO.ofExcept (edgeFromTrace p c ch db arm dst)
+    if db.edges.contains (parent,dst) then throw (IO.userError s!"{parent} bypassed its historical branch")
+    IO.println s!"{parent} → {arm} → {dst}: checked on the skipped-menu run"
+  let explicit ← IO.ofExcept (kappeiMenuPath p)
+  let db ← IO.ofExcept (db.add p (tags #[ch] c) explicit)
+  let lookup := fun pos => db.pool[pos]?.getD #[]
+  for id in ["p37_box_2_0","p37_box_2_1"] do
+    let steps ← IO.ofExcept (precedingChoice p c c.nodes[id]! false lookup lookup)
+    IO.println s!"{id}: explicit choice on {steps} checked steps"
+
 def partnerCoverage (p : Program) (menuPages : Array Guide.Page) (idx : Tags) (initial : Corpus) :
     R (Corpus × Array Finding) := do
   let mut db := initial
@@ -390,6 +425,91 @@ def partnerTest : IO Unit := do
   for note in notes do IO.println s!"{note.id}: {note.status} {note.message}"
   unless notes.size == 10 && notes.all (·.status == "PASS") do throw (IO.userError "incomplete partner coverage")
 
+def schoolCorpus (p : Program) (c : Catalog) (idx : Tags) (title : Path) (initial : Corpus) : R Corpus := do
+  let second ← yoshinoRepeat p c title
+  let mut db ← initial.add p idx second
+  for story in ← schoolVariants p title do db ← db.add p idx story
+  return db
+
+def savedSchoolTest (entered : Path) : IO Unit := do
+  let p := program
+  let c ← IO.ofExcept (catalog p)
+  let title ← IO.ofExcept (returnToTitle p entered)
+  let pos ← IO.ofExcept (atLine p 6800 10735)
+  let tags := tags sections c
+  let dialog ← IO.ofExcept (atLine p 6514 721)
+  let mut common := none
+  for overwrite in [false,true] do
+    let school ← IO.ofExcept (playEntry p title 0 (schoolInputs ++
+      [(6502,725,[.choose 1]),(6514,721,[.answer overwrite])]))
+    let mut pre := title
+    let mut answered := false
+    for a in (expand school.moves).drop (expand title.moves).length do
+      if pre.state.cursor == some dialog then
+        unless a == .answer overwrite && pre.state.regs.read ⟨.f,601⟩ == 0 &&
+            pre.state.regs.read ⟨.g,56⟩ == 1 && common.all (· == pre.moves) do
+          throw (IO.userError "school save dialog does not fork the same play history")
+        common := some pre.moves
+        answered := true
+        break
+      let some t := pre.step p a | throw (IO.userError "illegal school prefix")
+      pre := t
+    unless answered do throw (IO.userError "school save dialog was skipped")
+    let story ← IO.ofExcept (playEntry p school 1 graduationInputs)
+    let db ← IO.ofExcept (({} : Corpus).add p tags story)
+    let id := if overwrite then "p64_box_9_2" else "p64_box_9_1"
+    let wrong := if overwrite then "p64_box_9_1" else "p64_box_9_2"
+    let lookup := fun k => db.pool[k]?.getD #[]
+    unless school.state.regs.read ⟨.g,56⟩ == (if overwrite then 0 else 1) do
+      throw (IO.userError s!"wrong archive after overwrite={overwrite}")
+    let steps ← IO.ofExcept (precedingChoice p c c.nodes[id]! false lookup lookup)
+    let some guardPath := (lookup pos).back? | throw (IO.userError "missing Sanae test")
+    let some next := guardPath.step p .advance | throw (IO.userError "invalid Sanae test")
+    let cert := Certificate.mk .steamDefault (expand guardPath.moves) [.advance] next.state
+    let (options,_) ← IO.ofExcept (historyAnchors p c c.nodes[id]!)
+    let (others,_) ← IO.ofExcept (historyAnchors p c c.nodes[wrong]!)
+    let g := (c.goals[id]!)[0]!
+    unless steps > 0 && (options.any fun o => savedVisit p options o g cert) &&
+        !(others.any fun o => savedVisit p others o g cert) do
+      throw (IO.userError "the other school choice matched the loaded run")
+    IO.println s!"{id}: overwrite={overwrite}, G56={school.state.regs.read ⟨.g,56⟩}, {steps} steps"
+  let db ← IO.ofExcept (schoolCorpus p c tags title {})
+  IO.println "Yoshino refusal: verified both G35 values and the early scene return"
+  let lookup := fun pos => db.pool[pos]?.getD #[]
+  let mut failed := #[]
+  for ch in sections do
+    for n in ch.nodes do
+      if usesSchoolSave c n then
+        match precedingChoice p c n false lookup lookup with
+        | .ok steps => IO.println s!"{n.id}: saved choice, {steps} steps"
+        | .error why => failed := failed.push n.id; IO.println s!"{n.id}: {why}"
+  unless failed.isEmpty do throw (IO.userError s!"missing school evidence: {failed}")
+  for ch in sections.filter (·.sectionId.startsWith "after-story/") do
+    for n in ch.nodes do
+      if n.choiceRef.isNone then continue
+      let (opts,gs) ← IO.ofExcept (historyAnchors p c n)
+      let mut skipped := false
+      for g in gs do
+        for seed in lookup g.cursor do
+          let some next := seed.step p .advance | continue
+          let cert := Certificate.mk .steamDefault (expand seed.moves) [.advance] next.state
+          if opts.any (fun o => if usesSchoolSave c n then savedVisit p opts o g cert true
+              else choiceProof p opts o g cert true) then skipped := true; break
+        if skipped then break
+      unless skipped == (n.includesSkipped == some true) do
+        throw (IO.userError s!"{n.id}: declared skip disagrees with the school corpus")
+      if skipped then IO.println s!"{n.id}: verified skipped menu"
+  let chapters := sections.filter (·.sectionId.startsWith "after-story/")
+  let missing := missingObserved p c chapters db
+  unless missing.isEmpty do throw (IO.userError s!"missing school successors: {missing.map (·.id)}")
+  let chapter := (chapters.find? (·.sectionId == "after-story/62")).get!
+  for (src,dst) in [("p64_box_11_0","p64_box_13_0"),("p67_box_10_0","p67_box_12_0"),
+      ("p67_box_15_0","p67_box_18_0")] do
+    discard <| IO.ofExcept (edgeFromTrace p c chapter db src dst)
+    let cut := {chapter with edges := chapter.edges.filter fun e => !(e.fromId == src && e.to == dst)}
+    unless (missingObserved p c #[cut] db).any (fun f => f.id == src ++ " → " ++ dst) do
+      throw (IO.userError s!"missing repeat-run successor {src} → {dst} went undetected")
+
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO Report := do
   let p := program
   let .ok c := catalog p book menuPages | return ⟨#[⟨"menu","source-inventory","ERROR",
@@ -399,7 +519,16 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
     report := ⟨report.results.push ⟨"menu",src ++ " → " ++ dst,"ERROR","game option has no successor edge",none⟩⟩
   let index := tags book c
   let mut corpus := ({} : Corpus)
-  corpus ← IO.ofExcept (corpus.add p index (← unlockAfterStory p))
+  let entered ← unlockAfterStory p
+  corpus ← IO.ofExcept (corpus.add p index entered)
+  match (returnToTitle p entered).bind (fun title => schoolCorpus p c index title corpus) with
+  | .ok updated => corpus := updated
+  | .error why => report := ⟨report.results.push ⟨"schoolSave","routes","EVIDENCE_GAP",why,none⟩⟩
+  let kotomi := menuCheckpoint p 2421 39 [(4415,382),(2417,1279),(4417,907),(4418,1180),(4420,1060)]
+  if let .ok root := kotomi then
+    for i in [0,1] do
+      if let some path := root.step p (.choose i) then corpus ← IO.ofExcept (corpus.add p index path)
+  if let .ok path := kappeiMenuPath p then corpus ← IO.ofExcept (corpus.add p index path)
   for ending in ← commonEndings p do
     let arms ← IO.ofExcept (walkArms p ending (·.cursor.isNone))
     for a in arms do corpus ← IO.ofExcept (corpus.add p index a.path)
@@ -442,7 +571,9 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
           let cert ← reachFrom p c n.id j.target.nodeId {} 3000
           return cert.history.length + cert.actions.length))⟩
       if let some evidence := choices[n.id]? then
-        report := ⟨report.results.push (result "choiceRef" n.id evidence)⟩
+        report := ⟨report.results.push (result "choiceRef" n.id evidence
+          (if usesSchoolSave c n then "replayed both school choices through the accepted save, load and current test"
+           else "replayed the current-run choice and checked the alternate guard outcome"))⟩
         if n.includesSkipped == some true then
           let both := do
             let _ ← evidence
@@ -451,7 +582,8 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
         else if evidence.isOk then
           if let .ok count := precedingChoice p c n true lookup lookup then
             report := ⟨report.results.push ⟨"includesSkipped",n.id,"ERROR",
-              "the guard also matches with no visit to the referenced menu in this run",some count⟩⟩
+              (if usesSchoolSave c n then "the loaded school run skipped the referenced menu"
+               else "the guard also matches with no visit to the referenced menu in this run"),some count⟩⟩
       else if n.includesSkipped == some true then
         report := ⟨report.results.push ⟨"includesSkipped",n.id,"ERROR","no referenced choice",none⟩⟩
       if let some ref := n.conditionRef then

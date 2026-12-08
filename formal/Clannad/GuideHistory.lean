@@ -1,4 +1,5 @@
 import Clannad.Verify
+import Clannad.SavedChoice
 import Clannad.ReadFlow
 
 namespace Clannad.Verify
@@ -41,9 +42,9 @@ def choiceProof (p : Program) (choices : Array Observation) (chosen current : Ob
   let some (.choose index) := chosen.action | return false
   let menu := chosen.cursor
   unless cert.actions.length == 1 && current.branch.isSome && checkCertificate p [current] cert do return false
-  let some (_,mem) := withHistory p {names := cert.names} [] cert.history | return false
-  if skipped then return (lastVisit choices mem).isNone
-  let some (prior,i) := lastVisit choices mem | return false
+  let some (_,mem) := withHistory p {names := cert.names} {} cert.history | return false
+  if skipped then return (lastVisit choices mem.current).isNone
+  let some (prior,i) := lastVisit choices mem.current | return false
   unless chosen.matches prior (.choose i) && checkPrior p menu (some index) current cert do return false
   let some (s,tape) := forkSetup p menu cert | return false
   unless s.state == prior do return false
@@ -55,10 +56,7 @@ def historyAnchors (p : Program) (c : Catalog) (n : Guide.Node) :
     R (Array Observation × Array Observation) := do
   let some ref := n.choiceRef | throw "missing choice reference"
   discard (liveOptions p c ref)
-  let options := (c.goals[ref.nodeId]?.getD #[]).filter fun o =>
-    match o.action with
-    | some (.choose i) => (c.historyChoices[n.id]?).all (·.contains (o.cursor,i))
-    | _ => false
+  let options := (referencedOptions c n).getD #[]
   if options.isEmpty then throw "current card and referenced option have different physical identities"
   let guards := (c.goals[n.id]?.getD #[]).filter (·.branch.isSome)
   if guards.isEmpty then throw "missing current script test and branch"
@@ -77,8 +75,8 @@ private def forkWitness (p : Program) (choices : Array Observation) (o : Observa
       let target ← path.step p .advance
       let cert := Certificate.mk path.state.names (expand path.moves) [.advance] target.state
       guard (checkPrior p menu (some i) g cert)
-      let (_,mem) ← withHistory p {names := cert.names} [] cert.history
-      guard (lastVisit choices mem == some (origin.state,i))
+      let (_,mem) ← withHistory p {names := cert.names} {} cert.history
+      guard (lastVisit choices mem.current == some (origin.state,i))
       return cert.history.length+1
     let (a,next) ← inputAt p tape counts pos
     path ← path.step p a
@@ -99,6 +97,26 @@ def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List
 def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
     (atGuard : Cursor → Array Path) (atMenu : Cursor → Array Path) : R Nat := do
   let (opts,guards) ← historyAnchors p c n
+  if usesSchoolSave c n then
+    for chosen in opts do
+      for g in guards do
+        for path in atGuard g.cursor do
+          let some next := path.step p .advance | continue
+          let cert := Certificate.mk path.state.names (expand path.moves) [.advance] next.state
+          if skipped then
+            if savedVisit p opts chosen g cert true then return cert.history.length+1
+          else
+            if (savedCounterpart p opts chosen g cert).isSome then return cert.history.length+1
+            let some (.choose want) := chosen.action | continue
+            let some (cond,taken) := g.branch | continue
+            let some (.menu _ menu) := (p.fetch chosen.cursor).map Instr.op | continue
+            for j in [:menu.size] do
+              if j == want then continue
+              let other := {chosen with action := some (.choose j)}
+              let opposite := {g with branch := some (cond,!taken)}
+              if let some target := savedCounterpart p opts other opposite cert (some want) then
+                return target.history.length+1
+    throw "no verified choice evidence from the school run restored by After Story"
   for chosen in opts do
     let menu := chosen.cursor
     let some (.choose i) := chosen.action | continue

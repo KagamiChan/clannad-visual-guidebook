@@ -3,13 +3,32 @@ import Clannad.Solver
 
 namespace Clannad
 
-/-- Most recent physical menu first. Entering from the title starts a new list. -/
-abbrev Choices := List (State × Nat)
+abbrev MenuVisits := List (State × Nat)
 
-def recordChoice (mem : Choices) (s : State) (a : Action) : Choices :=
+structure Choices where
+  current : MenuVisits := []
+  saved : Option MenuVisits := none
+  loaded : Option MenuVisits := none
+  deriving Inhabited
+
+/-- Last copy in each uninterrupted block of fourteen transfers. Both source
+location and transfer direction are checked against the executing program. -/
+def schoolTransfer (p : Program) (pos : Cursor) (save : Bool) : Bool :=
+  let school := Slot.mk .f 833
+  let archive := Slot.mk .g 63
+  (if save then pos.scene == 6514 else pos.scene == 6800) &&
+    (p.fetch pos).any fun ins =>
+      if save then ins.line == 738 && ins.op == .set archive (.read school)
+      else ins.line == 21 && ins.op == .set school (.read archive)
+
+def recordChoice (p : Program) (mem : Choices) (s : State) (a : Action) : Choices :=
   match a,s.cursor with
-  | .enter _,_ => []
-  | .choose i,some _ => (s,i)::mem
+  | .enter _,_ => {saved := mem.saved}
+  | .choose i,some _ => {mem with current := (s,i)::mem.current}
+  | .advance,some pos =>
+    if schoolTransfer p pos true then {mem with saved := some mem.current}
+    else if schoolTransfer p pos false then {mem with loaded := mem.saved}
+    else mem
   | _,_ => mem
 
 structure CardSite where
@@ -17,14 +36,16 @@ structure CardSite where
   site : Observation
   prior : Option (Array Observation) := none
   skipped : Bool := false
+  fromSave : Bool := false
   deriving Inhabited
 
-def lastVisit (opts : Array Observation) (mem : Choices) : Option (State × Nat) :=
+def lastVisit (opts : Array Observation) (mem : MenuVisits) : Option (State × Nat) :=
   mem.find? fun (prev,i) => opts.any fun o => ({o with action := none} : Observation).matches prev (.choose i)
 
 def CardSite.matches (card : CardSite) (s : State) (a : Action) (mem : Choices) :=
   card.site.matches s a && card.prior.all fun opts =>
-    match lastVisit opts mem with
+    let visits := if card.fromSave then mem.loaded else some mem.current
+    visits.any fun history => match lastVisit opts history with
     | some (prev,i) => opts.any fun o => o.matches prev (.choose i)
     | none => !opts.isEmpty && card.skipped
 
@@ -41,11 +62,11 @@ def layers (idx : CardIndex) (s : State) (a : Action) (mem : Choices) : List (Li
 
 def withHistory (p : Program) (s : State) (mem : Choices) : List Action → Option (State × Choices)
   | [] => some (s,mem)
-  | a::rest => do withHistory p (← transition p s a) (recordChoice mem s a) rest
+  | a::rest => do withHistory p (← transition p s a) (recordChoice p mem s a) rest
 
 inductive Recorded (p : Program) : State → Choices → State → Choices → Prop where
   | nil : Recorded p s m s m
-  | cons : transition p s a = some u → Recorded p u (recordChoice m s a) t last → Recorded p s m t last
+  | cons : transition p s a = some u → Recorded p u (recordChoice p m s a) t last → Recorded p s m t last
 
 theorem withHistory_sound (h : withHistory p s m actions = some (t,last)) : Recorded p s m t last := by
   induction actions generalizing s m with
@@ -62,7 +83,7 @@ def sameStepEdge (src dst : String) : List (List String) → Bool
 inductive NextMapped (p : Program) (idx : CardIndex) (dst : String) : State → Choices → State → Prop where
   | hit : (layers idx s a mem).head? = some [dst] → transition p s a = some u → NextMapped p idx dst s mem u
   | skip : layers idx s a mem = [] → transition p s a = some u →
-      NextMapped p idx dst u (recordChoice mem s a) t → NextMapped p idx dst s mem t
+      NextMapped p idx dst u (recordChoice p mem s a) t → NextMapped p idx dst s mem t
 
 def nextMapped (p : Program) (idx : CardIndex) (dst : String) (s : State) (mem : Choices) :
     List Action → Option State
@@ -70,7 +91,7 @@ def nextMapped (p : Program) (idx : CardIndex) (dst : String) (s : State) (mem :
   | [a] => if (layers idx s a mem).head? == some [dst] then transition p s a else none
   | a::b::rest => do
     guard ((layers idx s a mem).isEmpty)
-    nextMapped p idx dst (← transition p s a) (recordChoice mem s a) (b::rest)
+    nextMapped p idx dst (← transition p s a) (recordChoice p mem s a) (b::rest)
 
 theorem nextMapped_sound (h : nextMapped p idx dst s mem acts = some t) : NextMapped p idx dst s mem t := by
   induction acts generalizing s mem with
@@ -94,7 +115,7 @@ inductive DirectMapped (p : Program) (idx : CardIndex) (src dst : String) : Stat
   | together : sameStepEdge src dst (layers idx s a mem) = true → transition p s a = some t →
       DirectMapped p idx src dst s mem t
   | apart : (layers idx s a mem).getLast? = some [src] → transition p s a = some u →
-      NextMapped p idx dst u (recordChoice mem s a) t → DirectMapped p idx src dst s mem t
+      NextMapped p idx dst u (recordChoice p mem s a) t → DirectMapped p idx src dst s mem t
 
 def mappedSegment (p : Program) (idx : CardIndex) (src dst : String) (s : State) (mem : Choices) :
     List Action → Option State
@@ -102,7 +123,7 @@ def mappedSegment (p : Program) (idx : CardIndex) (src dst : String) (s : State)
   | [a] => if sameStepEdge src dst (layers idx s a mem) then transition p s a else none
   | a::b::rest => do
     guard ((layers idx s a mem).getLast? == some [src])
-    nextMapped p idx dst (← transition p s a) (recordChoice mem s a) (b::rest)
+    nextMapped p idx dst (← transition p s a) (recordChoice p mem s a) (b::rest)
 
 theorem mappedSegment_sound (h : mappedSegment p idx src dst s mem acts = some t) :
     DirectMapped p idx src dst s mem t := by
@@ -123,17 +144,17 @@ theorem mappedSegment_sound (h : mappedSegment p idx src dst s mem acts = some t
       · simp [mappedSegment,last,guard] at h; contradiction
 
 def checkMapped (p : Program) (idx : CardIndex) (src dst : String) (cert : Certificate) :=
-  checkCertificate p [] cert && ((withHistory p {names := cert.names} [] cert.history).bind
+  checkCertificate p [] cert && ((withHistory p {names := cert.names} {} cert.history).bind
     (fun (s,m) => mappedSegment p idx src dst s m cert.actions)) == some cert.target
 
 theorem checkMapped_sound (ok : checkMapped p idx src dst cert = true) :
     validProfile p cert.names = true ∧ Epoch.sameRun.permits cert.actions = true ∧
     Reachable p {names := cert.names} cert.target ∧ ∃ s m,
-    Recorded p {names := cert.names} [] s m ∧ DirectMapped p idx src dst s m cert.target := by
+    Recorded p {names := cert.names} {} s m ∧ DirectMapped p idx src dst s m cert.target := by
   simp only [checkMapped,Bool.and_eq_true,beq_iff_eq] at ok
   obtain ⟨profile,epoch,s,legal,suffix,_,_⟩ := checkCertificate_sound ok.1
   refine ⟨profile,epoch,legal.trans suffix,?_⟩
-  cases hist : withHistory p {names := cert.names} [] cert.history with
+  cases hist : withHistory p {names := cert.names} {} cert.history with
   | none => simp [hist] at ok
   | some pair =>
     obtain ⟨t,m⟩ := pair
