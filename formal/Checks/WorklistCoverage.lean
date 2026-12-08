@@ -6,9 +6,9 @@ open Generated Solver
 set_option compiler.extract_closed false in
 /-- Compare production discovery with chapters independently checked against the
 original script. Only the catalog and the distributed reachability seeds enter discovery. -/
-def worklistCoverageTest : IO Unit := do
+def worklistCoverageTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   let idx := watchLight p (tags sections c)
   let db ← inputCorpus p idx
   let claims ← IO.ofExcept (persistentClaims p sections c)

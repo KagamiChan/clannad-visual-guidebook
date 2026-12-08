@@ -1,6 +1,7 @@
 import Clannad
 import Clannad.Verify
 import Checks.ControlFlow
+import Lean.Data.Json.Elab
 
 open Clannad Clannad.Generated
 abbrev Test := Except String
@@ -157,7 +158,23 @@ private def endingTests : Test Unit := do
   let ep ← atSource 6803 440
   expect ((ep.cursor.bind (program.fetch ·)).map (·.op) == some (.event .epilogue)) "epilogue"
 
-private def guideTests : Test (Nat × Nat) := do
+open Lean.Json in
+private def guideReloadTest : IO Unit := IO.FS.withTempDir fun dir => do
+  let sectionDir := dir / "sections" / "route"
+  let pageDir := dir / "menus" / "pages"
+  IO.FS.createDirAll sectionDir
+  IO.FS.createDirAll pageDir
+  for (id, number) in [("first", 1), ("edited", 2)] do
+    let chapter := json% {schemaVersion: 2, sectionId: $(id), route: "route", sourcePages: [],
+      dateMilestones: [], subgraphs: [], nodes: [], edges: []}
+    let page := json% {schemaVersion: 2, page: $(number), nodes: {}, menus: [], referencedMenus: []}
+    IO.FS.writeFile (sectionDir / "chapter.json") chapter.compress
+    IO.FS.writeFile (pageDir / "page.json") page.compress
+    let (sections, pages) ← loadGuide dir
+    unless sections.map (·.sectionId) == #[id] && pages.map (·.page) == #[number] do
+      throw (IO.userError "guide loader did not read the current section and menu files")
+
+private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Page) : Test (Nat × Nat) := do
   expect (sections.size == 35 && pages.size == 68 && program.scenes.size == 212) "input inventory"
   let mut refs := 0
   for chapter in sections do
@@ -188,10 +205,12 @@ private def guideTests : Test (Nat × Nat) := do
   let physical := (Verify.gameMenus program).size
   expect (physical == 309) s!"expected 309 physical script menus, found {physical}"
   -- Catalog checks coverage at every physical cursor, including hidden menus and partner variants.
-  let _ ← Verify.catalog program
+  let _ ← Verify.catalog program sections pages
   return (occurrences, physical)
 
 def main : IO Unit := do
+  guideReloadTest
+  let (sections, pages) ← loadGuide "../data"
   let (occurrences, physical) ← IO.ofExcept do
     sceneIndexTests
     narrationReplayTests
@@ -199,7 +218,7 @@ def main : IO Unit := do
     controlTests
     nameTests
     endingTests
-    let inventory ← guideTests
+    let inventory ← guideTests sections pages
     Checks.checkControlFlow program
     return inventory
   IO.println <| "Passed title, playdata, syscom, calls, names, ending traces and guide mapping. " ++
