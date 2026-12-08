@@ -1,6 +1,7 @@
 import Clannad.Report
 import Checks.PackedReplay
 import Checks.SourceIndex
+import Checks.SearchState
 
 namespace Clannad.Verify
 open Solver Generated
@@ -47,6 +48,7 @@ private def awardEndingTest : IO Unit := do
 A repeat entry, an interruptible gap or a different destination cannot certify them. -/
 def persistentTest : IO Unit := do
   Checks.sourceIndexTests
+  Checks.searchStateTests
   Checks.packedReplayTests
   Checks.historyReplayTests
   awardEndingTest

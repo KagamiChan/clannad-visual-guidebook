@@ -1,4 +1,4 @@
-import Clannad.Certificate
+import Clannad.SearchState
 import Std
 
 namespace Clannad.Solver
@@ -88,8 +88,7 @@ private def distances (g : Graph) (seeds : Array Nat) : Array Nat := Id.run do
         q := q.push prev
   return dist
 
-def bit (r : Slot) : Nat := 1 <<< (4*r.index + match r.bank with
-  | .f => 0 | .g => 1 | .a => 2 | .address => 3)
+def bit (r : Slot) : Nat := 1 <<< slotCode r
 
 def reads : Expr → Nat
   | .lit _ => 0
@@ -193,12 +192,28 @@ def Path.step (p : Program) (path : Path) (a : Action) : Option Path := do
 def Path.afterNarrations (path : Path) (pos : Cursor) (n : Nat) : Path :=
   ⟨path.state.afterNarrations pos n,push path.moves .advance n⟩
 
-def skipCues (g : Graph) (path : Path) : Option (Path × Nat) := do
-  let pos ← path.state.cursor
+private def nextCue (g : Graph) (pos : Cursor) : Option (Cursor × Nat × Nat) := do
   let id := g.vertex pos
   let n ← g.nodes[id]?
   guard (n.pos.scene == pos.scene && n.pos.pc ≥ pos.pc)
-  return (⟨{path.state with cursor := some n.pos},push path.moves .advance (n.pos.pc-pos.pc)⟩,id)
+  return (n.pos,n.pos.pc-pos.pc,id)
+
+def skipCues (g : Graph) (path : Path) : Option (Path × Nat) := do
+  let (pos,count,id) ← nextCue g (← path.state.cursor)
+  return (⟨{path.state with cursor := some pos},push path.moves .advance count⟩,id)
+
+structure FastPath where
+  state : FastState
+  moves : Moves
+  deriving Inhabited
+
+def FastPath.ofPath (path : Path) : FastPath := ⟨FastState.ofState path.state,path.moves⟩
+
+def FastPath.toPath (path : FastPath) : Path := ⟨path.state.toState,path.moves⟩
+
+def FastPath.skipCues (path : FastPath) (g : Graph) : Option (FastPath × Nat) := do
+  let (pos,count,id) ← nextCue g (← path.state.cursor)
+  return (⟨{path.state with cursor := some pos},push path.moves .advance count⟩,id)
 
 private structure Key where
   pos : Nat
@@ -211,7 +226,7 @@ private structure Key where
 
 private def project (regs : Store) (mask : Nat) : List (Nat × Int) :=
   (regs.filterMap fun (r,v) =>
-    let code := 4*r.index + (match r.bank with | .f => 0 | .g => 1 | .a => 2 | .address => 3)
+    let code := slotCode r
     if mask.testBit code then some (code,v) else none).mergeSort (·.1 ≤ ·.1)
 
 private def closer (g : Graph) (sl : Slice) (ret : Array Nat) (id : Nat) (stack : List Cursor) : Nat := Id.run do
@@ -257,7 +272,8 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
     (slices : Array Slice) (starts : Array Path) (budget : Nat)
     (accept : Path → Nat → Bool := fun _ _ => true) (historySites : Std.HashSet Cursor := {}) : Result := Id.run do
   if slices.size != goals.size then return .exhausted
-  let mut pending := starts.toList.enum.map fun (root,path) => (path,0,0,true,root,([] : List (Cursor × Nat)))
+  let mut pending := starts.toList.enum.map fun (root,path) =>
+    (FastPath.ofPath path,0,0,true,root,([] : List (Cursor × Nat)))
   let mut seen : Std.HashSet Key := {}
   let mut expanded := 0
   let mut popped := 0
@@ -269,14 +285,17 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
     pending := pending.tail!
     furthest := max furthest stage
     if stage == goals.size then
+      let path := path.toPath
       if accept path cut then return .found path cut
       continue
     if path.state.cursor.isNone then
       if initial then
         for i in [:p.entries.size] do
-          if let some next := path.step p (.enter i) then pending := (next,stage,cut,false,root,visits)::pending
+          if let some state := path.state.enter p i then
+            let next : FastPath := ⟨state,push path.moves (.enter i)⟩
+            pending := (next,stage,cut,false,root,visits)::pending
       continue
-    let some (path,id) := skipCues g path | continue
+    let some (path,id) := path.skipCues g | continue
     let sl := slices[stage]!
     if closer g sl ret id path.state.stack ≥ g.nodes.size+1 then continue
     let n := g.nodes[id]!
@@ -288,25 +307,31 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
       | .dialog _ | .skillInput _ => if sl.considers[id]! then [.answer false,.answer true] else [.answer false]
       | _ => [.advance]
     if actions.length > 1 || n.ins.op matches .go _ then
-      let key := Key.mk id path.state.stack (project path.state.regs sl.live[id]!) stage root visits
+      let key := Key.mk id path.state.stack (path.state.regs.project sl.live[id]!) stage root visits
       if seen.contains key then continue
       seen := seen.insert key
       expanded := expanded+1
       if expanded > budget then return .limit expanded furthest
-    let mut children := []
-    for a in actions do
-      if let some state := execute p path.state n.pos n.ins.op a then
-        let next : Path := ⟨state,push path.moves a⟩
-        let hit := goal.matches path.state a
-        let rank := if hit then 0 else ((next.state.cursor.map (fun c =>
-          closer g sl ret (min (g.vertex c) g.nodes.size) next.state.stack)).getD (g.nodes.size+1))+1
-        let cut' := if hit && stage == 0 then path.moves.foldl (fun n x => n+x.2) 0 else cut
-        let visits' := match a with
-          | .choose i => if historySites.contains n.pos then
-              (n.pos,i) :: visits.filter (·.1 != n.pos) else visits
-          | _ => visits
-        children := (rank,(next,(if hit then stage+1 else stage),cut',false,root,visits'))::children
-    pending := (children.reverse.mergeSort (·.1 ≤ ·.1)).map (·.2) ++ pending
+    let child := fun (path : FastPath) a => do
+      let hit := path.state.matches goal a
+      let state ← path.state.execute p n.pos n.ins.op a
+      let next : FastPath := ⟨state,push path.moves a⟩
+      let rank := if hit then 0 else ((state.cursor.map (fun c =>
+        closer g sl ret (min (g.vertex c) g.nodes.size) state.stack)).getD (g.nodes.size+1))+1
+      let cut' := if hit && stage == 0 then path.moves.foldl (fun n x => n+x.2) 0 else cut
+      let visits' := match a with
+        | .choose i => if historySites.contains n.pos then
+            (n.pos,i) :: visits.filter (·.1 != n.pos) else visits
+        | _ => visits
+      return (rank,(next,(if hit then stage+1 else stage),cut',false,root,visits'))
+    match actions with
+    | [a] =>
+      -- A straight-line step can consume the register table. A closure over
+      -- the parent path would retain it and force a copy on each write.
+      if let some (_,next) := child path a then pending := next::pending
+    | _ =>
+      let children := actions.filterMap (child path)
+      pending := (children.mergeSort (·.1 ≤ ·.1)).map (·.2) ++ pending
   return .exhausted
 
 /-- Explore title changes using the concrete semantics, including interrupts
