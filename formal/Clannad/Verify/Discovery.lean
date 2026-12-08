@@ -110,9 +110,9 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       let idx := if c.nodes[e.fromId]?.any (·.kind == "title_badge") then
         sectionIndex c ch (some (e.fromId,e.to)) else standard
       let .ok plans := objectives c [e.fromId,e.to] | continue
-      let check := fun cert => acceptsEdge p c ch e.fromId e.to idx cert && (validateEnding p c e cert).isOk
+      let check := checkedEndingEdge p c ch e idx
       let hits := fun (db : Corpus) => db.edgeHits ch.sectionId e.fromId e.to
-      let covered := fun db => (hits db).any fun hit => (extract db p hit).toOption.any check
+      let covered := fun db => (hits db).any (checkedTraceEnding p c ch e idx db)
       work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,covered,check,false,histories,some hits⟩
     for n in ch.nodes do
       for j in n.jumps do
@@ -561,7 +561,7 @@ The title history includes its original save and every promotion. -/
 private def fromTitle (p : Program) (title : Path) (donor : InputRun) : Option InputRun := do
   let (.enter i,_) :: _ := donor.start.path.moves | none
   let start ← title.step p (.enter i)
-  let (_,mem) ← withHistory p {names := title.state.names} {} (expand title.moves)
+  let (_,mem) ← withHistoryMoves p {names := title.state.names} {} title.moves
   return {donor with start := ⟨start,{},recordChoice p mem title.state (.enter i),{}⟩}
 
 private def titleBefore (p : Program) (run : InputRun) : Option Path := do
