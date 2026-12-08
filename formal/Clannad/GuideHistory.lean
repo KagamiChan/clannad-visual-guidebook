@@ -111,14 +111,8 @@ def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List
     if menu.scene == 1003 then coords := coords ++ [(1003,65)]
   coords.mapM fun (sc,line) => do return ⟨← atLine p sc line,none,none,none,0⟩
 
-def destination : Op → Option Slot
-  | .set r _ | .menu r _ | .dialog r | .skillInput r | .nameCheck r .. => some r
-  | _ => none
-
 def uniqueWrite (p : Program) (k : Slot) (site : Cursor) :=
-  p.mode != k && p.sceneList.all fun sc =>
-    (List.range (ReadFlow.limit sc.stream)).all fun pc => (sc.stream.fetch pc).all fun i =>
-      destination i.op != some k || (sc.id == site.scene && pc == site.pc && i.op == .set k (.lit 1))
+  p.mode != k && (p.sceneTable.sourceIndex.writers[k]?).all (·.uniqueSetOne == some site)
 
 def sensitiveGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) : Option Observation := do
   let lo := ReadFlow.specialize slot 0 e

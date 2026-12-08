@@ -1,5 +1,6 @@
 import Clannad.Report
 import Checks.PackedReplay
+import Checks.SourceIndex
 
 namespace Clannad.Verify
 open Solver Generated
@@ -45,6 +46,7 @@ private def awardEndingTest : IO Unit := do
 /-- A clear and its light card are two different writes under one source guard.
 A repeat entry, an interruptible gap or a different destination cannot certify them. -/
 def persistentTest : IO Unit := do
+  Checks.sourceIndexTests
   Checks.packedReplayTests
   Checks.historyReplayTests
   awardEndingTest

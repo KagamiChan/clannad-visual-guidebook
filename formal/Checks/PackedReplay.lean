@@ -43,6 +43,18 @@ def packedReplayTests : IO Unit := do
     "the menu after a leaf must update the prior selection"
   expect ((withHistory p {state 0 with syscomEnabled := false} {} [.advance,.interrupt]).isNone)
     "a disabled interrupt inside a leaf must reject the history"
+  let forkCode := Code.branch 3 (.narration 3 0 0) (.flat #[⟨1,.dialog ⟨.f,3⟩⟩,
+    ⟨2,.menu ⟨.f,4⟩ #[⟨3,none⟩]⟩,⟨4,.go 0⟩])
+  let forkProgram := {p with sceneTable := [Scene.mk 6514 #[] forkCode]}
+  let start : Path := ⟨state 0,[(.enter 0,1)]⟩
+  let cycle := List.replicate 3 Action.advance ++ [.answer true,.choose 0,.advance]
+  -- The second visit to the menu has the same concrete state. Stop before choosing again.
+  let legal := cycle ++ List.replicate 3 .advance ++ [.answer true]
+  for fuel in [0,1,3,4,5,6,8,10,20] do
+    let actions := legal.take fuel
+    let got := continueFork forkProgram start fuel
+    expect (some got.state == replay forkProgram start.state actions &&
+      expand got.moves == [.enter 0] ++ actions) "fork fuel, default inputs or repeated-menu cutoff"
   IO.println "Passed packed checker fuel, observation, terminal, history and interrupt cases."
 
 def historyReplayTests : IO Unit := do

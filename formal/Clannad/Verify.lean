@@ -9,8 +9,8 @@ open Generated Solver
 abbrev R := Except String
 
 def atLine (p : Program) (scene line : Nat) : R Cursor := do
-  let some sc := p.findScene? scene | throw s!"unknown scene {scene}"
-  let some pc := sc.code.findIdx? (·.line == line) | throw s!"no instruction at seen{scene}:{line}"
+  let some lines := p.sceneTable.sourceIndex.lines[scene]? | throw s!"unknown scene {scene}"
+  let some pc := lines[line]? | throw s!"no instruction at seen{scene}:{line}"
   return ⟨scene,pc⟩
 
 def sceneId (s : String) : R Nat := do
