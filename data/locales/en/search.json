@@ -12276,6 +12276,30 @@
     },
     {
       "sectionId": "public/23",
+      "nodeId": "p23_box_1_1",
+      "text": "23rd: A dull afternoon",
+      "sectionTitle": "April 25",
+      "routeLabel": "Common Route",
+      "haystack": "23rd: a dull afternoon april 25 common route condition sleep 睡觉 go for a walk 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_2_2",
+      "text": "Sleep",
+      "sectionTitle": "April 25",
+      "routeLabel": "Common Route",
+      "haystack": "sleep april 25 common route branch not triggered 睡觉 go for a walk 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_2_3",
+      "text": "Go for a walk",
+      "sectionTitle": "April 25",
+      "routeLabel": "Common Route",
+      "haystack": "go for a walk april 25 common route branch sleep 睡觉 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
       "nodeId": "p23_box_3_0",
       "text": "18th: Fuko carves alone",
       "sectionTitle": "April 25",
@@ -12317,6 +12341,30 @@
     {
       "sectionId": "public/23",
       "nodeId": "p23_box_6_1",
+      "text": "Do nothing",
+      "sectionTitle": "April 25",
+      "routeLabel": "Common Route",
+      "haystack": "do nothing april 25 common route choice call out to it 叫住她 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_5_1",
+      "text": "Yet another encounter with Fuko in the hallway",
+      "sectionTitle": "April 25",
+      "routeLabel": "Common Route",
+      "haystack": "yet another encounter with fuko in the hallway april 25 common route branch call out to it 叫住她 do nothing 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_6_2",
+      "text": "Call out to it",
+      "sectionTitle": "April 25",
+      "routeLabel": "Common Route",
+      "haystack": "call out to it april 25 common route choice 叫住她 do nothing 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_6_3",
       "text": "Do nothing",
       "sectionTitle": "April 25",
       "routeLabel": "Common Route",

@@ -585,8 +585,8 @@ for (const [sectionId, section] of sections) {
   }
 }
 
-check(totalNodes === 1871, `expected 1871 nodes, got ${totalNodes}`)
-check(totalEdges === 2336, `expected 2336 edges, got ${totalEdges}`)
+check(totalNodes === 1877, `expected 1877 nodes, got ${totalNodes}`)
+check(totalEdges === 2345, `expected 2345 edges, got ${totalEdges}`)
 check(manifest.counts?.sections === 35, 'manifest.counts.sections')
 check(manifest.counts?.nodes === totalNodes, 'manifest.counts.nodes')
 check(manifest.counts?.edges === totalEdges, 'manifest.counts.edges')
@@ -796,10 +796,10 @@ for (const page of menuPages) {
     }
   }
 }
-check(menuCount === 393, `expected 393 guide menus, got ${menuCount}`)
-check(choiceOccurrences === 846, `expected 846 choice occurrences, got ${choiceOccurrences}`)
+check(menuCount === 395, `expected 395 guide menus, got ${menuCount}`)
+check(choiceOccurrences === 850, `expected 850 choice occurrences, got ${choiceOccurrences}`)
 check(serials.size === 606, `expected 606 unique Steam choice serials, got ${serials.size}`)
-check(choiceNodeIds.size === 828, `expected 828 Steam choice nodes, got ${choiceNodeIds.size}`)
+check(choiceNodeIds.size === 832, `expected 832 Steam choice nodes, got ${choiceNodeIds.size}`)
 check(manifest.build?.buildId === '6751983', 'manifest.build.buildId must be 6751983')
 check(
   (manifest.build?.coverage?.choices as { total?: number } | undefined)?.total === 606,
