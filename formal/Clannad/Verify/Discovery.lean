@@ -117,11 +117,13 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       let some sources := c.goals[e.fromId]? | continue
       let some dests := c.goals[e.to]? | continue
       unless sources.any (fun a => dests.any (directCoverage c ch a ·)) do continue
-      let idx := if c.nodes[e.fromId]?.any (·.kind == "title_badge") then
+      let isBadge := c.nodes[e.fromId]?.any (·.kind == "title_badge")
+      let idx := if isBadge then
         sectionIndex c ch (some (e.fromId,e.to)) else standard
       let .ok plans := objectives c [e.fromId,e.to] | continue
       let check := checkedEndingEdge p c ch e idx
-      let hits := fun (db : Corpus) => db.edgeHits ch.sectionId e.fromId e.to
+      let hits := fun (db : Corpus) => if isBadge then db.jumps[(e.fromId,e.to)]?.getD #[]
+        else db.edgeHits ch.sectionId e.fromId e.to
       let covered := fun db => (hits db).any (checkedTraceEnding p c ch e idx db)
       work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,covered,check,false,histories,some hits⟩
     for n in ch.nodes do

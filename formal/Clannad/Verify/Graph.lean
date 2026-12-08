@@ -35,9 +35,10 @@ def traceInterval (p : Program) (db : Corpus) (h : Hit) (presentation : Bool) :
 
 private def acceptedTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Corpus)
     (src dst : String) (presentation : Bool) : R (Certificate × EdgeStart × Hit) := do
-  let hits := db.edgeHits chapter.sectionId src dst
+  let isBadge := c.nodes[src]?.any (·.kind == "title_badge")
+  let hits := if isBadge then db.jumps[(src,dst)]?.getD #[] else db.edgeHits chapter.sectionId src dst
   if hits.isEmpty then throw "unobserved successor"
-  let idx := sectionIndex c chapter
+  let idx := sectionIndex c chapter (if isBadge then some (src,dst) else none)
   for hit in hits do
     let (cert,start) ← traceInterval p db hit presentation
     if edgeTarget p c chapter src dst idx cert.names start.state start.choices cert.actions ==

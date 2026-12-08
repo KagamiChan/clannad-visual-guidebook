@@ -66,7 +66,7 @@ def outcomeFinding (p : Program) (c : Catalog) (book : Array Guide.Section) (pat
   match lightOutcome p c book path sc spent met with
   | .ok steps => finding "hiddenOutcome" key "PASS"
       "verified the event card against both inventory writes and the meeting" (some steps) traces
-  | .error msg => finding "hiddenOutcome" key "ERROR" msg none
+  | .error msg => finding "hiddenOutcome" key "ERROR" msg none traces
 
 /-- The physical debit, flag and meeting must all occur in the current
 playthrough. An existing G32 from a previous entry cannot qualify a guide error. -/

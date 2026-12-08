@@ -102,6 +102,54 @@ def checkTitleFrontier : IO Unit := do
   unless db.newPoints.size == 193 && found.proved.contains key do
     throw (IO.userError "pending title successors were lost at the worklist batch boundary")
 
+def checkTitleBadgeSuccessor (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page) : IO Unit :=
+  IO.FS.withTempDir fun dir => do
+    let file := dir / "badge.json"
+    let src := "p1_box_7_0"
+    let dst := "p1_box_8_0"
+    let tape : Trace := ⟨.steamDefault, #[(.enter 0,1),(.advance,308),(.choose 0,1)]⟩
+    writeTapes #[tape] file
+    -- The source is a badge whose successor is declared only on the chapter
+    -- edge list. Its old jump must not mask the chapter-edge index.
+    let badgeBook := book.map fun chapter =>
+      if chapter.sectionId != "public/1" then chapter else
+        {chapter with nodes := chapter.nodes.map fun n =>
+          if n.id != src then n else
+            {n with kind := "title_badge", attachedTo := some dst, jumps := n.jumps.filter fun j => j.target.nodeId != dst}}
+    let c ← IO.ofExcept (catalog p badgeBook pages)
+    let ch := c.chapters["public/1"]!
+    let some e := ch.edges.find? fun edge => edge.fromId == src && edge.to == dst
+      | throw (IO.userError "missing title_badge fixture edge")
+    let idx := tags p badgeBook c
+    let db ← Corpus.read p idx file
+    -- The badge outgoing edge belongs to the jump index, not the ordinary one.
+    unless (db.edgeHits ch.sectionId src dst).isEmpty &&
+        !(db.jumps[(src,dst)]?.getD #[]).isEmpty do
+      throw (IO.userError "title_badge successor was indexed as an ordinary edge")
+    -- Consumer 1: the indexed proof replay used before graphFindings.
+    let key := ("edge",ch.sectionId ++ "/" ++ e.id)
+    let tasks := workItems p badgeBook c #[] #[] {only := some .graph}
+    let some task := tasks.find? (·.key == key)
+      | throw (IO.userError "workItems omitted the title_badge chapter edge")
+    let proved ← replayProofs p #[task] db
+    unless proved[key]?.any (fun expected => expected.trace == 0 && expected.stop == 310) do
+      throw (IO.userError "replayProofs lost the title_badge chapter-edge witness")
+    -- Consumer 2: an independent read through verifyBook, without either live object.
+    let report ← verifyBook badgeBook pages
+      {mode := .read file, sectionId := some "public/1", only := some .graph}
+    let row := report.results.find? fun finding => finding.kind == "edge" && finding.id == key.2
+    unless row.any (fun finding => finding.status == "PASS" && finding.traces == [0]) do
+      throw (IO.userError "verifyBook .read did not pass the title_badge chapter edge")
+    -- A failed outcome must still carry the witnesses the caller supplied.
+    let bad := outcomeFinding p c badgeBook {} 6429 true true [7,9]
+    unless bad.status == "ERROR" && bad.traces == [7,9] do
+      throw (IO.userError "outcomeFinding ERROR dropped its supplied trace IDs")
+    -- Consumer 3: the direct interval reader, tested last so the other two
+    -- consumers cannot hide a badge-index fallback failure.
+    let (cert,hit) ← IO.ofExcept (edgeFromTrace p c ch db src dst)
+    unless cert.history.length + cert.actions.length == 310 && hit.trace == 0 do
+      throw (IO.userError "direct edgeFromTrace lost the title_badge chapter-edge witness")
+
 def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page) : IO Unit :=
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
@@ -163,5 +211,6 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
       {mode := .read file, sectionId := some "public/1", only := some .graph}
     unless report.results.any isMissing do
       throw (IO.userError "verifyBook --corpus replay did not reproduce the missingSuccessor finding")
+    checkTitleBadgeSuccessor p book pages
 
 end Clannad.Checks
