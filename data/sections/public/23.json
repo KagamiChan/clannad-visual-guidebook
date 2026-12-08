@@ -29,7 +29,19 @@
             "scene": "seen0424.ss",
             "line": 32,
             "taken": false
-          }
+          },
+          "additionalScope": [
+            {
+              "scene": "seen0425.ss",
+              "line": 27,
+              "taken": true
+            },
+            {
+              "scene": "seen0425.ss",
+              "line": 252,
+              "taken": false
+            }
+          ]
         },
         {
           "scene": "seen6425.ss",
@@ -293,7 +305,19 @@
         },
         {
           "scene": "seen0426.ss",
-          "line": 10
+          "line": 10,
+          "additionalScope": [
+            {
+              "scene": "seen0425.ss",
+              "line": 27,
+              "taken": true
+            },
+            {
+              "scene": "seen0425.ss",
+              "line": 252,
+              "taken": false
+            }
+          ]
         }
       ]
     },
@@ -332,7 +356,19 @@
             "scene": "seen0424.ss",
             "line": 32,
             "taken": false
-          }
+          },
+          "additionalScope": [
+            {
+              "scene": "seen0425.ss",
+              "line": 27,
+              "taken": true
+            },
+            {
+              "scene": "seen0425.ss",
+              "line": 252,
+              "taken": false
+            }
+          ]
         },
         {
           "scene": "seen6426.ss",

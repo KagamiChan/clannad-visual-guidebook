@@ -3,6 +3,7 @@ import Clannad.Report
 def main (args : List String) : IO Unit :=
   match args with
   | ["--ending-test"] => discard (Clannad.Verify.commonEndings Clannad.Generated.program)
+  | ["--partner-test"] => Clannad.Verify.partnerTest
   | ["--reference-test"] => Clannad.Verify.referenceTests
   | ["--ending-card-test"] => Clannad.Verify.endingCardTests
   | ["--hidden-test"] => Clannad.Verify.testHidden

@@ -631,7 +631,20 @@
       "scriptPoints": [
         {
           "scene": "seen0417.ss",
-          "line": 1793
+          "line": 1293,
+          "scope": {
+            "scene": "seen0417.ss",
+            "line": 1293,
+            "taken": true
+          }
+        },
+        {
+          "scene": "seen0417.ss",
+          "line": 1354
+        },
+        {
+          "scene": "seen0417.ss",
+          "line": 1375
         }
       ]
     },
@@ -651,7 +664,22 @@
       "scriptPoints": [
         {
           "scene": "seen0417.ss",
-          "line": 1793,
+          "line": 1293,
+          "scope": {
+            "scene": "seen0417.ss",
+            "line": 1293,
+            "taken": true
+          },
+          "branch": true
+        },
+        {
+          "scene": "seen0417.ss",
+          "line": 1354,
+          "branch": true
+        },
+        {
+          "scene": "seen0417.ss",
+          "line": 1375,
           "branch": true
         }
       ]
@@ -678,7 +706,22 @@
       "scriptPoints": [
         {
           "scene": "seen0417.ss",
-          "line": 1793,
+          "line": 1293,
+          "scope": {
+            "scene": "seen0417.ss",
+            "line": 1293,
+            "taken": true
+          },
+          "branch": false
+        },
+        {
+          "scene": "seen0417.ss",
+          "line": 1354,
+          "branch": false
+        },
+        {
+          "scene": "seen0417.ss",
+          "line": 1375,
           "branch": false
         }
       ]

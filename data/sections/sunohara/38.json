@@ -73,7 +73,13 @@
           false
         ],
         "optionGroups": []
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 13
+        }
+      ]
     },
     {
       "id": "p38_box_3_0",
@@ -88,7 +94,13 @@
       },
       "page": 38,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 3937
+        }
+      ]
     },
     {
       "id": "p38_box_4_0",
@@ -106,7 +118,13 @@
       "conditionRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_12_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 10303
+        }
+      ]
     },
     {
       "id": "p38_box_5_0",
@@ -124,7 +142,14 @@
       "choiceRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_13_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 10303,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p38_box_5_1",
@@ -142,7 +167,14 @@
       "choiceRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_13_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 10303,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p38_box_6_0",
