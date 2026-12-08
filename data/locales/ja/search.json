@@ -6133,18 +6133,18 @@
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_7_2",
-      "text": "おじさんに任せる",
+      "text": "オッサンに任せておく",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "おじさんに任せる 風子 伊吹風子 分岐"
+      "haystack": "オッサンに任せておく 風子 伊吹風子 分岐"
     },
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_7_3",
-      "text": "彼の代わりをする",
+      "text": "代わる",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "彼の代わりをする 風子 伊吹風子 分岐"
+      "haystack": "代わる 風子 伊吹風子 分岐"
     },
     {
       "sectionId": "fuuko/46",
@@ -6269,10 +6269,10 @@
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_17_0",
-      "text": "彼女を放っておく",
+      "text": "放っておく",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "彼女を放っておく 風子 伊吹風子 分岐 未発生"
+      "haystack": "放っておく 風子 伊吹風子 分岐 未発生"
     },
     {
       "sectionId": "fuuko/46",
@@ -6293,10 +6293,10 @@
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_17_3",
-      "text": "彼女を放っておく",
+      "text": "放っておく",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "彼女を放っておく 風子 伊吹風子 分岐 未発生"
+      "haystack": "放っておく 風子 伊吹風子 分岐 未発生"
     },
     {
       "sectionId": "fuuko/46",
@@ -6317,34 +6317,34 @@
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_19_0",
-      "text": "彼女を放っておく",
+      "text": "放っておく",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "彼女を放っておく 風子 伊吹風子 分岐 未発生"
+      "haystack": "放っておく 風子 伊吹風子 分岐 未発生"
     },
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_19_1",
-      "text": "呼び止める",
+      "text": "呼びとめる",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "呼び止める 風子 伊吹風子 分岐"
+      "haystack": "呼びとめる 風子 伊吹風子 分岐"
     },
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_19_2",
-      "text": "呼び止める",
+      "text": "呼びとめる",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "呼び止める 風子 伊吹風子 分岐"
+      "haystack": "呼びとめる 風子 伊吹風子 分岐"
     },
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_19_3",
-      "text": "彼女を放っておく",
+      "text": "放っておく",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "彼女を放っておく 風子 伊吹風子 分岐 未発生"
+      "haystack": "放っておく 風子 伊吹風子 分岐 未発生"
     },
     {
       "sectionId": "fuuko/46",
@@ -6357,18 +6357,18 @@
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_22_0",
-      "text": "しばらく放っておく",
+      "text": "放っておく",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "しばらく放っておく 風子 伊吹風子 分岐"
+      "haystack": "放っておく 風子 伊吹風子 分岐"
     },
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_22_1",
-      "text": "呼び止める",
+      "text": "呼びとめる",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "呼び止める 風子 伊吹風子 分岐"
+      "haystack": "呼びとめる 風子 伊吹風子 分岐"
     },
     {
       "sectionId": "fuuko/46",
@@ -6381,10 +6381,18 @@
     {
       "sectionId": "fuuko/46",
       "nodeId": "p46_box_23_1",
-      "text": "風子グッドエンド",
+      "text": "風子グッドエンド 1",
       "sectionTitle": "風子",
       "routeLabel": "伊吹風子",
-      "haystack": "風子グッドエンド 風子 伊吹風子 終点"
+      "haystack": "風子グッドエンド 1 風子 伊吹風子 終点"
+    },
+    {
+      "sectionId": "fuuko/46",
+      "nodeId": "p46_box_23_2",
+      "text": "風子グッドエンド 2",
+      "sectionTitle": "風子",
+      "routeLabel": "伊吹風子",
+      "haystack": "風子グッドエンド 2 風子 伊吹風子 終点"
     },
     {
       "sectionId": "gunfight/59",

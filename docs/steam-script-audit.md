@@ -82,3 +82,18 @@ When Sunohara first meets Yukine on April 22, `seen0422.ss:301` calls the introd
 Both April 24 Fuko activities return from `seen1004.ss:1493`. The Nagisa caller at `seen6424.ss:85` reaches her feelings check at line 643. The public caller at `seen0424.ss:1158` leads to the Red Photon Zillion choice at line 1422.
 
 The two return labels name their destination pages in English, Japanese and Simplified Chinese. `node.p49_return_4.text` returns to page 21 and focuses `p21_box_24_0` for the caller at `seen6424.ss:85`. `node.p49_return_4_p22.text` returns to page 22 and focuses `p22_box_19_0` for the caller at `seen0424.ss:1158`. Both callers resume from `seen1004.ss:1493`.
+
+## Fuko route endings on page 46
+
+Both May 11 choices at `seen1511.ss:99` reach the May 16 chapter boundary at `seen1516.ss:11`. Leaving Fuko to Akio sets the flag at `seen1511.ss:315`. The April 24 embrace determines which dorm menu appears at `seen1516.ss:858–860,1031–1033`. Asking to kiss Fuko writes the promise at line 1019. Pushing her away writes the rejection at line 1190.
+
+The May 17 test at `seen1517.ss:200` sends the player to the bad ending if Tomoya left Fuko to Akio, pushed her away, or never called out to her in the hall. The guide expands the last test into dated choices. The three increments on this route are at `seen6423.ss:1119`, `seen6424.ss:83` and `seen6425.ss:1108`. Calling on any one day suffices for the counter. A prior call closes the later questions even when the player also calls on a later day. Sleeping on April 23 bypasses both the April 23 and April 24 menus. Dating Nagisa also bypasses the April 25 encounter at `seen6425.ss:668,1424`.
+
+| Guide ending | Checked presentation | Title return |
+| --- | --- | --- |
+| Bad Ending | Tomoya’s closing narration appears at `seen1517.ss:227`, serial `04105720`. | `seen1517.ss:261` |
+| True Ending | The promise branch at `seen1518.ss:849` opens with serial `04110040` at line 852. | `seen1518.ss:1106` |
+| Good Ending 1 | The epilogue labels the speaker Furukawa at `seen1518.ss:1007`, serial `04110580`. | `seen1518.ss:1106` |
+| Good Ending 2 | After the April 24 embrace, the epilogue labels the speaker Nagisa at `seen1518.ss:1004`, serial `04110560`. | `seen1518.ss:1106` |
+
+The two Good Ending labels are `node.p46_box_23_1.text` and `node.p46_box_23_2.text` in all three locales. Both Good presentations and the True Ending set the same Fuko clear flag at `seen1518.ss:1081` and call the credits at line 1091.

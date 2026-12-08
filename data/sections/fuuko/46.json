@@ -221,7 +221,19 @@
       "conditionRef": {
         "sectionId": "fuuko/43",
         "nodeId": "p45_box_10_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 0,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_6_1",
@@ -239,7 +251,27 @@
       "conditionRef": {
         "sectionId": "fuuko/43",
         "nodeId": "p45_box_10_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 0,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "p46_box_7_1",
@@ -257,7 +289,26 @@
       "choiceRef": {
         "sectionId": "fuuko/43",
         "nodeId": "p45_box_11_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 0,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": false,
+            "disjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_7_0",
@@ -275,7 +326,26 @@
       "choiceRef": {
         "sectionId": "fuuko/43",
         "nodeId": "p45_box_11_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 0,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": false,
+            "disjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_7_2",
@@ -289,7 +359,38 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p45_box_11_1"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 0,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": false,
+            "disjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_7_3",
@@ -303,7 +404,38 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fuuko/43",
+        "nodeId": "p45_box_11_0"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 0,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": false,
+            "disjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_8_0",
@@ -321,7 +453,27 @@
       "conditionRef": {
         "sectionId": "fuuko/46",
         "nodeId": "p46_box_3_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 1,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "p46_box_9_1",
@@ -339,7 +491,33 @@
       "choiceRef": {
         "sectionId": "fuuko/46",
         "nodeId": "p46_box_4_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 1,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1518.ss",
+            "line": 849,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_9_0",
@@ -357,7 +535,33 @@
       "choiceRef": {
         "sectionId": "fuuko/46",
         "nodeId": "p46_box_4_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 1,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1518.ss",
+            "line": 849,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_10_0",
@@ -443,7 +647,60 @@
       "conditionRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_18_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ]
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "p46_box_11_1",
@@ -461,7 +718,44 @@
       "choiceRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_19_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_11_0",
@@ -485,7 +779,70 @@
       "choiceRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_19_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p46_box_12_0",
@@ -503,6 +860,63 @@
       "conditionRef": {
         "sectionId": "public/21",
         "nodeId": "p21_box_22_0"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ]
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ]
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
       }
     },
     {
@@ -521,6 +935,47 @@
       "choiceRef": {
         "sectionId": "public/21",
         "nodeId": "p21_box_23_0"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
       }
     },
     {
@@ -545,7 +1000,74 @@
       "choiceRef": {
         "sectionId": "public/21",
         "nodeId": "p21_box_23_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
+      },
+      "includesSkipped": true
     },
     {
       "id": "p46_box_14_0",
@@ -563,7 +1085,42 @@
       "conditionRef": {
         "sectionId": "public/23",
         "nodeId": "p23_box_5_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 4,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ]
+        }
+      ],
+      "unlessChoice": [
+        {
+          "sectionId": "public/18",
+          "nodeId": "p19_box_19_0"
+        },
+        {
+          "sectionId": "public/21",
+          "nodeId": "p21_box_23_0"
+        }
+      ]
     },
     {
       "id": "p46_box_15_1",
@@ -581,7 +1138,49 @@
       "choiceRef": {
         "sectionId": "public/23",
         "nodeId": "p23_box_6_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 4,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "unlessChoice": [
+        {
+          "sectionId": "public/18",
+          "nodeId": "p19_box_19_0"
+        },
+        {
+          "sectionId": "public/21",
+          "nodeId": "p21_box_23_0"
+        }
+      ]
     },
     {
       "id": "p46_box_15_0",
@@ -599,7 +1198,49 @@
       "choiceRef": {
         "sectionId": "public/23",
         "nodeId": "p23_box_6_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 4,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": true
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "unlessChoice": [
+        {
+          "sectionId": "public/18",
+          "nodeId": "p19_box_19_0"
+        },
+        {
+          "sectionId": "public/21",
+          "nodeId": "p21_box_23_0"
+        }
+      ]
     },
     {
       "id": "p46_box_16_0",
@@ -617,7 +1258,60 @@
       "conditionRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_18_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ]
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "p46_box_16_2",
@@ -631,7 +1325,18 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1518.ss",
+          "line": 1106,
+          "scope": {
+            "scene": "seen1518.ss",
+            "line": 849,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p46_box_16_3",
@@ -649,7 +1354,62 @@
       "conditionRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_18_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            }
+          ]
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "p46_box_17_0",
@@ -669,7 +1429,74 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_1"
+      },
+      "includesSkipped": true
     },
     {
       "id": "p46_box_17_1",
@@ -683,7 +1510,48 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
+      }
     },
     {
       "id": "p46_box_17_2",
@@ -697,7 +1565,49 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
+      }
     },
     {
       "id": "p46_box_17_3",
@@ -717,7 +1627,76 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 2,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_1"
+      },
+      "includesSkipped": true
     },
     {
       "id": "p46_box_18_0",
@@ -735,6 +1714,63 @@
       "conditionRef": {
         "sectionId": "public/21",
         "nodeId": "p21_box_22_0"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ]
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ]
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
       }
     },
     {
@@ -753,6 +1789,65 @@
       "conditionRef": {
         "sectionId": "public/21",
         "nodeId": "p21_box_22_0"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            }
+          ]
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ]
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
       }
     },
     {
@@ -773,7 +1868,78 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        },
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_23_1"
+      },
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
+      },
+      "includesSkipped": true
     },
     {
       "id": "p46_box_19_1",
@@ -787,7 +1953,52 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_23_0"
+      },
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
+      }
     },
     {
       "id": "p46_box_19_2",
@@ -801,7 +2012,53 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            },
+            {
+              "scene": "seen6424.ss",
+              "line": 66,
+              "taken": true
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_23_0"
+      },
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
+      }
     },
     {
       "id": "p46_box_19_3",
@@ -821,7 +2078,49 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 3,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 1
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/21",
+        "nodeId": "p21_box_23_1"
+      },
+      "unlessChoice": {
+        "sectionId": "public/18",
+        "nodeId": "p19_box_19_0"
+      },
+      "includesSkipped": true
     },
     {
       "id": "p46_box_21_0",
@@ -839,7 +2138,42 @@
       "conditionRef": {
         "sectionId": "public/23",
         "nodeId": "p23_box_5_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 4,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ]
+        }
+      ],
+      "unlessChoice": [
+        {
+          "sectionId": "public/18",
+          "nodeId": "p19_box_19_0"
+        },
+        {
+          "sectionId": "public/21",
+          "nodeId": "p21_box_23_0"
+        }
+      ]
     },
     {
       "id": "p46_box_22_0",
@@ -853,7 +2187,53 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 4,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ],
+          "branch": true,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/23",
+        "nodeId": "p23_box_6_1"
+      },
+      "unlessChoice": [
+        {
+          "sectionId": "public/18",
+          "nodeId": "p19_box_19_0"
+        },
+        {
+          "sectionId": "public/21",
+          "nodeId": "p21_box_23_0"
+        }
+      ]
     },
     {
       "id": "p46_box_22_1",
@@ -867,7 +2247,53 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 200,
+          "stage": 4,
+          "scope": {
+            "scene": "seen1516.ss",
+            "line": 858,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1517.ss",
+              "line": 200,
+              "taken": false,
+              "disjunct": 0
+            },
+            {
+              "scene": "seen1518.ss",
+              "line": 849,
+              "taken": false
+            }
+          ],
+          "branch": false,
+          "predicate": {
+            "scene": "seen1517.ss",
+            "line": 200,
+            "taken": true,
+            "disjunct": 2
+          }
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/23",
+        "nodeId": "p23_box_6_0"
+      },
+      "unlessChoice": [
+        {
+          "sectionId": "public/18",
+          "nodeId": "p19_box_19_0"
+        },
+        {
+          "sectionId": "public/21",
+          "nodeId": "p21_box_23_0"
+        }
+      ]
     },
     {
       "id": "p46_box_23_0",
@@ -881,7 +2307,13 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1517.ss",
+          "line": 261
+        }
+      ]
     },
     {
       "id": "p46_box_23_1",
@@ -895,7 +2327,57 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1518.ss",
+          "line": 1106,
+          "scope": {
+            "scene": "seen1518.ss",
+            "line": 849,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1516.ss",
+              "line": 858,
+              "taken": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p46_box_23_2",
+      "kind": "quit",
+      "textId": "node.p46_box_23_2.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 46,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1518.ss",
+          "line": 1106,
+          "scope": {
+            "scene": "seen1518.ss",
+            "line": 849,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen1516.ss",
+              "line": 858,
+              "taken": false
+            }
+          ]
+        }
+      ]
     }
   ],
   "edges": [
@@ -969,7 +2451,12 @@
       "id": "p46_box_4_2-p46_box_5_0",
       "from": "p46_box_4_2",
       "to": "p46_box_23_0",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1517.ss",
+        "line": 227,
+        "serial": "04105720"
+      }
     },
     {
       "id": "p46_box_4_3-p46_box_6_1",
@@ -1011,13 +2498,23 @@
       "id": "p46_box_7_1-p46_box_8_1",
       "from": "p46_box_7_1",
       "to": "p46_box_23_0",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1517.ss",
+        "line": 227,
+        "serial": "04105720"
+      }
     },
     {
       "id": "p46_box_7_2-p46_box_8_1",
       "from": "p46_box_7_2",
       "to": "p46_box_23_0",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1517.ss",
+        "line": 227,
+        "serial": "04105720"
+      }
     },
     {
       "id": "p46_box_7_3-p46_box_16_3",
@@ -1071,7 +2568,12 @@
       "id": "p46_box_11_1-p46_box_12_1",
       "from": "p46_box_11_1",
       "to": "p46_box_16_2",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1518.ss",
+        "line": 852,
+        "serial": "04110040"
+      }
     },
     {
       "id": "p46_box_12_0-p46_box_13_0",
@@ -1095,7 +2597,12 @@
       "id": "p46_box_13_1-p46_box_14_1",
       "from": "p46_box_13_1",
       "to": "p46_box_16_2",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1518.ss",
+        "line": 852,
+        "serial": "04110040"
+      }
     },
     {
       "id": "p46_box_14_0-p46_box_15_0",
@@ -1113,13 +2620,23 @@
       "id": "p46_box_15_0-p46_box_16_1",
       "from": "p46_box_15_0",
       "to": "p46_box_23_0",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1517.ss",
+        "line": 227,
+        "serial": "04105720"
+      }
     },
     {
       "id": "p46_box_15_1-p46_box_16_2",
       "from": "p46_box_15_1",
       "to": "p46_box_16_2",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1518.ss",
+        "line": 852,
+        "serial": "04110040"
+      }
     },
     {
       "id": "p46_box_16_0-p46_box_17_0",
@@ -1155,13 +2672,23 @@
       "id": "p46_box_17_1-p46_box_18_1",
       "from": "p46_box_17_1",
       "to": "p46_box_23_1",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1518.ss",
+        "line": 1007,
+        "serial": "04110580"
+      }
     },
     {
-      "id": "p46_box_17_2-p46_box_18_1",
+      "id": "p46_box_17_2-p46_box_23_2",
       "from": "p46_box_17_2",
-      "to": "p46_box_23_1",
-      "source": "direct"
+      "to": "p46_box_23_2",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1518.ss",
+        "line": 1004,
+        "serial": "04110560"
+      }
     },
     {
       "id": "p46_box_17_3-p46_box_18_2",
@@ -1203,19 +2730,34 @@
       "id": "p46_box_19_1-p46_box_21_1",
       "from": "p46_box_19_1",
       "to": "p46_box_23_1",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1518.ss",
+        "line": 1007,
+        "serial": "04110580"
+      }
     },
     {
-      "id": "p46_box_19_2-p46_box_21_1",
+      "id": "p46_box_19_2-p46_box_23_2",
       "from": "p46_box_19_2",
-      "to": "p46_box_23_1",
-      "source": "direct"
+      "to": "p46_box_23_2",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1518.ss",
+        "line": 1004,
+        "serial": "04110560"
+      }
     },
     {
       "id": "p46_box_19_3-p46_box_20_0",
       "from": "p46_box_19_3",
       "to": "p46_box_23_0",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1517.ss",
+        "line": 227,
+        "serial": "04105720"
+      }
     },
     {
       "id": "p46_box_21_0-p46_box_22_0",
@@ -1233,13 +2775,23 @@
       "id": "p46_box_22_0-p46_box_23_0",
       "from": "p46_box_22_0",
       "to": "p46_box_23_0",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1517.ss",
+        "line": 227,
+        "serial": "04105720"
+      }
     },
     {
       "id": "p46_box_22_1-p46_box_23_1",
       "from": "p46_box_22_1",
       "to": "p46_box_23_1",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen1518.ss",
+        "line": 1007,
+        "serial": "04110580"
+      }
     }
   ],
   "subgraphs": [],
