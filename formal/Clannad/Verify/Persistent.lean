@@ -25,26 +25,40 @@ def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path 
   let mut s : State := {}
   let mut mem := ({} : Choices)
   let mut events := (#[] : Array Nat)
-  let moves := expand path.moves
-  for a in moves do
-    let some t := transition p s a | throw "illegal action in hidden outcome witness"
-    if a matches .enter _ then events := #[]
-    if guards.any (fun g => g.matches s a mem) then events := events.push 0
-    if s.cursor == some flag then
-      unless s.regs.read ⟨.g,32⟩ == 0 && t.regs.read ⟨.g,32⟩ == 1 do throw "missing persistent spend flag"
-      events := events.push 1
-    if s.cursor == some orb then
-      unless sites[0]!.matches s a mem && s.regs.read ⟨.g,0⟩ > 0 &&
-          t.regs.read ⟨.g,0⟩ == s.regs.read ⟨.g,0⟩ - 1 do throw s!"{id}: missing orb debit"
-      events := events.push 2
-    if s.cursor == some meeting then
-      unless s.regs.read ⟨.f,29⟩ == 0 && t.regs.read ⟨.f,29⟩ == 1 do throw "missing meeting event"
-      events := events.push 3
-    mem := recordChoice p mem s a
-    s := t
+  let watched := #[flag,orb,meeting] ++ guards.map (·.site.cursor)
+  let mut steps := 0
+  for (a,count) in path.moves.reverse do
+    steps := steps+count
+    let mut left := count
+    while left > 0 do
+      if a == .advance then
+        if let some pos := s.cursor then
+          let room := min left (p.narrationRoom pos)
+          if room > 0 then
+            let n := watched.foldl (fun n pc => PackedReplay.before pos pc n) room
+            if n > 0 then
+              s := s.afterNarrations pos n
+              left := left-n
+              continue
+      let some t := transition p s a | throw "illegal action in hidden outcome witness"
+      if a matches .enter _ then events := #[]
+      if guards.any (fun g => g.matches s a mem) then events := events.push 0
+      if s.cursor == some flag then
+        unless s.regs.read ⟨.g,32⟩ == 0 && t.regs.read ⟨.g,32⟩ == 1 do throw "missing persistent spend flag"
+        events := events.push 1
+      if s.cursor == some orb then
+        unless sites[0]!.matches s a mem && s.regs.read ⟨.g,0⟩ > 0 &&
+            t.regs.read ⟨.g,0⟩ == s.regs.read ⟨.g,0⟩ - 1 do throw s!"{id}: missing orb debit"
+        events := events.push 2
+      if s.cursor == some meeting then
+        unless s.regs.read ⟨.f,29⟩ == 0 && t.regs.read ⟨.f,29⟩ == 1 do throw "missing meeting event"
+        events := events.push 3
+      mem := recordChoice p mem s a
+      s := t
+      left := left-1
   unless s == path.state && events == ((if spent then #[0,1,2] else #[]) ++ (if met then #[3] else #[])) &&
-      checkWitness p ⟨{},moves,s⟩ do throw s!"{id}: wrong downstream events on the replay"
-  return moves.length
+      checkWitness p ⟨{},expand path.moves,s⟩ do throw s!"{id}: wrong downstream events on the replay"
+  return steps
 
 def outcomeFinding (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
     (sc : Nat) (spent : Bool) (met := spent) : Finding :=
