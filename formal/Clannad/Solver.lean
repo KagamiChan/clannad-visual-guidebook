@@ -4,7 +4,7 @@ import Std
 namespace Clannad.Solver
 open Clannad
 
-deriving instance Hashable for Reg, Slot, Cursor, NameMode, Action
+deriving instance Hashable for Cursor, NameMode, Action
 
 structure Node where
   pos : Cursor
@@ -189,6 +189,9 @@ structure Path where
 
 def Path.step (p : Program) (path : Path) (a : Action) : Option Path := do
   return ⟨← transition p path.state a, push path.moves a⟩
+
+def Path.afterNarrations (path : Path) (pos : Cursor) (n : Nat) : Path :=
+  ⟨path.state.afterNarrations pos n,push path.moves .advance n⟩
 
 def skipCues (g : Graph) (path : Path) : Option (Path × Nat) := do
   let pos ← path.state.cursor
@@ -388,8 +391,14 @@ A cycle or a budget cut yields only the legal prefix already executed. -/
 def continueFork (p : Program) (start : Path) (fuel := 30000) : Path := Id.run do
   let mut path := start
   let mut menus : Std.HashMap Cursor (List State) := {}
-  for _ in [:fuel] do
+  let mut remaining := fuel
+  while remaining > 0 do
     let some pos := path.state.cursor | break
+    let n := min remaining (p.narrationRoom pos)
+    if n > 0 then
+      path := path.afterNarrations pos n
+      remaining := remaining-n
+      continue
     let some ins := p.fetch pos | break
     let action := match ins.op with
       | .menu .. => Action.choose 0
@@ -399,8 +408,9 @@ def continueFork (p : Program) (start : Path) (fuel := 30000) : Path := Id.run d
       let seen := menus[pos]?.getD []
       if seen.contains path.state then break
       menus := menus.insert pos (path.state :: seen)
-    let some next := path.step p action | break
-    path := next
+    let some next := execute p path.state pos ins.op action | break
+    path := ⟨next,push path.moves action⟩
+    remaining := remaining-1
   return path
 
 end Clannad.Solver

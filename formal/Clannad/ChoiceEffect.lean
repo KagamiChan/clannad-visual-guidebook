@@ -8,9 +8,6 @@ visit number. The initial menu choice is the only intervention. -/
 abbrev InputTape := Std.HashMap Cursor (Array Action)
 abbrev VisitCounts := Std.HashMap Cursor Nat
 
-def Solver.Path.afterNarrations (path : Solver.Path) (pos : Cursor) (n : Nat) : Solver.Path :=
-  ⟨path.state.afterNarrations pos n,Solver.push path.moves .advance n⟩
-
 def inputAt (p : Program) (tape : InputTape) (counts : VisitCounts) (pos : Cursor) :
     Option (Action × VisitCounts) := do
   let i ← p.fetch pos
