@@ -3,9 +3,48 @@ import Clannad.Report
 namespace Clannad.Verify
 open Solver Generated
 
+/-- The event reference names the ending after a first-clear light. A later
+repeat completion cannot finish an interrupted first-clear certificate. -/
+private def awardEndingTest : IO Unit := do
+  let flag := Slot.mk .g 15
+  let light := Slot.mk .g 0
+  let first := Expr.bin .eq (.read flag) (.lit 0)
+  let chapter := Scene.mk 1 #[] (.flat #[⟨1,.syscom true⟩,⟨2,.test first 5⟩,⟨3,.set flag (.lit 1)⟩,
+    ⟨4,.set light (.bin .add (.read light) (.lit 1))⟩,⟨5,.nar none⟩,⟨6,.returnmenu⟩])
+  let later := Scene.mk 2 #[] (.flat #[⟨1,.test (.read flag) 1⟩,⟨2,.returnmenu⟩])
+  let p := Program.mk [chapter,later] #[⟨0,1,.lit 1⟩,⟨1,2,.lit 1⟩] ⟨.g,1007⟩ #[] #[]
+  let node := fun id kind sc line =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[],
+      scriptPoints := some #[{scene := sc,line}]} : Guide.Node)
+  let lamp := node "light" "option" "seen1.ss" 4
+  let ending := node "ending" "quit" "seen1.ss" 6
+  let question := node "question" "condition" "seen2.ss" 1
+  let ch : Guide.Section := { (default : Guide.Section) with
+    sectionId := "test", nodes := #[lamp,ending,question]
+    clearAwards := some #[⟨"seen1.ss",3,15,lamp.id⟩], edges := #[⟨"light-ending",lamp.id,ending.id,"direct",none⟩]}
+  let proof := fun (book : Guide.Section) (history : List Action) => do
+    let c ← catalog p #[book] #[]
+    let idx := tags #[book] c
+    let mut db : Corpus := {}
+    for moves in [[.enter 1,.advance],history ++ [.enter 1,.advance]] do
+      let some state := replay p {} moves | throw "illegal fixture history"
+      db ← db.add p idx ⟨state,moves.foldl (fun acc a => push acc a) []⟩
+    conditionEvidence p c book question ⟨ch.sectionId,ending.id⟩ {} db.atSite false
+  let win := [.enter 0] ++ List.replicate 6 .advance
+  let interrupted := [.enter 0] ++ List.replicate 4 .advance ++ [.interrupt,.enter 0,.advance,.advance,.advance]
+  let some repeatTitle := replay p {} interrupted | throw (IO.userError "illegal interrupted-clear fixture")
+  unless repeatTitle.cursor.isNone && repeatTitle.regs.read flag == 1 do
+    throw (IO.userError "repeat control missed the title with the clear flag set")
+  discard <| IO.ofExcept (proof ch win)
+  let blockingCard := node "interlude" "selection" "seen1.ss" 5
+  if (proof ch interrupted).isOk || (proof {ch with edges := #[]} win).isOk ||
+      (proof {ch with nodes := ch.nodes.push blockingCard} win).isOk then
+    throw (IO.userError "an interrupted award or an undeclared direct ending qualified a historical clear")
+
 /-- A clear and its light card are two different writes under one source guard.
 A repeat entry, an interruptible gap or a different destination cannot certify them. -/
 def persistentTest : IO Unit := do
+  awardEndingTest
   let flag := Slot.mk .g 9
   let lights := Slot.mk .g 0
   let guardExpr := Expr.bin .eq (.read flag) (.lit 0)

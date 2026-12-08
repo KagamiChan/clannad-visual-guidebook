@@ -18,6 +18,7 @@ def sceneId (s : String) : R Nat := do
   ((s.drop 4 |>.dropRight 3).toNat?).elim (.error s!"invalid scene {s}") pure
 
 structure Catalog where
+  chapters : Std.HashMap String Guide.Section := {}
   goals : Std.HashMap String (Array Observation) := {}
   conditionTests : Std.HashMap String (Array (Observation × Expr)) := {}
   sectionsByNode : Std.HashMap String String := {}
@@ -88,6 +89,7 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
   let mut covered : Std.HashSet Cursor := {}
   let mut hidden : Std.HashSet Cursor := {}
   for chapter in book do
+    c := {c with chapters := c.chapters.insert chapter.sectionId chapter}
     for n in chapter.nodes do
       if c.nodes.contains n.id then throw s!"duplicate node {n.id}"
       c := {c with nodes := c.nodes.insert n.id n, sectionsByNode := c.sectionsByNode.insert n.id chapter.sectionId}

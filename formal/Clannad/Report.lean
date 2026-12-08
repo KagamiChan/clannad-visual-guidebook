@@ -1261,14 +1261,15 @@ private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
           let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
           let writers := eventWriters p c ref
           if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
-            for (writer,slot) in writers do
+            for writer in writers do
+              let slot := writer.slot
               for (site,(o,e)) in (c.conditionTests[n.id]?.getD #[]).toList.enum do
                 for positive in [true,false] do
                   let some on := eventGuard e slot o 1 positive | continue
                   let some off := eventGuard e slot o 0 (!positive) | continue
                   for (v,g) in [(1,on),(0,off)] do
-                    let check := fun cert => checkEventRun p slot (if v == 1 then [writer,g] else [g]) cert
-                    work := work.push ⟨("conditionWitness",s!"{n.id}/{writer.cursor.scene}/{writer.cursor.pc}/{site}/{positive}/{v}"),
+                    let check := writer.check p (v == 1) g
+                    work := work.push ⟨("conditionWitness",s!"{n.id}/{writer.site.cursor.scene}/{writer.site.cursor.pc}/{site}/{positive}/{v}"),
                       [[g]],fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
                         (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩,
                       check,false,{}⟩

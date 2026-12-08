@@ -33,7 +33,7 @@ def storyWrites (p : Program) : Array (String × Observation) := Id.run do
       out := out.push (s!"{scriptKey scene.id ins.line}/G{slot.index}",goal)
   return out
 
-private def clearAwardBindings (p : Program) (c : Catalog) (ch : Guide.Section) (a : Guide.ClearAward) :
+def clearAwardBindings (p : Program) (c : Catalog) (ch : Guide.Section) (a : Guide.ClearAward) :
     R (Cursor × Array PersistentBinding) := do
   let sc ← sceneId a.scene
   let w ← atLine p sc a.line
