@@ -6,6 +6,14 @@
   "sourcePages": [
     31
   ],
+  "clearAwards": [
+    {
+      "scene": "seen5430.ss",
+      "line": 6231,
+      "flag": 30,
+      "cardId": "p31_box_12_0"
+    }
+  ],
   "nodes": [
     {
       "id": "p31_box_0_0",
@@ -322,7 +330,7 @@
       "scriptPoints": [
         {
           "scene": "seen5430.ss",
-          "line": 6231
+          "line": 6232
         }
       ]
     },
@@ -511,6 +519,12 @@
       "id": "p31_box_3_0-p31_box_5_0",
       "from": "p31_box_3_0",
       "to": "p31_box_5_0",
+      "source": "direct"
+    },
+    {
+      "id": "p31_box_11_0-p31_box_14_0",
+      "from": "p31_box_11_0",
+      "to": "p31_box_14_0",
       "source": "direct"
     }
   ],

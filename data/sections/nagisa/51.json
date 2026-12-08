@@ -10,6 +10,14 @@
     54,
     55
   ],
+  "clearAwards": [
+    {
+      "scene": "seen7300.ss",
+      "line": 649,
+      "flag": 15,
+      "cardId": "p53_box_22_0"
+    }
+  ],
   "nodes": [
     {
       "id": "p51_box_0_0",
@@ -2724,12 +2732,7 @@
       "scriptPoints": [
         {
           "scene": "seen7300.ss",
-          "line": 648,
-          "scope": {
-            "scene": "seen7300.ss",
-            "line": 648,
-            "taken": true
-          }
+          "line": 654
         }
       ]
     },
@@ -2774,16 +2777,7 @@
       "scriptPoints": [
         {
           "scene": "seen7300.ss",
-          "line": 649
-        },
-        {
-          "scene": "seen7300.ss",
-          "line": 648,
-          "scope": {
-            "scene": "seen7300.ss",
-            "line": 648,
-            "taken": false
-          }
+          "line": 666
         }
       ]
     },

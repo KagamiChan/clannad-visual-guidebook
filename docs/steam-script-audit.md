@@ -165,3 +165,11 @@ The ordinary April 25 history checks the April 23 juice flag at `seen0425.ss:206
 The positive branch presents `seen0425.ss:219` (serials 00057800 and 00057810). Arm 0 calls Fuko Master at line 227 and arm 1 continues without the call. Outside Kappei’s route both continue to the interlude at `seen0426.ss:10`. The true branch at `seen0425.ss:252` places the same physical menu on page 37. Nagisa’s separate occurrence on page 23 uses `seen6425.ss:1102` (serials 18052120 and 18052130).
 
 The ordinary encounter has its own menu label and two option keys, `node.p23_box_5_1.text`, `node.p23_box_6_2.text` and `node.p23_box_6_3.text`. The Simplified Chinese resources use different wording for declining at `seen0425.ss:221` and `seen6425.ss:1104`. Each occurrence uses its own source serial in all three locales.
+
+
+## Yukine and Koumura’s first-clear lights
+
+| Light card | First clear | Repeat ending |
+| --- | --- | --- |
+| Yukine, `p31_box_12_0` | Inside the first-clear scene, `seen5430.ss:6230` tests whether Yukine’s light has been obtained. Lines 6231–6232 set G30 and add one to G0. The unlock replay increased G0 from 4 to 5 in 93,417 actions. | Choosing to let her sleep again led directly from `p31_box_11_0` to the good ending at `seen5430.ss:6686`, with G0 still at 5. |
+| Koumura, `p53_box_22_0` | After the credits, `seen7300.ss:648–649` tests and sets G15. Line 654 increases G0 from 6 to 7 in 123,640 actions. The light precedes the good ending’s return to title at line 666. | With G15 already set, line 648 bypasses the award. The same choices reached line 666 with G0 still at 7. The 64-hit condition refers to the completed Koumura ending and reads G15 at `seen2511.ss:1026`. |
