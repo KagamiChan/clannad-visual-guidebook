@@ -37,7 +37,7 @@ structure CardSite where
   prior : Option (Array Observation) := none
   skipped : Bool := false
   fromSave : Bool := false
-  excludedChoice : Option (Array Observation) := none
+  excludedChoices : Array (Array Observation) := #[]
   deriving Inhabited
 
 def lastVisit (opts : Array Observation) (mem : MenuVisits) : Option (State × Nat) :=
@@ -45,12 +45,12 @@ def lastVisit (opts : Array Observation) (mem : MenuVisits) : Option (State × N
 
 /-- A nested question is shown only if the earlier option did not already
 decide the result. Missing game mappings cannot establish an absence. -/
-def allowsHistory (excluded : Option (Array Observation)) (mem : Choices) : Bool :=
+def allowsHistory (excluded : Array (Array Observation)) (mem : Choices) : Bool :=
   excluded.all fun opts => !opts.isEmpty && !(lastVisit opts mem.current).any fun (s,i) =>
     opts.any fun o => o.matches s (.choose i)
 
 def CardSite.matches (card : CardSite) (s : State) (a : Action) (mem : Choices) :=
-  card.site.matches s a && allowsHistory card.excludedChoice mem && card.prior.all fun opts =>
+  card.site.matches s a && allowsHistory card.excludedChoices mem && card.prior.all fun opts =>
     let visits := if card.fromSave then mem.loaded else some mem.current
     visits.any fun history => match lastVisit opts history with
     | some (prev,i) => opts.any fun o => o.matches prev (.choose i)

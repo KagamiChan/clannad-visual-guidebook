@@ -334,14 +334,14 @@ def referencedOptions (c : Catalog) (n : Guide.Node) : Option (Array Observation
       return #[]
     return options
 
-def excludedOption (c : Catalog) (n : Guide.Node) : Option (Array Observation) :=
-  n.unlessChoice.map fun ref =>
+def excludedOptions (c : Catalog) (n : Guide.Node) : Array (Array Observation) :=
+  ((n.unlessChoice.map (·.refs)).getD #[]).map fun ref =>
     if c.sectionsByNode[ref.nodeId]? == some ref.sectionId then
       (c.goals[ref.nodeId]?.getD #[]).filter (fun o => o.action matches some (.choose _))
     else #[]
 
 def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite :=
-  ⟨n.id,o,referencedOptions c n,n.includesSkipped == some true,usesSchoolSave c n,excludedOption c n⟩
+  ⟨n.id,o,referencedOptions c n,n.includesSkipped == some true,usesSchoolSave c n,excludedOptions c n⟩
 
 def sitesFor (c : Catalog) (id : String) : Array CardSite :=
   match c.nodes[id]? with

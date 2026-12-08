@@ -75,7 +75,7 @@ def originsAt (cards : Array Tag) (mem : Choices) := cards.toList.flatMap fun t 
   let visits := if t.card.fromSave then mem.loaded.getD [] else mem.current
   let origin := fun opts history => (lastVisit opts history).bind fun (s,i) => s.cursor.map (·,i)
   (t.card.prior.toList.map (origin · visits)) ++
-    (t.card.excludedChoice.toList.map (origin · mem.current))
+    (t.card.excludedChoices.toList.map (origin · mem.current))
 
 structure Corpus where
   traces : Array (Array Action) := #[]
@@ -904,6 +904,11 @@ def worklistHistoryTest : IO Unit := do
   let some b := arm 1 | throw (IO.userError "missing second history")
   unless a.state == b.state do throw (IO.userError "histories did not converge")
   let goal : Observation := ⟨⟨1,2⟩,some (.choose 0),none,none,0⟩
+  let exclusions := #[#[{goal with cursor := ⟨1,0⟩}], #[goal]]
+  let visits := fun i j => ({current := [(a.state,j),(start.state,i)]} : Choices)
+  unless allowsHistory exclusions (visits 1 1) &&
+      !allowsHistory exclusions (visits 0 1) && !allowsHistory exclusions (visits 1 0) do
+    throw (IO.userError "a later menu masked an independently excluded earlier option")
   let graph := buildGraph p #[goal]
   let ret := graph.returnDistances
   let slices := prepare graph ret #[goal]
@@ -995,7 +1000,7 @@ private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog) :
   for ch in book do
     let standard := sectionIndex c ch
     let histories := Std.HashSet.ofList <| ch.nodes.toList.flatMap fun n =>
-      ((referencedOptions c n).getD #[] ++ (excludedOption c n).getD #[]).toList.map (·.cursor)
+      ((referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten).toList.map (·.cursor)
     for e in ch.edges do
       let some sources := c.goals[e.fromId]? | continue
       let some dests := c.goals[e.to]? | continue
@@ -1063,13 +1068,13 @@ private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog) :
             return guards.any fun g => opts.any fun o =>
               if usesSchoolSave c n then
                 if skip then savedVisit p opts o g last true else (savedCounterpart p opts o g last).isSome
-              else choiceProof p opts o g last skip (excludedOption c n)
+              else choiceProof p opts o g last skip (excludedOptions c n)
           let plans := guards.toList.flatMap fun g =>
             [[g]] ++ (if skip || usesSchoolSave c n then [] else opts.toList.map fun o => [o,g])
           work := work.push ⟨(if skip then "includesSkipped" else kind,n.id),plans,
             fun db => guards.any fun g => (db.pool[g.cursor]?.getD #[]).any fun point =>
               g.matches point.path.state .advance && (point.path.step p .advance).any fun t =>
-                check ⟨t.state.names,expand point.path.moves,[.advance],t.state⟩,check,false,Std.HashSet.ofList ((opts ++ (excludedOption c n).getD #[]).toList.map (·.cursor))⟩
+                check ⟨t.state.names,expand point.path.moves,[.advance],t.state⟩,check,false,Std.HashSet.ofList ((opts ++ (excludedOptions c n).flatten).toList.map (·.cursor))⟩
   return work
 
 private structure Discovery where
@@ -1333,7 +1338,7 @@ def query (ids : List String) : IO Unit := do
   let corpus ← seedCorpus program idx
   let key := ("query",String.intercalate " → " ids)
   let sites := (ids.flatMap fun id => (sitesFor c id).toList.flatMap fun s =>
-    ((s.prior.getD #[] ++ s.excludedChoice.getD #[]).map (·.cursor)).toList)
+    ((s.prior.getD #[] ++ s.excludedChoices.flatten).map (·.cursor)).toList)
   let task : Task := ⟨key,plans,fun _ => false,checkEndpoints program c src dst,false,Std.HashSet.ofList sites⟩
   let d ← discover program #[task] idx corpus
   let some steps := d.proved[key]? | throw (IO.userError "no checked witness within the search budget")

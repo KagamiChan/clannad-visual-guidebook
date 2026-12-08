@@ -67,8 +67,22 @@ structure ScriptPoint where
   branch : Option Bool := none
   deriving FromJson, Repr, Inhabited
 
+/-- Each reference excludes one physical option independently. The compact
+    single-reference form is used by existing chapters. -/
+structure ChoiceExclusions where
+  refs : Array Ref
+  deriving Repr, Inhabited
+
+instance : FromJson ChoiceExclusions where
+  fromJson? j := do
+    if let .arr _ := j then
+      let refs : Array Ref ← fromJson? j
+      if refs.isEmpty then throw "expected at least one excluded option"
+      return ⟨refs⟩
+    return ⟨#[← fromJson? j]⟩
+
 structure Node where
-  unlessChoice : Option Ref := none
+  unlessChoice : Option ChoiceExclusions := none
   presentation : Option String := none
   scriptPoints : Option (Array ScriptPoint) := none
   id : String

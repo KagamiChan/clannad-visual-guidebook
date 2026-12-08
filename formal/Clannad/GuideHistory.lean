@@ -38,7 +38,7 @@ def forkSetup (p : Program) (menu : Cursor) (cert : Certificate) : Option (Path 
   return (← start,tape)
 
 def choiceProof (p : Program) (choices : Array Observation) (chosen current : Observation)
-    (cert : Certificate) (skipped : Bool) (excluded : Option (Array Observation) := none) : Bool := Id.run do
+    (cert : Certificate) (skipped : Bool) (excluded : Array (Array Observation) := #[]) : Bool := Id.run do
   let some (.choose index) := chosen.action | return false
   let menu := chosen.cursor
   unless cert.actions.length == 1 && current.branch.isSome && checkCertificate p [current] cert do return false
@@ -64,7 +64,7 @@ def historyAnchors (p : Program) (c : Catalog) (n : Guide.Node) :
   return (options,guards)
 
 private def forkWitness (p : Program) (choices : Array Observation) (o : Observation) (i other : Nat)
-    (g : Observation) (origin : Path) (tape : InputTape) (excluded : Option (Array Observation)) : Option Nat := do
+    (g : Observation) (origin : Path) (tape : InputTape) (excluded : Array (Array Observation)) : Option Nat := do
   let menu := o.cursor
   guard (o.matches origin.state (.choose i))
   guard (checkFork p menu i other g origin.state tape 100000)
@@ -98,7 +98,7 @@ def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List
 def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
     (atGuard : Cursor → Array Path) (atMenu : Cursor → Array Path) (searchMore := true) : R Nat := do
   let (opts,guards) ← historyAnchors p c n
-  let excluded := excludedOption c n
+  let excluded := excludedOptions c n
   if usesSchoolSave c n then
     for chosen in opts do
       for g in guards do
