@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus } from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
+import { showAdditionalSkipBadge } from './types'
 import { coreValue, m, type Lang } from './i18n'
 import { FlowchartNodeCard } from './flowchart-node-card'
 import { buildOptionAttribution, hasRemainingCommentBody } from './option-events'
@@ -228,7 +229,7 @@ export function Chart({
       const eventLabels = (nodeEvents.get(node.id) ?? []).map(
         (mark) => '★ ' + coreValue(lang, 'event.' + mark + '.label', mark),
       )
-      const skippedLabel = node.includesSkipped
+      const skippedLabel = showAdditionalSkipBadge(node)
         ? '○ ' + m.ui_includes_skipped({}, { locale: lang })
         : ''
       const asides = node.asideNotes ?? []
@@ -502,7 +503,7 @@ export function Chart({
                   conditionBranch={conditionBranchIds.has(node.id)}
                   eventReturn={eventReturnIds.has(node.id)}
                   dateExit={isDateExit}
-                  includesSkipped={node.includesSkipped}
+                  includesSkipped={showAdditionalSkipBadge(node)}
                   visited={isVisited}
                   met={isMet}
                   focused={focus === node.id}

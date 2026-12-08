@@ -51,6 +51,11 @@ export type GraphNode = {
     }[]
   }
 }
+export function showAdditionalSkipBadge(node: GraphNode): boolean {
+  return !!node.includesSkipped &&
+    !node.routeBadges.some((badge) => badge.effect === 'untrigger' && badge.key === 'not-triggered')
+}
+
 export type Edge = {
   id: string
   from: string

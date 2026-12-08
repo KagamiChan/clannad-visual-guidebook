@@ -18,6 +18,7 @@ import path from 'node:path'
 import { computeLayout, isDrawnEdge, measureCardHeight } from '../web/src/layout.ts'
 import type { CardContent, LayoutResult, PlacedNode } from '../web/src/layout.ts'
 import type { GraphNode, NeutralSection, Pt, Section } from '../web/src/types.ts'
+import { showAdditionalSkipBadge } from '../web/src/types.ts'
 import { parseSelectTemplate } from '../web/src/comment-template.ts'
 
 const ROOT = process.cwd()
@@ -385,7 +386,7 @@ function cardContent(values: Record<string, string>): (node: GraphNode) => CardC
                 : values['ui.untrigger'] ?? 'untrigger'
           return effect + (badge.label && badge.label !== effect ? ' · ' + badge.label : '')
         }),
-        ...(node.includesSkipped
+        ...(showAdditionalSkipBadge(node)
           ? ['○ ' + (values['ui_includes_skipped'] ?? 'incl. skipped')]
           : []),
       ],
