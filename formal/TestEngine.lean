@@ -213,6 +213,7 @@ def main : IO Unit := do
   guideReloadTest
   let (sections, pages) ← loadGuide "../data"
   Checks.checkSavedSuccessor program sections pages
+  Checks.checkTitleFrontier
   let (occurrences, physical) ← IO.ofExcept do
     sceneIndexTests
     narrationReplayTests

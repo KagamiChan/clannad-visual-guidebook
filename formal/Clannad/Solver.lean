@@ -308,18 +308,44 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
 
 /-- Explore title changes using the concrete semantics, including interrupts
 at narration compressed out of the target slice. The bound counts queue entries. -/
-def titlePrefixes (p : Program) (starts : Array Path) (budget : Nat) : Array Path × Bool := Id.run do
-  let mut queue := starts
-  let mut seen : Std.HashSet (Option Cursor × List Cursor × Store × Bool × NameMode) := {}
+structure TitleFrontier where
+  queue : Array (Nat × Path) := #[]
+  roots : Std.HashSet (NameMode × Moves) := {}
+  remaining : Array Nat := #[]
+  seen : Std.HashSet (Nat × Option Cursor × List Cursor × Store × Bool × NameMode) := {}
+  limited : Bool := false
+  deriving Inhabited
+
+def TitleFrontier.pending (f : TitleFrontier) : Bool := !f.queue.isEmpty
+
+/-- Give each distinct reachable prefix the original bounded search. A batch
+boundary suspends the frontier and never discards its unprocessed successors. -/
+def TitleFrontier.advance (f : TitleFrontier) (p : Program) (starts : Array Path) (budget : Nat) :
+    TitleFrontier × Array Path := Id.run do
+  let mut roots := f.roots
+  let mut queue := f.queue
+  let mut remaining := f.remaining
+  for path in starts do
+    let key := (path.state.names,path.moves)
+    if roots.contains key then continue
+    roots := roots.insert key
+    queue := queue.push (remaining.size,path)
+    remaining := remaining.push budget
+  let mut seen := f.seen
+  let mut limited := f.limited
   let mut titles := #[]
   let mut head := 0
   while head < queue.size && head < budget do
-    let path := queue[head]!
-    head := head + 1
+    let (root,path) := queue[head]!
+    head := head+1
+    let left := remaining[root]!
+    if left == 0 then limited := true; continue
+    remaining := remaining.set! root (left-1)
     let s := path.state
-    let key := (s.cursor,s.stack,s.regs,s.syscomEnabled,s.names)
+    let key := (root,s.cursor,s.stack,s.regs,s.syscomEnabled,s.names)
     if seen.contains key then continue
     seen := seen.insert key
+    if s.cursor.isNone && left < budget then titles := titles.push path
     let actions := match s.cursor with
       | none => (List.range p.entries.size).map Action.enter
       | some pos => match (p.fetch pos).map Instr.op with
@@ -327,10 +353,13 @@ def titlePrefixes (p : Program) (starts : Array Path) (budget : Nat) : Array Pat
         | some (.nar _) => [.interrupt,.advance]
         | some (.dialog _) | some (.skillInput _) => [.answer false,.answer true]
         | _ => [.advance]
-    if s.cursor.isNone && !(starts.any (·.state == s)) then titles := titles.push path
     for a in actions do
-      if let some next := path.step p a then queue := queue.push next
-  return (titles,head < queue.size)
+      if let some next := path.step p a then queue := queue.push (root,next)
+  return (⟨queue.extract head queue.size,roots,remaining,seen,limited⟩,titles)
+
+def titlePrefixes (p : Program) (starts : Array Path) (budget : Nat) : Array Path × Bool :=
+  let (f,titles) := ({} : TitleFrontier).advance p starts budget
+  (titles,f.pending || f.limited)
 
 def findPrepared (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Observation)
     (slices : Array Slice) (starts : Array Path) (budget : Nat)

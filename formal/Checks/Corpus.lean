@@ -1,7 +1,23 @@
-import Clannad.Verify.Graph
+import Clannad.Verify.Discovery
 
 namespace Clannad.Checks
 open Verify Lean
+
+def checkTitleFrontier : IO Unit := do
+  let flag : Slot := ⟨.g,1⟩
+  let menu := Op.menu ⟨.f,0⟩ #[⟨1,none⟩]
+  let code := (Array.range 193).map fun i => Instr.mk i menu
+  let first := Scene.mk 1 #[] (.flat (code ++ #[⟨194,.set flag (.lit 1)⟩,⟨195,.nar none⟩,
+    ⟨196,.set flag (.lit 0)⟩,⟨197,.returnmenu⟩]))
+  let second := Scene.mk 2 #[] (.flat #[⟨1,.returnmenu⟩])
+  let p := Program.mk [first,second] #[⟨1,1,.lit 1⟩,⟨2,2,.read flag⟩] ⟨.g,0⟩ #[] #[]
+  let db ← IO.ofExcept (({} : Corpus).indexTrace p {} ⟨.steamDefault,#[(.enter 0,1),(.choose 0,193)]⟩)
+  let goal : Observation := ⟨⟨2,0⟩,some .advance,none,none,0⟩
+  let key := ("fixture","title after the first batch")
+  let task : Verify.Task := ⟨key,[[goal]],fun _ => false,(fun cert => checkCertificate p [goal] cert),false,{},none⟩
+  let found ← discover p (Solver.buildGraph p #[goal]) #[task] {} db
+  unless db.newPoints.size == 193 && found.proved.contains key do
+    throw (IO.userError "pending title successors were lost at the worklist batch boundary")
 
 def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page) : IO Unit :=
   IO.FS.withTempDir fun dir => do

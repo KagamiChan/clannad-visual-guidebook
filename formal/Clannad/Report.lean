@@ -67,11 +67,12 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
     | .ok claims => pure (claims.filter fun claim => opts.sectionId.isNone || !claim.bindings.isEmpty)
     | .error msg => return ⟨#[⟨"persistentOutcome","guide-mappings","ERROR",msg,none⟩]⟩
   let idx := watchLight p (tags p book c)
+  let tasks := workItems p chapters c claims menus opts
   let check := checkDomains p c book chapters pages menus claims idx
   match opts.mode with
   | .read file =>
     let db ← Corpus.read p idx file
-    check ⟨db,{},{}⟩ opts
+    check ⟨db,replayProofs p tasks db,{}⟩ opts
   | .update file =>
     if let some dir := file.parent then IO.FS.createDirAll dir
     IO.FS.withFile (file.toString ++ ".lock") .append fun lock => do
@@ -85,7 +86,8 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
           return next
         return db
       let initial ← expand db
-      let d ← discover p (workItems p chapters c claims menus opts) idx initial
+      let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+      let d ← discover p graph tasks idx initial (replayProofs p tasks initial)
       let db ← expand d.db
       let report ← check {d with db} opts
       db.write file
