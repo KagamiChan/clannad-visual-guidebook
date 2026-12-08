@@ -347,6 +347,23 @@ def result (kind id : String) (r : R Nat) (message := "replayed from the fresh t
   | .ok n => ⟨kind,id,"PASS",message,some n⟩
   | .error e => ⟨kind,id,"EVIDENCE_GAP",e,none⟩
 
+private def mappingFindings (c : Catalog) (ch : Guide.Section) : Array Finding :=
+  (missingCards c ch).map fun id =>
+    ⟨"cardMapping",id,"EVIDENCE_GAP",s!"missing source mapping in {ch.sectionId} ({c.nodes[id]!.kind})",none⟩
+
+private def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String)
+    (ref : Guide.Ref) : Finding :=
+  match liveOptions p c ref with
+  | .error why => ⟨"comment.choiceRef",key,"ERROR",why,none⟩
+  | .ok opts => result "comment.choiceRef" key (do
+      let some h := db.optionCards[ref.nodeId]? | throw "no checked visit to the referenced option"
+      let cert ← extract db p h
+      let goals := (c.goals[ref.nodeId]?.getD #[]).filter fun o =>
+        opts.any fun (pos,i) => o.cursor == pos && o.action == some (.choose i)
+      unless goals.any (fun o => checkCertificate p [o] cert) && checkEndpoints p c ref.nodeId ref.nodeId cert do
+        throw "referenced option failed replay in its guide context"
+      return h.stop) s!"checked the physical option named by {ref.nodeId}"
+
 /-- Replay the current playthrough and compare the guide's event and incoming
 branch with the actual durable flag write, inventory debit and subsequent meeting. -/
 def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
@@ -546,6 +563,17 @@ set_option compiler.extract_closed false in
 def referenceTests : IO Unit := do
   let p := program
   let c ← IO.ofExcept (catalog p)
+  let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
+  let status := fun r => (commentOptionFinding p c {} "option/0/0" r).status
+  unless status ref == "EVIDENCE_GAP" && status {ref with sectionId := "missing"} == "ERROR" &&
+      status {ref with nodeId := "missing"} == "ERROR" do
+    throw (IO.userError "invalid comment option and missing replay evidence were misclassified")
+  let badge := "p25_box_0_0"
+  let card := "p25_box_0_1"
+  let chapter := (sections.find? (·.sectionId == "events/25")).get!
+  let rows := mappingFindings {c with goals := (c.goals.erase badge).erase card} chapter
+  unless !rows.any (·.id == badge) && rows.any (fun r => r.id == card && r.status == "EVIDENCE_GAP") do
+    throw (IO.userError "card mapping did not distinguish a badge from an ordinary unmapped card")
   IO.ofExcept (affectionTest p c)
   let empty := fun (_ : Cursor) => (#[] : Array Path)
   for id in ["p23_box_2_0","p23_box_12_1","p43_box_4_0","p46_box_2_0","p49_box_1_1"] do
@@ -1195,12 +1223,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
   let p := program
   let .ok c := catalog p book menuPages | return ⟨#[⟨"menu","source-inventory","ERROR",
     (match catalog p book menuPages with | .error msg => msg | _ => ""),none⟩]⟩
-  let mut report : Report := {}
-  for ch in book do
-    for n in ch.nodes do
-      unless c.goals.contains n.id do
-        report := ⟨report.results.push ⟨"cardMapping",n.id,"EVIDENCE_GAP",
-          s!"missing source mapping in {ch.sectionId} ({n.kind})",none⟩⟩
+  let mut report : Report := ⟨book.flatMap (mappingFindings c)⟩
   for (src,dst) in missingMenuEdges c book do
     report := ⟨report.results.push ⟨"menu",src ++ " → " ++ dst,"ERROR","game option has no successor edge",none⟩⟩
   let index := watchLight p (tags book c)
@@ -1294,18 +1317,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
       for (gi,g) in (n.comment.bind (·.optionGroups) |>.getD #[]).toList.enum do
         for (ci,choice) in g.choices.toList.enum do
           let key := s!"{n.id}/{gi}/{ci}"
-          let ref := choice.choiceRef
-          let evidence := do
-            let opts ← liveOptions p c ref
-            let some h := corpus.optionCards[ref.nodeId]? | throw "no checked visit to the referenced option"
-            let cert ← extract corpus p h
-            let goals := (c.goals[ref.nodeId]?.getD #[]).filter fun o =>
-              opts.any fun (pos,i) => o.cursor == pos && o.action == some (.choose i)
-            unless goals.any (fun o => checkCertificate p [o] cert) && checkEndpoints p c ref.nodeId ref.nodeId cert do
-              throw "referenced option failed replay in its guide context"
-            return h.stop
-          report := ⟨report.results.push (result "comment.choiceRef" key evidence
-            s!"checked the physical option named by {ref.nodeId}")⟩
+          report := ⟨report.results.push (commentOptionFinding p c corpus key choice.choiceRef)⟩
   let findings := report.results.map fun f =>
     if f.status == "EVIDENCE_GAP" && discovery.limits.contains (f.kind,f.id) then
       {f with message := f.message ++ " (mapped target, sliced search reached its state budget)"}
