@@ -66,7 +66,9 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": [],
+      "asideNoteIds": [
+        "node.p23_box_1_0.aside.route"
+      ],
       "conditionRef": {
         "sectionId": "public/21",
         "nodeId": "p21_box_17_0"
@@ -147,7 +149,9 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": [],
+      "asideNoteIds": [
+        "node.p23_box_1_1.aside.route"
+      ],
       "conditionRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_16_0"
