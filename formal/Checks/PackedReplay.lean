@@ -78,6 +78,18 @@ def historyReplayTests : IO Unit := do
     return Certificate.mk .steamDefault actions [.advance] target
   let g : Observation := ⟨storyPC 2,none,some (.read school,true),none,0⟩
   let history := play 0 ++ play 1 ++ load
+  let runs := history.foldl (fun ms a => push ms a) []
+  let snapshot := fun (s : State) (m : Choices) => (s,m.current,m.saved,m.loaded)
+  let expected := (withHistory p {} {} history).map (fun (s,m) => snapshot s m)
+  let actual := (withHistoryMoves p {} {} ((.choose 9,0)::runs)).map (fun (s,m) => snapshot s m)
+  expect (actual.isSome && actual == expected) "RLE replay must retain the current, saved and loaded choices"
+  expect ((withHistoryMoves p {} {} [(.choose 1,2),(.enter 0,1)]).isNone)
+    "an invalid second action in a non-advance run must reject the whole history"
+  let startAt := ({cursor := some (pc 1)} : State)
+  for count in [0,1,2,3,4,6,7,8] do
+    let compact := (withHistoryMoves p startAt {} [(.advance,count)]).map fun (s,m) => snapshot s m
+    let steps := (withHistory p startAt {} (List.replicate count .advance)).map fun (s,m) => snapshot s m
+    expect (compact == steps) "RLE advance spanning narration, a school save and a title return"
   let cert ← makeCert history
   expect (savedVisit p options chosen g cert) "saved visit after overwriting the first school save"
   let some alt := savedCounterpart p options chosen g cert | throw (IO.userError "missing saved counterpart")
