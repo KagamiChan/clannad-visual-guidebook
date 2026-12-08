@@ -6,11 +6,11 @@ open Generated Solver
 set_option compiler.extract_closed false in
 /-- Compare production discovery with chapters independently checked against the
 original script. Only the catalog and the distributed reachability seeds enter discovery. -/
-def worklistCoverageTest : IO Unit := do
+def worklistCoverageTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
-  let idx := watchLight p (tags sections c)
-  let db ← inputCorpus p idx
+  let c ← IO.ofExcept (catalog p sections pages)
+  let idx := watchLight p (tags p sections c)
+  let db ← inputCorpus p idx (idx.graph p) (← seedCorpus p idx)
   let claims ← IO.ofExcept (persistentClaims p sections c)
   for key in ["7100:4934/G0","7200:2371/G0"] do
     let some claim := claims.find? (·.key == key) | throw (IO.userError s!"missing award {key}")

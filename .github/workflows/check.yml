@@ -33,7 +33,6 @@ jobs:
           key: lean-build-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml') }}-${{ hashFiles('formal/**/*.lean') }}
           restore-keys: |
             lean-build-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml') }}-
-      - run: lake exe export-guide --check
       - run: lake build
       - name: Save Lean build
         if: steps.lean-cache.outputs.cache-hit != 'true'

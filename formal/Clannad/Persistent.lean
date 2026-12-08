@@ -87,13 +87,20 @@ def persistentClaims (p : Program) (book : Array Guide.Section) (c : Catalog) : 
 /-- The certificate ends on the named card. Only the bounded suffix of consecutive
 advances can witness the ordered guard, changing write and light increment. -/
 def checkPersistent (p : Program) (c : Catalog) (b : PersistentBinding) (cert : Certificate) : Bool := Id.run do
-  let all := cert.history ++ cert.actions
-  let some last := all.getLast? | return false
-  unless last == .advance do return false
-  let count := ((all.reverse.take b.span).takeWhile (· == .advance)).length
-  let some (s,mem) := withHistory p {names := cert.names} {} all.dropLast | return false
-  unless (sitesFor c b.card).any (fun site => site.site == b.site && site.matches s last mem) do return false
-  let block := {cert with history := all.take (all.length-count), actions := List.replicate count .advance}
-  return checkCertificate p b.goals block
+  unless validProfile p cert.names do return false
+  let .advance :: earlier := cert.actions.reverse ++ cert.history.reverse | return false
+  let count := ((earlier.take (b.span-1)).takeWhile (· == .advance)).length
+  let some (start,history) := withHistory p {names := cert.names} {} (earlier.drop count).reverse | return false
+  let mut s := start
+  let mut mem := history
+  let mut goals := b.goals
+  for _ in [:count] do
+    let some next := transition p s .advance | return false
+    goals := observe s .advance goals
+    mem := recordChoice p mem s .advance
+    s := next
+  unless (sitesFor c b.card).any (fun site => site.site == b.site && site.matches s .advance mem) do return false
+  if b.span > 0 then goals := observe s .advance goals
+  return goals.isEmpty && transition p s .advance == some cert.target
 
 end Clannad.Verify

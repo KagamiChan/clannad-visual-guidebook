@@ -1,4 +1,4 @@
-import Clannad.Replay
+import Clannad.PackedReplay
 
 namespace Clannad
 
@@ -34,6 +34,27 @@ def replayVisits (p : Program) (s : State) (os : List Observation) :
   | a :: rest => do
     let t ← transition p s a
     replayVisits p t (observe s a os) rest
+
+private def observationRoom (pos : Cursor) (goals : List Observation) (room : Nat) :=
+  match goals with
+  | [] => room
+  | goal :: _ => PackedReplay.before pos goal.cursor room
+
+private def replayVisitsPacked (p : Program) :=
+  PackedReplay.track p observationRoom (fun s os a => observe s a os)
+
+@[csimp] theorem replayVisits_eq_packed : replayVisits = replayVisitsPacked := by
+  funext p s os xs
+  apply Eq.symm
+  apply PackedReplay.track_eq (replayVisits p) (fun _ _ => rfl) (fun _ _ _ _ => rfl)
+  · intro pos goals n; cases goals with
+    | nil => exact Nat.le_refl _
+    | cons => exact PackedReplay.before_le
+  · intro s goals pos i h; cases goals with
+    | nil => rfl
+    | cons o tail =>
+      have ne : (⟨pos.scene,pos.pc+i⟩ : Cursor) ≠ o.cursor := PackedReplay.before_ne h
+      simp [observe,Observation.matches,State.afterNarrations,ne]
 
 theorem replayVisits_sound (h : replayVisits p s os actions = some (t,[])) :
     Visits p s os t := by
@@ -112,6 +133,48 @@ def untilCard (p : Program) (cards : List Observation) (dst : Observation) (s : 
   | a :: b :: more => do
     guard (!cards.any (·.matches s a))
     untilCard p cards dst (← transition p s a) (b :: more)
+
+private def cardRoom (pos : Cursor) (room : Nat) : List Observation → Nat
+  | [] => room
+  | o :: tail =>
+    if room == 0 then 0 else cardRoom pos (PackedReplay.before pos o.cursor room) tail
+
+private theorem cardRoom_clear (h : i < cardRoom pos room cards) :
+    i < room ∧ ∀ o ∈ cards, PackedReplay.offset pos i ≠ o.cursor := by
+  induction cards generalizing room with
+  | nil => exact ⟨h,by simp⟩
+  | cons head tail ih =>
+    simp only [cardRoom] at h
+    split at h
+    · omega
+    · obtain ⟨bound,clear⟩ := ih h
+      exact ⟨Nat.lt_of_lt_of_le bound PackedReplay.before_le,
+        by simpa using And.intro (PackedReplay.before_ne bound) clear⟩
+
+private def untilCardPacked (p : Program) (cards : List Observation) (dst : Observation) (s : State) :=
+  PackedReplay.run p true (fun pos _ room => cardRoom pos room cards)
+    (fun s _ a => do
+      guard (!cards.any (·.matches s a))
+      return (← transition p s a,()))
+    (fun _ _ => none) (fun s _ a =>
+      if dst.matches s a && clearLayer cards s a (· < dst.order) then transition p s a else none) s ()
+
+@[csimp] theorem untilCard_eq_packed : untilCard = untilCardPacked := by
+  funext p cards dst s xs
+  apply Eq.symm
+  apply PackedReplay.run_eq (fun s (_ : Unit) => untilCard p cards dst s) (fun _ _ => rfl) (fun _ _ _ => rfl)
+  · intro s _ a b rest
+    by_cases hit : cards.any (·.matches s a) <;> cases st : transition p s a <;> simp [untilCard,hit,st,guard] <;> rfl
+  · intro s _ pos i h tail terminal
+    obtain ⟨room,clear⟩ := cardRoom_clear h
+    have miss : cards.any (·.matches (s.afterNarrations pos i) .advance) = false := by
+      apply List.any_eq_false.mpr
+      intro o mem
+      have ne : (⟨pos.scene,pos.pc+i⟩ : Cursor) ≠ o.cursor := clear o mem
+      simp [Observation.matches,State.afterNarrations,ne]
+    cases tail with
+    | nil => exact (terminal rfl rfl).elim
+    | cons b rest => simp only [untilCard.eq_3,miss,PackedReplay.advance p s room]; rfl
 
 theorem untilCard_sound {p : Program} {cards : List Observation} {dst : Observation}
     (ok : untilCard p cards dst s actions = some t) : NextCard p cards dst s t := by

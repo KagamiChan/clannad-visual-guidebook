@@ -2,29 +2,40 @@ import Clannad.CardReplay
 import Clannad.ChoiceEffect
 import Clannad.EndingCard
 import Clannad.Generated.Program
-import Clannad.Generated.GuideData
+import Clannad.Guide
 
 namespace Clannad.Verify
 open Generated Solver
 abbrev R := Except String
 
 def atLine (p : Program) (scene line : Nat) : R Cursor := do
-  let some sc := p.findScene? scene | throw s!"unknown scene {scene}"
-  let some pc := sc.code.findIdx? (·.line == line) | throw s!"no instruction at seen{scene}:{line}"
+  let some lines := p.sceneTable.sourceIndex.lines[scene]? | throw s!"unknown scene {scene}"
+  let some pc := lines[line]? | throw s!"no instruction at seen{scene}:{line}"
   return ⟨scene,pc⟩
 
 def sceneId (s : String) : R Nat := do
   unless s.startsWith "seen" && s.endsWith ".ss" do throw s!"invalid scene {s}"
   ((s.drop 4 |>.dropRight 3).toNat?).elim (.error s!"invalid scene {s}") pure
 
-structure Catalog where
-  chapters : Std.HashMap String Guide.Section := {}
+structure CardSources where
   goals : Std.HashMap String (Array Observation) := {}
-  conditionTests : Std.HashMap String (Array (Observation × Expr)) := {}
   sectionsByNode : Std.HashMap String String := {}
   historyChoices : Std.HashMap String (Array (Cursor × Nat)) := {}
+  deriving Inhabited
+
+structure SectionCards where
+  standard : CardIndex := {}
+  attachments : Std.HashMap (String × String) CardIndex := {}
+  missing : Array String := #[]
+  observations : List Observation := []
+  deriving Inhabited
+
+structure Catalog extends CardSources where
+  chapters : Std.HashMap String Guide.Section := {}
+  conditionTests : Std.HashMap String (Array (Observation × Expr)) := {}
   nodes : Std.HashMap String Guide.Node := {}
   menuPairs : Array (String × String) := #[]
+  cachedCards : CardSources → Guide.Section → Option SectionCards := fun _ _ => none
   deriving Inhabited
 
 def Catalog.add (c : Catalog) (id : String) (o : Observation) : Catalog :=
@@ -83,7 +94,86 @@ def requireGuard (scope : Option (Expr × Bool)) (required : Expr × Bool) : Opt
     let test := fun (x : Expr) (value : Bool) => Expr.bin (if value then .ne else .eq) x (.lit 0)
     some (.bin .and (test e b) (test required.1 required.2),true)
 
-def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog := do
+def usesSchoolSave (c : Catalog) (n : Guide.Node) : Bool :=
+  (c.sectionsByNode[n.id]?).any (·.startsWith "after-story/") &&
+    n.choiceRef.any (fun r => !r.sectionId.startsWith "after-story/")
+
+/-- Historical records cite physical options. A skipped logical menu requires
+absence at every live site, including variants omitted by those citations. -/
+def referencedOptions (c : Catalog) (n : Guide.Node) : Option (Array Observation) :=
+  n.choiceRef.map fun ref => Id.run do
+    unless c.sectionsByNode[ref.nodeId]? == some ref.sectionId do return #[]
+    let options := (c.goals[ref.nodeId]?.getD #[]).filter fun o => o.action matches some (.choose _)
+    let cited := c.historyChoices[n.id]?.getD #[]
+    unless cited.all (fun (pc,i) => options.any (fun o => o.cursor == pc && o.action == some (.choose i))) do
+      return #[]
+    return options
+
+def excludedOptions (c : Catalog) (n : Guide.Node) : Array (Array Observation) :=
+  ((n.unlessChoice.map (·.refs)).getD #[]).map fun ref =>
+    if c.sectionsByNode[ref.nodeId]? == some ref.sectionId then
+      (c.goals[ref.nodeId]?.getD #[]).filter (fun o => o.action matches some (.choose _))
+    else #[]
+
+def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite :=
+  ⟨n.id,o,referencedOptions c n,n.includesSkipped == some true,usesSchoolSave c n,excludedOptions c n⟩
+
+private def prepareCards (c : Catalog) (ch : Guide.Section) : SectionCards := Id.run do
+  let mut result : SectionCards := {}
+  let mut allSites : Std.HashMap Cursor (Array (CardSite × Option (String × String))) := {}
+  let mut badges : Std.HashMap (String × String) (Array Cursor) := {}
+  let mut observations := #[]
+  for n in ch.nodes do
+    let badge := n.kind == "title_badge"
+    let goals := c.goals[n.id]?.getD #[]
+    if !badge && !c.goals.contains n.id then result := {result with missing := result.missing.push n.id}
+    let attachment := if badge then n.attachedTo.map (n.id,·) else none
+    if let some key := attachment then
+      badges := badges.insert key ((badges[key]?.getD #[]) ++ goals.map (·.cursor))
+    for o in goals do
+      let site := mappedSite c n o
+      observations := observations.push o
+      if !badge || attachment.isSome then
+        allSites := allSites.insert o.cursor ((allSites[o.cursor]?.getD #[]).push (site,attachment))
+      unless badge do
+        let row := (result.standard[o.cursor]?.getD #[]).push site
+        result := {result with standard := result.standard.insert o.cursor row}
+  -- Share ordinary rows. Restore only rows bearing the attached badge.
+  for (key,pcs) in badges do
+    let mut idx := result.standard
+    for pos in pcs do
+      let row := (allSites[pos]?.getD #[]).filter fun (_,attached) => attached.all (· == key)
+      idx := idx.insert pos (row.map Prod.fst)
+    result := {result with attachments := result.attachments.insert key idx}
+  return {result with observations := observations.toList.eraseDups}
+
+private def sameView {α β : Type} [DecidableEq β] (view : α → β) (a b : α) : Bool :=
+  withPtrEq a b (fun _ => decide (view a = view b)) (by rintro rfl; simp)
+
+deriving instance DecidableEq for Guide.Ref, Guide.Jump, Guide.GroupChoice, Guide.OptionGroup,
+  Guide.SelectRef, Guide.Comment, Guide.Badge, Guide.ScriptGuard, Guide.ScriptPoint,
+  Guide.ChoiceExclusions, Guide.Node
+
+/-- A caller can submit modified goals or chapter nodes. The canonical
+catalog shares all four inputs, making each comparison a pointer check. -/
+private def cacheCards (c : Catalog) (book : Array Guide.Section) : Catalog :=
+  let sections := book.foldl (init := ({} : Std.HashMap String (Array Guide.Node × SectionCards)))
+    fun acc ch => acc.insert ch.sectionId (ch.nodes, prepareCards c ch)
+  let sources := c.toCardSources
+  {c with cachedCards := fun current ch => do
+    let (nodes,data) ← sections[ch.sectionId]?
+    guard (sameView id nodes ch.nodes &&
+      sameView Std.HashMap.toList sources.goals current.goals &&
+      sameView Std.HashMap.toList sources.sectionsByNode current.sectionsByNode &&
+      sameView Std.HashMap.toList sources.historyChoices current.historyChoices)
+    return data}
+
+private def cardsFor (c : Catalog) (ch : Guide.Section) : SectionCards :=
+  match c.cachedCards c.toCardSources ch with
+  | some data => data
+  | none => prepareCards c ch
+
+def catalog (p : Program) (book : Array Guide.Section) (menuPages : Array Guide.Page) : R Catalog := do
   let mut c : Catalog := {}
   let actual := gameMenus p
   let mut covered : Std.HashSet Cursor := {}
@@ -213,7 +303,7 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
       if let some sites := c.goals[n.id]? then
         let qualifiedSites := sites.map qualify
         c := {c with goals := c.goals.insert n.id qualifiedSites}
-  return c
+  return cacheCards c book
 
 def objectives (c : Catalog) (ids : List String) : R (List (List Observation)) := do
   let mut paths := [[]]
@@ -332,31 +422,7 @@ def commonEndings (p : Program) : IO (Array Path) := do
   return found
 
 def sectionCards (c : Catalog) (chapter : Guide.Section) : List Observation :=
-  (chapter.nodes.toList.flatMap fun n => (c.goals[n.id]?.getD #[]).toList).eraseDups
-
-def usesSchoolSave (c : Catalog) (n : Guide.Node) : Bool :=
-  (c.sectionsByNode[n.id]?).any (·.startsWith "after-story/") &&
-    n.choiceRef.any (fun r => !r.sectionId.startsWith "after-story/")
-
-/-- Historical records cite physical options. A skipped logical menu requires
-absence at every live site, including variants omitted by those citations. -/
-def referencedOptions (c : Catalog) (n : Guide.Node) : Option (Array Observation) :=
-  n.choiceRef.map fun ref => Id.run do
-    unless c.sectionsByNode[ref.nodeId]? == some ref.sectionId do return #[]
-    let options := (c.goals[ref.nodeId]?.getD #[]).filter fun o => o.action matches some (.choose _)
-    let cited := c.historyChoices[n.id]?.getD #[]
-    unless cited.all (fun (pc,i) => options.any (fun o => o.cursor == pc && o.action == some (.choose i))) do
-      return #[]
-    return options
-
-def excludedOptions (c : Catalog) (n : Guide.Node) : Array (Array Observation) :=
-  ((n.unlessChoice.map (·.refs)).getD #[]).map fun ref =>
-    if c.sectionsByNode[ref.nodeId]? == some ref.sectionId then
-      (c.goals[ref.nodeId]?.getD #[]).filter (fun o => o.action matches some (.choose _))
-    else #[]
-
-def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite :=
-  ⟨n.id,o,referencedOptions c n,n.includesSkipped == some true,usesSchoolSave c n,excludedOptions c n⟩
+  (cardsFor c chapter).observations
 
 def sitesFor (c : Catalog) (id : String) : Array CardSite :=
   match c.nodes[id]? with
@@ -381,26 +447,72 @@ def checkEndpoints (p : Program) (c : Catalog) (src dst : String) (cert : Certif
 /-- A badge labels its attached entry. Only a query for the attachment itself
 uses the badge as an endpoint. Gameplay successors go through the entry. -/
 def sectionIndex (c : Catalog) (ch : Guide.Section) (attachment : Option (String × String) := none) :
-    CardIndex := Id.run do
-  let mut idx := {}
-  for n in ch.nodes do
-    if n.kind == "title_badge" &&
-        !(n.attachedTo.any fun dst => attachment == some (n.id,dst)) then continue
-    for o in c.goals[n.id]?.getD #[] do
-      idx := idx.insert o.cursor ((idx[o.cursor]?.getD #[]).push (mappedSite c n o))
-  return idx
+    CardIndex :=
+  let data := cardsFor c ch
+  (attachment.bind (data.attachments[·]?)).getD data.standard
 
 def missingCards (c : Catalog) (chapter : Guide.Section) : Array String :=
-  (chapter.nodes.filter fun n => !c.goals.contains n.id && n.kind != "title_badge").map (·.id)
+  (cardsFor c chapter).missing
 
 def directCoverage (c : Catalog) (chapter : Guide.Section) (a b : Observation) (singleStep := true) : Bool :=
   (singleStep && a.cursor == b.cursor && a.order == 0 && b.order == 1) || (missingCards c chapter).isEmpty
 
+/-- Validate an interval from an already replayed history. The mapped segment
+returns its actual endpoint. In a partially mapped chapter only the original
+single-step direct-coverage exception can establish the edge. -/
+def edgeTarget (p : Program) (c : Catalog) (ch : Guide.Section) (src dst : String)
+    (idx : CardIndex) (names : NameMode) (start : State) (mem : Choices)
+    (actions : List Action) : Option State :=
+  if validProfile p names && Epoch.sameRun.permits actions then
+    (mappedSegment p idx src dst start mem actions).filter fun target =>
+      let data := cardsFor c ch
+      data.missing.isEmpty || ((c.goals[src]?.getD #[]).any fun a =>
+        (c.goals[dst]?.getD #[]).any fun b =>
+          (actions.length == 1 && a.cursor == b.cursor && a.order == 0 && b.order == 1) &&
+          directRun p data.observations a b start actions == some target)
+  else none
+
 def acceptsEdge (p : Program) (c : Catalog) (ch : Guide.Section) (src dst : String)
     (idx : CardIndex) (cert : Certificate) : Bool :=
-  checkMapped p idx src dst cert && ((missingCards c ch).isEmpty ||
-    (c.goals[src]?.getD #[]).any fun a => (c.goals[dst]?.getD #[]).any fun b =>
-      directCoverage c ch a b (cert.actions.length == 1) && checkDirect p (sectionCards c ch) a b cert)
+  ((withHistory p {names := cert.names} {} cert.history).bind fun (s,m) =>
+    edgeTarget p c ch src dst idx cert.names s m cert.actions) == some cert.target
+
+/-- The shared-start checker makes exactly the mapped and direct decisions
+of the individual certificate checkers, including incomplete chapters. -/
+theorem acceptsEdge_eq_checks (p : Program) (c : Catalog) (ch : Guide.Section) (src dst : String)
+    (idx : CardIndex) (cert : Certificate) :
+    acceptsEdge p c ch src dst idx cert = (checkMapped p idx src dst cert &&
+      ((missingCards c ch).isEmpty || (c.goals[src]?.getD #[]).any fun a =>
+        (c.goals[dst]?.getD #[]).any fun b =>
+          directCoverage c ch a b (cert.actions.length == 1) &&
+          checkDirect p (sectionCards c ch) a b cert)) := by
+  have mapped : checkMapped p idx src dst cert =
+      (validProfile p cert.names && Epoch.sameRun.permits cert.actions &&
+       ((withHistory p {names := cert.names} {} cert.history).bind fun (s,m) =>
+         mappedSegment p idx src dst s m cert.actions) == some cert.target) := by
+    rw [checkMapped_eq_once]; rfl
+  cases hist : withHistory p {names := cert.names} {} cert.history with
+  | none => simp [acceptsEdge,mapped,hist]
+  | some pair =>
+    obtain ⟨s,m⟩ := pair
+    cases policy : validProfile p cert.names && Epoch.sameRun.permits cert.actions <;>
+      simp [acceptsEdge,edgeTarget,mapped,hist,policy]
+    cases run : mappedSegment p idx src dst s m cert.actions with
+    | none => simp [run]
+    | some t =>
+      by_cases endpoint : t = cert.target
+      · subst t
+        have ok : checkMapped p idx src dst cert = true := by simp [mapped,policy,hist,run]
+        have valid : checkCertificate p [] cert = true := by
+          simp only [checkMapped,Bool.and_eq_true] at ok
+          exact ok.1
+        cases complete : (cardsFor c ch).missing.isEmpty <;>
+          simp [run,Option.filter,missingCards,directCoverage,complete,checkDirect,valid,
+            withHistory_replay hist,sectionCards]
+        apply Bool.eq_iff_iff.mpr
+        split <;> simp_all
+      · simp [run,Option.filter,endpoint]
+        split <;> simp_all
 
 def directEdge (p : Program) (c : Catalog) (chapter : Guide.Section) (src dst : String)
     (seed : Path := {}) (budget := 500000) : R Certificate := do
@@ -427,19 +539,21 @@ def missingMenuEdges (c : Catalog) (book : Array Guide.Section) : Array (String 
     chapter.edges.toList.map fun e => (e.fromId,e.to)
   c.menuPairs.filter (!edges.contains ·)
 
+def checkLightArm (shared joined : Path) (index : Nat) : R Unit := do
+  let endRegs := joined.state.regs
+  let orbs := shared.state.regs.read ⟨.g,0⟩
+  let debit := if orbs > 0 then (index : Int) else 0
+  unless endRegs.read ⟨.f,26⟩ == index && endRegs.read ⟨.f,29⟩ == index &&
+      endRegs.read ⟨.g,32⟩ == debit && endRegs.read ⟨.g,0⟩ == orbs - debit do
+    throw s!"6428:4542 option {index} lost its event or light outcome at the next-day join"
+
 def lightArmsAt (p : Program) (shared : Path) : R (Array Path) := do
   let joinPoint ← atLine p 6429 569
   let mut results := #[]
   for index in [0,1] do
     let some chosen := shared.step p (.choose index) | throw "illegal hidden choice"
     let (_,joined) ← search p [⟨joinPoint,none,none,none,0⟩] chosen
-    let endRegs := joined.state.regs
-    let orbs := shared.state.regs.read ⟨.g,0⟩
-    let debit := if orbs > 0 then (index : Int) else 0
-    unless endRegs.read ⟨.f,26⟩ == index && endRegs.read ⟨.f,29⟩ == index &&
-        endRegs.read ⟨.g,32⟩ == debit && endRegs.read ⟨.g,0⟩ == orbs - debit do
-      throw s!"6428:4542 option {index} lost its event or light outcome at the next-day join"
-
+    checkLightArm shared joined index
     results := results.push joined
   return results
 
@@ -464,9 +578,9 @@ def hiddenLightPaths (p : Program) : R (Array Path) := do
 def hiddenLightTest (p : Program) : R Unit := do discard (hiddenLightPaths p)
 
 set_option compiler.extract_closed false in
-def historyTest : IO Unit := do
+def historyTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   let opts ← IO.ofExcept (objectives c ["p1_box_8_0","p1_box_12_1"])
   let first := opts.head!
   let start ← IO.ofExcept (gain p {} 20)
@@ -495,7 +609,7 @@ def historyTest : IO Unit := do
   let unbound := {chapter with nodes := chapter.nodes.map fun n =>
     if ["p1_box_9_0","p1_box_10_1"].contains n.id then {n with scriptPoints := none} else n}
   let incomplete ← IO.ofExcept (catalog p (sections.map fun ch =>
-    if ch.sectionId == chapter.sectionId then unbound else ch))
+    if ch.sectionId == chapter.sectionId then unbound else ch) pages)
   if (directEdge p incomplete unbound "p1_box_8_0" "p1_box_13_0").isOk then
     throw (IO.userError "unbound intermediate cards permitted a fictitious direct edge")
   let removed := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>

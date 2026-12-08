@@ -31,11 +31,6 @@ def Expr.eval (s : Store) : Expr → Int
     | .and => truth (x != 0 && y != 0)
     | .or => truth (x != 0 || y != 0)
 
-structure Cursor where
-  scene : Nat
-  pc : Nat
-  deriving DecidableEq, Repr, Inhabited
-
 inductive NameMode where
   | steamDefault
   | custom (profile : Nat)

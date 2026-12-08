@@ -1,6 +1,10 @@
 import Clannad
 import Clannad.Verify
 import Checks.ControlFlow
+import Checks.Corpus
+import Checks.StructuralClosure
+import Checks.GraphEvidence
+import Lean.Data.Json.Elab
 
 open Clannad Clannad.Generated
 abbrev Test := Except String
@@ -75,6 +79,22 @@ private def sceneIndexTests : Test Unit := do
   expect ((changed.fetch ⟨9001,0⟩).isNone && (changed.fetch ⟨7,0⟩).map Instr.line == some 14)
     "scene replacement rebuilds the index"
 
+private def narrationReplayTests : Test Unit := do
+  let code := Code.branch 3 (.narration 3 0 0) (.branch 1
+    (.flat #[⟨10,.set (g 8) (.lit 7)⟩]) (.narration 3 0 0))
+  let p : Program := ⟨[Scene.mk 42 #[] code],#[⟨1,42,.lit 1⟩],g 0,#[],#[]⟩
+  let start : State := {cursor := some ⟨42,1⟩}
+  let stop : State := {cursor := some ⟨42,5⟩, regs := [(g 8,7)]}
+  let advances := List.replicate 4 Action.advance
+  expect (replay p start advances == some stop) "advance count across a narration leaf and write"
+  expect ((replay p stop (List.replicate 3 .advance)).isNone) "advance past the final leaf"
+  let cert : Certificate := ⟨.steamDefault,[.enter 0,.advance],advances ++ [.interrupt],title p stop⟩
+  let atPC := fun pc => Observation.mk ⟨42,pc⟩ none none none 0
+  expect (checkCertificate p [atPC 2,atPC 4] cert) "ordered observations inside narration leaves"
+  expect (!checkCertificate p [atPC 5] cert) "interrupt counted as an observation"
+  expect ((replay p {start with syscomEnabled := false} [.advance,.interrupt]).isNone)
+    "interrupt in a disabled narration leaf"
+
 private def controlTests : Test Unit := do
   for (off,nar) in [(592,596),(612,616)] do
     let reading ← step (← atSource 9071 off)
@@ -141,7 +161,23 @@ private def endingTests : Test Unit := do
   let ep ← atSource 6803 440
   expect ((ep.cursor.bind (program.fetch ·)).map (·.op) == some (.event .epilogue)) "epilogue"
 
-private def guideTests : Test (Nat × Nat) := do
+open Lean.Json in
+private def guideReloadTest : IO Unit := IO.FS.withTempDir fun dir => do
+  let sectionDir := dir / "sections" / "route"
+  let pageDir := dir / "menus" / "pages"
+  IO.FS.createDirAll sectionDir
+  IO.FS.createDirAll pageDir
+  for (id, number) in [("first", 1), ("edited", 2)] do
+    let chapter := json% {schemaVersion: 2, sectionId: $(id), route: "route", sourcePages: [],
+      dateMilestones: [], subgraphs: [], nodes: [], edges: []}
+    let page := json% {schemaVersion: 2, page: $(number), nodes: {}, menus: [], referencedMenus: []}
+    IO.FS.writeFile (sectionDir / "chapter.json") chapter.compress
+    IO.FS.writeFile (pageDir / "page.json") page.compress
+    let (sections, pages) ← loadGuide dir
+    unless sections.map (·.sectionId) == #[id] && pages.map (·.page) == #[number] do
+      throw (IO.userError "guide loader did not read the current section and menu files")
+
+private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Page) : Test (Nat × Nat) := do
   expect (sections.size == 35 && pages.size == 68 && program.scenes.size == 212) "input inventory"
   let mut refs := 0
   for chapter in sections do
@@ -172,17 +208,24 @@ private def guideTests : Test (Nat × Nat) := do
   let physical := (Verify.gameMenus program).size
   expect (physical == 309) s!"expected 309 physical script menus, found {physical}"
   -- Catalog checks coverage at every physical cursor, including hidden menus and partner variants.
-  let _ ← Verify.catalog program
+  let _ ← Verify.catalog program sections pages
   return (occurrences, physical)
 
 def main : IO Unit := do
+  guideReloadTest
+  let (sections, pages) ← loadGuide "../data"
+  Checks.checkPackedForks
+  Checks.checkCorpusMinimization
+  Checks.checkSavedSuccessor program sections pages
+  Checks.checkTitleFrontier
   let (occurrences, physical) ← IO.ofExcept do
     sceneIndexTests
+    narrationReplayTests
     titleTests
     controlTests
     nameTests
     endingTests
-    let inventory ← guideTests
+    let inventory ← guideTests sections pages
     Checks.checkControlFlow program
     return inventory
   IO.println <| "Passed title, playdata, syscom, calls, names, ending traces and guide mapping. " ++

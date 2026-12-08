@@ -1,0 +1,834 @@
+import Clannad.Verify.History
+import Clannad.Verify.Jumps
+import Clannad.Verify.Menus
+import Clannad.Generated.Reachability
+
+namespace Clannad.Verify
+open Generated Solver Lean
+
+/-- Search tasks use source mappings from the catalog. Missing mappings never
+become goals, and every candidate must pass the checker for its claim. -/
+structure Task where
+  key : String × String
+  plans : List (List Observation)
+  covered : Corpus → Bool
+  accepts : Certificate → Bool
+  extend : Bool := false
+  historySites : Std.HashSet Cursor := {}
+  indexed : Option (Corpus → Array Hit) := none
+
+set_option compiler.extract_closed false in
+/-- Both source histories reach exactly the same menu state. Searching that
+state from the first history cannot discharge a claim about the other one. -/
+private def slicedHistoryTest : IO Unit := do
+  let r : Slot := ⟨.f,0⟩
+  let menu := Op.menu r #[⟨1,some 1⟩,⟨2,some 2⟩]
+  let scene := Scene.mk 1 #[] (.flat #[⟨1,menu⟩,⟨2,.set r (.lit 0)⟩,⟨3,menu⟩,⟨4,.returnmenu⟩])
+  let p := Program.mk [scene] #[⟨1,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let some start := ({} : Path).step p (.enter 0) | throw (IO.userError "missing entry")
+  let arm := fun i => (start.step p (.choose i)).bind (·.step p .advance)
+  let some a := arm 0 | throw (IO.userError "missing first history")
+  let some b := arm 1 | throw (IO.userError "missing second history")
+  unless a.state == b.state do throw (IO.userError "histories did not converge")
+  let goal : Observation := ⟨⟨1,2⟩,some (.choose 0),none,none,0⟩
+  let exclusions := #[#[{goal with cursor := ⟨1,0⟩}], #[goal]]
+  let visits := fun i j => ({current := [(a.state,j),(start.state,i)]} : Choices)
+  unless allowsHistory exclusions (visits 1 1) &&
+      !allowsHistory exclusions (visits 0 1) && !allowsHistory exclusions (visits 1 0) do
+    throw (IO.userError "a later menu masked an independently excluded earlier option")
+  let graph := buildGraph p #[goal]
+  let ret := graph.returnDistances
+  let slices := prepare graph ret #[goal]
+  let accept := fun (path : Path) (_ : Nat) =>
+    expand path.moves == [.enter 0,.choose 1,.advance,.choose 0] &&
+      checkWitness p ⟨{},expand path.moves,path.state⟩
+  for order in [#[a,b],#[b,a]] do
+    let starts := predecessorSeeds graph ret slices[0]! goal
+      (({} : Std.HashMap Cursor (Array Path)).insert goal.cursor order) #[] id
+    unless starts.size == 2 do throw (IO.userError "lost a converged search prefix")
+    unless findPrepared p graph ret #[goal] slices starts 100 accept matches .found .. do
+      throw (IO.userError "candidate rejection masked another reachable history")
+  let relevant := Std.HashSet.ofList [Cursor.mk 1 0]
+  unless findPrepared p graph ret #[goal] slices #[start] 100 accept relevant matches .found .. do
+    throw (IO.userError "slice merged a relevant choice before its guard")
+
+  let flag : Slot := ⟨.g,1⟩
+  let first := Scene.mk 1 #[] (.flat #[⟨1,.set flag (.lit 1)⟩,⟨2,.nar none⟩,
+    ⟨3,.set flag (.lit 0)⟩,⟨4,.returnmenu⟩])
+  let second := Scene.mk 2 #[] (.flat #[⟨5,.returnmenu⟩])
+  let p := Program.mk [first,second] #[⟨1,1,.lit 1⟩,⟨2,2,.read flag⟩] ⟨.g,0⟩ #[] #[]
+  let goal : Observation := ⟨⟨2,0⟩,some .advance,none,none,0⟩
+  let graph := buildGraph p #[goal]
+  let ret := graph.returnDistances
+  let accept := fun (path : Path) (cut : Nat) =>
+    let moves := expand path.moves
+    checkCertificate p [goal] ⟨.steamDefault,moves.take cut,moves.drop cut,path.state⟩
+  let .found path _ := findPrepared p graph ret #[goal] (prepare graph ret #[goal]) #[{}] 100 accept
+    | throw (IO.userError "second entry unreachable through the legal narration interrupt")
+  unless findPrepared p graph ret #[goal] (prepare graph ret #[goal]) #[{}] 1 accept matches .limit .. do
+    throw (IO.userError "unfinished title frontier reported exhaustion")
+  unless expand path.moves == [.enter 0,.advance,.interrupt,.enter 1,.advance] do
+    throw (IO.userError "unexpected second-entry replay")
+
+def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
+    (outcomes : Array PersistentClaim) (menus : Array GameMenu) (scope : VerifyOptions) : Array Task := Id.run do
+  let mut work : Array Task := #[]
+  for (empty,o) in strategyInventories p do
+    unless (scope.includes .menus && menus.any (·.cursor == o.cursor)) ||
+        (scope.includes .persistent && scope.sectionId.all (· == "nagisa/51")) do break
+    work := work.push ⟨("strategyInventory",toString empty),[[o]],
+      fun db => (db.atSite o.cursor).any (fun path => o.matches path.state (.choose 0)),
+      (fun cert => checkCertificate p [o] cert),true,{},none⟩
+  for m in menus do
+    unless scope.includes .menus do break
+    for i in [:m.choices.size] do
+      let o : Observation := ⟨m.cursor,some (.choose i),none,none,0⟩
+      work := work.push ⟨("menuOption",s!"{scriptKey m.cursor.scene m.line}/{i}"),[[o]],
+        fun db => db.seenChoices.contains (m.cursor,i),(fun cert => checkCertificate p [o] cert),true,{},none⟩
+  if scope.includes .persistent && scope.sectionId.all (· == "nagisa/51") then
+   if let .ok goals := spendSequence p then
+    work := work.push ⟨("hiddenOutcome","6729/light/true/meeting/true"),[goals],
+      fun db => (secondLightFinding p c book db).status != "EVIDENCE_GAP",
+      (fun cert => checkCertificate p goals cert),false,{},none⟩
+  for claim in outcomes do
+    unless scope.includes .persistent do break
+    if claim.bindings.isEmpty then continue
+    let histories := claim.bindings.toList.flatMap fun b =>
+      let n := c.nodes[b.card]!
+      ((referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten).toList.map (·.cursor)
+    work := work.push ⟨("persistentOutcome",claim.key),claim.bindings.toList.map (·.goals),
+      fun db => (persistentEvidence p c db claim).isOk,
+      fun cert => claim.bindings.any (fun b => checkPersistent p c b cert),true,Std.HashSet.ofList histories,none⟩
+  for ch in book do
+    if !scope.sectionId.all (· == ch.sectionId) then continue
+    let standard := sectionIndex c ch
+    let histories := Std.HashSet.ofList <| ch.nodes.toList.flatMap fun n =>
+      ((referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten).toList.map (·.cursor)
+    for e in ch.edges do
+      unless scope.includes .graph do break
+      let some sources := c.goals[e.fromId]? | continue
+      let some dests := c.goals[e.to]? | continue
+      unless sources.any (fun a => dests.any (directCoverage c ch a ·)) do continue
+      let idx := if c.nodes[e.fromId]?.any (·.kind == "title_badge") then
+        sectionIndex c ch (some (e.fromId,e.to)) else standard
+      let .ok plans := objectives c [e.fromId,e.to] | continue
+      let check := checkedEndingEdge p c ch e idx
+      let hits := fun (db : Corpus) => db.edgeHits ch.sectionId e.fromId e.to
+      let covered := fun db => (hits db).any (checkedTraceEnding p c ch e idx db)
+      work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,covered,check,false,histories,some hits⟩
+    for n in ch.nodes do
+      for j in n.jumps do
+        unless scope.includes .jumps do break
+        let dst := j.target.nodeId
+        if !(checkRefSection c j.target).isOk || !(c.nodes[dst]?).any (fun d =>
+          j.toAnchor.all d.anchors.contains && j.toPage.all (· == d.page)) then continue
+        let key := ("jump",n.id ++ " → " ++ dst)
+        let covered := fun db => (jumpClaim p c book db ch n j).isOk
+        if (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isSome then
+          let .ok badge := pairedEntry c n j | continue
+          let some main := book.find? (·.sectionId == j.target.sectionId) | continue
+          for e in main.edges.filter (·.fromId == dst) do
+            if !(missingCards c main).isEmpty then continue
+            let ids := [dst,badge.id] ++ (if badge.id == n.id then [] else [n.id]) ++ [e.to]
+            let .ok plans := objectives c ids | continue
+            work := work.push ⟨key,plans,covered,checksActivity p c main dst badge.id n.id e.to,false,histories,none⟩
+        else
+          let .ok plans := objectives c [n.id,dst] | continue
+          let check := if j.kind == "retry" then acceptsEdge p c ch n.id dst (sectionIndex c ch)
+            else checkEndpoints p c n.id dst
+          work := work.push ⟨key,plans,covered,check,false,histories,none⟩
+      unless scope.includes .history do continue
+      let mut arms := if n.choiceRef.isSome then #[(n,"choiceRef")] else #[]
+      if let some ref := n.conditionRef then
+        if (checkRefSection c ref).isOk then
+          let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
+          let writers := eventWriters p c ref
+          if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
+            for writer in writers do
+              let slot := writer.slot
+              for (site,(o,e)) in (c.conditionTests[n.id]?.getD #[]).toList.enum do
+                for positive in [true,false] do
+                  let some on := eventGuard e slot o 1 positive | continue
+                  let some off := eventGuard e slot o 0 (!positive) | continue
+                  for (v,g) in [(1,on),(0,off)] do
+                    let check := writer.check p (v == 1) g
+                    work := work.push ⟨("conditionWitness",s!"{n.id}/{writer.site.cursor.scene}/{writer.site.cursor.pc}/{site}/{positive}/{v}"),
+                      [[g]],fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
+                        (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩,
+                      check,false,{},none⟩
+          else if !children.any (·.choiceRef.isSome) then
+            let refs := conditionMenuRefs p c ref
+            for child in children do
+              for opt in refs do
+                arms := arms.push ({child with choiceRef := some opt},"conditionChoice/" ++ n.id ++ "/" ++ opt.nodeId)
+      for (arm,kind) in arms do
+        let n := arm
+        let .ok (opts,guards) := historyAnchors p c n | continue
+        for skip in [false,true] do
+          if skip && kind != "choiceRef" then continue
+          let check := fun (cert : Certificate) => Id.run do
+            let all := cert.history ++ cert.actions
+            let some a := all.getLast? | return false
+            let last := {cert with history := all.dropLast, actions := [a]}
+            return guards.any fun g => opts.any fun o =>
+              if usesSchoolSave c n then
+                if skip then savedVisit p opts o g last true else (savedCounterpart p opts o g last).isSome
+              else choiceProof p opts o g last skip (excludedOptions c n)
+          let saved := usesSchoolSave c n
+          let excluded := excludedOptions c n
+          let eligible := fun (mem : Choices) => Id.run do
+            if !saved && !allowsHistory excluded mem then return false
+            let some visits := (if saved then mem.loaded else some mem.current) | return false
+            match lastVisit opts visits with
+            | none => return skip
+            | some (prior,i) => return !skip && opts.any (fun o => o.matches prior (.choose i))
+          let plans := guards.toList.flatMap fun g =>
+            [[g]] ++ (if skip || usesSchoolSave c n then [] else opts.toList.map fun o => [o,g])
+          work := work.push ⟨(if skip then "includesSkipped" else kind,n.id),plans,
+            fun db => guards.any fun g => (db.pool[g.cursor]?.getD #[]).any fun point =>
+              g.matches point.path.state .advance && eligible point.memory && (point.path.step p .advance).any fun t =>
+                check ⟨t.state.names,expand point.path.moves,[.advance],t.state⟩,check,false,Std.HashSet.ofList ((opts ++ (excludedOptions c n).flatten).toList.map (·.cursor)),none⟩
+  return work
+
+/-- Search certificates store only their moves on disk. Recover an accepted
+interval from the recorded visits to the plan's endpoints, including badge attachments. -/
+private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit := Id.run do
+  for hit in task.indexed.map (· db) |>.getD #[] do
+    if (extract db p hit).toOption.any task.accepts then return some hit
+  for plan in task.plans do
+    let first :: _ := plan | continue
+    let last := plan.getLast!
+    for visits in db.visits do
+      for finish in visits[last.cursor]?.getD #[] do
+        let starts := if plan.length == 1 then #[finish] else visits[first.cursor]?.getD #[]
+        for start in starts do
+          if start.start ≥ finish.stop then break
+          let hit := {finish with start := start.start}
+          if (extract db p hit).toOption.any task.accepts then return some hit
+  return none
+
+private def replayShard (p : Program) (tasks : Array Task) (db : Corpus) : Proved := Id.run do
+  let mut proved : Proved := {}
+  for task in tasks do
+    unless ["edge","jump","choiceRef","includesSkipped","persistentOutcome"].contains task.key.1 do continue
+    if proved.contains task.key then continue
+    if let some hit := storedProof p db task then proved := proved.insert task.key hit.stop
+  return proved
+
+def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : IO Proved := do
+  let mut jobs := #[]
+  for base in [:tasks.size:16] do
+    let shard := tasks.extract base (base+16)
+    jobs := jobs.push (← IO.asTask (IO.lazyPure fun _ => replayShard p shard db))
+  let mut proved : Proved := {}
+  for job in jobs do
+    for (key,steps) in (← IO.wait job >>= IO.ofExcept) do
+      unless proved.contains key do proved := proved.insert key steps
+  return proved
+
+structure Discovery where
+  db : Corpus
+  proved : Std.HashMap (String × String) Nat := {}
+  limits : Std.HashSet (String × String) := {}
+  deriving Inhabited
+
+private structure PreparedPlan where
+  goals : Array Observation
+  slices : Array Slice
+
+private structure Pending where
+  task : Task
+  plans : Option (Array PreparedPlan) := none
+
+private def solvePending (p : Program) (graph : Graph) (ret : Array Nat) (entry : Pending)
+    (points : Std.HashMap Cursor (Array Checkpoint)) (titles : Array Path) :
+    Pending × Option Path × Bool := Id.run do
+  let plans := match entry.plans with
+    | some saved => saved
+    | none => Id.run do
+      let mut prepared := #[]
+      for plan in entry.task.plans do
+        let goals := plan.toArray
+        let slices := prepare graph ret goals
+        unless slices.isEmpty do prepared := prepared.push ⟨goals,slices⟩
+      return prepared
+  let entry := {entry with plans := some plans}
+  let mut limited := false
+  for plan in plans do
+    let starts := predecessorSeeds graph ret plan.slices[0]! plan.goals[0]! points titles (·.path)
+    if starts.isEmpty then continue
+    let accept := fun (path : Path) (cut : Nat) =>
+      let tape := Trace.ofPath path
+      let stop := tape.moves.foldl (fun n r => n+r.2) 0
+      entry.task.accepts ⟨tape.names,tape.slice 0 cut,tape.slice cut stop,path.state⟩
+    match findPrepared p graph ret plan.goals plan.slices starts 192 accept entry.task.historySites false with
+    | .found path _ => return (entry,some path,limited)
+    | .limit .. => limited := true
+    | .exhausted => pure ()
+  return (entry,none,limited)
+
+/-- Each round reads one snapshot. Unresolved plans keep their slices and
+receive only the checkpoints and title states admitted since their last round. -/
+def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (initial : Corpus)
+    (proved : Proved := {}) : IO Discovery := do
+  let ret := graph.returnDistances
+  let mut d : Discovery := ⟨initial,proved,{}⟩
+  let mut pending := tasks.map fun t => Pending.mk t none
+  let mut pointOffset := 0
+  let mut titleOffset := 0
+  let mut frontier : TitleFrontier := {}
+  let mut checkedSize : Option Nat := none
+  let mut round := 0
+  while !pending.isEmpty do
+    round := round+1
+    let db := d.db
+    IO.println s!"Worklist round {round}: {pending.size} tasks, {db.traces.size} replays."
+    let mut points : Std.HashMap Cursor (Array Checkpoint) := {}
+    let mut newRoots := #[]
+    for i in [pointOffset:db.newPoints.size] do
+      let (pos,point) := db.newPoints[i]!
+      points := points.insert pos ((points[pos]?.getD #[]).push point)
+      newRoots := newRoots.push point.path
+    let titles := db.titles.extract titleOffset db.titles.size
+    pointOffset := db.newPoints.size
+    titleOffset := db.titles.size
+    let (nextFrontier,evolved) := frontier.advance p (titles ++ newRoots) 192
+    frontier := nextFrontier
+    let roots := titles ++ evolved
+    if roots.isEmpty && points.isEmpty && frontier.pending then continue
+    let changed := checkedSize != some db.traces.size
+    checkedSize := some db.traces.size
+    let mut workers := #[]
+    for entry in pending do
+      if d.proved.contains entry.task.key then continue
+      workers := workers.push (← IO.asTask (IO.lazyPure fun _ =>
+        if changed && entry.task.covered db then none else some (solvePending p graph ret entry points roots)))
+    let mut retry := #[]
+    let mut added := false
+    for worker in workers do
+      let some (entry,found,limited) ← IO.wait worker >>= IO.ofExcept | continue
+      if limited || frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
+      if let some path := found then
+        unless d.proved.contains entry.task.key do
+          let db ← IO.ofExcept (d.db.add p idx (if entry.task.extend then continueFork p path else path))
+          let steps := path.moves.foldl (fun n x => n+x.2) 0
+          d := {d with db,proved := d.proved.insert entry.task.key steps}
+          added := true
+      else retry := retry.push entry
+    unless added || frontier.pending do break
+    pending := retry
+  return d
+
+/-- Start with the checked action data already distributed with the reachability
+certificate. Every prefix is replayed and indexed against this book's mappings. -/
+def seedCorpus (p : Program) (idx : Tags) : IO Corpus := do
+  let mut jobs := #[]
+  for (endpoint,chunks) in Positive.seedBlocks.reverse do
+    let trace := jobs.size
+    jobs := jobs.push (← IO.asTask do
+      let result ← IO.lazyPure fun _ => Id.run do
+        let moves := chunks.foldl (fun acc chunk => chunk.foldl (fun ms block =>
+          block.actions.foldl (fun xs a => push xs a) ms) acc) []
+        let path := continueFork p ⟨endpoint,moves⟩
+        return ({} : Corpus).indexTrace p idx (.ofPath path) (some path.state) trace
+      IO.ofExcept result)
+  let mut db : Corpus := {}
+  for job in jobs do db := db.mergeTrace (← IO.wait job >>= IO.ofExcept)
+  return db
+
+/-- Prefix state for trying another external input while keeping the decisions
+    already recorded at subsequent menus. Full traces still go through Corpus.add. -/
+private structure InputPrefix where
+  path : Path
+  played : InputTape := {}
+  memory : Choices := {}
+  previous : Std.HashMap String String := {}
+  deriving Inhabited
+
+private structure InputRun where
+  start : InputPrefix
+  tape : InputTape
+  saved : Option Store := none
+  loaded : Bool := false
+  deriving Inhabited
+
+private abbrev InputCoverage := Std.HashSet TraceFeature
+
+private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRun)
+    (coverage : InputCoverage) (forks : Bool) (firstUnrecorded := false) (stopBefore : Option Observation := none) :
+    InputPrefix × InputCoverage × Array InputRun := Id.run do
+  let mut current := FastPath.ofPath run.start.path
+  let mut played := run.start.played
+  let mut memory := run.start.memory
+  let mut previous := run.start.previous
+  let mut seen := coverage
+  let mut choices := #[]
+  let mut loops : Std.HashMap Cursor (List (State × Action)) := {}
+  for _ in [:30000] do
+    let some (path,id) := current.skipCues graph | break
+    let n := graph.nodes[id]!
+    current := path
+    if stopBefore.any (fun o => path.state.matches o (o.action.getD .advance)) then break
+    let state := Thunk.mk fun _ => path.state.toState
+    let input := match n.ins.op with
+      | .menu _ options => (List.range options.size).map Action.choose
+      | .dialog _ | .skillInput _ => [.answer true,.answer false]
+      | _ => []
+    let mut action := Action.advance
+    if !input.isEmpty then
+      let used := played[n.pos]?.getD #[]
+      let sequence := run.tape[n.pos]?.getD #[]
+      let recorded := sequence[used.size]?
+      let visited := loops[n.pos]?.getD []
+      let some a := recorded.orElse (fun _ =>
+        input.find? (fun a => !(visited.contains (state.get,a)))) | break
+      action := a
+      if forks || (firstUnrecorded && recorded.isNone && choices.isEmpty) then
+        for alt in input do
+          if alt == a then continue
+          let changed := (used.push alt) ++ sequence.extract (used.size+1) sequence.size
+          choices := choices.push {start := ⟨⟨state.get,path.moves⟩,played,memory,previous⟩, tape := run.tape.insert n.pos changed}
+      loops := loops.insert n.pos ((state.get,a)::visited)
+      played := played.insert n.pos (used.push a)
+    let feature := match n.ins.op,action with
+      | .test e _,_ => some (guardBitsBy path.state.regs.eval e)
+      | _,.choose i => some i
+      | _,.answer b => some (if b then 1 else 0)
+      | _,_ => none
+    if let some f := feature then seen := seen.insert (.branch n.pos f)
+    let mut mapped := false
+    if let some cards := idx.ordered[n.pos]? then
+      for tag in cards do
+        unless tag.card.matches state.get action memory do continue
+        mapped := true
+        if tag.badge then continue
+        let src := previous[tag.sectionId]?.getD ""
+        seen := seen.insert (.successor src tag.card.id)
+        previous := previous.insert tag.sectionId tag.card.id
+    let some next := path.state.execute p n.pos n.ins.op action | break
+    if let .set slot _ := n.ins.op then
+      if !mapped && slot.bank == .g && path.state.regs.read slot != next.regs.read slot then
+        seen := seen.insert (.unmappedWrite n.pos slot (path.state.regs.read slot) (next.regs.read slot))
+    -- Only menu selections store the entire state. School transfers inspect the cursor.
+    let historyState := if action matches .choose _ then state.get else {cursor := some n.pos}
+    memory := idx.record p memory historyState action
+    current := ⟨next,push path.moves action⟩
+  return (⟨current.toPath,played,memory,previous⟩,seen,choices)
+
+/-- The source save ends with a consecutive block of school-to-title copies. -/
+private def savedValues (p : Program) (endPos : Cursor) (regs : Store) : Store := Id.run do
+  let mut values := []
+  for offset in [:endPos.pc+1] do
+    let some (.set dst (.read src)) := (p.fetch {endPos with pc := endPos.pc-offset}).map Instr.op | break
+    unless dst.bank == .g && src.bank == .f do break
+    values := (dst,regs.read dst) :: values
+  return values
+
+/-- Preserve the reachable prefix and saved menu history at each entry. Blank
+title replays are additional candidates. Deduplicate only identical histories and inputs. -/
+private structure Profiles where
+  runs : Array InputRun := #[]
+  seen : Std.HashSet (NameMode × Moves × List (Cursor × Action) × Option Store × Bool) := {}
+  deriving Inhabited
+
+private def inputRuns (p : Program) (idx : Tags) (traces : Array Trace)
+    (previous : Profiles := {}) : Profiles := Id.run do
+  let mut runs := previous.runs
+  let mut unique := previous.seen
+  for trace in traces do
+    let mut path : Path := {state := {names := trace.names}}
+    let mut mem : Choices := {}
+    let mut starts : Array InputPrefix := #[]
+    let mut tape : InputTape := {}
+    let mut key := []
+    let mut saved := none
+    let mut loaded := false
+    let size := trace.moves.foldl (fun n r => n+r.2) 0
+    let mut i := 0
+    for (a,count) in trace.moves do
+      let mut remaining := count
+      while remaining > 0 do
+        let room := if a == .advance then (path.state.cursor.map (p.narrationRoom ·)).getD 0 else 0
+        let n := min remaining room
+        let next : Path ← if n > 0 then pure ⟨path.state.afterNarrations path.state.cursor.get! n,push path.moves a n⟩
+          else
+            let some next := path.step p a | break
+            pure next
+        mem := idx.record p mem path.state a
+        if a matches .enter _ then
+          starts := #[⟨next,{},mem,{}⟩]
+          if !path.moves.isEmpty then
+            if let some blank := ({state := {names := trace.names}} : Path).step p a then starts := starts.push ⟨blank,{},{},{}⟩
+          tape := {}
+          key := []
+          saved := none
+          loaded := false
+        if let some pos := path.state.cursor then
+          if a == .advance then
+            if schoolTransfer p pos true then saved := some (savedValues p pos next.state.regs)
+            if schoolTransfer p pos false then loaded := true
+        if (a matches .choose _ | .answer _) then
+          if let some pc := path.state.cursor then
+            tape := tape.insert pc ((tape[pc]?.getD #[]).push a)
+            key := (pc,a)::key
+        path := next
+        let steps := max 1 n
+        remaining := remaining-steps
+        i := i+steps
+        if path.state.cursor.isNone || i == size then
+          for start in starts do
+            unless unique.contains (trace.names,start.path.moves,key,saved,loaded) do
+              unique := unique.insert (trace.names,start.path.moves,key,saved,loaded)
+              runs := runs.push ⟨start,tape,saved,loaded⟩
+          starts := #[]
+  return ⟨runs,unique⟩
+
+set_option compiler.extract_closed false in
+/-- The same cafeteria and combo inputs reach both outcomes of the real
+Koumura clear test. Extract both entries again from their checked histories. -/
+private def inventoryProfileTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  let p := program
+  let catalog ← IO.ofExcept (catalog p sections pages)
+  let ch := (sections.find? (·.sectionId == "events/30")).get!
+  let idx := tags p #[ch] catalog
+  let seed ← seedCorpus p idx
+  let some clear := seed.titles.find? (fun path => path.state.regs.read ⟨.g,15⟩ == 1)
+    | throw (IO.userError "no reachable G15 title in the seed corpus")
+  let lunch ← IO.ofExcept (atLine p 2426 155)
+  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+  -- Both partial runs end immediately after the same new-game entry. Their
+  -- empty input tapes coincide. Their reachable title prefixes must survive.
+  let mut sample : Corpus := {}
+  for title in [({} : Path),clear] do
+    let some start := title.step p (.enter 0) | throw (IO.userError "new game unavailable")
+    sample ← IO.ofExcept (sample.add p idx start)
+  let entries := (inputRuns p idx sample.traces).runs.filter (·.tape.isEmpty)
+  unless entries.size == 2 do throw (IO.userError "profile extraction lost a reachable title inventory")
+  let src := "p30_box_19_0"
+  let dests := #["p30_box_20_1","p30_box_20_0"]
+  for run in (inputRuns p idx seed.traces).runs do
+    if !run.tape.contains lunch then continue
+    let tape := run.tape.insert lunch #[.choose 1]
+    let mut steps := #[0,0]
+    for entry in entries do
+      let k := if entry.start.path.state.regs.read ⟨.g,15⟩ == 1 then 1 else 0
+      let (stop,_,_) := scanInputs p graph idx {entry with tape} {} false
+      let db ← IO.ofExcept (({} : Corpus).add p idx stop.path)
+      let .ok cert := edgeFromTrace p catalog ch db src dests[k]! | break
+      steps := steps.set! k (cert.history.length+cert.actions.length)
+    if steps.all (· > 0) then
+      for k in [:2] do IO.println s!"64-hit G15={k}: {src} → {dests[k]!}, {steps[k]!} checked steps"
+      return
+  throw (IO.userError "no checked opposite 64-hit outcomes for the same tape")
+
+/-- Equal title inventories can restore different choices from the school save. -/
+private def savedProfileTest : IO Unit := do
+  let pick := Op.menu ⟨.f,0⟩ #[⟨1,some 1⟩,⟨2,some 2⟩]
+  let save := Scene.mk 6514 #[] (.flat #[⟨1,pick⟩,⟨738,.set ⟨.g,63⟩ (.read ⟨.f,833⟩)⟩,⟨739,.returnmenu⟩])
+  let load_ := Scene.mk 6800 #[] (.flat #[⟨21,.set ⟨.f,833⟩ (.read ⟨.g,63⟩)⟩,⟨22,.returnmenu⟩])
+  let p := Program.mk [save,load_] #[⟨1,6514,.lit 1⟩,⟨2,6800,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let mut db : Corpus := {}
+  for i in [0,1] do
+    let actions := [.enter 0,.choose i,.advance,.advance,.enter 1,.advance,.advance]
+    let some last := actions.foldlM (fun path a => path.step p a) ({} : Path)
+      | throw (IO.userError "invalid save fixture")
+    db ← IO.ofExcept (db.add p {} last)
+  let graph := buildGraph p #[]
+  let mut restored := #[]
+  let idx : Tags := {historySites := Std.HashSet.ofList [⟨6514,0⟩]}
+  for run in (inputRuns p idx db.traces).runs do
+    if run.start.path.state.cursor != some ⟨6800,0⟩ then continue
+    let (stop,_,_) := scanInputs p graph {} run {} false
+    if let some ((_,i)::_) := stop.memory.loaded then restored := restored.push i
+  unless restored.contains 0 && restored.contains 1 do
+    throw (IO.userError "profile extraction conflated two saved school histories")
+
+def worklistHistoryTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  slicedHistoryTest
+  savedProfileTest
+  inventoryProfileTest sections pages
+
+private def expandRuns (p : Program) (idx : Tags) (graph : Graph)
+    (initial : Corpus) (runs : Array InputRun) (done_ : Corpus → Bool) : IO Corpus := do
+  let mut queue := runs.map fun run => (run,run.start)
+  let mut coverage : InputCoverage := initial.features.foldl (fun fs tape => tape.fold (·.insert ·) fs) {}
+  let mut db := initial
+  for run in runs do
+    let (stop,next,_) := scanInputs p graph idx run coverage false
+    if next.size > coverage.size then
+      db ← IO.ofExcept (db.add p idx stop.path)
+      if done_ db then return db
+      coverage := next
+  let mut head := 0
+  while head < queue.size do
+    let (run,entry) := queue[head]!
+    head := head+1
+    let (_,_,forks) := scanInputs p graph idx run coverage true
+    let trials ← forks.mapM fun fork => IO.asTask (IO.lazyPure fun _ => scanInputs p graph idx fork {} false true)
+    for (fork,trial) in forks.zip trials do
+      -- Changing an input can expose a decision absent from the original run.
+      -- Try its legal arms before discarding an otherwise familiar continuation.
+      let (stop,features,unrecorded) ← IO.wait trial >>= IO.ofExcept
+      let productive := features.toList.any (!coverage.contains ·)
+      let next := if productive then features.fold (·.insert ·) coverage else coverage
+      let candidates := if productive then #[fork] else unrecorded
+      for candidate in candidates do
+        let (endPath,seen,_) := if productive then (stop,next,#[]) else
+          scanInputs p graph idx candidate coverage false
+        if seen.size > coverage.size then
+          db ← IO.ofExcept (db.add p idx endPath.path)
+          if done_ db then return db
+          let tape := endPath.played.fold (fun tape pos used =>
+            let prior := tape[pos]?.getD #[]
+            tape.insert pos (used ++ prior.extract used.size prior.size)) candidate.tape
+          queue := queue.push ({start := entry,tape},entry)
+          coverage := seen
+    if head % 100 == 0 then
+      IO.println s!"Input exploration: {head}/{queue.size} profiles"
+      (← IO.getStdout).flush
+  IO.println s!"Input exploration: {head} profiles, {db.traces.size} checked replays."
+  return db
+
+/-- Expand downstream decisions on existing legal input profiles. A changed
+    guard or successor can expose another useful fork on the same continuation. -/
+private def expandInputs (p : Program) (idx : Tags) (graph : Graph) (initial : Corpus) (profiles : Profiles)
+    (done_ : Corpus → Bool := fun _ => false) : IO Corpus := do
+  let runs := profiles.runs.qsort (fun a b => a.start.path.moves.length < b.start.path.moves.length)
+  return ← expandRuns p idx graph initial runs done_
+
+/-- Replay a donor entry's external choices from a different reachable title.
+The title history includes its original save and every promotion. -/
+private def fromTitle (p : Program) (title : Path) (donor : InputRun) : Option InputRun := do
+  let (.enter i,_) :: _ := donor.start.path.moves | none
+  let start ← title.step p (.enter i)
+  let (_,mem) ← withHistoryMoves p {names := title.state.names} {} title.moves
+  return {donor with start := ⟨start,{},recordChoice p mem title.state (.enter i),{}⟩}
+
+private def titleBefore (p : Program) (run : InputRun) : Option Path := do
+  let (.enter _,1) :: moves := run.start.path.moves | none
+  return ⟨← replay p {names := run.start.path.state.names} (expand moves),moves⟩
+
+private def readsOnlyTitle : Expr → Bool
+  | .lit _ => true
+  | .read r => r.bank == .g
+  | .bin _ a b => readsOnlyTitle a && readsOnlyTitle b
+
+private def titlePredicates (g : Graph) : Array Expr := Id.run do
+  let mut predicates := #[]
+  for node in g.nodes do
+    let .test e _ := node.ins.op | continue
+    for pred in (conjuncts e).flatMap disjuncts do
+      if readsOnlyTitle pred && !predicates.contains pred then predicates := predicates.push pred
+  return predicates
+
+/-- An increment can move two inventories on the same side of a test to
+different outcomes on the next entry. Keep counter values up through the
+largest tested literal and one class above it. -/
+private def titleCounters (tests : Array Expr) : Array (Slot × Int) := Id.run do
+  let mut upper : Std.HashMap Slot Int := {}
+  for e in tests do
+    let .bin _ (.read k) (.lit n) := e | continue
+    if n > 1 then upper := upper.insert k (max (upper[k]?.getD n) n)
+  return upper.toList.toArray
+
+/-- Reuse input profiles at observed guarded menus, then compose actual save
+producers and consumers. Choose the longest observed consumer tape to retain
+downstream decisions while the ordinary fork worklist explores its alternatives. -/
+private def crossEntryInputs (p : Program) (idx : Tags) (graph : Graph) (initial : Corpus)
+    (profiles : Array InputRun) (atMenus : Array Observation) : IO Corpus := do
+  let mut db := initial
+  for goal in atMenus do
+    let action := goal.action.getD .advance
+    if (db.atSite goal.cursor).any (fun path => goal.matches path.state action) then continue
+    let mut found := false
+    for title in initial.titles do
+      unless goal.scope.all (fun (e,b) => (e.eval title.state.regs != 0) == b) do continue
+      for donor in profiles do
+        unless donor.tape.contains goal.cursor do continue
+        let some run := fromTitle p title donor | continue
+        let (stop,_,_) := scanInputs p graph idx run {} false false (some goal)
+        unless goal.matches stop.path.state action do continue
+        let some next := stop.path.step p action | continue
+        db ← IO.ofExcept (db.add p idx next)
+        found := true
+        break
+      if found then break
+  let mut loads : Std.HashMap Cursor InputRun := {}
+  for run in profiles do
+    let some pos := run.start.path.state.cursor | continue
+    if run.loaded && (loads[pos]?).all (fun prev => prev.tape.size < run.tape.size) then
+      loads := loads.insert pos run
+  let predicates := titlePredicates graph
+  let counters := titleCounters predicates
+  for (_,consumer) in loads do
+    let some base := titleBefore p consumer | continue
+    let mut archives : Std.HashSet Store := {}
+    let mut starts := #[]
+    for donor in profiles do
+      let some archive := donor.saved | continue
+      if archives.contains archive then continue
+      let some run := fromTitle p base donor | continue
+      let (endSchool,_,_) := scanInputs p graph idx run {} false
+      unless endSchool.path.state.cursor.isNone && archive.all (fun (r,v) => endSchool.path.state.regs.read r == v) do continue
+      let some story := fromTitle p endSchool.path consumer | continue
+      archives := archives.insert archive
+      starts := starts.push story
+    -- Replay on newly witnessed outcomes of source tests over persistent registers. A
+    -- fresh predicate outcome after another award can enable the next ending.
+    let mut consumed : Std.HashSet (List Int × Nat × Bool) := {}
+    let mut first := true
+    repeat
+      let mut fresh := #[]
+      for title in db.titles do
+        let (.enter i,_) :: _ := consumer.start.path.moves | continue
+        unless (title.step p (.enter i)).isSome do continue
+        let counts := counters.toList.map fun (k,upper) => min (upper+1) (title.state.regs.read k)
+        let mut novel := false
+        for i in [:predicates.size] do
+          let feature := (counts,i,predicates[i]!.eval title.state.regs != 0)
+          unless consumed.contains feature do
+            novel := true
+            consumed := consumed.insert feature
+        unless novel do continue
+        if let some run := fromTitle p title consumer then fresh := fresh.push run
+      if first then fresh := starts ++ fresh
+      first := false
+      if fresh.isEmpty then break
+      db ← expandRuns p idx graph db fresh (fun _ => false)
+  return db
+
+/-- Forward intraprocedural reachability is used only to rank search seeds.
+Calls may return and retries are left to concrete execution. -/
+private def localGuards (p : Program) (target : Cursor) : Array (Cursor × Expr × Bool) := Id.run do
+  let some sc := p.findScene? target.scene | return #[]
+  let code := sc.code
+  let mut reaches := (Array.mkArray (target.pc+1) false).set! target.pc true
+  let mut guards := #[]
+  for offset in [:target.pc] do
+    let pc := target.pc-1-offset
+    let falls := reaches[pc+1]!
+    let possible := match code[pc]!.op with
+      | .go dst => pc < dst && reaches[dst]?.getD false
+      | .test _ dst => falls || (pc < dst && reaches[dst]?.getD false)
+      | .jump .. | .ret | .returnmenu => false
+      | _ => falls
+    if let .test e dst := code[pc]!.op then
+      let other := pc < dst && reaches[dst]?.getD false
+      if falls != other then guards := guards.push (⟨sc.id,pc⟩,e,falls)
+    reaches := reaches.set! pc possible
+  return guards
+
+/-- Keep the continuation which actually reached a guarding test, and try it
+after a different history at a shared input. Prefer a prefix which already has
+the needed guard value and agrees on the remaining story registers. -/
+private def bridgeGuard (p : Program) (graph : Graph) (db : Corpus) (donor : Path)
+    (e : Expr) (polarity : Bool) (goal : Observation) : Option Path := Id.run do
+  let mut tape : InputTape := {}
+  let mut decisions := []
+  let mut state : State := {names := donor.state.names}
+  for a in expand donor.moves do
+    if a matches .enter _ then
+      tape := {}
+      decisions := []
+    if (a matches .choose _ | .answer _) then
+      let some pos := state.cursor | return none
+      decisions := (pos,state,tape)::decisions
+      tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
+    let some next := transition p state a | return none
+    state := next
+  for (pos,s,played) in decisions do
+    if (e.eval s.regs != 0) == polarity then continue
+    let mut best := none
+    let mut distance := 0
+    for point in db.pool[pos]?.getD #[] do
+      let t := point.path.state
+      unless t.stack == s.stack && (e.eval t.regs != 0) == polarity do continue
+      let different := (s.regs.filter fun (k,v) => t.regs.read k != v).length +
+        (t.regs.filter fun (k,_) => s.regs.read k == 0).length
+      if best.isNone || different < distance then
+        best := some point
+        distance := different
+    let some point := best | continue
+    let run : InputRun := {start := ⟨point.path,played,point.memory,{}⟩, tape}
+    let (stop,_,_) := scanInputs p graph {} run {} false false (some goal)
+    if goal.matches stop.path.state (.choose 0) then return some stop.path
+  return none
+
+/-- Search unseen physical menus from covered tests in the same scene. Each
+accepted splice executes the real inputs again from its own reachable prefix. -/
+def bridgeMenus (p : Program) (graph : Graph) (idx : Tags) (initial : Corpus) : IO Corpus := do
+  let mut db := initial
+  for m in gameMenus p do
+    if db.seenChoices.contains (m.cursor,0) then continue
+    let goal : Observation := ⟨m.cursor,some (.choose 0),none,none,0⟩
+    let mut found := false
+    for (pos,e,polarity) in localGuards p m.cursor do
+      for donor in db.atSite pos do
+        if (e.eval donor.state.regs != 0) == polarity then continue
+        let some path := bridgeGuard p graph db donor e polarity goal | continue
+        for i in [:m.choices.size] do
+          let some next := path.step p (.choose i) | continue
+          db ← IO.ofExcept (db.add p idx (continueFork p next))
+        found := true
+        break
+      if found then break
+  return db
+
+/-- Expand all physical arms for which the corpus already has a reachable
+menu state. Each new continuation can expose further menus in any chapter. -/
+private def forkMenus (p : Program) (idx : Tags) (initial : Corpus) : IO Corpus := do
+  let menus := gameMenus p
+  let mut db := initial
+  repeat
+    let old := db.seenChoices.size
+    for menu in menus do
+      let some points := db.pool[menu.cursor]? | continue
+      let some point := points[0]? | continue
+      for i in [:menu.choices.size] do
+        if db.seenChoices.contains (menu.cursor,i) then continue
+        let some next := point.path.step p (.choose i) | continue
+        db ← IO.ofExcept (db.add p idx (continueFork p next))
+    if old == db.seenChoices.size then break
+  return db
+
+/-- All book-level input discovery starts from the distributed reachable seeds. -/
+def inputCorpus (p : Program) (index : Tags) (graph : Graph) (initial : Corpus) : IO Corpus := do
+  let profiles := inputRuns p index initial.traces
+  let explored ← expandInputs p index graph initial profiles
+  let profiles := inputRuns p index (explored.traces.extract initial.traces.size explored.traces.size) profiles
+  let composed ← crossEntryInputs p index graph explored profiles.runs ((strategyInventories p).map (·.2))
+  forkMenus p index (← bridgeMenus p graph index composed)
+
+def query (ids : List String) (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections pages)
+  let some src := ids.head? | throw (IO.userError "missing starting card")
+  let dst := ids.getLast!
+  let plans ← IO.ofExcept (objectives c ids)
+  let base := tags program sections c
+  let idx := base.withSites <| base.sites.map fun _ xs => xs.map fun t =>
+    if t.card.id == src && !t.destinations.contains dst then {t with destinations := t.destinations.push dst}
+    else t
+  let corpus ← seedCorpus program idx
+  let key := ("query",String.intercalate " → " ids)
+  let sites := (ids.flatMap fun id => (sitesFor c id).toList.flatMap fun s =>
+    ((s.prior.getD #[] ++ s.excludedChoices.flatten).map (·.cursor)).toList)
+  let accepts := checkEndpoints program c src dst
+  let existing := fun (db : Corpus) => (db.edgeHits c.sectionsByNode[src]! src dst ++
+      (db.jumps[(src,dst)]?).toList.toArray).findSome? fun hit => do
+    let cert ← (extract db program hit).toOption
+    guard (accepts cert)
+    return hit.stop
+  let task : Task := ⟨key,plans,fun _ => false,accepts,false,Std.HashSet.ofList sites,none⟩
+  let showResult := fun (steps : Nat) => IO.println s!"{key.2}: {steps} checked steps from the title"
+  if let some steps := existing corpus then return ← showResult steps
+  let graph := idx.graph program
+  let fast ← discover program graph #[task] idx corpus
+  if let some steps := fast.proved[key]? then return ← showResult steps
+  let expanded ← expandInputs program idx graph corpus (inputRuns program idx corpus.traces) (fun db => (existing db).isSome)
+  if let some steps := existing expanded then return ← showResult steps
+  let finalSearch ← discover program graph #[task] idx expanded
+  if let some steps := finalSearch.proved[key]? then return ← showResult steps
+  if finalSearch.limits.contains key then throw (IO.userError "no checked witness within the search budget")
+  throw (IO.userError "exhausted the prepared search without a checked witness")
+
+end Clannad.Verify

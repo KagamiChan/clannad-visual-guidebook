@@ -1,0 +1,108 @@
+import Clannad.GuideHistory
+import Clannad.Verify.Graph
+
+namespace Clannad.Verify
+open Generated Solver Lean
+
+/-- Resolve both anchor names and both destinations of an event expansion. -/
+def pairedEntry (c : Catalog) (detail : Guide.Node) (back : Guide.Jump) : R Guide.Node := do
+  checkRefSection c back.target
+  let main := c.nodes[back.target.nodeId]!
+  let some anchor := back.toAnchor | throw "missing return anchor"
+  unless main.anchors.contains anchor && back.toPage == some main.page do throw "wrong main card anchor"
+  let some sid := c.sectionsByNode[detail.id]? | throw "unknown event section"
+  let #[out] := main.jumps.filter (fun j => j.target.sectionId == sid &&
+    (c.nodes[j.target.nodeId]?).any (fun b => entranceMatches main b j anchor)) |
+    throw "expected one matching event entrance"
+  checkRefSection c out.target
+  return c.nodes[out.target.nodeId]!
+
+/-- Check the enclosing main-card successor as a single same-run certificate.
+Within that exact interval the expansion must open before its detail is seen. -/
+private def checksActivityFrom (p : Program) (c : Catalog) (main : Guide.Section) (master badge detail dst : String)
+    (cert : Certificate) (s : State) (m : Choices) : Bool := Id.run do
+  unless main.edges.any (fun e => e.fromId == master && e.to == dst) do return false
+  unless edgeTarget p c main master dst (sectionIndex c main) cert.names s m cert.actions == some cert.target do
+    return false
+  let mut state := s
+  let mut mem := m
+  let mut opened := false
+  let entries := sitesFor c badge
+  let details := sitesFor c detail
+  let masters := sitesFor c master
+  let successors := sitesFor c dst
+  let length := cert.actions.length
+  for (i,a) in cert.actions.enum do
+    let atEntry := entries.filter fun b => b.matches state a mem && (i != 0 ||
+      masters.any (fun m => m.matches state a mem && m.site.order ≤ b.site.order))
+    if details.any (fun d => d.matches state a mem &&
+        (opened || atEntry.any (fun b => b.site.order ≤ d.site.order)) &&
+        (i+1 < length || successors.any (fun t => t.matches state a mem && d.site.order ≤ t.site.order))) then
+      return true
+    opened := opened || !atEntry.isEmpty
+    let some next := transition p state a | return false
+    mem := recordChoice p mem state a
+    state := next
+  return false
+
+def checksActivity (p : Program) (c : Catalog) (main : Guide.Section) (master badge detail dst : String)
+    (cert : Certificate) : Bool :=
+  (withHistory p {names := cert.names} {} cert.history).any fun (s,m) =>
+    checksActivityFrom p c main master badge detail dst cert s m
+
+def eventReturn (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
+    (detail : Guide.Node) (j : Guide.Jump) : R Nat := do
+  let badge ← pairedEntry c detail j
+  let some main := book.find? (·.sectionId == j.target.sectionId) | throw "missing main section"
+  for (dst,hit) in db.activities[j.target.nodeId]?.getD #[] do
+    let (cert,start) ← traceInterval p db hit false
+    if checksActivityFrom p c main j.target.nodeId badge.id detail.id dst cert start.state start.choices then
+      return hit.stop
+  throw "missing same-activity entry, detail and main successor"
+
+def jumpClaim (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
+    (ch : Guide.Section) (n : Guide.Node) (j : Guide.Jump) : R Nat := do
+  checkRefSection c j.target
+  let dst := c.nodes[j.target.nodeId]!
+  unless j.toAnchor.all dst.anchors.contains && j.toPage.all (· == dst.page) do
+    throw "jump does not name an anchor on its destination"
+  if (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isSome then return ← eventReturn p c book db n j
+  if j.kind == "retry" then
+    let cert ← edgeFromTrace p c ch db n.id dst.id
+    return cert.history.length+cert.actions.length
+  let some hit := db.jumps[(n.id,dst.id)]? | throw "unobserved jump"
+  let cert ← extract db p hit
+  unless checkEndpoints p c n.id dst.id cert do throw "jump interval failed replay"
+  return hit.stop
+
+def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String)
+    (ref : Guide.Ref) : Finding :=
+  match liveOptions p c ref with
+  | .error why => ⟨"comment.choiceRef",key,"ERROR",why,none⟩
+  | .ok opts => result "comment.choiceRef" key (do
+      let some h := db.optionCards[ref.nodeId]? | throw "no checked visit to the referenced option"
+      let cert ← extract db p h
+      let goals := (c.goals[ref.nodeId]?.getD #[]).filter fun o =>
+        opts.any fun (pos,i) => o.cursor == pos && o.action == some (.choose i)
+      unless goals.any (fun o => checkCertificate p [o] cert) && checkEndpoints p c ref.nodeId ref.nodeId cert do
+        throw "referenced option failed replay in its guide context"
+      return h.stop) s!"checked the physical option named by {ref.nodeId}"
+
+def jumpFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (ch : Guide.Section) (corpus : Corpus)
+    (proved : Proved) : Array Finding := Id.run do
+  let mut rows := #[]
+  for n in ch.nodes do
+    for j in n.jumps do
+      let key := n.id ++ " → " ++ j.target.nodeId
+      rows := rows.push (result "jump" key (do
+        if let some steps := proved[("jump",key)]? then return steps
+        unless c.goals.contains n.id do throw s!"missing jump source {n.id}"
+        unless c.goals.contains j.target.nodeId do throw s!"missing jump target {j.target.nodeId}"
+        jumpClaim p c book corpus ch n j))
+    for (gi,g) in (n.comment.bind (·.optionGroups) |>.getD #[]).toList.enum do
+      for (ci,choice) in g.choices.toList.enum do
+        let key := s!"{n.id}/{gi}/{ci}"
+        rows := rows.push (commentOptionFinding p c corpus key choice.choiceRef)
+  return rows
+
+end Clannad.Verify

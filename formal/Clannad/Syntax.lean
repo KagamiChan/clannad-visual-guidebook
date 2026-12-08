@@ -4,12 +4,12 @@ namespace Clannad
 
 inductive Reg where
   | f | g | a | address
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq, Repr, Inhabited, Hashable
 
 structure Slot where
   bank : Reg
   index : Nat
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq, Repr, Inhabited, Hashable
 
 inductive Bin where
   | add | sub | mul | eq | ne | lt | le | gt | ge | and | or
@@ -45,6 +45,10 @@ inductive Op where
   | nameCheck (dst : Slot) (predicateId : Nat) (defaultValue : Bool)
   | skillInput (dst : Slot)
   deriving Repr, Inhabited, DecidableEq
+
+def Op.destination : Op → Option Slot
+  | .set r _ | .menu r _ | .dialog r | .skillInput r | .nameCheck r .. => some r
+  | _ => none
 
 structure Instr where
   line : Nat
@@ -86,6 +90,67 @@ structure Scene where
 
 def Scene.code (s : Scene) := s.stream.collect #[]
 
+structure Cursor where
+  scene : Nat
+  pc : Nat
+  deriving DecidableEq, Repr, Inhabited
+
+/-- `atLine` uses the position in the source listing, which concatenates both
+children. Preserve the earliest occurrence across flat and packed leaves. -/
+private def Code.indexLines (pc : Nat) (lines : Std.HashMap Nat Nat) : Code → Nat × Std.HashMap Nat Nat
+  | .flat rows => Id.run do
+    let mut index := lines
+    for h : i in [:rows.size] do index := index.insertIfNew rows[i].line (pc+i)
+    return (pc+rows.size,index)
+  | .narration count packed _ => Id.run do
+    let mut index := lines
+    for i in [:count] do index := index.insertIfNew ((packed >>> (32*i)) % 2^32) (pc+i)
+    return (pc+count,index)
+  | .branch _ left right =>
+    let (next,index) := left.indexLines pc lines
+    right.indexLines next index
+
+structure SlotWriters where
+  sites : Array Cursor
+  /-- Present when every occurrence writes literal one at this cursor. -/
+  uniqueSetOne : Option Cursor
+  deriving Inhabited
+
+private def SlotWriters.record (pos : Cursor) (op : Op) : Option SlotWriters → SlotWriters
+  | none => ⟨#[pos],if op matches .set _ (.lit 1) then some pos else none⟩
+  | some writers => ⟨writers.sites.push pos,
+      writers.uniqueSetOne.filter fun first => first == pos && (op matches .set _ (.lit 1))⟩
+
+/-- Writer positions follow fetch offsets. A left subtree can only be fetched
+below its parent's split, even in hand-built trees with uneven offsets. -/
+private def Code.indexWriters (scene base : Nat) (width : Option Nat)
+    (writers : Std.HashMap Slot SlotWriters) : Code → Std.HashMap Slot SlotWriters
+  | .narration .. => writers
+  | .flat rows => Id.run do
+    let mut index := writers
+    for i in [:min (width.getD rows.size) rows.size] do
+      let op := rows[i]!.op
+      if let some slot := op.destination then
+        index := index.alter slot fun found => some (SlotWriters.record ⟨scene,base+i⟩ op found)
+    return index
+  | .branch split left right =>
+    let index := left.indexWriters scene base (some (min (width.getD split) split)) writers
+    right.indexWriters scene (base+split) (width.map (·-split)) index
+
+structure SourceIndex where
+  lines : Std.HashMap Nat (Std.HashMap Nat Nat) := {}
+  writers : Std.HashMap Slot SlotWriters := {}
+  deriving Inhabited
+
+def SourceIndex.ofScenes (scenes : List Scene) : SourceIndex := Id.run do
+  let mut lines := {}
+  let mut writers := {}
+  for scene in scenes do
+    unless lines.contains scene.id do
+      lines := lines.insert scene.id (scene.stream.indexLines 0 {}).2
+    writers := scene.stream.indexWriters scene.id 0 none writers
+  return ⟨lines,writers⟩
+
 structure Entry where
   line : Nat
   scene : Nat
@@ -116,9 +181,11 @@ structure SceneTable where
   toList : List Scene
   index : Std.HashMap Nat Scene
   lookup_eq_find : ∀ id, index[id]? = toList.find? (·.id == id)
+  sourceIndex : SourceIndex
+  sourceIndex_eq : sourceIndex = SourceIndex.ofScenes toList
 
 def SceneTable.ofList (scenes : List Scene) : SceneTable :=
-  ⟨scenes, indexScenes scenes, indexScenes_lookup scenes⟩
+  ⟨scenes, indexScenes scenes, indexScenes_lookup scenes, SourceIndex.ofScenes scenes, rfl⟩
 
 instance : Inhabited SceneTable := ⟨SceneTable.ofList []⟩
 instance : Coe (List Scene) SceneTable := ⟨SceneTable.ofList⟩
