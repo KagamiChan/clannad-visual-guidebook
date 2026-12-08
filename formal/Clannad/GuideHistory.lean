@@ -103,6 +103,7 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
     for chosen in opts do
       for g in guards do
         for path in atGuard g.cursor do
+          unless (if skipped then g else {g with branch := none}).matches path.state .advance do continue
           let some next := path.step p .advance | continue
           let cert := Certificate.mk path.state.names (expand path.moves) [.advance] next.state
           if skipped then
@@ -124,9 +125,22 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
     let some (.choose i) := chosen.action | continue
     for g in guards do
       for path in atGuard g.cursor do
+        unless g.matches path.state .advance do continue
         let some next := path.step p .advance | continue
         let cert := Certificate.mk path.state.names (expand path.moves) [.advance] next.state
         if choiceProof p opts chosen g cert skipped excluded then return cert.history.length+1
+      -- A reachable opposite arm can supply a continuation missing on the
+      -- tested path. Both interventions must still pass the same fork checker.
+      if !skipped then
+        let some (expr,taken) := g.branch | continue
+        let opposite := {g with branch := some (expr,!taken)}
+        let some (.menu _ options) := (p.fetch menu).map Instr.op | continue
+        for path in atGuard g.cursor do
+          unless opposite.matches path.state .advance do continue
+          let some (origin,tape) := forkSetup p menu ⟨path.state.names,expand path.moves,[],path.state⟩ | continue
+          for j in [:options.size] do
+            if i == j then continue
+            if let some steps := forkWitness p opts chosen i j g origin tape excluded then return steps
       if !searchMore then continue
       let attempts := if skipped then #[({} : Path)] else (atMenu menu).push {}
       for seed in attempts do

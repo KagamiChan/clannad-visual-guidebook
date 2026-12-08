@@ -190,7 +190,7 @@ structure Path where
 def Path.step (p : Program) (path : Path) (a : Action) : Option Path := do
   return ⟨← transition p path.state a, push path.moves a⟩
 
-private def skipCues (g : Graph) (path : Path) : Option (Path × Nat) := do
+def skipCues (g : Graph) (path : Path) : Option (Path × Nat) := do
   let pos ← path.state.cursor
   let id := g.vertex pos
   let n ← g.nodes[id]?
@@ -355,18 +355,33 @@ def findPath (p : Program) (g : Graph) (start : Path) (goals : Array Observation
 /-- A guard reached with the wrong registers needs a predecessor checkpoint.
 Prefer nearby input sites that control the target slice. Distinct concrete
 prefixes survive ranking even when their registers have converged. -/
-def predecessorSeeds (g : Graph) (ret : Array Nat) (sl : Slice) (goal : Cursor)
-    (pool : Std.HashMap Cursor (Array Path)) (titles : Array Path) : Array Path := Id.run do
+def predecessorSeeds {α : Type} (g : Graph) (ret : Array Nat) (sl : Slice) (goal : Observation)
+    (pool : Std.HashMap Cursor (Array α)) (titles : Array Path) (pathOf : α → Path) : Array Path := Id.run do
   let mut ranked := #[]
-  for (pos,paths) in pool do
+  let mut later := #[]
+  let mut exact := #[]
+  for point in pool[goal.cursor]?.getD #[] do
+    let path := pathOf point
+    if goal.matches path.state (goal.action.getD .advance) then exact := exact.push path
+    else later := later.push path
+  for (pos,points) in pool do
     let i := g.vertex pos
-    if pos == goal || i ≥ g.nodes.size || !sl.considers[i]! then continue
+    if pos == goal.cursor || i ≥ g.nodes.size || !sl.considers[i]! then continue
     unless g.nodes[i]!.ins.op matches .menu .. | .dialog _ | .skillInput _ do continue
-    for path in paths do
+    -- Stack and live values distinguish ways this input can affect the guard.
+    -- Revisit converged prefixes afterwards, since the checker can inspect history.
+    let mut variants : Std.HashSet (List Cursor × List (Nat × Int)) := {}
+    for point in points do
+      let path := pathOf point
       let distance := closer g sl ret i path.state.stack
-      if distance ≤ g.nodes.size then ranked := ranked.push (distance,i,path)
+      if distance > g.nodes.size then continue
+      let key := (path.state.stack,project path.state.regs sl.live[i]!)
+      if variants.contains key then later := later.push path
+      else
+        variants := variants.insert key
+        ranked := ranked.push (distance,i,path)
   let sorted := ranked.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1)
-  return (pool[goal]?.getD #[]) ++ sorted.map (·.2.2) ++ titles
+  return exact ++ sorted.map (·.2.2) ++ later ++ titles
 
 /-- Follow a fork with ordinary default inputs to expose subsequent decisions.
 A cycle or a budget cut yields only the legal prefix already executed. -/

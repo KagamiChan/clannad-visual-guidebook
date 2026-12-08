@@ -1,4 +1,4 @@
-import Clannad.Report
+import Checks.WorklistCoverage
 
 set_option compiler.extract_closed false in
 def main (args : List String) : IO Unit :=
@@ -11,6 +11,7 @@ def main (args : List String) : IO Unit :=
     Clannad.Verify.kappeiSkippedTest
   | ["--hidden-test"] => Clannad.Verify.testHidden
   | ["--light-test"] => IO.ofExcept (Clannad.Verify.hiddenLightTest Clannad.Generated.program)
+  | ["--worklist-coverage-test"] => Clannad.Verify.worklistCoverageTest
   | ["--worklist-test"] => Clannad.Verify.worklistHistoryTest
   | ["--basketball-test"] => Clannad.Verify.basketballTest
   | ["--successor-test"] => do Clannad.Verify.successorTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
