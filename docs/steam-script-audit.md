@@ -97,3 +97,9 @@ The May 17 test at `seen1517.ss:200` sends the player to the bad ending if Tomoy
 | Good Ending 2 | After the April 24 embrace, the epilogue labels the speaker Nagisa at `seen1518.ss:1004`, serial `04110560`. | `seen1518.ss:1106` |
 
 The two Good Ending labels are `node.p46_box_23_1.text` and `node.p46_box_23_2.text` in all three locales. Both Good presentations and the True Ending set the same Fuko clear flag at `seen1518.ss:1081` and call the credits at line 1091.
+
+## Fake girlfriend event on page 39
+
+The April 21 lunch menu is at `seen6421.ss:104`. The cafeteria choice writes the cold flag at line 238. The window choice writes the bread flag at line 379 and diverts the April 24 run at `seen0424.ss:32–43`, before the invitation at line 989. At `seen7400.ss:673`, the reachable history with the cold flag clear skipped the lunch menu. The English, Japanese and Simplified Chinese labels for `node.p39_box_7_1.text` describe that history. The historical menu retains both physical labels, including the window option (serial `18026440`) on its original page 13 card.
+
+The page 39 alternatives `p39_box_14_2/3` and `p39_box_19_2/3` use the canonical option labels from `seen0417.ss:925` and `seen1418.ss:288`. The availability tests are at `seen7400.ss:661,1068,1401`. Both retry choices at line 1712 jump back to the menu through lines 1801 and 1811. The retries at lines 363 and 1817 visit the named entry badge at line 173 before the menu at line 183.

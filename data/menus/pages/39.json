@@ -601,15 +601,15 @@
       "scriptNoteId": null
     },
     "p39_box_7_1": {
-      "status": "confirmed",
-      "role": "historical-reference",
+      "status": "author-only",
+      "role": "author-only",
       "page": 39,
-      "scene": "seen6421.ss",
-      "line": 106,
-      "serial": "18026440",
-      "index": 1,
-      "parentId": "p39_box_6_2",
-      "menuId": "39:p39_box_6_2:6421:104",
+      "scene": null,
+      "line": null,
+      "serial": null,
+      "index": null,
+      "parentId": null,
+      "menuId": null,
       "menuRefs": null,
       "scriptNoteId": null
     },
@@ -674,7 +674,7 @@
           "outcome": null
         },
         {
-          "nodeId": "p39_box_7_1",
+          "nodeId": "p13_box_4_1",
           "serial": "18026440",
           "index": 1,
           "extra": false,
