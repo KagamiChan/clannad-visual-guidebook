@@ -125,3 +125,9 @@ The page 39 alternatives `p39_box_14_2/3` and `p39_box_19_2/3` use the canonical
 The three histories from `p38_box_5_1`, `p38_box_7_0` and `p38_box_7_1` each reach the credits at `seen7400.ss:15123`. On a first clear, the test at line 15128 enters the award sequence. Line 15129 records the clear, line 15134 adds one light, and line 15136 presents the light. On a repeat clear, the same inputs reach the false arm at line 15128 and bypass the award. Both presentations return to the title at line 15146.
 
 The English, Japanese and Simplified Chinese labels `node.p38_box_9_0.text` and `node.p38_box_9_1.text` identify Good Ending 1 (first clear) and Good Ending 2 (repeat clear). The cards use the presentation at line 15136 and the false arm at line 15128 respectively. The clear flag already has the same value on both histories at the title return.
+
+## Skipped historical menus on pages 21 and 29
+
+Page 21 assigns the skipped-menu badge to the red bean bread answer (`page21.js:54`). Two explicit answers take the false arm at `seen2424.ss:748`. A run that skips the three-answer menu at `seen2423.ss:1927` takes that same arm and reaches `p21_box_11_0` through the bread card. The other two explicit answers retain their own cards.
+
+On page 29, the original badge belongs to `p29_box_14_1` (`page29.js:108`). Skipping the April 18 menu at `seen0418.ss:636` reaches the false arm at `seen2511.ss:1445` and continues to `p29_box_20_0`. The explicit April 18 answers remain linked to their original page 8 options.
