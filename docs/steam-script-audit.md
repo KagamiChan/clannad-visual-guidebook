@@ -80,3 +80,5 @@ The teacher scene depends on what Nagisa said on April 15. Taking the courtyard 
 When Sunohara first meets Yukine on April 22, `seen0422.ss:301` calls the introduction and `seen5421.ss:675` records their meeting. This skips the April 22 invitation at `seen5422.ss:49`. The default visit is observable both at `seen5423.ss:8` and in the second part of the route test at `seen0424.ss:1101`. On the forbidden route, accepting at `seen0423.ss:621` reaches narration serial `06001960` at `seen0666.ss:553` and returns to the title at line 568. Declining continues the public chapter.
 
 Both April 24 Fuko activities return from `seen1004.ss:1493`. The Nagisa caller at `seen6424.ss:85` reaches her feelings check at line 643. The public caller at `seen0424.ss:1158` leads to the Red Photon Zillion choice at line 1422.
+
+The two return labels name their destination pages in English, Japanese and Simplified Chinese. `node.p49_return_4.text` returns to page 21 and focuses `p21_box_24_0` for the caller at `seen6424.ss:85`. `node.p49_return_4_p22.text` returns to page 22 and focuses `p22_box_19_0` for the caller at `seen0424.ss:1158`. Both callers resume from `seen1004.ss:1493`.
