@@ -1187,7 +1187,11 @@
             3
           ]
         }
-      ]
+      ],
+      "conditionRef": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_1_0"
+      }
     },
     {
       "id": "p36_box_6_0",
@@ -1214,7 +1218,11 @@
           "branch": true,
           "conjunct": 0
         }
-      ]
+      ],
+      "choiceRef": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_2_0"
+      }
     },
     {
       "id": "p36_box_6_1",
@@ -1241,7 +1249,11 @@
           "branch": false,
           "conjunct": 0
         }
-      ]
+      ],
+      "choiceRef": {
+        "sectionId": "fujibayashi/34",
+        "nodeId": "p35_box_2_1"
+      }
     },
     {
       "id": "p36_box_7_0",
