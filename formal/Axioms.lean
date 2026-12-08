@@ -11,6 +11,7 @@ import Lean.Elab.Command
 #print axioms Clannad.checkCertificate_sound
 #print axioms Clannad.checkMapped_sound
 #print axioms Clannad.checkFork_sound
+#print axioms Clannad.ArmExclusion.excludes_sound
 #print axioms Clannad.ReadFlow.check_sound
 #print axioms Clannad.checkDirect_sound
 #print axioms Clannad.checkPrior_sound

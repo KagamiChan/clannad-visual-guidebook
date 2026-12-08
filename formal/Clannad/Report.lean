@@ -592,12 +592,14 @@ private def mappedEventTest : IO Unit := do
   let b : Slot := ⟨.f,2⟩
   let writer := fun id slot => Scene.mk id #[] (.flat #[⟨1,.set slot (.lit 1)⟩,⟨2,.ret⟩])
   let dest := Scene.mk 30 #[] (.flat #[⟨1,.test (.bin .and (.read a) (.read b)) 1⟩,
-    ⟨2,.test (.read b) 2⟩,⟨3,.returnmenu⟩])
+    ⟨2,.test (.read b) 2⟩,⟨3,.test (.bin .eq (.read a) (.read b)) 3⟩,
+    ⟨4,.test (.bin .eq (.read a) (.lit 0)) 4⟩,⟨5,.returnmenu⟩])
   let first := Scene.mk 1 #[] (.flat #[⟨1,.call 10 0⟩,⟨2,.call 20 0⟩,⟨3,.jump 30 0⟩])
   let onlyA := Scene.mk 2 #[] (.flat #[⟨1,.call 10 0⟩,⟨2,.jump 30 0⟩])
   let onlyB := Scene.mk 3 #[] (.flat #[⟨1,.call 20 0⟩,⟨2,.jump 30 0⟩])
-  let p := Program.mk [first,onlyA,onlyB,writer 10 a,writer 20 b,dest]
-    #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩,⟨3,3,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let empty := Scene.mk 4 #[] (.flat #[⟨1,.jump 30 0⟩])
+  let p := Program.mk [first,onlyA,onlyB,writer 10 a,writer 20 b,dest,empty]
+    #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩,⟨3,3,.lit 1⟩,⟨4,4,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let node := fun id kind (point : Guide.ScriptPoint) =>
     ({id,kind,page := 1,scriptPoints := some #[point],jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
   let wa := node "A" "option" {scene := "seen10.ss",line := 1}
@@ -606,14 +608,23 @@ private def mappedEventTest : IO Unit := do
   let explicit := node "predicate" "condition" {
     scene := "seen30.ss",line := 1
     predicate := some {scene := "seen30.ss",line := 2,taken := true}}
+  let equal := node "equal" "condition" {scene := "seen30.ss",line := 3}
+  let inverted := node "inverted" "condition" {scene := "seen30.ss",line := 4}
   let ch : Guide.Section := {
     sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
-    subgraphs := #[],nodes := #[wa,wb,parent,explicit], edges := #[]}
+    subgraphs := #[],nodes := #[wa,wb,parent,explicit,equal,inverted], edges := #[]}
   let c ← IO.ofExcept (catalog p #[ch] #[])
   let mut db : Corpus := {}
-  for i in [:3] do
+  let mut correlated : Corpus := {}
+  for i in [0,3,1,2] do
     let some entry := ({} : Path).step p (.enter i) | throw (IO.userError "unreachable test entry")
     db ← IO.ofExcept (db.add p (tags #[ch] c) (continueFork p entry))
+    if i == 3 then correlated := db
+  let event := fun (question : Guide.Node) (pool : Corpus) =>
+    conditionEvidence p c ch question ⟨"test",wa.id⟩ {} pool.atSite false
+  if (event equal correlated).isOk then throw (IO.userError "equal predicate outcomes accepted")
+  discard <| IO.ofExcept (event equal db)
+  discard <| IO.ofExcept (event inverted correlated)
   for (question,yes,no) in [(parent,wa,wb),(explicit,wb,wa)] do
     let check := fun (event : Guide.Node) => conditionEvidence p c ch question ⟨"test",event.id⟩ {} db.atSite false
     discard <| IO.ofExcept (check yes)
@@ -648,6 +659,39 @@ private def internalSuccessorTest : IO Unit := do
     unless (missingObserved p c #[ch] db).isEmpty == expected do
       throw (IO.userError s!"wrong internal successor result for {repr link}")
 
+private def lunchDefUseTest (p : Program) (c : Catalog) : R Nat := do
+  let ch := (sections.find? (·.sectionId == "events/39")).get!
+  let parent := c.nodes["p39_box_6_2"]!
+  let card := c.nodes["p39_box_7_0"]!
+  let (opts,guards) ← historyAnchors p c card
+  let g := guards[0]!
+  let some (e,b) := g.branch | throw "missing lunch guard"
+  let writer ← atLine p 6421 238
+  let mut paths : Array Path := #[]
+  let point := fun sc line action => do return Observation.mk (← atLine p sc line) action none none 0
+  for hadLunch in [true,false] do
+    let prior ← if hadLunch then point 6421 238 none else point 416 1170 (some (.choose 1))
+    let via := [← point 415 1796 (some (.choose 0)),prior,
+      ← point 424 989 (some (.choose 1)),← point 7400 183 (some (.choose 1))]
+    let (_,path) ← search p (via ++ [{g with branch := some (e,if hadLunch then b else !b)}])
+    let history := (expand path.moves).dropLast
+    let some state := replay p {} history | throw "invalid lunch path"
+    paths := paths.push ⟨state,history.foldl (fun ms a => push ms a) []⟩
+  let lookup := fun pos => if pos == g.cursor then paths else #[]
+  let steps ← precedingChoice p c card false lookup lookup false
+  discard <| conditionEvidence p c ch parent parent.conditionRef.get!
+    (({} : Std.HashMap String (R Nat)).insert card.id (.ok steps)) lookup false
+  let other := {opts[0]! with action := some (.choose 1)}
+  let wrong ← atLine p 6421 379
+  if (defUseWitness p opts opts[0]! g wrong paths #[]).isSome ||
+      (defUseWitness p opts other g writer paths #[]).isSome then
+    throw "unrelated write or opposite lunch option accepted"
+  let some (origin,_) := forkSetup p opts[0]!.cursor ⟨.steamDefault,expand paths[0]!.moves,[],paths[0]!.state⟩
+    | throw "missing physical lunch menu"
+  if ArmExclusion.excludes p opts[0]!.cursor writer origin.state 0 then throw "actual writer arm excluded"
+  unless ArmExclusion.excludes p opts[0]!.cursor writer origin.state 1 do throw "window arm lacks an exclusion"
+  return steps
+
 set_option compiler.extract_closed false in
 def referenceTests : IO Unit := do
   eventWriterTest
@@ -655,6 +699,7 @@ def referenceTests : IO Unit := do
   internalSuccessorTest
   let p := program
   let c ← IO.ofExcept (catalog p)
+  IO.println s!"page 39 lunch choice and condition: {← IO.ofExcept (lunchDefUseTest p c)} checked actions"
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
   let status := fun r => (commentOptionFinding p c {} "option/0/0" r).status
   unless status ref == "EVIDENCE_GAP" && status {ref with sectionId := "missing"} == "ERROR" &&
@@ -1131,14 +1176,16 @@ private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog) :
           let writers := eventWriters p c ref
           if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
             for (writer,slot) in writers do
-              for (o,e) in c.conditionTests[n.id]?.getD #[] do
-                for v in [0,1] do
-                  let some g := sensitiveGuard e slot o v | continue
-                  let check := fun cert => checkEventRun p slot (if v == 1 then [writer,g] else [g]) cert
-                  work := work.push ⟨("conditionWitness",s!"{n.id}/{writer.cursor.scene}/{o.cursor.pc}/{v}"),
-                    [[g]],fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
-                      (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩,
-                    check,false,{}⟩
+              for (site,(o,e)) in (c.conditionTests[n.id]?.getD #[]).toList.enum do
+                for positive in [true,false] do
+                  let some on := eventGuard e slot o 1 positive | continue
+                  let some off := eventGuard e slot o 0 (!positive) | continue
+                  for (v,g) in [(1,on),(0,off)] do
+                    let check := fun cert => checkEventRun p slot (if v == 1 then [writer,g] else [g]) cert
+                    work := work.push ⟨("conditionWitness",s!"{n.id}/{writer.cursor.scene}/{writer.cursor.pc}/{site}/{positive}/{v}"),
+                      [[g]],fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
+                        (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩,
+                      check,false,{}⟩
           else if !children.any (·.choiceRef.isSome) then
             let refs := if (liveOptions p c ref).isOk then #[ref] else
               (c.menuPairs.filter (·.1 == ref.nodeId)).map fun (_,id) => Guide.Ref.mk ref.sectionId id
