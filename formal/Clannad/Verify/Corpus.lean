@@ -147,7 +147,23 @@ def Trace.afterPrefix (t : Trace) (prefixPath : Path) : Option Moves := do
     rest := if n == k then tail else (b,k-n)::tail
   return rest
 
+/-- Count partial truth assignments too. Satisfying the first literal of a
+    compound guard can make a later intervention productive. -/
+def guardBits (e : Expr) (regs : Store) (bits : Nat := 1) : Nat :=
+  match e with
+  | .bin .and a b | .bin .or a b => guardBits b regs (guardBits a regs bits)
+  | other => 2 * bits + (if other.eval regs != 0 then 1 else 0)
+
+inductive TraceFeature where
+  | branch (site : Cursor) (value : Nat)
+  | successor (src dst : String)
+  | unmappedWrite (site : Cursor) (slot : Slot) (before after : Int)
+  deriving BEq, Hashable, Inhabited
+
 structure Corpus where
+  features : Array (Std.HashSet TraceFeature) := #[]
+  visits : Array (Std.HashMap Cursor (Array Hit)) := #[]
+  newPoints : Array (Cursor × Checkpoint) := #[]
   traces : Array Trace := #[]
   activities : Std.HashMap String (Array (String × Hit)) := {}
   edges : Std.HashMap String (Std.HashMap (String × String) (Array Hit)) := {}
@@ -180,6 +196,9 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
   let mut last : Std.HashMap String (Array String × Nat) := {}
   let mut current : Path := {state := {names := tape.names}}
   let mut mem : Choices := {}
+  let mut visits : Std.HashMap Cursor (Array Hit) := {}
+  let mut features : Std.HashSet TraceFeature := {}
+  let mut previous : Std.HashMap String String := {}
   let mut dirty := false
   let mut i := 0
   for (a,count) in tape.moves do
@@ -189,6 +208,7 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
       if a matches .enter _ then
         last := {}
         pending := []
+        previous := {}
         departures := {}
         unless db.titles.any (·.state == s) do db := {db with titles := db.titles.push current}
       if let some pos := s.cursor then
@@ -208,6 +228,10 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
               remaining := remaining-n
               continue
         let cards := byPC.sites[pos]?.getD #[]
+        for tag in byPC.ordered[pos]?.getD #[] do
+          unless tag.badge || !tag.card.matches s a mem do
+            features := features.insert (.successor (previous[tag.sectionId]?.getD "") tag.card.id)
+            previous := previous.insert tag.sectionId tag.card.id
         -- End the previous detail instance only on a real entrance. Another
         -- main-card observation before the badge cancels the pending expansion.
         if !cards.isEmpty then
@@ -232,10 +256,16 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
           pending := pending.filter fun (_,_,id) => !hits.any (fun t => t.badge && t.card.id == id)
         let isMenu := a matches .choose _
         if isMenu || (a matches .answer _) || byPC.sites.contains pos then
+          let visit : Hit := ⟨i,i+1,trace⟩
+          visits := visits.insert pos ((visits[pos]?.getD #[]).push visit)
           let points := db.pool[pos]?.getD #[]
           let origins := originsAt cards mem
           unless db.checkpoints.contains (s,origins) do
-            db := {db with checkpoints := db.checkpoints.insert (s,origins), pool := db.pool.insert pos (points.push ⟨current,mem,origins⟩)}
+            let point : Checkpoint := ⟨current,mem,origins⟩
+            db := {db with
+              checkpoints := db.checkpoints.insert (s,origins)
+              pool := db.pool.insert pos (points.push point)
+              newPoints := db.newPoints.push (pos,point)}
         if let .choose n := a then db := {db with seenChoices := db.seenChoices.insert (pos,n)}
         for level in (cards.toList.map (·.card.site.order)).eraseDups.mergeSort (· ≤ ·) do
           let mut groups : Std.HashMap String (Array String) := {}
@@ -249,22 +279,37 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
               if let #[src] := sources then
                 if let #[dst] := ids then
                   if mainCards.contains src then
-                    let visits := db.activities[src]?.getD #[]
-                    db := {db with activities := db.activities.insert src (visits.push (dst,⟨startIndex,i+1,trace⟩))}
+                    let activities := db.activities[src]?.getD #[]
+                    db := {db with activities := db.activities.insert src (activities.push (dst,⟨startIndex,i+1,trace⟩))}
                   let edges := db.edges[ch]?.getD {}
                   let hits := (edges[(src,dst)]?.getD #[]).push ⟨startIndex,i+1,trace⟩
                   db := {db with edges := db.edges.insert ch (edges.insert (src,dst) hits)}
             last := last.insert ch (ids,i)
-      let some t := current.step p a | return .error s!"illegal action at trace {trace} step {i}"
+      let ins := s.cursor.bind (p.fetch ·)
+      let next := match s.cursor with
+        | some pos => ins.bind fun op => execute p s pos op.op a
+        | none => enterTitle p s a
+      let some state := next | return .error s!"illegal action at trace {trace} step {i}"
+      let t : Path := ⟨state,push current.moves a⟩
       if let some pos := s.cursor then
-        if let some (.set slot _) := (p.fetch pos).map Instr.op then
-          if slot.bank == .g && s.regs.read slot != t.state.regs.read slot then
+        let feature := match ins.map Instr.op,a with
+          | some (.test e _),_ => some (guardBits e s.regs)
+          | _,.choose j => some j
+          | _,.answer v => some (if v then 1 else 0)
+          | _,_ => none
+        if let some value := feature then features := features.insert (.branch pos value)
+        if let some (.set slot _) := ins.map Instr.op then
+          if slot.bank == .g && s.regs.read slot != state.regs.read slot then
             dirty := true
             let hit : Hit := ⟨i,i+1,trace⟩
             unless db.writes.contains pos do db := {db with writes := db.writes.insert pos hit}
-            unless db.mappedWrites.contains pos do
-              if let some tag := (byPC.sites[pos]?.getD #[]).find? (fun tag => tag.card.matches s a mem) then
+            if let some tag := (byPC.sites[pos]?.getD #[]).find? (fun tag => tag.card.matches s a mem) then
+              unless db.mappedWrites.contains pos do
                 db := {db with mappedWrites := db.mappedWrites.insert pos (tag.card.id,hit)}
+            else
+              features := features.insert (.unmappedWrite pos slot (s.regs.read slot) (state.regs.read slot))
+            unless byPC.sites.contains pos do
+              visits := visits.insert pos ((visits[pos]?.getD #[]).push hit)
       mem := byPC.record p mem s a
       current := t
       i := i+1
@@ -272,7 +317,7 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
   unless expected.all (· == current.state) do return .error "corpus endpoint disagrees with replay"
   if current.state.cursor.isNone && !db.titles.any (·.state == current.state) then
     db := {db with titles := db.titles.push current}
-  return .ok db
+  return .ok {db with features := db.features.push features, visits := db.visits.push visits}
 
 def Corpus.add (db : Corpus) (p : Program) (byPC : Tags) (path : Path) : R Corpus :=
   db.indexTrace p byPC (.ofPath path) (some path.state)

@@ -15,6 +15,7 @@ structure Task where
   accepts : Certificate → Bool
   extend : Bool := false
   historySites : Std.HashSet Cursor := {}
+  indexed : Option (Corpus → Array Hit) := none
 
 set_option compiler.extract_closed false in
 /-- Both source histories reach exactly the same menu state. Searching that
@@ -76,18 +77,18 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
     unless scope.includes .menus || scope.includes .persistent do break
     work := work.push ⟨("strategyInventory",toString empty),[[o]],
       fun db => (db.atSite o.cursor).any (fun path => o.matches path.state (.choose 0)),
-      (fun cert => checkCertificate p [o] cert),true,{}⟩
+      (fun cert => checkCertificate p [o] cert),true,{},none⟩
   for m in menus do
     unless scope.includes .menus do break
     for i in [:m.choices.size] do
       let o : Observation := ⟨m.cursor,some (.choose i),none,none,0⟩
       work := work.push ⟨("menuOption",s!"{scriptKey m.cursor.scene m.line}/{i}"),[[o]],
-        fun db => db.seenChoices.contains (m.cursor,i),(fun cert => checkCertificate p [o] cert),true,{}⟩
+        fun db => db.seenChoices.contains (m.cursor,i),(fun cert => checkCertificate p [o] cert),true,{},none⟩
   if scope.includes .persistent then
    if let .ok goals := spendSequence p then
     work := work.push ⟨("hiddenOutcome","6729/light/true/meeting/true"),[goals],
       fun db => (secondLightFinding p c book db).status != "EVIDENCE_GAP",
-      (fun cert => checkCertificate p goals cert),false,{}⟩
+      (fun cert => checkCertificate p goals cert),false,{},none⟩
   for claim in outcomes do
     unless scope.includes .persistent do break
     if claim.bindings.isEmpty then continue
@@ -96,7 +97,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       ((referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten).toList.map (·.cursor)
     work := work.push ⟨("persistentOutcome",claim.key),claim.bindings.toList.map (·.goals),
       fun db => (persistentEvidence p c db claim).isOk,
-      fun cert => claim.bindings.any (fun b => checkPersistent p c b cert),true,Std.HashSet.ofList histories⟩
+      fun cert => claim.bindings.any (fun b => checkPersistent p c b cert),true,Std.HashSet.ofList histories,none⟩
   for ch in book do
     let standard := sectionIndex c ch
     let histories := Std.HashSet.ofList <| ch.nodes.toList.flatMap fun n =>
@@ -110,8 +111,9 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
         sectionIndex c ch (some (e.fromId,e.to)) else standard
       let .ok plans := objectives c [e.fromId,e.to] | continue
       let check := fun cert => acceptsEdge p c ch e.fromId e.to idx cert && (validateEnding p c e cert).isOk
-      work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,fun db => Id.run do
-        return (db.edgeHits ch.sectionId e.fromId e.to).any fun hit => (extract db p hit).toOption.any check, check,false,histories⟩
+      let hits := fun (db : Corpus) => db.edgeHits ch.sectionId e.fromId e.to
+      let covered := fun db => (hits db).any fun hit => (extract db p hit).toOption.any check
+      work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,covered,check,false,histories,some hits⟩
     for n in ch.nodes do
       for j in n.jumps do
         unless scope.includes .jumps do break
@@ -127,12 +129,12 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
             if !(missingCards c main).isEmpty then continue
             let ids := [dst,badge.id] ++ (if badge.id == n.id then [] else [n.id]) ++ [e.to]
             let .ok plans := objectives c ids | continue
-            work := work.push ⟨key,plans,covered,checksActivity p c main dst badge.id n.id e.to,false,histories⟩
+            work := work.push ⟨key,plans,covered,checksActivity p c main dst badge.id n.id e.to,false,histories,none⟩
         else
           let .ok plans := objectives c [n.id,dst] | continue
           let check := if j.kind == "retry" then acceptsEdge p c ch n.id dst (sectionIndex c ch)
             else checkEndpoints p c n.id dst
-          work := work.push ⟨key,plans,covered,check,false,histories⟩
+          work := work.push ⟨key,plans,covered,check,false,histories,none⟩
       unless scope.includes .history do continue
       let mut arms := if n.choiceRef.isSome then #[(n,"choiceRef")] else #[]
       if let some ref := n.conditionRef then
@@ -151,7 +153,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
                     work := work.push ⟨("conditionWitness",s!"{n.id}/{writer.site.cursor.scene}/{writer.site.cursor.pc}/{site}/{positive}/{v}"),
                       [[g]],fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
                         (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩,
-                      check,false,{}⟩
+                      check,false,{},none⟩
           else if !children.any (·.choiceRef.isSome) then
             let refs := conditionMenuRefs p c ref
             for child in children do
@@ -183,8 +185,33 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
           work := work.push ⟨(if skip then "includesSkipped" else kind,n.id),plans,
             fun db => guards.any fun g => (db.pool[g.cursor]?.getD #[]).any fun point =>
               g.matches point.path.state .advance && eligible point.memory && (point.path.step p .advance).any fun t =>
-                check ⟨t.state.names,expand point.path.moves,[.advance],t.state⟩,check,false,Std.HashSet.ofList ((opts ++ (excludedOptions c n).flatten).toList.map (·.cursor))⟩
+                check ⟨t.state.names,expand point.path.moves,[.advance],t.state⟩,check,false,Std.HashSet.ofList ((opts ++ (excludedOptions c n).flatten).toList.map (·.cursor)),none⟩
   return work
+
+/-- Search certificates store only their moves on disk. Recover an accepted
+interval from the recorded visits to the plan's endpoints, including badge attachments. -/
+private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit := Id.run do
+  for hit in task.indexed.map (· db) |>.getD #[] do
+    if (extract db p hit).toOption.any task.accepts then return some hit
+  for plan in task.plans do
+    let first :: _ := plan | continue
+    let last := plan.getLast!
+    for visits in db.visits do
+      for finish in visits[last.cursor]?.getD #[] do
+        let starts := if plan.length == 1 then #[finish] else visits[first.cursor]?.getD #[]
+        for start in starts do
+          if start.start ≥ finish.stop then break
+          let hit := {finish with start := start.start}
+          if (extract db p hit).toOption.any task.accepts then return some hit
+  return none
+
+def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : Proved := Id.run do
+  let mut proved : Proved := {}
+  for task in tasks do
+    unless ["edge","jump","choiceRef","includesSkipped","persistentOutcome"].contains task.key.1 do continue
+    if proved.contains task.key then continue
+    if let some hit := storedProof p db task then proved := proved.insert task.key hit.stop
+  return proved
 
 structure Discovery where
   db : Corpus
@@ -192,45 +219,88 @@ structure Discovery where
   limits : Std.HashSet (String × String) := {}
   deriving Inhabited
 
-/-- Saturate the finite set of mapped obligations and physical menu options.
-New successful replays supply legal checkpoints for previously failed searches.
-Exhaustion here is never used for a negative theorem. -/
-def discover (p : Program) (tasks : Array Task) (idx : Tags) (initial : Corpus) : IO Discovery := do
-  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
-  let ret := graph.returnDistances
-  let mut d : Discovery := ⟨initial,{},{}⟩
-  let mut pending := tasks
-  let mut round := 0
-  repeat
-    round := round+1
-    IO.println s!"Worklist round {round}: {pending.size} tasks, {d.db.traces.size} replays."
-    let mut retry := #[]
-    let mut progress := false
-    for task in pending do
-      if d.proved.contains task.key || task.covered d.db then continue
-      let mut found := false
-      for plan in task.plans do
-        let first :: _ := plan | continue
+private structure PreparedPlan where
+  goals : Array Observation
+  slices : Array Slice
+
+private structure Pending where
+  task : Task
+  plans : Option (Array PreparedPlan) := none
+
+private def solvePending (p : Program) (graph : Graph) (ret : Array Nat) (entry : Pending)
+    (points : Std.HashMap Cursor (Array Checkpoint)) (titles : Array Path) :
+    Pending × Option Path × Bool := Id.run do
+  let plans := match entry.plans with
+    | some saved => saved
+    | none => Id.run do
+      let mut prepared := #[]
+      for plan in entry.task.plans do
         let goals := plan.toArray
         let slices := prepare graph ret goals
-        let some firstSlice := slices[0]? | continue
-        let starts := predecessorSeeds graph ret firstSlice first d.db.pool d.db.titles (·.path)
-        let cert := fun (path : Path) (cut : Nat) =>
-          let acts := expand path.moves
-          Certificate.mk path.state.names (acts.take cut) (acts.drop cut) path.state
-        let result := findPrepared p graph ret goals slices starts 192 (fun path cut => task.accepts (cert path cut)) task.historySites
-        match result with
-        | .found path _ =>
-          let db ← IO.ofExcept (d.db.add p idx (if task.extend then continueFork p path else path))
+        unless slices.isEmpty do prepared := prepared.push ⟨goals,slices⟩
+      return prepared
+  let entry := {entry with plans := some plans}
+  let mut limited := false
+  for plan in plans do
+    let starts := predecessorSeeds graph ret plan.slices[0]! plan.goals[0]! points titles (·.path)
+    if starts.isEmpty then continue
+    let accept := fun (path : Path) (cut : Nat) =>
+      let tape := Trace.ofPath path
+      let stop := tape.moves.foldl (fun n r => n+r.2) 0
+      entry.task.accepts ⟨tape.names,tape.slice 0 cut,tape.slice cut stop,path.state⟩
+    match findPrepared p graph ret plan.goals plan.slices starts 192 accept entry.task.historySites false with
+    | .found path _ => return (entry,some path,limited)
+    | .limit .. => limited := true
+    | .exhausted => pure ()
+  return (entry,none,limited)
+
+/-- Each round reads one snapshot. Unresolved plans keep their slices and
+receive only the checkpoints and title states admitted since their last round. -/
+def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (initial : Corpus)
+    (proved : Proved := {}) : IO Discovery := do
+  let ret := graph.returnDistances
+  let mut d : Discovery := ⟨initial,proved,{}⟩
+  let mut pending := tasks.map fun t => Pending.mk t none
+  let mut pointOffset := 0
+  let mut titleOffset := 0
+  let mut frontier : TitleFrontier := {}
+  let mut round := 0
+  while !pending.isEmpty do
+    round := round+1
+    let db := d.db
+    IO.println s!"Worklist round {round}: {pending.size} tasks, {db.traces.size} replays."
+    let mut points : Std.HashMap Cursor (Array Checkpoint) := {}
+    let mut newRoots := #[]
+    for i in [pointOffset:db.newPoints.size] do
+      let (pos,point) := db.newPoints[i]!
+      points := points.insert pos ((points[pos]?.getD #[]).push point)
+      newRoots := newRoots.push point.path
+    let titles := db.titles.extract titleOffset db.titles.size
+    pointOffset := db.newPoints.size
+    titleOffset := db.titles.size
+    let (nextFrontier,evolved) := frontier.advance p (titles ++ newRoots) 192
+    frontier := nextFrontier
+    let roots := titles ++ evolved
+    if roots.isEmpty && points.isEmpty && frontier.pending then continue
+    let mut workers := #[]
+    for entry in pending do
+      if d.proved.contains entry.task.key then continue
+      workers := workers.push (← IO.asTask do
+        if entry.task.covered db then return none
+        return some (solvePending p graph ret entry points roots))
+    let mut retry := #[]
+    let mut added := false
+    for worker in workers do
+      let some (entry,found,limited) ← IO.ofExcept worker.get | continue
+      if limited || frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
+      if let some path := found then
+        unless d.proved.contains entry.task.key do
+          let db ← IO.ofExcept (d.db.add p idx (if entry.task.extend then continueFork p path else path))
           let steps := path.moves.foldl (fun n x => n+x.2) 0
-          d := {d with db,proved := d.proved.insert task.key steps}
-          found := true
-          progress := true
-          break
-        | .limit .. => d := {d with limits := d.limits.insert task.key}
-        | .exhausted => pure ()
-      unless found do retry := retry.push task
-    unless progress do break
+          d := {d with db,proved := d.proved.insert entry.task.key steps}
+          added := true
+      else retry := retry.push entry
+    unless added || frontier.pending do break
     pending := retry
   return d
 
@@ -265,13 +335,6 @@ private structure InputCoverage where
   branches : Std.HashSet (Nat × Nat) := {}
   successors : Std.HashSet (String × String) := {}
   deriving Inhabited
-
-/-- Count partial truth assignments too. Satisfying the first literal of a
-    compound guard can make a later intervention productive. -/
-private def guardBits (e : Expr) (regs : Store) (bits : Nat := 1) : Nat :=
-  match e with
-  | .bin .and a b | .bin .or a b => guardBits b regs (guardBits a regs bits)
-  | other => 2 * bits + (if other.eval regs != 0 then 1 else 0)
 
 private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRun)
     (coverage : InputCoverage) (forks : Bool) (firstUnrecorded := false) (stopBefore : Option Observation := none) :
@@ -717,14 +780,15 @@ def query (ids : List String) (sections : Array Guide.Section) (pages : Array Gu
     let cert ← (extract db program hit).toOption
     guard (accepts cert)
     return hit.stop
-  let task : Task := ⟨key,plans,fun _ => false,accepts,false,Std.HashSet.ofList sites⟩
+  let task : Task := ⟨key,plans,fun _ => false,accepts,false,Std.HashSet.ofList sites,none⟩
   let showResult := fun (steps : Nat) => IO.println s!"{key.2}: {steps} checked steps from the title"
   if let some steps := existing corpus then return ← showResult steps
-  let fast ← discover program #[task] idx corpus
+  let graph := buildGraph program ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+  let fast ← discover program graph #[task] idx corpus
   if let some steps := fast.proved[key]? then return ← showResult steps
   let expanded ← expandInputs program idx corpus (fun db => (existing db).isSome)
   if let some steps := existing expanded then return ← showResult steps
-  let finalSearch ← discover program #[task] idx expanded
+  let finalSearch ← discover program graph #[task] idx expanded
   if let some steps := finalSearch.proved[key]? then return ← showResult steps
   if finalSearch.limits.contains key then throw (IO.userError "no checked witness within the search budget")
   throw (IO.userError "exhausted the prepared search without a checked witness")
