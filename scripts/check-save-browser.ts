@@ -19,7 +19,7 @@ import {
 import type { SaveReport } from '../web/src/save.ts'
 import { syntheticGlobal } from './save-fixture.ts'
 import { startLocalWorker } from './local-worker.ts'
-import type { LocalWorker } from './siglus/types.ts'
+import type { LocalWorker } from './local-worker.ts'
 
 declare global {
   interface Window {
