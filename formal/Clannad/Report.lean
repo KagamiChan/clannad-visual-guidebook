@@ -1,3 +1,4 @@
+import Clannad.Persistent
 import Clannad.Basketball
 import Clannad.Successors
 import Clannad.Hidden
@@ -1170,23 +1171,25 @@ private def jumpClaim (p : Program) (c : Catalog) (book : Array Guide.Section) (
   unless checkEndpoints p c n.id dst.id cert do throw "jump interval failed replay"
   return hit.stop
 
-/-- Source-side inventory. G0 is the orb count. The low persistent story
-flags record route and event progress; G117 and G118 are the two mapped event
-achievements. Save-copy and system-register writes have separate semantics. -/
-private def storyWrites (p : Program) : Array (String × Observation) := Id.run do
-  let mut out := #[]
-  for scene in p.scenes do
-    let code := scene.code
-    for pc in [:code.size] do
-      let ins := code[pc]!
-      let .set slot value := ins.op | continue
-      unless slot.bank == .g && (slot.index < 50 || [117,118].contains slot.index) do continue
-      let changed := Expr.bin .ne (.read slot) value
-      let goal : Observation := ⟨⟨scene.id,pc⟩,some .advance,none,some (changed,true),0⟩
-      out := out.push (s!"{scriptKey scene.id ins.line}/G{slot.index}",goal)
-  return out
+/-- Check a changing write jointly with its guide card, including the scoped
+card on the far side of a declared first-clear award. -/
+def persistentEvidence (p : Program) (c : Catalog) (db : Corpus) (claim : PersistentClaim) : R Nat := do
+  if claim.bindings.isEmpty then throw "missing guide mapping for this persistent outcome"
+  if let some (id,hit) := db.mappedWrites[claim.change.cursor]? then
+    let cert ← extract db p hit
+    if claim.bindings.any (fun b => b.span == 1 && b.card == id && checkPersistent p c b cert) then return hit.stop
+  for b in claim.bindings do
+    if b.span == 1 then continue
+    for path in db.atSite b.site.cursor do
+      unless b.site.matches path.state .advance do continue
+      let some next := path.step p .advance | continue
+      let history := expand path.moves
+      if checkPersistent p c b ⟨path.state.names,history,[.advance],next.state⟩ then return history.length+1
+  if !db.writes.contains claim.change.cursor then throw "no checked change to the persistent register"
+  throw "persistent register changed without a checked matching guide card"
 
-private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog) : Array Task := Id.run do
+private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
+    (outcomes : Array PersistentClaim) : Array Task := Id.run do
   let mut work : Array Task := #[]
   if let .ok strategy := atLine p 6428 4542 then
     for empty in [false,true] do
@@ -1206,9 +1209,14 @@ private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog) :
     work := work.push ⟨("hiddenOutcome","6729/light/true/meeting/true"),[goals],
       fun db => (secondLightFinding p c book db).status != "EVIDENCE_GAP",
       (fun cert => checkCertificate p goals cert),false,{}⟩
-  for (key,o) in storyWrites p do
-    work := work.push ⟨("persistentOutcome",key),[[o]],fun db => db.writes.contains o.cursor,
-      (fun cert => checkCertificate p [o] cert),true,{}⟩
+  for claim in outcomes do
+    if claim.bindings.isEmpty then continue
+    let histories := claim.bindings.toList.flatMap fun b =>
+      let n := c.nodes[b.card]!
+      ((referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten).toList.map (·.cursor)
+    work := work.push ⟨("persistentOutcome",claim.key),claim.bindings.toList.map (·.goals),
+      fun db => (persistentEvidence p c db claim).isOk,
+      fun cert => claim.bindings.any (fun b => checkPersistent p c b cert),true,Std.HashSet.ofList histories⟩
   for ch in book do
     let standard := sectionIndex c ch
     let histories := Std.HashSet.ofList <| ch.nodes.toList.flatMap fun n =>
@@ -1665,8 +1673,12 @@ private def downstream (p : Program) (c : Catalog) (book : Array Guide.Section)
 
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO Report := do
   let p := program
-  let .ok c := catalog p book menuPages | return ⟨#[⟨"menu","source-inventory","ERROR",
-    (match catalog p book menuPages with | .error msg => msg | _ => ""),none⟩]⟩
+  let c ← match catalog p book menuPages with
+    | .ok c => pure c
+    | .error msg => return ⟨#[⟨"menu","source-inventory","ERROR",msg,none⟩]⟩
+  let outcomes ← match persistentClaims p book c with
+    | .ok claims => pure claims
+    | .error msg => return ⟨#[⟨"persistentOutcome","guide-mappings","ERROR",msg,none⟩]⟩
   let mut report : Report := ⟨book.flatMap (mappingFindings c)⟩
   for (src,dst) in missingMenuEdges c book do
     report := ⟨report.results.push ⟨"menu",src ++ " → " ++ dst,"ERROR","game option has no successor edge",none⟩⟩
@@ -1675,7 +1687,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
   let explored ← expandInputs p index seed
   let forks ← forkMenus p index explored
   let (initial,_) ← downstream p c book menuPages index forks
-  let discovery ← discover p (workItems p book c) index initial
+  let discovery ← discover p (workItems p book c outcomes) index initial
   let (corpus,findings) ← downstream p c book menuPages index discovery.db
   report := ⟨report.results ++ findings⟩
   for m in gameMenus p do
@@ -1707,18 +1719,12 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
       if proved then "replayed the full source presentation on its declared incoming edge"
       else if declared.isEmpty then "missing guide mapping for this distinct source presentation"
       else "no checked incoming edge for the full presentation",none⟩⟩
-  for (key,o) in storyWrites p do
-    let claim := do
-      let some (card,hit) := corpus.mappedWrites[o.cursor]? | do
-        if !index.contains o.cursor then throw "missing guide mapping at the persistent write"
-        if !corpus.writes.contains o.cursor then throw "no checked change to the persistent register"
-        throw "persistent register changed outside the scope of its guide mapping"
-      let cert ← extract corpus p hit
-      unless checkCertificate p [o] cert && checkEndpoints p c card card cert do
-        throw "persistent change and guide card failed joint replay"
-      return hit.stop
-    report := ⟨report.results.push (result "persistentOutcome" key claim
-      "replayed the register change and the guide card on the same instruction")⟩
+  for claim in outcomes do
+    let evidence := match discovery.proved[("persistentOutcome",claim.key)]? with
+      | some steps => .ok steps
+      | none => persistentEvidence p c corpus claim
+    report := ⟨report.results.push (result "persistentOutcome" claim.key evidence
+      "replayed the changing register and its mapped guide card")⟩
   report := ⟨report.results ++ missingObserved p c book corpus⟩
   let lookup := corpus.atSite
   let mut choices : Std.HashMap String (R Nat) := {}

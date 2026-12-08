@@ -1,9 +1,11 @@
 import Checks.WorklistCoverage
+import Checks.Persistent
 
 set_option compiler.extract_closed false in
 def main (args : List String) : IO Unit :=
   match args with
   | ["--ending-test"] => discard (Clannad.Verify.commonEndings Clannad.Generated.program)
+  | ["--persistent-test"] => Clannad.Verify.persistentTest
   | ["--partner-test"] => Clannad.Verify.partnerTest
   | ["--reference-test"] => Clannad.Verify.referenceTests
   | ["--ending-card-test"] => do
@@ -18,6 +20,7 @@ def main (args : List String) : IO Unit :=
   | ["--school-test"] => do Clannad.Verify.savedSchoolTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--after-test"] => discard (Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--test"] => do
+    Clannad.Verify.persistentTest
     Clannad.Verify.worklistHistoryTest
     Clannad.Verify.basketballTest
     Clannad.Verify.historyTest
