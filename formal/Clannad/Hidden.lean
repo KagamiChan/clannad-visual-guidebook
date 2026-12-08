@@ -36,6 +36,18 @@ def walkArms (p : Program) (start : Path) (stop : State → Bool)
       done := done.push arm
       continue
     let some pos := s.cursor | throw "unexpected title before the downstream observation"
+    let room := min (p.narrationRoom pos) (500001-steps)
+    if room > 0 then
+      let mut n := 1
+      let mut trace := if some pos == endingMarker then some [pos] else arm.suffix.map (pos :: ·)
+      while n < room && !stop (s.afterNarrations pos n) do
+        let pc := PackedReplay.offset pos n
+        trace := if some pc == endingMarker then some [pc] else trace.map (pc :: ·)
+        n := n+1
+      pending := {arm with path := arm.path.afterNarrations pos n,suffix := trace} :: pending
+      steps := steps+n
+      if steps > 500000 then throw "unfinished branch before the downstream observation"
+      continue
     let some ins := p.fetch pos | throw "unexpected EOF in a hidden branch"
     let actions := match ins.op with
       | .menu _ options => (List.range options.size).map Action.choose

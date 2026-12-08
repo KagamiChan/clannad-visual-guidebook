@@ -19,39 +19,51 @@ def liveOptions (p : Program) (c : Catalog) (ref : Guide.Ref) : R (Array (Cursor
   if out.isEmpty then throw s!"{ref.nodeId}: missing physical option identity"
   return out
 
+private structure ForkHistory where
+  moves : Moves := []
+  origin : Option (Path × Nat) := none
+  tape : InputTape := {}
+
+private def ForkHistory.advance (h : ForkHistory) (n : Nat) : ForkHistory :=
+  {h with moves := push h.moves .advance n}
+
+private def ForkHistory.record (menu : Cursor) (s : State) (h : ForkHistory) (a : Action) : ForkHistory := Id.run do
+  let moves := push h.moves a
+  if a matches .enter _ then return {moves}
+  if let some pos := s.cursor then
+    if let .choose i := a then
+      if pos == menu then return {moves,origin := some (⟨s,h.moves⟩,i)}
+    if h.origin.isSome && (a matches .choose _ | .answer _) then
+      return {h with moves,tape := h.tape.insert pos ((h.tape[pos]?.getD #[]).push a)}
+  return {h with moves}
+
 /-- Find the actual menu state in the legal prefix and record every external input
 between that occurrence and the current branch. Re-entering clears both. -/
 def forkSetup (p : Program) (menu : Cursor) (cert : Certificate) : Option (Path × InputTape) := do
-  let mut path : Path := {state := {names := cert.names}}
-  let mut start := none
-  let mut tape : InputTape := {}
-  for a in cert.history do
-    let s := path.state
-    if a matches .enter _ then start := none
-    if s.cursor == some menu && (a matches .choose _) then
-      start := some path
-      tape := {}
-    else if start.isSome && ((a matches .choose _) || (a matches .answer _)) then
-      let pos ← s.cursor
-      tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
-    path ← path.step p a
-  return (← start,tape)
+  let (_,fork) ← PackedReplay.scan p (ForkHistory.record menu) ForkHistory.advance
+    {names := cert.names} {} cert.history
+  return ((← fork.origin).1,fork.tape)
 
 def choiceProof (p : Program) (choices : Array Observation) (chosen current : Observation)
     (cert : Certificate) (skipped : Bool) (excluded : Array (Array Observation) := #[]) : Bool := Id.run do
   let some (.choose index) := chosen.action | return false
   let menu := chosen.cursor
-  unless cert.actions.length == 1 && current.branch.isSome && checkCertificate p [current] cert do return false
-  let some (_,mem) := withHistory p {names := cert.names} {} cert.history | return false
-  unless allowsHistory excluded mem do return false
+  let [a] := cert.actions | return false
+  unless current.branch.isSome && validProfile p cert.names && Epoch.sameRun.permits [a] do return false
+  let checked := if skipped then
+    (withHistory p {names := cert.names} {} cert.history).map fun (s,m) => (s,m,({} : ForkHistory))
+  else
+    PackedReplay.scan p (fun s (m,h) a => (recordChoice p m s a,ForkHistory.record menu s h a))
+      (fun (m,h) n => (m,h.advance n)) {names := cert.names} ({},{}) cert.history
+  let some (s,mem,fork) := checked | return false
+  unless current.matches s a && transition p s a == some cert.target && allowsHistory excluded mem do return false
   if skipped then return (lastVisit choices mem.current).isNone
   let some (prior,i) := lastVisit choices mem.current | return false
-  unless chosen.matches prior (.choose i) && checkPrior p menu (some index) current cert do return false
-  let some (s,tape) := forkSetup p menu cert | return false
-  unless s.state == prior do return false
+  let some (origin,arm) := fork.origin | return false
+  unless chosen.matches prior (.choose i) && arm == index && origin.state == prior do return false
   let some (.menu _ opts) := (p.fetch menu).map Instr.op | return false
   return (Array.range opts.size).any fun other =>
-    checkFork p menu index other current s.state tape 100000
+    checkFork p menu index other current origin.state fork.tape 100000
 
 def historyAnchors (p : Program) (c : Catalog) (n : Guide.Node) :
     R (Array Observation × Array Observation) := do
