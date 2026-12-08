@@ -10,6 +10,7 @@ def main (args : List String) : IO Unit :=
     Clannad.Verify.kappeiSkippedTest
   | ["--hidden-test"] => Clannad.Verify.testHidden
   | ["--light-test"] => IO.ofExcept (Clannad.Verify.hiddenLightTest Clannad.Generated.program)
+  | ["--successor-test"] => do Clannad.Verify.successorTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--school-test"] => do Clannad.Verify.savedSchoolTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--after-test"] => discard (Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--test"] => do
@@ -18,7 +19,9 @@ def main (args : List String) : IO Unit :=
     Clannad.Verify.endingCardTests
     Clannad.Verify.kappeiSkippedTest
     Clannad.Verify.testHidden
-    Clannad.Verify.savedSchoolTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
+    let entered ← Clannad.Verify.unlockAfterStory Clannad.Generated.program
+    Clannad.Verify.savedSchoolTest entered
+    Clannad.Verify.successorTest entered
   | [] => Clannad.Verify.verifyAll false none
   | ["--strict-gaps"] => Clannad.Verify.verifyAll true none
   | ["--json",file] | ["export-json",file] => Clannad.Verify.verifyAll false (some file)

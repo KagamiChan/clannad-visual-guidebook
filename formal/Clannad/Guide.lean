@@ -114,6 +114,7 @@ structure Subgraph where
   deriving FromJson, Repr, Inhabited
 
 structure Section where
+  scope : Option ScriptGuard := none
   sectionId : String
   route : String
   sourcePages : Array Nat

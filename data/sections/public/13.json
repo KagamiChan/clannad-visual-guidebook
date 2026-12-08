@@ -591,8 +591,8 @@
       "routeBadges": [],
       "asideNoteIds": [],
       "conditionRef": {
-        "sectionId": "kotomi/40",
-        "nodeId": "p40_box_13_0"
+        "sectionId": "public/13",
+        "nodeId": "p14_box_8_0"
       },
       "scriptPoints": [
         {
@@ -1059,6 +1059,20 @@
             "line": 133,
             "taken": false
           }
+        },
+        {
+          "scene": "seen0421.ss",
+          "line": 87,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 87,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen2421.ss",
+            "line": 33,
+            "taken": true
+          }
         }
       ]
     },
@@ -1128,6 +1142,21 @@
             "taken": false
           },
           "branch": false
+        },
+        {
+          "scene": "seen0421.ss",
+          "line": 87,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 87,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen2421.ss",
+            "line": 33,
+            "taken": true
+          },
+          "branch": false
         }
       ]
     },
@@ -1159,6 +1188,21 @@
             "scene": "seen0421.ss",
             "line": 133,
             "taken": false
+          },
+          "branch": true
+        },
+        {
+          "scene": "seen0421.ss",
+          "line": 87,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 87,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen2421.ss",
+            "line": 33,
+            "taken": true
           },
           "branch": true
         }
@@ -2113,6 +2157,12 @@
       "source": "direct"
     },
     {
+      "id": "p13_box_13_3-p13_box_19_0",
+      "source": "restored",
+      "from": "p13_box_13_3",
+      "to": "p13_box_19_0"
+    },
+    {
       "id": "p13_box_15_1-p14_box_10_1",
       "from": "p13_box_15_1",
       "to": "p14_box_10_1",
@@ -2255,5 +2305,10 @@
   "dateMilestones": [
     "p13_box_0_0",
     "p13_box_20_0"
-  ]
+  ],
+  "scope": {
+    "scene": "seen0421.ss",
+    "line": 133,
+    "taken": false
+  }
 }
