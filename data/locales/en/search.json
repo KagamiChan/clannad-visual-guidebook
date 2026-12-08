@@ -6672,7 +6672,7 @@
       "text": "25th: How to handle Tomoyo’s attack",
       "sectionTitle": "April 25th~April 29th",
       "routeLabel": "Gunfight Game / Amateur Baseball",
-      "haystack": "25th: how to handle tomoyo’s attack april 25th~april 29th gunfight game / amateur baseball condition pull the trigger 扣下了扳机 warn her 提出了忠告"
+      "haystack": "25th: how to handle tomoyo’s attack april 25th~april 29th gunfight game / amateur baseball condition pull the trigger 扣下了扳机 warn her 提出了忠告 tomoyo did not take part in the gunfight"
     },
     {
       "sectionId": "gunfight/59",
@@ -6681,6 +6681,14 @@
       "sectionTitle": "April 25th~April 29th",
       "routeLabel": "Gunfight Game / Amateur Baseball",
       "haystack": "pull the trigger april 25th~april 29th gunfight game / amateur baseball branch not triggered 扣下了扳机 warn her 提出了忠告"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_6_2",
+      "text": "Tomoyo did not take part in the gunfight",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "tomoyo did not take part in the gunfight april 25th~april 29th gunfight game / amateur baseball branch"
     },
     {
       "sectionId": "gunfight/59",
@@ -7005,10 +7013,42 @@
     {
       "sectionId": "gunfight/59",
       "nodeId": "p61_box_17_3",
-      "text": "Game called off (Sandlot Baseball BAD ENDING)",
+      "text": "Game called off (Sandlot Baseball BAD ENDING 1)",
       "sectionTitle": "April 25th~April 29th",
       "routeLabel": "Gunfight Game / Amateur Baseball",
-      "haystack": "game called off (sandlot baseball bad ending) april 25th~april 29th gunfight game / amateur baseball condition"
+      "haystack": "game called off (sandlot baseball bad ending 1) april 25th~april 29th gunfight game / amateur baseball condition"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_box_17_4",
+      "text": "Game called off (Sandlot Baseball BAD ENDING 2)",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "game called off (sandlot baseball bad ending 2) april 25th~april 29th gunfight game / amateur baseball condition"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_box_17_5",
+      "text": "April 15: A girl in the courtyard at noon",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "april 15: a girl in the courtyard at noon april 25th~april 29th gunfight game / amateur baseball condition go down to the courtyard do nothing"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_box_17_6",
+      "text": "Go down to the courtyard",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "go down to the courtyard april 25th~april 29th gunfight game / amateur baseball branch do nothing"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_box_17_7",
+      "text": "Do nothing",
+      "sectionTitle": "April 25th~April 29th",
+      "routeLabel": "Gunfight Game / Amateur Baseball",
+      "haystack": "do nothing april 25th~april 29th gunfight game / amateur baseball branch go down to the courtyard"
     },
     {
       "sectionId": "kappei/37",

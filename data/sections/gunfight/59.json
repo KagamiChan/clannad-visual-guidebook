@@ -46,7 +46,13 @@
       "conditionRef": {
         "sectionId": "public/5",
         "nodeId": "p5_box_7_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480
+        }
+      ]
     },
     {
       "id": "p59_box_2_0",
@@ -64,7 +70,20 @@
       "choiceRef": {
         "sectionId": "public/5",
         "nodeId": "p5_box_8_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "branch": true,
+          "predicate": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p59_box_2_1",
@@ -88,7 +107,21 @@
       "choiceRef": {
         "sectionId": "public/5",
         "nodeId": "p5_box_8_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "branch": false,
+          "predicate": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p59_box_3_0",
@@ -106,7 +139,20 @@
       "conditionRef": {
         "sectionId": "public/15",
         "nodeId": "p15_box_7_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p59_box_4_0",
@@ -130,7 +176,22 @@
       "choiceRef": {
         "sectionId": "public/15",
         "nodeId": "p15_box_8_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          },
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p59_box_4_1",
@@ -148,7 +209,21 @@
       "choiceRef": {
         "sectionId": "public/15",
         "nodeId": "p15_box_8_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          },
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p59_box_5_0",
@@ -407,7 +482,13 @@
       "conditionRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_9_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 1969
+        }
+      ]
     },
     {
       "id": "p59_box_14_0",
@@ -425,7 +506,14 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_10_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 1969,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p59_box_14_2",
@@ -443,7 +531,14 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_10_2"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 1969,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p59_box_14_1",
@@ -461,7 +556,14 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_10_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 1969,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p59_box_15_0",
@@ -475,7 +577,13 @@
       },
       "page": 59,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 2161
+        }
+      ]
     },
     {
       "id": "p59_box_15_1",
@@ -489,7 +597,14 @@
       },
       "page": 59,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 2218,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p59_box_16_0",
@@ -503,7 +618,13 @@
       },
       "page": 59,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 10
+        }
+      ]
     },
     {
       "id": "p60_box_0_0",
@@ -584,7 +705,13 @@
       "conditionRef": {
         "sectionId": "public/18",
         "nodeId": "p20_box_2_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 490
+        }
+      ]
     },
     {
       "id": "p60_box_4_1",
@@ -602,7 +729,14 @@
       "choiceRef": {
         "sectionId": "public/18",
         "nodeId": "p20_box_3_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 490,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p60_box_4_0",
@@ -620,7 +754,15 @@
       "choiceRef": {
         "sectionId": "public/18",
         "nodeId": "p20_box_3_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 490,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p60_box_5_0",
@@ -638,7 +780,29 @@
       "conditionRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_5_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "scope": {
+            "scene": "seen0426.ss",
+            "line": 515,
+            "taken": true,
+            "conjunct": 2
+          }
+        },
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "scope": {
+            "scene": "seen0426.ss",
+            "line": 515,
+            "conjunct": 2,
+            "taken": false
+          }
+        }
+      ]
     },
     {
       "id": "p60_box_6_1",
@@ -662,7 +826,54 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_6_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "branch": false,
+          "scope": {
+            "scene": "seen0426.ss",
+            "line": 515,
+            "taken": true,
+            "conjunct": 2
+          },
+          "predicate": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "p60_box_6_2",
+      "kind": "selection",
+      "textId": "node.p60_box_6_2.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 60,
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "branch": false,
+          "conjunct": 2
+        }
+      ]
     },
     {
       "id": "p60_box_6_0",
@@ -680,7 +891,26 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_6_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "branch": true,
+          "scope": {
+            "scene": "seen0426.ss",
+            "line": 515,
+            "taken": true,
+            "conjunct": 2
+          },
+          "predicate": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p60_box_7_0",
@@ -698,7 +928,25 @@
       "conditionRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p59_box_15_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          },
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "conjunct": 1
+        }
+      ]
     },
     {
       "id": "p60_box_8_0",
@@ -712,7 +960,26 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          },
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "conjunct": 1,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p60_box_8_1",
@@ -726,7 +993,26 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          },
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "conjunct": 1,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p60_box_10_0",
@@ -841,7 +1127,13 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 862
+        }
+      ]
     },
     {
       "id": "p60_box_12_0",
@@ -855,7 +1147,13 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 10
+        }
+      ]
     },
     {
       "id": "p61_box_0_0",
@@ -894,7 +1192,13 @@
       "conditionRef": {
         "sectionId": "public/7",
         "nodeId": "p7_box_19_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 590
+        }
+      ]
     },
     {
       "id": "p61_box_2_1",
@@ -918,7 +1222,15 @@
       "choiceRef": {
         "sectionId": "public/7",
         "nodeId": "p7_box_20_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 590,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p61_box_2_0",
@@ -936,7 +1248,14 @@
       "choiceRef": {
         "sectionId": "public/7",
         "nodeId": "p7_box_20_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 590,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p61_box_3_0",
@@ -1038,7 +1357,13 @@
       "conditionRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_12_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 991
+        }
+      ]
     },
     {
       "id": "p61_box_8_0",
@@ -1056,7 +1381,14 @@
       "choiceRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_13_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 991,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p61_box_8_1",
@@ -1080,7 +1412,15 @@
       "choiceRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_13_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 991,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p61_box_9_0",
@@ -1161,7 +1501,13 @@
       "conditionRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_5_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 674
+        }
+      ]
     },
     {
       "id": "p61_box_14_0",
@@ -1179,7 +1525,14 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_6_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 674,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p61_box_14_1",
@@ -1203,7 +1556,15 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_6_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 674,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p61_box_15_0",
@@ -1221,7 +1582,18 @@
       "conditionRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_9_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p61_box_15_1",
@@ -1239,7 +1611,18 @@
       "conditionRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_9_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": false
+          }
+        }
+      ]
     },
     {
       "id": "p61_box_16_0",
@@ -1257,7 +1640,19 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_10_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "branch": false,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p61_box_16_1",
@@ -1281,7 +1676,20 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_10_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "branch": true,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": true
+          }
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p61_box_16_2",
@@ -1299,7 +1707,19 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_10_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "branch": false,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": false
+          }
+        }
+      ]
     },
     {
       "id": "p61_box_16_3",
@@ -1323,7 +1743,20 @@
       "choiceRef": {
         "sectionId": "gunfight/59",
         "nodeId": "p61_box_10_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "branch": true,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": false
+          }
+        }
+      ],
+      "includesSkipped": true
     },
     {
       "id": "p61_box_17_0",
@@ -1337,7 +1770,13 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen9999.ss",
+          "line": 1012
+        }
+      ]
     },
     {
       "id": "p61_box_17_1",
@@ -1351,7 +1790,18 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 4835,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 4501,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p61_box_17_2",
@@ -1365,7 +1815,18 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 4835,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 4507,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p61_box_17_3",
@@ -1379,7 +1840,117 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2066,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 2050,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "p61_box_17_4",
+      "kind": "quit",
+      "textId": "node.p61_box_17_4.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 61,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2066,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 2050,
+            "taken": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "p61_box_17_5",
+      "kind": "condition",
+      "textId": "node.p61_box_17_5.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 61,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2050
+        }
+      ],
+      "conditionRef": {
+        "sectionId": "public/2",
+        "nodeId": "p2_box_7_0"
+      }
+    },
+    {
+      "id": "p61_box_17_6",
+      "kind": "selection",
+      "textId": "node.p61_box_17_6.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 61,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/2",
+        "nodeId": "p2_box_8_0"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2050,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "p61_box_17_7",
+      "kind": "selection",
+      "textId": "node.p61_box_17_7.text",
+      "anchors": [],
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "page": 61,
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/2",
+        "nodeId": "p2_box_8_1"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2050,
+          "branch": true
+        }
+      ]
     }
   ],
   "edges": [
@@ -1907,24 +2478,39 @@
       "id": "p61_box_16_0-p61_box_17_0",
       "from": "p61_box_16_0",
       "to": "p61_box_17_0",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 5128,
+        "serial": "90370"
+      }
     },
     {
       "id": "p61_box_16_1-p61_box_17_1",
       "from": "p61_box_16_1",
       "to": "p61_box_17_1",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 4504,
+        "serial": "88070"
+      }
     },
     {
       "id": "p61_box_16_2-p61_box_17_2",
       "from": "p61_box_16_2",
       "to": "p61_box_17_2",
-      "source": "direct"
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 4510,
+        "serial": "88090"
+      }
     },
     {
-      "id": "p61_box_16_3-p61_box_17_3",
+      "id": "p61_box_16_3-p61_box_17_5",
       "from": "p61_box_16_3",
-      "to": "p61_box_17_3",
+      "to": "p61_box_17_5",
       "source": "direct"
     },
     {
@@ -1962,6 +2548,52 @@
       "from": "p61_box_10_1",
       "to": "p61_box_12_0",
       "source": "direct"
+    },
+    {
+      "id": "p61_box_17_5-p61_box_17_6",
+      "from": "p61_box_17_5",
+      "to": "p61_box_17_6",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_17_5-p61_box_17_7",
+      "from": "p61_box_17_5",
+      "to": "p61_box_17_7",
+      "source": "direct"
+    },
+    {
+      "id": "p61_box_17_6-p61_box_17_4",
+      "from": "p61_box_17_6",
+      "to": "p61_box_17_4",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 2054,
+        "serial": "79730"
+      }
+    },
+    {
+      "id": "p61_box_17_7-p61_box_17_3",
+      "from": "p61_box_17_7",
+      "to": "p61_box_17_3",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 2051,
+        "serial": "79710"
+      }
+    },
+    {
+      "id": "p60_box_5_0-p60_box_6_2",
+      "from": "p60_box_5_0",
+      "to": "p60_box_6_2",
+      "source": "direct"
+    },
+    {
+      "id": "p60_box_6_2-p60_box_10_2",
+      "from": "p60_box_6_2",
+      "to": "p60_box_10_2",
+      "source": "direct"
     }
   ],
   "subgraphs": [],
@@ -1972,5 +2604,10 @@
     "p60_box_11_0",
     "p61_box_0_0",
     "p61_box_12_0"
-  ]
+  ],
+  "scope": {
+    "scene": "seen0425.ss",
+    "line": 27,
+    "taken": false
+  }
 }
