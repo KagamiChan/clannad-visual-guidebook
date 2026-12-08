@@ -22,6 +22,14 @@ def replayPrior (p : Program) (menu : Cursor) (s : State) (old : Option Nat) :
     let t ← transition p s a
     replayPrior p menu t (priorUpdate menu s old a) rest
 
+private def replayPriorPacked (p : Program) (menu : Cursor) :=
+  PackedReplay.track p (fun _ _ room => room) (priorUpdate menu)
+
+@[csimp] theorem replayPrior_eq_packed : replayPrior = replayPriorPacked := by
+  funext p menu s m xs
+  exact (PackedReplay.track_eq (replayPrior p menu) (fun _ _ => rfl) (fun _ _ _ _ => rfl)
+    (fun _ _ _ => Nat.le_refl _) (fun _ _ _ _ _ => rfl) s m xs).symm
+
 theorem replayPrior_sound (ok : replayPrior p menu s old as = some (t,last)) :
     ChoiceHistory p menu s old t last := by
   induction as generalizing s old with

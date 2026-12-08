@@ -31,6 +31,49 @@ def closed (p : Program) (menu writer : Cursor) :=
   p.sceneList.all fun sc => (List.range (ReadFlow.limit sc.stream)).all fun pc =>
     (sc.stream.fetch pc).all fun i => closedAt menu writer ⟨sc.id,pc⟩ i.op
 
+private def packedClosed (m w : Cursor) (scene base n : Nat) : Bool :=
+  !(scene == w.scene && m.scene != w.scene && m.pc < w.pc &&
+    base ≤ m.pc && m.pc < base+n)
+
+private theorem narration_closedAt (m w : Cursor) (scene pc : Nat) (serial) :
+    closedAt m w ⟨scene,pc⟩ (.nar serial) = true ↔
+    ¬ (scene = w.scene ∧ m.scene ≠ w.scene ∧ m.pc < w.pc ∧ pc = m.pc) := by
+  obtain ⟨ms,mp⟩ := m
+  obtain ⟨ws,wp⟩ := w
+  by_cases s : scene = ws <;> by_cases t : scene = ms <;> by_cases e : pc = mp <;>
+    simp_all [closedAt, outside, Cursor.mk.injEq] <;> omega
+
+private theorem packedClosed_iff (m w : Cursor) (scene base n _lines serials : Nat) :
+    packedClosed m w scene base n = true ↔ ∀ j < n,
+      closedAt m w ⟨scene,base+j⟩ (.nar (some ((serials >>> (32*j)) % 2^32))) = true := by
+  rw [packedClosed, Bool.not_eq_true', Bool.eq_false_iff]
+  simp only [ne_eq, Bool.and_eq_true,
+    beq_iff_eq, bne_iff_ne, decide_eq_true_eq, narration_closedAt]
+  constructor
+  · rintro h j hj ⟨hs,hm,hw,eqn⟩
+    exact h ⟨⟨⟨⟨hs,hm⟩,hw⟩,by omega⟩,by omega⟩
+  · rintro h ⟨⟨⟨⟨hs,hm⟩,hw⟩,hb⟩,he⟩
+    exact h (m.pc-base) (by omega) ⟨hs,hm,hw,by omega⟩
+
+def closedCode (p : Program) (m w : Cursor) : Bool :=
+  p.sceneList.all fun sc => ReadFlow.allCode
+    (fun pc i => closedAt m w ⟨sc.id,pc⟩ i.op) (packedClosed m w sc.id)
+    sc.stream 0 (ReadFlow.limit sc.stream)
+
+@[csimp] theorem closed_eq_closedCode : closed = closedCode := by
+  funext p m w
+  apply Bool.eq_iff_iff.mpr
+  simp only [closed, closedCode, List.all_eq_true, List.mem_range]
+  apply forall_congr'
+  intro sc
+  apply forall_congr'
+  intro _
+  rw [ReadFlow.allCode_iff (packedClosed_iff m w sc.id)]
+  simp only [Nat.zero_add]
+  apply forall_congr'
+  intro pc
+  cases h : sc.stream.fetch pc <;> simp
+
 private theorem checkedAt (h : closed p menu writer = true) (f : p.fetch c = some i) :
     closedAt menu writer c i.op = true := by
   unfold Program.fetch at f

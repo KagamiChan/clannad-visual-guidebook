@@ -71,6 +71,23 @@ def withHistory (p : Program) (s : State) (mem : Choices) : List Action → Opti
   | [] => some (s,mem)
   | a::rest => do withHistory p (← transition p s a) (recordChoice p mem s a) rest
 
+private def withHistoryPacked (p : Program) :=
+  PackedReplay.track p (fun _ _ room => room) (fun s m a => recordChoice p m s a)
+
+private theorem recordChoice_narration {s : State} (h : i < p.narrationRoom pos) :
+    recordChoice p m (s.afterNarrations pos i) .advance = m := by
+  obtain ⟨line,serial,ins⟩ := PackedReplay.fetch p h
+  simp [recordChoice,State.afterNarrations,schoolTransfer,PackedReplay.offset] at ins ⊢
+  simp [ins]
+
+@[csimp] theorem withHistory_eq_packed : withHistory = withHistoryPacked := by
+  funext p s m xs
+  apply Eq.symm
+  apply PackedReplay.track_eq (withHistory p) (fun _ _ => rfl) (fun _ _ _ _ => rfl)
+    (fun _ _ _ => Nat.le_refl _)
+  intro s m pos i h
+  exact recordChoice_narration h
+
 inductive Recorded (p : Program) : State → Choices → State → Choices → Prop where
   | nil : Recorded p s m s m
   | cons : transition p s a = some u → Recorded p u (recordChoice p m s a) t last → Recorded p s m t last
@@ -99,6 +116,49 @@ def nextMapped (p : Program) (idx : CardIndex) (dst : String) (s : State) (mem :
   | a::b::rest => do
     guard ((layers idx s a mem).isEmpty)
     nextMapped p idx dst (← transition p s a) (recordChoice p mem s a) (b::rest)
+
+private def unmappedRoom (idx : CardIndex) (pos : Cursor) : Nat → Nat
+  | 0 => 0
+  | n+1 => if idx[pos]?.isSome then 0 else unmappedRoom idx (PackedReplay.offset pos 1) n + 1
+
+private theorem unmappedRoom_clear (h : i < unmappedRoom idx pos n) :
+    i < n ∧ idx[PackedReplay.offset pos i]? = none := by
+  induction n generalizing pos i with
+  | zero => contradiction
+  | succ n ih =>
+    cases entry : idx[pos]? with
+    | some => simp [unmappedRoom,entry] at h
+    | none =>
+      simp only [unmappedRoom,entry,Option.isSome_none,Bool.false_eq_true,↓reduceIte] at h
+      cases i with
+      | zero => simpa [PackedReplay.offset] using entry
+      | succ i =>
+        obtain ⟨bound,miss⟩ := ih (Nat.lt_of_succ_lt_succ h)
+        exact ⟨by omega,by simpa [PackedReplay.offset,Nat.add_assoc,Nat.add_comm 1] using miss⟩
+
+private def nextMappedPacked (p : Program) (idx : CardIndex) (dst : String) :=
+  PackedReplay.run p true (fun pos _ room => unmappedRoom idx pos room)
+    (fun s m a => do
+      guard (layers idx s a m).isEmpty
+      return (← transition p s a,recordChoice p m s a))
+    (fun _ _ => none) (fun s m a =>
+      if (layers idx s a m).head? == some [dst] then transition p s a else none)
+
+@[csimp] theorem nextMapped_eq_packed : nextMapped = nextMappedPacked := by
+  funext p idx dst s m xs
+  apply Eq.symm
+  apply PackedReplay.run_eq (nextMapped p idx dst) (fun _ _ => rfl) (fun _ _ _ => rfl)
+  · intro s m a b rest
+    cases ls : layers idx s a m <;> cases st : transition p s a <;> simp [nextMapped,ls,st,guard] <;> rfl
+  · intro s m pos i h tail terminal
+    obtain ⟨room,miss⟩ := unmappedRoom_clear h
+    have noLayers : layers idx (s.afterNarrations pos i) .advance m = [] := by
+      change idx[(⟨pos.scene,pos.pc+i⟩ : Cursor)]? = none at miss
+      simp [layers,State.afterNarrations,miss,Id.run]
+    cases tail with
+    | nil => exact (terminal rfl rfl).elim
+    | cons b rest =>
+      simp only [nextMapped.eq_3,noLayers,PackedReplay.advance p s room,recordChoice_narration room]; rfl
 
 theorem nextMapped_sound (h : nextMapped p idx dst s mem acts = some t) : NextMapped p idx dst s mem t := by
   induction acts generalizing s mem with

@@ -149,6 +149,62 @@ theorem below_limit {code : Code} (hit : code.fetch pc = some i) : pc < limit co
     · have h := ih hit
       simp only [limit]; omega
 
+/-- Visit the portion of a subtree selected by its ancestors. A branch split
+can truncate its left child or leave a gap before the right child. -/
+def allCode (point : Nat → Instr → Bool) (packed : Nat → Nat → Bool) :
+    Code → Nat → Nat → Bool
+  | .flat rows, base, cap =>
+    (List.range (min rows.size cap)).all fun j => (rows[j]?).all (point (base+j))
+  | .narration count .., base, cap => packed base (min count cap)
+  | .branch split l r, base, cap =>
+    allCode point packed l base (min split cap) &&
+    allCode point packed r (base+split) (cap-split)
+
+theorem allCode_iff {point packed}
+    (block : ∀ base n lines serials, packed base n = true ↔
+      ∀ j < n, point (base+j) ⟨(lines >>> (32*j)) % 2^32,
+        .nar (some ((serials >>> (32*j)) % 2^32))⟩ = true)
+    (code : Code) (base cap : Nat) :
+    allCode point packed code base cap = true ↔
+      ∀ j < cap, ∀ i, code.fetch j = some i → point (base+j) i = true := by
+  induction code generalizing base cap with
+  | flat rows =>
+    simp only [allCode, List.all_eq_true, List.mem_range, Code.fetch]
+    constructor
+    · intro h j hj i hit
+      have hr := (Array.getElem?_eq_some_iff.mp hit).1
+      simpa [hit] using h j (Nat.lt_min.mpr ⟨hr,hj⟩)
+    · intro h j hj
+      cases hit : rows[j]? with
+      | none => rfl
+      | some i => exact h j (Nat.lt_min.mp hj).2 i hit
+  | narration n lines serials =>
+    rw [allCode, block _ _ lines serials]
+    simp only [Code.fetch]
+    constructor
+    · intro h j hj i hit
+      split at hit <;> cases hit
+      exact h j (by omega)
+    · intro h j hj
+      have hn : j < n := by omega
+      exact h j (by omega) _ (if_pos hn)
+  | branch split l r hl hr =>
+    simp only [allCode, Bool.and_eq_true, hl, hr, Code.fetch]
+    constructor
+    · rintro ⟨left,right⟩ j hj i hit
+      split at hit
+      · exact left j (by omega) i hit
+      · simpa only [show base+split+(j-split) = base+j by omega] using
+          right (j-split) (by omega) i hit
+    · intro h
+      constructor
+      · intro j hj i hit
+        exact h j (by omega) i (by simpa [show j < split by omega] using hit)
+      · intro j hj i hit
+        have eqn := h (split+j) (by omega) i (by
+          simpa [show ¬ split+j < split by omega, show split+j-split = j by omega] using hit)
+        simpa only [Nat.add_assoc] using eqn
+
 def bounded (a b : Summary) := (!a.hazard || b.hazard) && (!a.returns || b.returns)
 
 theorem bounded_sound (h : bounded a b = true) : within a b := by
@@ -181,6 +237,174 @@ theorem closedCheck_sound {p obs k x y tab} (h : closedCheck p obs k x y tab = t
       simpa [ins,sid] using bounded_sound (by simpa [ins,sid] using hc :
         bounded (effect tab (flow obs k x y ⟨id,pc⟩ i.op)) (tab ⟨id,pc⟩) = true)
 
+/-- Quiet leaves store one summary and certify that no observer is present.
+Detailed positions take their individual candidates from the graph. -/
+inductive CodeSummary (obs : Observers) (scene : Nat) : Nat → Type where
+  | detail : CodeSummary obs scene base
+  | quiet (n : Nat) (row : Summary)
+      (free : ∀ i < n, obs[Cursor.mk scene (base+i)]? = none) : CodeSummary obs scene base
+  | branch (split : Nat) (left : CodeSummary obs scene base)
+      (right : CodeSummary obs scene (base+split)) : CodeSummary obs scene base
+
+/-- A candidate applies to the entire requested interval only if one quiet
+leaf contains it. This also handles repeated scene IDs with different trees. -/
+def CodeSummary.cover : CodeSummary obs sc base → Nat → Nat → Option Summary
+  | .detail, _, _ => none
+  | .quiet n row _, pc, len => if pc+len ≤ n then some row else none
+  | .branch split l r, pc, len =>
+    if pc < split then
+      if pc+len ≤ split then l.cover pc len else none
+    else r.cover (pc-split) len
+
+private theorem CodeSummary.cover_spec {tree : CodeSummary obs sc base}
+    (h : tree.cover pc len = some row) (hj : j < len) :
+    tree.cover (pc+j) 1 = some row ∧ obs[Cursor.mk sc (base+(pc+j))]? = none := by
+  induction tree generalizing pc with
+  | detail => contradiction
+  | quiet n s free =>
+    simp only [cover] at h ⊢
+    split at h <;> cases h
+    exact ⟨if_pos (by omega),free _ (by omega)⟩
+  | branch split l r hl hr =>
+    simp only [cover] at h ⊢
+    split at h
+    · split at h <;> try contradiction
+      simpa [show pc+j < split by omega, show pc+j+1 ≤ split by omega] using hl h
+    · have ih := hr h
+      simpa [show ¬pc+j < split by omega, show pc+j-split = pc-split+j by omega,
+        Nat.add_assoc, show split+(pc-split+j) = pc+j by omega] using ih
+
+/-- The sparse observer positions travel down only the appropriate branches.
+The proof argument accounts for every hash-map hit inside the clipped window. -/
+private def codeSummaries (obs : Observers) (sc : Nat) (src : Cursor → Summary) :
+    (code : Code) → (base cap : Nat) → (sites : List Nat) →
+    (∀ i < cap, obs[Cursor.mk sc (base+i)]? ≠ none → base+i ∈ sites) → CodeSummary obs sc base
+  | .flat _, _, _, _, _ => .detail
+  | .narration n .., base, cap, sites, covers =>
+    let len := min n cap
+    if h : sites.any (fun pc => base ≤ pc && pc < base+len) then .detail
+    else .quiet len (src ⟨sc,base⟩) (by
+      intro j hj
+      apply Classical.byContradiction
+      intro hit
+      apply h
+      apply List.any_eq_true.mpr
+      exact ⟨base+j,covers j (by omega) hit,by simp [show j < len from hj]⟩)
+  | .branch split l r, base, cap, sites, covers =>
+    .branch split
+      (codeSummaries obs sc src l base (min split cap) (sites.filter (· < base+split)) (by
+        intro i hi hit
+        exact List.mem_filter.mpr ⟨covers i (by omega) hit,by simp; omega⟩))
+      (codeSummaries obs sc src r (base+split) (cap-split) (sites.filter (base+split ≤ ·)) (by
+        intro i hi hit
+        have mem := covers (split+i) (by omega) (by simpa only [Nat.add_assoc] using hit)
+        exact List.mem_filter.mpr ⟨by simpa only [Nat.add_assoc] using mem,by simp⟩))
+
+structure SummaryTable (obs : Observers) where
+  source : Cursor → Summary
+  scene : (id : Nat) → CodeSummary obs id 0
+
+def summaryTable (p : Program) (obs : Observers) (src : Cursor → Summary) : SummaryTable obs :=
+  let keys := obs.keys
+  let trees := p.sceneList.foldr (init := (∅ : Std.DHashMap Nat (fun id => CodeSummary obs id 0)))
+    fun sc acc =>
+      let sites := (keys.filter (·.scene == sc.id)).map (·.pc)
+      acc.insert sc.id (codeSummaries obs sc.id src sc.stream 0 (limit sc.stream) sites (by
+        intro i _ hit
+        have mem : Cursor.mk sc.id i ∈ obs := by
+          apply Classical.byContradiction
+          intro absent
+          exact hit (by simpa using Std.HashMap.getElem?_eq_none absent)
+        exact List.mem_map.mpr ⟨⟨sc.id,i⟩,List.mem_filter.mpr
+          ⟨Std.HashMap.mem_keys.mpr mem,by simp⟩,by simp⟩))
+  ⟨src,fun id => (trees.get? id).getD .detail⟩
+
+def tabOf (ctab : SummaryTable obs) (c : Cursor) : Summary :=
+  match (ctab.scene c.scene).cover c.pc 1 with
+  | some s => s
+  | none => ctab.source c
+
+theorem bounded_refl (s : Summary) : bounded s s = true := by
+  simp [bounded]
+
+private theorem quiet_narration {ctab : SummaryTable obs}
+    (h : (ctab.scene sc).cover base n = some row) (hj : j < n) :
+    flow obs k x y ⟨sc,base+j⟩ (.nar serial) = .go ⟨sc,base+j+1⟩ ∧
+    tabOf ctab ⟨sc,base+j⟩ = row := by
+  obtain ⟨one,free⟩ := CodeSummary.cover_spec h hj
+  simp only [Nat.zero_add] at free
+  constructor
+  · unfold flow
+    dsimp only
+    rw [free]
+    rfl
+  · simp [tabOf,one]
+
+private def checkAt (ctab : SummaryTable obs) (k : Slot) (x y : Int) (pos : Cursor) (op : Op) :=
+  bounded (effect (tabOf ctab) (flow obs k x y pos op)) (tabOf ctab pos)
+
+private def checkPacked (ctab : SummaryTable obs) (k : Slot) (x y : Int) (sc base : Nat) :
+    Nat → Bool
+  | 0 => true
+  | len+1 =>
+    match (ctab.scene sc).cover base (len+1) with
+    | some row => bounded (tabOf ctab ⟨sc,base+len+1⟩) row
+    | none => (List.range (len+1)).all fun j => checkAt ctab k x y ⟨sc,base+j⟩ (.nar none)
+
+private theorem checkPacked_iff (ctab : SummaryTable obs) (k : Slot) (x y : Int)
+    (sc base n _lines serials : Nat) :
+    checkPacked ctab k x y sc base n = true ↔ ∀ j < n,
+      checkAt ctab k x y ⟨sc,base+j⟩ (.nar (some ((serials >>> (32*j)) % 2^32))) = true := by
+  cases n with
+  | zero => simp [checkPacked]
+  | succ len =>
+    cases h : (ctab.scene sc).cover base (len+1) with
+    | none =>
+      simp only [checkPacked,h,List.all_eq_true,List.mem_range]
+      rfl
+    | some row =>
+      simp only [checkPacked,h]
+      have step (j : Nat) (hj : j < len+1) (serial : Option Nat) :
+          checkAt ctab k x y ⟨sc,base+j⟩ (.nar serial) =
+            bounded (tabOf ctab ⟨sc,base+j+1⟩) row := by
+        obtain ⟨f,t⟩ := quiet_narration (k := k) (x := x) (y := y) (serial := serial) h hj
+        simp only [checkAt,f,effect,t]
+      constructor
+      · intro exit j hj
+        rw [step j hj]
+        by_cases last : j = len
+        · simpa only [last] using exit
+        · have interior := (quiet_narration (k := k) (x := x) (y := y) (serial := none)
+              h (show j+1 < len+1 by omega)).2
+          rw [Nat.add_assoc,interior,bounded_refl]
+      · intro all
+        simpa only [step len (Nat.lt_succ_self len)] using all len (Nat.lt_succ_self len)
+
+def closedCheckCode (p : Program) (obs : Observers) (k : Slot) (x y : Int)
+    (ctab : SummaryTable obs) : Bool :=
+  p.sceneList.all fun sc => allCode
+    (fun pc i => checkAt ctab k x y ⟨sc.id,pc⟩ i.op) (checkPacked ctab k x y sc.id)
+    sc.stream 0 (limit sc.stream)
+
+theorem closedCheckCode_eq (p : Program) (obs : Observers) (k : Slot) (x y : Int)
+    (ctab : SummaryTable obs) :
+    closedCheckCode p obs k x y ctab = closedCheck p obs k x y (tabOf ctab) := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [closedCheckCode,closedCheck,List.all_eq_true,List.mem_range]
+  apply forall_congr'
+  intro sc
+  apply forall_congr'
+  intro _
+  rw [allCode_iff (checkPacked_iff ctab k x y sc.id)]
+  simp only [Nat.zero_add]
+  apply forall_congr'
+  intro pc
+  cases h : sc.stream.fetch pc <;> simp [checkAt]
+
+theorem closedCheckCode_sound {p obs k x y ctab} (h : closedCheckCode p obs k x y ctab = true) :
+    ∀ c, within (effect (tabOf ctab) (programFlow p obs k x y c)) (tabOf ctab c) :=
+  closedCheck_sound ((closedCheckCode_eq ..).symm.trans h)
+
 def safeB (tab : Cursor → Summary) : List Cursor → Bool
   | [] => true
   | c :: stk => !(tab c).hazard && (!(tab c).returns || safeB tab stk)
@@ -209,12 +433,12 @@ def summaries (g : Graph) (obs : Observers) (k : Slot) (x y : Int) : Array Summa
 
 def check (p : Program) (g : Graph) (obs : Observers) (k : Slot) (x y : Int) (stack : List Cursor) :=
   let rows := summaries g obs k x y
-  let tab := fun c => rows[g.vertex c]!
-  k.bank != .g && safeB tab stack && closedCheck p obs k x y tab
+  let ctab := summaryTable p obs (fun c => rows[g.vertex c]!)
+  k.bank != .g && safeB (tabOf ctab) stack && closedCheckCode p obs k x y ctab
 
 theorem check_sound {p g obs k x y stack} (h : check p g obs k x y stack = true) :
     k.bank ≠ .g ∧ ¬ Exposed (programFlow p obs k x y) stack := by
   simp only [check,Bool.and_eq_true,bne_iff_ne] at h
-  exact ⟨h.1.1,no_exposure (closedCheck_sound h.2) (safeB_sound h.1.2)⟩
+  exact ⟨h.1.1,no_exposure (closedCheckCode_sound h.2) (safeB_sound h.1.2)⟩
 
 end Clannad.ReadFlow

@@ -41,6 +41,70 @@ def runInputs (p : Program) (tape : InputTape) (site : Cursor) : Nat → VisitCo
           | none => none
           | some t => runInputs p tape site n next t
 
+private theorem runInputs_span (cur : s.cursor = some pos) (enough : steps ≤ fuel)
+    (clear : steps ≤ PackedReplay.before pos site (p.narrationRoom pos)) :
+    runInputs p tape site fuel counts s =
+      runInputs p tape site (fuel-steps) counts (s.afterNarrations pos steps) := by
+  suffices chain : ∀ i ≤ steps, runInputs p tape site fuel counts s =
+      runInputs p tape site (fuel-i) counts (s.afterNarrations pos i) from chain _ (Nat.le_refl _)
+  intro i hi
+  induction i with
+  | zero => cases s; simp_all [State.afterNarrations]
+  | succ i ih =>
+    apply (ih (by omega)).trans
+    have inside : i < PackedReplay.before pos site (p.narrationRoom pos) := by omega
+    have room := Nat.lt_of_lt_of_le inside PackedReplay.before_le
+    have ne := PackedReplay.before_ne inside
+    obtain ⟨line,serial,ins⟩ := PackedReplay.fetch p room
+    have input : inputAt p tape counts (PackedReplay.offset pos i) = some (.advance,counts) := by
+      simp [inputAt,ins]
+    rw [show fuel-i = (fuel-(i+1))+1 by omega,runInputs]
+    change (match some (PackedReplay.offset pos i) with
+      | none => none
+      | some c => if c == site then _ else _) = _
+    change inputAt p tape counts ⟨pos.scene,pos.pc+i⟩ = _ at input
+    simp only [beq_eq_false_iff_ne.mpr ne,Bool.false_eq_true,↓reduceIte,input,PackedReplay.advance p s room]
+
+private def runInputsPacked (p : Program) (tape : InputTape) (site : Cursor)
+    (fuel : Nat) (counts : VisitCounts) (s : State) : Option State := do
+  let n+1 := fuel | none
+  let pos ← s.cursor
+  if pos == site then return s
+  let steps := min (n+1) (PackedReplay.before pos site (p.narrationRoom pos))
+  if 0 < steps then
+    -- Re-enter the fuel check even when the jump lands exactly on the site.
+    runInputsPacked p tape site (n+1-steps) counts (s.afterNarrations pos steps)
+  else
+    let (a,next) ← inputAt p tape counts pos
+    runInputsPacked p tape site n next (← transition p s a)
+termination_by fuel
+decreasing_by all_goals omega
+
+@[csimp] theorem runInputs_eq_packed : runInputs = runInputsPacked := by
+  funext p tape site fuel counts s
+  induction fuel using Nat.strongRecOn generalizing counts s with
+  | ind fuel ih =>
+    cases fuel with
+    | zero => rw [runInputsPacked] <;> simp [runInputs]
+    | succ n =>
+      rw [runInputsPacked]
+      cases cur : s.cursor with
+      | none => simp [runInputs,cur]
+      | some pos =>
+        simp only [cur,Option.some_bind,Option.pure_def]
+        by_cases same : pos = site
+        · simp [runInputs,cur,same]
+        · let steps := min (n+1) (PackedReplay.before pos site (p.narrationRoom pos))
+          by_cases h : 0 < steps
+          · rw [runInputs_span cur (Nat.min_le_left ..) (Nat.min_le_right ..)]
+            simpa [steps,same,h,Option.bind] using ih (n+1-steps) (by omega) counts (s.afterNarrations pos steps)
+          · rw [runInputs]
+            cases input : inputAt p tape counts pos with
+            | none => simp_all [steps,Option.bind]
+            | some pair =>
+              obtain ⟨a,next⟩ := pair
+              cases st : transition p s a <;> simp_all [steps,Option.bind]
+
 theorem runInputs_sound {p tape site n counts s u} (h : runInputs p tape site n counts s = some u) :
     UnderInputs p tape site counts s u := by
   induction n generalizing counts s with
