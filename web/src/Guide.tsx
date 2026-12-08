@@ -472,7 +472,7 @@ export function Guide({
             className="max-[760px]:h-8 max-[760px]:max-w-[5rem] max-[760px]:px-1.5 max-[760px]:text-[0.74rem] [&_option]:bg-[#fffef8] [&_option]:text-[#233b31]"
             aria-label={m.ui_language({}, { locale: lang })}
             value={pendingLang ?? lang}
-            disabled={!!pendingLang}
+            disabled={!hydrated || !!pendingLang}
             onChange={(e) => changeLang(e.target.value as Lang)}
           >
             {LANGS.map((value) => (
@@ -686,7 +686,11 @@ export function Guide({
                 )}
                 <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   {m.ui_route_highlight({}, { locale: lang })}
-                  <NativeSelect value={filter} onChange={(e) => setFilter(e.target.value)}>
+                  <NativeSelect
+                    value={filter}
+                    disabled={!hydrated}
+                    onChange={(e) => setFilter(e.target.value)}
+                  >
                     <option value="">{m.ui_all({}, { locale: lang })}</option>
                     {routeFilterOptions.map(([key, label]) => (
                       <option key={key} value={key}>
@@ -699,6 +703,7 @@ export function Guide({
                   <NativeSelect
                     aria-label={m.ui_jump_block_aria({}, { locale: lang })}
                     value=""
+                    disabled={!hydrated}
                     onChange={(e) => navigateTo(data.sectionId, e.target.value)}
                   >
                     <option value="">{m.ui_jump_block({}, { locale: lang })}</option>
