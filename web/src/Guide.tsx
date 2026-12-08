@@ -26,6 +26,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { SideSheet } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import type { Section, GraphNode } from './types'
+import { showAdditionalSkipBadge } from './types'
 import { AboutPage } from './about-page'
 import { Chart } from './chart'
 import { CommentBody, OptionEventSection } from './comment-body'
@@ -926,7 +927,7 @@ export function Guide({
                     </button>
                   </div>
                 )}
-                {n?.includesSkipped && (
+                {n && showAdditionalSkipBadge(n) && (
                   <div className="mb-2.5">
                     <Badge variant="untrigger" title={m.ui_includes_skipped({}, { locale: lang })}>
                       <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
