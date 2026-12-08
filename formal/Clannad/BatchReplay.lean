@@ -2,43 +2,6 @@ import Clannad.Replay
 
 namespace Clannad
 
-/-- Number of packed narration instructions that can be advanced at this PC in one leaf. -/
-def Code.narrations : Code → Nat → Nat
-  | .flat _, _ => 0
-  | .narration n .., pc => n-pc
-  | .branch k l r, pc => if pc < k then min (k-pc) (l.narrations pc) else r.narrations (pc-k)
-
-theorem Code.narrations_fetch {code : Code} (h : i < code.narrations pc) :
-    ∃ line serial, code.fetch (pc+i) = some ⟨line,.nar (some serial)⟩ := by
-  induction code generalizing pc with
-  | flat => contradiction
-  | narration n _ _ =>
-    simp only [Code.narrations] at h
-    simp [Code.fetch,show pc+i < n by omega]
-  | branch k l r il ir =>
-    simp only [Code.narrations] at h
-    split at h
-    · simp only [Nat.lt_min] at h
-      simpa [Code.fetch,show pc+i < k by omega] using il h.2
-    · simpa [Code.fetch,show ¬pc+i < k by omega,show pc+i-k = pc-k+i by omega] using ir h
-
-theorem replay_append (p : Program) (s : State) (left right : List Action) :
-    replay p s (left ++ right) = (replay p s left).bind (fun t => replay p t right) := by
-  induction left generalizing s with
-  | nil => rfl
-  | cons a tl ih =>
-    cases e : transition p s a <;> simp [replay,e,ih]
-
-private theorem narration_steps {p : Program} {code : Code} (loc : ∀ pc, p.fetch ⟨sid,pc⟩ = code.fetch pc)
-    (cur : s.cursor = some ⟨sid,pc⟩) (room : n ≤ code.narrations pc) :
-    replay p s (List.replicate n .advance) = some {s with cursor := some ⟨sid,pc+n⟩} := by
-  induction n with
-  | zero => cases s; simp_all [replay]
-  | succ n ih =>
-    rw [List.replicate_succ',replay_append,ih (by omega)]
-    obtain ⟨line,serial,ins⟩ := Code.narrations_fetch (i := n) (pc := pc) (by omega : n < code.narrations pc)
-    simp [replay,transition,loc,ins,execute,Nat.add_assoc]
-
 inductive BatchAction where
   | act (a : Action)
   | narration (n : Nat)
@@ -55,7 +18,7 @@ def localAction (p : Program) (id : Nat) (code : Code) (s : State) (b : BatchAct
   | .act a => execute p s c (← code.fetch c.pc).op a
   | .narration n =>
     guard (n ≤ code.narrations c.pc)
-    return {s with cursor := some {c with pc := c.pc+n}}
+    return s.afterNarrations c n
 
 private theorem localAction_sound {p : Program} {code : Code} {id : Nat}
     (loc : ∀ pc, p.fetch ⟨id,pc⟩ = code.fetch pc) (h : localAction p id code s b = some t) :

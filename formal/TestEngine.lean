@@ -75,6 +75,22 @@ private def sceneIndexTests : Test Unit := do
   expect ((changed.fetch ⟨9001,0⟩).isNone && (changed.fetch ⟨7,0⟩).map Instr.line == some 14)
     "scene replacement rebuilds the index"
 
+private def narrationReplayTests : Test Unit := do
+  let code := Code.branch 3 (.narration 3 0 0) (.branch 1
+    (.flat #[⟨10,.set (g 8) (.lit 7)⟩]) (.narration 3 0 0))
+  let p : Program := ⟨[Scene.mk 42 #[] code],#[⟨1,42,.lit 1⟩],g 0,#[],#[]⟩
+  let start : State := {cursor := some ⟨42,1⟩}
+  let stop : State := {cursor := some ⟨42,5⟩, regs := [(g 8,7)]}
+  let advances := List.replicate 4 Action.advance
+  expect (replay p start advances == some stop) "advance count across a narration leaf and write"
+  expect ((replay p stop (List.replicate 3 .advance)).isNone) "advance past the final leaf"
+  let cert : Certificate := ⟨.steamDefault,[.enter 0,.advance],advances ++ [.interrupt],title p stop⟩
+  let atPC := fun pc => Observation.mk ⟨42,pc⟩ none none none 0
+  expect (checkCertificate p [atPC 2,atPC 4] cert) "ordered observations inside narration leaves"
+  expect (!checkCertificate p [atPC 5] cert) "interrupt counted as an observation"
+  expect ((replay p {start with syscomEnabled := false} [.advance,.interrupt]).isNone)
+    "interrupt in a disabled narration leaf"
+
 private def controlTests : Test Unit := do
   for (off,nar) in [(592,596),(612,616)] do
     let reading ← step (← atSource 9071 off)
@@ -178,6 +194,7 @@ private def guideTests : Test (Nat × Nat) := do
 def main : IO Unit := do
   let (occurrences, physical) ← IO.ofExcept do
     sceneIndexTests
+    narrationReplayTests
     titleTests
     controlTests
     nameTests
