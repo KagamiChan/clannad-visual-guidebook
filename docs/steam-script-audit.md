@@ -119,3 +119,9 @@ The page 39 alternatives `p39_box_14_2/3` and `p39_box_19_2/3` use the canonical
 | April 21, `p13_box_9_0/1` | Both cards use the canonical labels of `seen6421.ss:104` (cafeteria 18026430, window 18026440). The cafeteria card's original “not triggered” badge includes skipping the lunch menu. A checked skipped history reaches `seen0421.ss:276`; explicit cafeteria histories take the basketball-history branch at line 196 and jump at line 243. |
 | April 21, `p13_box_9_1/15_1/17_0/17_1` | Each has checked continuations to the Misae test at `seen0421.ss:495` and to April 22 at `seen0422.ss:12`. On the latter histories, the Yoshino sequence is reached through `seen0421.ss:405–407` or line 590. Line 725 advances the day. |
 | April 22, `p15_box_17_1` | Arm 1 at `seen2422.ss:1395` returns at line 1595. The caller at `seen0422.ss:343` takes the test at line 345 and jumps to the TV sequence at line 407. The route decision at lines 628 and 905 precedes the April 23 date card. |
+
+## Sunohara siblings’ first and repeat clears on page 38
+
+The three histories from `p38_box_5_1`, `p38_box_7_0` and `p38_box_7_1` each reach the credits at `seen7400.ss:15123`. On a first clear, the test at line 15128 enters the award sequence. Line 15129 records the clear, line 15134 adds one light, and line 15136 presents the light. On a repeat clear, the same inputs reach the false arm at line 15128 and bypass the award. Both presentations return to the title at line 15146.
+
+The English, Japanese and Simplified Chinese labels `node.p38_box_9_0.text` and `node.p38_box_9_1.text` identify Good Ending 1 (first clear) and Good Ending 2 (repeat clear). The cards use the presentation at line 15136 and the false arm at line 15128 respectively. The clear flag already has the same value on both histories at the title return.
