@@ -19,11 +19,11 @@ def pairedEntry (c : Catalog) (detail : Guide.Node) (back : Guide.Jump) : R Guid
 
 /-- Check the enclosing main-card successor as a single same-run certificate.
 Within that exact interval the expansion must open before its detail is seen. -/
-def checksActivity (p : Program) (c : Catalog) (main : Guide.Section) (master badge detail dst : String)
-    (cert : Certificate) : Bool := Id.run do
-  unless main.edges.any (fun e => e.fromId == master && e.to == dst) &&
-      acceptsEdge p c main master dst (sectionIndex c main) cert do return false
-  let some (s,m) := withHistory p {names := cert.names} {} cert.history | return false
+private def checksActivityFrom (p : Program) (c : Catalog) (main : Guide.Section) (master badge detail dst : String)
+    (cert : Certificate) (s : State) (m : Choices) : Bool := Id.run do
+  unless main.edges.any (fun e => e.fromId == master && e.to == dst) do return false
+  unless edgeTarget p c main master dst (sectionIndex c main) cert.names s m cert.actions == some cert.target do
+    return false
   let mut state := s
   let mut mem := m
   let mut opened := false
@@ -31,11 +31,8 @@ def checksActivity (p : Program) (c : Catalog) (main : Guide.Section) (master ba
   let details := sitesFor c detail
   let masters := sitesFor c master
   let successors := sitesFor c dst
-  let some trace := replayTrace p s cert.actions | return false
   let length := cert.actions.length
-  if trace.length != length then return false
-  for (i,((pc,ins),a)) in (trace.zip cert.actions).enum do
-    if state.cursor != some pc then return false
+  for (i,a) in cert.actions.enum do
     let atEntry := entries.filter fun b => b.matches state a mem && (i != 0 ||
       masters.any (fun m => m.matches state a mem && m.site.order ≤ b.site.order))
     if details.any (fun d => d.matches state a mem &&
@@ -43,18 +40,24 @@ def checksActivity (p : Program) (c : Catalog) (main : Guide.Section) (master ba
         (i+1 < length || successors.any (fun t => t.matches state a mem && d.site.order ≤ t.site.order))) then
       return true
     opened := opened || !atEntry.isEmpty
-    let some next := execute p state pc ins.op a | return false
+    let some next := transition p state a | return false
     mem := recordChoice p mem state a
     state := next
   return false
+
+def checksActivity (p : Program) (c : Catalog) (main : Guide.Section) (master badge detail dst : String)
+    (cert : Certificate) : Bool :=
+  (withHistory p {names := cert.names} {} cert.history).any fun (s,m) =>
+    checksActivityFrom p c main master badge detail dst cert s m
 
 def eventReturn (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
     (detail : Guide.Node) (j : Guide.Jump) : R Nat := do
   let badge ← pairedEntry c detail j
   let some main := book.find? (·.sectionId == j.target.sectionId) | throw "missing main section"
   for (dst,hit) in db.activities[j.target.nodeId]?.getD #[] do
-    let cert ← extract db p hit
-    if checksActivity p c main j.target.nodeId badge.id detail.id dst cert then return hit.stop
+    let (cert,start) ← traceInterval p db hit false
+    if checksActivityFrom p c main j.target.nodeId badge.id detail.id dst cert start.state start.choices then
+      return hit.stop
   throw "missing same-activity entry, detail and main successor"
 
 def jumpClaim (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)

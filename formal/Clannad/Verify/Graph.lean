@@ -3,15 +3,50 @@ import Clannad.Verify.Corpus
 namespace Clannad.Verify
 open Solver
 
-def edgeFromTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Corpus)
-    (src dst : String) : R Certificate := do
+private def endingEntry (s : State) (entry : Option State) (a : Action) : Option State :=
+  if a matches .enter _ | .interrupt then none
+  else if s.cursor == some ⟨444,0⟩ then some s else entry
+
+/-- Keep the most recent uninterrupted common-ending entry only for a
+presentation check. Both modes produce the same starting state and choices. -/
+structure EdgeStart where
+  state : State
+  choices : Choices
+  entry : Option State := none
+
+private def replayStart (p : Program) (names : NameMode) (history : List Action)
+    (presentation : Bool) : Option EdgeStart := do
+  unless presentation do
+    let (s,m) ← withHistory p {names} {} history
+    return ⟨s,m,none⟩
+  let (s,m,entry) ← PackedReplay.track p (fun pos _ => PackedReplay.before pos ⟨444,0⟩)
+    (fun s (m,entry) a => (recordChoice p m s a,endingEntry s entry a))
+    {names} (({} : Choices),(none : Option State)) history
+  return ⟨s,m,entry⟩
+
+def traceInterval (p : Program) (db : Corpus) (h : Hit) (presentation : Bool) :
+    R (Certificate × EdgeStart) := do
+  let some run := db.traces[h.trace]? | throw "unknown trace"
+  let history := run.slice 0 h.start
+  let actions := run.slice h.start h.stop
+  let some start := replayStart p run.names history presentation | throw "invalid trace interval"
+  let some target := replay p start.state actions | throw "invalid trace interval"
+  return (⟨run.names,history,actions,target⟩,start)
+
+private def acceptedTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Corpus)
+    (src dst : String) (presentation : Bool) : R (Certificate × EdgeStart) := do
   let hits := db.edgeHits chapter.sectionId src dst
   if hits.isEmpty then throw "unobserved successor"
   let idx := sectionIndex c chapter
   for hit in hits do
-    let cert ← extract db p hit
-    if acceptsEdge p c chapter src dst idx cert then return cert
+    let (cert,start) ← traceInterval p db hit presentation
+    if edgeTarget p c chapter src dst idx cert.names start.state start.choices cert.actions ==
+        some cert.target then return (cert,start)
   throw "interval rejected by direct successor checker"
+
+def edgeFromTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Corpus)
+    (src dst : String) : R Certificate :=
+  (acceptedTrace p c chapter db src dst false).map Prod.fst
 
 def findEdge (p : Program) (c : Catalog) (ch : Guide.Section) (db : Corpus)
     (e : Guide.Edge) : R Certificate := do
@@ -27,27 +62,42 @@ def findEdge (p : Program) (c : Catalog) (ch : Guide.Section) (db : Corpus)
 
 /-- A drawn return link can land on the badge attached to the next menu.
 Split the actual successor interval at that badge and replay both pieces. -/
-def viaBadge (p : Program) (c : Catalog) (ch : Guide.Section) (src : Guide.Node) (dst : String)
-    (cert : Certificate) : Bool := Id.run do
+private def viaBadgeFrom (p : Program) (c : Catalog) (ch : Guide.Section) (src : Guide.Node)
+    (dst : String) (cert : Certificate) (start : State) (memory : Choices) : Bool := Id.run do
+  unless validProfile p cert.names && Epoch.sameRun.permits cert.actions do return false
+  let a :: _ := cert.actions | return false
+  let first := (sitesFor c src.id).filter (fun o => o.matches start a memory)
+  if first.isEmpty then return false
   for j in src.jumps do
     if j.target.sectionId != ch.sectionId then continue
     let some badge := c.nodes[j.target.nodeId]? | continue
     unless badge.kind == "title_badge" && badge.attachedTo == some dst &&
         j.toAnchor.any badge.anchors.contains && j.toPage.all (· == badge.page) do continue
     let sites := sitesFor c badge.id
-    let some (start,m) := withHistory p {names := cert.names} {} cert.history | continue
+    let idx := sectionIndex c ch (some (badge.id,dst))
     let mut state := start
-    let mut mem := m
-    for (i,a) in cert.actions.enum do
+    let mut mem := memory
+    let mut suffix := cert.actions
+    let mut atStart := true
+    for a in cert.actions do
       let some next := transition p state a | return false
-      if sites.any (fun o => o.matches state a mem) then
-        let left := {cert with actions := cert.actions.take (i+1), target := next}
-        let right := {cert with history := cert.history ++ cert.actions.take i, actions := cert.actions.drop i}
-        if checkEndpoints p c src.id badge.id left &&
-            acceptsEdge p c ch badge.id dst (sectionIndex c ch (some (badge.id,dst))) right then return true
+      let atBadge := sites.filter (fun o => o.matches state a mem)
+      -- The left interval has just executed legally from the shared prefix.
+      -- Its endpoints share a step only on the first iteration.
+      if !atBadge.isEmpty && (!atStart || src.id == badge.id ||
+          c.sectionsByNode[src.id]? != c.sectionsByNode[badge.id]? ||
+          first.any (fun x => atBadge.any (fun y => x.site.order < y.site.order))) then
+        if edgeTarget p c ch badge.id dst idx cert.names state mem suffix == some cert.target then return true
       mem := recordChoice p mem state a
       state := next
+      suffix := suffix.drop 1
+      atStart := false
   return false
+
+def viaBadge (p : Program) (c : Catalog) (ch : Guide.Section) (src : Guide.Node) (dst : String)
+    (cert : Certificate) : Bool :=
+  (withHistory p {names := cert.names} {} cert.history).any fun (s,m) =>
+    viaBadgeFrom p c ch src dst cert s m
 
 /-- Compare replay-derived successors against the declared graph, independently
 of the forward loop over declarations. Exiting a section ends its observation. -/
@@ -68,9 +118,10 @@ def missingObserved (p : Program) (c : Catalog) (book : Array Guide.Section) (db
           j.target.sectionId == ch.sectionId && j.target.nodeId == dst &&
           j.toAnchor.all target.anchors.contains && j.toPage.all (· == target.page)) then continue
       for hit in hits do
-        let .ok cert := extract db p hit | continue
-        unless acceptsEdge p c ch src dst idx cert do continue
-        if viaBadge p c ch node dst cert then continue
+        let .ok (cert,start) := traceInterval p db hit false | continue
+        unless edgeTarget p c ch src dst idx cert.names start.state start.choices cert.actions ==
+            some cert.target do continue
+        if viaBadgeFrom p c ch node dst cert start.state start.choices then continue
         missing := missing.push ⟨"missingSuccessor",src ++ " → " ++ dst,"ERROR",
           "the next guide observation on this run has no declared edge",some hit.stop⟩
         break
@@ -88,27 +139,48 @@ def pointAt (p : Program) (w : Guide.SourcePoint) : R Observation := do
     unless (String.mk (Nat.toDigits 16 n)).toLower == asset do throw "ending background mismatch"
   return ⟨pos,some .advance,none,none,0⟩
 
-def validateEnding (p : Program) (c : Catalog) (e : Guide.Edge) (cert : Certificate) : R Unit := do
+private def validateEndingFrom (p : Program) (c : Catalog) (e : Guide.Edge) (cert : Certificate)
+    (startFor : Bool → Option EdgeStart) : R Unit := do
   let key := (c.nodes[e.to]?).bind (·.presentation)
   let some w := e.endingWitness | do
     if key.isSome then throw "missing source witness for a numbered common ending"
     return
   let cue ← pointAt p w
   if cue.cursor.scene != 444 then
-    unless key.isNone && checkCertificate p [cue] cert do throw "ending cue missing in this interval"
+    unless key.isNone && validProfile p cert.names && Epoch.sameRun.permits cert.actions &&
+        (startFor false).any (fun start =>
+          replayVisits p start.state [cue] cert.actions == some (cert.target,[])) do
+      throw "ending cue missing in this interval"
     return
   let some xs := key.bind Ending.templateFor | throw "missing full ending presentation"
   let some ins := p.fetch cue.cursor | throw "unknown ending cue"
-  let mut s : State := {names := cert.names}
-  let mut entry := none
-  for a in cert.history ++ cert.actions do
-    if s.cursor == some ⟨444,0⟩ then entry := some s
-    if a matches .interrupt | .enter _ then entry := none
-    let some next := transition p s a | throw "illegal ending path"
-    s := next
-  let some start := entry | throw "no common ending entry in this run"
-  unless s == cert.target && s.cursor.isNone && Ending.checkEndingCard start xs ins do
+  let some start := startFor true | throw "illegal ending path"
+  let some (s,entry) := PackedReplay.track p (fun pos _ => PackedReplay.before pos ⟨444,0⟩)
+    endingEntry start.state start.entry cert.actions | throw "illegal ending path"
+  let some entry := entry | throw "no common ending entry in this run"
+  unless s == cert.target && s.cursor.isNone && Ending.checkEndingCard entry xs ins do
     throw "full presentation at the actual ending entry differs"
+
+def validateEnding (p : Program) (c : Catalog) (e : Guide.Edge) (cert : Certificate) : R Unit :=
+  validateEndingFrom p c e cert (replayStart p cert.names cert.history)
+
+private def needsEntry (c : Catalog) (e : Guide.Edge) : Bool :=
+  e.endingWitness.isSome && (c.nodes[e.to]?.bind (·.presentation)).isSome
+
+private def validEndingEdgeFrom (p : Program) (c : Catalog) (ch : Guide.Section) (e : Guide.Edge)
+    (idx : CardIndex) (cert : Certificate) (start : EdgeStart) : Bool :=
+  edgeTarget p c ch e.fromId e.to idx cert.names start.state start.choices cert.actions ==
+    some cert.target && (validateEndingFrom p c e cert (fun _ => some start)).isOk
+
+def checkedEndingEdge (p : Program) (c : Catalog) (ch : Guide.Section) (e : Guide.Edge)
+    (idx : CardIndex) (cert : Certificate) : Bool :=
+  (replayStart p cert.names cert.history (needsEntry c e)).any
+    (validEndingEdgeFrom p c ch e idx cert)
+
+def checkedTraceEnding (p : Program) (c : Catalog) (ch : Guide.Section) (e : Guide.Edge)
+    (idx : CardIndex) (db : Corpus) (hit : Hit) : Bool :=
+  (traceInterval p db hit (needsEntry c e)).toOption.any fun (cert,start) =>
+    validEndingEdgeFrom p c ch e idx cert start
 
 def mappingFindings (c : Catalog) (ch : Guide.Section) : Array Finding :=
   (missingCards c ch).map fun id =>
@@ -129,8 +201,8 @@ def graphFindings (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Cor
       let some dst := c.goals[e.to]? | throw s!"missing target anchor {e.to}"
       unless src.any (fun a => dst.any (directCoverage c ch a ·)) do
         throw s!"incomplete intermediate card coverage in {ch.sectionId}"
-      let cert ← edgeFromTrace p c ch corpus e.fromId e.to
-      validateEnding p c e cert
+      let (cert,start) ← acceptedTrace p c ch corpus e.fromId e.to (needsEntry c e)
+      validateEndingFrom p c e cert (fun _ => some start)
       return cert.history.length+cert.actions.length
     rows := rows.push (result "edge" key evidence)
   return rows ++ missingObserved p c #[ch] corpus
