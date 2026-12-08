@@ -341,37 +341,41 @@ private abbrev InputCoverage := Std.HashSet TraceFeature
 private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRun)
     (coverage : InputCoverage) (forks : Bool) (firstUnrecorded := false) (stopBefore : Option Observation := none) :
     InputPrefix × InputCoverage × Array InputRun := Id.run do
-  let mut cur := run.start
+  let mut current := FastPath.ofPath run.start.path
+  let mut played := run.start.played
+  let mut memory := run.start.memory
+  let mut previous := run.start.previous
   let mut seen := coverage
   let mut choices := #[]
   let mut loops : Std.HashMap Cursor (List (State × Action)) := {}
   for _ in [:30000] do
-    let some (path,id) := skipCues graph cur.path | break
+    let some (path,id) := current.skipCues graph | break
     let n := graph.nodes[id]!
-    cur := {cur with path}
-    if stopBefore.any (fun o => o.matches path.state (o.action.getD .advance)) then break
+    current := path
+    if stopBefore.any (fun o => path.state.matches o (o.action.getD .advance)) then break
+    let state := Thunk.mk fun _ => path.state.toState
     let input := match n.ins.op with
       | .menu _ options => (List.range options.size).map Action.choose
       | .dialog _ | .skillInput _ => [.answer true,.answer false]
       | _ => []
     let mut action := Action.advance
     if !input.isEmpty then
-      let used := cur.played[n.pos]?.getD #[]
+      let used := played[n.pos]?.getD #[]
       let sequence := run.tape[n.pos]?.getD #[]
       let recorded := sequence[used.size]?
       let visited := loops[n.pos]?.getD []
       let some a := recorded.orElse (fun _ =>
-        input.find? (fun a => !(visited.contains (path.state,a)))) | break
+        input.find? (fun a => !(visited.contains (state.get,a)))) | break
       action := a
       if forks || (firstUnrecorded && recorded.isNone && choices.isEmpty) then
         for alt in input do
           if alt == a then continue
           let changed := (used.push alt) ++ sequence.extract (used.size+1) sequence.size
-          choices := choices.push {start := cur, tape := run.tape.insert n.pos changed}
-      loops := loops.insert n.pos ((path.state,a)::visited)
-      cur := {cur with played := cur.played.insert n.pos (used.push a)}
+          choices := choices.push {start := ⟨⟨state.get,path.moves⟩,played,memory,previous⟩, tape := run.tape.insert n.pos changed}
+      loops := loops.insert n.pos ((state.get,a)::visited)
+      played := played.insert n.pos (used.push a)
     let feature := match n.ins.op,action with
-      | .test e _,_ => some (guardBits e path.state.regs)
+      | .test e _,_ => some (guardBitsBy path.state.regs.eval e)
       | _,.choose i => some i
       | _,.answer b => some (if b then 1 else 0)
       | _,_ => none
@@ -379,20 +383,21 @@ private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRu
     let mut mapped := false
     if let some cards := idx.ordered[n.pos]? then
       for tag in cards do
-        unless tag.card.matches path.state action cur.memory do continue
+        unless tag.card.matches state.get action memory do continue
         mapped := true
         if tag.badge then continue
-        let src := cur.previous[tag.sectionId]?.getD ""
+        let src := previous[tag.sectionId]?.getD ""
         seen := seen.insert (.successor src tag.card.id)
-        cur := {cur with previous := cur.previous.insert tag.sectionId tag.card.id}
-    let some next := execute p path.state n.pos n.ins.op action | break
+        previous := previous.insert tag.sectionId tag.card.id
+    let some next := path.state.execute p n.pos n.ins.op action | break
     if let .set slot _ := n.ins.op then
       if !mapped && slot.bank == .g && path.state.regs.read slot != next.regs.read slot then
         seen := seen.insert (.unmappedWrite n.pos slot (path.state.regs.read slot) (next.regs.read slot))
-    cur := {cur with
-      path := ⟨next,push path.moves action⟩
-      memory := idx.record p cur.memory path.state action}
-  return (cur,seen,choices)
+    -- Only menu selections store the entire state. School transfers inspect the cursor.
+    let historyState := if action matches .choose _ then state.get else {cursor := some n.pos}
+    memory := idx.record p memory historyState action
+    current := ⟨next,push path.moves action⟩
+  return (⟨current.toPath,played,memory,previous⟩,seen,choices)
 
 /-- The source save ends with a consecutive block of school-to-title copies. -/
 private def savedValues (p : Program) (endPos : Cursor) (regs : Store) : Store := Id.run do

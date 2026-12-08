@@ -152,10 +152,12 @@ def Trace.afterPrefix (t : Trace) (prefixPath : Path) : Option Moves := do
 
 /-- Count partial truth assignments too. Satisfying the first literal of a
     compound guard can make a later intervention productive. -/
-def guardBits (e : Expr) (regs : Store) (bits : Nat := 1) : Nat :=
+def guardBitsBy (eval : Expr → Int) (e : Expr) (bits : Nat := 1) : Nat :=
   match e with
-  | .bin .and a b | .bin .or a b => guardBits b regs (guardBits a regs bits)
-  | other => 2 * bits + (if other.eval regs != 0 then 1 else 0)
+  | .bin .and a b | .bin .or a b => guardBitsBy eval b (guardBitsBy eval a bits)
+  | other => 2 * bits + (if eval other != 0 then 1 else 0)
+
+def guardBits (e : Expr) (regs : Store) := guardBitsBy (Expr.eval regs) e
 
 inductive TraceFeature where
   | branch (site : Cursor) (value : Nat)
