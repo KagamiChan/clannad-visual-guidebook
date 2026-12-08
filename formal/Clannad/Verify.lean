@@ -427,19 +427,21 @@ def missingMenuEdges (c : Catalog) (book : Array Guide.Section) : Array (String 
     chapter.edges.toList.map fun e => (e.fromId,e.to)
   c.menuPairs.filter (!edges.contains ·)
 
+def checkLightArm (shared joined : Path) (index : Nat) : R Unit := do
+  let endRegs := joined.state.regs
+  let orbs := shared.state.regs.read ⟨.g,0⟩
+  let debit := if orbs > 0 then (index : Int) else 0
+  unless endRegs.read ⟨.f,26⟩ == index && endRegs.read ⟨.f,29⟩ == index &&
+      endRegs.read ⟨.g,32⟩ == debit && endRegs.read ⟨.g,0⟩ == orbs - debit do
+    throw s!"6428:4542 option {index} lost its event or light outcome at the next-day join"
+
 def lightArmsAt (p : Program) (shared : Path) : R (Array Path) := do
   let joinPoint ← atLine p 6429 569
   let mut results := #[]
   for index in [0,1] do
     let some chosen := shared.step p (.choose index) | throw "illegal hidden choice"
     let (_,joined) ← search p [⟨joinPoint,none,none,none,0⟩] chosen
-    let endRegs := joined.state.regs
-    let orbs := shared.state.regs.read ⟨.g,0⟩
-    let debit := if orbs > 0 then (index : Int) else 0
-    unless endRegs.read ⟨.f,26⟩ == index && endRegs.read ⟨.f,29⟩ == index &&
-        endRegs.read ⟨.g,32⟩ == debit && endRegs.read ⟨.g,0⟩ == orbs - debit do
-      throw s!"6428:4542 option {index} lost its event or light outcome at the next-day join"
-
+    checkLightArm shared joined index
     results := results.push joined
   return results
 

@@ -1,4 +1,4 @@
-import Clannad.Verify
+import Clannad.GuideHistory
 import Lean.Data.Json.Printer
 
 namespace Clannad.Verify
@@ -30,7 +30,33 @@ structure Tag where
   destinations : Array String := #[]
   deriving Inhabited
 
-abbrev Tags := Std.HashMap Cursor (Array Tag)
+abbrev CardTags := Std.HashMap Cursor (Array Tag)
+
+structure Tags where
+  sites : CardTags := {}
+  ordered : CardTags := {}
+  pcs : Std.HashMap Nat (Array Nat) := {}
+  historySites : Std.HashSet Cursor := {}
+  deriving Inhabited
+
+def Tags.withSites (idx : Tags) (sites : CardTags) : Tags := Id.run do
+  let mut pcs : Std.HashMap Nat (Array Nat) := {}
+  for (pos,_) in sites do
+    pcs := pcs.insert pos.scene ((pcs[pos.scene]?.getD #[]).push pos.pc)
+  return {idx with sites, pcs := pcs.map fun _ xs => xs.qsort (· < ·)
+                   ordered := sites.map fun _ xs => xs.qsort (fun a b => a.card.site.order < b.card.site.order)}
+
+def Tags.freeRoom (idx : Tags) (pos : Cursor) (room : Nat) : Nat := Id.run do
+  let xs := idx.pcs[pos.scene]?.getD #[]
+  let mut lo := 0
+  let mut hi := xs.size
+  while lo < hi do
+    let mid := (lo+hi)/2
+    if xs[mid]! < pos.pc then lo := mid+1 else hi := mid
+  return min room ((xs[lo]?.getD (pos.pc+room))-pos.pc)
+
+def Tags.record (idx : Tags) (p : Program) (mem : Choices) (s : State) (a : Action) :=
+  if (a matches .choose _) && !s.cursor.any idx.historySites.contains then mem else recordChoice p mem s a
 
 def returnKey (page : Nat) (anchor : String) : Option String := do
   let pre := s!"p{page}_ret"
@@ -43,8 +69,19 @@ def entranceMatches (main badge : Guide.Node) (out : Guide.Jump) (anchor : Strin
       let name := s!"p{badge.page}_{key}"
       out.toAnchor == some name && badge.anchors.contains name
 
-def tags (book : Array Guide.Section) (c : Catalog) : Tags := Id.run do
-  let mut index : Tags := {}
+def tags (p : Program) (book : Array Guide.Section) (c : Catalog) : Tags := Id.run do
+  let mut index : CardTags := {}
+  let mut historySites : Std.HashSet Cursor := {}
+  for (_,ch) in c.chapters do
+    for n in ch.nodes do
+      for o in (referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten do
+        historySites := historySites.insert o.cursor
+      let some ref := n.conditionRef | continue
+      let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
+      if children.isEmpty || children.any (·.choiceRef.isSome) then continue
+      for opt in conditionMenuRefs p c ref do
+        let .ok options := liveOptions p c opt | continue
+        for (site,_) in options do historySites := historySites.insert site
   for ch in book do
     for n in ch.nodes do
       let opens := n.jumps.toList.filterMap fun j => do
@@ -57,7 +94,7 @@ def tags (book : Array Guide.Section) (c : Catalog) : Tags := Id.run do
       for o in c.goals[n.id]?.getD #[] do
         index := index.insert o.cursor ((index[o.cursor]?.getD #[]).push
           ⟨ch.sectionId,mappedSite c n o,opens,n.kind == "title_badge",dests⟩)
-  return index
+  return ({historySites} : Tags).withSites index
 
 structure Hit where
   start : Nat
@@ -80,6 +117,7 @@ def originsAt (cards : Array Tag) (mem : Choices) := cards.toList.flatMap fun t 
     (t.card.excludedChoices.toList.map (origin · mem.current))
 
 deriving instance ToJson, FromJson for NameMode, Action
+deriving instance Hashable for State
 
 /-- Chronological runs, starting at a fresh title with the recorded name profile. -/
 structure Trace where
@@ -100,10 +138,20 @@ def Trace.slice (t : Trace) (start stop : Nat) : List Action := Id.run do
     offset := offset+n
   return result.reverse
 
+def Trace.afterPrefix (t : Trace) (prefixPath : Path) : Option Moves := do
+  guard (t.names == prefixPath.state.names)
+  let mut rest := t.moves.toList
+  for (a,n) in prefixPath.moves.reverse do
+    let (b,k) :: tail := rest | none
+    guard (a == b && n ≤ k)
+    rest := if n == k then tail else (b,k-n)::tail
+  return rest
+
 structure Corpus where
   traces : Array Trace := #[]
   activities : Std.HashMap String (Array (String × Hit)) := {}
   edges : Std.HashMap String (Std.HashMap (String × String) (Array Hit)) := {}
+  checkpoints : Std.HashSet (State × List (Option (Cursor × Nat))) := {}
   pool : Std.HashMap Cursor (Array Checkpoint) := {}
   jumps : Std.HashMap (String × String) Hit := {}
   titles : Array Path := #[{}]
@@ -123,8 +171,9 @@ def Corpus.atSite (db : Corpus) (pos : Cursor) : Array Path :=
 run. The checker replays each reported interval with the chapter's own card set. -/
 def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
     (expected : Option State := none) : R Corpus := Id.run do
+  unless validProfile p tape.names do return .error s!"invalid name profile in trace {db.traces.size}"
   let trace := db.traces.size
-  let mut db := {db with traces := db.traces.push tape}
+  let mut db : Corpus := {db with traces := db.traces.push tape}
   let mut pending : List (String × String × String) := []
   let mut departures : Std.HashMap String (List (String × Nat × Nat)) := {}
   let mut mainCards : Std.HashSet String := {}
@@ -134,7 +183,8 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
   let mut dirty := false
   let mut i := 0
   for (a,count) in tape.moves do
-    for _ in [:count] do
+    let mut remaining := count
+    while remaining > 0 do
       let s := current.state
       if a matches .enter _ then
         last := {}
@@ -148,7 +198,16 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
             unless db.titles.any (·.state == restart.state) do
               db := {db with titles := db.titles.push restart}
             dirty := false
-        let cards := byPC[pos]?.getD #[]
+        if a == .advance then
+          let room := min remaining (p.narrationRoom pos)
+          if room > 0 then
+            let n := byPC.freeRoom pos room
+            if n > 0 then
+              current := ⟨s.afterNarrations pos n,push current.moves .advance n⟩
+              i := i+n
+              remaining := remaining-n
+              continue
+        let cards := byPC.sites[pos]?.getD #[]
         -- End the previous detail instance only on a real entrance. Another
         -- main-card observation before the badge cancels the pending expansion.
         if !cards.isEmpty then
@@ -172,11 +231,11 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
             if hits.any (fun t => t.badge && t.card.id == id) then last := last.erase sid
           pending := pending.filter fun (_,_,id) => !hits.any (fun t => t.badge && t.card.id == id)
         let isMenu := a matches .choose _
-        if isMenu || (a matches .answer _) || byPC.contains pos then
+        if isMenu || (a matches .answer _) || byPC.sites.contains pos then
           let points := db.pool[pos]?.getD #[]
           let origins := originsAt cards mem
-          if !points.any (fun x => x.path.state == s && x.origins == origins) then
-            db := {db with pool := db.pool.insert pos (points.push ⟨current,mem,origins⟩)}
+          unless db.checkpoints.contains (s,origins) do
+            db := {db with checkpoints := db.checkpoints.insert (s,origins), pool := db.pool.insert pos (points.push ⟨current,mem,origins⟩)}
         if let .choose n := a then db := {db with seenChoices := db.seenChoices.insert (pos,n)}
         for level in (cards.toList.map (·.card.site.order)).eraseDups.mergeSort (· ≤ ·) do
           let mut groups : Std.HashMap String (Array String) := {}
@@ -204,11 +263,12 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
             let hit : Hit := ⟨i,i+1,trace⟩
             unless db.writes.contains pos do db := {db with writes := db.writes.insert pos hit}
             unless db.mappedWrites.contains pos do
-              if let some tag := (byPC[pos]?.getD #[]).find? (fun tag => tag.card.matches s a mem) then
+              if let some tag := (byPC.sites[pos]?.getD #[]).find? (fun tag => tag.card.matches s a mem) then
                 db := {db with mappedWrites := db.mappedWrites.insert pos (tag.card.id,hit)}
-      mem := recordChoice p mem s a
+      mem := byPC.record p mem s a
       current := t
       i := i+1
+      remaining := remaining-1
   unless expected.all (· == current.state) do return .error "corpus endpoint disagrees with replay"
   if current.state.cursor.isNone && !db.titles.any (·.state == current.state) then
     db := {db with titles := db.titles.push current}
@@ -227,6 +287,37 @@ def extract (db : Corpus) (p : Program) (h : Hit) : R Certificate := do
 def Corpus.read (p : Program) (index : Tags) (file : System.FilePath) : IO Corpus := do
   let json ← IO.ofExcept (Json.parse (← IO.FS.readFile file))
   let tapes ← IO.ofExcept (fromJson? (α := Array Trace) json)
-  IO.ofExcept (tapes.foldlM (fun db t => db.indexTrace p index t) ({} : Corpus))
+  IO.ofExcept (tapes.foldlM (fun db t =>
+    let normalized := t.moves.foldl (fun ms (a,n) => push ms a n) []
+    db.indexTrace p index {t with moves := normalized.reverse.toArray}) ({} : Corpus))
+
+def Corpus.write (db : Corpus) (file : System.FilePath) : IO Unit := do
+  let tmp : System.FilePath := file.toString ++ s!".{← IO.Process.getPID}.{← IO.monoNanosNow}.tmp"
+  try
+    IO.FS.withFile tmp .writeNew fun out => out.putStrLn (toJson db.traces).compress
+    IO.FS.rename tmp file
+  finally
+    if ← tmp.pathExists then IO.FS.removeFile tmp
+
+abbrev Proved := Std.HashMap (String × String) Nat
+
+inductive Domain where
+  | graph | history | persistent | menus | jumps
+  deriving DecidableEq, Inhabited
+
+inductive CorpusMode where
+  | read (file : System.FilePath)
+  | update (file : System.FilePath)
+  deriving Inhabited
+
+structure VerifyOptions where
+  mode : CorpusMode := .update ".lake/witnesses.json"
+  sectionId : Option String := none
+  only : Option Domain := none
+  strict : Bool := false
+  output : Option String := none
+  deriving Inhabited
+
+def VerifyOptions.includes (opts : VerifyOptions) (domain : Domain) := opts.only.all (· == domain)
 
 end Clannad.Verify

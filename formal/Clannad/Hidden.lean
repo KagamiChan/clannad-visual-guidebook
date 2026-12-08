@@ -51,11 +51,13 @@ def walkArms (p : Program) (start : Path) (stop : State → Bool)
   if done.isEmpty then throw "no terminating branch"
   return done
 
-def misaeArmsAt (p : Program) (root : Path) : R (Array Arm) := do
+abbrev ArmReplay := Path → (State → Bool) → Option Cursor → R (Array Arm)
+
+def misaeArmsAt (p : Program) (root : Path) (arms : ArmReplay := fun start stop marker => walkArms p start stop marker) : R (Array Arm) := do
   let tailStart ← atLine p 7500 4289
   let badReturn ← atLine p 7500 4351
   let success ← atLine p 7500 7985
-  let runs ← walkArms p root (·.cursor.isNone) (some tailStart)
+  let runs ← arms root (·.cursor.isNone) (some tailStart)
   let mut bad := none
   let mut words : Std.HashSet (List Nat) := {}
   for arm in runs do
@@ -77,10 +79,10 @@ def misaeArmsAt (p : Program) (root : Path) : R (Array Arm) := do
 def misaeArms (p : Program) : R (Array Arm) := do
   misaeArmsAt p (← menuCheckpoint p 7500 1243)
 
-def bookArmsAt (p : Program) (root : Path) : R (Array Arm) := do
+def bookArmsAt (p : Program) (root : Path) (arms : ArmReplay := fun start stop marker => walkArms p start stop marker) : R (Array Arm) := do
   let retry ← atLine p 555 20
   let some caller := root.state.stack.head? | throw "gamebook has no return continuation"
-  let runs ← walkArms p root (fun s => s.cursor == some retry || s.cursor == some caller)
+  let runs ← arms root (fun s => s.cursor == some retry || s.cursor == some caller) none
   for arm in runs do
     match arm.decisions.map Prod.snd with
     | [0] => unless arm.path.state.cursor == some retry && arm.path.state.stack == root.state.stack do throw "retry did not restart the book"
@@ -130,8 +132,8 @@ def localAgreement (p : Program) (c : Catalog) (j : HiddenJoin) (arms : Array Ar
           throw s!"{j.position}: future reads can distinguish {repr k} ({x} / {y})"
         done := (k,x,y)::done
 
-def partnerArmsAt (p : Program) (site : GameMenu) (variant : Guide.Variant) (root : Path) : R (Array Arm) := do
-  let runs ← walkArms p root (fun s => s.cursor.any (fun c => [6445,6501].contains c.scene))
+def partnerArmsAt (p : Program) (site : GameMenu) (variant : Guide.Variant) (root : Path) (arms : ArmReplay := fun start stop marker => walkArms p start stop marker) : R (Array Arm) := do
+  let runs ← arms root (fun s => s.cursor.any (fun c => [6445,6501].contains c.scene)) none
   unless runs.size == 2 do throw s!"{variant.id}: expected two shot outcomes"
   for arm in runs do
     let [(pos,i)] := arm.decisions | throw s!"{variant.id}: unexpected shot sequence"

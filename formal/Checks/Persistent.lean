@@ -24,7 +24,7 @@ private def awardEndingTest : IO Unit := do
     clearAwards := some #[⟨"seen1.ss",3,15,lamp.id⟩], edges := #[⟨"light-ending",lamp.id,ending.id,"direct",none⟩]}
   let proof := fun (book : Guide.Section) (history : List Action) => do
     let c ← catalog p #[book] #[]
-    let idx := tags #[book] c
+    let idx := tags p #[book] c
     let mut db : Corpus := {}
     for moves in [[.enter 1,.advance],history ++ [.enter 1,.advance]] do
       let some state := replay p {} moves | throw "illegal fixture history"
@@ -65,7 +65,7 @@ def persistentTest : IO Unit := do
   let moves := [.enter 0,.advance,.advance,.advance,.advance]
   let state ← IO.ofExcept ((replay p {} moves).elim (.error "illegal first clear") pure)
   let cert := Certificate.mk .steamDefault moves.dropLast [.advance] state
-  let db ← IO.ofExcept (({} : Corpus).add p (tags #[ch] c) ⟨state,moves.foldl (fun acc a => push acc a) []⟩)
+  let db ← IO.ofExcept (({} : Corpus).add p (tags p #[ch] c) ⟨state,moves.foldl (fun acc a => push acc a) []⟩)
   let again := moves ++ [.advance,.enter 0,.advance,.advance]
   let repeatState ← IO.ofExcept ((replay p {} again).elim (.error "illegal repeat") pure)
   let repeated := Certificate.mk .steamDefault again.dropLast [.advance] repeatState
@@ -91,7 +91,7 @@ def persistentTest : IO Unit := do
   -- The write alone can be reached while the mapped card is outside its scope.
   let masked := {c with goals := c.goals.insert card.id #[⟨⟨1,3⟩,none,none,some (.lit 0,true),0⟩]}
   let maskedClaims ← IO.ofExcept (persistentClaims p #[ch] masked)
-  let maskedDb ← IO.ofExcept (({} : Corpus).add p (tags #[ch] masked) ⟨state,moves.foldl (fun acc a => push acc a) []⟩)
+  let maskedDb ← IO.ofExcept (({} : Corpus).add p (tags p #[ch] masked) ⟨state,moves.foldl (fun acc a => push acc a) []⟩)
   for claim in maskedClaims do
     unless maskedDb.writes.contains claim.change.cursor && !(persistentEvidence p masked maskedDb claim).isOk do
       throw (IO.userError "out-of-scope register change discharged the mapped obligation")

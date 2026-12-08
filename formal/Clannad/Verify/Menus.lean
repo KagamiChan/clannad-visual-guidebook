@@ -4,40 +4,105 @@ import Clannad.Verify.Persistent
 namespace Clannad.Verify
 open Generated Solver Lean
 
+private structure BranchVisit where
+  prefixMoves : List Action
+  action : Action
+  arity : Nat
+
+/-- Consume only the suffix actually recorded after this reachable prefix. -/
+private def savedArm (p : Program) (root : Path) (moves : Moves) (stop : State → Bool)
+    (marker : Option Cursor) (throughStop : Bool) : Option (Arm × List BranchVisit) := Id.run do
+  let mut arm : Arm := ⟨root,[],none⟩
+  let mut visits := []
+  let mut decisions := []
+  for (a,n) in moves do
+    for _ in [:n] do
+      let reached := stop arm.path.state
+      if reached && !throughStop then return some (arm,visits)
+      let some pos := arm.path.state.cursor | return none
+      let some ins := p.fetch pos | return none
+      let arity := match ins.op with
+        | .menu _ opts => opts.size
+        | .dialog _ | .skillInput _ => 2
+        | _ => 0
+      if a == .interrupt || (a matches .enter _) then return none
+      if arity > 0 then
+        visits := ⟨decisions,a,arity⟩ :: visits
+        decisions := a :: decisions
+      let some path := arm.path.step p a | return none
+      let choices := match a with | .choose i => (pos,i)::arm.decisions | _ => arm.decisions
+      let suffix := if marker == some pos then some [pos] else arm.suffix.map (pos :: ·)
+      arm := ⟨path,choices,suffix⟩
+      if reached then return some (arm,visits)
+  if !throughStop && stop arm.path.state then return some (arm,visits)
+  return none
+
+private def savedArms (p : Program) (corpus : Corpus) (root : Path) (stop : State → Bool)
+    (marker : Option Cursor) (exhaustive := true) (throughStop := false) : R (Array Arm) := do
+  let mut arms := #[]
+  let mut unique : Std.HashSet (List Action) := {}
+  let mut branches : Std.HashMap (List Action) (Std.HashSet Action × Nat) := {}
+  for trace in corpus.traces do
+    let some suffix := trace.afterPrefix root | continue
+    let some (arm,visits) := savedArm p root suffix stop marker throughStop | continue
+    let key := visits.map (·.action)
+    if unique.contains key then continue
+    unique := unique.insert key
+    arms := arms.push arm
+    for visit in visits do
+      let (seen,_) := branches[visit.prefixMoves]?.getD ({},0)
+      branches := branches.insert visit.prefixMoves (seen.insert visit.action,visit.arity)
+  if arms.isEmpty || (exhaustive && branches.toList.any (fun (_,seen,arity) => seen.size != arity)) then
+    throw "saved corpus is missing a completed arm from the shared checkpoint"
+  return arms
+
+private def savedLightArms (p : Program) (db : Corpus) (root : Path) : R (Array Path) := do
+  let joinPoint ← atLine p 6429 569
+  let arms ← savedArms p db root (·.cursor == some joinPoint) none false true
+  [0,1].toArray.mapM fun i => do
+    let some arm := arms.find? (fun a => a.decisions.getLast?.map Prod.snd == some i &&
+      (checkLightArm root a.path i).isOk) | throw "missing strategy arm in saved corpus"
+    return arm.path
+
 def downstream (p : Program) (c : Catalog) (book : Array Guide.Section)
-    (menuPages : Array Guide.Page) (idx : Tags) (initial : Corpus) : IO (Corpus × Array Finding) := do
+    (menuPages : Array Guide.Page) (idx : Tags) (initial : Corpus) (discoverArms : Bool)
+    (needMenus := true) (needLights := true) : IO (Corpus × Array Finding) := do
   let mut db := initial
   let mut seen : Std.HashSet (Cursor × Nat) := {}
   let mut rows := #[]
+  let replayArms : ArmReplay := if discoverArms then fun start stop marker => walkArms p start stop marker else fun root stop marker =>
+    savedArms p initial root stop marker
   let mut groups : Array ((Nat × Nat) × (Path → R (Array Arm))) := #[
-    ((7500,1243),misaeArmsAt p),((555,283),bookArmsAt p)]
+    ((7500,1243),fun root => misaeArmsAt p root replayArms),((555,283),fun root => bookArmsAt p root replayArms)]
   for join in localJoins do
     groups := groups.push (join.position,fun path => do
       let next ← atLine p join.nextMenu.1 join.nextMenu.2
-      let arms ← walkArms p path (·.cursor == some next)
+      let arms ← replayArms path (·.cursor == some next) none
       localAgreement p c join arms
       return arms)
   for ((sc,line),check) in groups do
+    unless needMenus do break
     let pos ← IO.ofExcept (atLine p sc line)
     for path in db.atSite pos do
       let .ok arms := check path | continue
       for arm in arms do
         for opt in arm.decisions do seen := seen.insert opt
-        db ← IO.ofExcept (db.add p idx arm.path)
+        if discoverArms then db ← IO.ofExcept (db.add p idx arm.path)
       break
   let strategy ← IO.ofExcept (atLine p 6428 4542)
   let mut checkedStrategy := true
   for empty in [true,false] do
+    unless needLights || needMenus do break
     let mut results := #[]
     for path in db.atSite strategy do
       let regs := path.state.regs
       unless regs.read ⟨.g,2⟩ == 1 && regs.read ⟨.g,32⟩ == 0 &&
           (regs.read ⟨.g,0⟩ == 0) == empty do continue
-      let .ok arms := lightArmsAt p path | continue
+      let .ok arms := (if discoverArms then lightArmsAt p path else savedLightArms p initial path) | continue
       for (i,arm) in arms.toList.enum do
         let f := outcomeFinding p c book arm 6429 (!empty && i == 1) (i == 1)
         results := results.push {f with id := f.id ++ (if empty then "/empty" else "")}
-        db ← IO.ofExcept (db.add p idx arm)
+        if discoverArms then db ← IO.ofExcept (db.add p idx arm)
       break
     if results.isEmpty then
       checkedStrategy := false
@@ -49,6 +114,7 @@ def downstream (p : Program) (c : Catalog) (book : Array Guide.Section)
   rows := rows.push (secondLightFinding p c book db)
   let menus := gameMenus p
   for page in menuPages do
+    unless needMenus do break
     for m in page.hiddenMenus do
       let pos ← IO.ofExcept (atLine p (← IO.ofExcept (sceneId m.scene)) m.menuLine)
       for opt in m.choices do
@@ -62,9 +128,9 @@ def downstream (p : Program) (c : Catalog) (book : Array Guide.Section)
         let mut proved := #[]
         if let #[site] := menus.filter (fun x => x.cursor.scene == sc && exactOptions x.choices v.choices) then
           for path in db.atSite site.cursor do
-            let .ok arms := partnerArmsAt p site v path | continue
+            let .ok arms := partnerArmsAt p site v path replayArms | continue
             for arm in arms do
-              db ← IO.ofExcept (db.add p idx arm.path)
+              if discoverArms then db ← IO.ofExcept (db.add p idx arm.path)
               proved := proved.push arm.decisions.head!.2
             break
         for opt in v.choices do
@@ -73,5 +139,15 @@ def downstream (p : Program) (c : Catalog) (book : Array Guide.Section)
             ⟨"partner",key,"PASS","checked the final shot and route dispatch",none⟩
             else ⟨"partner",key,"EVIDENCE_GAP","no checked dispatch from this roster",none⟩)
   return (db,rows)
+
+def menuFindings (menus : Array GameMenu) (corpus : Corpus) : Array Finding := Id.run do
+  let mut rows := #[]
+  for m in menus do
+    for i in [:m.choices.size] do
+      let id := s!"{scriptKey m.cursor.scene m.line}/{i}"
+      rows := rows.push (if corpus.seenChoices.contains (m.cursor,i) then
+        ⟨"menuOption",id,"PASS","executed the physical option from a reachable prefix",none⟩ else
+        ⟨"menuOption",id,"EVIDENCE_GAP","mapped physical option not observed in legal replays",none⟩)
+  return rows
 
 end Clannad.Verify

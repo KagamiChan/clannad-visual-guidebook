@@ -70,22 +70,26 @@ private def slicedHistoryTest : IO Unit := do
     throw (IO.userError "unexpected second-entry replay")
 
 def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
-    (outcomes : Array PersistentClaim) : Array Task := Id.run do
+    (outcomes : Array PersistentClaim) (menus : Array GameMenu) (scope : VerifyOptions) : Array Task := Id.run do
   let mut work : Array Task := #[]
   for (empty,o) in strategyInventories p do
+    unless scope.includes .menus || scope.includes .persistent do break
     work := work.push ⟨("strategyInventory",toString empty),[[o]],
       fun db => (db.atSite o.cursor).any (fun path => o.matches path.state (.choose 0)),
       (fun cert => checkCertificate p [o] cert),true,{}⟩
-  for m in gameMenus p do
+  for m in menus do
+    unless scope.includes .menus do break
     for i in [:m.choices.size] do
       let o : Observation := ⟨m.cursor,some (.choose i),none,none,0⟩
       work := work.push ⟨("menuOption",s!"{scriptKey m.cursor.scene m.line}/{i}"),[[o]],
         fun db => db.seenChoices.contains (m.cursor,i),(fun cert => checkCertificate p [o] cert),true,{}⟩
-  if let .ok goals := spendSequence p then
+  if scope.includes .persistent then
+   if let .ok goals := spendSequence p then
     work := work.push ⟨("hiddenOutcome","6729/light/true/meeting/true"),[goals],
       fun db => (secondLightFinding p c book db).status != "EVIDENCE_GAP",
       (fun cert => checkCertificate p goals cert),false,{}⟩
   for claim in outcomes do
+    unless scope.includes .persistent do break
     if claim.bindings.isEmpty then continue
     let histories := claim.bindings.toList.flatMap fun b =>
       let n := c.nodes[b.card]!
@@ -98,6 +102,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
     let histories := Std.HashSet.ofList <| ch.nodes.toList.flatMap fun n =>
       ((referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten).toList.map (·.cursor)
     for e in ch.edges do
+      unless scope.includes .graph do break
       let some sources := c.goals[e.fromId]? | continue
       let some dests := c.goals[e.to]? | continue
       unless sources.any (fun a => dests.any (directCoverage c ch a ·)) do continue
@@ -109,6 +114,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
         return (db.edgeHits ch.sectionId e.fromId e.to).any fun hit => (extract db p hit).toOption.any check, check,false,histories⟩
     for n in ch.nodes do
       for j in n.jumps do
+        unless scope.includes .jumps do break
         let dst := j.target.nodeId
         if !(checkRefSection c j.target).isOk || !(c.nodes[dst]?).any (fun d =>
           j.toAnchor.all d.anchors.contains && j.toPage.all (· == d.page)) then continue
@@ -127,6 +133,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
           let check := if j.kind == "retry" then acceptsEdge p c ch n.id dst (sectionIndex c ch)
             else checkEndpoints p c n.id dst
           work := work.push ⟨key,plans,covered,check,false,histories⟩
+      unless scope.includes .history do continue
       let mut arms := if n.choiceRef.isSome then #[(n,"choiceRef")] else #[]
       if let some ref := n.conditionRef then
         if (checkRefSection c ref).isOk then
@@ -146,8 +153,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
                         (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩,
                       check,false,{}⟩
           else if !children.any (·.choiceRef.isSome) then
-            let refs := if (liveOptions p c ref).isOk then #[ref] else
-              (c.menuPairs.filter (·.1 == ref.nodeId)).map fun (_,id) => Guide.Ref.mk ref.sectionId id
+            let refs := conditionMenuRefs p c ref
             for child in children do
               for opt in refs do
                 arms := arms.push ({child with choiceRef := some opt},"conditionChoice/" ++ n.id ++ "/" ++ opt.nodeId)
@@ -190,7 +196,7 @@ structure Discovery where
 New successful replays supply legal checkpoints for previously failed searches.
 Exhaustion here is never used for a negative theorem. -/
 def discover (p : Program) (tasks : Array Task) (idx : Tags) (initial : Corpus) : IO Discovery := do
-  let graph := buildGraph p ((idx.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
   let ret := graph.returnDistances
   let mut d : Discovery := ⟨initial,{},{}⟩
   let mut pending := tasks
@@ -307,7 +313,7 @@ private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRu
     if let some f := feature then
       unless seen.branches.contains (id,f) do
         seen := {seen with branches := seen.branches.insert (id,f)}
-    if let some cards := idx[n.pos]? then
+    if let some cards := idx.ordered[n.pos]? then
       for tag in cards do
         if tag.badge || !tag.card.matches path.state action cur.memory then continue
         let src := cur.previous[tag.sectionId]?.getD ""
@@ -318,7 +324,7 @@ private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRu
     let some next := execute p path.state n.pos n.ins.op action | break
     cur := {cur with
       path := ⟨next,push path.moves action⟩
-      memory := recordChoice p cur.memory path.state action}
+      memory := idx.record p cur.memory path.state action}
   return (cur,seen,choices)
 
 /-- The source save ends with a consecutive block of school-to-title copies. -/
@@ -382,12 +388,12 @@ private def inventoryProfileTest (sections : Array Guide.Section) (pages : Array
   let p := program
   let catalog ← IO.ofExcept (catalog p sections pages)
   let ch := (sections.find? (·.sectionId == "events/30")).get!
-  let idx := tags #[ch] catalog
+  let idx := tags p #[ch] catalog
   let seed ← seedCorpus p idx
   let some clear := seed.titles.find? (fun path => path.state.regs.read ⟨.g,15⟩ == 1)
     | throw (IO.userError "no reachable G15 title in the seed corpus")
   let lunch ← IO.ofExcept (atLine p 2426 155)
-  let graph := buildGraph p ((idx.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
   -- Both partial runs end immediately after the same new-game entry. Their
   -- empty input tapes coincide. Their reachable title prefixes must survive.
   let mut sample : Corpus := {}
@@ -482,8 +488,8 @@ private def expandRuns (p : Program) (idx ordered : Tags) (graph : Graph)
     guard or successor can expose another useful fork on the same continuation. -/
 def expandInputs (p : Program) (idx : Tags) (initial : Corpus)
     (done_ : Corpus → Bool := fun _ => false) : IO Corpus := do
-  let graph := buildGraph p ((idx.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
-  let ordered := idx.map fun _ xs => xs.qsort (fun a b => a.card.site.order < b.card.site.order)
+  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+  let ordered := idx
   let runs := (inputRuns p initial).qsort (fun a b => a.start.path.moves.length < b.start.path.moves.length)
   return ← expandRuns p idx ordered graph initial runs done_
 
@@ -527,8 +533,8 @@ producers and consumers. Choose the longest observed consumer tape to retain
 downstream decisions while the ordinary fork worklist explores its alternatives. -/
 def crossEntryInputs (p : Program) (idx : Tags) (initial : Corpus)
     (atMenus : Array Observation) : IO Corpus := do
-  let graph := buildGraph p ((idx.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
-  let ordered := idx.map fun _ xs => xs.qsort (fun a b => a.card.site.order < b.card.site.order)
+  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+  let ordered := idx
   let profiles := inputRuns p initial
   let mut db := initial
   for goal in atMenus do
@@ -697,7 +703,8 @@ def query (ids : List String) (sections : Array Guide.Section) (pages : Array Gu
   let some src := ids.head? | throw (IO.userError "missing starting card")
   let dst := ids.getLast!
   let plans ← IO.ofExcept (objectives c ids)
-  let idx := (tags sections c).map fun _ xs => xs.map fun t =>
+  let base := tags program sections c
+  let idx := base.withSites <| base.sites.map fun _ xs => xs.map fun t =>
     if t.card.id == src && !t.destinations.contains dst then {t with destinations := t.destinations.push dst}
     else t
   let corpus ← seedCorpus program idx
