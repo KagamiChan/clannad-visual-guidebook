@@ -4,7 +4,7 @@ import path from 'node:path'
 import { chromium } from 'playwright-chromium'
 import type { Browser } from 'playwright-chromium'
 import { startLocalWorker } from './local-worker.ts'
-import type { LocalWorker } from './siglus/types.ts'
+import type { LocalWorker } from './local-worker.ts'
 
 let worker: LocalWorker | undefined
 let browser: Browser | undefined

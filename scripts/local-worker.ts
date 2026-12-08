@@ -51,13 +51,19 @@ function stop(child: import('node:child_process').ChildProcess | null | undefine
   }
 }
 
+/** Minimal handle returned by the local Workers-preview helper. */
+export interface LocalWorker {
+  baseUrl: string
+  stop(): void
+}
+
 /**
  * Start the built app in the local Workers runtime via `vite preview` (the
  * Cloudflare Vite plugin runs it in workerd). These checks intentionally do
  * not run against the Vite dev server: SSR, cookies and the Worker entry are
  * part of what they verify.
  */
-export async function startLocalWorker(): Promise<{ baseUrl: string; stop: () => void }> {
+export async function startLocalWorker(): Promise<LocalWorker> {
   if (!fs.existsSync(path.join(webDir, 'dist/server/index.js'))) {
     throw new Error('Build the app first: pnpm build')
   }
