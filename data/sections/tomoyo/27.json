@@ -1076,7 +1076,11 @@
           "scene": "seen2511.ss",
           "line": 1445
         }
-      ]
+      ],
+      "conditionRef": {
+        "sectionId": "public/7",
+        "nodeId": "p8_box_12_0"
+      }
     },
     {
       "id": "p29_box_14_0",
@@ -1097,7 +1101,11 @@
           "line": 1445,
           "branch": true
         }
-      ]
+      ],
+      "choiceRef": {
+        "sectionId": "public/7",
+        "nodeId": "p8_box_13_0"
+      }
     },
     {
       "id": "p29_box_14_1",
@@ -1124,7 +1132,11 @@
           "line": 1445,
           "branch": false
         }
-      ]
+      ],
+      "choiceRef": {
+        "sectionId": "public/7",
+        "nodeId": "p8_box_13_1"
+      }
     },
     {
       "id": "p29_box_15_0",
