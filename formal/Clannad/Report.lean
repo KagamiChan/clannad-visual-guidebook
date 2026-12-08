@@ -274,7 +274,7 @@ def viaBadge (p : Program) (c : Catalog) (ch : Guide.Section) (src : Guide.Node)
     if j.target.sectionId != ch.sectionId then continue
     let some badge := c.nodes[j.target.nodeId]? | continue
     unless badge.kind == "title_badge" && badge.attachedTo == some dst &&
-        j.toAnchor.any badge.anchors.contains && ch.edges.any (fun e => e.fromId == badge.id && e.to == dst) do continue
+        j.toAnchor.any badge.anchors.contains && j.toPage.all (· == badge.page) do continue
     let sites := sitesFor c badge.id
     let some (start,m) := withHistory p {names := cert.names} {} cert.history | continue
     let mut state := start
@@ -305,6 +305,10 @@ def missingObserved (p : Program) (c : Catalog) (book : Array Guide.Section) (db
     unless c.sectionsByNode[dst]? == some sid do continue
     let some ch := book.find? (·.sectionId == sid) | continue
     if let .ok cert := edgeFromTrace p c ch db src dst then
+      let some target := c.nodes[dst]? | continue
+      if node.jumps.any (fun j => j.kind == "gotolink" && j.internal == some true &&
+          j.target.sectionId == sid && j.target.nodeId == dst &&
+          j.toAnchor.all target.anchors.contains && j.toPage.all (· == target.page)) then continue
       if viaBadge p c ch node dst cert then continue
       missing := missing.push ⟨"missingSuccessor",src ++ " → " ++ dst,"ERROR",
         "the next guide observation on this run has no declared edge",some (cert.history.length+cert.actions.length)⟩
@@ -615,10 +619,40 @@ private def mappedEventTest : IO Unit := do
     discard <| IO.ofExcept (check yes)
     if (check no).isOk then throw (IO.userError "an unrelated event satisfied a mapped predicate")
 
+/-- The UI follows an internal link directly or through a named, attached
+badge. Both declarations must agree with the replayed successor. -/
+private def internalSuccessorTest : IO Unit := do
+  let scene := Scene.mk 1 #[] (.flat #[⟨1,.nar none⟩,⟨2,.nar none⟩,⟨3,.returnmenu⟩,⟨4,.returnmenu⟩])
+  let p := Program.mk [scene] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let node := fun id kind line =>
+    ({id,kind,page := 1,scriptPoints := some #[{scene := "seen1.ss",line}],
+      jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let menu := node "menu" "selection" 3
+  let badge := {node "badge" "title_badge" 2 with attachedTo := some menu.id, anchors := #["named"]}
+  let jump : Guide.Jump := {kind := "gotolink",internal := some true,target := ⟨"test",menu.id⟩}
+  let named := {jump with target := ⟨"test",badge.id⟩,toAnchor := some "named"}
+  let some entry := ({} : Path).step p (.enter 0) | throw (IO.userError "unreachable test entry")
+  let run := continueFork p entry
+  for (link,attachment,expected) in [(jump,badge,true),(named,badge,true),
+      ({jump with target := ⟨"test","wrong"⟩},badge,false),
+      ({named with toAnchor := some "wrong"},badge,false),
+      (named,{badge with attachedTo := some "wrong"},false),
+      (named,{badge with scriptPoints := (node "absent" "title_badge" 4).scriptPoints},false)] do
+    let src := {node "retry" "option" 1 with jumps := #[link]}
+    let ch : Guide.Section := {
+      sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+      subgraphs := #[],nodes := #[src,attachment,menu],edges := #[]}
+    let c ← IO.ofExcept (catalog p #[ch] #[])
+    let db ← IO.ofExcept (({} : Corpus).add p (tags #[ch] c) run)
+    discard <| IO.ofExcept (edgeFromTrace p c ch db src.id menu.id)
+    unless (missingObserved p c #[ch] db).isEmpty == expected do
+      throw (IO.userError s!"wrong internal successor result for {repr link}")
+
 set_option compiler.extract_closed false in
 def referenceTests : IO Unit := do
   eventWriterTest
   mappedEventTest
+  internalSuccessorTest
   let p := program
   let c ← IO.ofExcept (catalog p)
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
