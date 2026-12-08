@@ -16,6 +16,13 @@ def checkPackedForks : IO Unit := do
     | throw (IO.userError "expected one ending arm")
   unless arm.path.state.cursor == some ⟨1,4⟩ && arm.suffix == some [⟨1,3⟩,⟨1,2⟩] do
     throw (IO.userError "packed arm crossed a stop or lost its interior ending marker")
+  let db ← Corpus.indexTapes p {} #[⟨.steamDefault,#[(.enter 0,1),(.advance,5)]⟩]
+  for throughStop in [false,true] do
+    let #[saved] ← IO.ofExcept (savedArms p db root (.cursors [⟨1,4⟩]) (some ⟨1,2⟩) true throughStop)
+      | throw (IO.userError "missing saved packed arm")
+    let expected := if throughStop then some (⟨1,4⟩ :: arm.suffix.get!) else arm.suffix
+    unless saved.suffix == expected && saved.path.state.cursor == some ⟨1,if throughStop then 5 else 4⟩ do
+      throw (IO.userError "saved packed replay lost its stopping action or marker")
 
 def checkCorpusMinimization : IO Unit := do
   let menu := Op.menu ⟨.f,0⟩ #[⟨1,none⟩,⟨2,none⟩]
@@ -28,7 +35,7 @@ def checkCorpusMinimization : IO Unit := do
   let arm := fun i => {(short i) with moves := (short i).moves.push (.advance,1)}
   let writeOnly : Trace := ⟨.steamDefault,#[(.enter 1,1),(.advance,1)]⟩
   let branchOnly : Trace := ⟨.steamDefault,#[(.enter 2,1),(.choose 1,1)]⟩
-  let joint := fun db => (savedArms p db root (·.cursor.isNone) none).isOk
+  let joint := fun db => (savedArms p db root .title none).isOk
   let check := fun (db : Corpus) => pure (Report.mk #[
     ⟨"hiddenMenu","two completed arms",if joint db then "PASS" else "EVIDENCE_GAP","",none⟩])
   let index := fun (ts : Array Trace) => IO.ofExcept
@@ -36,6 +43,16 @@ def checkCorpusMinimization : IO Unit := do
   for i in [0,1] do
     if joint (← index #[arm i,short (1-i)]) then throw (IO.userError "accepted an incomplete arm")
   let tapes := #[short 0,short 1,arm 0,arm 1,writeOnly,branchOnly]
+  let repeated := Array.mkArray 17 (arm 0) ++ tapes
+  let sequential ← index repeated
+  let parallel ← Corpus.indexTapes p {} repeated
+  let visits := fun (db : Corpus) => db.visits.map fun v =>
+    (v[Cursor.mk 1 0]?.getD #[]).map fun h => (h.trace,h.start,h.stop)
+  let points := fun (db : Corpus) => db.newPoints.map fun (pos,pt) => (pos,pt.path.moves,pt.origins)
+  unless parallel.traces == sequential.traces && visits parallel == visits sequential &&
+      points parallel == points sequential && parallel.titles.map (·.moves) == sequential.titles.map (·.moves) &&
+      parallel.writes[Cursor.mk 2 0]!.trace == sequential.writes[Cursor.mk 2 0]!.trace do
+    throw (IO.userError "parallel indexing changed trace order or first witnesses across batches")
   let all ← index (tapes.push (arm 0))
   let (localDb,_) ← all.minimize p {} check false
   unless localDb.traces == tapes do throw (IO.userError "scoped update lost distinct out-of-scope evidence")

@@ -25,7 +25,7 @@ private def scopedMenus (p : Program) (pages : Array Guide.Page) (localOnly : Bo
 
 private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapters : Array Guide.Section)
     (pages : Array Guide.Page) (menus : Array GameMenu) (claims : Array PersistentClaim)
-    (idx : Tags) (d : Discovery) (opts : VerifyOptions) : IO Report := do
+    (idx : Tags) (d : Discovery) (opts : VerifyOptions) (cache : Downstream := {}) : IO Report := do
   let mut jobs := #[]
   if opts.includes .graph then
     jobs := jobs.push (← IO.asTask do
@@ -33,12 +33,12 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
       let edges ← collectRows workers
       return edges ++ presentationFindings c chapters edges opts.sectionId.isSome)
   if opts.includes .history then
-    jobs := jobs.push (← IO.asTask do return historyFindings p c chapters d.db d.proved)
+    jobs := jobs.push (← IO.asTask (historyFindings p c chapters d.db d.proved))
   let lights := opts.sectionId.all (· == "nagisa/51")
   let arms ← IO.asTask do
     unless opts.includes .menus || (lights && opts.includes .persistent) do return #[]
     let (_,_,rows) ← downstream p graph c book pages idx d.db false (opts.includes .menus)
-      (lights && opts.includes .persistent)
+      (lights && opts.includes .persistent) cache
     return rows
   if opts.includes .persistent then
     jobs := jobs.push (← IO.asTask do
@@ -51,7 +51,9 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
       let hidden ← IO.ofExcept arms.get
       return menuFindings menus d.db ++ hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
-    jobs := jobs.push (← IO.asTask do return jumpFindings p c book chapters d.db d.proved)
+    jobs := jobs.push (← IO.asTask do
+      let workers ← chapters.mapM fun ch => IO.asTask do return jumpFindings p c book ch d.db d.proved
+      collectRows workers)
   let rows ← collectRows jobs
   return ⟨rows.map fun f =>
     if f.status == "EVIDENCE_GAP" && d.limits.contains (f.kind,f.id) then
@@ -74,11 +76,13 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   let idx := watchLight p (tags p book c)
   let tasks := workItems p book c claims menus opts
   let graph := idx.graph p
-  let check := checkDomains p graph c book chapters pages menus claims idx
+  let check := fun (db : Corpus) limits cache => do
+    let proved ← replayProofs p tasks db
+    checkDomains p graph c book chapters pages menus claims idx ⟨db,proved,limits⟩ opts cache
   match opts.mode with
   | .read file =>
     let db ← Corpus.read p idx file
-    check ⟨db,replayProofs p tasks db,{}⟩ opts
+    check db {} {}
   | .update file =>
     if let some dir := file.parent then IO.FS.createDirAll dir
     IO.FS.withFile (file.toString ++ ".lock") .append fun lock => do
@@ -95,10 +99,10 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
         let (next,cache,_) ← downstream p graph c book pages idx db true (opts.includes .menus) lights cache
         return (next,cache)
       let (initial,cache) ← expand db {}
-      let d ← discover p graph tasks idx initial (replayProofs p tasks initial)
-      let (db,_) ← if d.db.traces.size == initial.traces.size then pure (d.db,cache) else expand d.db cache
-      let (db,report) ← db.minimize p idx (fun candidate =>
-        check ⟨candidate,replayProofs p tasks candidate,d.limits⟩ opts) global
+      let d ← discover p graph tasks idx initial (← replayProofs p tasks initial)
+      let (db,cache) ← if d.db.traces.size == initial.traces.size then pure (d.db,cache) else expand d.db cache
+      let (db,report) ← db.minimize p idx (fun candidate => check candidate d.limits {}) global
+        (fun initial => check initial d.limits cache)
       db.write file
       return report
 

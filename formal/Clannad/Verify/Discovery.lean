@@ -207,12 +207,23 @@ private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit :
           if (extract db p hit).toOption.any task.accepts then return some hit
   return none
 
-def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : Proved := Id.run do
+private def replayShard (p : Program) (tasks : Array Task) (db : Corpus) : Proved := Id.run do
   let mut proved : Proved := {}
   for task in tasks do
     unless ["edge","jump","choiceRef","includesSkipped","persistentOutcome"].contains task.key.1 do continue
     if proved.contains task.key then continue
     if let some hit := storedProof p db task then proved := proved.insert task.key hit.stop
+  return proved
+
+def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : IO Proved := do
+  let mut jobs := #[]
+  for base in [:tasks.size:16] do
+    let shard := tasks.extract base (base+16)
+    jobs := jobs.push (← IO.asTask do return replayShard p shard db)
+  let mut proved : Proved := {}
+  for job in jobs do
+    for (key,steps) in (← IO.ofExcept job.get) do
+      unless proved.contains key do proved := proved.insert key steps
   return proved
 
 structure Discovery where
@@ -312,12 +323,16 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
 /-- Start with the checked action data already distributed with the reachability
 certificate. Every prefix is replayed and indexed against this book's mappings. -/
 def seedCorpus (p : Program) (idx : Tags) : IO Corpus := do
-  let mut db : Corpus := {}
+  let mut jobs := #[]
   for (endpoint,chunks) in Positive.seedBlocks.reverse do
-    let moves := chunks.foldl (fun acc chunk => chunk.foldl (fun ms block =>
-      block.actions.foldl (fun xs a => push xs a) ms) acc) []
-    let path := Path.mk endpoint moves
-    db ← IO.ofExcept (db.add p idx (continueFork p path))
+    let trace := jobs.size
+    jobs := jobs.push (← IO.asTask do
+      let moves := chunks.foldl (fun acc chunk => chunk.foldl (fun ms block =>
+        block.actions.foldl (fun xs a => push xs a) ms) acc) []
+      let path := continueFork p ⟨endpoint,moves⟩
+      IO.ofExcept (({} : Corpus).indexTrace p idx (.ofPath path) (some path.state) trace))
+  let mut db : Corpus := {}
+  for job in jobs do db := db.mergeTrace (← IO.ofExcept job.get)
   return db
 
 /-- Prefix state for trying another external input while keeping the decisions
@@ -548,11 +563,14 @@ private def expandRuns (p : Program) (idx : Tags) (graph : Graph)
     let (run,entry) := queue[head]!
     head := head+1
     let (_,_,forks) := scanInputs p graph idx run coverage true
-    for fork in forks do
+    let trials ← forks.mapM fun fork => IO.asTask do
+      return scanInputs p graph idx fork {} false true
+    for (fork,trial) in forks.zip trials do
       -- Changing an input can expose a decision absent from the original run.
       -- Try its legal arms before discarding an otherwise familiar continuation.
-      let (stop,next,unrecorded) := scanInputs p graph idx fork coverage false true
-      let productive := next.size > coverage.size
+      let (stop,features,unrecorded) ← IO.ofExcept trial.get
+      let productive := features.toList.any (!coverage.contains ·)
+      let next := if productive then features.fold (·.insert ·) coverage else coverage
       let candidates := if productive then #[fork] else unrecorded
       for candidate in candidates do
         let (endPath,seen,_) := if productive then (stop,next,#[]) else

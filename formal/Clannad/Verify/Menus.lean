@@ -10,16 +10,25 @@ private structure BranchVisit where
   arity : Nat
 
 /-- Consume only the suffix actually recorded after this reachable prefix. -/
-private def savedArm (p : Program) (root : Path) (moves : Moves) (stop : State → Bool)
+private def savedArm (p : Program) (root : Path) (moves : Moves) (stop : ArmStop)
     (marker : Option Cursor) (throughStop : Bool) : Option (Arm × List BranchVisit) := Id.run do
   let mut arm : Arm := ⟨root,[],none⟩
   let mut visits := []
   let mut decisions := []
   for (a,n) in moves do
-    for _ in [:n] do
-      let reached := stop arm.path.state
+    let mut left := n
+    while left > 0 do
+      let reached := stop.matches arm.path.state
       if reached && !throughStop then return some (arm,visits)
       let some pos := arm.path.state.cursor | return none
+      if a == .advance then
+        let boundary := if reached then 1 else stop.room pos left
+        let skip := min boundary (p.narrationRoom pos)
+        if skip > 0 then
+          arm := arm.afterNarrations pos skip marker
+          if reached then return some (arm,visits)
+          left := left-skip
+          continue
       let some ins := p.fetch pos | return none
       let arity := match ins.op with
         | .menu _ opts => opts.size
@@ -33,11 +42,12 @@ private def savedArm (p : Program) (root : Path) (moves : Moves) (stop : State �
       let choices := match a with | .choose i => (pos,i)::arm.decisions | _ => arm.decisions
       let suffix := if marker == some pos then some [pos] else arm.suffix.map (pos :: ·)
       arm := ⟨path,choices,suffix⟩
+      left := left-1
       if reached then return some (arm,visits)
-  if !throughStop && stop arm.path.state then return some (arm,visits)
+  if !throughStop && stop.matches arm.path.state then return some (arm,visits)
   return none
 
-def savedArms (p : Program) (corpus : Corpus) (root : Path) (stop : State → Bool)
+def savedArms (p : Program) (corpus : Corpus) (root : Path) (stop : ArmStop)
     (marker : Option Cursor) (exhaustive := true) (throughStop := false) : R (Array Arm) := do
   let mut arms := #[]
   let mut unique : Std.HashSet (List Action) := {}
@@ -58,7 +68,7 @@ def savedArms (p : Program) (corpus : Corpus) (root : Path) (stop : State → Bo
 
 private def savedLightArms (p : Program) (db : Corpus) (root : Path) : R (Array Path) := do
   let joinPoint ← atLine p 6429 569
-  let arms ← savedArms p db root (·.cursor == some joinPoint) none false true
+  let arms ← savedArms p db root (.cursors [joinPoint]) none false true
   [0,1].toArray.mapM fun i => do
     let some arm := arms.find? (fun a => a.decisions.getLast?.map Prod.snd == some i &&
       (checkLightArm root a.path i).isOk) | throw "missing strategy arm in saved corpus"
@@ -81,7 +91,7 @@ def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.S
   let requiresScene := fun sc => hidden.any fun m => (sceneId m.scene).toOption == some sc
   let mut rows := #[]
   let replayArms : ArmReplay := if discoverArms then fun start stop marker => walkArms p start stop marker else fun root stop marker =>
-    savedArms p initial root stop.matches marker
+    savedArms p initial root stop marker
   let mut groups : Array ((Nat × Nat) × (Path → R (Array Arm))) := #[
     ((7500,1243),fun root => misaeArmsAt p root replayArms),((555,283),fun root => bookArmsAt p root replayArms)]
   for join in localJoins do

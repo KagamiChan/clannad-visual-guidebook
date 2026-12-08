@@ -191,9 +191,8 @@ def Corpus.atSite (db : Corpus) (pos : Cursor) : Array Path :=
 /-- Index the actual ordered observations of a replay. Title entry starts a new
 run. The checker replays each reported interval with the chapter's own card set. -/
 def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
-    (expected : Option State := none) : R Corpus := Id.run do
-  unless validProfile p tape.names do return .error s!"invalid name profile in trace {db.traces.size}"
-  let trace := db.traces.size
+    (expected : Option State := none) (trace := db.traces.size) : R Corpus := Id.run do
+  unless validProfile p tape.names do return .error s!"invalid name profile in trace {trace}"
   let mut db : Corpus := {db with traces := db.traces.push tape}
   let mut pending : List (String × String × String) := []
   let mut departures : Std.HashMap String (List (String × Nat × Nat)) := {}
@@ -334,12 +333,59 @@ def extract (db : Corpus) (p : Program) (h : Hit) : R Certificate := do
   let some target := replay p {names := run.names} (history ++ actions) | throw "invalid trace interval"
   return ⟨run.names,history,actions,target⟩
 
+private def keepFirst [BEq α] [Hashable α] (old incoming : Std.HashMap α β) :=
+  incoming.fold (fun out k v => if out.contains k then out else out.insert k v) old
+
+/-- Each local trace already uses its final trace number. Append observations in
+file order, keeping the earliest checkpoint and witness for first-hit indexes. -/
+def Corpus.mergeTrace (db part : Corpus) : Corpus := Id.run do
+  let mut edges := db.edges
+  for (ch,entries) in part.edges do
+    let merged := entries.fold (fun m k hs => m.insert k ((m[k]?.getD #[]) ++ hs)) (edges[ch]?.getD {})
+    edges := edges.insert ch merged
+  let activities := part.activities.fold (fun m k hs => m.insert k ((m[k]?.getD #[]) ++ hs)) db.activities
+  let mut pool := db.pool
+  let mut keys := db.checkpoints
+  let mut points := db.newPoints
+  for (pos,point) in part.newPoints do
+    let key := (point.path.state,point.origins)
+    unless keys.contains key do
+      keys := keys.insert key
+      pool := pool.insert pos ((pool[pos]?.getD #[]).push point)
+      points := points.push (pos,point)
+  let titles := part.titles.foldl (fun ts t => if ts.any (·.state == t.state) then ts else ts.push t) db.titles
+  return {
+    features := db.features ++ part.features
+    visits := db.visits ++ part.visits
+    traces := db.traces ++ part.traces
+    newPoints := points
+    checkpoints := keys
+    pool, edges, activities, titles
+    seenChoices := part.seenChoices.fold (·.insert ·) db.seenChoices
+    jumps := keepFirst db.jumps part.jumps
+    optionCards := keepFirst db.optionCards part.optionCards
+    writes := keepFirst db.writes part.writes
+    mappedWrites := keepFirst db.mappedWrites part.mappedWrites }
+
+def Corpus.indexTapes (p : Program) (idx : Tags) (tapes : Array Trace) : IO Corpus := do
+  let mut db : Corpus := {}
+  -- Bound the number of live partial indexes while long tapes are replaying.
+  for base in [:tapes.size:16] do
+    let mut jobs := #[]
+    for i in [base:min tapes.size (base+16)] do
+      let tape := tapes[i]!
+      jobs := jobs.push (← IO.asTask do
+        IO.ofExcept (({} : Corpus).indexTrace p idx tape none i))
+    for job in jobs do db := db.mergeTrace (← IO.ofExcept job.get)
+  return db
+
 def Corpus.read (p : Program) (index : Tags) (file : System.FilePath) : IO Corpus := do
   let json ← IO.ofExcept (Json.parse (← IO.FS.readFile file))
   let tapes ← IO.ofExcept (fromJson? (α := Array Trace) json)
-  IO.ofExcept (tapes.foldlM (fun db t =>
+  let tapes := tapes.map fun t =>
     let normalized := t.moves.foldl (fun ms (a,n) => push ms a n) []
-    db.indexTrace p index {t with moves := normalized.reverse.toArray}) ({} : Corpus))
+    {t with moves := normalized.reverse.toArray}
+  indexTapes p index tapes
 
 def Corpus.write (db : Corpus) (file : System.FilePath) : IO Unit := do
   let tmp : System.FilePath := file.toString ++ s!".{← IO.Process.getPID}.{← IO.monoNanosNow}.tmp"
@@ -357,9 +403,8 @@ private def evidenceKeys (report : Report) : Std.HashSet (String × String × St
 /-- Trial deletions run the same pure checker on all remaining tapes together.
     In particular, coverage of either arm alone cannot substitute for a checked pair. -/
 def Corpus.minimize (initial : Corpus) (p : Program) (idx : Tags) (check : Corpus → IO Report)
-    (global : Bool) : IO (Corpus × Report) := do
-  let index := fun (ts : Array Trace) =>
-    IO.ofExcept (ts.foldlM (fun db t => db.indexTrace p idx t) ({} : Corpus))
+    (global : Bool) (checkInitial := check) : IO (Corpus × Report) := do
+  let index := indexTapes p idx
   let mut seen : Std.HashSet Trace := {}
   let mut tapes := #[]
   for tape in initial.traces do
@@ -368,7 +413,7 @@ def Corpus.minimize (initial : Corpus) (p : Program) (idx : Tags) (check : Corpu
       seen := seen.insert tape
   let unique ← if tapes.size == initial.traces.size then pure initial else index tapes
   let mut db : Corpus := unique
-  let mut report ← check db
+  let mut report ← checkInitial db
   unless global do return (db,report)
   let mut owners : Std.HashMap TraceFeature Nat := {}
   for fs in db.features do

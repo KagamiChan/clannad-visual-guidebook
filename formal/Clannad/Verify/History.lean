@@ -41,33 +41,49 @@ def skipFinding (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node
       else "the guard also matches with no visit to the referenced menu in this run")
   return none
 
-def historyFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (corpus : Corpus)
-    (proved : Proved) : Array Finding := Id.run do
-  let mut rows := #[]
+private abbrev ChoiceResults := Std.HashMap String (R Nat)
+
+private def chapterChoices (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Corpus)
+    (proved : Proved) : ChoiceResults := Id.run do
   let lookup := corpus.atSite
-  let mut choices : Std.HashMap String (R Nat) := {}
-  for ch in book do
-    for n in ch.nodes do
-      if n.choiceRef.isSome then
-        choices := choices.insert n.id (match proved[("choiceRef",n.id)]? with
-          | some steps => .ok steps
-          | none => precedingChoice p c n false lookup lookup false)
-  for ch in book do
-    for n in ch.nodes do
-      if let some evidence := choices[n.id]? then
-        rows := rows.push (result "choiceRef" n.id evidence
-          (if usesSchoolSave c n then "replayed both school choices through the accepted save, load and current test"
-           else "replayed the current-run choice and checked the alternate guard outcome"))
-        let skipped := match proved[("includesSkipped",n.id)]? with
-          | some steps => .ok steps
-          | none => precedingChoice p c n true lookup lookup false
-        if let some row := skipFinding p c ch n evidence skipped then
-          rows := rows.push row
-      else if n.includesSkipped == some true then
-        rows := rows.push ⟨"includesSkipped",n.id,"ERROR","no referenced choice",none⟩
-      if let some ref := n.conditionRef then
-        let evidence := conditionEvidence p c ch n ref choices lookup false
-        rows := rows.push (result "conditionRef" n.id evidence)
+  let mut choices : ChoiceResults := {}
+  for n in ch.nodes do
+    if n.choiceRef.isSome then
+      choices := choices.insert n.id (match proved[("choiceRef",n.id)]? with
+        | some steps => .ok steps
+        | none => precedingChoice p c n false lookup lookup false)
+  return choices
+
+private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Corpus)
+    (proved : Proved) (choices : ChoiceResults) : Array Finding := Id.run do
+  let lookup := corpus.atSite
+  let mut rows := #[]
+  for n in ch.nodes do
+    if let some evidence := choices[n.id]? then
+      rows := rows.push (result "choiceRef" n.id evidence
+        (if usesSchoolSave c n then "replayed both school choices through the accepted save, load and current test"
+         else "replayed the current-run choice and checked the alternate guard outcome"))
+      let skipped := match proved[("includesSkipped",n.id)]? with
+        | some steps => .ok steps
+        | none => precedingChoice p c n true lookup lookup false
+      if let some row := skipFinding p c ch n evidence skipped then
+        rows := rows.push row
+    else if n.includesSkipped == some true then
+      rows := rows.push ⟨"includesSkipped",n.id,"ERROR","no referenced choice",none⟩
+    if let some ref := n.conditionRef then
+      let evidence := conditionEvidence p c ch n ref choices lookup false
+      rows := rows.push (result "conditionRef" n.id evidence)
+  return rows
+
+def historyFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (corpus : Corpus)
+    (proved : Proved) : IO (Array Finding) := do
+  let jobs ← book.mapM fun ch => IO.asTask do return chapterChoices p c ch corpus proved
+  let mut choices : ChoiceResults := {}
+  for job in jobs do
+    choices := (← IO.ofExcept job.get).fold (fun m k v => m.insert k v) choices
+  let jobs ← book.mapM fun ch => IO.asTask do return chapterHistory p c ch corpus proved choices
+  let mut rows := #[]
+  for job in jobs do rows := rows ++ (← IO.ofExcept job.get)
   return rows
 
 end Clannad.Verify

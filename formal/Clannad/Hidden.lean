@@ -36,6 +36,16 @@ def ArmStop.room (stop : ArmStop) (pos : Cursor) (count : Nat) : Nat :=
       if site.scene == pos.scene && pos.pc < site.pc then min n (site.pc-pos.pc) else n) count
   | _ => count
 
+def Arm.afterNarrations (arm : Arm) (pos : Cursor) (count : Nat) (endingMarker : Option Cursor) : Arm := Id.run do
+  let marker := endingMarker.filter fun m =>
+    m.scene == pos.scene && pos.pc ≤ m.pc && m.pc < pos.pc+count
+  let mut suffix := if marker.isSome then some [] else arm.suffix
+  if let some tail := suffix then
+    let first := (marker.getD pos).pc
+    suffix := some <| (List.range (pos.pc+count-first)).foldl
+      (fun xs i => {pos with pc := first+i} :: xs) tail
+  return {arm with path := arm.path.afterNarrations pos count,suffix}
+
 /-- Enumerate every story input until the next declared observation. A cap only
 signals a missing termination argument. An unfinished branch is never counted. -/
 def walkArms (p : Program) (start : Path) (stop : ArmStop)
@@ -56,15 +66,7 @@ def walkArms (p : Program) (start : Path) (stop : ArmStop)
     if count > 0 then
       steps := steps+count
       if steps > 500000 then throw "unfinished branch before the downstream observation"
-      let marker := endingMarker.filter fun m =>
-        m.scene == pos.scene && pos.pc ≤ m.pc && m.pc < pos.pc+count
-      let mut suffix := if marker.isSome then some [] else arm.suffix
-      if let some tail := suffix then
-        let first := (marker.getD pos).pc
-        suffix := some <| (List.range (pos.pc+count-first)).foldl
-          (fun xs i => {pos with pc := first+i} :: xs) tail
-      let path := ⟨s.afterNarrations pos count,push arm.path.moves .advance count⟩
-      pending := {arm with path,suffix} :: pending
+      pending := arm.afterNarrations pos count endingMarker :: pending
       continue
     let some ins := p.fetch pos | throw "unexpected EOF in a hidden branch"
     let actions := match ins.op with
