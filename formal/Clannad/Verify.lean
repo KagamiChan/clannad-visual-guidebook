@@ -145,6 +145,7 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
             | #[site] =>
               unless v.active == (site.cursor == pos) do throw s!"{m.id}: variant {v.id} position changed"
               covered := covered.insert site.cursor
+              if !v.active then c := c.add m.parentId ⟨site.cursor,none,none,context,0⟩
             | _ => throw s!"{m.id}: no unique game menu for variant {v.id}"
         c := c.add m.parentId ⟨pos,none,none,context,0⟩
         for index in [:opts.size] do
@@ -177,6 +178,14 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
         throw s!"{m.scriptMenuId}: hidden choices differ from source"
       if hidden.contains site.cursor then throw s!"duplicate hidden menu {m.scriptMenuId}"
       hidden := hidden.insert site.cursor
+      if let some parent := m.parentId then
+        let #[live] := page.menus.filter (·.parentId == parent) | throw s!"{parent}: missing logical menu"
+        unless live.choices.map (·.nodeId) == m.choices.map (·.nodeId) do
+          throw s!"{m.scriptMenuId}: choices do not match the linked menu"
+        c := c.add parent ⟨site.cursor,none,none,none,0⟩
+        for choice in m.choices do
+          let some id := choice.nodeId | throw s!"{m.scriptMenuId}: missing logical option"
+          c := c.add id ⟨site.cursor,some (.choose choice.index),none,none,0⟩
   for site in actual do
     if hidden.contains site.cursor == covered.contains site.cursor then
       throw s!"{scriptKey site.cursor.scene site.line}: expected one visible or hidden menu mapping"

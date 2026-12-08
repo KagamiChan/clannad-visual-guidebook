@@ -10,10 +10,12 @@ def main (args : List String) : IO Unit :=
     Clannad.Verify.kappeiSkippedTest
   | ["--hidden-test"] => Clannad.Verify.testHidden
   | ["--light-test"] => IO.ofExcept (Clannad.Verify.hiddenLightTest Clannad.Generated.program)
+  | ["--basketball-test"] => Clannad.Verify.basketballTest
   | ["--successor-test"] => do Clannad.Verify.successorTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--school-test"] => do Clannad.Verify.savedSchoolTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--after-test"] => discard (Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--test"] => do
+    Clannad.Verify.basketballTest
     Clannad.Verify.historyTest
     Clannad.Verify.referenceTests
     Clannad.Verify.endingCardTests

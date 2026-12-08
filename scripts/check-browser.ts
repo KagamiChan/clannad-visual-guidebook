@@ -378,6 +378,16 @@ try {
 
   // A return card opens its details as the primary action; the jump is explicit.
   await page.goto(url + '/guide/events/basketball/1')
+  const oldBuilding = page.locator('[data-node="p56_box_1_1"]')
+  assert.match(await oldBuilding.innerText(), /空教室和资料室都找过/)
+  await oldBuilding.locator('.node-main').click()
+  await page.getByLabel('已走过这个节点').waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('node'), 'p56_box_1_1')
+  await page.locator('.drawer .close').click()
+  await oldBuilding.locator('.node-jump').getByText('寻找范围的确定（一）').click()
+  await page.waitForURL(/\/guide\/events\/basketball\/1\?node=p56_box_0_1$/)
+  await page.locator('[data-node="p56_box_0_1"].focused').waitFor()
+  await page.locator('.drawer .close').click()
   const returnCard = page.locator('[data-node="p57_box_4_0"]')
   await returnCard.waitFor()
   assert.equal(await returnCard.locator('.node-actions .node-jump').count(), 1)
