@@ -128,7 +128,16 @@ structure Subgraph where
   entries : Array String
   deriving FromJson, Repr, Inhabited
 
+/-- The persistent clear flag and the existing light card in its first-clear award. -/
+structure ClearAward where
+  scene : String
+  line : Nat
+  flag : Nat
+  cardId : String
+  deriving FromJson, Repr, Inhabited
+
 structure Section where
+  clearAwards : Option (Array ClearAward) := none
   scope : Option ScriptGuard := none
   sectionId : String
   route : String
