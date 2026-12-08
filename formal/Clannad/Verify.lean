@@ -19,6 +19,7 @@ def sceneId (s : String) : R Nat := do
 
 structure Catalog where
   goals : Std.HashMap String (Array Observation) := {}
+  conditionTests : Std.HashMap String (Array (Observation × Expr)) := {}
   sectionsByNode : Std.HashMap String String := {}
   historyChoices : Std.HashMap String (Array (Cursor × Nat)) := {}
   nodes : Std.HashMap String Guide.Node := {}
@@ -97,18 +98,22 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
         c := c.add n.id ⟨terminal,some .advance,none,some (Ending.entryGuard xs,true),0⟩
       for point in n.scriptPoints.getD #[] do
         let cursor ← atLine p (← sceneId point.scene) point.line
-        let cond ← point.branch.mapM fun taken => do
-          let e ← match point.predicate with
-            | some g => do
-              let (e,b) ← sourceGuard p g
-              pure (if b then e else .bin .eq e (.lit 0))
-            | none => do
-              let some (.test e _) := (p.fetch cursor).map Instr.op | throw s!"{n.id}: expected condition"
-              pure e
-          let term ← match point.conjunct with
-            | none => pure e
-            | some i => (conjuncts e)[i]?.elim (.error s!"{n.id}: missing conjunct {i}") pure
-          return (term,taken)
+        let expr ← match point.predicate with
+          | some g => do
+            let (e,b) ← sourceGuard p g
+            pure (some (if b then e else .bin .eq e (.lit 0)))
+          | none => pure <| (p.fetch cursor).bind fun ins => match ins.op with
+            | .test e _ => some e
+            | _ => none
+        let term ← match point.conjunct with
+          | none => pure expr
+          | some i => do
+            let some e := expr | throw s!"{n.id}: expected a compound condition"
+            let t ← (conjuncts e)[i]?.elim (.error s!"{n.id}: missing conjunct {i}") pure
+            pure (some t)
+        let cond ← point.branch.mapM fun b => do
+          let e ← term.elim (.error s!"{n.id}: expected condition") pure
+          return (e,b)
         let mut scope ← point.scope.mapM (sourceGuard p)
         for required in point.additionalScope.getD #[] do
           scope := requireGuard scope (← sourceGuard p required)
@@ -116,7 +121,12 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
           let some (.test e _) := (p.fetch cursor).map Instr.op | throw s!"{n.id}: expected compound test"
           let some term := (conjuncts e)[i]? | throw s!"{n.id}: nonexistent required conjunct {i}"
           scope := requireGuard scope (term,true)
-        c := c.add n.id ⟨cursor,none,cond,scope,point.stage.getD 0⟩
+        let site : Observation := ⟨cursor,none,cond,scope,point.stage.getD 0⟩
+        c := c.add n.id site
+        if n.kind == "condition" then
+          if let some e := term then
+            let tests := c.conditionTests[n.id]?.getD #[]
+            c := {c with conditionTests := c.conditionTests.insert n.id (tests.push (site,e))}
   for page in menuPages do
     for m in page.menus ++ page.referencedMenus do
       let pos ← atLine p (← sceneId m.scene) m.menuLine
@@ -195,8 +205,11 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
     let some guard := chapter.scope | continue
     let context ← sourceGuard p guard
     for n in chapter.nodes do
+      let qualify := fun (o : Observation) => {o with scope := requireGuard o.scope context}
+      if let some tests := c.conditionTests[n.id]? then
+        c := {c with conditionTests := c.conditionTests.insert n.id (tests.map fun (o,e) => (qualify o,e))}
       if let some sites := c.goals[n.id]? then
-        let qualifiedSites := sites.map fun o => {o with scope := requireGuard o.scope context}
+        let qualifiedSites := sites.map qualify
         c := {c with goals := c.goals.insert n.id qualifiedSites}
   return c
 

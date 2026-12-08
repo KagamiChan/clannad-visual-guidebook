@@ -182,8 +182,7 @@ def uniqueWrite (p : Program) (k : Slot) (site : Cursor) :=
     (List.range (ReadFlow.limit sc.stream)).all fun pc => (sc.stream.fetch pc).all fun i =>
       destination i.op != some k || (sc.id == site.scene && pc == site.pc && i.op == .set k (.lit 1))
 
-def sensitiveGuard (p : Program) (slot : Slot) (o : Observation) (value : Int) : Option Observation := do
-  let e ← testAt p o
+def sensitiveGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) : Option Observation := do
   let lo := ReadFlow.specialize slot 0 e
   let hi := ReadFlow.specialize slot 1 e
   guard (lo != hi)
@@ -191,23 +190,40 @@ def sensitiveGuard (p : Program) (slot : Slot) (o : Observation) (value : Int) :
   let active := requireGuard o.scope (sensitive,true)
   return {o with scope := requireGuard active (.bin .eq (.read slot) (.lit value),true)}
 
-def persistentCondition (p : Program) (c : Catalog) (parent : Guide.Node) (ref : Guide.Ref)
+/-- An event can leave a persistent clear flag or a flag local to this playthrough.
+The referenced card must identify the unique assignment of one to that flag. -/
+def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array (Observation × Slot) := Id.run do
+  let some n := c.nodes[ref.nodeId]? | return #[]
+  if n.choiceRef.isSome || n.unlessChoice.isSome then return #[]
+  return (c.goals[ref.nodeId]?.getD #[]).filterMap fun writer => do
+    let .set slot (.lit 1) := (← p.fetch writer.cursor).op | none
+    guard ((slot.bank == .f || (slot.bank == .g && n.kind == "quit")) && uniqueWrite p slot writer.cursor)
+    return (writer,slot)
+
+/-- Local flags reset on entry. Their positive witness has to contain the
+writer after the last title entry. Persistent events may span playthroughs. -/
+def checkEventRun (p : Program) (slot : Slot) (goals : List Observation) (cert : Certificate) : Bool :=
+  let moves := cert.history ++ cert.actions
+  if slot.bank == .g then
+    checkCertificate p goals {cert with history := [],actions := moves} .acrossRuns
+  else
+    let suffix := moves.reverse.takeWhile (fun a => !(a matches .enter _))
+    checkCertificate p goals {cert with history := moves.take (moves.length-suffix.length),actions := suffix.reverse}
+
+def eventCondition (p : Program) (c : Catalog) (parent : Guide.Node) (writers : Array (Observation × Slot))
     (pool : Cursor → Array Path) (searchMore := true) : R Nat := do
-  let some prior := c.goals[ref.nodeId]? | throw "missing prior event anchor"
-  let some sites := c.goals[parent.id]? | throw "missing current script guard"
-  for writer in prior do
-    let some (.set k (.lit 1)) := (p.fetch writer.cursor).map Instr.op | continue
-    unless k.bank == .g && uniqueWrite p k writer.cursor do continue
-    for o in sites do
+  let some sites := c.conditionTests[parent.id]? | throw "missing current script guard"
+  for (writer,k) in writers do
+    for (o,e) in sites do
       let mut steps := 0
       let mut proved := 0
       for value in [0,1] do
-        let some g := sensitiveGuard p k o value | continue
+        let some g := sensitiveGuard e k o value | continue
         let accept := fun path => Id.run do
           let moves := expand (Path.moves path)
           let cert := Certificate.mk path.state.names [] moves path.state
           let goals := if value == 1 then [writer,g] else [g]
-          return checkCertificate p goals cert .acrossRuns
+          return checkEventRun p k goals cert
         let mut witnessed := false
         for path in pool o.cursor do
           if g.matches path.state .advance then
@@ -217,17 +233,17 @@ def persistentCondition (p : Program) (c : Catalog) (parent : Guide.Node) (ref :
                 witnessed := true
                 break
         if !witnessed && searchMore then
-          let seed ← if value == 0 then pure {} else gain p {} k.index
-          let lead := if o.cursor.scene == 2511 then
+          let seed ← if value == 0 || k.bank != .g then pure {} else gain p {} k.index
+          let lead := if k.bank == .g && o.cursor.scene == 2511 then
             (if k.index == 13 then [(7500,786)] else []) ++ [(2421,1120),(2422,447),(2422,1835),(424,160),(2428,252),(2510,583)] else []
           let via ← lead.mapM fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0
-          if let .ok (_,path) := search p (via ++ [g]) seed then
+          if let .ok (_,path) := search p (via ++ (if k.bank == .f && value == 1 then [writer,g] else [g])) seed then
             if accept path then
               steps := max steps (expand path.moves).length
               witnessed := true
         if witnessed then proved := proved+1
       if proved == 2 then return steps
-  throw "no verified persistent event writer controlling both outcomes of this guard"
+  throw "no verified event writer controlling both outcomes of this guard"
 
 def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) (ref : Guide.Ref)
     (choices : Std.HashMap String (R Nat)) (lookup : Cursor → Array Path) (searchMore := true) : R Nat := do
@@ -250,7 +266,9 @@ def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guid
     let some evidence := choices[child.id]? | throw "missing choice evidence"
     steps := max steps (← evidence)
   if explicit then return steps
-  if c.nodes[ref.nodeId]?.any (·.kind == "quit") then return ← persistentCondition p c n ref lookup searchMore
+  let writers := eventWriters p c ref
+  if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
+    return ← eventCondition p c n writers lookup searchMore
   let refs := if (liveOptions p c ref).isOk then #[ref] else
     (c.menuPairs.filter (·.1 == ref.nodeId)).map fun (_,id) => Guide.Ref.mk ref.sectionId id
   for child in children do
