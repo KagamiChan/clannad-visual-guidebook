@@ -100,10 +100,7 @@ def edgeFromTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Co
   let some hit := db.edges[(src,dst)]? | throw "unobserved successor"
   let cert ← extract db p hit
   let idx := sectionIndex c chapter
-  for a in c.goals[src]?.getD #[] do
-    for b in c.goals[dst]?.getD #[] do
-      if directCoverage c chapter a b (cert.actions.length == 1) && checkMapped p idx src dst cert &&
-          ((missingCards c chapter).isEmpty || checkDirect p (sectionCards c chapter) a b cert) then return cert
+  if acceptsEdge p c chapter src dst idx cert then return cert
   throw "interval rejected by direct successor checker"
 
 def findEdge (p : Program) (c : Catalog) (ch : Guide.Section) (db : Corpus)
@@ -178,7 +175,7 @@ def result (kind id : String) (r : R Nat) : Finding := match r with
 /-- Replay the current playthrough and compare the guide's event and incoming
 branch with the actual durable flag write, inventory debit and subsequent meeting. -/
 def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
-    (sc : Nat) (spent : Bool) : R Nat := do
+    (sc : Nat) (spent : Bool) (met := spent) : R Nat := do
   let (flagLine,orbLine,meetingLine,arm,id) := if sc == 6429 then
     (413,414,543,"p53_box_6_3","p53_box_7_1") else (321,322,463,"p53_box_8_0","p53_box_9_0")
   let flag ← atLine p sc flagLine
@@ -213,14 +210,14 @@ def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path 
       events := events.push 3
     mem := recordChoice mem s a
     s := t
-  unless s == path.state && events == (if spent then #[0,1,2,3] else #[]) &&
+  unless s == path.state && events == ((if spent then #[0,1,2] else #[]) ++ (if met then #[3] else #[])) &&
       checkWitness p ⟨{},moves,s⟩ do throw s!"{id}: wrong downstream events on the replay"
   return moves.length
 
 def outcomeFinding (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
-    (sc : Nat) (spent : Bool) : Finding :=
-  let key := s!"{sc}/light/{spent}"
-  match lightOutcome p c book path sc spent with
+    (sc : Nat) (spent : Bool) (met := spent) : Finding :=
+  let key := s!"{sc}/light/{spent}/meeting/{met}"
+  match lightOutcome p c book path sc spent met with
   | .ok steps => ⟨"hiddenOutcome",key,"PASS","verified the event card against both inventory writes and the meeting",some steps⟩
   | .error msg => ⟨"hiddenOutcome",key,"ERROR",msg,none⟩
 
@@ -238,7 +235,14 @@ def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (b
     for opt in arm.decisions do seen := seen.insert opt
     db ← db.add p byPC arm.path
   let strategy ← atLine p 6428 4542
-  let paths ← hiddenLightPaths p
+  let empty ← gain p {} 2
+  unless empty.state.regs.read ⟨.g,0⟩ == 0 do throw "expected the Fuko clear with an empty inventory"
+  let emptyPaths ← hiddenLightPathsFrom p empty
+  for (i,path) in emptyPaths.toList.enum do
+    db ← db.add p byPC path
+    let finding := outcomeFinding p c book path 6429 false (i == 1)
+    records := records.push {finding with id := finding.id ++ "/empty"}
+  let paths ← hiddenLightPathsFrom p (← gain p empty 4)
   for (index,path) in paths.toList.enum do
     db ← db.add p byPC path
     records := records.push (outcomeFinding p c book path 6429 (index == 1))
@@ -283,7 +287,25 @@ def testHidden : IO Unit := do
   let baseline := missingObserved program c sections db
   let mutation := missingObserved program c removed db
   for f in baseline do IO.println s!"{f.kind}: {f.id}"
-  for pair in [("p3_box_20_0","p3_box_0_0"),("p24_box_0_0","p24_box_0_1"),("p47_box_0_0","p47_box_0_1")] do
+  let date ← IO.ofExcept (atLine program 425 11)
+  let gunfight ← IO.ofExcept (atLine program 425 984)
+  let mut witnessed := false
+  for path in db.pool[gunfight]?.getD #[] do
+    let mut run : State := {}
+    let mut entry := false
+    for a in expand path.moves do
+      if a matches .enter _ then entry := false
+      if run.cursor == some date then
+        if (sitesFor c "p23_box_0_0").any (fun o => o.site.matches run a) then
+          throw (IO.userError "gunfight's April 25 appeared as the public chapter entry")
+        entry := true
+      let some next := transition program run a | throw (IO.userError "invalid gunfight prefix")
+      run := next
+    if entry && run == path.state then witnessed := true
+  unless witnessed do throw (IO.userError "missing real gunfight counterexample at 0425:984")
+  for pair in [("p3_box_20_0","p3_box_0_0"),("p24_box_0_0","p24_box_0_1"),("p47_box_0_0","p47_box_0_1"),
+      ("p5_box_14_1","p6_box_2_0"),("p5_box_18_0","p6_box_2_0"),
+      ("p6_box_1_0","p6_box_8_1"),("p6_box_3_0","p6_box_0_0")] do
     if db.edges.contains pair then
       throw (IO.userError s!"illustration or wrong date accepted as a successor: {pair.1} → {pair.2}")
   unless (mutation.filter (fun f => !baseline.any (·.id == f.id))).map (·.id) ==
@@ -291,9 +313,25 @@ def testHidden : IO Unit := do
     throw (IO.userError "deleted Misae clear edge missing from reverse audit")
   IO.println s!"{(items.filter (·.kind == "hiddenMenu")).size} hidden menu arms and {(items.filter (·.kind == "hiddenOutcome")).size} light outcomes checked."
 
+def affectionTest (p : Program) (c : Catalog) : R Unit := do
+  let root ← menuCheckpoint p 4505 184 [(4415,382),(4417,907),(4418,1180),(4420,1060),(424,187)]
+  let loc ← atLine p 4505 753
+  let some (.test (.bin .or _ threshold) _) := (p.fetch loc).map Instr.op
+    | throw "expected the confession or affection test"
+  for i in [0,1] do
+    let some chosen := root.step p (.choose i) | throw "invalid confession choice"
+    let (cert,_) ← search p [⟨loc,some .advance,none,none,0⟩] chosen
+    let some (state,mem) := withHistory p {} [] cert.history | throw "illegal confession history"
+    let hit := fun id => (sitesFor c id).any (fun card => card.matches state .advance mem)
+    let low := threshold.eval state.regs != 0
+    unless cert.actions == [.advance] && hit "p42_box_3_0" == (i == 0) &&
+        hit "p42_box_4_0" == (i == 0 && low) && hit "p42_box_4_1" == (i == 0 && !low) do
+      throw s!"4505:184/{i}: affection cards disagree with the actual nested test"
+
 def referenceTests : IO Unit := do
   let p := program
   let c ← IO.ofExcept (catalog p)
+  IO.ofExcept (affectionTest p c)
   let empty := fun (_ : Cursor) => (#[] : Array Path)
   for id in ["p23_box_2_0","p23_box_12_1","p43_box_4_0","p46_box_2_0","p49_box_1_1"] do
     let n := c.nodes[id]!
@@ -330,6 +368,28 @@ def endingCardTests : IO Unit := do
       if (validateEnding p swapped e cert).isOk then
         throw (IO.userError "shared narration at 0444:33 accepted the wrong full presentation")
 
+def partnerCoverage (p : Program) (menuPages : Array Guide.Page) (idx : Tags) (initial : Corpus) :
+    R (Corpus × Array Finding) := do
+  let mut db := initial
+  let mut notes := #[]
+  for page in menuPages do
+    for m in page.menus do
+      for v in m.variants.getD #[] do
+        match partnerPaths p m v with
+        | .error why => notes := notes.push ⟨"partner",v.id,"EVIDENCE_GAP",why,none⟩
+        | .ok arms =>
+          for arm in arms do
+            db ← db.add p idx arm.path
+            let index := arm.decisions.head!.2
+            notes := notes.push ⟨"partner",s!"{v.id}/{index}","PASS",
+              s!"final shot reaches scene {arm.path.state.cursor.get!.scene}",some (expand arm.path.moves).length⟩
+  return (db,notes)
+
+def partnerTest : IO Unit := do
+  let (_,notes) ← IO.ofExcept (partnerCoverage program pages {} {})
+  for note in notes do IO.println s!"{note.id}: {note.status} {note.message}"
+  unless notes.size == 10 && notes.all (·.status == "PASS") do throw (IO.userError "incomplete partner coverage")
+
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO Report := do
   let p := program
   let .ok c := catalog p book menuPages | return ⟨#[⟨"menu","source-inventory","ERROR",
@@ -346,6 +406,21 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
   match hiddenCoverage p c menuPages index corpus book with
   | .error msg => report := ⟨report.results.push ⟨"hiddenMenu","downstream","EVIDENCE_GAP",msg,none⟩⟩
   | .ok (updated,findings) => corpus := updated; report := ⟨report.results ++ findings⟩
+  let (withPartners,variants) ← IO.ofExcept (partnerCoverage p menuPages index corpus)
+  corpus := withPartners
+  report := ⟨report.results ++ variants⟩
+  for ch in book do
+    for e in ch.edges do
+      let attempt := findEdge p c ch corpus e
+      if let .ok cert := attempt then
+        if !corpus.edges.contains (e.fromId,e.to) then
+          let moves := (cert.history ++ cert.actions).foldl (fun ms a => push ms a) []
+          corpus ← IO.ofExcept (corpus.add p index ⟨cert.target,moves⟩)
+      let evidence := do
+        let cert ← attempt
+        validateEnding p c e cert
+        return cert.history.length + cert.actions.length
+      report := ⟨report.results.push (result "edge" (ch.sectionId ++ "/" ++ e.id) evidence)⟩
   report := ⟨report.results ++ missingObserved p c book corpus⟩
   let lookup := fun pos => corpus.pool[pos]?.getD #[]
   let mut choices : Std.HashMap String (R Nat) := {}
@@ -354,20 +429,18 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
       if n.choiceRef.isSome then
         choices := choices.insert n.id (precedingChoice p c n false lookup lookup)
   for ch in book do
-    for e in ch.edges do
-      let r := do
-        let cert ← findEdge p c ch corpus e
-        validateEnding p c e cert
-        return cert.history.length + cert.actions.length
-      report := ⟨report.results.push (result "edge" (ch.sectionId ++ "/" ++ e.id) r)⟩
     for n in ch.nodes do
       for j in n.jumps do
         let key := n.id ++ " → " ++ j.target.nodeId
         report := ⟨report.results.push (result "jump" key (do
-          let obj ← objectives c [n.id,j.target.nodeId]
-          for sites in obj do
-            if let .ok (cert,_) := search p sites {} 3000 then return cert.history.length + cert.actions.length
-          throw "no verified continuation"))⟩
+          checkRefSection c j.target
+          let start ← (c.goals[n.id]?).elim (.error "missing jump source") pure
+          for site in start do
+            for seed in lookup site.cursor do
+              if let .ok cert := reachFrom p c n.id j.target.nodeId seed 3000 then
+                return cert.history.length + cert.actions.length
+          let cert ← reachFrom p c n.id j.target.nodeId {} 3000
+          return cert.history.length + cert.actions.length))⟩
       if let some evidence := choices[n.id]? then
         report := ⟨report.results.push (result "choiceRef" n.id evidence)⟩
         if n.includesSkipped == some true then

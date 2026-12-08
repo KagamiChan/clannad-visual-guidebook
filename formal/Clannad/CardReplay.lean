@@ -19,9 +19,12 @@ structure CardSite where
   skipped : Bool := false
   deriving Inhabited
 
+def lastVisit (opts : Array Observation) (mem : Choices) : Option (State × Nat) :=
+  mem.find? fun (prev,i) => opts.any fun o => ({o with action := none} : Observation).matches prev (.choose i)
+
 def CardSite.matches (card : CardSite) (s : State) (a : Action) (mem : Choices) :=
   card.site.matches s a && card.prior.all fun opts =>
-    match mem.find? (fun (prev,i) => opts.any fun o => ({o with action := none} : Observation).matches prev (.choose i)) with
+    match lastVisit opts mem with
     | some (prev,i) => opts.any fun o => o.matches prev (.choose i)
     | none => !opts.isEmpty && card.skipped
 

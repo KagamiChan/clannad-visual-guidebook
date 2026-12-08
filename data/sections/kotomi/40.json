@@ -25,8 +25,13 @@
       "asideNoteIds": [],
       "scriptPoints": [
         {
-          "scene": "seen0420.ss",
-          "line": 16
+          "scene": "seen4420.ss",
+          "line": 485,
+          "scope": {
+            "scene": "seen4420.ss",
+            "line": 485,
+            "taken": true
+          }
         }
       ]
     },
@@ -129,7 +134,12 @@
       "scriptPoints": [
         {
           "scene": "seen0421.ss",
-          "line": 11
+          "line": 11,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          }
         }
       ]
     },
@@ -303,7 +313,18 @@
       "conditionRef": {
         "sectionId": "public/10",
         "nodeId": "p10_box_3_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2421.ss",
+          "line": 33,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p40_box_12_0",
@@ -349,7 +370,19 @@
       "choiceRef": {
         "sectionId": "public/10",
         "nodeId": "p10_box_4_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2421.ss",
+          "line": 33,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          },
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p40_box_12_3",
@@ -373,7 +406,19 @@
       "choiceRef": {
         "sectionId": "public/10",
         "nodeId": "p10_box_4_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2421.ss",
+          "line": 33,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          },
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p40_box_13_0",
@@ -516,7 +561,12 @@
       "scriptPoints": [
         {
           "scene": "seen0423.ss",
-          "line": 11
+          "line": 11,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          }
         }
       ]
     },
@@ -1214,7 +1264,19 @@
           false
         ],
         "optionGroups": []
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4505.ss",
+          "line": 753,
+          "scope": {
+            "scene": "seen4505.ss",
+            "line": 753,
+            "taken": false,
+            "disjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p42_box_4_0",
@@ -1228,7 +1290,20 @@
       },
       "page": 42,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4505.ss",
+          "line": 753,
+          "scope": {
+            "scene": "seen4505.ss",
+            "line": 753,
+            "taken": false,
+            "disjunct": 0
+          },
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p42_box_4_1",
@@ -1242,7 +1317,20 @@
       },
       "page": 42,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4505.ss",
+          "line": 753,
+          "scope": {
+            "scene": "seen4505.ss",
+            "line": 753,
+            "taken": false,
+            "disjunct": 0
+          },
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p42_box_5_0",
@@ -1335,7 +1423,13 @@
       "conditionRef": {
         "sectionId": "kotomi/40",
         "nodeId": "p40_box_19_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4508.ss",
+          "line": 283
+        }
+      ]
     },
     {
       "id": "p42_box_11_0",
@@ -1353,7 +1447,14 @@
       "choiceRef": {
         "sectionId": "kotomi/40",
         "nodeId": "p40_box_20_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4508.ss",
+          "line": 283,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p42_box_11_1",
@@ -1371,7 +1472,14 @@
       "choiceRef": {
         "sectionId": "kotomi/40",
         "nodeId": "p40_box_20_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4508.ss",
+          "line": 283,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p42_box_12_0",
@@ -1428,7 +1536,13 @@
       },
       "page": 42,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4510.ss",
+          "line": 8
+        }
+      ]
     },
     {
       "id": "p42_box_16_0",
@@ -1604,7 +1718,13 @@
       },
       "page": 42,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4800.ss",
+          "line": 365
+        }
+      ]
     },
     {
       "id": "p42_box_23_0",
@@ -1618,7 +1738,13 @@
       },
       "page": 42,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4999.ss",
+          "line": 75
+        }
+      ]
     },
     {
       "id": "p42_box_24_0",
@@ -1632,7 +1758,13 @@
       },
       "page": 42,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4800.ss",
+          "line": 377
+        }
+      ]
     }
   ],
   "edges": [

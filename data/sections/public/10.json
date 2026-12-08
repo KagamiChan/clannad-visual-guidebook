@@ -45,7 +45,18 @@
       "conditionRef": {
         "sectionId": "public/7",
         "nodeId": "p8_box_2_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 28,
+          "predicate": {
+            "scene": "seen2419.ss",
+            "line": 131,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p10_box_2_0",
@@ -59,7 +70,19 @@
       },
       "page": 10,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 28,
+          "predicate": {
+            "scene": "seen2419.ss",
+            "line": 131,
+            "taken": true
+          },
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p10_box_2_1",
@@ -79,7 +102,19 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 28,
+          "predicate": {
+            "scene": "seen2419.ss",
+            "line": 131,
+            "taken": true
+          },
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p10_box_3_0",
@@ -227,7 +262,13 @@
           false
         ],
         "optionGroups": []
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 321
+        }
+      ]
     },
     {
       "id": "p10_box_6_0",
@@ -241,7 +282,14 @@
       },
       "page": 10,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 321,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p10_box_6_1",
@@ -255,7 +303,14 @@
       },
       "page": 10,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 321,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p10_box_7_0",
@@ -751,7 +806,13 @@
       },
       "page": 10,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 10
+        }
+      ]
     },
     {
       "id": "p10_box_18_0",
@@ -804,7 +865,19 @@
       "conditionRef": {
         "sectionId": "public/7",
         "nodeId": "p9_box_12_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 365,
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": true,
+            "disjunct": 0
+          }
+        }
+      ]
     },
     {
       "id": "p11_box_1_0",
@@ -825,7 +898,20 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 365,
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": true,
+            "disjunct": 0
+          },
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p11_box_1_1",
@@ -840,7 +926,20 @@
       },
       "page": 11,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 365,
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": true,
+            "disjunct": 0
+          },
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p11_box_2_0",
@@ -859,7 +958,26 @@
       "conditionRef": {
         "sectionId": "public/7",
         "nodeId": "p9_box_14_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 365,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": false,
+            "disjunct": 0
+          },
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": true,
+            "disjunct": 1
+          }
+        }
+      ]
     },
     {
       "id": "p11_box_3_0",
@@ -874,7 +992,27 @@
       },
       "page": 11,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 365,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": false,
+            "disjunct": 0
+          },
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": true,
+            "disjunct": 1
+          },
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p11_box_3_1",
@@ -889,7 +1027,27 @@
       },
       "page": 11,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 365,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": false,
+            "disjunct": 0
+          },
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 365,
+            "taken": true,
+            "disjunct": 1
+          },
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p11_box_4_0",
@@ -1036,7 +1194,13 @@
       "conditionRef": {
         "sectionId": "public/7",
         "nodeId": "p9_box_12_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 386
+        }
+      ]
     },
     {
       "id": "p11_box_7_0",
@@ -1057,7 +1221,14 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 386,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p11_box_7_1",
@@ -1072,7 +1243,14 @@
       },
       "page": 11,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0419.ss",
+          "line": 386,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p11_box_8_0",

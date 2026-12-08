@@ -59,10 +59,17 @@ def conjuncts : Expr → List Expr
   | .bin .and a b => conjuncts a ++ conjuncts b
   | e => [e]
 
+def disjuncts : Expr → List Expr
+  | .bin .or a b => disjuncts a ++ disjuncts b
+  | e => [e]
+
 def sourceGuard (p : Program) (g : Guide.ScriptGuard) : R (Expr × Bool) := do
   let loc ← atLine p (← sceneId g.scene) g.line
   let some (.test e _) := (p.fetch loc).map Instr.op | throw s!"{g.scene}:{g.line}: expected context guard"
-  return (e,g.taken)
+  let term ← match g.disjunct with
+    | none => pure e
+    | some i => (disjuncts e)[i]?.elim (.error s!"{g.scene}:{g.line}: missing disjunct {i}") pure
+  return (term,g.taken)
 
 def requireGuard (scope : Option (Expr × Bool)) (required : Expr × Bool) : Option (Expr × Bool) :=
   match scope with
@@ -300,6 +307,34 @@ def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite := Id
       | _ => false
   return ⟨n.id,o,prior,n.includesSkipped == some true⟩
 
+def sitesFor (c : Catalog) (id : String) : Array CardSite :=
+  match c.nodes[id]? with
+  | none => #[]
+  | some n => (c.goals[id]?.getD #[]).map (mappedSite c n)
+
+/-- The untrusted search can combine two simultaneous goals. Re-identify both
+endpoints with their real choice histories on the checked interval. -/
+def checkEndpoints (p : Program) (c : Catalog) (src dst : String) (cert : Certificate) := Id.run do
+  unless checkCertificate p [] cert do return false
+  let some (s,m) := withHistory p {names := cert.names} [] cert.history | return false
+  let a :: _ := cert.actions | return false
+  let first := (sitesFor c src).filter (fun o => o.matches s a m)
+  if first.isEmpty then return false
+  let some (t,n) := withHistory p s m cert.actions.dropLast | return false
+  let some last := cert.actions.getLast? | return false
+  let final := (sitesFor c dst).filter (fun o => o.matches t last n)
+  if cert.actions.length == 1 && src != dst && c.sectionsByNode[src]? == c.sectionsByNode[dst]? then
+    return first.any fun x => final.any fun y => x.site.order < y.site.order
+  return !final.isEmpty
+
+def reachFrom (p : Program) (c : Catalog) (src dst : String) (seed : Path) (budget : Nat) :
+    R Certificate := do
+  let ids := if src == dst then [src] else [src,dst]
+  for goals in ← objectives c ids do
+    if let .ok (cert,_) := search p goals seed budget then
+      if checkEndpoints p c src dst cert then return cert
+  throw s!"no verified path from {src} to {dst} from this checkpoint"
+
 /-- A badge labels its attached entry. Only a query for the attachment itself
 uses the badge as an endpoint. Gameplay successors go through the entry. -/
 def sectionIndex (c : Catalog) (ch : Guide.Section) (attachment : Option (String × String) := none) :
@@ -313,11 +348,16 @@ def sectionIndex (c : Catalog) (ch : Guide.Section) (attachment : Option (String
   return idx
 
 def missingCards (c : Catalog) (chapter : Guide.Section) : Array String :=
-  (chapter.nodes.filter fun n => !c.goals.contains n.id && n.kind != "title_badge" &&
-    (chapter.edges.any (fun e => e.fromId == n.id || e.to == n.id) || !n.jumps.isEmpty)).map (·.id)
+  (chapter.nodes.filter fun n => !c.goals.contains n.id && n.kind != "title_badge").map (·.id)
 
 def directCoverage (c : Catalog) (chapter : Guide.Section) (a b : Observation) (singleStep := true) : Bool :=
   (singleStep && a.cursor == b.cursor && a.order == 0 && b.order == 1) || (missingCards c chapter).isEmpty
+
+def acceptsEdge (p : Program) (c : Catalog) (ch : Guide.Section) (src dst : String)
+    (idx : CardIndex) (cert : Certificate) : Bool :=
+  checkMapped p idx src dst cert && ((missingCards c ch).isEmpty ||
+    (c.goals[src]?.getD #[]).any fun a => (c.goals[dst]?.getD #[]).any fun b =>
+      directCoverage c ch a b (cert.actions.length == 1) && checkDirect p (sectionCards c ch) a b cert)
 
 def directEdge (p : Program) (c : Catalog) (chapter : Guide.Section) (src dst : String)
     (seed : Path := {}) (budget := 500000) : R Certificate := do
@@ -327,12 +367,16 @@ def directEdge (p : Program) (c : Catalog) (chapter : Guide.Section) (src dst : 
   let targets := c.goals[dst]?.getD #[]
   unless sources.any (fun a => targets.any (fun b => directCoverage c chapter a b)) do
     throw s!"incomplete intermediate card coverage in {chapter.sectionId}"
+  if let some pos := seed.state.cursor then
+    for b in targets do
+      let action := b.action.getD .advance
+      if b.cursor == pos && b.matches seed.state action && sources.any (·.matches seed.state action) then
+        if let some t := transition p seed.state action then
+          let cert := Certificate.mk seed.state.names (expand seed.moves) [action] t
+          if acceptsEdge p c chapter src dst idx cert then return cert
   for goals in candidates do
     if let .ok (cert,_) := search p goals seed budget then
-      for a in sources do
-        for b in targets do
-          if directCoverage c chapter a b (cert.actions.length == 1) && checkMapped p idx src dst cert &&
-              ((missingCards c chapter).isEmpty || checkDirect p (sectionCards c chapter) a b cert) then return cert
+      if acceptsEdge p c chapter src dst idx cert then return cert
   throw s!"no direct successor witness for {src} → {dst}"
 
 def missingMenuEdges (c : Catalog) (book : Array Guide.Section) : Array (String × String) :=
@@ -342,11 +386,10 @@ def missingMenuEdges (c : Catalog) (book : Array Guide.Section) : Array (String 
 
 /-- Both arms are replayed from the very same legal state before the hidden
 strategy menu. Compare the event and inventory after reaching #GROUND. -/
-def hiddenLightPaths (p : Program) : R (Array Path) := do
-  let setup ← gain p (← gain p {} 2) 4
+def hiddenLightPathsFrom (p : Program) (setup : Path) : R (Array Path) := do
   let flags := setup.state.regs
-  unless flags.read ⟨.g,2⟩ == 1 && flags.read ⟨.g,32⟩ == 0 && flags.read ⟨.g,0⟩ > 0 do
-    throw "light comparison requires the Fuko clear and an earned light"
+  unless flags.read ⟨.g,2⟩ == 1 && flags.read ⟨.g,32⟩ == 0 do
+    throw "light comparison requires the Fuko clear before the first spend"
   let waypoints ← [(6421,379),(423,1912),(424,43),(6425,2109),(6426,2232),(6428,4542)].mapM
     fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0
   let (_,sample) ← search p waypoints setup
@@ -361,12 +404,16 @@ def hiddenLightPaths (p : Program) : R (Array Path) := do
     let (_,joined) ← search p [⟨joinPoint,none,none,none,0⟩] chosen
     let endRegs := joined.state.regs
     let orbs := start.regs.read ⟨.g,0⟩
+    let debit := if orbs > 0 then (index : Int) else 0
     unless endRegs.read ⟨.f,26⟩ == index && endRegs.read ⟨.f,29⟩ == index &&
-        endRegs.read ⟨.g,32⟩ == index && endRegs.read ⟨.g,0⟩ == orbs - index do
+        endRegs.read ⟨.g,32⟩ == debit && endRegs.read ⟨.g,0⟩ == orbs - debit do
       throw s!"6428:4542 option {index} lost its event or light outcome at the next-day join"
 
     results := results.push joined
   return results
+
+def hiddenLightPaths (p : Program) : R (Array Path) := do
+  hiddenLightPathsFrom p (← gain p (← gain p {} 2) 4)
 
 def hiddenLightTest (p : Program) : R Unit := do discard (hiddenLightPaths p)
 
@@ -419,14 +466,26 @@ def historyTest : IO Unit := do
 
 def query (ids : List String) : IO Unit := do
   let c ← IO.ofExcept (catalog program)
-  let goals ← IO.ofExcept (objectives c ids)
-  for sites in goals do
-    let candidate : R (Certificate × Path) := match search program sites with
-      | .ok found => .ok found
-      | .error _ => do search program sites (← gain program {} 20)
-    if let .ok (cert,_) := candidate then
+  let some src := ids.head? | throw (IO.userError "missing starting card")
+  let dst := ids.getLast!
+  discard <| IO.ofExcept (objectives c ids)
+  let run : Path → IO Bool := fun seed => do
+    match reachFrom program c src dst seed 500000 with
+    | .error _ => return false
+    | .ok cert =>
       IO.println s!"{String.intercalate " → " ids}: {cert.history.length+cert.actions.length} checked steps from the title"
-      return
+      return true
+  if ← run {} then return
+  for id in ids do
+    let prior := (sitesFor c id).toList.flatMap (fun x => (x.prior.getD #[]).toList) |>.eraseDups
+    for choice in prior do
+      if let .ok (_,seed) := search program [choice] then
+        if ← run seed then return
+  let mut title : Path := {}
+  for flag in [20,1,2,13,31,3,4,5,30,6,9,12,15] do
+    if let .ok unlocked := gain program title flag then
+      title := unlocked
+      if ← run title then return
   throw (IO.userError "no verified witness")
 
 end Clannad.Verify

@@ -36,29 +36,38 @@ def forkSetup (p : Program) (menu : Cursor) (cert : Certificate) : Option (Path 
     path ← path.step p a
   return (← start,tape)
 
-def choiceProof (p : Program) (menu : Cursor) (index : Nat) (current : Observation)
+def choiceProof (p : Program) (choices : Array Observation) (chosen current : Observation)
     (cert : Certificate) (skipped : Bool) : Bool := Id.run do
-  unless current.branch.isSome && checkPrior p menu (if skipped then none else some index) current cert do return false
-  if skipped then return true
+  let some (.choose index) := chosen.action | return false
+  let menu := chosen.cursor
+  unless cert.actions.length == 1 && current.branch.isSome && checkCertificate p [current] cert do return false
+  let some (_,mem) := withHistory p {names := cert.names} [] cert.history | return false
+  if skipped then return (lastVisit choices mem).isNone
+  let some (prior,i) := lastVisit choices mem | return false
+  unless chosen.matches prior (.choose i) && checkPrior p menu (some index) current cert do return false
   let some (s,tape) := forkSetup p menu cert | return false
+  unless s.state == prior do return false
   let some (.menu _ opts) := (p.fetch menu).map Instr.op | return false
   return (Array.range opts.size).any fun other =>
     checkFork p menu index other current s.state tape 100000
 
 def historyAnchors (p : Program) (c : Catalog) (n : Guide.Node) :
-    R (Array (Cursor × Nat) × Array Observation) := do
+    R (Array Observation × Array Observation) := do
   let some ref := n.choiceRef | throw "missing choice reference"
-  let live ← liveOptions p c ref
-  let options := match c.historyChoices[n.id]? with
-    | none => live
-    | some xs => xs.filter live.contains
+  discard (liveOptions p c ref)
+  let options := (c.goals[ref.nodeId]?.getD #[]).filter fun o =>
+    match o.action with
+    | some (.choose i) => (c.historyChoices[n.id]?).all (·.contains (o.cursor,i))
+    | _ => false
   if options.isEmpty then throw "current card and referenced option have different physical identities"
   let guards := (c.goals[n.id]?.getD #[]).filter (·.branch.isSome)
   if guards.isEmpty then throw "missing current script test and branch"
   return (options,guards)
 
-private def forkWitness (p : Program) (menu : Cursor) (i other : Nat) (g : Observation)
-    (origin : Path) (tape : InputTape) : Option Nat := do
+private def forkWitness (p : Program) (choices : Array Observation) (o : Observation) (i other : Nat)
+    (g : Observation) (origin : Path) (tape : InputTape) : Option Nat := do
+  let menu := o.cursor
+  guard (o.matches origin.state (.choose i))
   guard (checkFork p menu i other g origin.state tape 100000)
   let mut path ← origin.step p (.choose i)
   let mut counts : VisitCounts := {}
@@ -68,6 +77,8 @@ private def forkWitness (p : Program) (menu : Cursor) (i other : Nat) (g : Obser
       let target ← path.step p .advance
       let cert := Certificate.mk path.state.names (expand path.moves) [.advance] target.state
       guard (checkPrior p menu (some i) g cert)
+      let (_,mem) ← withHistory p {names := cert.names} [] cert.history
+      guard (lastVisit choices mem == some (origin.state,i))
       return cert.history.length+1
     let (a,next) ← inputAt p tape counts pos
     path ← path.step p a
@@ -88,13 +99,14 @@ def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List
 def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
     (atGuard : Cursor → Array Path) (atMenu : Cursor → Array Path) : R Nat := do
   let (opts,guards) ← historyAnchors p c n
-  for (menu,i) in opts do
+  for chosen in opts do
+    let menu := chosen.cursor
+    let some (.choose i) := chosen.action | continue
     for g in guards do
       for path in atGuard g.cursor do
         let some next := path.step p .advance | continue
         let cert := Certificate.mk path.state.names (expand path.moves) [.advance] next.state
-        if choiceProof p menu i g cert skipped then return cert.history.length+1
-      let chosen : Observation := ⟨menu,some (.choose i),none,none,0⟩
+        if choiceProof p opts chosen g cert skipped then return cert.history.length+1
       let attempts := if skipped then #[({} : Path)] else (atMenu menu).push {}
       for seed in attempts do
         let lead ← if seed.moves.isEmpty then priorWaypoints p menu g.cursor skipped else pure []
@@ -102,7 +114,7 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
         if let .ok (_,path) := search p goals seed (if lead.isEmpty then 5000 else 500000) then
           let moves := expand path.moves
           let cert := Certificate.mk path.state.names moves.dropLast [.advance] path.state
-          if choiceProof p menu i g cert skipped then return moves.length
+          if choiceProof p opts chosen g cert skipped then return moves.length
       if !skipped then
         let some (expr,taken) := g.branch | continue
         let some (.menu _ options) := (p.fetch menu).map Instr.op | continue
@@ -116,7 +128,7 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
               let moves := expand path.moves
               let cert := Certificate.mk path.state.names moves.dropLast [.advance] path.state
               if let some (origin,tape) := forkSetup p menu cert then
-                if let some steps := forkWitness p menu i j g origin tape then return steps
+                if let some steps := forkWitness p opts chosen i j g origin tape then return steps
   throw (if skipped then "no current-run witness skipping the referenced menu" else
     "no current-run choice witness with a different guard outcome under the same subsequent inputs")
 
@@ -187,15 +199,16 @@ def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guid
   let children := (ch.edges.filter (·.fromId == n.id)).filterMap (fun e => c.nodes[e.to]?)
   let parents := c.goals[n.id]?.getD #[]
   let sameTest := fun (child : Guide.Node) => (c.goals[child.id]?.getD #[]).any fun g =>
-    g.branch.isSome && parents.any (fun o => o.cursor == g.cursor && o.scope == g.scope)
+    g.branch.isSome && parents.any (fun o => o.cursor == g.cursor && o.scope == g.scope && o.stage == g.stage)
   if parents.isEmpty then throw "missing current condition anchor"
   let mut steps := 0
   let mut explicit := false
   for child in children do
     let some opt := child.choiceRef | continue
     explicit := true
-    let target ← liveOptions p c opt
-    unless target.any (fun (pos,_) => (c.goals[ref.nodeId]?.getD #[]).any (·.cursor == pos)) do
+    discard (liveOptions p c opt)
+    unless ref.sectionId == opt.sectionId &&
+        (ref.nodeId == opt.nodeId || c.menuPairs.contains (ref.nodeId,opt.nodeId)) do
       throw s!"{ref.nodeId}: condition target differs from the referenced menu"
     unless sameTest child do throw "parent and child lack a common current script test"
     let some evidence := choices[child.id]? | throw "missing choice evidence"

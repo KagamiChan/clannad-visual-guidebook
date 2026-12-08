@@ -120,7 +120,13 @@
           false
         ],
         "optionGroups": []
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 29
+        }
+      ]
     },
     {
       "id": "p12_box_2_0",
@@ -134,7 +140,14 @@
       },
       "page": 12,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 29,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p12_box_2_1",
@@ -148,7 +161,14 @@
       },
       "page": 12,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 29,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p12_box_3_0",
@@ -264,7 +284,13 @@
       "conditionRef": {
         "sectionId": "public/7",
         "nodeId": "p8_box_9_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 60
+        }
+      ]
     },
     {
       "id": "p12_box_5_0",
@@ -278,7 +304,14 @@
       },
       "page": 12,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 60,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p12_box_5_1",
@@ -292,7 +325,14 @@
       },
       "page": 12,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 60,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p12_box_6_0",
@@ -531,7 +571,18 @@
           "key": "yukine"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4420.ss",
+          "line": 485,
+          "scope": {
+            "scene": "seen4420.ss",
+            "line": 485,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p12_box_9_0",
@@ -742,7 +793,13 @@
       "conditionRef": {
         "sectionId": "public/7",
         "nodeId": "p8_box_12_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 142
+        }
+      ]
     },
     {
       "id": "p12_box_17_0",
@@ -757,7 +814,14 @@
       },
       "page": 12,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 142,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p12_box_17_1",
@@ -778,7 +842,14 @@
           "key": "not-triggered"
         }
       ],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 142,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p12_box_18_0",
@@ -890,7 +961,13 @@
           false
         ],
         "optionGroups": []
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 274
+        }
+      ]
     },
     {
       "id": "p12_box_19_0",
@@ -947,7 +1024,14 @@
       },
       "page": 12,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 274,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p12_box_19_3",
@@ -962,7 +1046,14 @@
       },
       "page": 12,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 274,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p12_box_20_0",
@@ -1082,7 +1173,13 @@
           false
         ],
         "optionGroups": []
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0420.ss",
+          "line": 291
+        }
+      ]
     }
   ],
   "edges": [

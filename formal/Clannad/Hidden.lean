@@ -126,4 +126,32 @@ def localAgreement (p : Program) (c : Catalog) (j : HiddenJoin) (arms : Array Ar
           throw s!"{j.position}: future reads can distinguish {repr k} ({x} / {y})"
         done := (k,x,y)::done
 
+/-- Follow every displayed roster variant through the final shot to the route
+dispatch. Only the Kyou formation supplies the two visible option cards. -/
+def partnerPaths (p : Program) (menu : Guide.Menu) (variant : Guide.Variant) : R (Array Arm) := do
+  let sc ← sceneId menu.scene
+  let #[site] := (gameMenus p).filter (fun m => m.cursor.scene == sc && exactOptions m.choices variant.choices)
+    | throw s!"{variant.id}: ambiguous shot location"
+  let (before,formation) ← match variant.id with
+    | "tomoyo" => pure ([(2417,1279)],[(6428,1683)])
+    | "yoshino" => pure ([(7100,56)],[(6426,1286),(6430,1124)])
+    | "misae" => pure ([],[(6428,4288)])
+    | "akio" => pure ([],[(6428,700)])
+    | "kyou" => pure ([],[(6428,2137)])
+    | _ => throw s!"unknown formation {variant.id}"
+  let shared := [(6421,379),(424,43),(6425,2109)]
+  let mut start := none
+  for route in [shared ++ formation,before ++ shared ++ formation] do
+    if let .ok path := menuCheckpoint p sc site.line route then
+      start := some path
+      break
+  let some root := start | throw s!"{variant.id}: no verified formation checkpoint"
+  let runs ← walkArms p root (fun s => s.cursor.any (fun c => [6445,6501].contains c.scene))
+  unless runs.size == 2 do throw s!"{variant.id}: expected two shot outcomes"
+  for arm in runs do
+    let [(pos,i)] := arm.decisions | throw s!"{variant.id}: unexpected shot sequence"
+    unless pos == site.cursor && arm.path.state.cursor == some ⟨if i == 0 then 6445 else 6501,0⟩ do
+      throw s!"{variant.id}: final shot {i} dispatched to a different route"
+  return runs
+
 end Clannad.Verify

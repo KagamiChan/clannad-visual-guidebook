@@ -48,6 +48,7 @@ structure Badge where
   deriving FromJson, Repr, Inhabited
 
 structure ScriptGuard where
+  disjunct : Option Nat := none
   scene : String
   line : Nat
   taken : Bool

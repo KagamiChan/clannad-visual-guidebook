@@ -29,7 +29,19 @@
             "scene": "seen0424.ss",
             "line": 32,
             "taken": false
-          }
+          },
+          "additionalScope": [
+            {
+              "scene": "seen0425.ss",
+              "line": 27,
+              "taken": true
+            },
+            {
+              "scene": "seen0425.ss",
+              "line": 252,
+              "taken": false
+            }
+          ]
         },
         {
           "scene": "seen6426.ss",
@@ -338,7 +350,18 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6426.ss",
+          "line": 562,
+          "scope": {
+            "scene": "seen6426.ss",
+            "line": 535,
+            "taken": false
+          }
+        }
+      ]
     },
     {
       "id": "p23_box_15_2",
@@ -416,7 +439,25 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6444.ss",
+          "line": 791,
+          "scope": {
+            "scene": "seen6444.ss",
+            "line": 321,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen6444.ss",
+              "line": 374,
+              "taken": false
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "p23_box_16_1",
@@ -533,7 +574,18 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6444.ss",
+          "line": 470,
+          "scope": {
+            "scene": "seen6444.ss",
+            "line": 6,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p23_box_17_1",
@@ -560,7 +612,18 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6426.ss",
+          "line": 562,
+          "scope": {
+            "scene": "seen6426.ss",
+            "line": 535,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p23_box_17_2",
@@ -587,7 +650,18 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6444.ss",
+          "line": 470,
+          "scope": {
+            "scene": "seen6444.ss",
+            "line": 6,
+            "taken": false
+          }
+        }
+      ]
     },
     {
       "id": "p23_box_17_3",
@@ -602,7 +676,25 @@
       },
       "page": 23,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6444.ss",
+          "line": 791,
+          "scope": {
+            "scene": "seen6444.ss",
+            "line": 321,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen6444.ss",
+              "line": 374,
+              "taken": true
+            }
+          ]
+        }
+      ]
     }
   ],
   "edges": [
