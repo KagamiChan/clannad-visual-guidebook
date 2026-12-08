@@ -1,6 +1,7 @@
 import Clannad
 import Clannad.Verify
 import Checks.ControlFlow
+import Checks.Corpus
 import Lean.Data.Json.Elab
 
 open Clannad Clannad.Generated
@@ -211,6 +212,7 @@ private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Pag
 def main : IO Unit := do
   guideReloadTest
   let (sections, pages) ← loadGuide "../data"
+  Checks.checkSavedSuccessor program sections pages
   let (occurrences, physical) ← IO.ofExcept do
     sceneIndexTests
     narrationReplayTests

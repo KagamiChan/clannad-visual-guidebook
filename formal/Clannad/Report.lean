@@ -3,196 +3,10 @@ import Clannad.Basketball
 import Clannad.Successors
 import Clannad.Hidden
 import Clannad.Generated.Reachability
-import Lean.Data.Json.Printer
+import Clannad.Verify.Graph
 
 namespace Clannad.Verify
 open Generated Solver Lean
-
-structure Finding where
-  kind : String
-  id : String
-  status : String
-  message : String
-  steps : Option Nat := none
-  deriving ToJson, FromJson, Inhabited
-
-structure Report where
-  results : Array Finding := #[]
-  deriving ToJson, FromJson, Inhabited
-
-def Report.count (r : Report) (status : String) := (r.results.filter (·.status == status)).size
-
-structure Tag where
-  sectionId : String
-  card : CardSite
-  opens : List (String × String) := []
-  badge : Bool := false
-  destinations : Array String := #[]
-  deriving Inhabited
-
-abbrev Tags := Std.HashMap Cursor (Array Tag)
-
-private def returnKey (page : Nat) (anchor : String) : Option String := do
-  let pre := s!"p{page}_ret"
-  guard (anchor.startsWith pre && anchor.length > pre.length)
-  return anchor.drop pre.length
-
-private def entranceMatches (main badge : Guide.Node) (out : Guide.Jump) (anchor : String) : Bool :=
-  main.anchors.contains anchor && badge.kind == "title_badge" && out.toPage == some badge.page &&
-    (returnKey main.page anchor).any fun key =>
-      let name := s!"p{badge.page}_{key}"
-      out.toAnchor == some name && badge.anchors.contains name
-
-def tags (book : Array Guide.Section) (c : Catalog) : Tags := Id.run do
-  let mut index : Tags := {}
-  for ch in book do
-    for n in ch.nodes do
-      let opens := n.jumps.toList.filterMap fun j => do
-        let badge ← c.nodes[j.target.nodeId]?
-        guard (c.sectionsByNode[badge.id]? == some j.target.sectionId &&
-          n.anchors.any (entranceMatches n badge j))
-        return (j.target.sectionId,badge.id)
-      let dests := (n.jumps.filter fun j => j.kind != "retry" &&
-        (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isNone).map (·.target.nodeId)
-      for o in c.goals[n.id]?.getD #[] do
-        index := index.insert o.cursor ((index[o.cursor]?.getD #[]).push
-          ⟨ch.sectionId,mappedSite c n o,opens,n.kind == "title_badge",dests⟩)
-  return index
-
-structure Hit where
-  start : Nat
-  stop : Nat
-  trace : Nat
-  deriving Inhabited, ToJson
-
-/-- Only histories that can affect a choice claim at this instruction split
-an otherwise identical game state. Menus and unrelated sites use the empty key. -/
-structure Checkpoint where
-  path : Path
-  memory : Choices
-  origins : List (Option (Cursor × Nat))
-  deriving Inhabited
-
-def originsAt (cards : Array Tag) (mem : Choices) := cards.toList.flatMap fun t =>
-  let visits := if t.card.fromSave then mem.loaded.getD [] else mem.current
-  let origin := fun opts history => (lastVisit opts history).bind fun (s,i) => s.cursor.map (·,i)
-  (t.card.prior.toList.map (origin · visits)) ++
-    (t.card.excludedChoices.toList.map (origin · mem.current))
-
-structure Corpus where
-  traces : Array (Array Action) := #[]
-  activities : Std.HashMap String (Array (String × Hit)) := {}
-  edges : Std.HashMap (String × String) Hit := {}
-  pool : Std.HashMap Cursor (Array Checkpoint) := {}
-  jumps : Std.HashMap (String × String) Hit := {}
-  titles : Array Path := #[{}]
-  seenChoices : Std.HashSet (Cursor × Nat) := {}
-  optionCards : Std.HashMap String Hit := {}
-  writes : Std.HashMap Cursor Hit := {}
-  mappedWrites : Std.HashMap Cursor (String × Hit) := {}
-  deriving Inhabited
-
-def Corpus.atSite (db : Corpus) (pos : Cursor) : Array Path :=
-  (db.pool[pos]?.getD #[]).map (·.path)
-
-/-- Index the actual ordered observations of a replay. Title entry starts a new
-run. The checker replays each reported interval with the chapter's own card set. -/
-def Corpus.add (db : Corpus) (p : Program) (byPC : Tags) (path : Path) : R Corpus := Id.run do
-  let moves := (expand path.moves).toArray
-  let trace := db.traces.size
-  let mut db := {db with traces := db.traces.push moves}
-  let mut pending : List (String × String × String) := []
-  let mut departures : Std.HashMap String (List (String × Nat × Nat)) := {}
-  let mut mainCards : Std.HashSet String := {}
-  let mut last : Std.HashMap String (Array String × Nat) := {}
-  let mut current : Path := {}
-  let mut mem : Choices := {}
-  let mut dirty := false
-  for i in [:moves.size] do
-    let a := moves[i]!
-    let s := current.state
-    if a matches .enter _ then
-      last := {}
-      pending := []
-      departures := {}
-      unless db.titles.any (·.state == s) do db := {db with titles := db.titles.push current}
-    if let some pos := s.cursor then
-      -- Only a persistent write can change the next title during a run.
-      if dirty then
-        if let some restart := current.step p .interrupt then
-          unless db.titles.any (·.state == restart.state) do
-            db := {db with titles := db.titles.push restart}
-          dirty := false
-      let cards := byPC[pos]?.getD #[]
-      -- End the previous detail instance only on a real entrance. Another
-      -- main-card observation before the badge cancels the pending expansion.
-      if !cards.isEmpty then
-        let hits := cards.filter (fun t => t.card.matches s a mem)
-        for t in hits do
-          if (t.card.site.action matches some (.choose _)) && !db.optionCards.contains t.card.id then
-            db := {db with optionCards := db.optionCards.insert t.card.id ⟨i,i+1,trace⟩}
-          for dst in t.destinations do
-            if !db.jumps.contains (t.card.id,dst) then
-              let prev := (departures[dst]?.getD []).filter (·.1 != t.card.id)
-              departures := departures.insert dst ((t.card.id,i,t.card.site.order)::prev)
-        for t in hits do
-          for (src,start,level) in departures[t.card.id]?.getD [] do
-            if (start < i || level < t.card.site.order || t.sectionId != (hits.find? (·.card.id == src)).get!.sectionId) &&
-                !db.jumps.contains (src,t.card.id) then
-              db := {db with jumps := db.jumps.insert (src,t.card.id) ⟨start,i+1,trace⟩}
-        pending := pending.filter fun (main,_,_) => !hits.any (fun t => !t.badge && t.sectionId == main)
-        for t in hits do
-          for (sid,badge) in t.opens do pending := (t.sectionId,sid,badge)::pending
-        for (_,sid,id) in pending do
-          if hits.any (fun t => t.badge && t.card.id == id) then last := last.erase sid
-        pending := pending.filter fun (_,_,id) => !hits.any (fun t => t.badge && t.card.id == id)
-      let isMenu := a matches .choose _
-      if isMenu || (a matches .answer _) || byPC.contains pos then
-        let points := db.pool[pos]?.getD #[]
-        let origins := originsAt cards mem
-        if !points.any (fun x => x.path.state == s && x.origins == origins) then
-          db := {db with pool := db.pool.insert pos (points.push ⟨current,mem,origins⟩)}
-      if let .choose n := a then db := {db with seenChoices := db.seenChoices.insert (pos,n)}
-      for level in (cards.toList.map (·.card.site.order)).eraseDups.mergeSort (· ≤ ·) do
-        let mut groups : Std.HashMap String (Array String) := {}
-        for t in cards do
-          if !t.badge && t.card.site.order == level && t.card.matches s a mem then
-            if !t.opens.isEmpty then mainCards := mainCards.insert t.card.id
-            let ids := groups[t.sectionId]?.getD #[]
-            unless ids.contains t.card.id do groups := groups.insert t.sectionId (ids.push t.card.id)
-        for (ch,ids) in groups do
-          if let some (sources,startIndex) := last[ch]? then
-            if let #[src] := sources then
-              if let #[dst] := ids then
-                if mainCards.contains src then
-                  let visits := db.activities[src]?.getD #[]
-                  db := {db with activities := db.activities.insert src (visits.push (dst,⟨startIndex,i+1,trace⟩))}
-                if !db.edges.contains (src,dst) then
-                  db := {db with edges := db.edges.insert (src,dst) ⟨startIndex,i+1,trace⟩}
-          last := last.insert ch (ids,i)
-    let some t := current.step p a | return .error s!"illegal action at trace {trace} step {i}"
-    if let some pos := s.cursor then
-      if let some (.set slot _) := (p.fetch pos).map Instr.op then
-        if slot.bank == .g && s.regs.read slot != t.state.regs.read slot then
-          dirty := true
-          let hit : Hit := ⟨i,i+1,trace⟩
-          unless db.writes.contains pos do db := {db with writes := db.writes.insert pos hit}
-          unless db.mappedWrites.contains pos do
-            if let some tag := (byPC[pos]?.getD #[]).find? (fun tag => tag.card.matches s a mem) then
-              db := {db with mappedWrites := db.mappedWrites.insert pos (tag.card.id,hit)}
-    mem := recordChoice p mem s a
-    current := t
-  unless current.state == path.state do return .error "corpus endpoint disagrees with replay"
-  if current.state.cursor.isNone && !db.titles.any (·.state == current.state) then
-    db := {db with titles := db.titles.push current}
-  return .ok db
-
-def extract (db : Corpus) (p : Program) (h : Hit) : R Certificate := do
-  let some run := db.traces[h.trace]? | throw "unknown trace"
-  let history := (run.extract 0 h.start).toList
-  let actions := (run.extract h.start h.stop).toList
-  let some target := replay p {} (history ++ actions) | throw "invalid trace interval"
-  return ⟨.steamDefault,history,actions,target⟩
 
 /-- Resolve both anchor names and both destinations of an event expansion. -/
 def pairedEntry (c : Catalog) (detail : Guide.Node) (back : Guide.Jump) : R Guide.Node := do
@@ -247,112 +61,6 @@ def eventReturn (p : Program) (c : Catalog) (book : Array Guide.Section) (db : C
     if checksActivity p c main j.target.nodeId badge.id detail.id dst cert then return hit.stop
   throw "missing same-activity entry, detail and main successor"
 
-def edgeFromTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Corpus)
-    (src dst : String) : R Certificate := do
-  let some hit := db.edges[(src,dst)]? | throw "unobserved successor"
-  let cert ← extract db p hit
-  let idx := sectionIndex c chapter
-  if acceptsEdge p c chapter src dst idx cert then return cert
-  throw "interval rejected by direct successor checker"
-
-def findEdge (p : Program) (c : Catalog) (ch : Guide.Section) (db : Corpus)
-    (e : Guide.Edge) : R Certificate := do
-  let some sources := c.goals[e.fromId]? | throw s!"missing source anchor {e.fromId}"
-  let some dests := c.goals[e.to]? | throw s!"missing target anchor {e.to}"
-  unless sources.any (fun a => dests.any (fun b => directCoverage c ch a b)) do
-    throw s!"incomplete intermediate card coverage in {ch.sectionId}"
-  if let .ok cert := edgeFromTrace p c ch db e.fromId e.to then return cert
-  for a in sources do
-    for seed in db.atSite a.cursor do
-      if let .ok cert := directEdge p c ch e.fromId e.to seed 2000 then return cert
-  directEdge p c ch e.fromId e.to {} 3000
-
-/-- A drawn return link can land on the badge attached to the next menu.
-Split the actual successor interval at that badge and replay both pieces. -/
-def viaBadge (p : Program) (c : Catalog) (ch : Guide.Section) (src : Guide.Node) (dst : String)
-    (cert : Certificate) : Bool := Id.run do
-  for j in src.jumps do
-    if j.target.sectionId != ch.sectionId then continue
-    let some badge := c.nodes[j.target.nodeId]? | continue
-    unless badge.kind == "title_badge" && badge.attachedTo == some dst &&
-        j.toAnchor.any badge.anchors.contains && j.toPage.all (· == badge.page) do continue
-    let sites := sitesFor c badge.id
-    let some (start,m) := withHistory p {names := cert.names} {} cert.history | continue
-    let mut state := start
-    let mut mem := m
-    for (i,a) in cert.actions.enum do
-      let some next := transition p state a | return false
-      if sites.any (fun o => o.matches state a mem) then
-        let left := {cert with actions := cert.actions.take (i+1), target := next}
-        let right := {cert with history := cert.history ++ cert.actions.take i, actions := cert.actions.drop i}
-        if checkEndpoints p c src.id badge.id left &&
-            acceptsEdge p c ch badge.id dst (sectionIndex c ch (some (badge.id,dst))) right then return true
-      mem := recordChoice p mem state a
-      state := next
-  return false
-
-/-- Compare replay-derived successors against the declared graph, independently
-of the forward loop over declarations. Exiting a section ends its observation. -/
-def missingObserved (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus) :
-    Array Finding := Id.run do
-  let declared := Std.HashSet.ofList (book.toList.flatMap fun ch =>
-    ch.edges.toList.map (fun e => (e.fromId,e.to)))
-  let mut missing := #[]
-  for ((src,dst),_) in db.edges do
-    if declared.contains (src,dst) then continue
-    let some node := c.nodes[src]? | continue
-    if node.kind == "quit" || node.terminal == some true || node.dateRole == some "exit" then continue
-    let some sid := c.sectionsByNode[src]? | continue
-    unless c.sectionsByNode[dst]? == some sid do continue
-    let some ch := book.find? (·.sectionId == sid) | continue
-    if let .ok cert := edgeFromTrace p c ch db src dst then
-      let some target := c.nodes[dst]? | continue
-      if node.jumps.any (fun j => j.kind == "gotolink" && j.internal == some true &&
-          j.target.sectionId == sid && j.target.nodeId == dst &&
-          j.toAnchor.all target.anchors.contains && j.toPage.all (· == target.page)) then continue
-      if viaBadge p c ch node dst cert then continue
-      missing := missing.push ⟨"missingSuccessor",src ++ " → " ++ dst,"ERROR",
-        "the next guide observation on this run has no declared edge",some (cert.history.length+cert.actions.length)⟩
-  return missing.qsort (·.id < ·.id)
-
-def pointAt (p : Program) (w : Guide.SourcePoint) : R Observation := do
-  let pos ← atLine p (← sceneId w.scene) w.line
-  let some i := p.fetch pos | throw "missing ending instruction"
-  unless w.serial.isSome || w.asset.isSome do throw "ending witness missing serial or asset"
-  if let some sn := w.serial then
-    let some n := sn.toNat? | throw "invalid ending serial"
-    unless i.op == .nar (some n) do throw "ending serial mismatch"
-  if let some asset := w.asset then
-    let .event (.background n) := i.op | throw "expected ending background"
-    unless (String.mk (Nat.toDigits 16 n)).toLower == asset do throw "ending background mismatch"
-  return ⟨pos,some .advance,none,none,0⟩
-
-def validateEnding (p : Program) (c : Catalog) (e : Guide.Edge) (cert : Certificate) : R Unit := do
-  let key := (c.nodes[e.to]?).bind (·.presentation)
-  let some w := e.endingWitness | do
-    if key.isSome then throw "missing source witness for a numbered common ending"
-    return
-  let cue ← pointAt p w
-  if cue.cursor.scene != 444 then
-    unless key.isNone && checkCertificate p [cue] cert do throw "ending cue missing in this interval"
-    return
-  let some xs := key.bind Ending.templateFor | throw "missing full ending presentation"
-  let some ins := p.fetch cue.cursor | throw "unknown ending cue"
-  let mut s : State := {names := cert.names}
-  let mut entry := none
-  for a in cert.history ++ cert.actions do
-    if s.cursor == some ⟨444,0⟩ then entry := some s
-    if a matches .interrupt | .enter _ then entry := none
-    let some next := transition p s a | throw "illegal ending path"
-    s := next
-  let some start := entry | throw "no common ending entry in this run"
-  unless s == cert.target && s.cursor.isNone && Ending.checkEndingCard start xs ins do
-    throw "full presentation at the actual ending entry differs"
-
-def result (kind id : String) (r : R Nat) (message := "replayed from the fresh title") : Finding := match r with
-  | .ok n => ⟨kind,id,"PASS",message,some n⟩
-  | .error e => ⟨kind,id,"EVIDENCE_GAP",e,none⟩
-
 /-- A skipped menu has no selected arm. Two historical answers can therefore
 describe the same bypass, but only within the same question, guard and history. -/
 private def skipSiblings (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
@@ -389,10 +97,6 @@ def skipFinding (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node
     return err (if usesSchoolSave c n then "the loaded school run skipped the referenced menu"
       else "the guard also matches with no visit to the referenced menu in this run")
   return none
-
-private def mappingFindings (c : Catalog) (ch : Guide.Section) : Array Finding :=
-  (missingCards c ch).map fun id =>
-    ⟨"cardMapping",id,"EVIDENCE_GAP",s!"missing source mapping in {ch.sectionId} ({c.nodes[id]!.kind})",none⟩
 
 private def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String)
     (ref : Guide.Ref) : Finding :=
@@ -542,8 +246,9 @@ def testHidden (sections : Array Guide.Section) (pages : Array Guide.Page) : IO 
   for item in items do
     unless item.status == "PASS" do throw (IO.userError s!"{item.id}: {item.message}")
   for (sc,trace,id) in [(6429,db.traces.size-2,"p53_box_7_1"),(6729,db.traces.size-1,"p53_box_9_0")] do
-    let moves := db.traces[trace]!.toList
-    let some t := replay program {} moves | throw (IO.userError "invalid hidden trace")
+    let tape := db.traces[trace]!
+    let moves := expand tape.moves.toList.reverse
+    let some t := replay program {names := tape.names} moves | throw (IO.userError "invalid hidden trace")
     let path := Path.mk t (moves.foldl (fun ms a => push ms a) [])
     let changed := {c with goals := c.goals.erase id}
     let missing := sections.map fun ch => {ch with edges := ch.edges.filter (·.to != id)}
@@ -580,7 +285,7 @@ def testHidden (sections : Array Guide.Section) (pages : Array Guide.Page) : IO 
   for pair in [("p3_box_20_0","p3_box_0_0"),("p24_box_0_0","p24_box_0_1"),("p47_box_0_0","p47_box_0_1"),
       ("p5_box_14_1","p6_box_2_0"),("p5_box_18_0","p6_box_2_0"),
       ("p6_box_1_0","p6_box_8_1"),("p6_box_3_0","p6_box_0_0")] do
-    if db.edges.contains pair then
+    if !(db.edgeHits c.sectionsByNode[pair.1]! pair.1 pair.2).isEmpty then
       throw (IO.userError s!"illustration or wrong date accepted as a successor: {pair.1} → {pair.2}")
   unless (mutation.filter (fun f => !baseline.any (·.id == f.id))).map (·.id) ==
       #["p26_box_8_0 → p26_box_9_0"] do
@@ -835,7 +540,7 @@ def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page
     discard <| IO.ofExcept (precedingChoice p c c.nodes[arm]! true lookup lookup)
     discard <| IO.ofExcept (edgeFromTrace p c ch db parent arm)
     discard <| IO.ofExcept (edgeFromTrace p c ch db arm dst)
-    if db.edges.contains (parent,dst) then throw (IO.userError s!"{parent} bypassed its historical branch")
+    if !(db.edgeHits ch.sectionId parent dst).isEmpty then throw (IO.userError s!"{parent} bypassed its historical branch")
     IO.println s!"{parent} → {arm} → {dst}: checked on the skipped-menu run"
   let explicit ← IO.ofExcept (kappeiMenuPath p)
   let db ← IO.ofExcept (db.add p (tags #[ch] c) explicit)
@@ -1235,8 +940,7 @@ private def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       let .ok plans := objectives c [e.fromId,e.to] | continue
       let check := fun cert => acceptsEdge p c ch e.fromId e.to idx cert && (validateEnding p c e cert).isOk
       work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,fun db => Id.run do
-        let some hit := db.edges[(e.fromId,e.to)]? | return false
-        return ((extract db p hit).toOption.any check), check,false,histories⟩
+        return (db.edgeHits ch.sectionId e.fromId e.to).any fun hit => (extract db p hit).toOption.any check, check,false,histories⟩
     for n in ch.nodes do
       for j in n.jumps do
         let dst := j.target.nodeId
@@ -1465,41 +1169,44 @@ title replays are additional candidates. Deduplicate only identical histories an
 private def inputRuns (p : Program) (db : Corpus) : Array InputRun := Id.run do
   let mut runs := #[]
   let mut unique : Std.HashSet (Moves × List (Cursor × Action) × Option Store × Bool) := {}
-  for actions in db.traces do
-    let mut path : Path := {}
+  for trace in db.traces do
+    let mut path : Path := {state := {names := trace.names}}
     let mut mem : Choices := {}
     let mut starts : Array InputPrefix := #[]
     let mut tape : InputTape := {}
     let mut key := []
     let mut saved := none
     let mut loaded := false
-    for i in [:actions.size] do
-      let a := actions[i]!
-      let some next := path.step p a | break
-      mem := recordChoice p mem path.state a
-      if a matches .enter _ then
-        starts := #[⟨next,{},mem,{}⟩]
-        if !path.moves.isEmpty then
-          if let some blank := ({} : Path).step p a then starts := starts.push ⟨blank,{},{},{}⟩
-        tape := {}
-        key := []
-        saved := none
-        loaded := false
-      if let some pos := path.state.cursor then
-        if a == .advance then
-          if schoolTransfer p pos true then saved := some (savedValues p pos next.state.regs)
-          if schoolTransfer p pos false then loaded := true
-      if (a matches .choose _ | .answer _) then
-        if let some pc := path.state.cursor then
-          tape := tape.insert pc ((tape[pc]?.getD #[]).push a)
-          key := (pc,a)::key
-      path := next
-      if path.state.cursor.isNone || i+1 == actions.size then
-        for start in starts do
-          unless unique.contains (start.path.moves,key,saved,loaded) do
-            unique := unique.insert (start.path.moves,key,saved,loaded)
-            runs := runs.push ⟨start,tape,saved,loaded⟩
-        starts := #[]
+    let size := trace.moves.foldl (fun n r => n+r.2) 0
+    let mut i := 0
+    for (a,count) in trace.moves do
+      for _ in [:count] do
+        let some next := path.step p a | break
+        mem := recordChoice p mem path.state a
+        if a matches .enter _ then
+          starts := #[⟨next,{},mem,{}⟩]
+          if !path.moves.isEmpty then
+            if let some blank := ({state := {names := trace.names}} : Path).step p a then starts := starts.push ⟨blank,{},{},{}⟩
+          tape := {}
+          key := []
+          saved := none
+          loaded := false
+        if let some pos := path.state.cursor then
+          if a == .advance then
+            if schoolTransfer p pos true then saved := some (savedValues p pos next.state.regs)
+            if schoolTransfer p pos false then loaded := true
+        if (a matches .choose _ | .answer _) then
+          if let some pc := path.state.cursor then
+            tape := tape.insert pc ((tape[pc]?.getD #[]).push a)
+            key := (pc,a)::key
+        path := next
+        if path.state.cursor.isNone || i+1 == size then
+          for start in starts do
+            unless unique.contains (start.path.moves,key,saved,loaded) do
+              unique := unique.insert (start.path.moves,key,saved,loaded)
+              runs := runs.push ⟨start,tape,saved,loaded⟩
+          starts := #[]
+        i := i+1
   return runs
 
 set_option compiler.extract_closed false in
@@ -1996,8 +1703,8 @@ def query (ids : List String) (sections : Array Guide.Section) (pages : Array Gu
   let sites := (ids.flatMap fun id => (sitesFor c id).toList.flatMap fun s =>
     ((s.prior.getD #[] ++ s.excludedChoices.flatten).map (·.cursor)).toList)
   let accepts := checkEndpoints program c src dst
-  let existing := fun (db : Corpus) => [db.edges[(src,dst)]?,db.jumps[(src,dst)]?].findSome? fun h => do
-    let hit ← h
+  let existing := fun (db : Corpus) => (db.edgeHits c.sectionsByNode[src]! src dst ++
+      (db.jumps[(src,dst)]?).toList.toArray).findSome? fun hit => do
     let cert ← (extract db program hit).toOption
     guard (accepts cert)
     return hit.stop
