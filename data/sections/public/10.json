@@ -525,6 +525,15 @@
         {
           "scene": "seen0419.ss",
           "line": 533
+        },
+        {
+          "scene": "seen0419.ss",
+          "line": 325,
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 533,
+            "taken": true
+          }
         }
       ]
     },
@@ -546,6 +555,16 @@
           "scene": "seen0419.ss",
           "line": 533,
           "branch": true
+        },
+        {
+          "scene": "seen0419.ss",
+          "line": 325,
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 533,
+            "taken": true
+          },
+          "branch": true
         }
       ]
     },
@@ -566,6 +585,16 @@
         {
           "scene": "seen0419.ss",
           "line": 533,
+          "branch": false
+        },
+        {
+          "scene": "seen0419.ss",
+          "line": 325,
+          "predicate": {
+            "scene": "seen0419.ss",
+            "line": 533,
+            "taken": true
+          },
           "branch": false
         }
       ]

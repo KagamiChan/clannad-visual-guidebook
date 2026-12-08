@@ -443,8 +443,8 @@
       "asideNoteIds": [],
       "scriptPoints": [
         {
-          "scene": "seen2504.ss",
-          "line": 11
+          "scene": "seen2503.ss",
+          "line": 1086
         }
       ]
     },
@@ -464,7 +464,14 @@
       "conditionRef": {
         "sectionId": "tomoyo/27",
         "nodeId": "p28_box_1_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2503.ss",
+          "line": 1086,
+          "stage": 1
+        }
+      ]
     },
     {
       "id": "p28_box_10_0",
@@ -482,7 +489,15 @@
       "choiceRef": {
         "sectionId": "tomoyo/27",
         "nodeId": "p28_box_2_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2503.ss",
+          "line": 1086,
+          "stage": 1,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p28_box_10_1",
@@ -500,7 +515,15 @@
       "choiceRef": {
         "sectionId": "tomoyo/27",
         "nodeId": "p28_box_2_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2503.ss",
+          "line": 1086,
+          "stage": 1,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p28_box_11_0",

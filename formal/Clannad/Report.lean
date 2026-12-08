@@ -1,4 +1,5 @@
 import Clannad.SchoolRoutes
+import Clannad.Successors
 import Clannad.Hidden
 import Lean.Data.Json.Printer
 
@@ -510,6 +511,47 @@ def savedSchoolTest (entered : Path) : IO Unit := do
     unless (missingObserved p c #[cut] db).any (fun f => f.id == src ++ " → " ++ dst) do
       throw (IO.userError s!"missing repeat-run successor {src} → {dst} went undetected")
 
+def successorCorpus (p : Program) (index : Tags) (initial : Corpus) (unlock : Path) : R Corpus := do
+  let mut corpus := initial
+  for path in ← successorPaths p unlock do corpus ← corpus.add p index path
+  return corpus
+
+def successorTest (unlock : Path) : IO Unit := do
+  let p := program
+  let c ← IO.ofExcept (catalog p)
+  let chapters := sections.filter fun ch => ["public/7","public/10","public/12","public/13","public/15",
+    "tomoyo/27","kotomi/40"].contains ch.sectionId
+  let index := tags chapters c
+  let baseline ← IO.ofExcept (({} : Corpus).add p index unlock)
+  let db ← IO.ofExcept (successorCorpus p index baseline unlock)
+  for (src,dst) in [("p28_box_8_0","p28_box_9_0"),("p28_box_9_0","p28_box_10_0"),
+      ("p28_box_9_0","p28_box_10_1"),("p28_box_10_0","p28_box_11_0"),("p28_box_10_1","p28_box_14_0"),
+      ("p40_box_13_0","p40_box_14_0"),("p40_box_13_0","p40_box_14_1"),("p40_box_6_1","p40_box_11_1"),
+      ("p40_box_12_3","p40_box_15_0"),("p14_box_1_1","p14_box_6_1"),("p14_box_7_3","p13_box_5_0"),("p13_box_13_3","p13_box_19_0"),
+      ("p8_box_9_1","p8_box_10_1"),("p10_box_8_1","p10_box_10_0"),("p10_box_8_0","p10_box_10_0")] do
+    let ch := (chapters.find? (·.sectionId == c.sectionsByNode[src]!)).get!
+    let cert ← IO.ofExcept ((edgeFromTrace p c ch db src dst).mapError (fun why => s!"{src} → {dst}: {why}"))
+    if src == "p40_box_13_0" then
+      let publicChapter := (chapters.find? (·.sectionId == "public/13")).get!
+      let wrong := if dst == "p40_box_14_0" then "p14_box_9_0" else "p14_box_9_1"
+      if checkMapped p (sectionIndex c publicChapter) "p14_box_8_0" wrong cert then
+        throw (IO.userError "Kotomi's shared menu was also accepted in the public chapter")
+    IO.println s!"{src} → {dst}: {cert.history.length+cert.actions.length} steps"
+  let lookup := fun pos => db.pool[pos]?.getD #[]
+  for id in ["p28_box_10_0","p28_box_10_1"] do
+    discard <| IO.ofExcept (precedingChoice p c c.nodes[id]! false lookup lookup)
+  discard <| IO.ofExcept (precedingChoice p c c.nodes["p40_box_12_3"]! true lookup lookup)
+  let publicChapter := (chapters.find? (·.sectionId == "public/13")).get!
+  let parent := c.nodes["p13_box_12_1"]!
+  discard <| IO.ofExcept (conditionEvidence p c publicChapter parent parent.conditionRef.get! {} lookup)
+  let differences := missingObserved p c chapters db
+  for f in differences do IO.println s!"{f.kind}: {f.id}"
+  unless differences.isEmpty do throw (IO.userError "unexpected direct successors in route replay")
+  let removed := chapters.map fun ch => {ch with edges := ch.edges.filter fun e =>
+    !(e.fromId == "p13_box_13_3" && e.to == "p13_box_19_0")}
+  unless (missingObserved p c removed db).map (·.id) == #["p13_box_13_3 → p13_box_19_0"] do
+    throw (IO.userError "deleting the Yoshino bypass did not reproduce the missing successor")
+
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO Report := do
   let p := program
   let .ok c := catalog p book menuPages | return ⟨#[⟨"menu","source-inventory","ERROR",
@@ -524,10 +566,9 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
   match (returnToTitle p entered).bind (fun title => schoolCorpus p c index title corpus) with
   | .ok updated => corpus := updated
   | .error why => report := ⟨report.results.push ⟨"schoolSave","routes","EVIDENCE_GAP",why,none⟩⟩
-  let kotomi := menuCheckpoint p 2421 39 [(4415,382),(2417,1279),(4417,907),(4418,1180),(4420,1060)]
-  if let .ok root := kotomi then
-    for i in [0,1] do
-      if let some path := root.step p (.choose i) then corpus ← IO.ofExcept (corpus.add p index path)
+  match successorCorpus p index corpus entered with
+  | .ok updated => corpus := updated
+  | .error why => report := ⟨report.results.push ⟨"successor","route checkpoints","EVIDENCE_GAP",why,none⟩⟩
   if let .ok path := kappeiMenuPath p then corpus ← IO.ofExcept (corpus.add p index path)
   for ending in ← commonEndings p do
     let arms ← IO.ofExcept (walkArms p ending (·.cursor.isNone))

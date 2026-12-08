@@ -772,7 +772,12 @@
       "scriptPoints": [
         {
           "scene": "seen0421.ss",
-          "line": 11
+          "line": 11,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": false
+          }
         }
       ]
     },

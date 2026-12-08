@@ -180,6 +180,15 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
   for site in actual do
     if hidden.contains site.cursor == covered.contains site.cursor then
       throw s!"{scriptKey site.cursor.scene site.line}: expected one visible or hidden menu mapping"
+  -- Physical menus can appear in more than one chapter. Apply the route
+  -- requirement to every observation, including dates and historical tests.
+  for chapter in book do
+    let some guard := chapter.scope | continue
+    let context ← sourceGuard p guard
+    for n in chapter.nodes do
+      if let some sites := c.goals[n.id]? then
+        let qualifiedSites := sites.map fun o => {o with scope := requireGuard o.scope context}
+        c := {c with goals := c.goals.insert n.id qualifiedSites}
   return c
 
 def objectives (c : Catalog) (ids : List String) : R (List (List Observation)) := do
