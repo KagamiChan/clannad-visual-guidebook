@@ -88,6 +88,87 @@ private theorem recordChoice_narration {s : State} (h : i < p.narrationRoom pos)
   intro s m pos i h
   exact recordChoice_narration h
 
+private def runRoom (p : Program) (s : State) (a : Action) : Nat :=
+  if a == .advance then (s.cursor.map p.narrationRoom).getD 0 else 0
+
+@[specialize] private def scanRun (p : Program) (update : State → α → Action → α)
+    (batch : α → Nat → α) (a : Action) (s : State) (m : α) : (count : Nat) → Option (State × α)
+  | 0 => some (s,m)
+  | left+1 =>
+    let n := min (left+1) (runRoom p s a)
+    if h : 0 < n then
+      scanRun p update batch a (s.afterNarrations s.cursor.get! n) (batch m n) (left+1-n)
+    else do
+      scanRun p update batch a (← transition p s a) (update s m a) left
+termination_by count => count
+decreasing_by all_goals omega
+
+/-- Solver paths store newest runs first. Reverse the runs once and consume their
+counts directly, retaining the checker's update at every ordinary action. -/
+@[inline] def PackedReplay.scanMoves (p : Program) (update : State → α → Action → α)
+    (batch : α → Nat → α) (s : State) (m : α) (moves : Solver.Moves) :=
+  moves.reverse.foldlM (fun (u,k) (a,n) => scanRun p update batch a u k n) (s,m)
+
+def withHistoryMoves (p : Program) (s : State) (m : Choices) (moves : Solver.Moves) :=
+  PackedReplay.scanMoves p (fun u k a => recordChoice p k u a) (fun k _ => k) s m moves
+
+private theorem history_span (pos : Cursor) (cur : s.cursor = some pos)
+    (bound : n ≤ p.narrationRoom pos) (rest : List Action) :
+    withHistory p s m (List.replicate n .advance ++ rest) =
+      withHistory p (s.afterNarrations pos n) m rest := by
+  induction n generalizing rest with
+  | zero => cases s; simp_all [State.afterNarrations]
+  | succ n ih =>
+    rw [List.replicate_succ',List.append_assoc,ih (by omega)]
+    simp [withHistory,PackedReplay.advance p s (by omega : n < p.narrationRoom pos),
+      recordChoice_narration (by omega : n < p.narrationRoom pos)]
+
+private theorem scanRun_history (s : State) (m : Choices) (a : Action) (n : Nat) (rest : List Action) :
+    (scanRun p (fun u k a => recordChoice p k u a) (fun k _ => k) a s m n).bind
+      (fun x => withHistory p x.1 x.2 rest) = withHistory p s m (List.replicate n a ++ rest) := by
+  induction n using Nat.strongRecOn generalizing s m with
+  | ind n ih =>
+    cases n with
+    | zero => simp [scanRun]
+    | succ n =>
+      rw [scanRun]
+      split
+      next posSteps =>
+        cases a <;> simp [runRoom] at posSteps
+        case advance =>
+          cases cur : s.cursor with
+          | none => simp [cur] at posSteps
+          | some pos =>
+            let k := min (n+1) (p.narrationRoom pos)
+            have hk : 0 < k := by simpa [k,cur] using posSteps
+            have le : k ≤ n+1 := Nat.min_le_left ..
+            simp only [runRoom,beq_self_eq_true,↓reduceIte,cur,Option.map_some,Option.getD_some,
+              Option.get!_some]
+            refine (ih (n+1-k) (by omega) (s.afterNarrations pos k) m).trans ?_
+            have splitCount : n+1 = k + (n+1-k) := by omega
+            conv => rhs; rw [splitCount,← List.append_replicate_replicate,List.append_assoc]
+            exact (history_span pos cur (Nat.min_le_right ..) _).symm
+      next =>
+        rw [List.replicate_succ,List.cons_append,withHistory]
+        cases step : transition p s a with
+        | none => rfl
+        | some u => exact ih n (by omega) u (recordChoice p m s a)
+
+theorem withHistoryMoves_eq (p : Program) (s : State) (m : Choices) (moves : Solver.Moves) :
+    withHistoryMoves p s m moves = withHistory p s m (Solver.expand moves) := by
+  unfold withHistoryMoves PackedReplay.scanMoves Solver.expand
+  rw [List.foldl_eq_foldr_reverse]
+  induction moves.reverse generalizing s m with
+  | nil => rfl
+  | cons run rest ih =>
+    obtain ⟨a,n⟩ := run
+    simp only [List.foldlM_cons,List.foldr_cons]
+    change Option.bind _ _ = _
+    rw [← scanRun_history]
+    congr 1
+    funext ⟨u,k⟩
+    exact ih u k
+
 inductive Recorded (p : Program) : State → Choices → State → Choices → Prop where
   | nil : Recorded p s m s m
   | cons : transition p s a = some u → Recorded p u (recordChoice p m s a) t last → Recorded p s m t last
