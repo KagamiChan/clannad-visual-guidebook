@@ -520,7 +520,7 @@ These are modern-layer corrections established by the independent script audit, 
 | S26 | P12 `p12_box_7_0` | “跟他过去…再看一会儿、帮忙”可进入胜平线 | 4/20跟他过去→见芳野；4/21车祸后归还简历才继续胜平支线；帮助芳野是胜平GOOD ENDING前提，不是进线条件 | seen7600.ss:235–272,7563,7855–7857 |
 | S27 | P19 `p19_box_7_0/13_0` | — | 三语注释：咒语须实际遇见渚，智代可能抢先 | seen5423.ss:596–652,752; seen7400.ss:670–682 |
 | S28 | P39 `p39_box_6_2` | 只有不触发21日分支才会出现考虑古河 | 4/21食堂 + 4/23咒语遇渚可恢复渚候选 | seen6421.ss:238; seen5423.ss:694,752; seen7400.ss:670–682 |
-| S29 | P43 `p43_box_6_0/6_1/8_1/10_0` | 三条非坏结局略过/无条件进入4/27 | 三语注释 + `referencedMenus` 显示4/26风子恶作剧（五）条件菜单 | seen1426.ss:1396,1697,1942; seen1006.ss:7–52 |
+| S29 | P43, zh/en/ja `scriptNote` on `p43_box_6_0`, `6_1`, `8_1` and `10_0` | The notes called this the fifth prank and omitted the event entrance. | Both options at :1434 and option 0 at :1248 enter Fuko Master (6). With a prank on April 24 or 25, the event shows the menu in the details. Otherwise it returns immediately. Both paths continue to April 27. The fourth key (`p43_box_10_0`) belongs to the author-only inventory for the same menu. | seen1426.ss:1248,1434,1942 and seen1006.ss:7,34,52 |
 | S30 | P46 `p46_box_10_0` | 抱住后3次 / 不抱2次 | 抱住后2次（23–24日）/ 不抱3次（23–25日） | seen6424.ss:195; seen6425.ss:668–1424,1102 |
 | S31 | P19 `p19_box_2_0` | 空教室替代线与戏剧部承诺并列 | 三语注释：该空教室分支与本路线互斥；禁断线要求已答应戏剧部 | seen0417.ss:1793–1932; seen0421.ss:405–484 |
 | S32 | P19 `p19_box_7_0` | 21日初遇写成有分支 | 21日初遇无分支，22日才出现分支 | seen5421.ss:675; seen5422.ss:49 |
