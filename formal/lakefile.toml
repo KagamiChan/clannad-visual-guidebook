@@ -1,0 +1,30 @@
+name = "clannad"
+version = "0.1.0"
+defaultTargets = ["Clannad", "compile-source", "export-guide", "test-engine"]
+
+[[lean_lib]]
+name = "Clannad"
+
+# Large constant initializers dominate native compilation. Optimize the engine normally.
+[[lean_lib]]
+name = "GeneratedData"
+roots = ["Clannad.Generated.Program", "Clannad.Generated.GuideData"]
+moreLeancArgs = ["-O0"]
+
+[[lean_lib]]
+name = "Checks"
+
+[[lean_lib]]
+name = "Compiler"
+
+[[lean_exe]]
+name = "compile-source"
+root = "Compile"
+
+[[lean_exe]]
+name = "export-guide"
+root = "ExportGuide"
+
+[[lean_exe]]
+name = "test-engine"
+root = "TestEngine"

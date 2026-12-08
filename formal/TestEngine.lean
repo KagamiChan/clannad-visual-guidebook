@@ -1,0 +1,164 @@
+import Clannad
+import Checks.ControlFlow
+
+open Clannad Clannad.Generated
+abbrev Test := Except String
+
+private def expect (ok : Bool) (msg : String) : Test Unit := unless ok do throw msg
+
+private def atSource (id line : Nat) : Test State := do
+  let some sc := program.scenes.find? (·.id == id) | throw s!"missing scene {id}"
+  let some pc := sc.code.findIdx? (·.line == line) | throw s!"missing seen{id}:{line}"
+  return { cursor := some ⟨id,pc⟩ }
+
+private def step (s : State) (a := Action.advance) : Test State :=
+  (transition program s a).elim (.error s!"rejected {repr a} at {repr s.cursor}") pure
+
+private def runToTitle (start : State) (answer := true) : Test (State × List (Cursor × Instr)) := do
+  let mut s := start
+  let mut actions := #[]
+  while s.cursor.isSome do
+    unless actions.size < 4096 do throw "unexpected cycle"
+    let some ins := s.cursor.bind (program.fetch ·) | throw "fell off scene"
+    let a := if ins.op matches .dialog _ then Action.answer answer else .advance
+    s ← step s a
+    actions := actions.push a
+  let w := Witness.mk start actions.toList s
+  expect (checkWitness program w) "witness replay"
+  let some path := replayTrace program start actions.toList | throw "trace failed"
+  return (s,path)
+
+private def g (n : Nat) := Slot.mk .g n
+private def f (n : Nat) := Slot.mk .f n
+
+private def titleTests : Test Unit := do
+  let required := [1,2,3,4,5,6,9,12,13,15,30,31]
+  let cleared : Store := required.map (fun i => (g i,1))
+  let t := title program { regs := cleared ++ [(g 45,1),(f 29,7)] }
+  expect (t.regs.read (g 1007) == 3 && t.regs.read (f 29) == 0) "title redraw and reset"
+  for i in required do
+    let partialTitle := title program { regs := cleared.write (g i) 0 }
+    expect (partialTitle.regs.read (g 1007) == 1 &&
+      (transition program partialTitle (.enter 1)).isNone) s!"After Story missing G{i}"
+  expect ((← step {} (.enter 0)).cursor == some ⟨414,0⟩) "new game"
+  let afterStory ← step t (.enter 1)
+  expect (afterStory.cursor == some ⟨6800,0⟩) "After Story"
+  expect ((title program {regs := [(g 1007,3)]}).regs.read (g 1007) == 3) "title monotonicity"
+  -- Exercise both popup responses through the actual post-credits tail and title entry.
+  let atClear ← atSource 6514 713
+  let seed := (cleared.write (g 1007) 2).write (f 29) 7
+  for yes in [false,true] do
+    let (saved,_) ← runToTitle {atClear with regs := seed} yes
+    expect (saved.regs.read (g 51) == (if yes then 7 else 0)) "playdata copy on confirmation"
+    let entry ← step saved (.enter 1)
+    let some restored := replay program entry (List.replicate 14 .advance) | throw "restore replay"
+    expect (restored.regs.read (f 29) == (if yes then 7 else 0)) "After Story restore"
+  let popup ← atSource 6514 721
+  for b in [false,true] do
+    let decided ← step popup (.answer b)
+    expect (decided.regs.read (f 1140) == truth b) "dialog destination"
+    expect ((← step decided).regs.read (f 1090) == truth b) "dialog result"
+  let mut atomic := { (← atSource 415 367) with regs := [(g 20,7)] }
+  for _ in [:3] do
+    expect ((transition program atomic .interrupt).isNone) "interrupt inside atomic wraparound"
+    atomic ← step atomic
+  expect (atomic.regs.read (g 20) == 1) "rap counter wraparound"
+
+private def controlTests : Test Unit := do
+  for (off,nar) in [(592,596),(612,616)] do
+    let reading ← step (← atSource 9071 off)
+    expect (reading.cursor == (← atSource 9071 nar).cursor && !reading.syscomEnabled &&
+      (transition program reading .interrupt).isNone) "disabled narration window"
+  let nar ← atSource 414 42
+  expect ((← step nar .interrupt).cursor.isNone) "enabled narration interrupt"
+  let menu ← atSource 414 697
+  expect ((← step menu (.choose 1)).regs.read (f 1089) == 1 &&
+    (transition program menu (.choose 2)).isNone && (← step menu .interrupt).cursor.isNone) "menu choices"
+  expect ((transition program {menu with syscomEnabled := false} .interrupt).isNone) "disabled menu"
+  let caller ← atSource 9071 599
+  let called ← step caller
+  expect (called.cursor == (← atSource 9071 532).cursor && called.stack.length == 1) "macro call #Z17"
+  let mut s := called
+  while !s.stack.isEmpty do s ← step s
+  expect (s.cursor == (← atSource 9071 602).cursor) "return pc"
+  let jump ← step (← atSource 414 810)
+  expect (jump.cursor == some ⟨415,0⟩ && jump.stack.isEmpty) "scene jump"
+  let skill ← atSource 9070 153
+  for b in [false,true] do expect ((← step skill (.answer b)).regs.read ⟨.a,100⟩ == truth b) "skill input"
+  expect (!checkWitness program ⟨menu,[.choose 2],menu⟩) "rejected witness"
+
+private def nameTests : Test Unit := do
+  let inputs ← [1717,1724,1725,1735,1736,1767,1768,1769,1770,1771,1772].mapM (atSource 6417)
+  let ids ← inputs.mapM fun s => do
+    let some i := s.cursor.bind (program.fetch ·) | throw "missing name check"
+    let .nameCheck r id defVal := i.op | throw s!"name instruction at {i.line}"
+    expect ((← step s).regs.read r == truth defVal) "default name result"
+    return id
+  let mut longer := false
+  let mut multiple := false
+  for h : i in [:program.nameProfiles.size] do
+    let mask := program.nameProfiles[i]
+    let yes := fun n => mask.testBit ids[n]!
+    expect (!yes 1 || (yes 3 && yes 9 && !yes 0 && !yes 2)) "full surname and given name"
+    expect (!yes 2 || (yes 4 && yes 7 && !yes 0 && !yes 1)) "second full name"
+    expect (!(yes 3 && yes 4) && (!yes 3 || yes 9) && (!yes 4 || yes 7)) "surname equal/contains"
+    expect (!yes 0 || !(yes 7 || yes 8 || yes 9 || yes 10)) "character-set disjointness"
+    longer := longer || (yes 9 && !yes 3 && !yes 1 && !yes 0)
+    multiple := multiple || (yes 5 && yes 7 && yes 9 && !yes 3 && !yes 4)
+    let s := { inputs[3]! with names := .custom i }
+    expect ((← step s).regs.read (f 1091) == truth (yes 3)) "custom profile execution"
+  expect (longer && multiple) "missing realizable custom surname"
+  let yo ← atSource 2417 527
+  expect ((← step yo).regs.read (f 1090) == 1) "default given name"
+
+private def endingTests : Test Unit := do
+  let start ← atSource 444 10
+  let mut paths := #[]
+  for (d,y1,y2,k) in [(0,0,0,0),(1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1)] do
+    let (_,path) ← runToTitle { start with regs := [(f 314,d),(f 512,y1),(f 513,y2),(f 307,k)] }
+    let lines := path.map (·.2.line)
+    expect (lines.contains 129 && lines.contains (if d == 0 then 14 else 20) &&
+      lines.contains (if y1 != 0 || y2 != 0 then 70 else if k != 0 then 78 else 90)) "0444 branch"
+    paths := paths.push lines
+  expect (paths.toList.eraseDups.length == paths.size) "distinct ending traces"
+  let credits ← atSource 9999 8
+  for (flag,line) in [(0,77),(417,73),(820,69),(638,55)] do
+    let (_,trace) ← runToTitle {credits with regs := [(f flag,1)]}
+    expect (trace.any (fun (_,i) => i.line == line && (i.op matches .event (.creditArt _)))) "credits artwork"
+  let (_,movie) ← runToTitle (← atSource 9081 58)
+  expect (movie.any (fun (_,i) => i.line == 106 && i.op == .event .movie)) "movie"
+  let ep ← atSource 6803 440
+  expect ((ep.cursor.bind (program.fetch ·)).map (·.op) == some (.event .epilogue)) "epilogue"
+
+private def guideTests : Test Unit := do
+  expect (sections.size == 35 && pages.size == 68 && program.scenes.size == 212) "input inventory"
+  let mut refs := 0
+  for chapter in sections do
+    for n in chapter.nodes do
+      let links := ((n.comment.bind (·.selectRefs)).getD #[])
+      refs := refs + links.size
+    for e in chapter.edges do
+      let some w := e.endingWitness | continue
+      let some id := ((w.scene.drop 4).dropRight 3).toNat? | throw w.scene
+      let state ← atSource id w.line
+      let some ins := state.cursor.bind (program.fetch ·) | throw e.id
+      if let some serial := w.serial then expect (ins.op == .nar serial.toNat?) e.id
+      if let some asset := w.asset then
+        let .event (.background n) := ins.op | throw e.id
+        expect ((String.mk (Nat.toDigits 16 n)).toLower == asset) e.id
+  expect (refs == 333) "guide selectRefs"
+  let mut count := 0
+  for page in pages do
+    for m in page.menus ++ page.referencedMenus do
+      let some id := ((m.scene.drop 4).dropRight 3).toNat? | throw m.id
+      let state ← atSource id m.menuLine
+      let some ins := state.cursor.bind (program.fetch ·) | throw m.id
+      let .menu _ opts := ins.op | throw m.id
+      for choice in m.choices do
+        expect (opts[choice.index]?.bind (·.serial) == choice.serial.bind String.toNat?) m.id
+      count := count+1
+  expect (count == 394) "guide menus"
+
+def main : IO Unit := do
+  IO.ofExcept (do titleTests; controlTests; nameTests; endingTests; guideTests; Checks.checkControlFlow program)
+  IO.println "Passed title, playdata, syscom, calls, names, ending traces and guide mapping."

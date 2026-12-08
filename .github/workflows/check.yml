@@ -9,6 +9,22 @@ permissions:
   contents: read
 
 jobs:
+  verify-lean:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: formal
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal
+          auto-config: false
+      - run: lake exe export-guide --check
+      - run: lake build
+      - run: lake env lean Axioms.lean
+      - run: lake exe test-engine
+
   check:
     runs-on: ubuntu-latest
     steps:
