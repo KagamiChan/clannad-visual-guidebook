@@ -462,12 +462,22 @@ for (const [sectionId, section] of sections) {
   // No structural cycles.
   const children = new Map<string, string[]>()
   for (const node of section.nodes || []) children.set(node.id, [])
-  for (const edge of section.edges || []) children.get(edge.from)?.push(edge.to)
+  for (const edge of section.edges || []) {
+    if (edge.source === 'retry') {
+      check(local.get(edge.from)?.jumps.some(j => j.kind === 'retry' && j.target.sectionId === sectionId &&
+        j.target.nodeId === edge.to), `retry has no visible return link: ${edge.id}`)
+      check(section.edges.some(e => e.from === edge.to && e.to === edge.from),
+        `retry does not return to the option's menu: ${edge.id}`)
+    } else children.get(edge.from)?.push(edge.to)
+  }
   const active = new Set<string>()
   const done = new Set<string>()
   const visit = (id: string): void => {
     if (done.has(id)) return
-    check(!active.has(id), `cycle at ${id} in ${sectionId}`)
+    if (active.has(id)) {
+      check(false, `cycle at ${id} in ${sectionId}`)
+      return
+    }
     active.add(id)
     for (const child of children.get(id) || []) visit(child)
     active.delete(id)
@@ -576,7 +586,7 @@ for (const [sectionId, section] of sections) {
 }
 
 check(totalNodes === 1857, `expected 1857 nodes, got ${totalNodes}`)
-check(totalEdges === 2283, `expected 2283 edges, got ${totalEdges}`)
+check(totalEdges === 2289, `expected 2289 edges, got ${totalEdges}`)
 check(manifest.counts?.sections === 35, 'manifest.counts.sections')
 check(manifest.counts?.nodes === totalNodes, 'manifest.counts.nodes')
 check(manifest.counts?.edges === totalEdges, 'manifest.counts.edges')

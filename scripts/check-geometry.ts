@@ -15,7 +15,7 @@
 // Exits non-zero with a bounded list of failures.
 import fs from 'node:fs'
 import path from 'node:path'
-import { computeLayout, measureCardHeight } from '../web/src/layout.ts'
+import { computeLayout, isDrawnEdge, measureCardHeight } from '../web/src/layout.ts'
 import type { CardContent, LayoutResult, PlacedNode } from '../web/src/layout.ts'
 import type { GraphNode, NeutralSection, Pt, Section } from '../web/src/types.ts'
 import { parseSelectTemplate } from '../web/src/comment-template.ts'
@@ -183,7 +183,8 @@ function verify(
     }
   }
 
-  const flowEdges = section.edges.filter((edge) => {
+  const drawn = section.edges.filter(isDrawnEdge)
+  const flowEdges = drawn.filter((edge) => {
     const from = layout.nodes[edge.from]
     const to = layout.nodes[edge.to]
     return from && to && !from.label && !to.label
@@ -259,7 +260,7 @@ function verify(
   // the exact same parent set on the same layer (while allowing unrelated
   // subtrees on the same layer to align cleanly under their own parents).
   const parentsByNode = new Map()
-  for (const edge of section.edges) {
+  for (const edge of drawn) {
     const list = parentsByNode.get(edge.to) ?? []
     if (!list.includes(edge.from)) list.push(edge.from)
     parentsByNode.set(edge.to, list)
@@ -297,7 +298,7 @@ function verify(
     const ids = new Set(list.map((card) => card.id))
     const children = new Map<string, string[]>([...ids].map((id) => [id, [] as string[]]))
     const parents = new Map<string, string[]>([...ids].map((id) => [id, [] as string[]]))
-    for (const edge of section.edges) {
+    for (const edge of drawn) {
       if (!ids.has(edge.from) || !ids.has(edge.to)) continue
       children.get(edge.from)?.push(edge.to)
       parents.get(edge.to)?.push(edge.from)

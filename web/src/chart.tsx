@@ -482,7 +482,7 @@ export function Chart({
               if (!point) return null
               const content = contentOf(node)
               const primary = () => {
-                const jump = node.jumps?.[0]
+                const jump = node.jumps?.find((link) => link.kind !== 'retry')
                 if (jump && !node.comment && !eventReturnIds.has(node.id)) onJump(jump)
                 else onSelect(node)
               }

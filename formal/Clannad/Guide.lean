@@ -184,6 +184,7 @@ structure Menu where
   deriving FromJson, Repr, Inhabited
 
 structure HiddenMenu where
+  parentId : Option String := none
   scriptMenuId : String
   scene : String
   menuLine : Nat

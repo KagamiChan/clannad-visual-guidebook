@@ -7,6 +7,7 @@ import Lean.Elab.Command
 
 #print axioms Clannad.checkWitness_sound
 #print axioms Clannad.replay_sound
+#print axioms Clannad.replayTrace_sound
 #print axioms Clannad.checkCertificate_sound
 #print axioms Clannad.checkMapped_sound
 #print axioms Clannad.checkFork_sound

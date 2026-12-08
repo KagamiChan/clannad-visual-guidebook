@@ -167,8 +167,10 @@ export function Guide({
   )
   const localizedText = useCallback((node: GraphNode) => node.text, [])
   const jumpLabel = useCallback(
-    (j: GraphNode['jumps'][number]) => jumpTargetTitle(j.target.sectionId, lang),
-    [lang],
+    (j: GraphNode['jumps'][number]) =>
+      (j.kind === 'retry' && data?.nodes.find((node) => node.id === j.target.nodeId)?.text) ||
+      jumpTargetTitle(j.target.sectionId, lang),
+    [data, lang],
   )
 
   function changeLang(next: Lang) {

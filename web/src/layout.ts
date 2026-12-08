@@ -17,6 +17,12 @@ import type { GraphNode, Pt, Section } from './types'
  *   immediately to the right of their target card.
  */
 
+/** Retries use the source card's return link. Inactive final-shot options
+ * appear in the menu's formation list instead of the active choice diagram. */
+export function isDrawnEdge(edge: Section['edges'][number]): boolean {
+  return edge.source !== 'retry' && edge.source !== 'variant'
+}
+
 export const CARD_W = 224
 export const CARD_PAD_X = 13
 export const CARD_GAP_X = 28
@@ -1301,6 +1307,7 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
   const sectionEdges = (section.edges ?? []).filter((edge) => {
     return (
       edge &&
+      isDrawnEdge(edge) &&
       edge.from !== edge.to &&
       nodeById.has(edge.from) &&
       nodeById.has(edge.to) &&
