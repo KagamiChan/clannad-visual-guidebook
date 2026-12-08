@@ -146,3 +146,7 @@ The six numbered labels use `node.p42_box_23_0.text` through `node.p42_box_23_5.
 | 6 | The forced May 11 branch at `seen4511.ss:849` and the quit option at line 852 both reach the same night scene. It ends with serial 03102730 at line 893 and jumps at line 899. |
 
 The first four presentations share the transfer at `seen4904.ss:676`. The later two entries into that scene start in passages that earlier presentations can also visit. Their guide cards identify the incoming jumps and their preceding narration.
+
+## April 23 public and Kotomi chapter boundary
+
+The April 20 choice hands the reader to page 40 in the original guide (`page12.js:59,86–89`). The public April 23 chapter therefore requires the Kotomi route flag to be clear. Both histories take the false arms of `seen0423.ss:126,849`. The route checks at lines 214 and 856 send an active Kotomi run through the calls at lines 217 and 921, including the school broadcast menu at `seen4423.ss:481`. The public history keeps the two ordinary successors. The April 23 Kotomi milestone and broadcast remain on page 40.
