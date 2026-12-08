@@ -114,4 +114,41 @@ def mappingFindings (c : Catalog) (ch : Guide.Section) : Array Finding :=
   (missingCards c ch).map fun id =>
     ⟨"cardMapping",id,"EVIDENCE_GAP",s!"missing source mapping in {ch.sectionId} ({c.nodes[id]!.kind})",none⟩
 
+def graphFindings (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Corpus)
+    (proved : Proved) : Array Finding := Id.run do
+  let mut rows := mappingFindings c ch
+  let declared := Std.HashSet.ofList (ch.edges.toList.map fun e => (e.fromId,e.to))
+  for (src,dst) in c.menuPairs do
+    if c.sectionsByNode[src]? == some ch.sectionId && !declared.contains (src,dst) then
+      rows := rows.push ⟨"menu",src ++ " → " ++ dst,"ERROR","game option has no successor edge",none⟩
+  for e in ch.edges do
+    let key := ch.sectionId ++ "/" ++ e.id
+    let evidence := do
+      if let some count := proved[("edge",key)]? then return count
+      let some src := c.goals[e.fromId]? | throw s!"missing source anchor {e.fromId}"
+      let some dst := c.goals[e.to]? | throw s!"missing target anchor {e.to}"
+      unless src.any (fun a => dst.any (directCoverage c ch a ·)) do
+        throw s!"incomplete intermediate card coverage in {ch.sectionId}"
+      let cert ← edgeFromTrace p c ch corpus e.fromId e.to
+      validateEnding p c e cert
+      return cert.history.length+cert.actions.length
+    rows := rows.push (result "edge" key evidence)
+  return rows ++ missingObserved p c #[ch] corpus
+
+def presentationFindings (c : Catalog) (book : Array Guide.Section) (edges : Array Finding)
+    (localOnly : Bool) : Array Finding := Id.run do
+  let mut rows := #[]
+  let passedEdges := Std.HashSet.ofList <| edges.toList.filterMap fun f =>
+    if f.kind == "edge" && f.status == "PASS" then some f.id else none
+  for key in Ending.presentationKeys do
+    let declared := book.toList.flatMap fun ch => ch.edges.toList.filterMap fun e =>
+      if c.nodes[e.to]?.bind (·.presentation) == some key then some (ch.sectionId ++ "/" ++ e.id) else none
+    if localOnly && declared.isEmpty then continue
+    let proved := declared.any passedEdges.contains
+    rows := rows.push ⟨"endingPresentation",key,if proved then "PASS" else "EVIDENCE_GAP",
+      if proved then "replayed the full source presentation on its declared incoming edge"
+      else if declared.isEmpty then "missing guide mapping for this distinct source presentation"
+      else "no checked incoming edge for the full presentation",none⟩
+  return rows
+
 end Clannad.Verify

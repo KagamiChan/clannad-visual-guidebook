@@ -55,7 +55,7 @@ def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (b
 set_option compiler.extract_closed false in
 def testHidden (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections pages)
-  let (db,items) ← IO.ofExcept (hiddenCoverage program c pages (watchLight program (tags sections c)) {} sections)
+  let (db,items) ← IO.ofExcept (hiddenCoverage program c pages (watchLight program (tags program sections c)) {} sections)
   for item in items do
     unless item.status == "PASS" do throw (IO.userError s!"{item.id}: {item.message}")
   for (sc,trace,id) in [(6429,db.traces.size-2,"p53_box_7_1"),(6729,db.traces.size-1,"p53_box_9_0")] do
@@ -174,7 +174,7 @@ private def mappedEventTest : IO Unit := do
   let mut correlated : Corpus := {}
   for i in [0,3,1,2] do
     let some entry := ({} : Path).step p (.enter i) | throw (IO.userError "unreachable test entry")
-    db ← IO.ofExcept (db.add p (tags #[ch] c) (continueFork p entry))
+    db ← IO.ofExcept (db.add p (tags p #[ch] c) (continueFork p entry))
     if i == 3 then correlated := db
   let event := fun (question : Guide.Node) (pool : Corpus) =>
     conditionEvidence p c ch question ⟨"test",wa.id⟩ {} pool.atSite false
@@ -210,7 +210,7 @@ private def internalSuccessorTest : IO Unit := do
       sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
       subgraphs := #[],nodes := #[src,attachment,menu],edges := #[]}
     let c ← IO.ofExcept (catalog p #[ch] #[])
-    let db ← IO.ofExcept (({} : Corpus).add p (tags #[ch] c) run)
+    let db ← IO.ofExcept (({} : Corpus).add p (tags p #[ch] c) run)
     discard <| IO.ofExcept (edgeFromTrace p c ch db src.id menu.id)
     unless (missingObserved p c #[ch] db).isEmpty == expected do
       throw (IO.userError s!"wrong internal successor result for {repr link}")
@@ -346,7 +346,7 @@ def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page
     fun (sc,l) => do return Observation.mk (← atLine p sc l) none none none 0
   let (_,path) ← IO.ofExcept (search p goals)
   let done ← IO.ofExcept (toNaturalTitle p path {})
-  let db ← IO.ofExcept (({} : Corpus).add p (tags #[ch] c) done)
+  let db ← IO.ofExcept (({} : Corpus).add p (tags p #[ch] c) done)
   let lookup := db.atSite
   for (parent,arm,dst) in [("p37_box_1_0","p37_box_2_1","p37_box_7_0"),
       ("p37_box_10_0","p37_box_11_1","p37_box_13_0")] do
@@ -356,7 +356,7 @@ def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page
     if !(db.edgeHits ch.sectionId parent dst).isEmpty then throw (IO.userError s!"{parent} bypassed its historical branch")
     IO.println s!"{parent} → {arm} → {dst}: checked on the skipped-menu run"
   let explicit ← IO.ofExcept (kappeiMenuPath p)
-  let db ← IO.ofExcept (db.add p (tags #[ch] c) explicit)
+  let db ← IO.ofExcept (db.add p (tags p #[ch] c) explicit)
   let lookup := db.atSite
   for id in ["p37_box_2_0","p37_box_2_1"] do
     let steps ← IO.ofExcept (precedingChoice p c c.nodes[id]! false lookup lookup)
@@ -398,7 +398,7 @@ def savedSchoolTest (sections : Array Guide.Section) (pages : Array Guide.Page)
   let c ← IO.ofExcept (catalog p sections pages)
   let title ← IO.ofExcept (returnToTitle p entered)
   let pos ← IO.ofExcept (atLine p 6800 10735)
-  let tags := tags sections c
+  let tags := tags p sections c
   let dialog ← IO.ofExcept (atLine p 6514 721)
   let mut common := none
   for overwrite in [false,true] do
@@ -501,7 +501,7 @@ def successorTest (sections : Array Guide.Section) (pages : Array Guide.Page)
   let c ← IO.ofExcept (catalog p sections pages)
   let chapters := sections.filter fun ch => ["public/7","public/10","public/12","public/13","public/15",
     "tomoyo/27","kotomi/40"].contains ch.sectionId
-  let index := tags chapters c
+  let index := tags p chapters c
   let baseline ← IO.ofExcept (({} : Corpus).add p index unlock)
   let db ← IO.ofExcept (successorCorpus p index baseline unlock)
   for (src,dst) in [("p28_box_8_0","p28_box_9_0"),("p28_box_9_0","p28_box_10_0"),
@@ -573,7 +573,7 @@ private def activityTest (p : Program) (c : Catalog) (book : Array Guide.Section
   if (eventReturn p c book db c.nodes[detail]! wrong).isOk then
     throw (IO.userError "wrong main activity accepted Yoshino's handoff")
   let second ← IO.ofExcept (playEntry p first 0 schoolInputs)
-  let two ← IO.ofExcept (({} : Corpus).add p (tags book c) second)
+  let two ← IO.ofExcept (({} : Corpus).add p (tags p book c) second)
   let searchCard := "p52_box_1_0"
   let #[(next,a),(_,b)] := two.activities[searchCard]?.getD #[] |
     throw (IO.userError "expected two legal instances of the search")
@@ -588,7 +588,7 @@ def basketballTest (sections : Array Guide.Section) (pages : Array Guide.Page) :
   let p := program
   let c ← IO.ofExcept (catalog p sections pages)
   let chapters := sections.filter fun ch => ["events/56","nagisa/51"].contains ch.sectionId
-  let idx := tags chapters c
+  let idx := tags p chapters c
   let mut db : Corpus := {}
   coachHistoryTest p c idx
   let paths ← IO.ofExcept (basketballPaths p)

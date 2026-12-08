@@ -85,4 +85,22 @@ def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String
         throw "referenced option failed replay in its guide context"
       return h.stop) s!"checked the physical option named by {ref.nodeId}"
 
+def jumpFindings (p : Program) (c : Catalog) (book chapters : Array Guide.Section) (corpus : Corpus)
+    (proved : Proved) : Array Finding := Id.run do
+  let mut rows := #[]
+  for ch in chapters do
+    for n in ch.nodes do
+      for j in n.jumps do
+        let key := n.id ++ " → " ++ j.target.nodeId
+        rows := rows.push (result "jump" key (do
+          if let some steps := proved[("jump",key)]? then return steps
+          unless c.goals.contains n.id do throw s!"missing jump source {n.id}"
+          unless c.goals.contains j.target.nodeId do throw s!"missing jump target {j.target.nodeId}"
+          jumpClaim p c book corpus ch n j))
+      for (gi,g) in (n.comment.bind (·.optionGroups) |>.getD #[]).toList.enum do
+        for (ci,choice) in g.choices.toList.enum do
+          let key := s!"{n.id}/{gi}/{ci}"
+          rows := rows.push (commentOptionFinding p c corpus key choice.choiceRef)
+  return rows
+
 end Clannad.Verify

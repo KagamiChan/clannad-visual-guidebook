@@ -83,7 +83,7 @@ def secondLightFinding (p : Program) (c : Catalog) (book : Array Guide.Section) 
 def watchLight (p : Program) (idx : Tags) : Tags := Id.run do
   let .ok goals := spendSequence p | return idx
   let pos := goals.getLast!.cursor
-  return idx.insert pos (idx[pos]?.getD #[])
+  return idx.withSites (idx.sites.insert pos (idx.sites[pos]?.getD #[]))
 
 /-- Check a changing write jointly with its guide card, including the scoped
 card on the far side of a declared first-clear award. -/
@@ -109,5 +109,16 @@ def strategyInventories (p : Program) : Array (Bool × Observation) := Id.run do
       (.bin .and (.bin .eq (.read ⟨.g,32⟩) (.lit 0))
         (.bin (if empty then .eq else .gt) (.read ⟨.g,0⟩) (.lit 0)))
     (empty,⟨pos,some (.choose 0),none,some (guard,true),0⟩)
+
+def persistentFindings (p : Program) (c : Catalog) (outcomes : Array PersistentClaim) (corpus : Corpus)
+    (proved : Proved) : Array Finding := Id.run do
+  let mut rows := #[]
+  for claim in outcomes do
+    let evidence := match proved[("persistentOutcome",claim.key)]? with
+      | some steps => .ok steps
+      | none => persistentEvidence p c corpus claim
+    rows := rows.push (result "persistentOutcome" claim.key evidence
+      "replayed the changing register and its mapped guide card")
+  return rows
 
 end Clannad.Verify

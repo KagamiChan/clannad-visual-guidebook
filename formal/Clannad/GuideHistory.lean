@@ -37,6 +37,10 @@ private def ForkHistory.record (menu : Cursor) (s : State) (h : ForkHistory) (a 
       return {h with moves,tape := h.tape.insert pos ((h.tape[pos]?.getD #[]).push a)}
   return {h with moves}
 
+def conditionMenuRefs (p : Program) (c : Catalog) (ref : Guide.Ref) : Array Guide.Ref :=
+  if (liveOptions p c ref).isOk then #[ref] else
+    (c.menuPairs.filter (·.1 == ref.nodeId)).map fun (_,id) => Guide.Ref.mk ref.sectionId id
+
 /-- Find the actual menu state in the legal prefix and record every external input
 between that occurrence and the current branch. Re-entering clears both. -/
 def forkSetup (p : Program) (menu : Cursor) (cert : Certificate) : Option (Path × InputTape) := do
@@ -400,8 +404,7 @@ def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guid
   let writers := eventWriters p c ref
   if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
     return ← eventCondition p c n writers lookup searchMore
-  let refs := if (liveOptions p c ref).isOk then #[ref] else
-    (c.menuPairs.filter (·.1 == ref.nodeId)).map fun (_,id) => Guide.Ref.mk ref.sectionId id
+  let refs := conditionMenuRefs p c ref
   for child in children do
     if sameTest child then
       for opt in refs do
