@@ -29,9 +29,12 @@ private def words (bs : List BatchAction) : String := Id.run do
   return String.intercalate " " parts.toList
 
 structure Writer where
-  views : Std.HashSet Nat := {}
-  lines : Array String := #[]
-  count : Nat := 0
+  seenScenes : Std.HashSet Nat := {}
+  views : Array String := #[]
+  states : Array String := #[]
+  chunks : Array String := #[]
+  endpoints : Array String := #[]
+  seeds : Array String := #[]
 
 private def emitPath (w : Writer) (name : String) (path : Path) : Except String Writer := do
   let actions := (expand path.moves).toArray
@@ -40,6 +43,7 @@ private def emitPath (w : Writer) (name : String) (path : Path) : Except String 
   let mut out := w
   let mut previous := "({} : State)"
   let mut facts := #[]
+  let mut blocks := #[]
   while i < actions.size do
     let mut chunks := #[]
     let stop := min actions.size (i+1024)
@@ -53,9 +57,9 @@ private def emitPath (w : Writer) (name : String) (path : Path) : Except String 
         continue
       let sid := pos.scene
       let some sc := program.scenes.find? (·.id == sid) | throw "unknown scene in path"
-      if !out.views.contains sid then
-        let view := s!"private def view{sid} : SceneView program := SceneView.ofFind {sid} scene{sid} rfl"
-        out := {out with views := out.views.insert sid, lines := out.lines.push view}
+      if !out.seenScenes.contains sid then
+        let view := s!"def view{sid} : SceneView program := SceneView.ofFind {sid} scene{sid} rfl"
+        out := {out with seenScenes := out.seenScenes.insert sid, views := out.views.push view}
       let mut bs := #[]
       while i < stop && s.cursor.map (·.scene) == some sid do
         let pc := s.cursor.get!.pc
@@ -74,48 +78,28 @@ private def emitPath (w : Writer) (name : String) (path : Path) : Except String 
           bs := bs.push (.act a)
           i := i+1
       chunks := chunks.push s!".scene view{sid} (batch! \"{words bs.toList}\")"
-    let k := out.count
+    let k := out.chunks.size
     let last := s!"state{k}"
     let cmds := s!"blocks{k}"
-    out := {out with count := k+1, lines := out.lines ++ #[
-      s!"private def {last} : State := {stateText s}",
-      s!"private def {cmds} : List (Block program) := [{",".intercalate chunks.toList}]",
-      s!"private theorem chunk{k} : Reachable program {previous} {last} := script_reachable (bs := {cmds}) (by decide +kernel)"]}
+    let script := s!"def {cmds} : List (Block program) := [{",".intercalate chunks.toList}]"
+    let fact := s!"theorem chunk{k} : Reachable program {previous} {last} := script_reachable (bs := {cmds}) (by decide +kernel)"
+    out := {out with
+      states := out.states.push s!"def {last} : State := {stateText s}"
+      chunks := out.chunks.push (script ++ "\n" ++ fact)}
     facts := facts.push s!"chunk{k}"
+    blocks := blocks.push cmds
     previous := last
   unless s == path.state do throw "trace reconstruction disagrees with solver"
-  out := {out with lines := out.lines.push s!"def {name}State := {previous}"}
   -- Compose chronologically, without reducing intermediate states.
   let proof := facts.toList.foldr (fun f t => if t == "" then f else s!"{f}.trans ({t})") ""
-  return {out with lines := out.lines.push (s!"theorem {name} : Reachable program " ++ "({} : State) " ++ s!"{name}State := {proof}")}
+  return {out with
+    endpoints := out.endpoints ++ #[s!"def {name}State := {previous}",
+      s!"theorem {name} : Reachable program " ++ "({} : State) " ++ s!"{name}State := {proof}"]
+    seeds := out.seeds.push s!"  ({name}State,[{",".intercalate blocks.toList}])"}
 
-private def writeModules (lines : Array String) (check : Bool) : IO Unit := do
+private def writeModules (w : Writer) (check : Bool) : IO Unit := do
   let dir : System.FilePath := "Clannad/Generated/Reachability"
   IO.FS.createDirAll dir
-  let mut body := #[]
-  let mut parts := #[]
-  let mut chunkCount := 0
-  let mut views := #[]
-  let mut seeds := #[]
-  let mut blocks := #[]
-  for line in lines do
-    if line.startsWith "private def blocks" then
-      blocks := blocks.push (line.drop 12 |>.takeWhile (· != ' '))
-    let endpoint := line.drop 4 |>.takeWhile (· != ' ')
-    if line.startsWith "def " && endpoint.endsWith "State" then
-      seeds := seeds.push s!"  ({endpoint},[{",".intercalate blocks.toList}])"
-      blocks := #[]
-    if line.startsWith "private def view" then
-      views := views.push (line.drop 8)
-    else if line.startsWith "private def state" || line.startsWith "private def blocks" ||
-        line.startsWith "private theorem chunk" || line.startsWith "def " || line.startsWith "theorem " then
-      if line.startsWith "private def state" && chunkCount == 5 then
-        parts := parts.push body
-        body := #[]
-        chunkCount := 0
-      if line.startsWith "private theorem chunk" then chunkCount := chunkCount+1
-      body := body.push (if line.startsWith "private " then line.drop 8 else line)
-  parts := parts.push body
   let write := fun (path : System.FilePath) (content : String) => do
     if check then
       unless (← IO.FS.readFile path).crlfToLf == content do throw (IO.userError s!"stale {path}")
@@ -125,22 +109,22 @@ private def writeModules (lines : Array String) (check : Bool) : IO Unit := do
       #["namespace Clannad.Generated.Positive","open Clannad.Generated","set_option maxRecDepth 100000",
         "set_option maxHeartbeats 0","set_option Elab.async false"] ++ rows ++
       #["end Clannad.Generated.Positive",""]).toList)
-  write (dir / "Views.lean") (wrap #["import Clannad.BatchSyntax","import Clannad.Generated.Program"] views)
-  let mut prev := "Views"
-  for i in [:parts.size] do
-    let name := s!"Part{i}"
-    write (dir / (name ++ ".lean")) (wrap #[s!"import Clannad.Generated.Reachability.{prev}"] parts[i]!)
-    prev := name
-  write "Clannad/Generated/Reachability.lean" (wrap #[s!"import Clannad.Generated.Reachability.{prev}"]
-    #["def seedBlocks : List (State × List (List (Block program))) := [", ",\n".intercalate seeds.toList ++ "]"])
+  write (dir / "Views.lean") (wrap #["import Clannad.BatchSyntax","import Clannad.Generated.Program"] w.views)
+  write (dir / "States.lean") (wrap #["import Clannad.Semantics"] w.states)
+  let shared := #["import Clannad.Generated.Reachability.Views", "import Clannad.Generated.Reachability.States"]
+  let mut imports := #[]
+  let chunksPerPart := 5
+  for start in [0:w.chunks.size:chunksPerPart] do
+    let name := s!"Part{imports.size}"
+    write (dir / (name ++ ".lean")) (wrap shared (w.chunks.extract start (start + chunksPerPart)))
+    imports := imports.push s!"import Clannad.Generated.Reachability.{name}"
+  write "Clannad/Generated/Reachability.lean" (wrap imports (w.endpoints ++
+    #["def seedBlocks : List (State × List (List (Block program))) := [", ",\n".intercalate w.seeds.toList ++ "]"]))
 
 def main (args : List String) : IO Unit := do
-  let mut w : Writer := {lines := #["-- Generated by reachability-certificate from verified solver paths.",
-    "import Clannad.BatchSyntax","import Clannad.Generated.Program","namespace Clannad.Generated.Positive",
-    "open Clannad.Generated","set_option maxRecDepth 100000","set_option maxHeartbeats 0","set_option Elab.async false"]}
-  w ← IO.ofExcept (emitPath w "afterStory" (← unlockAfterStory program))
+  let mut w ← IO.ofExcept (emitPath {} "afterStory" (← unlockAfterStory program))
   let ends ← commonEndings program
   for i in [:ends.size] do
     w ← IO.ofExcept (emitPath w s!"ending{i}" ends[i]!)
   unless args == [] || args == ["--check"] do throw (IO.userError "reachability-certificate [--check]")
-  writeModules w.lines (args == ["--check"])
+  writeModules w (args == ["--check"])
