@@ -169,4 +169,13 @@ theorem track_eq (spec : State → α → List Action → Option (State × α))
     rw [cons_ok,advance p s (Nat.lt_of_lt_of_le h (bound ..)),unchanged s m pos i h]
     rfl
 
+/-- Replay a supplied history, letting its consumer count a whole narration
+span (for example, to retain an exact action offset or a run-length path). -/
+@[inline] def scan (p : Program) (update : State → α → Action → α) (advance : α → Nat → α)
+    (s : State) (initial : α) :=
+  let step := fun (s,m) a => (transition p s a).map (·,update s m a)
+  fold false (fun (s,_) => (s.cursor.map p.narrationRoom).getD 0)
+    (fun (s,m) n => (s.afterNarrations s.cursor.get! n,advance m n))
+    step some step (s,initial)
+
 end Clannad.PackedReplay

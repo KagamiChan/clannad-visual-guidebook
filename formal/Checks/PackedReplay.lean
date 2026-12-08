@@ -1,12 +1,15 @@
 import Clannad.CardReplay
 import Clannad.ChoiceEffect
+import Clannad.Hidden
+import Clannad.SchoolRoutes
 
-open Clannad
+namespace Checks
+open Clannad Clannad.Solver Clannad.Verify
 
 private def expect (ok : Bool) (message : String) : IO Unit :=
   unless ok do throw (IO.userError message)
 
-def main : IO Unit := do
+def packedReplayTests : IO Unit := do
   let code := Code.branch 4 (.narration 4 738 0) (.flat #[⟨20,.menu ⟨.f,0⟩ #[⟨21,none⟩]⟩])
   let p : Program := ⟨[Scene.mk 6514 #[] code],#[],⟨.g,0⟩,#[],#[]⟩
   let pc := Cursor.mk 6514
@@ -41,3 +44,61 @@ def main : IO Unit := do
   expect ((withHistory p {state 0 with syscomEnabled := false} {} [.advance,.interrupt]).isNone)
     "a disabled interrupt inside a leaf must reject the history"
   IO.println "Passed packed checker fuel, observation, terminal, history and interrupt cases."
+
+def historyReplayTests : IO Unit := do
+  let school := Slot.mk .f 833
+  let archive := Slot.mk .g 63
+  let pc := Cursor.mk 6514
+  let storyPC := Cursor.mk 6800
+  let code := Code.branch 1 (.flat #[⟨1,.menu school #[⟨2,none⟩,⟨3,none⟩]⟩]) (.branch 2
+    (.narration 2 0 0) (.branch 1 (.flat #[⟨738,.set archive (.read school)⟩])
+      (.branch 3 (.narration 3 0 0) (.flat #[⟨739,.returnmenu⟩]))))
+  let story := Code.branch 1 (.flat #[⟨21,.set school (.read archive)⟩]) (.narration 3 0 0)
+  let overwrite := Code.flat #[⟨1,.jump 6514 3⟩]
+  let p : Program := ⟨[Scene.mk 6514 #[] code,Scene.mk 6800 #[] story,Scene.mk 2 #[] overwrite],
+    #[⟨1,6514,.lit 1⟩,⟨2,6800,.lit 1⟩,⟨3,2,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
+  let chosen : Observation := ⟨pc 0,some (.choose 1),none,none,0⟩
+  let options := #[chosen]
+  let play := fun (i : Nat) => [.enter 0,.choose i] ++ List.replicate 4 .advance ++ [.interrupt]
+  let load : List Action := [.enter 1,.advance,.advance]
+  let makeCert := fun (actions : List Action) => do
+    let some target := replay p {} (actions ++ [.advance]) | throw (IO.userError "illegal fixture history")
+    return Certificate.mk .steamDefault actions [.advance] target
+  let g : Observation := ⟨storyPC 2,none,some (.read school,true),none,0⟩
+  let history := play 0 ++ play 1 ++ load
+  let cert ← makeCert history
+  expect (savedVisit p options chosen g cert) "saved visit after overwriting the first school save"
+  let some alt := savedCounterpart p options chosen g cert | throw (IO.userError "missing saved counterpart")
+  let other := {chosen with action := some (.choose 0)}
+  let opposite := {g with branch := some (.read school,false)}
+  expect (alt.history == play 0 ++ play 0 ++ load && savedVisit p options other opposite alt)
+    "the alternative must change only the loaded fork and retain its interrupt and later inputs"
+  expect ((savedCounterpart p options chosen g cert (some 1)).isNone &&
+    !(savedVisit p options chosen g {cert with names := .custom 7}) &&
+    !(savedVisit p options chosen g {cert with target := {}})) "counterpart arm, name profile and target checks"
+  let blank ← makeCert (play 1 ++ [.enter 2,.advance,.advance,.advance,.interrupt] ++ load)
+  expect (savedVisit p options chosen opposite blank true && !(savedVisit p options other opposite blank))
+    "a later save without the selection must replace the earlier one"
+  let localGuard := {g with cursor := pc 2}
+  let localCert ← makeCert (play 0 ++ [.enter 0,.choose 1,.advance])
+  expect (choiceProof p options chosen localGuard localCert false &&
+    !(choiceProof p options chosen localGuard localCert false #[options]) &&
+    !(choiceProof p options chosen localGuard localCert true)) "same-run fork and exclusion history"
+  let skipCert ← makeCert (play 1 ++ [.enter 2,.advance])
+  expect (choiceProof p options chosen {opposite with cursor := pc 3} skipCert true)
+    "entering from the title clears the current-run fork"
+  let start := ({} : Path)
+  let some arm := (start.step p (.enter 0)).bind (·.step p (.choose 1)) | throw (IO.userError "unreachable arm")
+  let arms ← IO.ofExcept (walkArms p arm (·.cursor == some (pc 6)) (some (pc 2)))
+  expect (arms.size == 1 && arms[0]!.suffix == some ([5,4,3,2].map pc) &&
+    expand arms[0]!.path.moves == [.enter 0,.choose 1] ++ List.replicate 5 .advance)
+    "packed hidden arm must retain its marker, interior stop and each suffix PC"
+  let longRoute := fun n => {p with sceneTable := [Scene.mk 6514 #[] (.branch n (.narration n 0 0)
+    (.flat #[⟨1,.returnmenu⟩]))]}
+  let root : Path := {state := {cursor := some (pc 0)}}
+  let title ← IO.ofExcept (toNaturalTitle (longRoute 99998) root {})
+  expect (title.state.cursor.isNone && title.moves == [(.advance,99999)] &&
+    !(toNaturalTitle (longRoute 99999) root {}).isOk) "title return at the route fuel boundary"
+  IO.println "Passed single-pass choice, saved counterpart, hidden trace and route fuel cases."
+
+end Checks

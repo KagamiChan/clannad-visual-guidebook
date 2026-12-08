@@ -16,12 +16,19 @@ def routeTape (p : Program) (script : List RouteInput) : R InputTape := do
 def toNaturalTitle (p : Program) (start : Path) (tape : InputTape) : R Path := do
   let mut path := start
   let mut counts : VisitCounts := {}
-  for _ in [:100000] do
+  let mut fuel := 100000
+  while fuel > 0 do
     let some pos := path.state.cursor | return path
+    let n := min fuel (p.narrationRoom pos)
+    if n > 0 then
+      path := path.afterNarrations pos n
+      fuel := fuel-n
+      continue
     let some (a,next) := inputAt p tape counts pos | throw s!"no instruction at {repr pos}"
     let some nextPath := path.step p a | throw s!"illegal route input at {repr pos}"
     counts := next
     path := nextPath
+    fuel := fuel-1
   throw "route did not return to title"
 
 def schoolInputs : List RouteInput := [

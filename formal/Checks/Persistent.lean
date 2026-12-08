@@ -1,4 +1,5 @@
 import Clannad.Report
+import Checks.PackedReplay
 
 namespace Clannad.Verify
 open Solver Generated
@@ -44,6 +45,8 @@ private def awardEndingTest : IO Unit := do
 /-- A clear and its light card are two different writes under one source guard.
 A repeat entry, an interruptible gap or a different destination cannot certify them. -/
 def persistentTest : IO Unit := do
+  Checks.packedReplayTests
+  Checks.historyReplayTests
   awardEndingTest
   let flag := Slot.mk .g 9
   let lights := Slot.mk .g 0
@@ -65,6 +68,12 @@ def persistentTest : IO Unit := do
   let moves := [.enter 0,.advance,.advance,.advance,.advance]
   let state ← IO.ofExcept ((replay p {} moves).elim (.error "illegal first clear") pure)
   let cert := Certificate.mk .steamDefault moves.dropLast [.advance] state
+  unless checkPersistent p c bound {cert with history := moves,actions := []} &&
+      !checkPersistent p c {bound with span := 0} cert &&
+      checkPersistent p c {bound with span := 0, goals := []} cert &&
+      !checkPersistent p c bound {cert with names := .custom 7} &&
+      !checkPersistent p c bound {cert with target := {}} do
+    throw (IO.userError "persistent history split, empty interval, profile or endpoint changed")
   let db ← IO.ofExcept (({} : Corpus).add p (tags #[ch] c) ⟨state,moves.foldl (fun acc a => push acc a) []⟩)
   let again := moves ++ [.advance,.enter 0,.advance,.advance]
   let repeatState ← IO.ofExcept ((replay p {} again).elim (.error "illegal repeat") pure)
