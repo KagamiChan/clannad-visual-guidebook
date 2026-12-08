@@ -70,3 +70,13 @@ At the April 28 menu, the checker accepted the direct retries from arms 1 and 2 
 | --- | --- |
 | `node.p50_box_14_1.text` | Skipping the April 28 prank menu takes the April 29 shortcut at `seen1009.ss:15–19` to `#SANAEPAN` at line 439. Tomoya feeds Fuko at line 519. |
 | `node.p50_box_19_0.aside.0` | The physical bread choice at `seen1009.ss:54–60` enters the same episode at lines 433–439. The episode ends at line 569 with the mastery count unchanged. Lines 571–579 test the four regular skills for Fuko User. |
+
+## April 23 and 24 public chapters
+
+On April 23 the Kappei counter at `seen0423.ss:24` can send the morning directly to the Fuko check at line 96. On the Nagisa path, both answers about her feelings lead to the afternoon Fuko check at `seen6423.ss:1063`. The Nagisa caller of the prank at line 1121 returns to the main script at line 1190. Back at `seen0423.ss:35–47`, the TV and Mei paths both reach the phone choice at line 1344. The ordinary caller at line 803 instead rejoins the afternoon at line 837 and tests Tomoyo at line 849. The same distinction applies when the player sleeps, leaves Fuko alone, or has never met her.
+
+The teacher scene depends on what Nagisa said on April 15. Taking the courtyard choice at `seen0415.ss:1341` and continuing the conversation at line 1500 writes the drama-club knowledge flag at line 1598. The teacher scene reads it at `seen2423.ss:1774`. Leaving the conversation or missing the courtyard menu leads to the teacher flag at line 1916 and the return at line 1920. The three excuses appear at line 1927 only on the history with drama-club knowledge. Without an excuse choice, the test at `seen2424.ss:748` leads past the Tomoyo menu to Red Photon Zillion.
+
+When Sunohara first meets Yukine on April 22, `seen0422.ss:301` calls the introduction and `seen5421.ss:675` records their meeting. This skips the April 22 invitation at `seen5422.ss:49`. The default visit is observable both at `seen5423.ss:8` and in the second part of the route test at `seen0424.ss:1101`. On the forbidden route, accepting at `seen0423.ss:621` reaches narration serial `06001960` at `seen0666.ss:553` and returns to the title at line 568. Declining continues the public chapter.
+
+Both April 24 Fuko activities return from `seen1004.ss:1493`. The Nagisa caller at `seen6424.ss:85` reaches her feelings check at line 643. The public caller at `seen0424.ss:1158` leads to the Red Photon Zillion choice at line 1422.
