@@ -68,6 +68,7 @@ structure ScriptPoint where
   deriving FromJson, Repr, Inhabited
 
 structure Node where
+  unlessChoice : Option Ref := none
   presentation : Option String := none
   scriptPoints : Option (Array ScriptPoint) := none
   id : String
