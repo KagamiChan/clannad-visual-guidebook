@@ -131,3 +131,18 @@ The English, Japanese and Simplified Chinese labels `node.p38_box_9_0.text` and 
 Page 21 assigns the skipped-menu badge to the red bean bread answer (`page21.js:54`). Two explicit answers take the false arm at `seen2424.ss:748`. A run that skips the three-answer menu at `seen2423.ss:1927` takes that same arm and reaches `p21_box_11_0` through the bread card. The other two explicit answers retain their own cards.
 
 On page 29, the original badge belongs to `p29_box_14_1` (`page29.js:108`). Skipping the April 18 menu at `seen0418.ss:636` reaches the false arm at `seen2511.ss:1445` and continues to `p29_box_20_0`. The explicit April 18 answers remain linked to their original page 8 options.
+
+## Kotomi bad endings on pages 41–42
+
+The six numbered labels use `node.p42_box_23_0.text` through `node.p42_box_23_5.text` in all three locales. Every path reaches the common epilogue and returns to the title at `seen4999.ss:75`.
+
+| Ending | Choice history and presentation |
+| --- | --- |
+| 1 | Watching on April 30 leads through both the May 3 and May 4 date cards. The April 30 flag takes priority at `seen4504.ss:40–41`. The failed date starts at `seen4904.ss:59`, with serial 03115160 at line 62. |
+| 2 | The May 3 answer at `seen4503.ss:239` leads through the May 4 date card. The test at `seen4504.ss:43–44` selects the second opening at `seen4904.ss:173`, with serial 03115560 at line 176. |
+| 3 | Forcing a date on May 4 reaches serial 03068720 at `seen4504.ss:708`. Line 711 enters the sandwich scene at `seen4904.ss:391`, serial 03116440. |
+| 4 | Repeating the gentleman’s request on May 5 reaches serial 03077450 at `seen4505.ss:824`. Line 836 enters the reading scene at `seen4904.ss:426`, serial 03116520. |
+| 5 | Quitting on May 10 reaches serial 03099020 at `seen4510.ss:260` and enters the common epilogue at line 268. |
+| 6 | The forced May 11 branch at `seen4511.ss:849` and the quit option at line 852 both reach the same night scene. It ends with serial 03102730 at line 893 and jumps at line 899. |
+
+The first four presentations share the transfer at `seen4904.ss:676`. The later two entries into that scene start in passages that earlier presentations can also visit. Their guide cards identify the incoming jumps and their preceding narration.
