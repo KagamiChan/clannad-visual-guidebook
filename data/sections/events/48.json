@@ -563,7 +563,13 @@
       "conditionRef": {
         "sectionId": "events/48",
         "nodeId": "p48_box_10_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1004.ss",
+          "line": 20
+        }
+      ]
     },
     {
       "id": "p49_box_1_0",
@@ -581,7 +587,14 @@
       "choiceRef": {
         "sectionId": "events/48",
         "nodeId": "p48_box_11_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1004.ss",
+          "line": 20,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p49_box_1_1",
@@ -600,7 +613,14 @@
         "sectionId": "events/48",
         "nodeId": "p48_box_11_1"
       },
-      "includesSkipped": true
+      "includesSkipped": true,
+      "scriptPoints": [
+        {
+          "scene": "seen1004.ss",
+          "line": 20,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p49_box_2_0",
@@ -920,7 +940,13 @@
       },
       "page": 49,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1426.ss",
+          "line": 1942
+        }
+      ]
     },
     {
       "id": "p49_box_16_1",
@@ -1121,7 +1147,13 @@
       },
       "page": 50,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1428.ss",
+          "line": 3217
+        }
+      ]
     },
     {
       "id": "p50_box_0_1",
@@ -1378,7 +1410,13 @@
       },
       "page": 50,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1429.ss",
+          "line": 1105
+        }
+      ]
     },
     {
       "id": "p50_box_10_1",
@@ -1657,7 +1695,13 @@
       },
       "page": 50,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1430.ss",
+          "line": 1802
+        }
+      ]
     },
     {
       "id": "p50_box_20_1",

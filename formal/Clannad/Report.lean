@@ -1,0 +1,345 @@
+import Clannad.GuideHistory
+import Clannad.Hidden
+import Lean.Data.Json.Printer
+
+namespace Clannad.Verify
+open Generated Solver Lean
+
+structure Finding where
+  kind : String
+  id : String
+  status : String
+  message : String
+  steps : Option Nat := none
+  deriving ToJson, FromJson, Inhabited
+
+structure Report where
+  results : Array Finding := #[]
+  deriving ToJson, FromJson, Inhabited
+
+def Report.count (r : Report) (status : String) := (r.results.filter (·.status == status)).size
+
+structure Tag where
+  sectionId : String
+  card : CardSite
+  deriving Inhabited
+
+abbrev Tags := Std.HashMap Cursor (Array Tag)
+
+def tags (book : Array Guide.Section) (c : Catalog) : Tags := Id.run do
+  let mut index : Tags := {}
+  for ch in book do
+    for n in ch.nodes do
+      if n.kind == "title_badge" then continue
+      for o in c.goals[n.id]?.getD #[] do
+        index := index.insert o.cursor ((index[o.cursor]?.getD #[]).push ⟨ch.sectionId,mappedSite c n o⟩)
+  return index
+
+structure Hit where
+  start : Nat
+  stop : Nat
+  trace : Nat
+  deriving Inhabited, ToJson
+
+structure Corpus where
+  traces : Array (Array Action) := #[]
+  edges : Std.HashMap (String × String) Hit := {}
+  pool : Std.HashMap Cursor (Array Path) := {}
+  seenChoices : Std.HashSet (Cursor × Nat) := {}
+  deriving Inhabited
+
+/-- Index the actual ordered observations of a replay. Title entry starts a new
+run. The checker replays each reported interval with the chapter's own card set. -/
+def Corpus.add (db : Corpus) (p : Program) (byPC : Tags) (path : Path) : R Corpus := do
+  let moves := (expand path.moves).toArray
+  let trace := db.traces.size
+  let mut db := {db with traces := db.traces.push moves}
+  let mut last : Std.HashMap String (Array String × Nat) := {}
+  let mut current : Path := {}
+  let mut mem : Choices := []
+  for i in [:moves.size] do
+    let a := moves[i]!
+    let s := current.state
+    if a matches .enter _ then last := {}
+    if let some pos := s.cursor then
+      let cards := byPC[pos]?.getD #[]
+      let isMenu := a matches .choose _
+      if isMenu || !cards.isEmpty then
+        let points := db.pool[pos]?.getD #[]
+        if !points.any (fun x => x.state == s) then
+          db := {db with pool := db.pool.insert pos (points.push current)}
+      if let .choose n := a then db := {db with seenChoices := db.seenChoices.insert (pos,n)}
+      for level in (cards.toList.map (·.card.site.order)).eraseDups.mergeSort (· ≤ ·) do
+        let mut groups : Std.HashMap String (Array String) := {}
+        for t in cards do
+          if t.card.site.order == level && t.card.matches s a mem then
+            let ids := groups[t.sectionId]?.getD #[]
+            unless ids.contains t.card.id do groups := groups.insert t.sectionId (ids.push t.card.id)
+        for (ch,ids) in groups do
+          if let some (sources,startIndex) := last[ch]? then
+            if let #[src] := sources then
+              if let #[dst] := ids then
+                if !db.edges.contains (src,dst) then
+                  db := {db with edges := db.edges.insert (src,dst) ⟨startIndex,i+1,trace⟩}
+          last := last.insert ch (ids,i)
+    let some t := current.step p a | throw s!"illegal action at trace {trace} step {i}"
+    mem := recordChoice mem s a
+    current := t
+  unless current.state == path.state do throw "corpus endpoint disagrees with replay"
+  return db
+
+def extract (db : Corpus) (p : Program) (h : Hit) : R Certificate := do
+  let some run := db.traces[h.trace]? | throw "unknown trace"
+  let history := (run.extract 0 h.start).toList
+  let actions := (run.extract h.start h.stop).toList
+  let some target := replay p {} (history ++ actions) | throw "invalid trace interval"
+  return ⟨.steamDefault,history,actions,target⟩
+
+def edgeFromTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Corpus)
+    (src dst : String) : R Certificate := do
+  let some hit := db.edges[(src,dst)]? | throw "unobserved successor"
+  let cert ← extract db p hit
+  let idx := sectionIndex c chapter
+  for a in c.goals[src]?.getD #[] do
+    for b in c.goals[dst]?.getD #[] do
+      if directCoverage c chapter a b (cert.actions.length == 1) && checkMapped p idx src dst cert &&
+          ((missingCards c chapter).isEmpty || checkDirect p (sectionCards c chapter) a b cert) then return cert
+  throw "interval rejected by direct successor checker"
+
+def findEdge (p : Program) (c : Catalog) (ch : Guide.Section) (db : Corpus)
+    (e : Guide.Edge) : R Certificate := do
+  let some sources := c.goals[e.fromId]? | throw s!"missing source anchor {e.fromId}"
+  let some dests := c.goals[e.to]? | throw s!"missing target anchor {e.to}"
+  unless sources.any (fun a => dests.any (fun b => directCoverage c ch a b)) do
+    throw s!"incomplete intermediate card coverage in {ch.sectionId}"
+  if let .ok cert := edgeFromTrace p c ch db e.fromId e.to then return cert
+  for a in sources do
+    for seed in db.pool[a.cursor]?.getD #[] do
+      if let .ok cert := directEdge p c ch e.fromId e.to seed 2000 then return cert
+  directEdge p c ch e.fromId e.to {} 3000
+
+/-- Compare replay-derived successors against the declared graph, independently
+of the forward loop over declarations. Exiting a section ends its observation. -/
+def missingObserved (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus) :
+    Array Finding := Id.run do
+  let declared := Std.HashSet.ofList (book.toList.flatMap fun ch =>
+    ch.edges.toList.map (fun e => (e.fromId,e.to)))
+  let mut missing := #[]
+  for ((src,dst),_) in db.edges do
+    if declared.contains (src,dst) then continue
+    let some node := c.nodes[src]? | continue
+    if node.kind == "quit" || node.terminal == some true || node.dateRole == some "exit" then continue
+    let some sid := c.sectionsByNode[src]? | continue
+    unless c.sectionsByNode[dst]? == some sid do continue
+    let some ch := book.find? (·.sectionId == sid) | continue
+    if let .ok cert := edgeFromTrace p c ch db src dst then
+      missing := missing.push ⟨"missingSuccessor",src ++ " → " ++ dst,"ERROR",
+        "the next guide observation on this run has no declared edge",some (cert.history.length+cert.actions.length)⟩
+  return missing.qsort (·.id < ·.id)
+
+def pointAt (p : Program) (w : Guide.SourcePoint) : R Observation := do
+  let pos ← atLine p (← sceneId w.scene) w.line
+  let some i := p.fetch pos | throw "missing ending instruction"
+  unless w.serial.isSome || w.asset.isSome do throw "ending witness missing serial or asset"
+  if let some sn := w.serial then
+    let some n := sn.toNat? | throw "invalid ending serial"
+    unless i.op == .nar (some n) do throw "ending serial mismatch"
+  if let some asset := w.asset then
+    let .event (.background n) := i.op | throw "expected ending background"
+    unless (String.mk (Nat.toDigits 16 n)).toLower == asset do throw "ending background mismatch"
+  return ⟨pos,some .advance,none,none,0⟩
+
+def validateEnding (p : Program) (c : Catalog) (e : Guide.Edge) (cert : Certificate) : R Unit := do
+  let key := (c.nodes[e.to]?).bind (·.presentation)
+  let some w := e.endingWitness | do
+    if key.isSome then throw "missing source witness for a numbered common ending"
+    return
+  let cue ← pointAt p w
+  if cue.cursor.scene != 444 then
+    unless key.isNone && checkCertificate p [cue] cert do throw "ending cue missing in this interval"
+    return
+  let some xs := key.bind Ending.templateFor | throw "missing full ending presentation"
+  let some ins := p.fetch cue.cursor | throw "unknown ending cue"
+  let mut s : State := {names := cert.names}
+  let mut entry := none
+  for a in cert.history ++ cert.actions do
+    if s.cursor == some ⟨444,0⟩ then entry := some s
+    if a matches .interrupt | .enter _ then entry := none
+    let some next := transition p s a | throw "illegal ending path"
+    s := next
+  let some start := entry | throw "no common ending entry in this run"
+  unless s == cert.target && s.cursor.isNone && Ending.checkEndingCard start xs ins do
+    throw "full presentation at the actual ending entry differs"
+
+def result (kind id : String) (r : R Nat) : Finding := match r with
+  | .ok n => ⟨kind,id,"PASS","replayed from the fresh title",some n⟩
+  | .error e => ⟨kind,id,"EVIDENCE_GAP",e,none⟩
+
+def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (byPC : Tags)
+    (initial : Corpus) : R (Corpus × Array Finding) := do
+  let mut db := initial
+  let mut records := #[]
+  let mut seen : Std.HashSet (Cursor × Nat) := {}
+  let mut arms := (← misaeArms p) ++ (← bookArms p)
+  for j in localJoins do
+    let localRuns ← localArms p j
+    localAgreement p c j localRuns
+    arms := arms ++ localRuns
+  for arm in arms do
+    for opt in arm.decisions do seen := seen.insert opt
+    db ← db.add p byPC arm.path
+  let strategy ← atLine p 6428 4542
+  for path in ← hiddenLightPaths p do
+    db ← db.add p byPC path
+    -- The branch checker compares F26, F29, G32 and the orb count after both paths.
+    seen := seen.insert (strategy,(path.state.regs.read ⟨.f,26⟩).toNat)
+  for page in menuPages do
+    for m in page.hiddenMenus do
+      let pos ← atLine p (← sceneId m.scene) m.menuLine
+      for opt in m.choices do
+        unless seen.contains (pos,opt.index) do throw s!"{m.scriptMenuId}/{opt.index}: unexplored branch"
+        records := records.push ⟨"hiddenMenu",s!"{m.scriptMenuId}/{opt.index}","PASS",
+          "replayed from a shared legal menu state to the downstream outcome",none⟩
+  return (db,records)
+
+def testHidden : IO Unit := do
+  let c ← IO.ofExcept (catalog program)
+  let (db,items) ← IO.ofExcept (hiddenCoverage program c pages (tags sections c) {})
+  let removed := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
+    !(e.fromId == "p26_box_8_0" && e.to == "p26_box_9_0")}
+  let baseline := missingObserved program c sections db
+  let mutation := missingObserved program c removed db
+  for f in baseline do IO.println s!"{f.kind}: {f.id}"
+  for phantom in ["p3_box_20_0 → p3_box_0_0","p24_box_0_0 → p24_box_0_1","p47_box_0_0 → p47_box_0_1"] do
+    if db.edges.contains ((phantom.splitOn " → ").head!,(phantom.splitOn " → ").getLast!) then
+      throw (IO.userError s!"illustration or wrong date accepted as a successor: {phantom}")
+  unless (mutation.filter (fun f => !baseline.any (·.id == f.id))).map (·.id) ==
+      #["p26_box_8_0 → p26_box_9_0"] do
+    throw (IO.userError "deleted Misae clear edge missing from reverse audit")
+  IO.println s!"{items.size} hidden menu arms checked."
+
+def referenceTests : IO Unit := do
+  let p := program
+  let c ← IO.ofExcept (catalog p)
+  let empty := fun (_ : Cursor) => (#[] : Array Path)
+  for id in ["p23_box_2_0","p23_box_12_1","p43_box_4_0","p46_box_2_0","p49_box_1_1"] do
+    let n := c.nodes[id]!
+    for skipped in [false,true] do
+      match precedingChoice p c n skipped empty empty with
+      | .ok steps => IO.println s!"{id} skipped={skipped}: {steps} checked actions"
+      | .error msg => throw (IO.userError s!"{id} skipped={skipped}: {msg}")
+  let n := c.nodes["p29_box_17_0"]!
+  let some ref := n.conditionRef | throw (IO.userError "missing Misae clear reference")
+  let chapter := (sections.find? (·.sectionId == "tomoyo/27")).get!
+  discard <| IO.ofExcept (conditionEvidence p c chapter n ref {} empty)
+  if (conditionEvidence p c chapter n {ref with nodeId := "p26_box_10_0"} {} empty).isOk then
+    throw (IO.userError "Misae bad ending accepted as the source of the clear flag")
+  let opposite := c.nodes["p23_box_2_1"]!
+  if (precedingChoice p c opposite true empty empty).isOk then
+    throw (IO.userError "the confession branch accepted a skipped menu")
+
+def endingCardTests : IO Unit := do
+  let p := program
+  let c ← IO.ofExcept (catalog p)
+  let chapter := (sections.find? (·.sectionId == "yukine/31")).get!
+  let coords := [(5421,675),(424,1105),(5428,874)]
+  let route ← IO.ofExcept <| coords.mapM fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0
+  let (_,seed) ← IO.ofExcept (search p route)
+  for e in chapter.edges do
+    if e.endingWitness.isNone then continue
+    let cert ← IO.ofExcept (directEdge p c chapter e.fromId e.to seed)
+    IO.ofExcept (validateEnding p c e cert)
+    if e.to == "p31_box_13_1" then
+      let swapped := {c with nodes := c.nodes.insert e.to {c.nodes[e.to]! with presentation := some "bg010"}}
+      if (validateEnding p swapped e cert).isOk then
+        throw (IO.userError "shared narration at 0444:33 accepted the wrong full presentation")
+
+def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO Report := do
+  let p := program
+  let .ok c := catalog p book menuPages | return ⟨#[⟨"menu","source-inventory","ERROR",
+    (match catalog p book menuPages with | .error msg => msg | _ => ""),none⟩]⟩
+  let mut report : Report := {}
+  for (src,dst) in missingMenuEdges c book do
+    report := ⟨report.results.push ⟨"menu",src ++ " → " ++ dst,"ERROR","game option has no successor edge",none⟩⟩
+  let index := tags book c
+  let mut corpus := ({} : Corpus)
+  corpus ← IO.ofExcept (corpus.add p index (← unlockAfterStory p))
+  for ending in ← commonEndings p do
+    let arms ← IO.ofExcept (walkArms p ending (·.cursor.isNone))
+    for a in arms do corpus ← IO.ofExcept (corpus.add p index a.path)
+  match hiddenCoverage p c menuPages index corpus with
+  | .error msg => report := ⟨report.results.push ⟨"hiddenMenu","downstream","EVIDENCE_GAP",msg,none⟩⟩
+  | .ok (updated,findings) => corpus := updated; report := ⟨report.results ++ findings⟩
+  report := ⟨report.results ++ missingObserved p c book corpus⟩
+  let lookup := fun pos => corpus.pool[pos]?.getD #[]
+  let mut choices : Std.HashMap String (R Nat) := {}
+  for ch in book do
+    for n in ch.nodes do
+      if n.choiceRef.isSome then
+        choices := choices.insert n.id (precedingChoice p c n false lookup lookup)
+  for ch in book do
+    for e in ch.edges do
+      let r := do
+        let cert ← findEdge p c ch corpus e
+        validateEnding p c e cert
+        return cert.history.length + cert.actions.length
+      report := ⟨report.results.push (result "edge" (ch.sectionId ++ "/" ++ e.id) r)⟩
+    for n in ch.nodes do
+      for j in n.jumps do
+        let key := n.id ++ " → " ++ j.target.nodeId
+        report := ⟨report.results.push (result "jump" key (do
+          let obj ← objectives c [n.id,j.target.nodeId]
+          for sites in obj do
+            if let .ok (cert,_) := search p sites {} 3000 then return cert.history.length + cert.actions.length
+          throw "no verified continuation"))⟩
+      if let some evidence := choices[n.id]? then
+        report := ⟨report.results.push (result "choiceRef" n.id evidence)⟩
+        if n.includesSkipped == some true then
+          let both := do
+            let _ ← evidence
+            precedingChoice p c n true lookup lookup
+          report := ⟨report.results.push (result "includesSkipped" n.id both)⟩
+        else if evidence.isOk then
+          if let .ok count := precedingChoice p c n true lookup lookup then
+            report := ⟨report.results.push ⟨"includesSkipped",n.id,"ERROR",
+              "the guard also matches with no visit to the referenced menu in this run",some count⟩⟩
+      else if n.includesSkipped == some true then
+        report := ⟨report.results.push ⟨"includesSkipped",n.id,"ERROR","no referenced choice",none⟩⟩
+      if let some ref := n.conditionRef then
+        let evidence := conditionEvidence p c ch n ref choices lookup
+        report := ⟨report.results.push (result "conditionRef" n.id evidence)⟩
+      for (gi,g) in (n.comment.bind (·.optionGroups) |>.getD #[]).toList.enum do
+        for (ci,choice) in g.choices.toList.enum do
+          let key := s!"{n.id}/{gi}/{ci}"
+          let f : Finding := match liveOptions p c choice.choiceRef with
+            | .ok opts => ⟨"comment.choiceRef",key,"PASS",s!"{choice.choiceRef.nodeId}: {opts.size} verified game option mapping(s)",none⟩
+            | .error err => ⟨"comment.choiceRef",key,"ERROR",err,none⟩
+          report := ⟨report.results.push f⟩
+  return report
+
+def writeReport (file : System.FilePath) (r : Report) : IO Unit := do
+  if let some parent := file.parent then IO.FS.createDirAll parent
+  IO.FS.writeFile file ((toJson r).pretty ++ "\n")
+
+def verifyAll (strict : Bool) (file : Option String) : IO Unit := do
+  let report ← verifyBook sections pages
+  if let some name := file then writeReport name report
+  let errors := report.count "ERROR"
+  let warnings := report.count "WARN"
+  let gaps := report.count "EVIDENCE_GAP"
+  IO.println s!"{report.count "PASS"} PASS, {errors} ERROR, {warnings} WARN, {gaps} EVIDENCE_GAP"
+  if errors > 0 || (strict && (warnings+gaps > 0)) then throw (IO.userError "guide verification failed")
+
+def diffReports (left right : String) : IO Unit := do
+  let read := fun (path : String) => do
+    let json ← IO.ofExcept (Json.parse (← IO.FS.readFile path))
+    IO.ofExcept (fromJson? (α := Report) json)
+  let before ← read left
+  let after ← read right
+  let key := fun f : Finding => (f.kind,f.id)
+  let old := Std.HashMap.ofList (before.results.toList.map fun f => (key f,f.status))
+  let new := Std.HashMap.ofList (after.results.toList.map fun f => (key f,f.status))
+  for k in ((old.toList ++ new.toList).map Prod.fst).eraseDups do
+    if old[k]? != new[k]? then IO.println s!"{k.1} {k.2}: {old[k]?.getD "absent"} → {new[k]?.getD "absent"}"
+
+end Clannad.Verify

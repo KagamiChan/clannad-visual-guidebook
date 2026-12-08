@@ -1,0 +1,129 @@
+import Clannad.Verify
+import Clannad.ReadFlow
+
+namespace Clannad.Verify
+open Solver
+
+def menuCheckpoint (p : Program) (sc line : Nat) (via : List (Nat × Nat) := []) : R Path := do
+  let lead ← via.mapM fun (s,l) => do return Observation.mk (← atLine p s l) none none none 0
+  let pos ← atLine p sc line
+  let (cert,path) ← search p (lead ++ [⟨pos,some (.choose 0),none,none,0⟩])
+  let history := (expand path.moves).dropLast
+  let some s := replay p {names := cert.names} history | throw "invalid menu prefix"
+  unless s.cursor == some pos do throw "wrong shared menu checkpoint"
+  return ⟨s, history.foldl (fun acc a => push acc a) []⟩
+
+structure Arm where
+  path : Path
+  decisions : List (Cursor × Nat) := []
+  /-- Instructions from the requested ending marker through return to the title. -/
+  suffix : Option (List Cursor) := none
+  deriving Inhabited
+
+/-- Enumerate every story input until the next declared observation. A cap only
+signals a missing termination argument. An unfinished branch is never counted. -/
+def walkArms (p : Program) (start : Path) (stop : State → Bool)
+    (endingMarker : Option Cursor := none) : R (Array Arm) := do
+  let mut pending : List Arm := [⟨start,[],none⟩]
+  let mut done := #[]
+  let mut steps := 0
+  while !pending.isEmpty do
+    let arm := pending.head!
+    pending := pending.tail!
+    let s := arm.path.state
+    if stop s then
+      unless checkWitness p ⟨{names := s.names},expand arm.path.moves,s⟩ do throw "unreplayable hidden branch"
+      done := done.push arm
+      continue
+    let some pos := s.cursor | throw "unexpected title before the downstream observation"
+    let some ins := p.fetch pos | throw "unexpected EOF in a hidden branch"
+    let actions := match ins.op with
+      | .menu _ options => (List.range options.size).map Action.choose
+      | .dialog _ | .skillInput _ => [.answer true,.answer false]
+      | _ => [.advance]
+    for a in actions do
+      let some path := arm.path.step p a | throw "illegal branch during hidden menu traversal"
+      let history := match a with | .choose i => (pos,i)::arm.decisions | _ => arm.decisions
+      let trace := if some pos == endingMarker then some [pos] else arm.suffix.map (pos :: ·)
+      pending := ⟨path,history,trace⟩ :: pending
+    steps := steps+1
+    if steps > 500000 then throw "unfinished branch before the downstream observation"
+  if done.isEmpty then throw "no terminating branch"
+  return done
+
+def misaeArms (p : Program) : R (Array Arm) := do
+  let root ← menuCheckpoint p 7500 1243
+  let tailStart ← atLine p 7500 4289
+  let badReturn ← atLine p 7500 4351
+  let success ← atLine p 7500 7985
+  let runs ← walkArms p root (·.cursor.isNone) (some tailStart)
+  let mut bad := none
+  let mut words : Std.HashSet (List Nat) := {}
+  for arm in runs do
+    let input := (arm.decisions.map Prod.snd).reverse
+    unless input.length == 3 && !words.contains input do throw "invalid three-menu sequence"
+    words := words.insert input
+    let some suffix := arm.suffix | throw "missing Misae ending fork"
+    if input == [0,0,0] then
+      unless suffix.contains success && arm.path.state.regs.read ⟨.g,13⟩ == 1 do throw "Misae clear lost"
+    else
+      unless suffix.head? == some badReturn && arm.path.state.regs.read ⟨.g,13⟩ == 0 do
+        throw "unexpected Misae ending"
+      let ending := (suffix,arm.path.state)
+      if bad.any (· != ending) then throw "Misae bad ending trace or title store differs"
+      bad := some ending
+  unless words.size == 27 do throw "missing three-menu sequence"
+  return runs
+
+def bookArms (p : Program) : R (Array Arm) := do
+  let root ← menuCheckpoint p 555 283
+  let retry ← atLine p 555 20
+  let some caller := root.state.stack.head? | throw "gamebook has no return continuation"
+  let runs ← walkArms p root (fun s => s.cursor == some retry || s.cursor == some caller)
+  for arm in runs do
+    match arm.decisions.map Prod.snd with
+    | [0] => unless arm.path.state.cursor == some retry && arm.path.state.stack == root.state.stack do throw "retry did not restart the book"
+    | [1] => unless arm.path.state.cursor == some caller && arm.path.state.stack == root.state.stack.tail do throw "exit did not return to caller"
+    | _ => throw "unexpected gamebook input"
+  unless runs.size == 2 do throw "missing gamebook branch"
+  return runs
+
+structure HiddenJoin where
+  position : Nat × Nat
+  nextMenu : Nat × Nat
+  via : List (Nat × Nat)
+
+def localJoins : List HiddenJoin := [
+  ⟨(424,249),(424,989),[(2421,1120),(423,306),(424,209)]⟩,
+  ⟨(425,1663),(426,271),[]⟩, ⟨(425,1758),(426,271),[]⟩,
+  ⟨(4418,532),(4418,855),[(4415,382),(4417,907)]⟩,
+  ⟨(4418,576),(4418,855),[(4415,382),(4417,907)]⟩]
+
+def localArms (p : Program) (j : HiddenJoin) : R (Array Arm) := do
+  let start ← menuCheckpoint p j.position.1 j.position.2 j.via
+  let next ← atLine p j.nextMenu.1 j.nextMenu.2
+  walkArms p start (fun s => s.cursor == some next)
+
+def localAgreement (p : Program) (c : Catalog) (j : HiddenJoin) (arms : Array Arm) : R Unit := do
+  let some first := arms[0]? | throw "missing local comparison"
+  let merged := first.path.state
+  let goals := c.goals.toList.flatMap (fun (_,os) => os.toList)
+  let graph := buildGraph p goals.toArray
+  let mut obs : ReadFlow.Observers := {}
+  for o in goals do
+    let exprs := (o.branch.toList ++ o.scope.toList).map Prod.fst
+    obs := obs.insert o.cursor ((obs[o.cursor]?.getD #[]) ++ exprs.toArray)
+  let mut done : List (Slot × Int × Int) := []
+  for arm in arms do
+    let s := arm.path.state
+    unless merged.cursor == s.cursor && merged.stack == s.stack && merged.syscomEnabled == s.syscomEnabled &&
+        merged.names == s.names do throw "branches have different continuations at the next observation"
+    for k in ((merged.regs ++ s.regs).map Prod.fst).eraseDups do
+      let x := merged.regs.read k
+      let y := s.regs.read k
+      if x != y && !done.contains (k,x,y) then
+        unless ReadFlow.check p graph obs k x y (s.cursor.toList ++ s.stack) do
+          throw s!"{j.position}: future reads can distinguish {repr k} ({x} / {y})"
+        done := (k,x,y)::done
+
+end Clannad.Verify

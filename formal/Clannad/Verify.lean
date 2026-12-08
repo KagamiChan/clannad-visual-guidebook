@@ -1,0 +1,431 @@
+import Clannad.CardReplay
+import Clannad.ChoiceEffect
+import Clannad.EndingCard
+import Clannad.Generated.Program
+import Clannad.Generated.GuideData
+
+namespace Clannad.Verify
+open Generated Solver
+abbrev R := Except String
+
+def atLine (p : Program) (scene line : Nat) : R Cursor := do
+  let some sc := p.scenes.find? (·.id == scene) | throw s!"unknown scene {scene}"
+  let some pc := sc.code.findIdx? (·.line == line) | throw s!"no instruction at seen{scene}:{line}"
+  return ⟨scene,pc⟩
+
+def sceneId (s : String) : R Nat := do
+  unless s.startsWith "seen" && s.endsWith ".ss" do throw s!"invalid scene {s}"
+  ((s.drop 4 |>.dropRight 3).toNat?).elim (.error s!"invalid scene {s}") pure
+
+structure Catalog where
+  goals : Std.HashMap String (Array Observation) := {}
+  sectionsByNode : Std.HashMap String String := {}
+  historyChoices : Std.HashMap String (Array (Cursor × Nat)) := {}
+  nodes : Std.HashMap String Guide.Node := {}
+  menuPairs : Array (String × String) := #[]
+  deriving Inhabited
+
+def Catalog.add (c : Catalog) (id : String) (o : Observation) : Catalog :=
+  let existing := (c.goals[id]?).getD #[]
+  if existing.contains o then c else {c with goals := c.goals.insert id (existing.push o)}
+
+structure GameMenu where
+  cursor : Cursor
+  line : Nat
+  choices : Array Choice
+  deriving Inhabited
+
+def gameMenus (p : Program) : Array GameMenu := Id.run do
+  let mut result := #[]
+  for sc in p.scenes do
+    let code := sc.code
+    for pc in [:code.size] do
+      if let .menu _ opts := code[pc]!.op then
+        result := result.push ⟨⟨sc.id,pc⟩,code[pc]!.line,opts⟩
+  return result
+
+def exactOptions (opts : Array Choice) (declared : Array Guide.Choice) : Bool :=
+  opts.size == declared.size && (Array.range opts.size).all fun i =>
+    let d := declared[i]!
+    let o := opts[i]!
+    d.index == i && d.line == some o.line &&
+    (d.serial.bind String.toNat?).isSome && d.serial.bind String.toNat? == o.serial
+
+def scriptKey (scene line : Nat) : String :=
+  let digits := toString scene
+  String.mk (List.replicate (4-digits.length) '0') ++ digits ++ ":" ++ toString line
+
+def conjuncts : Expr → List Expr
+  | .bin .and a b => conjuncts a ++ conjuncts b
+  | e => [e]
+
+def sourceGuard (p : Program) (g : Guide.ScriptGuard) : R (Expr × Bool) := do
+  let loc ← atLine p (← sceneId g.scene) g.line
+  let some (.test e _) := (p.fetch loc).map Instr.op | throw s!"{g.scene}:{g.line}: expected context guard"
+  return (e,g.taken)
+
+def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog := do
+  let mut c : Catalog := {}
+  let actual := gameMenus p
+  let mut covered : Std.HashSet Cursor := {}
+  let mut hidden : Std.HashSet Cursor := {}
+  for chapter in book do
+    for n in chapter.nodes do
+      if c.nodes.contains n.id then throw s!"duplicate node {n.id}"
+      c := {c with nodes := c.nodes.insert n.id n, sectionsByNode := c.sectionsByNode.insert n.id chapter.sectionId}
+      if let some key := n.presentation then
+        let some xs := Ending.templateFor key | throw s!"{n.id}: unknown ending presentation {key}"
+        let terminal ← atLine p 444 164
+        unless (p.fetch terminal).map Instr.op == some .returnmenu do throw "expected common ending return"
+        c := c.add n.id ⟨terminal,some .advance,none,some (Ending.entryGuard xs,true),0⟩
+      for point in n.scriptPoints.getD #[] do
+        let cursor ← atLine p (← sceneId point.scene) point.line
+        let cond ← point.branch.mapM fun taken => do
+          let e ← match point.predicate with
+            | some g => do
+              let (e,b) ← sourceGuard p g
+              pure (if b then e else .bin .eq e (.lit 0))
+            | none => do
+              let some (.test e _) := (p.fetch cursor).map Instr.op | throw s!"{n.id}: expected condition"
+              pure e
+          let term ← match point.conjunct with
+            | none => pure e
+            | some i => (conjuncts e)[i]?.elim (.error s!"{n.id}: missing conjunct {i}") pure
+          return (term,taken)
+        let mut scope ← point.scope.mapM (sourceGuard p)
+        for i in point.ifConjuncts.getD #[] do
+          let some (.test e _) := (p.fetch cursor).map Instr.op | throw s!"{n.id}: expected compound test"
+          let some term := (conjuncts e)[i]? | throw s!"{n.id}: nonexistent required conjunct {i}"
+          scope := some ((match scope with
+            | none => term
+            | some (q,b) => .bin .and (.bin (if b then .ne else .eq) q (.lit 0)) term),true)
+        c := c.add n.id ⟨cursor,none,cond,scope,point.stage.getD 0⟩
+  for page in menuPages do
+    for m in page.menus ++ page.referencedMenus do
+      let pos ← atLine p (← sceneId m.scene) m.menuLine
+      let some (.menu _ opts) := (p.fetch pos).map Instr.op | throw s!"{m.id}: expected menu"
+      let mut context ← m.scope.mapM (sourceGuard p)
+      let mut required ← (m.additionalScope.getD #[]).mapM (sourceGuard p)
+      for write in m.dateWrites.getD #[] do
+        let source ← atLine p (← sceneId write.scene) write.line
+        let some (.set k (.lit value)) := (p.fetch source).map Instr.op
+          | throw s!"{m.id}: expected a calendar assignment at {write.scene}:{write.line}"
+        required := required.push (.bin .eq (.read k) (.lit value),true)
+      for (e,b) in required do
+        let term := Expr.bin (if b then .ne else .eq) e (.lit 0)
+        context := some (match context with
+          | none => (term,true)
+          | some (q,flag) => (.bin .and term (.bin (if flag then .ne else .eq) q (.lit 0)),true))
+      let round ← m.round.mapM fun r => do
+        let reset ← atLine p pos.scene r.resetLine
+        let some (.set k (.lit 0)) := (p.fetch reset).map Instr.op | throw s!"{m.id}: missing round-counter reset"
+        return (Expr.bin .eq (.read k) (.lit r.count),true)
+      if let some counter := round then
+        context := some (match context with
+          | none => counter
+          | some (e,b) => (.bin .and counter.1 (.bin (if b then .ne else .eq) e (.lit 0)),true))
+      if m.role == "live-choice" then
+        unless m.scriptMenuId == scriptKey pos.scene m.menuLine do throw s!"{m.id}: invalid game menu key"
+        covered := covered.insert pos
+        if let some variants := m.variants then
+          unless (variants.filter (·.active)).size == 1 do throw s!"{m.id}: expected one active variant"
+          for v in variants do
+            match actual.filter (fun site => site.cursor.scene == pos.scene && exactOptions site.choices v.choices) with
+            | #[site] =>
+              unless v.active == (site.cursor == pos) do throw s!"{m.id}: variant {v.id} position changed"
+              covered := covered.insert site.cursor
+            | _ => throw s!"{m.id}: no unique game menu for variant {v.id}"
+        c := c.add m.parentId ⟨pos,none,none,context,0⟩
+        for index in [:opts.size] do
+          match m.choices.filter (·.index == index) with
+          | #[choice] =>
+            if let some n := choice.nodeId then
+              c := {c with menuPairs := c.menuPairs.push (m.parentId,n)}
+            else unless choice.extra == some true && choice.outcome.isSome do
+              throw s!"{m.id}: unmapped game option {index}"
+          | #[] => throw s!"{m.id}: missing game option {index}"
+          | _ => throw s!"{m.id}: duplicate game option {index}"
+      for ch in m.choices do
+        let some opt := opts[ch.index]? | throw s!"{m.id}: absent option {ch.index}"
+        if let some expected := ch.serial then
+          let some sn := expected.toNat? | throw s!"{m.id}: malformed serial"
+          unless opt.serial == some sn do throw s!"{m.id}: option serial changed"
+        else
+          unless ch.line == some opt.line do throw s!"{m.id}: missing choice source"
+        let some n := ch.nodeId | continue
+        if m.role == "live-choice" then
+          c := c.add n ⟨pos,some (.choose ch.index),none,context,0⟩
+        else
+          let old := c.historyChoices[n]?.getD #[]
+          c := {c with historyChoices := c.historyChoices.insert n (old.push (pos,ch.index))}
+    for m in page.hiddenMenus do
+      let sc ← sceneId m.scene
+      let some site := actual.find? (fun x => x.cursor.scene == sc && x.line == m.menuLine)
+        | throw s!"{m.scriptMenuId}: missing hidden game menu"
+      unless m.scriptMenuId == scriptKey sc site.line && exactOptions site.choices m.choices do
+        throw s!"{m.scriptMenuId}: hidden choices differ from source"
+      if hidden.contains site.cursor then throw s!"duplicate hidden menu {m.scriptMenuId}"
+      hidden := hidden.insert site.cursor
+  for site in actual do
+    if hidden.contains site.cursor == covered.contains site.cursor then
+      throw s!"{scriptKey site.cursor.scene site.line}: expected one visible or hidden menu mapping"
+  return c
+
+def objectives (c : Catalog) (ids : List String) : R (List (List Observation)) := do
+  let mut paths := [[]]
+  for id in ids do
+    let some atNode := c.goals[id]? | throw s!"missing source anchor for {id}"
+    paths := paths.flatMap fun path => atNode.toList.flatMap fun o => Id.run do
+      let prev :: rest := path | return [[o]]
+      let separate := o :: path
+      if prev.cursor != o.cursor || prev.order > o.order ||
+          (prev.action.isSome && o.action.isSome && prev.action != o.action) then return [separate]
+      if prev == o then return [path,separate]
+      if prev.order == o.order && (prev.branch.isSome || o.branch.isSome) then return [separate]
+      let prerequisites := prev.scope.toList ++ prev.branch.toList ++ o.scope.toList
+      let guardExpr := prerequisites.foldl (fun acc (e,b) =>
+        Expr.bin .and acc (.bin (if b then .ne else .eq) e (.lit 0))) (.lit 1)
+      let combined := {o with
+        action := o.action.orElse (fun _ => prev.action)
+        scope := if prerequisites.isEmpty then none else some (guardExpr,true)}
+      return [combined :: rest,separate]
+  return paths.map List.reverse
+
+def search (p : Program) (goals : List Observation) (start : Path := {}) (budget := 500000) :
+    R (Certificate × Path) := do
+  let graph := buildGraph p goals.toArray
+  match findPath p graph start goals.toArray budget with
+  | .found path cut =>
+    let actions := expand path.moves
+    let cert := Certificate.mk start.state.names (actions.take cut) (actions.drop cut) path.state
+    unless checkCertificate p goals cert do throw "candidate failed replay from the title"
+    return (cert,path)
+  | .limit n stage => throw s!"search budget reached at {n} states, before observation {stage+1}/{goals.length}"
+  | .exhausted => throw "no candidate from this checkpoint"
+
+def returnToTitle (p : Program) (initial : Path) : R Path := do
+  let mut path := initial
+  let mut steps := 0
+  while path.state.cursor.isSome do
+    let some c := path.state.cursor | break
+    let some ins := p.fetch c | throw "unexpected EOF before title"
+    let a := match ins.op with
+      | .nar _ | .menu .. => if path.state.syscomEnabled then .interrupt
+        else if ins.op matches .menu .. then .choose 0 else .advance
+      | .dialog _ | .skillInput _ => .answer true
+      | _ => .advance
+    let some next := path.step p a | throw "invalid return to title"
+    path := next
+    steps := steps+1
+    if steps > 100000 then throw "no title return in the selected continuation"
+  return path
+
+def writeSites (p : Program) (slot : Slot) : List Observation := Id.run do
+  let mut sites := #[]
+  for sc in p.scenes do
+    let code := sc.code
+    for pc in [:code.size] do
+      if let .set r _ := code[pc]!.op then
+        if r == slot then sites := sites.push ⟨⟨sc.id,pc⟩,some .advance,none,none,0⟩
+  return sites.toList
+
+def gain (p : Program) (start : Path) (flag : Nat) : R Path := do
+  let slot := Slot.mk .g flag
+  if start.state.regs.read slot == 1 then return start
+  let coordinates : List (Nat × Nat) := match flag with
+    | 1 => [(6421,379),(424,43),(6425,2109),(6426,2232),(6430,6006)]
+    | 2 => [(1418,498),(6421,379),(424,43),(6425,2109),(6426,36),(6444,470),(1426,2626)]
+    | 31 => [(7500,786),(2421,1120),(2422,447),(2422,1835),(424,160),(2428,252),(2510,583),(2511,1478)]
+    | 3 => [(2421,1120),(2422,447),(2422,1835),(424,160),(2428,252),(2510,583)]
+    | 4 => [(3422,1149),(3423,747),(424,908),(3426,1509),(3430,1020)]
+    | 5 => [(4415,382),(4417,907),(4418,1180),(4420,1060),(424,187),(4513,1810)]
+    | 6 | 30 => [(5421,675),(424,1105),(5428,874)]
+    | 9 => [(424,1040)]
+    | 12 => [(7600,272),(7600,785),(7600,1130),(7600,1380),(425,326)]
+    | 15 => [(6421,379),(424,43),(6425,2109),(6426,2232),(6429,543),(6444,775)]
+    | _ => []
+  let waypoints ← coordinates.mapM fun (sc,line) => do
+    return Observation.mk (← atLine p sc line) none none none 0
+  let mut attempts := #[]
+  for site in writeSites p slot do
+    match search p (waypoints ++ [site]) start with
+    | .ok (_,path) =>
+      let mut last := path
+      -- These lights occur before the associated route clear in the same run.
+      if flag == 31 || flag == 30 then
+        let clear := if flag == 31 then 3 else 6
+        for ending in writeSites p ⟨.g,clear⟩ do
+          if let .ok (_,done) := search p [ending] path then
+            last := done
+            break
+      let t ← returnToTitle p last
+      if t.state.regs.read slot == 1 then return t
+      attempts := attempts.push s!"{repr site.cursor}: title value {t.state.regs.read slot}"
+    | .error why => attempts := attempts.push s!"{repr site.cursor}: {why}"
+  throw s!"no verified title checkpoint for G{flag} ({String.intercalate ", " attempts.toList})"
+
+def unlockAfterStory (p : Program) : IO Path := do
+  let mut seed := ({} : Path)
+  for i in [1,2,13,31,3,4,5,30,6,9,12,15] do
+    seed ← IO.ofExcept (gain p seed i)
+    IO.println s!"Reached title with G{i}, mode {seed.state.regs.read ⟨.g,1007⟩}"
+  let (_,entered) ← IO.ofExcept (search p [⟨⟨6800,0⟩,some .advance,none,none,0⟩] seed)
+  return entered
+
+def commonEndings (p : Program) : IO (Array Path) := do
+  let prompts : List (List (Nat × Nat)) := [
+    [(426,876)], [(7600,272),(7600,785),(7600,1130),(7600,1380),(425,326),(7600,3325)],
+    [(3422,1149),(3423,747),(424,908),(3426,1712)], [(3422,1149),(3423,747),(424,908),(3425,695)],
+    [(7600,272),(7600,785),(7600,1130),(7600,1380),(425,326),(7600,7857)],
+    [(5421,675),(424,1105),(5428,874),(5430,3812)], [(5421,675),(424,1105),(5428,874),(5430,4171)]]
+  let mut found := #[]
+  for route in prompts do
+    let goals ← IO.ofExcept <| route.mapM fun (sc,line) => do
+      return Observation.mk (← atLine p sc line) (some .advance) none none 0
+    let (_,path) ← IO.ofExcept (search p goals)
+    unless path.state.cursor == some ⟨444,0⟩ do throw (IO.userError "expected the common ending entry")
+    found := found.push path
+  return found
+
+def sectionCards (c : Catalog) (chapter : Guide.Section) : List Observation :=
+  (chapter.nodes.toList.flatMap fun n => (c.goals[n.id]?.getD #[]).toList).eraseDups
+
+def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite := Id.run do
+  let prior := n.choiceRef.map fun ref => Id.run do
+    unless c.sectionsByNode[ref.nodeId]? == some ref.sectionId do return #[]
+    return (c.goals[ref.nodeId]?.getD #[]).filter fun option =>
+      match option.action with
+      | some (.choose i) => (c.historyChoices[n.id]?).all (·.contains (option.cursor,i))
+      | _ => false
+  return ⟨n.id,o,prior,n.includesSkipped == some true⟩
+
+/-- A badge labels its attached entry. Only a query for the attachment itself
+uses the badge as an endpoint. Gameplay successors go through the entry. -/
+def sectionIndex (c : Catalog) (ch : Guide.Section) (attachment : Option (String × String) := none) :
+    CardIndex := Id.run do
+  let mut idx := {}
+  for n in ch.nodes do
+    if n.kind == "title_badge" &&
+        !(n.attachedTo.any fun dst => attachment == some (n.id,dst)) then continue
+    for o in c.goals[n.id]?.getD #[] do
+      idx := idx.insert o.cursor ((idx[o.cursor]?.getD #[]).push (mappedSite c n o))
+  return idx
+
+def missingCards (c : Catalog) (chapter : Guide.Section) : Array String :=
+  (chapter.nodes.filter fun n => !c.goals.contains n.id && n.kind != "title_badge" &&
+    (chapter.edges.any (fun e => e.fromId == n.id || e.to == n.id) || !n.jumps.isEmpty)).map (·.id)
+
+def directCoverage (c : Catalog) (chapter : Guide.Section) (a b : Observation) (singleStep := true) : Bool :=
+  (singleStep && a.cursor == b.cursor && a.order == 0 && b.order == 1) || (missingCards c chapter).isEmpty
+
+def directEdge (p : Program) (c : Catalog) (chapter : Guide.Section) (src dst : String)
+    (seed : Path := {}) (budget := 500000) : R Certificate := do
+  let candidates ← objectives c [src,dst]
+  let idx := sectionIndex c chapter (some (src,dst))
+  let sources := c.goals[src]?.getD #[]
+  let targets := c.goals[dst]?.getD #[]
+  unless sources.any (fun a => targets.any (fun b => directCoverage c chapter a b)) do
+    throw s!"incomplete intermediate card coverage in {chapter.sectionId}"
+  for goals in candidates do
+    if let .ok (cert,_) := search p goals seed budget then
+      for a in sources do
+        for b in targets do
+          if directCoverage c chapter a b (cert.actions.length == 1) && checkMapped p idx src dst cert &&
+              ((missingCards c chapter).isEmpty || checkDirect p (sectionCards c chapter) a b cert) then return cert
+  throw s!"no direct successor witness for {src} → {dst}"
+
+def missingMenuEdges (c : Catalog) (book : Array Guide.Section) : Array (String × String) :=
+  let edges := Std.HashSet.ofList <| book.toList.flatMap fun chapter =>
+    chapter.edges.toList.map fun e => (e.fromId,e.to)
+  c.menuPairs.filter (!edges.contains ·)
+
+/-- Both arms are replayed from the very same legal state before the hidden
+strategy menu. Compare the event and inventory after reaching #GROUND. -/
+def hiddenLightPaths (p : Program) : R (Array Path) := do
+  let setup ← gain p (← gain p {} 2) 4
+  let flags := setup.state.regs
+  unless flags.read ⟨.g,2⟩ == 1 && flags.read ⟨.g,32⟩ == 0 && flags.read ⟨.g,0⟩ > 0 do
+    throw "light comparison requires the Fuko clear and an earned light"
+  let waypoints ← [(6421,379),(423,1912),(424,43),(6425,2109),(6426,2232),(6428,4542)].mapM
+    fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0
+  let (_,sample) ← search p waypoints setup
+  let moves := expand sample.moves
+  let before := moves.dropLast
+  let some start := replay p {} before | throw "invalid hidden-menu checkpoint"
+  let shared := Path.mk start (before.foldl (fun ms a => push ms a) [])
+  let joinPoint ← atLine p 6429 569
+  let mut results := #[]
+  for index in [0,1] do
+    let some chosen := shared.step p (.choose index) | throw "illegal hidden choice"
+    let (_,joined) ← search p [⟨joinPoint,none,none,none,0⟩] chosen
+    let endRegs := joined.state.regs
+    let orbs := start.regs.read ⟨.g,0⟩
+    unless endRegs.read ⟨.f,26⟩ == index && endRegs.read ⟨.f,29⟩ == index &&
+        endRegs.read ⟨.g,32⟩ == index && endRegs.read ⟨.g,0⟩ == orbs - index do
+      throw s!"6428:4542 option {index} lost its event or light outcome at the next-day join"
+
+    results := results.push joined
+  return results
+
+def hiddenLightTest (p : Program) : R Unit := do discard (hiddenLightPaths p)
+
+def historyTest : IO Unit := do
+  let p := program
+  let c ← IO.ofExcept (catalog p)
+  let opts ← IO.ofExcept (objectives c ["p1_box_8_0","p1_box_12_1"])
+  let first := opts.head!
+  let start ← IO.ofExcept (gain p {} 20)
+  let (cert,_) ← IO.ofExcept (search p first start)
+  let crossed := {cert with history := [], actions := cert.history ++ cert.actions}
+  unless !checkCertificate p first crossed do throw (IO.userError "same-run checker accepted a restart")
+  let (choiceA,_) ← IO.ofExcept (search p [first[0]!])
+  let aEnd : Path := ⟨choiceA.target, (choiceA.history ++ choiceA.actions).foldl (fun ms a => push ms a) []⟩
+  let again ← IO.ofExcept (returnToTitle p aEnd)
+  let alternative := { first[0]! with action := some (.choose 1) }
+  let (_,bEnd) ← IO.ofExcept (search p [alternative] again)
+  let ab := expand bEnd.moves
+  let spanning := Certificate.mk .steamDefault choiceA.history (ab.drop choiceA.history.length) bEnd.state
+  unless checkCertificate p [first[0]!,alternative] spanning .acrossRuns &&
+      !checkCertificate p [first[0]!,alternative] spanning .sameRun do
+    throw (IO.userError "mutually exclusive choices spliced by a title return")
+  let chapter ← IO.ofExcept <| (sections.find? (·.sectionId == "public/1")).elim (.error "missing section") pure
+  let cards := sectionCards c chapter
+  if checkDirect p cards first[0]! first[1]! cert then
+    throw (IO.userError "intervening condition accepted as a direct successor")
+  for (src,dst) in [("p1_box_6_0","p1_box_7_0"),("p1_box_7_0","p1_box_8_0"),
+      ("p1_box_9_0","p1_box_10_1")] do
+    discard <| IO.ofExcept (directEdge p c chapter src dst)
+  for (src,dst) in [("p1_box_6_0","p1_box_8_0"),("p1_box_8_0","p1_box_10_1")] do
+    if (directEdge p c chapter src dst).isOk then throw (IO.userError s!"skipped parent between {src} and {dst}")
+  let unbound := {chapter with nodes := chapter.nodes.map fun n =>
+    if ["p1_box_9_0","p1_box_10_1"].contains n.id then {n with scriptPoints := none} else n}
+  let incomplete ← IO.ofExcept (catalog p (sections.map fun ch =>
+    if ch.sectionId == chapter.sectionId then unbound else ch))
+  if (directEdge p incomplete unbound "p1_box_8_0" "p1_box_13_0").isOk then
+    throw (IO.userError "unbound intermediate cards permitted a fictitious direct edge")
+  let removed := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
+    !(e.fromId == "p1_box_7_0" && e.to == "p1_box_8_0")}
+  unless missingMenuEdges c sections == #[] &&
+      missingMenuEdges c removed == #[("p1_box_7_0","p1_box_8_0")] do
+    throw (IO.userError "missing menu successor was not detected")
+  let deleted := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
+    !(e.fromId == "p1_box_7_0" && e.to == "p1_box_8_1")}
+  let truncated := pages.map fun page => {page with menus := page.menus.map fun m =>
+    if m.id == "1:p1_box_7_0:0414:697" then {m with choices := m.choices.filter (·.index != 1)} else m}
+  if (catalog p deleted truncated).isOk then
+    throw (IO.userError "removing both the game option mapping and its guide edge passed")
+  IO.println s!"Rap path: {cert.history.length} setup steps, {cert.actions.length} in one run."
+
+def query (ids : List String) : IO Unit := do
+  let c ← IO.ofExcept (catalog program)
+  let goals ← IO.ofExcept (objectives c ids)
+  for sites in goals do
+    let candidate : R (Certificate × Path) := match search program sites with
+      | .ok found => .ok found
+      | .error _ => do search program sites (← gain program {} 20)
+    if let .ok (cert,_) := candidate then
+      IO.println s!"{String.intercalate " → " ids}: {cert.history.length+cert.actions.length} checked steps from the title"
+      return
+  throw (IO.userError "no verified witness")
+
+end Clannad.Verify

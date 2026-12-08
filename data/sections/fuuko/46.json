@@ -20,7 +20,13 @@
       },
       "page": 46,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1516.ss",
+          "line": 11
+        }
+      ]
     },
     {
       "id": "p46_box_1_0",
@@ -38,7 +44,13 @@
       "conditionRef": {
         "sectionId": "public/21",
         "nodeId": "p21_box_17_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1516.ss",
+          "line": 858
+        }
+      ]
     },
     {
       "id": "p46_box_2_0",
@@ -63,7 +75,14 @@
         "sectionId": "public/21",
         "nodeId": "p21_box_18_0"
       },
-      "includesSkipped": true
+      "includesSkipped": true,
+      "scriptPoints": [
+        {
+          "scene": "seen1516.ss",
+          "line": 858,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p46_box_2_1",
@@ -81,7 +100,14 @@
       "choiceRef": {
         "sectionId": "public/21",
         "nodeId": "p21_box_18_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1516.ss",
+          "line": 858,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p46_box_3_0",

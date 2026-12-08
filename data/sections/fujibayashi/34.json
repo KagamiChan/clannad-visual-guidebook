@@ -22,7 +22,13 @@
       },
       "page": 34,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3425.ss",
+          "line": 10
+        }
+      ]
     },
     {
       "id": "p34_box_1_0",
@@ -114,7 +120,8 @@
       },
       "page": 34,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "presentation": "bg010y-kyou"
     },
     {
       "id": "p34_box_4_0",
@@ -171,7 +178,13 @@
       },
       "page": 34,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3426.ss",
+          "line": 11
+        }
+      ]
     },
     {
       "id": "p34_box_7_0",
@@ -249,7 +262,8 @@
       },
       "page": 34,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "presentation": "bg010-kyou"
     },
     {
       "id": "p34_box_10_0",
@@ -264,7 +278,13 @@
       },
       "page": 34,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3428.ss",
+          "line": 9
+        }
+      ]
     },
     {
       "id": "p34_box_11_0",
@@ -399,7 +419,13 @@
       },
       "page": 34,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3501.ss",
+          "line": 10
+        }
+      ]
     },
     {
       "id": "p34_box_17_0",
@@ -456,7 +482,13 @@
       },
       "page": 35,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3503.ss",
+          "line": 8
+        }
+      ]
     },
     {
       "id": "p35_box_1_0",
@@ -525,7 +557,13 @@
       },
       "page": 35,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3504.ss",
+          "line": 8
+        }
+      ]
     },
     {
       "id": "p35_box_5_0",
@@ -604,7 +642,13 @@
       },
       "page": 35,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 8
+        }
+      ]
     },
     {
       "id": "p35_box_9_0",
@@ -742,7 +786,17 @@
       "conditionRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p34_box_13_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 0,
+          "ifConjuncts": [
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "p35_box_14_1",
@@ -760,7 +814,19 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p34_box_14_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 0,
+          "ifConjuncts": [
+            0
+          ],
+          "branch": false,
+          "conjunct": 2
+        }
+      ]
     },
     {
       "id": "p35_box_14_0",
@@ -778,7 +844,19 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p34_box_14_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 0,
+          "ifConjuncts": [
+            0
+          ],
+          "branch": true,
+          "conjunct": 2
+        }
+      ]
     },
     {
       "id": "p35_box_15_0",
@@ -796,7 +874,18 @@
       "conditionRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_5_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 1,
+          "ifConjuncts": [
+            0,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "p35_box_16_0",
@@ -814,7 +903,20 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_6_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 1,
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "branch": true,
+          "conjunct": 1
+        }
+      ]
     },
     {
       "id": "p35_box_16_1",
@@ -832,7 +934,20 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_6_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 1,
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "branch": false,
+          "conjunct": 1
+        }
+      ]
     },
     {
       "id": "p35_box_17_0",
@@ -846,7 +961,13 @@
       },
       "page": 35,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1475
+        }
+      ]
     },
     {
       "id": "p36_box_0_0",
@@ -861,7 +982,13 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3507.ss",
+          "line": 8
+        }
+      ]
     },
     {
       "id": "p36_box_1_0",
@@ -965,7 +1092,17 @@
       "conditionRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p34_box_13_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 0,
+          "ifConjuncts": [
+            4
+          ]
+        }
+      ]
     },
     {
       "id": "p36_box_4_0",
@@ -983,7 +1120,19 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p34_box_14_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 0,
+          "ifConjuncts": [
+            4
+          ],
+          "branch": true,
+          "conjunct": 3
+        }
+      ]
     },
     {
       "id": "p36_box_4_1",
@@ -1001,7 +1150,19 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p34_box_14_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 0,
+          "ifConjuncts": [
+            4
+          ],
+          "branch": false,
+          "conjunct": 3
+        }
+      ]
     },
     {
       "id": "p36_box_5_0",
@@ -1015,7 +1176,18 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 1,
+          "ifConjuncts": [
+            4,
+            3
+          ]
+        }
+      ]
     },
     {
       "id": "p36_box_6_0",
@@ -1029,7 +1201,20 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 1,
+          "ifConjuncts": [
+            4,
+            3
+          ],
+          "branch": true,
+          "conjunct": 0
+        }
+      ]
     },
     {
       "id": "p36_box_6_1",
@@ -1043,7 +1228,20 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 1,
+          "ifConjuncts": [
+            4,
+            3
+          ],
+          "branch": false,
+          "conjunct": 0
+        }
+      ]
     },
     {
       "id": "p36_box_7_0",
@@ -1061,7 +1259,19 @@
       "conditionRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_5_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 2,
+          "ifConjuncts": [
+            4,
+            3,
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "p36_box_8_1",
@@ -1079,7 +1289,21 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_6_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 2,
+          "ifConjuncts": [
+            4,
+            3,
+            0
+          ],
+          "branch": false,
+          "conjunct": 2
+        }
+      ]
     },
     {
       "id": "p36_box_8_0",
@@ -1097,7 +1321,21 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_6_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 2,
+          "ifConjuncts": [
+            4,
+            3,
+            0
+          ],
+          "branch": true,
+          "conjunct": 2
+        }
+      ]
     },
     {
       "id": "p36_box_9_0",
@@ -1115,7 +1353,20 @@
       "conditionRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_11_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 3,
+          "ifConjuncts": [
+            4,
+            3,
+            0,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "p36_box_10_0",
@@ -1133,7 +1384,22 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_12_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 3,
+          "ifConjuncts": [
+            4,
+            3,
+            0,
+            2
+          ],
+          "branch": true,
+          "conjunct": 1
+        }
+      ]
     },
     {
       "id": "p36_box_10_1",
@@ -1151,7 +1417,22 @@
       "choiceRef": {
         "sectionId": "fujibayashi/34",
         "nodeId": "p35_box_12_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 3,
+          "ifConjuncts": [
+            4,
+            3,
+            0,
+            2
+          ],
+          "branch": false,
+          "conjunct": 1
+        }
+      ]
     },
     {
       "id": "p36_box_11_0",
@@ -1165,7 +1446,13 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3514.ss",
+          "line": 4258
+        }
+      ]
     },
     {
       "id": "p36_box_12_0",
@@ -1179,7 +1466,8 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "presentation": "bg010"
     },
     {
       "id": "p36_box_13_0",
@@ -1193,7 +1481,13 @@
       },
       "page": 36,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3514.ss",
+          "line": 4270
+        }
+      ]
     }
   ],
   "edges": [

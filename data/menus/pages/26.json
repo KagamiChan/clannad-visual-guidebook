@@ -305,5 +305,227 @@
       ]
     }
   ],
-  "referencedMenus": []
+  "referencedMenus": [],
+  "hiddenMenus": [
+    {
+      "scriptMenuId": "7500:1299",
+      "scene": "seen7500.ss",
+      "menuLine": 1299,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1300,
+          "serial": "10004390"
+        },
+        {
+          "index": 1,
+          "line": 1301,
+          "serial": "10004400"
+        },
+        {
+          "index": 2,
+          "line": 1302,
+          "serial": "10004410"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1334",
+      "scene": "seen7500.ss",
+      "menuLine": 1334,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1335,
+          "serial": "10004570"
+        },
+        {
+          "index": 1,
+          "line": 1336,
+          "serial": "10004580"
+        },
+        {
+          "index": 2,
+          "line": 1337,
+          "serial": "10004590"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1365",
+      "scene": "seen7500.ss",
+      "menuLine": 1365,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1366,
+          "serial": "10004750"
+        },
+        {
+          "index": 1,
+          "line": 1367,
+          "serial": "10004760"
+        },
+        {
+          "index": 2,
+          "line": 1368,
+          "serial": "10004770"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1374",
+      "scene": "seen7500.ss",
+      "menuLine": 1374,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1375,
+          "serial": "10004810"
+        },
+        {
+          "index": 1,
+          "line": 1376,
+          "serial": "10004820"
+        },
+        {
+          "index": 2,
+          "line": 1377,
+          "serial": "10004830"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1410",
+      "scene": "seen7500.ss",
+      "menuLine": 1410,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1411,
+          "serial": "10004990"
+        },
+        {
+          "index": 1,
+          "line": 1412,
+          "serial": "10005000"
+        },
+        {
+          "index": 2,
+          "line": 1413,
+          "serial": "10005010"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1445",
+      "scene": "seen7500.ss",
+      "menuLine": 1445,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1446,
+          "serial": "10005170"
+        },
+        {
+          "index": 1,
+          "line": 1447,
+          "serial": "10005180"
+        },
+        {
+          "index": 2,
+          "line": 1448,
+          "serial": "10005190"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1478",
+      "scene": "seen7500.ss",
+      "menuLine": 1478,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1479,
+          "serial": "10005350"
+        },
+        {
+          "index": 1,
+          "line": 1480,
+          "serial": "10005360"
+        },
+        {
+          "index": 2,
+          "line": 1481,
+          "serial": "10005370"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1487",
+      "scene": "seen7500.ss",
+      "menuLine": 1487,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1488,
+          "serial": "10005410"
+        },
+        {
+          "index": 1,
+          "line": 1489,
+          "serial": "10005420"
+        },
+        {
+          "index": 2,
+          "line": 1490,
+          "serial": "10005430"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1521",
+      "scene": "seen7500.ss",
+      "menuLine": 1521,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1522,
+          "serial": "10005590"
+        },
+        {
+          "index": 1,
+          "line": 1523,
+          "serial": "10005600"
+        },
+        {
+          "index": 2,
+          "line": 1524,
+          "serial": "10005610"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "7500:1552",
+      "scene": "seen7500.ss",
+      "menuLine": 1552,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1553,
+          "serial": "10005770"
+        },
+        {
+          "index": 1,
+          "line": 1554,
+          "serial": "10005780"
+        },
+        {
+          "index": 2,
+          "line": 1555,
+          "serial": "10005790"
+        }
+      ]
+    }
+  ]
 }

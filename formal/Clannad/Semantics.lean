@@ -65,22 +65,21 @@ def title (p : Program) (s : State) : State :=
   { names := s.names, regs := titleUpdate p (s.regs.filter (·.1.bank == .g)) }
 
 def Program.fetch (p : Program) (c : Cursor) : Option Instr := do
-  let scene ← p.scenes.find? (·.id == c.scene)
-  scene.code[c.pc]?
+  let scene ← p.sceneList.find? (·.id == c.scene)
+  scene.stream.fetch c.pc
 
-/-- Partial one-step semantics. An action is legal precisely when this returns a state. -/
-def transition (p : Program) (s : State) (action : Action) : Option State := do
-  let some c := s.cursor | do
-    let .enter i := action | none
-    let entry ← p.entries[i]?
-    guard (entry.guard.eval s.regs != 0)
-    return { names := s.names, cursor := some ⟨entry.scene, 0⟩,
-             regs := s.regs.filter (·.1.bank == .g) }
-  let ins ← p.fetch c
+def enterTitle (p : Program) (s : State) (action : Action) : Option State := do
+  let .enter i := action | none
+  let entry ← p.entries[i]?
+  guard (entry.guard.eval s.regs != 0)
+  return { names := s.names, cursor := some ⟨entry.scene, 0⟩,
+           regs := s.regs.filter (·.1.bank == .g) }
+
+def execute (p : Program) (s : State) (c : Cursor) (op : Op) (action : Action) : Option State := do
   let next : Cursor := { c with pc := c.pc + 1 }
   let advance := { s with cursor := some next }
   let write := fun r n => { advance with regs := s.regs.write r n }
-  match ins.op, action with
+  match op, action with
   | .set r e, .advance => return write r (e.eval s.regs)
   | .test e pc, .advance => return if e.eval s.regs != 0 then advance
       else { s with cursor := some { c with pc } }
@@ -106,6 +105,11 @@ def transition (p : Program) (s : State) (action : Action) : Option State := do
       let bits ← p.nameProfiles[index]?
       return write r (truth (bits.testBit i))
   | _, _ => none
+
+/-- Partial one-step semantics. An action is legal precisely when this returns a state. -/
+def transition (p : Program) (s : State) (action : Action) : Option State := do
+  let some c := s.cursor | enterTitle p s action
+  execute p s c (← p.fetch c).op action
 
 inductive Step (p : Program) (s t : State) : Prop where
   | act (a : Action) (ok : transition p s a = some t) : Step p s t

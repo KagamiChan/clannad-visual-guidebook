@@ -599,5 +599,41 @@
       ]
     }
   ],
-  "referencedMenus": []
+  "referencedMenus": [],
+  "hiddenMenus": [
+    {
+      "scriptMenuId": "0425:1663",
+      "scene": "seen0425.ss",
+      "menuLine": 1663,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1664,
+          "serial": "00062650"
+        },
+        {
+          "index": 1,
+          "line": 1665,
+          "serial": "00062660"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "0425:1758",
+      "scene": "seen0425.ss",
+      "menuLine": 1758,
+      "choices": [
+        {
+          "index": 0,
+          "line": 1759,
+          "serial": "00062930"
+        },
+        {
+          "index": 1,
+          "line": 1760,
+          "serial": "00062940"
+        }
+      ]
+    }
+  ]
 }

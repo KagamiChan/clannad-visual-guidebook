@@ -61,7 +61,7 @@ private def excludeEof (scene : Scene) (entries : List Nat) : Except String Unit
     pending := pending.tail!
     if seen.contains s then continue
     seen := seen.insert s
-    let some i := scene.code[s.pc]? | throw s!"possible fallthrough at seen{scene.id} pc {s.pc}"
+    let some i := scene.stream.fetch s.pc | throw s!"possible fallthrough at seen{scene.id} pc {s.pc}"
     pending := successors s i.op ++ pending
 
 def checkControlFlow (p : Program) : Except String Unit := do
@@ -69,17 +69,18 @@ def checkControlFlow (p : Program) : Except String Unit := do
   let mut risk := #[]
   for sc in p.scenes do
     let mut tailRisk := false
-    for i in sc.code do
+    let code := sc.code
+    for i in code do
       unless writesBool i.op do throw s!"unbounded terminal guard at seen{sc.id}:{i.line}"
       match i.op with
       | .call id pc | .jump id pc =>
         unless (p.fetch ⟨id,pc⟩).isSome do throw s!"invalid transfer at seen{sc.id}:{i.line}"
         entries := entries.insert id (pc :: (entries[id]?).getD [])
       | .test _ pc | .go pc =>
-        if pc > sc.code.size then throw s!"invalid local target at seen{sc.id}:{i.line}"
-        if pc == sc.code.size then tailRisk := true
+        if pc > code.size then throw s!"invalid local target at seen{sc.id}:{i.line}"
+        if pc == code.size then tailRisk := true
       | _ => pure ()
-    let last : Option Op := sc.code.back?.map Instr.op
+    let last : Option Op := code.back?.map Instr.op
     match last with
     | some .ret | some .returnmenu | some (.jump ..) | some (.go _) => pure ()
     | _ => tailRisk := true

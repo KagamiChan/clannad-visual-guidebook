@@ -550,7 +550,13 @@
       "conditionRef": {
         "sectionId": "nagisa/51",
         "nodeId": "p53_box_23_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026
+        }
+      ]
     },
     {
       "id": "p30_box_20_0",
@@ -564,7 +570,14 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p30_box_20_1",
@@ -578,7 +591,14 @@
       },
       "page": 30,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p30_box_21_0",
