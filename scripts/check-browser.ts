@@ -49,6 +49,60 @@ try {
   assert.ok((await page.locator('.node').count()) > 0)
   assert.ok((await page.locator('.chapter h1').innerText()).length > 0)
 
+  // The server HTML paints before the client entry finishes loading its
+  // catalogs. Selects stay disabled in that gap so a change made before React
+  // binds can never be silently reset, then become usable once hydrated.
+  {
+    if (!browser) throw new Error('Browser not started')
+    const firstPaintContext = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: 'reduce',
+    })
+    const firstPaint = await firstPaintContext.newPage()
+    let releaseScripts = () => {}
+    const heldScripts = new Promise<void>((resolve) => {
+      releaseScripts = resolve
+    })
+    await firstPaint.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'script') {
+        await route.continue()
+        return
+      }
+      await heldScripts
+      await route.continue()
+    })
+    await firstPaint.goto(url + '/guide/public/apr-20', { waitUntil: 'commit' })
+    await firstPaint.locator('.node').first().waitFor()
+    assert.ok(await firstPaint.locator('.lang select').isDisabled(), 'Language waits for hydration')
+    assert.ok(
+      await firstPaint.locator('.tools select').first().isDisabled(),
+      'Chart filters wait for hydration',
+    )
+    releaseScripts()
+    await firstPaint.waitForFunction(() =>
+      [...document.querySelectorAll<HTMLSelectElement>('.lang select, .tools select')].every(
+        (select) => !select.disabled,
+      ),
+    )
+    assert.ok(await firstPaint.locator('.lang select').isEnabled(), 'Language activates on hydration')
+    assert.ok(
+      await firstPaint.locator('.tools select').first().isEnabled(),
+      'Chart filters activate on hydration',
+    )
+    await firstPaint.locator('.tools select').first().selectOption({ index: 1 })
+    await firstPaint.locator('.node.muted').first().waitFor()
+    const mutedAtFirstPaint = await firstPaint.locator('.node.muted').count()
+    assert.ok(mutedAtFirstPaint > 0, 'Route highlight works after hydration')
+    await firstPaint.locator('.lang select').selectOption('en')
+    await firstPaint.locator('.chapter h1').filter({ hasText: 'April 20' }).waitFor()
+    assert.equal(
+      await firstPaint.locator('.node.muted').count(),
+      mutedAtFirstPaint,
+      'Route highlight survives a language switch',
+    )
+    await firstPaintContext.close()
+  }
+
   // The back control is router-reactive and absent for a first-time visitor.
   const backButton = page.locator('.tools button').filter({ hasText: '返回上一处' })
   assert.equal(await backButton.count(), 0, 'First visit must not offer browser back')
