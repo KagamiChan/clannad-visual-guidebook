@@ -6,9 +6,10 @@ open Generated
 
 /-- Section-local ending numbers are editorial. Their keys identify a whole
 presentation from the original background and both monologue decisions. -/
+def presentationKeys := ["bg010","bg010y","bg010-kyou","bg010y-kyou","bg010-kappei","bg010-yukine-28","bg010-yukine-33"]
+
 def templateFor (key : String) : Option (List Instr) := do
-  let keys := ["bg010","bg010y","bg010-kyou","bg010y-kyou","bg010-kappei","bg010-yukine-28","bg010-yukine-33"]
-  templates[← keys.findIdx? (· == key)]?
+  templates[← presentationKeys.findIdx? (· == key)]?
 
 def entryGuard (xs : List Instr) : Expr :=
   (models.filter (fun m => render scene444.stream m 0 100 == some xs)).foldl

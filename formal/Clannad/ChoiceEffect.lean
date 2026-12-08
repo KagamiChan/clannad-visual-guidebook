@@ -29,11 +29,17 @@ inductive UnderInputs (p : Program) (tape : InputTape) (guardSite : Cursor) :
 
 def runInputs (p : Program) (tape : InputTape) (site : Cursor) : Nat → VisitCounts → State → Option State
   | 0,_,_ => none
-  | n+1,counts,s => do
-    let pos ← s.cursor
-    if pos == site then return s
-    let (a,next) ← inputAt p tape counts pos
-    runInputs p tape site n next (← transition p s a)
+  | n+1,counts,s =>
+    match s.cursor with
+    | none => none
+    | some pos =>
+      if pos == site then some s else
+        match inputAt p tape counts pos with
+        | none => none
+        | some (a,next) =>
+          match transition p s a with
+          | none => none
+          | some t => runInputs p tape site n next t
 
 theorem runInputs_sound {p tape site n counts s u} (h : runInputs p tape site n counts s = some u) :
     UnderInputs p tape site counts s u := by

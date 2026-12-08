@@ -334,8 +334,14 @@ def referencedOptions (c : Catalog) (n : Guide.Node) : Option (Array Observation
       return #[]
     return options
 
+def excludedOption (c : Catalog) (n : Guide.Node) : Option (Array Observation) :=
+  n.unlessChoice.map fun ref =>
+    if c.sectionsByNode[ref.nodeId]? == some ref.sectionId then
+      (c.goals[ref.nodeId]?.getD #[]).filter (fun o => o.action matches some (.choose _))
+    else #[]
+
 def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite :=
-  ⟨n.id,o,referencedOptions c n,n.includesSkipped == some true,usesSchoolSave c n⟩
+  ⟨n.id,o,referencedOptions c n,n.includesSkipped == some true,usesSchoolSave c n,excludedOption c n⟩
 
 def sitesFor (c : Catalog) (id : String) : Array CardSite :=
   match c.nodes[id]? with
@@ -356,14 +362,6 @@ def checkEndpoints (p : Program) (c : Catalog) (src dst : String) (cert : Certif
   if cert.actions.length == 1 && src != dst && c.sectionsByNode[src]? == c.sectionsByNode[dst]? then
     return first.any fun x => final.any fun y => x.site.order < y.site.order
   return !final.isEmpty
-
-def reachFrom (p : Program) (c : Catalog) (src dst : String) (seed : Path) (budget : Nat) :
-    R Certificate := do
-  let ids := if src == dst then [src] else [src,dst]
-  for goals in ← objectives c ids do
-    if let .ok (cert,_) := search p goals seed budget then
-      if checkEndpoints p c src dst cert then return cert
-  throw s!"no verified path from {src} to {dst} from this checkpoint"
 
 /-- A badge labels its attached entry. Only a query for the attachment itself
 uses the badge as an endpoint. Gameplay successors go through the entry. -/
@@ -414,6 +412,22 @@ def missingMenuEdges (c : Catalog) (book : Array Guide.Section) : Array (String 
     chapter.edges.toList.map fun e => (e.fromId,e.to)
   c.menuPairs.filter (!edges.contains ·)
 
+def lightArmsAt (p : Program) (shared : Path) : R (Array Path) := do
+  let joinPoint ← atLine p 6429 569
+  let mut results := #[]
+  for index in [0,1] do
+    let some chosen := shared.step p (.choose index) | throw "illegal hidden choice"
+    let (_,joined) ← search p [⟨joinPoint,none,none,none,0⟩] chosen
+    let endRegs := joined.state.regs
+    let orbs := shared.state.regs.read ⟨.g,0⟩
+    let debit := if orbs > 0 then (index : Int) else 0
+    unless endRegs.read ⟨.f,26⟩ == index && endRegs.read ⟨.f,29⟩ == index &&
+        endRegs.read ⟨.g,32⟩ == debit && endRegs.read ⟨.g,0⟩ == orbs - debit do
+      throw s!"6428:4542 option {index} lost its event or light outcome at the next-day join"
+
+    results := results.push joined
+  return results
+
 /-- Both arms are replayed from the very same legal state before the hidden
 strategy menu. Compare the event and inventory after reaching #GROUND. -/
 def hiddenLightPathsFrom (p : Program) (setup : Path) : R (Array Path) := do
@@ -427,26 +441,14 @@ def hiddenLightPathsFrom (p : Program) (setup : Path) : R (Array Path) := do
   let before := moves.dropLast
   let some start := replay p {} before | throw "invalid hidden-menu checkpoint"
   let shared := Path.mk start (before.foldl (fun ms a => push ms a) [])
-  let joinPoint ← atLine p 6429 569
-  let mut results := #[]
-  for index in [0,1] do
-    let some chosen := shared.step p (.choose index) | throw "illegal hidden choice"
-    let (_,joined) ← search p [⟨joinPoint,none,none,none,0⟩] chosen
-    let endRegs := joined.state.regs
-    let orbs := start.regs.read ⟨.g,0⟩
-    let debit := if orbs > 0 then (index : Int) else 0
-    unless endRegs.read ⟨.f,26⟩ == index && endRegs.read ⟨.f,29⟩ == index &&
-        endRegs.read ⟨.g,32⟩ == debit && endRegs.read ⟨.g,0⟩ == orbs - debit do
-      throw s!"6428:4542 option {index} lost its event or light outcome at the next-day join"
-
-    results := results.push joined
-  return results
+  lightArmsAt p shared
 
 def hiddenLightPaths (p : Program) : R (Array Path) := do
   hiddenLightPathsFrom p (← gain p (← gain p {} 2) 4)
 
 def hiddenLightTest (p : Program) : R Unit := do discard (hiddenLightPaths p)
 
+set_option compiler.extract_closed false in
 def historyTest : IO Unit := do
   let p := program
   let c ← IO.ofExcept (catalog p)
@@ -493,29 +495,5 @@ def historyTest : IO Unit := do
   if (catalog p deleted truncated).isOk then
     throw (IO.userError "removing both the game option mapping and its guide edge passed")
   IO.println s!"Rap path: {cert.history.length} setup steps, {cert.actions.length} in one run."
-
-def query (ids : List String) : IO Unit := do
-  let c ← IO.ofExcept (catalog program)
-  let some src := ids.head? | throw (IO.userError "missing starting card")
-  let dst := ids.getLast!
-  discard <| IO.ofExcept (objectives c ids)
-  let run : Path → IO Bool := fun seed => do
-    match reachFrom program c src dst seed 500000 with
-    | .error _ => return false
-    | .ok cert =>
-      IO.println s!"{String.intercalate " → " ids}: {cert.history.length+cert.actions.length} checked steps from the title"
-      return true
-  if ← run {} then return
-  for id in ids do
-    let prior := (sitesFor c id).toList.flatMap (fun x => (x.prior.getD #[]).toList) |>.eraseDups
-    for choice in prior do
-      if let .ok (_,seed) := search program [choice] then
-        if ← run seed then return
-  let mut title : Path := {}
-  for flag in [20,1,2,13,31,3,4,5,30,6,9,12,15] do
-    if let .ok unlocked := gain program title flag then
-      title := unlocked
-      if ← run title then return
-  throw (IO.userError "no verified witness")
 
 end Clannad.Verify

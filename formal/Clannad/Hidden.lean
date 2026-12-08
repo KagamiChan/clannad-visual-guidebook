@@ -51,8 +51,7 @@ def walkArms (p : Program) (start : Path) (stop : State → Bool)
   if done.isEmpty then throw "no terminating branch"
   return done
 
-def misaeArms (p : Program) : R (Array Arm) := do
-  let root ← menuCheckpoint p 7500 1243
+def misaeArmsAt (p : Program) (root : Path) : R (Array Arm) := do
   let tailStart ← atLine p 7500 4289
   let badReturn ← atLine p 7500 4351
   let success ← atLine p 7500 7985
@@ -75,8 +74,10 @@ def misaeArms (p : Program) : R (Array Arm) := do
   unless words.size == 27 do throw "missing three-menu sequence"
   return runs
 
-def bookArms (p : Program) : R (Array Arm) := do
-  let root ← menuCheckpoint p 555 283
+def misaeArms (p : Program) : R (Array Arm) := do
+  misaeArmsAt p (← menuCheckpoint p 7500 1243)
+
+def bookArmsAt (p : Program) (root : Path) : R (Array Arm) := do
   let retry ← atLine p 555 20
   let some caller := root.state.stack.head? | throw "gamebook has no return continuation"
   let runs ← walkArms p root (fun s => s.cursor == some retry || s.cursor == some caller)
@@ -87,6 +88,9 @@ def bookArms (p : Program) : R (Array Arm) := do
     | _ => throw "unexpected gamebook input"
   unless runs.size == 2 do throw "missing gamebook branch"
   return runs
+
+def bookArms (p : Program) : R (Array Arm) := do
+  bookArmsAt p (← menuCheckpoint p 555 283)
 
 structure HiddenJoin where
   position : Nat × Nat
@@ -126,6 +130,15 @@ def localAgreement (p : Program) (c : Catalog) (j : HiddenJoin) (arms : Array Ar
           throw s!"{j.position}: future reads can distinguish {repr k} ({x} / {y})"
         done := (k,x,y)::done
 
+def partnerArmsAt (p : Program) (site : GameMenu) (variant : Guide.Variant) (root : Path) : R (Array Arm) := do
+  let runs ← walkArms p root (fun s => s.cursor.any (fun c => [6445,6501].contains c.scene))
+  unless runs.size == 2 do throw s!"{variant.id}: expected two shot outcomes"
+  for arm in runs do
+    let [(pos,i)] := arm.decisions | throw s!"{variant.id}: unexpected shot sequence"
+    unless pos == site.cursor && arm.path.state.cursor == some ⟨if i == 0 then 6445 else 6501,0⟩ do
+      throw s!"{variant.id}: final shot {i} dispatched to a different route"
+  return runs
+
 /-- Follow every displayed roster variant through the final shot to the route
 dispatch. Only the Kyou formation supplies the two visible option cards. -/
 def partnerPaths (p : Program) (menu : Guide.Menu) (variant : Guide.Variant) : R (Array Arm) := do
@@ -146,12 +159,6 @@ def partnerPaths (p : Program) (menu : Guide.Menu) (variant : Guide.Variant) : R
       start := some path
       break
   let some root := start | throw s!"{variant.id}: no verified formation checkpoint"
-  let runs ← walkArms p root (fun s => s.cursor.any (fun c => [6445,6501].contains c.scene))
-  unless runs.size == 2 do throw s!"{variant.id}: expected two shot outcomes"
-  for arm in runs do
-    let [(pos,i)] := arm.decisions | throw s!"{variant.id}: unexpected shot sequence"
-    unless pos == site.cursor && arm.path.state.cursor == some ⟨if i == 0 then 6445 else 6501,0⟩ do
-      throw s!"{variant.id}: final shot {i} dispatched to a different route"
-  return runs
+  partnerArmsAt p site variant root
 
 end Clannad.Verify
