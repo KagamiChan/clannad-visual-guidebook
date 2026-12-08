@@ -1,3 +1,4 @@
+import Checks.Guide
 import Checks.WorklistCoverage
 import Checks.Persistent
 import Clannad.GuideLoader
