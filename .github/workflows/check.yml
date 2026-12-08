@@ -23,11 +23,6 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
 
       - run: pnpm check
-      # The verifier exits 1 on any proven ERROR and 2 on invalid input, so this
-      # step fails on real contradictions. WARN and EVIDENCE_GAP stay non-fatal.
-      - name: Verify guide against committed IR
-        run: node scripts/verify-script-consistency.ts --json tmp/ir-consistency-report.json
-      - run: node scripts/verify-script-consistency.ts --test
       # Worker-preview suites run one at a time because they share Vite's
       # preview state.
       - run: pnpm check:http

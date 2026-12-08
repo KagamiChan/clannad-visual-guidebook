@@ -8,7 +8,7 @@
 // workerd through @cloudflare/vite-plugin, then verifies that SSR responses
 // contain the requested localized guide content rather than an empty shell.
 import { startLocalWorker } from './local-worker.ts'
-import type { LocalWorker } from './siglus/types.ts'
+import type { LocalWorker } from './local-worker.ts'
 
 const externalUrl = process.argv[2]
 let worker: LocalWorker | undefined

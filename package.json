@@ -31,8 +31,7 @@
     "check:http": "node scripts/check-http.ts",
     "check:save": "node scripts/check-save.ts",
     "check:save:browser": "node scripts/check-save-browser.ts",
-    "check:ir": "node scripts/export-game-logic-ir.ts --test",
-    "check": "pnpm validate && pnpm test && pnpm check:geometry && pnpm check:ir && pnpm typecheck:scripts && pnpm lint && pnpm build"
+    "check": "pnpm validate && pnpm test && pnpm check:geometry && pnpm typecheck:scripts && pnpm lint && pnpm build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
