@@ -489,7 +489,7 @@ def watchLight (p : Program) (idx : Tags) : Tags := Id.run do
   return idx.insert pos (idx[pos]?.getD #[])
 
 def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (byPC : Tags)
-    (initial : Corpus) (book := sections) : R (Corpus × Array Finding) := do
+    (initial : Corpus) (book : Array Guide.Section) : R (Corpus × Array Finding) := do
   let mut db := initial
   let mut records := #[]
   let mut seen : Std.HashSet (Cursor × Nat) := {}
@@ -536,9 +536,9 @@ def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (b
   return (db,records)
 
 set_option compiler.extract_closed false in
-def testHidden : IO Unit := do
-  let c ← IO.ofExcept (catalog program)
-  let (db,items) ← IO.ofExcept (hiddenCoverage program c pages (watchLight program (tags sections c)) {})
+def testHidden (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections pages)
+  let (db,items) ← IO.ofExcept (hiddenCoverage program c pages (watchLight program (tags sections c)) {} sections)
   for item in items do
     unless item.status == "PASS" do throw (IO.userError s!"{item.id}: {item.message}")
   for (sc,trace,id) in [(6429,db.traces.size-2,"p53_box_7_1"),(6729,db.traces.size-1,"p53_box_9_0")] do
@@ -698,7 +698,7 @@ private def internalSuccessorTest : IO Unit := do
       throw (IO.userError s!"wrong internal successor result for {repr link}")
 
 private def lunchDefUseTest (p : Program) (c : Catalog) : R Nat := do
-  let ch := (sections.find? (·.sectionId == "events/39")).get!
+  let ch := c.chapters["events/39"]!
   let parent := c.nodes["p39_box_6_2"]!
   let card := c.nodes["p39_box_7_0"]!
   let (opts,guards) ← historyAnchors p c card
@@ -731,7 +731,7 @@ private def lunchDefUseTest (p : Program) (c : Catalog) : R Nat := do
   return steps
 
 private def skipOwnerTest (p : Program) (c : Catalog) : IO Unit := do
-  let ch := (sections.find? (·.sectionId == "public/21")).get!
+  let ch := c.chapters["public/21"]!
   let plain := c.nodes["p21_box_6_1"]!
   let owner := c.nodes["p21_box_6_2"]!
   let other := c.nodes["p21_box_6_0"]!
@@ -751,12 +751,12 @@ private def skipOwnerTest (p : Program) (c : Catalog) : IO Unit := do
     throw (IO.userError "skipped historical answers must have one owner at the matching guard")
 
 set_option compiler.extract_closed false in
-def referenceTests : IO Unit := do
+def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   eventWriterTest
   mappedEventTest
   internalSuccessorTest
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   skipOwnerTest p c
   IO.println s!"page 39 lunch choice and condition: {← IO.ofExcept (lunchDefUseTest p c)} checked actions"
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
@@ -792,9 +792,9 @@ def referenceTests : IO Unit := do
     throw (IO.userError "the confession branch accepted a skipped menu")
 
 set_option compiler.extract_closed false in
-def endingCardTests : IO Unit := do
+def endingCardTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   let chapter := (sections.find? (·.sectionId == "yukine/31")).get!
   let coords := [(5421,675),(424,1105),(5428,874)]
   let route ← IO.ofExcept <| coords.mapM fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0
@@ -820,9 +820,9 @@ def kappeiMenuPath (p : Program) : R Path := do
   throw "no school run meeting Fuko and reaching Kappei after the juice choice"
 
 set_option compiler.extract_closed false in
-def kappeiSkippedTest : IO Unit := do
+def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   let ch := (sections.find? (·.sectionId == "kappei/37")).get!
   let goals ← IO.ofExcept <| [(7600,272),(7600,785),(7600,1130),(7600,1380),(425,326),(7600,7857)].mapM
     fun (sc,l) => do return Observation.mk (← atLine p sc l) none none none 0
@@ -862,7 +862,7 @@ def partnerCoverage (p : Program) (menuPages : Array Guide.Page) (idx : Tags) (i
   return (db,notes)
 
 set_option compiler.extract_closed false in
-def partnerTest : IO Unit := do
+def partnerTest (pages : Array Guide.Page) : IO Unit := do
   let (_,notes) ← IO.ofExcept (partnerCoverage program pages {} {})
   for note in notes do IO.println s!"{note.id}: {note.status} {note.message}"
   unless notes.size == 10 && notes.all (·.status == "PASS") do throw (IO.userError "incomplete partner coverage")
@@ -874,9 +874,10 @@ def schoolCorpus (p : Program) (c : Catalog) (idx : Tags) (title : Path) (initia
   return db
 
 set_option compiler.extract_closed false in
-def savedSchoolTest (entered : Path) : IO Unit := do
+def savedSchoolTest (sections : Array Guide.Section) (pages : Array Guide.Page)
+    (entered : Path) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   let title ← IO.ofExcept (returnToTitle p entered)
   let pos ← IO.ofExcept (atLine p 6800 10735)
   let tags := tags sections c
@@ -976,9 +977,10 @@ def successorCorpus (p : Program) (index : Tags) (initial : Corpus) (unlock : Pa
   return corpus
 
 set_option compiler.extract_closed false in
-def successorTest (unlock : Path) : IO Unit := do
+def successorTest (sections : Array Guide.Section) (pages : Array Guide.Page)
+    (unlock : Path) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   let chapters := sections.filter fun ch => ["public/7","public/10","public/12","public/13","public/15",
     "tomoyo/27","kotomi/40"].contains ch.sectionId
   let index := tags chapters c
@@ -1064,9 +1066,9 @@ private def activityTest (p : Program) (c : Catalog) (book : Array Guide.Section
     throw (IO.userError "two different basketball searches formed one activity")
 
 set_option compiler.extract_closed false in
-def basketballTest : IO Unit := do
+def basketballTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   let chapters := sections.filter fun ch => ["events/56","nagisa/51"].contains ch.sectionId
   let idx := tags chapters c
   let mut db : Corpus := {}
@@ -1503,9 +1505,9 @@ private def inputRuns (p : Program) (db : Corpus) : Array InputRun := Id.run do
 set_option compiler.extract_closed false in
 /-- The same cafeteria and combo inputs reach both outcomes of the real
 Koumura clear test. Extract both entries again from their checked histories. -/
-private def inventoryProfileTest : IO Unit := do
+private def inventoryProfileTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let p := program
-  let catalog ← IO.ofExcept (catalog p)
+  let catalog ← IO.ofExcept (catalog p sections pages)
   let ch := (sections.find? (·.sectionId == "events/30")).get!
   let idx := tags #[ch] catalog
   let seed ← seedCorpus p idx
@@ -1559,10 +1561,10 @@ private def savedProfileTest : IO Unit := do
   unless restored.contains 0 && restored.contains 1 do
     throw (IO.userError "profile extraction conflated two saved school histories")
 
-def worklistHistoryTest : IO Unit := do
+def worklistHistoryTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   slicedHistoryTest
   savedProfileTest
-  inventoryProfileTest
+  inventoryProfileTest sections pages
 
 private def expandRuns (p : Program) (idx ordered : Tags) (graph : Graph)
     (initial : Corpus) (runs : Array InputRun) (done_ : Corpus → Bool) : IO Corpus := do
@@ -1981,8 +1983,8 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
     else f
   return ⟨findings⟩
 
-def query (ids : List String) : IO Unit := do
-  let c ← IO.ofExcept (catalog program)
+def query (ids : List String) (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections pages)
   let some src := ids.head? | throw (IO.userError "missing starting card")
   let dst := ids.getLast!
   let plans ← IO.ofExcept (objectives c ids)
@@ -2015,7 +2017,8 @@ def writeReport (file : System.FilePath) (r : Report) : IO Unit := do
   if let some parent := file.parent then IO.FS.createDirAll parent
   IO.FS.writeFile file ((toJson r).pretty ++ "\n")
 
-def verifyAll (strict : Bool) (file : Option String) : IO Unit := do
+def verifyAll (strict : Bool) (file : Option String)
+    (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let report ← verifyBook sections pages
   if let some name := file then writeReport name report
   let errors := report.count "ERROR"

@@ -2,7 +2,7 @@ import Clannad.CardReplay
 import Clannad.ChoiceEffect
 import Clannad.EndingCard
 import Clannad.Generated.Program
-import Clannad.Generated.GuideData
+import Clannad.Guide
 
 namespace Clannad.Verify
 open Generated Solver
@@ -83,7 +83,7 @@ def requireGuard (scope : Option (Expr × Bool)) (required : Expr × Bool) : Opt
     let test := fun (x : Expr) (value : Bool) => Expr.bin (if value then .ne else .eq) x (.lit 0)
     some (.bin .and (test e b) (test required.1 required.2),true)
 
-def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog := do
+def catalog (p : Program) (book : Array Guide.Section) (menuPages : Array Guide.Page) : R Catalog := do
   let mut c : Catalog := {}
   let actual := gameMenus p
   let mut covered : Std.HashSet Cursor := {}
@@ -464,9 +464,9 @@ def hiddenLightPaths (p : Program) : R (Array Path) := do
 def hiddenLightTest (p : Program) : R Unit := do discard (hiddenLightPaths p)
 
 set_option compiler.extract_closed false in
-def historyTest : IO Unit := do
+def historyTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p)
+  let c ← IO.ofExcept (catalog p sections pages)
   let opts ← IO.ofExcept (objectives c ["p1_box_8_0","p1_box_12_1"])
   let first := opts.head!
   let start ← IO.ofExcept (gain p {} 20)
@@ -495,7 +495,7 @@ def historyTest : IO Unit := do
   let unbound := {chapter with nodes := chapter.nodes.map fun n =>
     if ["p1_box_9_0","p1_box_10_1"].contains n.id then {n with scriptPoints := none} else n}
   let incomplete ← IO.ofExcept (catalog p (sections.map fun ch =>
-    if ch.sectionId == chapter.sectionId then unbound else ch))
+    if ch.sectionId == chapter.sectionId then unbound else ch) pages)
   if (directEdge p incomplete unbound "p1_box_8_0" "p1_box_13_0").isOk then
     throw (IO.userError "unbound intermediate cards permitted a fictitious direct edge")
   let removed := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
