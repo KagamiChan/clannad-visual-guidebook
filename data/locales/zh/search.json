@@ -12276,6 +12276,30 @@
     },
     {
       "sectionId": "public/23",
+      "nodeId": "p23_box_1_1",
+      "text": "23日，无聊的午后时光",
+      "sectionTitle": "4月25日",
+      "routeLabel": "公共路线",
+      "haystack": "23日，无聊的午后时光 4月25日 公共路线 条件 睡觉 散散心 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_2_2",
+      "text": "睡觉",
+      "sectionTitle": "4月25日",
+      "routeLabel": "公共路线",
+      "haystack": "睡觉 4月25日 公共路线 剧情分支 未触发 散散心 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_2_3",
+      "text": "散散心",
+      "sectionTitle": "4月25日",
+      "routeLabel": "公共路线",
+      "haystack": "散散心 4月25日 公共路线 剧情分支 睡觉 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
       "nodeId": "p23_box_3_0",
       "text": "18日，独自雕刻的风子",
       "sectionTitle": "4月25日",
@@ -12321,6 +12345,30 @@
       "sectionTitle": "4月25日",
       "routeLabel": "公共路线",
       "haystack": "随她去 4月25日 公共路线 选项 叫住她 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_5_1",
+      "text": "走廊中第N次遇到风子",
+      "sectionTitle": "4月25日",
+      "routeLabel": "公共路线",
+      "haystack": "走廊中第n次遇到风子 4月25日 公共路线 剧情分支 叫住她 还是算了 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_6_2",
+      "text": "叫住她",
+      "sectionTitle": "4月25日",
+      "routeLabel": "公共路线",
+      "haystack": "叫住她 4月25日 公共路线 选项 还是算了 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_6_3",
+      "text": "还是算了",
+      "sectionTitle": "4月25日",
+      "routeLabel": "公共路线",
+      "haystack": "还是算了 4月25日 公共路线 选项 叫住她 暂时不管她"
     },
     {
       "sectionId": "public/23",

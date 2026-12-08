@@ -12276,6 +12276,30 @@
     },
     {
       "sectionId": "public/23",
+      "nodeId": "p23_box_1_1",
+      "text": "23日：退屈な午後",
+      "sectionTitle": "4月25日",
+      "routeLabel": "共通ルート",
+      "haystack": "23日：退屈な午後 4月25日 共通ルート 条件 眠る 睡觉 気分転換 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_2_2",
+      "text": "眠る",
+      "sectionTitle": "4月25日",
+      "routeLabel": "共通ルート",
+      "haystack": "眠る 4月25日 共通ルート 分岐 未発生 睡觉 気分転換 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_2_3",
+      "text": "気分転換",
+      "sectionTitle": "4月25日",
+      "routeLabel": "共通ルート",
+      "haystack": "気分転換 4月25日 共通ルート 分岐 眠る 睡觉 转换一下心情"
+    },
+    {
+      "sectionId": "public/23",
       "nodeId": "p23_box_3_0",
       "text": "18日、ひとりで彫刻する風子",
       "sectionTitle": "4月25日",
@@ -12317,6 +12341,30 @@
     {
       "sectionId": "public/23",
       "nodeId": "p23_box_6_1",
+      "text": "放っておく",
+      "sectionTitle": "4月25日",
+      "routeLabel": "共通ルート",
+      "haystack": "放っておく 4月25日 共通ルート 選択肢 呼びとめる 叫住她 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_5_1",
+      "text": "廊下で何度目かの風子との遭遇",
+      "sectionTitle": "4月25日",
+      "routeLabel": "共通ルート",
+      "haystack": "廊下で何度目かの風子との遭遇 4月25日 共通ルート 分岐 呼びとめる 叫住她 放っておく 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_6_2",
+      "text": "呼びとめる",
+      "sectionTitle": "4月25日",
+      "routeLabel": "共通ルート",
+      "haystack": "呼びとめる 4月25日 共通ルート 選択肢 叫住她 放っておく 暂时不管她"
+    },
+    {
+      "sectionId": "public/23",
+      "nodeId": "p23_box_6_3",
       "text": "放っておく",
       "sectionTitle": "4月25日",
       "routeLabel": "共通ルート",

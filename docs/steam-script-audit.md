@@ -150,3 +150,11 @@ The first four presentations share the transfer at `seen4904.ss:676`. The later 
 ## April 23 public and Kotomi chapter boundary
 
 The April 20 choice hands the reader to page 40 in the original guide (`page12.js:59,86–89`). The public April 23 chapter therefore requires the Kotomi route flag to be clear. Both histories take the false arms of `seen0423.ss:126,849`. The route checks at lines 214 and 856 send an active Kotomi run through the calls at lines 217 and 921, including the school broadcast menu at `seen4423.ss:481`. The public history keeps the two ordinary successors. The April 23 Kotomi milestone and broadcast remain on page 40.
+
+## April 25 Fuko encounter on page 23
+
+The ordinary April 25 history checks the April 23 juice flag at `seen0425.ss:206`. The two writers are `seen0423.ss:777` and `seen6423.ss:1101`. The added condition label `node.p23_box_1_1.text` uses the existing April 23 description in all three locales. Its two branches link to the original options on page 19. Sleeping or missing the April 23 choice bypasses the April 25 menu.
+
+The positive branch presents `seen0425.ss:219` (serials 00057800 and 00057810). Arm 0 calls Fuko Master at line 227 and arm 1 continues without the call. Outside Kappei’s route both continue to the interlude at `seen0426.ss:10`. The true branch at `seen0425.ss:252` places the same physical menu on page 37. Nagisa’s separate occurrence on page 23 uses `seen6425.ss:1102` (serials 18052120 and 18052130).
+
+The ordinary encounter has its own menu label and two option keys, `node.p23_box_5_1.text`, `node.p23_box_6_2.text` and `node.p23_box_6_3.text`. The Simplified Chinese resources use different wording for declining at `seen0425.ss:221` and `seen6425.ss:1104`. Each occurrence uses its own source serial in all three locales.
