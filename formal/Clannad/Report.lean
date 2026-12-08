@@ -5,7 +5,7 @@ open Generated Solver Lean
 
 private def collectRows (jobs : Array (_root_.Task (Except IO.Error (Array Finding)))) : IO (Array Finding) := do
   let mut rows := #[]
-  for job in jobs do rows := rows ++ (← IO.ofExcept job.get)
+  for job in jobs do rows := rows ++ (← IO.wait job >>= IO.ofExcept)
   return rows
 
 private def scopedMenus (p : Program) (pages : Array Guide.Page) (localOnly : Bool) : Array GameMenu := Id.run do
@@ -29,7 +29,7 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
   let mut jobs := #[]
   if opts.includes .graph then
     jobs := jobs.push (← IO.asTask do
-      let workers ← chapters.mapM fun ch => IO.asTask do return graphFindings p c ch d.db d.proved
+      let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => graphFindings p c ch d.db d.proved)
       let edges ← collectRows workers
       return edges ++ presentationFindings c chapters edges opts.sectionId.isSome)
   if opts.includes .history then
@@ -42,17 +42,17 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
     return rows
   if opts.includes .persistent then
     jobs := jobs.push (← IO.asTask do
-      let rows := persistentFindings p c claims d.db d.proved
+      let rows ← IO.lazyPure fun _ => persistentFindings p c claims d.db d.proved
       unless lights do return rows
-      let hidden ← IO.ofExcept arms.get
+      let hidden ← IO.wait arms >>= IO.ofExcept
       return rows ++ hidden.filter (·.kind == "hiddenOutcome"))
   if opts.includes .menus then
     jobs := jobs.push (← IO.asTask do
-      let hidden ← IO.ofExcept arms.get
+      let hidden ← IO.wait arms >>= IO.ofExcept
       return menuFindings menus d.db ++ hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
     jobs := jobs.push (← IO.asTask do
-      let workers ← chapters.mapM fun ch => IO.asTask do return jumpFindings p c book ch d.db d.proved
+      let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => jumpFindings p c book ch d.db d.proved)
       collectRows workers)
   let rows ← collectRows jobs
   return ⟨rows.map fun f =>

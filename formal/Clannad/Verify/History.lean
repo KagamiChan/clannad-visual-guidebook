@@ -77,13 +77,13 @@ private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (cor
 
 def historyFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (corpus : Corpus)
     (proved : Proved) : IO (Array Finding) := do
-  let jobs ← book.mapM fun ch => IO.asTask do return chapterChoices p c ch corpus proved
+  let jobs ← book.mapM fun ch => IO.asTask (IO.lazyPure fun _ => chapterChoices p c ch corpus proved)
   let mut choices : ChoiceResults := {}
   for job in jobs do
-    choices := (← IO.ofExcept job.get).fold (fun m k v => m.insert k v) choices
-  let jobs ← book.mapM fun ch => IO.asTask do return chapterHistory p c ch corpus proved choices
+    choices := (← IO.wait job >>= IO.ofExcept).fold (fun m k v => m.insert k v) choices
+  let jobs ← book.mapM fun ch => IO.asTask (IO.lazyPure fun _ => chapterHistory p c ch corpus proved choices)
   let mut rows := #[]
-  for job in jobs do rows := rows ++ (← IO.ofExcept job.get)
+  for job in jobs do rows := rows ++ (← IO.wait job >>= IO.ofExcept)
   return rows
 
 end Clannad.Verify

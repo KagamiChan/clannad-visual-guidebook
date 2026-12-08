@@ -219,10 +219,10 @@ def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : IO Proved :=
   let mut jobs := #[]
   for base in [:tasks.size:16] do
     let shard := tasks.extract base (base+16)
-    jobs := jobs.push (← IO.asTask do return replayShard p shard db)
+    jobs := jobs.push (← IO.asTask (IO.lazyPure fun _ => replayShard p shard db))
   let mut proved : Proved := {}
   for job in jobs do
-    for (key,steps) in (← IO.ofExcept job.get) do
+    for (key,steps) in (← IO.wait job >>= IO.ofExcept) do
       unless proved.contains key do proved := proved.insert key steps
   return proved
 
@@ -301,13 +301,12 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
     let mut workers := #[]
     for entry in pending do
       if d.proved.contains entry.task.key then continue
-      workers := workers.push (← IO.asTask do
-        if changed && entry.task.covered db then return none
-        return some (solvePending p graph ret entry points roots))
+      workers := workers.push (← IO.asTask (IO.lazyPure fun _ =>
+        if changed && entry.task.covered db then none else some (solvePending p graph ret entry points roots)))
     let mut retry := #[]
     let mut added := false
     for worker in workers do
-      let some (entry,found,limited) ← IO.ofExcept worker.get | continue
+      let some (entry,found,limited) ← IO.wait worker >>= IO.ofExcept | continue
       if limited || frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
       if let some path := found then
         unless d.proved.contains entry.task.key do
@@ -327,12 +326,14 @@ def seedCorpus (p : Program) (idx : Tags) : IO Corpus := do
   for (endpoint,chunks) in Positive.seedBlocks.reverse do
     let trace := jobs.size
     jobs := jobs.push (← IO.asTask do
-      let moves := chunks.foldl (fun acc chunk => chunk.foldl (fun ms block =>
-        block.actions.foldl (fun xs a => push xs a) ms) acc) []
-      let path := continueFork p ⟨endpoint,moves⟩
-      IO.ofExcept (({} : Corpus).indexTrace p idx (.ofPath path) (some path.state) trace))
+      let result ← IO.lazyPure fun _ => Id.run do
+        let moves := chunks.foldl (fun acc chunk => chunk.foldl (fun ms block =>
+          block.actions.foldl (fun xs a => push xs a) ms) acc) []
+        let path := continueFork p ⟨endpoint,moves⟩
+        return ({} : Corpus).indexTrace p idx (.ofPath path) (some path.state) trace
+      IO.ofExcept result)
   let mut db : Corpus := {}
-  for job in jobs do db := db.mergeTrace (← IO.ofExcept job.get)
+  for job in jobs do db := db.mergeTrace (← IO.wait job >>= IO.ofExcept)
   return db
 
 /-- Prefix state for trying another external input while keeping the decisions
@@ -563,12 +564,11 @@ private def expandRuns (p : Program) (idx : Tags) (graph : Graph)
     let (run,entry) := queue[head]!
     head := head+1
     let (_,_,forks) := scanInputs p graph idx run coverage true
-    let trials ← forks.mapM fun fork => IO.asTask do
-      return scanInputs p graph idx fork {} false true
+    let trials ← forks.mapM fun fork => IO.asTask (IO.lazyPure fun _ => scanInputs p graph idx fork {} false true)
     for (fork,trial) in forks.zip trials do
       -- Changing an input can expose a decision absent from the original run.
       -- Try its legal arms before discarding an otherwise familiar continuation.
-      let (stop,features,unrecorded) ← IO.ofExcept trial.get
+      let (stop,features,unrecorded) ← IO.wait trial >>= IO.ofExcept
       let productive := features.toList.any (!coverage.contains ·)
       let next := if productive then features.fold (·.insert ·) coverage else coverage
       let candidates := if productive then #[fork] else unrecorded

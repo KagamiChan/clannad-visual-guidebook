@@ -375,8 +375,9 @@ def Corpus.indexTapes (p : Program) (idx : Tags) (tapes : Array Trace) : IO Corp
     for i in [base:min tapes.size (base+16)] do
       let tape := tapes[i]!
       jobs := jobs.push (← IO.asTask do
-        IO.ofExcept (({} : Corpus).indexTrace p idx tape none i))
-    for job in jobs do db := db.mergeTrace (← IO.ofExcept job.get)
+        let result ← IO.lazyPure fun _ => ({} : Corpus).indexTrace p idx tape none i
+        IO.ofExcept result)
+    for job in jobs do db := db.mergeTrace (← IO.wait job >>= IO.ofExcept)
   return db
 
 def Corpus.read (p : Program) (index : Tags) (file : System.FilePath) : IO Corpus := do
