@@ -352,6 +352,43 @@ def result (kind id : String) (r : R Nat) (message := "replayed from the fresh t
   | .ok n => ⟨kind,id,"PASS",message,some n⟩
   | .error e => ⟨kind,id,"EVIDENCE_GAP",e,none⟩
 
+/-- A skipped menu has no selected arm. Two historical answers can therefore
+describe the same bypass, but only within the same question, guard and history. -/
+private def skipSiblings (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
+    Array Guide.Node := Id.run do
+  let .ok (opts,guards) := historyAnchors p c n | return #[]
+  let parents := ch.edges.filter (·.to == n.id) |>.map (·.fromId)
+  let sites := fun (xs : Array Observation) => xs.map fun o => {o with action := none}
+  return ch.nodes.filter fun other => Id.run do
+    if other.id == n.id || other.choiceRef.isNone ||
+        !ch.edges.any (fun e => e.to == other.id && parents.contains e.fromId &&
+          (c.nodes[e.fromId]?).any (·.kind == "condition")) then return false
+    let .ok (os,gs) := historyAnchors p c other | return false
+    return opts != os && sites opts == sites os && guards == gs &&
+      usesSchoolSave c n == usesSchoolSave c other && excludedOptions c n == excludedOptions c other
+
+def skipFinding (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (explicit skipped : R Nat) : Option Finding := Id.run do
+  let declared := n.includesSkipped == some true
+  let both := explicit >>= fun _ => skipped
+  let .ok count := skipped | return if declared then some (result "includesSkipped" n.id both) else none
+  let siblings := skipSiblings p c ch n
+  let marked := fun (node : Guide.Node) => node.routeBadges.any fun b =>
+    b.effect == "untrigger" && b.key == "not-triggered"
+  let err := fun msg => some (Finding.mk "includesSkipped" n.id "ERROR" msg (some count))
+  if declared then
+    if siblings.any (·.includesSkipped == some true) then
+      return err "multiple historical answers claim the same checked bypass"
+    if !marked n && siblings.any marked then
+      return err "the checked bypass belongs to the sibling with the guide's skipped-menu badge"
+    return some (result "includesSkipped" n.id both)
+  if !marked n && siblings.any (fun other => marked other || other.includesSkipped == some true) then
+    return none
+  if explicit.isOk || marked n then
+    return err (if usesSchoolSave c n then "the loaded school run skipped the referenced menu"
+      else "the guard also matches with no visit to the referenced menu in this run")
+  return none
+
 private def mappingFindings (c : Catalog) (ch : Guide.Section) : Array Finding :=
   (missingCards c ch).map fun id =>
     ⟨"cardMapping",id,"EVIDENCE_GAP",s!"missing source mapping in {ch.sectionId} ({c.nodes[id]!.kind})",none⟩
@@ -692,6 +729,26 @@ private def lunchDefUseTest (p : Program) (c : Catalog) : R Nat := do
   unless ArmExclusion.excludes p opts[0]!.cursor writer origin.state 1 do throw "window arm lacks an exclusion"
   return steps
 
+private def skipOwnerTest (p : Program) (c : Catalog) : IO Unit := do
+  let ch := (sections.find? (·.sectionId == "public/21")).get!
+  let plain := c.nodes["p21_box_6_1"]!
+  let owner := c.nodes["p21_box_6_2"]!
+  let other := c.nodes["p21_box_6_0"]!
+  let classify := fun (a b : Guide.Node) (first second : Bool) (ev : R Nat) =>
+    let n := {a with includesSkipped := some first}
+    let sibling := {b with includesSkipped := some second}
+    let chapter := {ch with nodes := #[n,sibling]}
+    (skipFinding p c chapter n (.ok 1) ev).map (·.status)
+  let hit : R Nat := .ok 1
+  unless classify plain owner false true hit == none &&
+      classify owner plain true false hit == some "PASS" &&
+      classify owner plain false false hit == some "ERROR" &&
+      classify plain owner true false hit == some "ERROR" &&
+      classify owner plain true true hit == some "ERROR" &&
+      classify plain other false true hit == some "ERROR" &&
+      classify owner plain true false (.error "no replay") == some "EVIDENCE_GAP" do
+    throw (IO.userError "skipped historical answers must have one owner at the matching guard")
+
 set_option compiler.extract_closed false in
 def referenceTests : IO Unit := do
   eventWriterTest
@@ -699,6 +756,7 @@ def referenceTests : IO Unit := do
   internalSuccessorTest
   let p := program
   let c ← IO.ofExcept (catalog p)
+  skipOwnerTest p c
   IO.println s!"page 39 lunch choice and condition: {← IO.ofExcept (lunchDefUseTest p c)} checked actions"
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
   let status := fun r => (commentOptionFinding p c {} "option/0/0" r).status
@@ -1683,19 +1741,11 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
         report := ⟨report.results.push (result "choiceRef" n.id evidence
           (if usesSchoolSave c n then "replayed both school choices through the accepted save, load and current test"
            else "replayed the current-run choice and checked the alternate guard outcome"))⟩
-        if n.includesSkipped == some true then
-          let both := do
-            let _ ← evidence
-            if let some steps := discovery.proved[("includesSkipped",n.id)]? then return steps
-            precedingChoice p c n true lookup lookup false
-          report := ⟨report.results.push (result "includesSkipped" n.id both)⟩
-        else if evidence.isOk then
-          if let .ok count := (match discovery.proved[("includesSkipped",n.id)]? with
-              | some steps => (Except.ok steps : R Nat)
-              | none => precedingChoice p c n true lookup lookup false) then
-            report := ⟨report.results.push ⟨"includesSkipped",n.id,"ERROR",
-              (if usesSchoolSave c n then "the loaded school run skipped the referenced menu"
-               else "the guard also matches with no visit to the referenced menu in this run"),some count⟩⟩
+        let skipped := match discovery.proved[("includesSkipped",n.id)]? with
+          | some steps => .ok steps
+          | none => precedingChoice p c n true lookup lookup false
+        if let some row := skipFinding p c ch n evidence skipped then
+          report := ⟨report.results.push row⟩
       else if n.includesSkipped == some true then
         report := ⟨report.results.push ⟨"includesSkipped",n.id,"ERROR","no referenced choice",none⟩⟩
       if let some ref := n.conditionRef then
