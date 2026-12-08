@@ -145,6 +145,13 @@ The six numbered labels use `node.p42_box_23_0.text` through `node.p42_box_23_5.
 | 5 | Quitting on May 10 reaches serial 03099020 at `seen4510.ss:260` and enters the common epilogue at line 268. |
 | 6 | The forced May 11 branch at `seen4511.ss:849` and the quit option at line 852 both reach the same night scene. It ends with serial 03102730 at line 893 and jumps at line 899. |
 
+The May 4 fork follows the two tests in script order. The condition labels and all four historical options link directly to their April 30 or May 3 originals on page 41.
+
+| May 4 card (zh/en/ja) | Original menu and source witness |
+| --- | --- |
+| `node.p41_box_16_1.text` | The April 30 crisis is `p41_box_9_0` at `seen4430.ss:1020`. Watching (arm 0, serial 03053370) sets the flag at line 1094. This history bypasses the question at `seen4503.ss:164,239` and takes the first ending at `seen4504.ss:40–41`. Helping (arm 1, serial 03053380) reaches the May 3 question and the second May 4 test. |
+| `node.p41_box_16_4.text` | The gentleman’s question is `p41_box_13_0` at `seen4503.ss:239`. Arm 0 (serial 03065280) sets the flag at line 355 and takes the second ending at `seen4504.ss:43–44`. Arm 1 (serial 03065290) continues to the date menu at `seen4504.ss:418`. |
+
 The first four presentations share the transfer at `seen4904.ss:676`. The later two entries into that scene start in passages that earlier presentations can also visit. Their guide cards identify the incoming jumps and their preceding narration.
 
 ## April 23 public and Kotomi chapter boundary
