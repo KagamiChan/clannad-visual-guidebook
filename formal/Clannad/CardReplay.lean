@@ -154,6 +154,71 @@ def checkMapped (p : Program) (idx : CardIndex) (src dst : String) (cert : Certi
   checkCertificate p [] cert && ((withHistory p {names := cert.names} {} cert.history).bind
     (fun (s,m) => mappedSegment p idx src dst s m cert.actions)) == some cert.target
 
+/-- Both parts execute the supplied actions. Check the mapped replay's endpoint
+directly, retaining the profile and same-run restrictions on the certificate. -/
+private def checkMappedOnce (p : Program) (idx : CardIndex) (src dst : String) (cert : Certificate) :=
+  validProfile p cert.names && Epoch.sameRun.permits cert.actions &&
+    ((withHistory p {names := cert.names} {} cert.history).bind
+    (fun (s,m) => mappedSegment p idx src dst s m cert.actions)) == some cert.target
+
+theorem withHistory_replay (h : withHistory p s m acts = some (t,last)) :
+    replay p s acts = some t := by
+  induction acts generalizing s m with
+  | nil => cases Option.some.inj h; rfl
+  | cons a rest ih =>
+    cases step : transition p s a with
+    | none => simp [withHistory,step] at h
+    | some u => simpa [replay,step] using ih (by simpa [withHistory,step] using h)
+
+private theorem nextMapped_replay (h : nextMapped p idx dst s mem acts = some t) :
+    replay p s acts = some t := by
+  induction acts generalizing s mem with
+  | nil => contradiction
+  | cons a rest ih =>
+    cases rest with
+    | nil =>
+      simp [nextMapped] at h
+      simpa [replay] using h.2
+    | cons b more =>
+      simp [nextMapped,Option.bind_eq_some,guard] at h
+      obtain ⟨_,u,step,tail⟩ := h
+      rw [replay,step]; exact ih tail
+
+private theorem mappedSegment_replay (h : mappedSegment p idx src dst s mem acts = some t) :
+    replay p s acts = some t := by
+  cases acts with
+  | nil => contradiction
+  | cons a rest =>
+    cases rest with
+    | nil =>
+      simp [mappedSegment] at h
+      simpa [replay] using h.2
+    | cons b more =>
+      simp [mappedSegment,Option.bind_eq_some,guard] at h
+      obtain ⟨_,u,step,tail⟩ := h
+      rw [replay,step]; exact nextMapped_replay tail
+
+private theorem replayVisits_empty (h : replay p s acts = some t) :
+    replayVisits p s [] acts = some (t,[]) := by
+  induction acts generalizing s with
+  | nil => cases Option.some.inj h; rfl
+  | cons a rest ih =>
+    cases step : transition p s a with
+    | none => simp [replay,step] at h
+    | some u => simpa [replayVisits,step,observe] using ih (by simpa [replay,step] using h)
+
+@[csimp] theorem checkMapped_eq_once : checkMapped = checkMappedOnce := by
+  funext p idx src dst cert
+  cases hist : withHistory p {names := cert.names} {} cert.history with
+  | none => simp [checkMapped,checkMappedOnce,hist]
+  | some pair =>
+    obtain ⟨s,m⟩ := pair
+    by_cases hit : mappedSegment p idx src dst s m cert.actions = some cert.target
+    · have run := mappedSegment_replay hit
+      simp [checkMapped,checkMappedOnce,hist,hit,checkCertificate,withHistory_replay hist,
+        checkWitness,run,replayVisits_empty run]
+    · simp [checkMapped,checkMappedOnce,hist,beq_eq_false_iff_ne.mpr hit]
+
 theorem checkMapped_sound (ok : checkMapped p idx src dst cert = true) :
     validProfile p cert.names = true ∧ Epoch.sameRun.permits cert.actions = true ∧
     Reachable p {names := cert.names} cert.target ∧ ∃ s m,
