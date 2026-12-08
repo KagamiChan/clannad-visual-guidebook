@@ -1,6 +1,6 @@
 import Clannad.Verify
 import Clannad.SavedChoice
-import Clannad.ReadFlow
+import Clannad.ArmExclusion
 
 namespace Clannad.Verify
 open Solver
@@ -95,6 +95,83 @@ def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List
     if menu.scene == 1003 then coords := coords ++ [(1003,65)]
   coords.mapM fun (sc,line) => do return ⟨← atLine p sc line,none,none,none,0⟩
 
+def destination : Op → Option Slot
+  | .set r _ | .menu r _ | .dialog r | .skillInput r | .nameCheck r .. => some r
+  | _ => none
+
+def uniqueWrite (p : Program) (k : Slot) (site : Cursor) :=
+  p.mode != k && p.sceneList.all fun sc =>
+    (List.range (ReadFlow.limit sc.stream)).all fun pc => (sc.stream.fetch pc).all fun i =>
+      destination i.op != some k || (sc.id == site.scene && pc == site.pc && i.op == .set k (.lit 1))
+
+def sensitiveGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) : Option Observation := do
+  let lo := ReadFlow.specialize slot 0 e
+  let hi := ReadFlow.specialize slot 1 e
+  guard (lo != hi)
+  let sensitive := Expr.bin .ne (.bin .ne lo (.lit 0)) (.bin .ne hi (.lit 0))
+  let active := requireGuard o.scope (sensitive,true)
+  return {o with scope := requireGuard active (.bin .eq (.read slot) (.lit value),true)}
+
+private def guardCert (p : Program) (path : Path) : Option Certificate := do
+  return ⟨path.state.names,expand path.moves,[.advance],(← path.step p .advance).state⟩
+
+private def chosenWrite (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (writer : Cursor) (slot : Slot) (arm : Nat) (cert : Certificate)
+    (excluded : Array (Array Observation)) : Option State := do
+  guard (checkPrior p chosen.cursor (some arm) g cert)
+  let (_,mem) ← withHistory p {names := cert.names} {} cert.history
+  let (prior,actual) ← lastVisit opts mem.current
+  guard (chosen.matches prior (.choose actual) && actual == arm && allowsHistory excluded mem)
+  let (origin,_) ← forkSetup p chosen.cursor cert
+  guard (origin.state == prior)
+  let history := expand origin.moves
+  let write : Observation := ⟨writer,some .advance,none,some (.bin .eq (.read slot) (.lit 0),true),0⟩
+  guard (checkCertificate p [chosen,write,g]
+    {cert with history, actions := cert.history.drop history.length ++ cert.actions})
+  return prior
+
+/-- A skipped menu supplies the opposite guard outcome when a sibling arm
+leaves the route entirely. The chosen arm must actually turn on the flag, and
+every other physical arm must be excluded from that writer by control flow. -/
+def defUseWitness (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (writer : Cursor) (pool : Array Path) (excluded : Array (Array Observation)) : Option Nat := do
+  let .choose arm ← chosen.action | none
+  let .menu _ arms := (← p.fetch chosen.cursor).op | none
+  let .set slot (.lit 1) := (← p.fetch writer).op | none
+  guard (slot.bank == .f && arm < arms.size && arms.size > 1)
+  let (e,taken) ← g.branch
+  let positive ← sensitiveGuard e slot g 1
+  let negative ← sensitiveGuard e slot {g with branch := some (e,!taken)} 0
+  let skipped ← pool.findSome? fun path => do
+    guard (negative.matches path.state .advance)
+    let cert ← guardCert p path
+    guard (checkPrior p chosen.cursor none negative cert && choiceProof p opts chosen negative cert true excluded)
+    return cert.history.length+1
+  guard (uniqueWrite p slot writer)
+  let selected ← pool.findSome? fun path => do
+    guard (positive.matches path.state .advance)
+    let cert ← guardCert p path
+    let prior ← chosenWrite p opts chosen positive writer slot arm cert excluded
+    guard ((Array.range arms.size).all (fun j => j == arm || ArmExclusion.excludes p chosen.cursor writer prior j))
+    return cert.history.length+1
+  return max selected skipped
+
+/-- Discover writers from the mapped predicate and menu scene. Each complete
+pair is checked against both original action histories. -/
+private def defUseEvidence (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (pool : Array Path) (excluded : Array (Array Observation)) : Option Nat := Id.run do
+  let some (e,taken) := g.branch | return none
+  let flip := {g with branch := some (e,!taken)}
+  unless pool.any (fun path => flip.matches path.state .advance) &&
+      pool.any (fun path => g.matches path.state .advance) do return none
+  let some scene := p.sceneList.find? (·.id == chosen.cursor.scene) | return none
+  let slots := reads e
+  for pc in [chosen.cursor.pc+1:ReadFlow.limit scene.stream] do
+    let some ⟨_,.set slot (.lit 1)⟩ := scene.stream.fetch pc | continue
+    unless slot.bank == .f && (slots &&& bit slot) != 0 do continue
+    if let some steps := defUseWitness p opts chosen g ⟨scene.id,pc⟩ pool excluded then return some steps
+  return none
+
 def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
     (atGuard : Cursor → Array Path) (atMenu : Cursor → Array Path) (searchMore := true) : R Nat := do
   let (opts,guards) ← historyAnchors p c n
@@ -141,6 +218,8 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
           for j in [:options.size] do
             if i == j then continue
             if let some steps := forkWitness p opts chosen i j g origin tape excluded then return steps
+      if !skipped then
+        if let some steps := defUseEvidence p opts chosen g (atGuard g.cursor) excluded then return steps
       if !searchMore then continue
       let attempts := if skipped then #[({} : Path)] else (atMenu menu).push {}
       for seed in attempts do
@@ -173,23 +252,6 @@ def testAt (p : Program) (o : Observation) : Option Expr := do
   | .test e _ => return e
   | _ => none
 
-def destination : Op → Option Slot
-  | .set r _ | .menu r _ | .dialog r | .skillInput r | .nameCheck r .. => some r
-  | _ => none
-
-def uniqueWrite (p : Program) (k : Slot) (site : Cursor) :=
-  p.mode != k && p.sceneList.all fun sc =>
-    (List.range (ReadFlow.limit sc.stream)).all fun pc => (sc.stream.fetch pc).all fun i =>
-      destination i.op != some k || (sc.id == site.scene && pc == site.pc && i.op == .set k (.lit 1))
-
-def sensitiveGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) : Option Observation := do
-  let lo := ReadFlow.specialize slot 0 e
-  let hi := ReadFlow.specialize slot 1 e
-  guard (lo != hi)
-  let sensitive := Expr.bin .ne (.bin .ne lo (.lit 0)) (.bin .ne hi (.lit 0))
-  let active := requireGuard o.scope (sensitive,true)
-  return {o with scope := requireGuard active (.bin .eq (.read slot) (.lit value),true)}
-
 /-- An event can leave a persistent clear flag or a flag local to this playthrough.
 The referenced card must identify the unique assignment of one to that flag. -/
 def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array (Observation × Slot) := Id.run do
@@ -210,40 +272,46 @@ def checkEventRun (p : Program) (slot : Slot) (goals : List Observation) (cert :
     let suffix := moves.reverse.takeWhile (fun a => !(a matches .enter _))
     checkCertificate p goals {cert with history := moves.take (moves.length-suffix.length),actions := suffix.reverse}
 
+/-- Constrain the actual mapped predicate as well as its sensitivity at this
+flag value. A pair uses complementary outcomes at the same mapped site. -/
+def eventGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) (taken : Bool) :
+    Option Observation := do
+  if let .lit n := ReadFlow.specialize slot value e then guard ((n != 0) == taken)
+  let g ← sensitiveGuard e slot o value
+  return {g with scope := requireGuard g.scope (e,taken)}
+
+private def eventSide (p : Program) (writer : Observation) (k : Slot) (value : Int)
+    (g : Observation) (pool : Array Path) (searchMore : Bool) : Option Nat := Id.run do
+  let goals := if value == 1 then [writer,g] else [g]
+  let accept := fun (path : Path) => Id.run do
+    let moves := expand path.moves
+    if checkEventRun p k goals ⟨path.state.names,[],moves,path.state⟩ then return some moves.length
+    return none
+  for path in pool do
+    if g.matches path.state .advance then
+      if let some steps := (path.step p .advance).bind accept then return some steps
+  if searchMore then
+    let .ok seed := (if value == 0 || k.bank != .g then pure {} else gain p {} k.index) | return none
+    let lead := if k.bank == .g && g.cursor.scene == 2511 then
+      (if k.index == 13 then [(7500,786)] else []) ++ [(2421,1120),(2422,447),(2422,1835),(424,160),(2428,252),(2510,583)] else []
+    let .ok via := lead.mapM (fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0) | return none
+    if let .ok (_,path) := search p (via ++ (if k.bank == .f then goals else [g])) seed then
+      return accept path
+  return none
+
 def eventCondition (p : Program) (c : Catalog) (parent : Guide.Node) (writers : Array (Observation × Slot))
     (pool : Cursor → Array Path) (searchMore := true) : R Nat := do
   let some sites := c.conditionTests[parent.id]? | throw "missing current script guard"
   for (writer,k) in writers do
     for (o,e) in sites do
-      let mut steps := 0
-      let mut proved := 0
-      for value in [0,1] do
-        let some g := sensitiveGuard e k o value | continue
-        let accept := fun path => Id.run do
-          let moves := expand (Path.moves path)
-          let cert := Certificate.mk path.state.names [] moves path.state
-          let goals := if value == 1 then [writer,g] else [g]
-          return checkEventRun p k goals cert
-        let mut witnessed := false
-        for path in pool o.cursor do
-          if g.matches path.state .advance then
-            if let some endPath := path.step p .advance then
-              if accept endPath then
-                steps := max steps (expand endPath.moves).length
-                witnessed := true
-                break
-        if !witnessed && searchMore then
-          let seed ← if value == 0 || k.bank != .g then pure {} else gain p {} k.index
-          let lead := if k.bank == .g && o.cursor.scene == 2511 then
-            (if k.index == 13 then [(7500,786)] else []) ++ [(2421,1120),(2422,447),(2422,1835),(424,160),(2428,252),(2510,583)] else []
-          let via ← lead.mapM fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0
-          if let .ok (_,path) := search p (via ++ (if k.bank == .f && value == 1 then [writer,g] else [g])) seed then
-            if accept path then
-              steps := max steps (expand path.moves).length
-              witnessed := true
-        if witnessed then proved := proved+1
-      if proved == 2 then return steps
-  throw "no verified event writer controlling both outcomes of this guard"
+      for searchNow in (if searchMore then [false,true] else [false]) do
+        for positive in [true,false] do
+          let some on := eventGuard e k o 1 positive | continue
+          let some off := eventGuard e k o 0 (!positive) | continue
+          let some a := eventSide p writer k 1 on (pool o.cursor) searchNow | continue
+          let some b := eventSide p writer k 0 off (pool o.cursor) searchNow | continue
+          return max a b
+  throw "no verified event writer with opposite outcomes of the mapped predicate"
 
 def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) (ref : Guide.Ref)
     (choices : Std.HashMap String (R Nat)) (lookup : Cursor → Array Path) (searchMore := true) : R Nat := do
