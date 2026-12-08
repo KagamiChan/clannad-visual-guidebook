@@ -2,6 +2,7 @@ import Clannad
 import Clannad.Verify
 import Checks.ControlFlow
 import Checks.Corpus
+import Checks.StructuralClosure
 import Lean.Data.Json.Elab
 
 open Clannad Clannad.Generated
