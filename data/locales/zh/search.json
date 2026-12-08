@@ -6672,7 +6672,7 @@
       "text": "25日，智代攻击的对策",
       "sectionTitle": "4月25日～4月29日",
       "routeLabel": "枪战游戏/业余棒球",
-      "haystack": "25日，智代攻击的对策 4月25日～4月29日 枪战游戏/业余棒球 条件 扣下了扳机 给出了忠告 提出了忠告"
+      "haystack": "25日，智代攻击的对策 4月25日～4月29日 枪战游戏/业余棒球 条件 扣下了扳机 给出了忠告 提出了忠告 智代没有参加枪战游戏"
     },
     {
       "sectionId": "gunfight/59",
@@ -6681,6 +6681,14 @@
       "sectionTitle": "4月25日～4月29日",
       "routeLabel": "枪战游戏/业余棒球",
       "haystack": "扣下了扳机 4月25日～4月29日 枪战游戏/业余棒球 剧情分支 未触发 给出了忠告 提出了忠告"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p60_box_6_2",
+      "text": "智代没有参加枪战游戏",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "智代没有参加枪战游戏 4月25日～4月29日 枪战游戏/业余棒球 剧情分支"
     },
     {
       "sectionId": "gunfight/59",
@@ -7005,10 +7013,42 @@
     {
       "sectionId": "gunfight/59",
       "nodeId": "p61_box_17_3",
-      "text": "比赛中断（业余棒球 BAD ENDING）",
+      "text": "比赛中断（业余棒球 BAD ENDING 1）",
       "sectionTitle": "4月25日～4月29日",
       "routeLabel": "枪战游戏/业余棒球",
-      "haystack": "比赛中断（业余棒球 bad ending） 4月25日～4月29日 枪战游戏/业余棒球 条件"
+      "haystack": "比赛中断（业余棒球 bad ending 1） 4月25日～4月29日 枪战游戏/业余棒球 条件"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_box_17_4",
+      "text": "比赛中断（业余棒球 BAD ENDING 2）",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "比赛中断（业余棒球 bad ending 2） 4月25日～4月29日 枪战游戏/业余棒球 条件"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_box_17_5",
+      "text": "4月15日午休时中庭里的女孩",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "4月15日午休时中庭里的女孩 4月25日～4月29日 枪战游戏/业余棒球 条件 前往中庭 还是算了"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_box_17_6",
+      "text": "前往中庭",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "前往中庭 4月25日～4月29日 枪战游戏/业余棒球 剧情分支 还是算了"
+    },
+    {
+      "sectionId": "gunfight/59",
+      "nodeId": "p61_box_17_7",
+      "text": "还是算了",
+      "sectionTitle": "4月25日～4月29日",
+      "routeLabel": "枪战游戏/业余棒球",
+      "haystack": "还是算了 4月25日～4月29日 枪战游戏/业余棒球 剧情分支 前往中庭"
     },
     {
       "sectionId": "kappei/37",

@@ -20,8 +20,23 @@ jobs:
         with:
           lake-package-directory: formal
           auto-config: false
+          use-github-cache: false
+      - name: Restore Lean build
+        id: lean-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: formal/.lake/build
+          key: lean-build-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml') }}-${{ hashFiles('formal/**/*.lean') }}
+          restore-keys: |
+            lean-build-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml') }}-
       - run: lake exe export-guide --check
       - run: lake build
+      - name: Save Lean build
+        if: steps.lean-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: formal/.lake/build
+          key: ${{ steps.lean-cache.outputs.cache-primary-key }}
       - run: lake env lean Axioms.lean
       - run: lake exe test-engine
       - run: lake exe clannad-verify --test

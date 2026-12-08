@@ -34,6 +34,7 @@
     "node.p60_box_2_1.text": "I'm not interested",
     "node.p60_box_3_0.text": "23rd: A call from Sunohara's little sister",
     "node.p60_box_5_0.text": "25th: How to handle Tomoyo’s attack",
+    "node.p60_box_6_2.text": "Tomoyo did not take part in the gunfight",
     "node.p60_box_7_0.text": "Draw in the gunfight",
     "node.p60_box_8_0.text": "Yes",
     "node.p60_box_8_1.text": "No",
@@ -62,7 +63,9 @@
     "node.p61_box_17_0.text": "Amateur Baseball GOOD ENDING",
     "node.p61_box_17_1.text": "Loss by 1 run (amateur baseball BAD ENDING)",
     "node.p61_box_17_2.text": "Loss by 2 runs (amateur baseball BAD ENDING)",
-    "node.p61_box_17_3.text": "Game called off (Sandlot Baseball BAD ENDING)",
-    "node.p59_box_11_0.comment.select": "Here, you must choose {0} or wait until it’s the only option left to proceed. Choosing {1} or {2} returns you to this branch after a short scene. The option you just picked disappears, leaving two. If you still don’t choose {3}, you return here once more. Only one option remains, so the game takes it automatically without showing the menu."
+    "node.p61_box_17_3.text": "Game called off (Sandlot Baseball BAD ENDING 1)",
+    "node.p59_box_11_0.comment.select": "Here, you must choose {0} or wait until it’s the only option left to proceed. Choosing {1} or {2} returns you to this branch after a short scene. The option you just picked disappears, leaving two. If you still don’t choose {3}, you return here once more. Only one option remains, so the game takes it automatically without showing the menu.",
+    "node.p61_box_17_4.text": "Game called off (Sandlot Baseball BAD ENDING 2)",
+    "node.p61_box_17_5.text": "April 15: A girl in the courtyard at noon"
   }
 }
