@@ -66,6 +66,9 @@ def disjuncts : Expr → List Expr
 def sourceGuard (p : Program) (g : Guide.ScriptGuard) : R (Expr × Bool) := do
   let loc ← atLine p (← sceneId g.scene) g.line
   let some (.test e _) := (p.fetch loc).map Instr.op | throw s!"{g.scene}:{g.line}: expected context guard"
+  let e ← match g.conjunct with
+    | none => pure e
+    | some i => (conjuncts e)[i]?.elim (.error s!"{g.scene}:{g.line}: missing conjunct {i}") pure
   let term ← match g.disjunct with
     | none => pure e
     | some i => (disjuncts e)[i]?.elim (.error s!"{g.scene}:{g.line}: missing disjunct {i}") pure
@@ -298,14 +301,23 @@ def commonEndings (p : Program) : IO (Array Path) := do
 def sectionCards (c : Catalog) (chapter : Guide.Section) : List Observation :=
   (chapter.nodes.toList.flatMap fun n => (c.goals[n.id]?.getD #[]).toList).eraseDups
 
-def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite := Id.run do
-  let prior := n.choiceRef.map fun ref => Id.run do
+def usesSchoolSave (c : Catalog) (n : Guide.Node) : Bool :=
+  (c.sectionsByNode[n.id]?).any (·.startsWith "after-story/") &&
+    n.choiceRef.any (fun r => !r.sectionId.startsWith "after-story/")
+
+/-- Historical records cite physical options. A skipped logical menu requires
+absence at every live site, including variants omitted by those citations. -/
+def referencedOptions (c : Catalog) (n : Guide.Node) : Option (Array Observation) :=
+  n.choiceRef.map fun ref => Id.run do
     unless c.sectionsByNode[ref.nodeId]? == some ref.sectionId do return #[]
-    return (c.goals[ref.nodeId]?.getD #[]).filter fun option =>
-      match option.action with
-      | some (.choose i) => (c.historyChoices[n.id]?).all (·.contains (option.cursor,i))
-      | _ => false
-  return ⟨n.id,o,prior,n.includesSkipped == some true⟩
+    let options := (c.goals[ref.nodeId]?.getD #[]).filter fun o => o.action matches some (.choose _)
+    let cited := c.historyChoices[n.id]?.getD #[]
+    unless cited.all (fun (pc,i) => options.any (fun o => o.cursor == pc && o.action == some (.choose i))) do
+      return #[]
+    return options
+
+def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite :=
+  ⟨n.id,o,referencedOptions c n,n.includesSkipped == some true,usesSchoolSave c n⟩
 
 def sitesFor (c : Catalog) (id : String) : Array CardSite :=
   match c.nodes[id]? with
@@ -316,7 +328,7 @@ def sitesFor (c : Catalog) (id : String) : Array CardSite :=
 endpoints with their real choice histories on the checked interval. -/
 def checkEndpoints (p : Program) (c : Catalog) (src dst : String) (cert : Certificate) := Id.run do
   unless checkCertificate p [] cert do return false
-  let some (s,m) := withHistory p {names := cert.names} [] cert.history | return false
+  let some (s,m) := withHistory p {names := cert.names} {} cert.history | return false
   let a :: _ := cert.actions | return false
   let first := (sitesFor c src).filter (fun o => o.matches s a m)
   if first.isEmpty then return false

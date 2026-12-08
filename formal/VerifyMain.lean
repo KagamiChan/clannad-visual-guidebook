@@ -5,16 +5,20 @@ def main (args : List String) : IO Unit :=
   | ["--ending-test"] => discard (Clannad.Verify.commonEndings Clannad.Generated.program)
   | ["--partner-test"] => Clannad.Verify.partnerTest
   | ["--reference-test"] => Clannad.Verify.referenceTests
-  | ["--ending-card-test"] => Clannad.Verify.endingCardTests
+  | ["--ending-card-test"] => do
+    Clannad.Verify.endingCardTests
+    Clannad.Verify.kappeiSkippedTest
   | ["--hidden-test"] => Clannad.Verify.testHidden
   | ["--light-test"] => IO.ofExcept (Clannad.Verify.hiddenLightTest Clannad.Generated.program)
+  | ["--school-test"] => do Clannad.Verify.savedSchoolTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--after-test"] => discard (Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | ["--test"] => do
     Clannad.Verify.historyTest
     Clannad.Verify.referenceTests
     Clannad.Verify.endingCardTests
+    Clannad.Verify.kappeiSkippedTest
     Clannad.Verify.testHidden
-    discard (Clannad.Verify.unlockAfterStory Clannad.Generated.program)
+    Clannad.Verify.savedSchoolTest (← Clannad.Verify.unlockAfterStory Clannad.Generated.program)
   | [] => Clannad.Verify.verifyAll false none
   | ["--strict-gaps"] => Clannad.Verify.verifyAll true none
   | ["--json",file] | ["export-json",file] => Clannad.Verify.verifyAll false (some file)
