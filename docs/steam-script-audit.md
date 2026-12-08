@@ -160,6 +160,8 @@ The April 20 choice hands the reader to page 40 in the original guide (`page12.j
 
 ## April 25 Fuko encounter on page 23
 
+The two April 25 questions identify the April 21 bread scene in all three locales. On Nagisa’s branch (`node.p23_box_1_0.aside.route`), Tomoya eats the piece of bread soaked with Nagisa’s tears at `seen6421.ss:356–357,375` (serials 18027520, 18027530 and 18027630). The window choice at `seen6421.ss:104` (`public/13:p13_box_4_1`) reaches that scene and the flag write at line 379. On the common branch (`node.p23_box_1_1.aside.route`), the scene is absent. The cafeteria choice (`public/13:p13_box_4_0`) returns at line 240, and skipping the lunch menu also leaves the flag clear. The April 24 test at `seen0424.ss:32` distinguishes the two histories even when the April 23 juice answer is the same.
+
 The ordinary April 25 history checks the April 23 juice flag at `seen0425.ss:206`. The two writers are `seen0423.ss:777` and `seen6423.ss:1101`. The added condition label `node.p23_box_1_1.text` uses the existing April 23 description in all three locales. Its two branches link to the original options on page 19. Sleeping or missing the April 23 choice bypasses the April 25 menu.
 
 The positive branch presents `seen0425.ss:219` (serials 00057800 and 00057810). Arm 0 calls Fuko Master at line 227 and arm 1 continues without the call. Outside Kappei’s route both continue to the interlude at `seen0426.ss:10`. The true branch at `seen0425.ss:252` places the same physical menu on page 37. Nagisa’s separate occurrence on page 23 uses `seen6425.ss:1102` (serials 18052120 and 18052130).
