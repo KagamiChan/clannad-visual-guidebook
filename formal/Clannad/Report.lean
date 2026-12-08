@@ -872,14 +872,31 @@ def savedSchoolTest (entered : Path) : IO Unit := do
     for n in ch.nodes do
       if n.choiceRef.isNone then continue
       let (opts,gs) ← IO.ofExcept (historyAnchors p c n)
+      let verifies := fun g (cert : Certificate) => opts.any fun o =>
+        if usesSchoolSave c n then savedVisit p opts o g cert true
+        else choiceProof p opts o g cert true (excludedOptions c n)
       let mut skipped := false
       for g in gs do
         for seed in lookup g.cursor do
           let some next := seed.step p .advance | continue
-          let cert := Certificate.mk .steamDefault (expand seed.moves) [.advance] next.state
-          if opts.any (fun o => if usesSchoolSave c n then savedVisit p opts o g cert true
-              else choiceProof p opts o g cert true) then skipped := true; break
+          if verifies g ⟨seed.state.names,expand seed.moves,[.advance],next.state⟩ then
+            skipped := true
+            break
         if skipped then break
+      -- The saved-school fixtures vary the earlier school inputs. A current-run
+      -- bypass can instead depend on a choice after entering After Story.
+      if !skipped && n.includesSkipped == some true && !usesSchoolSave c n then
+        let some start := title.step p (.enter 1) | throw (IO.userError "After Story entry unavailable")
+        for g in gs do
+          let graph := buildGraph p #[g]
+          let ret := graph.returnDistances
+          let accept := fun (path : Path) (_ : Nat) => Id.run do
+            let moves := expand path.moves
+            let some last := moves.getLast? | return false
+            return verifies g ⟨path.state.names,moves.dropLast,[last],path.state⟩
+          let sites := Std.HashSet.ofList ((opts ++ (excludedOptions c n).flatten).toList.map (·.cursor))
+          if findPrepared p graph ret #[g] (prepare graph ret #[g]) #[start] 500000 accept sites false
+              matches .found .. then skipped := true; break
       unless skipped == (n.includesSkipped == some true) do
         throw (IO.userError s!"{n.id}: declared skip disagrees with the school corpus")
       if skipped then IO.println s!"{n.id}: verified skipped menu"
