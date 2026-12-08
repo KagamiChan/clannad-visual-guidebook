@@ -20,7 +20,18 @@
       },
       "page": 37,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 11,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p37_box_1_0",
@@ -38,7 +49,18 @@
       "conditionRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_16_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 206,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p37_box_2_1",
@@ -62,7 +84,19 @@
       "choiceRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_17_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 206,
+          "branch": false,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p37_box_2_0",
@@ -80,7 +114,19 @@
       "choiceRef": {
         "sectionId": "public/18",
         "nodeId": "p19_box_17_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 206,
+          "branch": true,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p37_box_3_0",
@@ -152,7 +198,18 @@
       },
       "page": 37,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 227,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p37_box_7_0",
@@ -167,7 +224,18 @@
       },
       "page": 37,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 326,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
     },
     {
       "id": "p37_box_8_0",
@@ -239,7 +307,13 @@
       "conditionRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_12_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 7563
+        }
+      ]
     },
     {
       "id": "p37_box_11_0",
@@ -257,7 +331,14 @@
       "choiceRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_13_0"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 7563,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p37_box_11_1",
@@ -281,7 +362,14 @@
       "choiceRef": {
         "sectionId": "public/12",
         "nodeId": "p12_box_13_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 7563,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p37_box_12_0",
@@ -295,7 +383,13 @@
       },
       "page": 37,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 9695
+        }
+      ]
     },
     {
       "id": "p37_box_13_0",
@@ -309,7 +403,8 @@
       },
       "page": 37,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "presentation": "bg010-kappei"
     },
     {
       "id": "p37_box_13_1",
@@ -323,7 +418,8 @@
       },
       "page": 37,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "presentation": "bg010y"
     },
     {
       "id": "p37_box_14_0",
@@ -337,7 +433,13 @@
       },
       "page": 37,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 9707
+        }
+      ]
     }
   ],
   "edges": [

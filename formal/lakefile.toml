@@ -1,6 +1,6 @@
 name = "clannad"
 version = "0.1.0"
-defaultTargets = ["Clannad", "compile-source", "export-guide", "test-engine"]
+defaultTargets = ["Clannad", "compile-source", "export-guide", "test-engine", "clannad-verify"]
 
 [[lean_lib]]
 name = "Clannad"
@@ -28,3 +28,15 @@ root = "ExportGuide"
 [[lean_exe]]
 name = "test-engine"
 root = "TestEngine"
+
+[[lean_exe]]
+name = "clannad-verify"
+root = "VerifyMain"
+
+[[lean_exe]]
+name = "ending-certificate"
+root = "EndingCertificate"
+
+[[lean_exe]]
+name = "reachability-certificate"
+root = "ReachabilityCertificate"

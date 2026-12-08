@@ -574,5 +574,41 @@
       ]
     }
   ],
-  "referencedMenus": []
+  "referencedMenus": [],
+  "hiddenMenus": [
+    {
+      "scriptMenuId": "4418:532",
+      "scene": "seen4418.ss",
+      "menuLine": 532,
+      "choices": [
+        {
+          "index": 0,
+          "line": 533,
+          "serial": "03008450"
+        },
+        {
+          "index": 1,
+          "line": 534,
+          "serial": "03008460"
+        }
+      ]
+    },
+    {
+      "scriptMenuId": "4418:576",
+      "scene": "seen4418.ss",
+      "menuLine": 576,
+      "choices": [
+        {
+          "index": 0,
+          "line": 577,
+          "serial": "03008720"
+        },
+        {
+          "index": 1,
+          "line": 578,
+          "serial": "03008730"
+        }
+      ]
+    }
+  ]
 }

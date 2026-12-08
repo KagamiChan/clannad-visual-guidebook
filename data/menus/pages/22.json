@@ -271,5 +271,29 @@
       ]
     }
   ],
-  "referencedMenus": []
+  "referencedMenus": [],
+  "hiddenMenus": [
+    {
+      "scriptMenuId": "0424:249",
+      "scene": "seen0424.ss",
+      "menuLine": 249,
+      "choices": [
+        {
+          "index": 0,
+          "line": 250,
+          "serial": "00052150"
+        },
+        {
+          "index": 1,
+          "line": 251,
+          "serial": "00052160"
+        },
+        {
+          "index": 2,
+          "line": 252,
+          "serial": "00052170"
+        }
+      ]
+    }
+  ]
 }

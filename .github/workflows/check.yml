@@ -24,6 +24,8 @@ jobs:
       - run: lake build
       - run: lake env lean Axioms.lean
       - run: lake exe test-engine
+      - run: lake exe clannad-verify --test
+      - run: lake exe clannad-verify --strict-gaps --json .lake/verification.json
 
   check:
     runs-on: ubuntu-latest

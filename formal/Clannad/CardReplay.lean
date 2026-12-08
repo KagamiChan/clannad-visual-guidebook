@@ -1,0 +1,139 @@
+import Clannad.BatchReplay
+import Clannad.Solver
+
+namespace Clannad
+
+/-- Most recent physical menu first. Entering from the title starts a new list. -/
+abbrev Choices := List (State × Nat)
+
+def recordChoice (mem : Choices) (s : State) (a : Action) : Choices :=
+  match a,s.cursor with
+  | .enter _,_ => []
+  | .choose i,some _ => (s,i)::mem
+  | _,_ => mem
+
+structure CardSite where
+  id : String
+  site : Observation
+  prior : Option (Array Observation) := none
+  skipped : Bool := false
+  deriving Inhabited
+
+def CardSite.matches (card : CardSite) (s : State) (a : Action) (mem : Choices) :=
+  card.site.matches s a && card.prior.all fun opts =>
+    match mem.find? (fun (prev,i) => opts.any fun o => ({o with action := none} : Observation).matches prev (.choose i)) with
+    | some (prev,i) => opts.any fun o => o.matches prev (.choose i)
+    | none => !opts.isEmpty && card.skipped
+
+abbrev CardIndex := Std.HashMap Cursor (Array CardSite)
+
+/-- Simultaneous cards at the same display level stay grouped. An endpoint only
+identifies a single card if its history and scope resolve the whole group. -/
+def layers (idx : CardIndex) (s : State) (a : Action) (mem : Choices) : List (List String) := Id.run do
+  let some pos := s.cursor | return []
+  let some cards := idx[pos]? | return []
+  let hits := cards.toList.filter (fun card => card.matches s a mem)
+  let ranks := (hits.map (·.site.order)).eraseDups.mergeSort (· ≤ ·)
+  return ranks.map fun i => ((hits.filter (·.site.order == i)).map (·.id)).eraseDups
+
+def withHistory (p : Program) (s : State) (mem : Choices) : List Action → Option (State × Choices)
+  | [] => some (s,mem)
+  | a::rest => do withHistory p (← transition p s a) (recordChoice mem s a) rest
+
+inductive Recorded (p : Program) : State → Choices → State → Choices → Prop where
+  | nil : Recorded p s m s m
+  | cons : transition p s a = some u → Recorded p u (recordChoice m s a) t last → Recorded p s m t last
+
+theorem withHistory_sound (h : withHistory p s m actions = some (t,last)) : Recorded p s m t last := by
+  induction actions generalizing s m with
+  | nil => cases Option.some.inj h; exact .nil
+  | cons a rest ih =>
+    cases step : transition p s a with
+    | none => simp [withHistory,step] at h
+    | some u => exact .cons step (ih (by simpa [withHistory,step] using h))
+
+def sameStepEdge (src dst : String) : List (List String) → Bool
+  | x::y::rest => (x == [src] && y == [dst]) || sameStepEdge src dst (y::rest)
+  | _ => false
+
+inductive NextMapped (p : Program) (idx : CardIndex) (dst : String) : State → Choices → State → Prop where
+  | hit : (layers idx s a mem).head? = some [dst] → transition p s a = some u → NextMapped p idx dst s mem u
+  | skip : layers idx s a mem = [] → transition p s a = some u →
+      NextMapped p idx dst u (recordChoice mem s a) t → NextMapped p idx dst s mem t
+
+def nextMapped (p : Program) (idx : CardIndex) (dst : String) (s : State) (mem : Choices) :
+    List Action → Option State
+  | [] => none
+  | [a] => if (layers idx s a mem).head? == some [dst] then transition p s a else none
+  | a::b::rest => do
+    guard ((layers idx s a mem).isEmpty)
+    nextMapped p idx dst (← transition p s a) (recordChoice mem s a) (b::rest)
+
+theorem nextMapped_sound (h : nextMapped p idx dst s mem acts = some t) : NextMapped p idx dst s mem t := by
+  induction acts generalizing s mem with
+  | nil => contradiction
+  | cons a tail ih =>
+    cases tail with
+    | nil =>
+      simp only [nextMapped] at h
+      split at h
+      · exact .hit (eq_of_beq (by assumption)) h
+      · contradiction
+    | cons b tail =>
+      cases ls : layers idx s a mem with
+      | nil =>
+        cases step : transition p s a with
+        | none => simp [nextMapped,ls,step,guard] at h
+        | some u => exact .skip ls step (ih (by simpa [nextMapped,ls,step,guard] using h))
+      | cons => simp [nextMapped,ls,guard] at h; contradiction
+
+inductive DirectMapped (p : Program) (idx : CardIndex) (src dst : String) : State → Choices → State → Prop where
+  | together : sameStepEdge src dst (layers idx s a mem) = true → transition p s a = some t →
+      DirectMapped p idx src dst s mem t
+  | apart : (layers idx s a mem).getLast? = some [src] → transition p s a = some u →
+      NextMapped p idx dst u (recordChoice mem s a) t → DirectMapped p idx src dst s mem t
+
+def mappedSegment (p : Program) (idx : CardIndex) (src dst : String) (s : State) (mem : Choices) :
+    List Action → Option State
+  | [] => none
+  | [a] => if sameStepEdge src dst (layers idx s a mem) then transition p s a else none
+  | a::b::rest => do
+    guard ((layers idx s a mem).getLast? == some [src])
+    nextMapped p idx dst (← transition p s a) (recordChoice mem s a) (b::rest)
+
+theorem mappedSegment_sound (h : mappedSegment p idx src dst s mem acts = some t) :
+    DirectMapped p idx src dst s mem t := by
+  cases acts with
+  | nil => contradiction
+  | cons a more =>
+    cases more with
+    | nil =>
+      simp only [mappedSegment] at h
+      split at h
+      · exact .together (by assumption) h
+      · contradiction
+    | cons b more =>
+      by_cases last : (layers idx s a mem).getLast? = some [src]
+      · cases step : transition p s a with
+        | none => simp [mappedSegment,last,step,guard] at h
+        | some u => exact .apart last step (nextMapped_sound (by simpa [mappedSegment,last,step,guard] using h))
+      · simp [mappedSegment,last,guard] at h; contradiction
+
+def checkMapped (p : Program) (idx : CardIndex) (src dst : String) (cert : Certificate) :=
+  checkCertificate p [] cert && ((withHistory p {names := cert.names} [] cert.history).bind
+    (fun (s,m) => mappedSegment p idx src dst s m cert.actions)) == some cert.target
+
+theorem checkMapped_sound (ok : checkMapped p idx src dst cert = true) :
+    validProfile p cert.names = true ∧ Epoch.sameRun.permits cert.actions = true ∧
+    Reachable p {names := cert.names} cert.target ∧ ∃ s m,
+    Recorded p {names := cert.names} [] s m ∧ DirectMapped p idx src dst s m cert.target := by
+  simp only [checkMapped,Bool.and_eq_true,beq_iff_eq] at ok
+  obtain ⟨profile,epoch,s,legal,suffix,_,_⟩ := checkCertificate_sound ok.1
+  refine ⟨profile,epoch,legal.trans suffix,?_⟩
+  cases hist : withHistory p {names := cert.names} [] cert.history with
+  | none => simp [hist] at ok
+  | some pair =>
+    obtain ⟨t,m⟩ := pair
+    exact ⟨t,m,withHistory_sound hist,mappedSegment_sound (by simpa [hist] using ok.2)⟩
+
+end Clannad

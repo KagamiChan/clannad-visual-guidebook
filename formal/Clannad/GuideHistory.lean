@@ -1,0 +1,213 @@
+import Clannad.Verify
+import Clannad.ReadFlow
+
+namespace Clannad.Verify
+open Solver
+
+def checkRefSection (c : Catalog) (ref : Guide.Ref) : R Unit := do
+  unless c.sectionsByNode[ref.nodeId]? == some ref.sectionId do
+    throw s!"{ref.sectionId}/{ref.nodeId}: unknown reference in this section"
+
+def liveOptions (p : Program) (c : Catalog) (ref : Guide.Ref) : R (Array (Cursor × Nat)) := do
+  checkRefSection c ref
+  let mut out := #[]
+  for o in c.goals[ref.nodeId]?.getD #[] do
+    let some (.choose i) := o.action | continue
+    let some (.menu _ opts) := (p.fetch o.cursor).map Instr.op | continue
+    if opts[i]?.isSome then out := out.push (o.cursor,i)
+  if out.isEmpty then throw s!"{ref.nodeId}: missing physical option identity"
+  return out
+
+/-- Find the actual menu state in the legal prefix and record every external input
+between that occurrence and the current branch. Re-entering clears both. -/
+def forkSetup (p : Program) (menu : Cursor) (cert : Certificate) : Option (Path × InputTape) := do
+  let mut path : Path := {state := {names := cert.names}}
+  let mut start := none
+  let mut tape : InputTape := {}
+  for a in cert.history do
+    let s := path.state
+    if a matches .enter _ then start := none
+    if s.cursor == some menu && (a matches .choose _) then
+      start := some path
+      tape := {}
+    else if start.isSome && ((a matches .choose _) || (a matches .answer _)) then
+      let pos ← s.cursor
+      tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
+    path ← path.step p a
+  return (← start,tape)
+
+def choiceProof (p : Program) (menu : Cursor) (index : Nat) (current : Observation)
+    (cert : Certificate) (skipped : Bool) : Bool := Id.run do
+  unless current.branch.isSome && checkPrior p menu (if skipped then none else some index) current cert do return false
+  if skipped then return true
+  let some (s,tape) := forkSetup p menu cert | return false
+  let some (.menu _ opts) := (p.fetch menu).map Instr.op | return false
+  return (Array.range opts.size).any fun other =>
+    checkFork p menu index other current s.state tape 100000
+
+def historyAnchors (p : Program) (c : Catalog) (n : Guide.Node) :
+    R (Array (Cursor × Nat) × Array Observation) := do
+  let some ref := n.choiceRef | throw "missing choice reference"
+  let live ← liveOptions p c ref
+  let options := match c.historyChoices[n.id]? with
+    | none => live
+    | some xs => xs.filter live.contains
+  if options.isEmpty then throw "current card and referenced option have different physical identities"
+  let guards := (c.goals[n.id]?.getD #[]).filter (·.branch.isSome)
+  if guards.isEmpty then throw "missing current script test and branch"
+  return (options,guards)
+
+private def forkWitness (p : Program) (menu : Cursor) (i other : Nat) (g : Observation)
+    (origin : Path) (tape : InputTape) : Option Nat := do
+  guard (checkFork p menu i other g origin.state tape 100000)
+  let mut path ← origin.step p (.choose i)
+  let mut counts : VisitCounts := {}
+  for _ in [:100000] do
+    let pos ← path.state.cursor
+    if pos == g.cursor then
+      let target ← path.step p .advance
+      let cert := Certificate.mk path.state.names (expand path.moves) [.advance] target.state
+      guard (checkPrior p menu (some i) g cert)
+      return cert.history.length+1
+    let (a,next) ← inputAt p tape counts pos
+    path ← path.step p a
+    counts := next
+  none
+
+def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List Observation) := do
+  let mut coords : List (Nat × Nat) := match menu.scene with
+    | 6424 => if [1426,1516].contains current.scene then [(1418,498),(6421,379)] else [(6421,379)]
+    | 1003 => [(1418,498)]
+    | _ => []
+  if skip then
+    if menu.scene == 6424 then coords := coords ++ [(6424,645)]
+    if menu.scene == 1003 then coords := coords ++ [(1003,65)]
+  coords.mapM fun (sc,line) => do return ⟨← atLine p sc line,none,none,none,0⟩
+
+def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
+    (atGuard : Cursor → Array Path) (atMenu : Cursor → Array Path) : R Nat := do
+  let (opts,guards) ← historyAnchors p c n
+  for (menu,i) in opts do
+    for g in guards do
+      for path in atGuard g.cursor do
+        let some next := path.step p .advance | continue
+        let cert := Certificate.mk path.state.names (expand path.moves) [.advance] next.state
+        if choiceProof p menu i g cert skipped then return cert.history.length+1
+      let chosen : Observation := ⟨menu,some (.choose i),none,none,0⟩
+      let attempts := if skipped then #[({} : Path)] else (atMenu menu).push {}
+      for seed in attempts do
+        let lead ← if seed.moves.isEmpty then priorWaypoints p menu g.cursor skipped else pure []
+        let goals := lead ++ (if skipped then [g] else [chosen,g])
+        if let .ok (_,path) := search p goals seed (if lead.isEmpty then 5000 else 500000) then
+          let moves := expand path.moves
+          let cert := Certificate.mk path.state.names moves.dropLast [.advance] path.state
+          if choiceProof p menu i g cert skipped then return moves.length
+      if !skipped then
+        let some (expr,taken) := g.branch | continue
+        let some (.menu _ options) := (p.fetch menu).map Instr.op | continue
+        let alt := {g with branch := some (expr,!taken)}
+        for j in [:options.size] do
+          if i == j then continue
+          for seed in attempts do
+            let lead ← if seed.moves.isEmpty then priorWaypoints p menu g.cursor false else pure []
+            let goals := lead ++ [{chosen with action := some (.choose j)},alt]
+            if let .ok (_,path) := search p goals seed (if lead.isEmpty then 5000 else 500000) then
+              let moves := expand path.moves
+              let cert := Certificate.mk path.state.names moves.dropLast [.advance] path.state
+              if let some (origin,tape) := forkSetup p menu cert then
+                if let some steps := forkWitness p menu i j g origin tape then return steps
+  throw (if skipped then "no current-run witness skipping the referenced menu" else
+    "no current-run choice witness with a different guard outcome under the same subsequent inputs")
+
+def testAt (p : Program) (o : Observation) : Option Expr := do
+  let i ← p.fetch o.cursor
+  match i.op with
+  | .test e _ => return e
+  | _ => none
+
+def destination : Op → Option Slot
+  | .set r _ | .menu r _ | .dialog r | .skillInput r | .nameCheck r .. => some r
+  | _ => none
+
+def uniqueWrite (p : Program) (k : Slot) (site : Cursor) :=
+  p.mode != k && p.sceneList.all fun sc =>
+    (List.range (ReadFlow.limit sc.stream)).all fun pc => (sc.stream.fetch pc).all fun i =>
+      destination i.op != some k || (sc.id == site.scene && pc == site.pc && i.op == .set k (.lit 1))
+
+def persistentCondition (p : Program) (c : Catalog) (parent : Guide.Node) (ref : Guide.Ref)
+    (pool : Cursor → Array Path) : R Nat := do
+  let some prior := c.goals[ref.nodeId]? | throw "missing prior event anchor"
+  let some sites := c.goals[parent.id]? | throw "missing current script guard"
+  for writer in prior do
+    let some (.set k (.lit 1)) := (p.fetch writer.cursor).map Instr.op | continue
+    unless k.bank == .g && uniqueWrite p k writer.cursor do continue
+    for o in sites do
+      let some e := testAt p o | continue
+      let lo := ReadFlow.specialize k 0 e
+      let hi := ReadFlow.specialize k 1 e
+      if lo == hi then continue
+      let sensitive := Expr.bin .ne (.bin .ne lo (.lit 0)) (.bin .ne hi (.lit 0))
+      let active := match o.scope with
+        | none => sensitive
+        | some (ctx,taken) => .bin .and sensitive (.bin (if taken then .ne else .eq) ctx (.lit 0))
+      let mut steps := 0
+      let mut proved := 0
+      for value in [0,1] do
+        let g := {o with scope := some (.bin .and active (.bin .eq (.read k) (.lit value)),true)}
+        let accept := fun path => Id.run do
+          let moves := expand (Path.moves path)
+          let cert := Certificate.mk path.state.names [] moves path.state
+          let goals := if value == 1 then [writer,g] else [g]
+          return checkCertificate p goals cert .acrossRuns
+        let mut witnessed := false
+        for path in pool o.cursor do
+          if g.matches path.state .advance then
+            if let some endPath := path.step p .advance then
+              if accept endPath then
+                steps := max steps (expand endPath.moves).length
+                witnessed := true
+                break
+        unless witnessed do
+          let seed ← if value == 0 then pure {} else gain p {} k.index
+          let lead := if o.cursor.scene == 2511 then
+            (if k.index == 13 then [(7500,786)] else []) ++ [(2421,1120),(2422,447),(2422,1835),(424,160),(2428,252),(2510,583)] else []
+          let via ← lead.mapM fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0
+          if let .ok (_,path) := search p (via ++ [g]) seed then
+            if accept path then
+              steps := max steps (expand path.moves).length
+              witnessed := true
+        if witnessed then proved := proved+1
+      if proved == 2 then return steps
+  throw "no verified persistent event writer controlling both outcomes of this guard"
+
+def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) (ref : Guide.Ref)
+    (choices : Std.HashMap String (R Nat)) (lookup : Cursor → Array Path) : R Nat := do
+  checkRefSection c ref
+  let children := (ch.edges.filter (·.fromId == n.id)).filterMap (fun e => c.nodes[e.to]?)
+  let parents := c.goals[n.id]?.getD #[]
+  let sameTest := fun (child : Guide.Node) => (c.goals[child.id]?.getD #[]).any fun g =>
+    g.branch.isSome && parents.any (fun o => o.cursor == g.cursor && o.scope == g.scope)
+  if parents.isEmpty then throw "missing current condition anchor"
+  let mut steps := 0
+  let mut explicit := false
+  for child in children do
+    let some opt := child.choiceRef | continue
+    explicit := true
+    let target ← liveOptions p c opt
+    unless target.any (fun (pos,_) => (c.goals[ref.nodeId]?.getD #[]).any (·.cursor == pos)) do
+      throw s!"{ref.nodeId}: condition target differs from the referenced menu"
+    unless sameTest child do throw "parent and child lack a common current script test"
+    let some evidence := choices[child.id]? | throw "missing choice evidence"
+    steps := max steps (← evidence)
+  if explicit then return steps
+  if c.nodes[ref.nodeId]?.any (·.kind == "quit") then return ← persistentCondition p c n ref lookup
+  let refs := if (liveOptions p c ref).isOk then #[ref] else
+    (c.menuPairs.filter (·.1 == ref.nodeId)).map fun (_,id) => Guide.Ref.mk ref.sectionId id
+  for child in children do
+    if sameTest child then
+      for opt in refs do
+        let arm := {child with choiceRef := some opt}
+        if let .ok count := precedingChoice p c arm false lookup lookup then return count
+  throw "no verified dependency between the current test and its referenced event"
+
+end Clannad.Verify

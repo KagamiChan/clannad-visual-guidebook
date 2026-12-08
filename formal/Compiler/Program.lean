@@ -63,7 +63,7 @@ def link (chunks : Array (Nat × Chunk)) : Result (Array Scene) := do
           let pc ← find dest tag
           pure (if call then .call dest pc else if id == dest then .go pc else .jump dest pc)
       code := code.push (Instr.mk line op)
-    return ⟨id,entryPoints,code⟩
+    return ⟨id,entryPoints,.flat code⟩
 
 def checked {α} (context : String) : Result α → IO α
   | .ok x => pure x
@@ -106,6 +106,6 @@ def compile (dir : System.FilePath) : IO Program := do
   for (id,rows) in scenes do
     let code ← checked s!"seen{id}" (do lower ⟨defs,id,keys,letters,buttons⟩ (← tree rows).toList)
     chunks := chunks.push (id,code)
-  return ⟨← checked "link" (link chunks),entries,mode,promotions,nameProfiles keys letters⟩
+  return ⟨(← checked "link" (link chunks)).toList,entries,mode,promotions,nameProfiles keys letters⟩
 
 end Compiler

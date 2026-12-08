@@ -22,7 +22,13 @@
       },
       "page": 59,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 11
+        }
+      ]
     },
     {
       "id": "p59_box_1_0",
@@ -512,7 +518,13 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 15
+        }
+      ]
     },
     {
       "id": "p60_box_1_0",
@@ -728,7 +740,8 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "presentation": "bg010"
     },
     {
       "id": "p60_box_10_1",
@@ -742,7 +755,8 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "presentation": "bg010-kyou"
     },
     {
       "id": "p60_box_10_2",
@@ -760,7 +774,13 @@
       "conditionRef": {
         "sectionId": "public/21",
         "nodeId": "p22_box_3_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0444.ss",
+          "line": 77
+        }
+      ]
     },
     {
       "id": "p60_box_10_3",
@@ -778,7 +798,14 @@
       "choiceRef": {
         "sectionId": "public/21",
         "nodeId": "p22_box_3_1"
-      }
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0444.ss",
+          "line": 77,
+          "branch": true
+        }
+      ]
     },
     {
       "id": "p60_box_10_4",
@@ -792,7 +819,14 @@
       },
       "page": 60,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0444.ss",
+          "line": 77,
+          "branch": false
+        }
+      ]
     },
     {
       "id": "p60_box_11_0",
@@ -836,7 +870,13 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 16
+        }
+      ]
     },
     {
       "id": "p61_box_1_0",
@@ -1097,7 +1137,13 @@
       },
       "page": 61,
       "routeBadges": [],
-      "asideNoteIds": []
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 11
+        }
+      ]
     },
     {
       "id": "p61_box_13_0",

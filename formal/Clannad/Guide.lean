@@ -47,7 +47,26 @@ structure Badge where
   key : String
   deriving FromJson, Repr, Inhabited
 
+structure ScriptGuard where
+  scene : String
+  line : Nat
+  taken : Bool
+  deriving FromJson, Repr, Inhabited
+
+structure ScriptPoint where
+  predicate : Option ScriptGuard := none
+  stage : Option Nat := none
+  conjunct : Option Nat := none
+  ifConjuncts : Option (Array Nat) := none
+  scope : Option ScriptGuard := none
+  scene : String
+  line : Nat
+  branch : Option Bool := none
+  deriving FromJson, Repr, Inhabited
+
 structure Node where
+  presentation : Option String := none
+  scriptPoints : Option (Array ScriptPoint) := none
   id : String
   kind : String
   page : Nat
@@ -133,7 +152,21 @@ structure Variant where
   choices : Array Choice
   deriving FromJson, Repr, Inhabited
 
+structure Round where
+  resetLine : Nat
+  count : Nat
+  deriving FromJson, Repr, Inhabited
+
+structure SourceLine where
+  scene : String
+  line : Nat
+  deriving FromJson, Repr, Inhabited
+
 structure Menu where
+  additionalScope : Option (Array ScriptGuard) := none
+  dateWrites : Option (Array SourceLine) := none
+  scope : Option ScriptGuard := none
+  round : Option Round := none
   id : String
   scriptMenuId : String
   parentId : String
@@ -146,11 +179,19 @@ structure Menu where
   variants : Option (Array Variant) := none
   deriving FromJson, Repr, Inhabited
 
+structure HiddenMenu where
+  scriptMenuId : String
+  scene : String
+  menuLine : Nat
+  choices : Array Choice
+  deriving FromJson, Repr, Inhabited
+
 structure Page where
   page : Nat
   nodes : Array (String × Anchor)
   menus : Array Menu
   referencedMenus : Array Menu
+  hiddenMenus : Array HiddenMenu := #[]
   deriving Repr, Inhabited
 
 end Clannad.Guide

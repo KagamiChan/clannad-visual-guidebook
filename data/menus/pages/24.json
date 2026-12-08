@@ -864,5 +864,24 @@
       ]
     }
   ],
-  "referencedMenus": []
+  "referencedMenus": [],
+  "hiddenMenus": [
+    {
+      "scriptMenuId": "0555:283",
+      "scene": "seen0555.ss",
+      "menuLine": 283,
+      "choices": [
+        {
+          "index": 0,
+          "line": 284,
+          "serial": "15001260"
+        },
+        {
+          "index": 1,
+          "line": 285,
+          "serial": "15001270"
+        }
+      ]
+    }
+  ]
 }
