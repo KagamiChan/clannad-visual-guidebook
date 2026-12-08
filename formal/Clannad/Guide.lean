@@ -54,6 +54,7 @@ structure ScriptGuard where
   deriving FromJson, Repr, Inhabited
 
 structure ScriptPoint where
+  additionalScope : Option (Array ScriptGuard) := none
   predicate : Option ScriptGuard := none
   stage : Option Nat := none
   conjunct : Option Nat := none

@@ -64,6 +64,13 @@ def sourceGuard (p : Program) (g : Guide.ScriptGuard) : R (Expr × Bool) := do
   let some (.test e _) := (p.fetch loc).map Instr.op | throw s!"{g.scene}:{g.line}: expected context guard"
   return (e,g.taken)
 
+def requireGuard (scope : Option (Expr × Bool)) (required : Expr × Bool) : Option (Expr × Bool) :=
+  match scope with
+  | none => some required
+  | some (e,b) =>
+    let test := fun (x : Expr) (value : Bool) => Expr.bin (if value then .ne else .eq) x (.lit 0)
+    some (.bin .and (test e b) (test required.1 required.2),true)
+
 def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog := do
   let mut c : Catalog := {}
   let actual := gameMenus p
@@ -93,12 +100,12 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
             | some i => (conjuncts e)[i]?.elim (.error s!"{n.id}: missing conjunct {i}") pure
           return (term,taken)
         let mut scope ← point.scope.mapM (sourceGuard p)
+        for required in point.additionalScope.getD #[] do
+          scope := requireGuard scope (← sourceGuard p required)
         for i in point.ifConjuncts.getD #[] do
           let some (.test e _) := (p.fetch cursor).map Instr.op | throw s!"{n.id}: expected compound test"
           let some term := (conjuncts e)[i]? | throw s!"{n.id}: nonexistent required conjunct {i}"
-          scope := some ((match scope with
-            | none => term
-            | some (q,b) => .bin .and (.bin (if b then .ne else .eq) q (.lit 0)) term),true)
+          scope := requireGuard scope (term,true)
         c := c.add n.id ⟨cursor,none,cond,scope,point.stage.getD 0⟩
   for page in menuPages do
     for m in page.menus ++ page.referencedMenus do
@@ -111,19 +118,13 @@ def catalog (p : Program) (book := sections) (menuPages := pages) : R Catalog :=
         let some (.set k (.lit value)) := (p.fetch source).map Instr.op
           | throw s!"{m.id}: expected a calendar assignment at {write.scene}:{write.line}"
         required := required.push (.bin .eq (.read k) (.lit value),true)
-      for (e,b) in required do
-        let term := Expr.bin (if b then .ne else .eq) e (.lit 0)
-        context := some (match context with
-          | none => (term,true)
-          | some (q,flag) => (.bin .and term (.bin (if flag then .ne else .eq) q (.lit 0)),true))
+      for g in required do context := requireGuard context g
       let round ← m.round.mapM fun r => do
         let reset ← atLine p pos.scene r.resetLine
         let some (.set k (.lit 0)) := (p.fetch reset).map Instr.op | throw s!"{m.id}: missing round-counter reset"
         return (Expr.bin .eq (.read k) (.lit r.count),true)
       if let some counter := round then
-        context := some (match context with
-          | none => counter
-          | some (e,b) => (.bin .and counter.1 (.bin (if b then .ne else .eq) e (.lit 0)),true))
+        context := requireGuard context counter
       if m.role == "live-choice" then
         unless m.scriptMenuId == scriptKey pos.scene m.menuLine do throw s!"{m.id}: invalid game menu key"
         covered := covered.insert pos

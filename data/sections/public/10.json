@@ -536,7 +536,12 @@
         {
           "scene": "seen4419.ss",
           "line": 69,
-          "branch": false
+          "branch": false,
+          "scope": {
+            "scene": "seen0419.ss",
+            "line": 533,
+            "taken": true
+          }
         }
       ]
     },
@@ -561,7 +566,12 @@
         {
           "scene": "seen4419.ss",
           "line": 69,
-          "branch": true
+          "branch": true,
+          "scope": {
+            "scene": "seen0419.ss",
+            "line": 533,
+            "taken": true
+          }
         }
       ]
     },

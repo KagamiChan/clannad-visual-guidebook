@@ -175,8 +175,57 @@ def result (kind id : String) (r : R Nat) : Finding := match r with
   | .ok n => ⟨kind,id,"PASS","replayed from the fresh title",some n⟩
   | .error e => ⟨kind,id,"EVIDENCE_GAP",e,none⟩
 
+/-- Replay the current playthrough and compare the guide's event and incoming
+branch with the actual durable flag write, inventory debit and subsequent meeting. -/
+def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
+    (sc : Nat) (spent : Bool) : R Nat := do
+  let (flagLine,orbLine,meetingLine,arm,id) := if sc == 6429 then
+    (413,414,543,"p53_box_6_3","p53_box_7_1") else (321,322,463,"p53_box_8_0","p53_box_9_0")
+  let flag ← atLine p sc flagLine
+  let orb ← atLine p sc orbLine
+  let meeting ← atLine p sc meetingLine
+  let some chapter := book.find? (·.sectionId == "nagisa/51") | throw "missing Nagisa chapter"
+  unless chapter.edges.any (fun e => e.fromId == arm && e.to == id) do
+    throw s!"missing declared light outcome {arm} → {id}"
+  let some card := c.nodes[id]? | throw s!"missing light event {id}"
+  let sites := (c.goals[id]?.getD #[]).map (mappedSite c card)
+  unless sites.size == 1 && sites[0]!.site.cursor == orb do
+    throw s!"{id} does not identify the inventory write at {sc}:{orbLine}"
+  let some branch := c.nodes[arm]? | throw s!"missing light condition outcome {arm}"
+  let guards := (c.goals[arm]?.getD #[]).map (mappedSite c branch)
+  let mut s : State := {}
+  let mut mem := ([] : Choices)
+  let mut events := (#[] : Array Nat)
+  let moves := expand path.moves
+  for a in moves do
+    let some t := transition p s a | throw "illegal action in hidden outcome witness"
+    if a matches .enter _ then events := #[]
+    if guards.any (fun g => g.matches s a mem) then events := events.push 0
+    if s.cursor == some flag then
+      unless s.regs.read ⟨.g,32⟩ == 0 && t.regs.read ⟨.g,32⟩ == 1 do throw "missing persistent spend flag"
+      events := events.push 1
+    if s.cursor == some orb then
+      unless sites[0]!.matches s a mem && s.regs.read ⟨.g,0⟩ > 0 &&
+          t.regs.read ⟨.g,0⟩ == s.regs.read ⟨.g,0⟩ - 1 do throw s!"{id}: missing orb debit"
+      events := events.push 2
+    if s.cursor == some meeting then
+      unless s.regs.read ⟨.f,29⟩ == 0 && t.regs.read ⟨.f,29⟩ == 1 do throw "missing meeting event"
+      events := events.push 3
+    mem := recordChoice mem s a
+    s := t
+  unless s == path.state && events == (if spent then #[0,1,2,3] else #[]) &&
+      checkWitness p ⟨{},moves,s⟩ do throw s!"{id}: wrong downstream events on the replay"
+  return moves.length
+
+def outcomeFinding (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
+    (sc : Nat) (spent : Bool) : Finding :=
+  let key := s!"{sc}/light/{spent}"
+  match lightOutcome p c book path sc spent with
+  | .ok steps => ⟨"hiddenOutcome",key,"PASS","verified the event card against both inventory writes and the meeting",some steps⟩
+  | .error msg => ⟨"hiddenOutcome",key,"ERROR",msg,none⟩
+
 def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (byPC : Tags)
-    (initial : Corpus) : R (Corpus × Array Finding) := do
+    (initial : Corpus) (book := sections) : R (Corpus × Array Finding) := do
   let mut db := initial
   let mut records := #[]
   let mut seen : Std.HashSet (Cursor × Nat) := {}
@@ -189,10 +238,23 @@ def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (b
     for opt in arm.decisions do seen := seen.insert opt
     db ← db.add p byPC arm.path
   let strategy ← atLine p 6428 4542
-  for path in ← hiddenLightPaths p do
+  let paths ← hiddenLightPaths p
+  for (index,path) in paths.toList.enum do
     db ← db.add p byPC path
-    -- The branch checker compares F26, F29, G32 and the orb count after both paths.
-    seen := seen.insert (strategy,(path.state.regs.read ⟨.f,26⟩).toNat)
+    records := records.push (outcomeFinding p c book path 6429 (index == 1))
+    seen := seen.insert (strategy,index)
+  -- Reuse the persistent title immediately before the fork's run to reach the
+  -- other April 29 script. Its visually identical event has a separate guide card.
+  let tape := expand paths[0]!.moves
+  let before := tape.reverse.dropWhile (fun a => !(a matches .enter _))
+  let prefixMoves := before.drop 1 |>.reverse
+  let some title := replay p {} prefixMoves | throw "invalid persistent title prefix"
+  let seed := Path.mk title (prefixMoves.foldl (fun ms a => push ms a) [])
+  let route ← [(6421,379),(424,43),(6425,2109),(6426,1935),(6727,114),(6729,463)].mapM
+    fun (scene,line) => do return Observation.mk (← atLine p scene line) none none none 0
+  let (_,other) ← search p route seed
+  db ← db.add p byPC other
+  records := records.push (outcomeFinding p c book other 6729 true)
   for page in menuPages do
     for m in page.hiddenMenus do
       let pos ← atLine p (← sceneId m.scene) m.menuLine
@@ -205,18 +267,29 @@ def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (b
 def testHidden : IO Unit := do
   let c ← IO.ofExcept (catalog program)
   let (db,items) ← IO.ofExcept (hiddenCoverage program c pages (tags sections c) {})
+  for item in items do
+    unless item.status == "PASS" do throw (IO.userError s!"{item.id}: {item.message}")
+  for (sc,trace,id) in [(6429,db.traces.size-2,"p53_box_7_1"),(6729,db.traces.size-1,"p53_box_9_0")] do
+    let moves := db.traces[trace]!.toList
+    let some t := replay program {} moves | throw (IO.userError "invalid hidden trace")
+    let path := Path.mk t (moves.foldl (fun ms a => push ms a) [])
+    let changed := {c with goals := c.goals.erase id}
+    let missing := sections.map fun ch => {ch with edges := ch.edges.filter (·.to != id)}
+    unless (outcomeFinding program changed sections path sc true).status == "ERROR" &&
+        (outcomeFinding program c missing path sc true).status == "ERROR" do
+      throw (IO.userError s!"{id}: missing mapped light outcome or incoming edge passed")
   let removed := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
     !(e.fromId == "p26_box_8_0" && e.to == "p26_box_9_0")}
   let baseline := missingObserved program c sections db
   let mutation := missingObserved program c removed db
   for f in baseline do IO.println s!"{f.kind}: {f.id}"
-  for phantom in ["p3_box_20_0 → p3_box_0_0","p24_box_0_0 → p24_box_0_1","p47_box_0_0 → p47_box_0_1"] do
-    if db.edges.contains ((phantom.splitOn " → ").head!,(phantom.splitOn " → ").getLast!) then
-      throw (IO.userError s!"illustration or wrong date accepted as a successor: {phantom}")
+  for pair in [("p3_box_20_0","p3_box_0_0"),("p24_box_0_0","p24_box_0_1"),("p47_box_0_0","p47_box_0_1")] do
+    if db.edges.contains pair then
+      throw (IO.userError s!"illustration or wrong date accepted as a successor: {pair.1} → {pair.2}")
   unless (mutation.filter (fun f => !baseline.any (·.id == f.id))).map (·.id) ==
       #["p26_box_8_0 → p26_box_9_0"] do
     throw (IO.userError "deleted Misae clear edge missing from reverse audit")
-  IO.println s!"{items.size} hidden menu arms checked."
+  IO.println s!"{(items.filter (·.kind == "hiddenMenu")).size} hidden menu arms and {(items.filter (·.kind == "hiddenOutcome")).size} light outcomes checked."
 
 def referenceTests : IO Unit := do
   let p := program
@@ -228,6 +301,9 @@ def referenceTests : IO Unit := do
       match precedingChoice p c n skipped empty empty with
       | .ok steps => IO.println s!"{id} skipped={skipped}: {steps} checked actions"
       | .error msg => throw (IO.userError s!"{id} skipped={skipped}: {msg}")
+  for id in ["p10_box_12_0","p10_box_12_1"] do
+    let steps ← IO.ofExcept (precedingChoice p c c.nodes[id]! false empty empty)
+    IO.println s!"{id}: {steps} checked actions through the lunch gate"
   let n := c.nodes["p29_box_17_0"]!
   let some ref := n.conditionRef | throw (IO.userError "missing Misae clear reference")
   let chapter := (sections.find? (·.sectionId == "tomoyo/27")).get!
@@ -267,7 +343,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) : IO 
   for ending in ← commonEndings p do
     let arms ← IO.ofExcept (walkArms p ending (·.cursor.isNone))
     for a in arms do corpus ← IO.ofExcept (corpus.add p index a.path)
-  match hiddenCoverage p c menuPages index corpus with
+  match hiddenCoverage p c menuPages index corpus book with
   | .error msg => report := ⟨report.results.push ⟨"hiddenMenu","downstream","EVIDENCE_GAP",msg,none⟩⟩
   | .ok (updated,findings) => corpus := updated; report := ⟨report.results ++ findings⟩
   report := ⟨report.results ++ missingObserved p c book corpus⟩

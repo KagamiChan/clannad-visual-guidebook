@@ -87,6 +87,12 @@ export type NeutralComment = {
 }
 export type NeutralNode = Omit<GraphNode, 'text' | 'asideNotes' | 'routeBadges' | 'comment'> & {
   textId: string
+  scriptPoints?: {
+    scene: string
+    line: number
+    branch?: boolean
+    scope?: { scene: string; line: number; taken: boolean }
+  }[]
   routeBadges: { side: string; effect: string; key: string }[]
   asideNoteIds: string[]
   comment?: NeutralComment
