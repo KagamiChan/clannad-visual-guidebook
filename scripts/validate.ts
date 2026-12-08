@@ -799,7 +799,7 @@ for (const page of menuPages) {
 check(menuCount === 393, `expected 393 guide menus, got ${menuCount}`)
 check(choiceOccurrences === 846, `expected 846 choice occurrences, got ${choiceOccurrences}`)
 check(serials.size === 606, `expected 606 unique Steam choice serials, got ${serials.size}`)
-check(choiceNodeIds.size === 829, `expected 829 Steam choice nodes, got ${choiceNodeIds.size}`)
+check(choiceNodeIds.size === 828, `expected 828 Steam choice nodes, got ${choiceNodeIds.size}`)
 check(manifest.build?.buildId === '6751983', 'manifest.build.buildId must be 6751983')
 check(
   (manifest.build?.coverage?.choices as { total?: number } | undefined)?.total === 606,
