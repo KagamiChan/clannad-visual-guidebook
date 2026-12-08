@@ -78,6 +78,7 @@ def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List
   let mut coords : List (Nat × Nat) := match menu.scene with
     | 6424 => if [1426,1516].contains current.scene then [(1418,498),(6421,379)] else [(6421,379)]
     | 1003 => [(1418,498)]
+    | 4417 => if current.scene == 4419 then [(4415,382)] else []
     | _ => []
   if skip then
     if menu.scene == 6424 then coords := coords ++ [(6424,645)]

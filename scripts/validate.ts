@@ -325,6 +325,19 @@ for (const [sectionId, section] of sections) {
     check(typeof edge.source === 'string', `edge source missing ${edge.id}`)
   }
   totalEdges += edges
+  // A selected outer arm can contain a second historical test without a separate heading.
+  const isNestedChoiceParent = (parent: NeutralNode): boolean => {
+    if (parent.kind !== 'selection') return false
+    const outer = section.edges.filter((edge) => edge.to === parent.id)
+    if (outer.length !== 1 || local.get(outer[0].from)?.kind !== 'condition') return false
+    const arms = section.edges.filter((edge) => edge.from === parent.id).map((edge) => local.get(edge.to))
+    if (arms.length !== 2 || !arms.every((arm) => arm?.kind === 'selection' && arm.choiceRef)) return false
+    const [left, right] = arms.map((arm) => arm?.scriptPoints?.length === 1 ? arm.scriptPoints[0] : undefined)
+    if (!left || !right || typeof left.branch !== 'boolean' || right.branch !== !left.branch ||
+        left.scene !== right.scene || left.line !== right.line) return false
+    return [left, right].every(({ scope }) => scope && parent.scriptPoints?.some((point) =>
+      point.scene === scope.scene && point.line === scope.line && point.branch === scope.taken))
+  }
   for (const node of section.nodes || []) {
     for (const jump of node.jumps || []) {
       const targetSection = sections.get(jump.target.sectionId)
@@ -365,7 +378,10 @@ for (const [sectionId, section] of sections) {
         .map((edge) => edge.from)
       check(
         parents.length > 0 &&
-          parents.every((id) => section.nodes.find((item) => item.id === id)?.kind === 'condition'),
+          parents.every((id) => {
+            const parent = local.get(id)
+            return parent && (parent.kind === 'condition' || isNestedChoiceParent(parent))
+          }),
         `choiceRef on non-condition-branch node ${node.id}`,
       )
       const targetSection = sections.get(node.choiceRef.sectionId)
