@@ -164,7 +164,7 @@ private def defUseEvidence (p : Program) (opts : Array Observation) (chosen g : 
   let flip := {g with branch := some (e,!taken)}
   unless pool.any (fun path => flip.matches path.state .advance) &&
       pool.any (fun path => g.matches path.state .advance) do return none
-  let some scene := p.sceneList.find? (·.id == chosen.cursor.scene) | return none
+  let some scene := p.findScene? chosen.cursor.scene | return none
   let slots := reads e
   for pc in [chosen.cursor.pc+1:ReadFlow.limit scene.stream] do
     let some ⟨_,.set slot (.lit 1)⟩ := scene.stream.fetch pc | continue

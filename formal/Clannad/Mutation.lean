@@ -55,7 +55,7 @@ private def changeScene : Code → Code
   | block@(.narration ..) => block
 
 def blockClear (p : Program) : Program :=
-  {p with sceneList := p.sceneList.map fun sc =>
+  {p with sceneTable := p.sceneList.map fun sc =>
     if sc.id == 6514 then {sc with stream := changeScene sc.stream} else sc}
 
 def mutant := blockClear Generated.program

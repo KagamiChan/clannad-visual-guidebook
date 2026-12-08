@@ -1,4 +1,5 @@
 import Clannad
+import Clannad.Verify
 import Checks.ControlFlow
 
 open Clannad Clannad.Generated
@@ -7,7 +8,7 @@ abbrev Test := Except String
 private def expect (ok : Bool) (msg : String) : Test Unit := unless ok do throw msg
 
 private def atSource (id line : Nat) : Test State := do
-  let some sc := program.scenes.find? (·.id == id) | throw s!"missing scene {id}"
+  let some sc := program.findScene? id | throw s!"missing scene {id}"
   let some pc := sc.code.findIdx? (·.line == line) | throw s!"missing seen{id}:{line}"
   return { cursor := some ⟨id,pc⟩ }
 
@@ -63,6 +64,16 @@ private def titleTests : Test Unit := do
     expect ((transition program atomic .interrupt).isNone) "interrupt inside atomic wraparound"
     atomic ← step atomic
   expect (atomic.regs.read (g 20) == 1) "rap counter wraparound"
+
+private def sceneIndexTests : Test Unit := do
+  let scene := fun id line => Scene.mk id #[] (.flat #[⟨line, .ret⟩])
+  let p : Program := ⟨[scene 9001 11, scene 7 12, scene 9001 13], #[], f 0, #[], #[]⟩
+  expect ((p.fetch ⟨9001,0⟩).map Instr.line == some 11 &&
+    (p.fetch ⟨7,0⟩).map Instr.line == some 12) "first scene at each ID"
+  expect ((p.fetch ⟨8,0⟩).isNone && (p.fetch ⟨9001,1⟩).isNone) "missing scene or instruction"
+  let changed := {p with sceneTable := [scene 7 14]}
+  expect ((changed.fetch ⟨9001,0⟩).isNone && (changed.fetch ⟨7,0⟩).map Instr.line == some 14)
+    "scene replacement rebuilds the index"
 
 private def controlTests : Test Unit := do
   for (off,nar) in [(592,596),(612,616)] do
@@ -130,7 +141,7 @@ private def endingTests : Test Unit := do
   let ep ← atSource 6803 440
   expect ((ep.cursor.bind (program.fetch ·)).map (·.op) == some (.event .epilogue)) "epilogue"
 
-private def guideTests : Test Unit := do
+private def guideTests : Test (Nat × Nat) := do
   expect (sections.size == 35 && pages.size == 68 && program.scenes.size == 212) "input inventory"
   let mut refs := 0
   for chapter in sections do
@@ -147,7 +158,7 @@ private def guideTests : Test Unit := do
         let .event (.background n) := ins.op | throw e.id
         expect ((String.mk (Nat.toDigits 16 n)).toLower == asset) e.id
   expect (refs == 333) "guide selectRefs"
-  let mut count := 0
+  let mut occurrences := 0
   for page in pages do
     for m in page.menus ++ page.referencedMenus do
       let some id := ((m.scene.drop 4).dropRight 3).toNat? | throw m.id
@@ -155,10 +166,24 @@ private def guideTests : Test Unit := do
       let some ins := state.cursor.bind (program.fetch ·) | throw m.id
       let .menu _ opts := ins.op | throw m.id
       for choice in m.choices do
-        expect (opts[choice.index]?.bind (·.serial) == choice.serial.bind String.toNat?) m.id
-      count := count+1
-  expect (count == 394) "guide menus"
+        let some opt := opts[choice.index]? | throw s!"{m.id}: missing option {choice.index}"
+        expect (opt.serial == choice.serial.bind String.toNat?) m.id
+      occurrences := occurrences + 1
+  let physical := (Verify.gameMenus program).size
+  expect (physical == 309) s!"expected 309 physical script menus, found {physical}"
+  -- Catalog checks coverage at every physical cursor, including hidden menus and partner variants.
+  let _ ← Verify.catalog program
+  return (occurrences, physical)
 
 def main : IO Unit := do
-  IO.ofExcept (do titleTests; controlTests; nameTests; endingTests; guideTests; Checks.checkControlFlow program)
-  IO.println "Passed title, playdata, syscom, calls, names, ending traces and guide mapping."
+  let (occurrences, physical) ← IO.ofExcept do
+    sceneIndexTests
+    titleTests
+    controlTests
+    nameTests
+    endingTests
+    let inventory ← guideTests
+    Checks.checkControlFlow program
+    return inventory
+  IO.println <| "Passed title, playdata, syscom, calls, names, ending traces and guide mapping. " ++
+    s!"Checked {occurrences} guide menu occurrences and coverage of {physical} physical menus."
