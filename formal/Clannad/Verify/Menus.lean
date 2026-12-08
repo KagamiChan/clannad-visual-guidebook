@@ -37,7 +37,7 @@ private def savedArm (p : Program) (root : Path) (moves : Moves) (stop : State �
   if !throughStop && stop arm.path.state then return some (arm,visits)
   return none
 
-private def savedArms (p : Program) (corpus : Corpus) (root : Path) (stop : State → Bool)
+def savedArms (p : Program) (corpus : Corpus) (root : Path) (stop : State → Bool)
     (marker : Option Cursor) (exhaustive := true) (throughStop := false) : R (Array Arm) := do
   let mut arms := #[]
   let mut unique : Std.HashSet (List Action) := {}
@@ -64,35 +64,49 @@ private def savedLightArms (p : Program) (db : Corpus) (root : Path) : R (Array 
       (checkLightArm root a.path i).isOk) | throw "missing strategy arm in saved corpus"
     return arm.path
 
-def downstream (p : Program) (c : Catalog) (book : Array Guide.Section)
+structure Downstream where
+  groups : Std.HashSet (Nat × Nat) := {}
+  seen : Std.HashSet (Cursor × Nat) := {}
+  strategies : Std.HashMap Bool (Array Finding) := {}
+  second : Option Finding := none
+  partners : Std.HashMap String (Array Nat) := {}
+  deriving Inhabited
+
+def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.Section)
     (menuPages : Array Guide.Page) (idx : Tags) (initial : Corpus) (discoverArms : Bool)
-    (needMenus := true) (needLights := true) : IO (Corpus × Array Finding) := do
+    (needMenus needLights : Bool) (previous : Downstream := {}) : IO (Corpus × Downstream × Array Finding) := do
   let mut db := initial
-  let mut seen : Std.HashSet (Cursor × Nat) := {}
+  let mut cache := previous
+  let hidden := if needMenus then menuPages.flatMap (·.hiddenMenus) else #[]
+  let requiresScene := fun sc => hidden.any fun m => (sceneId m.scene).toOption == some sc
   let mut rows := #[]
   let replayArms : ArmReplay := if discoverArms then fun start stop marker => walkArms p start stop marker else fun root stop marker =>
-    savedArms p initial root stop marker
+    savedArms p initial root stop.matches marker
   let mut groups : Array ((Nat × Nat) × (Path → R (Array Arm))) := #[
     ((7500,1243),fun root => misaeArmsAt p root replayArms),((555,283),fun root => bookArmsAt p root replayArms)]
   for join in localJoins do
     groups := groups.push (join.position,fun path => do
       let next ← atLine p join.nextMenu.1 join.nextMenu.2
-      let arms ← replayArms path (·.cursor == some next) none
-      localAgreement p c join arms
+      let arms ← replayArms path (.cursors [next]) none
+      localAgreement p graph c join arms
       return arms)
   for ((sc,line),check) in groups do
-    unless needMenus do break
+    if cache.groups.contains (sc,line) || !requiresScene sc then continue
     let pos ← IO.ofExcept (atLine p sc line)
     for path in db.atSite pos do
       let .ok arms := check path | continue
       for arm in arms do
-        for opt in arm.decisions do seen := seen.insert opt
+        for opt in arm.decisions do cache := {cache with seen := cache.seen.insert opt}
         if discoverArms then db ← IO.ofExcept (db.add p idx arm.path)
+      cache := {cache with groups := cache.groups.insert (sc,line)}
       break
   let strategy ← IO.ofExcept (atLine p 6428 4542)
   let mut checkedStrategy := true
   for empty in [true,false] do
-    unless needLights || needMenus do break
+    unless needLights || requiresScene 6428 do break
+    if let some previous := cache.strategies[empty]? then
+      rows := rows ++ previous
+      continue
     let mut results := #[]
     for path in db.atSite strategy do
       let regs := path.state.regs
@@ -109,9 +123,17 @@ def downstream (p : Program) (c : Catalog) (book : Array Guide.Section)
       for i in [false,true] do
         results := results.push ⟨"hiddenOutcome",s!"6429/light/{!empty && i}/meeting/{i}" ++
           (if empty then "/empty" else ""),"EVIDENCE_GAP","no checked strategy fork with the required inventory",none⟩
+    else if results.all (·.status == "PASS") then
+      cache := {cache with strategies := cache.strategies.insert empty results}
     rows := rows ++ results
-  if checkedStrategy then seen := (seen.insert (strategy,0)).insert (strategy,1)
-  rows := rows.push (secondLightFinding p c book db)
+  if checkedStrategy && requiresScene 6428 then
+    cache := {cache with seen := (cache.seen.insert (strategy,0)).insert (strategy,1)}
+  if needLights then
+    let second := match cache.second with
+      | some row => row
+      | none => secondLightFinding p c book db
+    rows := rows.push second
+    if second.status == "PASS" then cache := {cache with second := some second}
   let menus := gameMenus p
   for page in menuPages do
     unless needMenus do break
@@ -119,26 +141,29 @@ def downstream (p : Program) (c : Catalog) (book : Array Guide.Section)
       let pos ← IO.ofExcept (atLine p (← IO.ofExcept (sceneId m.scene)) m.menuLine)
       for opt in m.choices do
         let key := s!"{m.scriptMenuId}/{opt.index}"
-        rows := rows.push (if seen.contains (pos,opt.index) then
+        rows := rows.push (if cache.seen.contains (pos,opt.index) then
           ⟨"hiddenMenu",key,"PASS","checked the downstream branches from a shared legal prefix",none⟩
           else ⟨"hiddenMenu",key,"EVIDENCE_GAP","no checked downstream comparison for this menu arm",none⟩)
     for m in page.menus do
       for v in m.variants.getD #[] do
         let sc ← IO.ofExcept (sceneId m.scene)
-        let mut proved := #[]
-        if let #[site] := menus.filter (fun x => x.cursor.scene == sc && exactOptions x.choices v.choices) then
-          for path in db.atSite site.cursor do
-            let .ok arms := partnerArmsAt p site v path replayArms | continue
-            for arm in arms do
-              if discoverArms then db ← IO.ofExcept (db.add p idx arm.path)
-              proved := proved.push arm.decisions.head!.2
-            break
+        let key := m.scriptMenuId ++ "/" ++ v.id
+        let mut proved := cache.partners[key]?.getD #[]
+        if proved.isEmpty then
+          if let #[site] := menus.filter (fun x => x.cursor.scene == sc && exactOptions x.choices v.choices) then
+            for path in db.atSite site.cursor do
+              let .ok arms := partnerArmsAt p site v path replayArms | continue
+              for arm in arms do
+                if discoverArms then db ← IO.ofExcept (db.add p idx arm.path)
+                proved := proved.push arm.decisions.head!.2
+              cache := {cache with partners := cache.partners.insert key proved}
+              break
         for opt in v.choices do
           let key := s!"{v.id}/{opt.index}"
           rows := rows.push (if proved.contains opt.index then
             ⟨"partner",key,"PASS","checked the final shot and route dispatch",none⟩
             else ⟨"partner",key,"EVIDENCE_GAP","no checked dispatch from this roster",none⟩)
-  return (db,rows)
+  return (db,cache,rows)
 
 def menuFindings (menus : Array GameMenu) (corpus : Corpus) : Array Finding := Id.run do
   let mut rows := #[]

@@ -11,9 +11,10 @@ def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (b
   let mut records := #[]
   let mut seen : Std.HashSet (Cursor × Nat) := {}
   let mut arms := (← misaeArms p) ++ (← bookArms p)
+  let graph := byPC.graph p
   for j in localJoins do
     let localRuns ← localArms p j
-    localAgreement p c j localRuns
+    localAgreement p graph c j localRuns
     arms := arms ++ localRuns
   for arm in arms do
     for opt in arm.decisions do seen := seen.insert opt

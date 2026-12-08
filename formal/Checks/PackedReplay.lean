@@ -113,7 +113,7 @@ def historyReplayTests : IO Unit := do
     "entering from the title clears the current-run fork"
   let start := ({} : Path)
   let some arm := (start.step p (.enter 0)).bind (·.step p (.choose 1)) | throw (IO.userError "unreachable arm")
-  let arms ← IO.ofExcept (walkArms p arm (·.cursor == some (pc 6)) (some (pc 2)))
+  let arms ← IO.ofExcept (walkArms p arm (.cursors [pc 6]) (some (pc 2)))
   expect (arms.size == 1 && arms[0]!.suffix == some ([5,4,3,2].map pc) &&
     expand arms[0]!.path.moves == [.enter 0,.choose 1] ++ List.replicate 5 .advance)
     "packed hidden arm must retain its marker, interior stop and each suffix PC"

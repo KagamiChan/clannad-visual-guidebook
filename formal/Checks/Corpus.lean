@@ -3,6 +3,47 @@ import Clannad.Verify.Discovery
 namespace Clannad.Checks
 open Verify Lean
 
+def checkPackedForks : IO Unit := do
+  let scene := Scene.mk 1 #[] (.branch 5 (.narration 5 0 0) (.flat #[⟨6,.returnmenu⟩]))
+  let p := Program.mk [scene] #[⟨1,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let some root := ({} : Solver.Path).step p (.enter 0) | throw (IO.userError "missing entry")
+  for fuel in [:8] do
+    let slow := (List.range fuel).foldl (fun path _ => (path.step p .advance).getD path) root
+    let fast := Solver.continueFork p root fuel
+    unless fast.state == slow.state && fast.moves == slow.moves do
+      throw (IO.userError "packed fork crossed its fuel boundary")
+  let #[arm] ← IO.ofExcept (walkArms p root (.cursors [⟨1,4⟩]) (some ⟨1,2⟩))
+    | throw (IO.userError "expected one ending arm")
+  unless arm.path.state.cursor == some ⟨1,4⟩ && arm.suffix == some [⟨1,3⟩,⟨1,2⟩] do
+    throw (IO.userError "packed arm crossed a stop or lost its interior ending marker")
+
+def checkCorpusMinimization : IO Unit := do
+  let menu := Op.menu ⟨.f,0⟩ #[⟨1,none⟩,⟨2,none⟩]
+  let scene := Scene.mk 1 #[] (.flat #[⟨1,menu⟩,⟨2,.returnmenu⟩])
+  let write := Scene.mk 2 #[] (.flat #[⟨1,.set ⟨.g,9⟩ (.lit 1)⟩])
+  let other := Scene.mk 3 #[] (.flat #[⟨1,menu⟩])
+  let p := Program.mk [scene,write,other] #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩,⟨3,3,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let some root := ({} : Solver.Path).step p (.enter 0) | throw (IO.userError "missing menu")
+  let short := fun i => Trace.mk .steamDefault #[(.enter 0,1),(.choose i,1)]
+  let arm := fun i => {(short i) with moves := (short i).moves.push (.advance,1)}
+  let writeOnly : Trace := ⟨.steamDefault,#[(.enter 1,1),(.advance,1)]⟩
+  let branchOnly : Trace := ⟨.steamDefault,#[(.enter 2,1),(.choose 1,1)]⟩
+  let joint := fun db => (savedArms p db root (·.cursor.isNone) none).isOk
+  let check := fun (db : Corpus) => pure (Report.mk #[
+    ⟨"hiddenMenu","two completed arms",if joint db then "PASS" else "EVIDENCE_GAP","",none⟩])
+  let index := fun (ts : Array Trace) => IO.ofExcept
+    (ts.foldlM (fun db t => db.indexTrace p {} t) ({} : Corpus))
+  for i in [0,1] do
+    if joint (← index #[arm i,short (1-i)]) then throw (IO.userError "accepted an incomplete arm")
+  let tapes := #[short 0,short 1,arm 0,arm 1,writeOnly,branchOnly]
+  let all ← index (tapes.push (arm 0))
+  let (localDb,_) ← all.minimize p {} check false
+  unless localDb.traces == tapes do throw (IO.userError "scoped update lost distinct out-of-scope evidence")
+  let (kept,report) ← all.minimize p {} check true
+  let (again,_) ← kept.minimize p {} check true
+  unless kept.traces == #[arm 0,arm 1,writeOnly,branchOnly] && report.count "PASS" == 1 &&
+      again.traces == kept.traces do throw (IO.userError "joint arms, unique features or fixed point lost")
+
 def checkTitleFrontier : IO Unit := do
   let flag : Slot := ⟨.g,1⟩
   let menu := Op.menu ⟨.f,0⟩ #[⟨1,none⟩]
@@ -55,5 +96,10 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
       f.kind == "missingSuccessor" && f.id == src ++ " → " ++ dst && f.status == "ERROR" && f.steps == some 310
     unless !(missingObserved p c #[ch] db).any isMissing && (missingObserved p c #[removed] db).any isMissing do
       throw (IO.userError "deleting the declared prologue choice did not expose the saved counterexample")
+    let redundant ← IO.ofExcept (db.indexTrace p idx ⟨.steamDefault,#[(.enter 0,1)]⟩)
+    let (kept,audit) ← redundant.minimize p idx (fun candidate =>
+      pure ⟨missingObserved p c #[removed] candidate⟩) true
+    unless kept.traces == #[tape] && audit.results.any isMissing do
+      throw (IO.userError "compaction lost the undeclared saved prologue successor")
 
 end Clannad.Checks

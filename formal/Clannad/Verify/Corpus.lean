@@ -46,6 +46,9 @@ def Tags.withSites (idx : Tags) (sites : CardTags) : Tags := Id.run do
   return {idx with sites, pcs := pcs.map fun _ xs => xs.qsort (· < ·)
                    ordered := sites.map fun _ xs => xs.qsort (fun a b => a.card.site.order < b.card.site.order)}
 
+def Tags.graph (idx : Tags) (p : Program) : Graph :=
+  buildGraph p (idx.sites.toList.map (fun (pc,_) => Observation.mk pc none none none 0)).toArray
+
 def Tags.freeRoom (idx : Tags) (pos : Cursor) (room : Nat) : Nat := Id.run do
   let xs := idx.pcs[pos.scene]?.getD #[]
   let mut lo := 0
@@ -343,6 +346,51 @@ def Corpus.write (db : Corpus) (file : System.FilePath) : IO Unit := do
     IO.FS.rename tmp file
   finally
     if ← tmp.pathExists then IO.FS.removeFile tmp
+
+private def evidenceKeys (report : Report) : Std.HashSet (String × String × String) :=
+  report.results.foldl (init := {}) fun keys row =>
+    if row.status == "PASS" || row.status == "ERROR" then keys.insert (row.kind,row.id,row.status)
+    else keys
+
+/-- Trial deletions run the same pure checker on all remaining tapes together.
+    In particular, coverage of either arm alone cannot substitute for a checked pair. -/
+def Corpus.minimize (initial : Corpus) (p : Program) (idx : Tags) (check : Corpus → IO Report)
+    (global : Bool) : IO (Corpus × Report) := do
+  let index := fun (ts : Array Trace) =>
+    IO.ofExcept (ts.foldlM (fun db t => db.indexTrace p idx t) ({} : Corpus))
+  let mut seen : Std.HashSet Trace := {}
+  let mut tapes := #[]
+  for tape in initial.traces do
+    unless seen.contains tape do
+      tapes := tapes.push tape
+      seen := seen.insert tape
+  let unique ← if tapes.size == initial.traces.size then pure initial else index tapes
+  let mut db : Corpus := unique
+  let mut report ← check db
+  unless global do return (db,report)
+  let mut owners : Std.HashMap TraceFeature Nat := {}
+  for fs in db.features do
+    for f in fs do owners := owners.insert f (owners[f]?.getD 0 + 1)
+  let mut evidence := evidenceKeys report
+  repeat
+    let mut changed := false
+    for offset in [:tapes.size] do
+      let i := tapes.size-1-offset
+      let fs := db.features[i]!
+      if fs.toList.any (fun f => owners[f]? == some 1) then continue
+      let rest := db.traces.eraseIdx! i
+      let candidate ← index rest
+      let next ← check candidate
+      let keys := evidenceKeys next
+      if evidence.toList.all keys.contains then
+        for f in fs do owners := owners.insert f (owners[f]!-1)
+        db := candidate
+        report := next
+        evidence := keys
+        changed := true
+    tapes := db.traces
+    unless changed do break
+  return (db,report)
 
 abbrev Proved := Std.HashMap (String × String) Nat
 

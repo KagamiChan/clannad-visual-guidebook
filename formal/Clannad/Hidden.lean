@@ -20,9 +20,25 @@ structure Arm where
   suffix : Option (List Cursor) := none
   deriving Inhabited
 
+inductive ArmStop where
+  | title
+  | cursors (sites : List Cursor)
+  | scenes (ids : List Nat)
+
+def ArmStop.matches (stop : ArmStop) (s : State) : Bool := match stop with
+  | .title => s.cursor.isNone
+  | .cursors sites => s.cursor.any sites.contains
+  | .scenes ids => s.cursor.any fun pos => ids.contains pos.scene
+
+def ArmStop.room (stop : ArmStop) (pos : Cursor) (count : Nat) : Nat :=
+  match stop with
+  | .cursors sites => sites.foldl (fun n site =>
+      if site.scene == pos.scene && pos.pc < site.pc then min n (site.pc-pos.pc) else n) count
+  | _ => count
+
 /-- Enumerate every story input until the next declared observation. A cap only
 signals a missing termination argument. An unfinished branch is never counted. -/
-def walkArms (p : Program) (start : Path) (stop : State → Bool)
+def walkArms (p : Program) (start : Path) (stop : ArmStop)
     (endingMarker : Option Cursor := none) : R (Array Arm) := do
   let mut pending : List Arm := [⟨start,[],none⟩]
   let mut done := #[]
@@ -31,22 +47,24 @@ def walkArms (p : Program) (start : Path) (stop : State → Bool)
     let arm := pending.head!
     pending := pending.tail!
     let s := arm.path.state
-    if stop s then
+    if stop.matches s then
       unless checkWitness p ⟨{names := s.names},expand arm.path.moves,s⟩ do throw "unreplayable hidden branch"
       done := done.push arm
       continue
     let some pos := s.cursor | throw "unexpected title before the downstream observation"
-    let room := min (p.narrationRoom pos) (500001-steps)
-    if room > 0 then
-      let mut n := 1
-      let mut trace := if some pos == endingMarker then some [pos] else arm.suffix.map (pos :: ·)
-      while n < room && !stop (s.afterNarrations pos n) do
-        let pc := PackedReplay.offset pos n
-        trace := if some pc == endingMarker then some [pc] else trace.map (pc :: ·)
-        n := n+1
-      pending := {arm with path := arm.path.afterNarrations pos n,suffix := trace} :: pending
-      steps := steps+n
+    let count := stop.room pos (p.narrationRoom pos)
+    if count > 0 then
+      steps := steps+count
       if steps > 500000 then throw "unfinished branch before the downstream observation"
+      let marker := endingMarker.filter fun m =>
+        m.scene == pos.scene && pos.pc ≤ m.pc && m.pc < pos.pc+count
+      let mut suffix := if marker.isSome then some [] else arm.suffix
+      if let some tail := suffix then
+        let first := (marker.getD pos).pc
+        suffix := some <| (List.range (pos.pc+count-first)).foldl
+          (fun xs i => {pos with pc := first+i} :: xs) tail
+      let path := ⟨s.afterNarrations pos count,push arm.path.moves .advance count⟩
+      pending := {arm with path,suffix} :: pending
       continue
     let some ins := p.fetch pos | throw "unexpected EOF in a hidden branch"
     let actions := match ins.op with
@@ -63,13 +81,13 @@ def walkArms (p : Program) (start : Path) (stop : State → Bool)
   if done.isEmpty then throw "no terminating branch"
   return done
 
-abbrev ArmReplay := Path → (State → Bool) → Option Cursor → R (Array Arm)
+abbrev ArmReplay := Path → ArmStop → Option Cursor → R (Array Arm)
 
 def misaeArmsAt (p : Program) (root : Path) (arms : ArmReplay := fun start stop marker => walkArms p start stop marker) : R (Array Arm) := do
   let tailStart ← atLine p 7500 4289
   let badReturn ← atLine p 7500 4351
   let success ← atLine p 7500 7985
-  let runs ← arms root (·.cursor.isNone) (some tailStart)
+  let runs ← arms root .title (some tailStart)
   let mut bad := none
   let mut words : Std.HashSet (List Nat) := {}
   for arm in runs do
@@ -94,7 +112,7 @@ def misaeArms (p : Program) : R (Array Arm) := do
 def bookArmsAt (p : Program) (root : Path) (arms : ArmReplay := fun start stop marker => walkArms p start stop marker) : R (Array Arm) := do
   let retry ← atLine p 555 20
   let some caller := root.state.stack.head? | throw "gamebook has no return continuation"
-  let runs ← arms root (fun s => s.cursor == some retry || s.cursor == some caller) none
+  let runs ← arms root (.cursors [retry,caller]) none
   for arm in runs do
     match arm.decisions.map Prod.snd with
     | [0] => unless arm.path.state.cursor == some retry && arm.path.state.stack == root.state.stack do throw "retry did not restart the book"
@@ -120,13 +138,12 @@ def localJoins : List HiddenJoin := [
 def localArms (p : Program) (j : HiddenJoin) : R (Array Arm) := do
   let start ← menuCheckpoint p j.position.1 j.position.2 j.via
   let next ← atLine p j.nextMenu.1 j.nextMenu.2
-  walkArms p start (fun s => s.cursor == some next)
+  walkArms p start (.cursors [next])
 
-def localAgreement (p : Program) (c : Catalog) (j : HiddenJoin) (arms : Array Arm) : R Unit := do
+def localAgreement (p : Program) (graph : Graph) (c : Catalog) (j : HiddenJoin) (arms : Array Arm) : R Unit := do
   let some first := arms[0]? | throw "missing local comparison"
   let merged := first.path.state
   let goals := c.goals.toList.flatMap (fun (_,os) => os.toList)
-  let graph := buildGraph p goals.toArray
   let mut obs : ReadFlow.Observers := {}
   for o in goals do
     let exprs := (o.branch.toList ++ o.scope.toList).map Prod.fst
@@ -145,7 +162,7 @@ def localAgreement (p : Program) (c : Catalog) (j : HiddenJoin) (arms : Array Ar
         done := (k,x,y)::done
 
 def partnerArmsAt (p : Program) (site : GameMenu) (variant : Guide.Variant) (root : Path) (arms : ArmReplay := fun start stop marker => walkArms p start stop marker) : R (Array Arm) := do
-  let runs ← arms root (fun s => s.cursor.any (fun c => [6445,6501].contains c.scene)) none
+  let runs ← arms root (.scenes [6445,6501]) none
   unless runs.size == 2 do throw s!"{variant.id}: expected two shot outcomes"
   for arm in runs do
     let [(pos,i)] := arm.decisions | throw s!"{variant.id}: unexpected shot sequence"

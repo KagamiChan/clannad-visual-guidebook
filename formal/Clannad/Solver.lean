@@ -313,13 +313,14 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
 at narration compressed out of the target slice. The bound counts queue entries. -/
 structure TitleFrontier where
   queue : Array (Nat × Path) := #[]
+  head : Nat := 0
   roots : Std.HashSet (NameMode × Moves) := {}
   remaining : Array Nat := #[]
   seen : Std.HashSet (Nat × Option Cursor × List Cursor × Store × Bool × NameMode) := {}
   limited : Bool := false
   deriving Inhabited
 
-def TitleFrontier.pending (f : TitleFrontier) : Bool := !f.queue.isEmpty
+def TitleFrontier.pending (f : TitleFrontier) : Bool := f.head < f.queue.size
 
 /-- Give each distinct reachable prefix the original bounded search. A batch
 boundary suspends the frontier and never discards its unprocessed successors. -/
@@ -337,8 +338,8 @@ def TitleFrontier.advance (f : TitleFrontier) (p : Program) (starts : Array Path
   let mut seen := f.seen
   let mut limited := f.limited
   let mut titles := #[]
-  let mut head := 0
-  while head < queue.size && head < budget do
+  let mut head := f.head
+  while head < queue.size && head-f.head < budget do
     let (root,path) := queue[head]!
     head := head+1
     let left := remaining[root]!
@@ -358,7 +359,10 @@ def TitleFrontier.advance (f : TitleFrontier) (p : Program) (starts : Array Path
         | _ => [.advance]
     for a in actions do
       if let some next := path.step p a then queue := queue.push (root,next)
-  return (⟨queue.extract head queue.size,roots,remaining,seen,limited⟩,titles)
+  if 2*head ≥ queue.size then
+    queue := queue.extract head queue.size
+    head := 0
+  return (⟨queue,head,roots,remaining,seen,limited⟩,titles)
 
 def titlePrefixes (p : Program) (starts : Array Path) (budget : Nat) : Array Path × Bool :=
   let (f,titles) := ({} : TitleFrontier).advance p starts budget

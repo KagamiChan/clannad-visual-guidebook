@@ -74,7 +74,8 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
     (outcomes : Array PersistentClaim) (menus : Array GameMenu) (scope : VerifyOptions) : Array Task := Id.run do
   let mut work : Array Task := #[]
   for (empty,o) in strategyInventories p do
-    unless scope.includes .menus || scope.includes .persistent do break
+    unless (scope.includes .menus && menus.any (·.cursor == o.cursor)) ||
+        (scope.includes .persistent && scope.sectionId.all (· == "nagisa/51")) do break
     work := work.push ⟨("strategyInventory",toString empty),[[o]],
       fun db => (db.atSite o.cursor).any (fun path => o.matches path.state (.choose 0)),
       (fun cert => checkCertificate p [o] cert),true,{},none⟩
@@ -84,7 +85,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       let o : Observation := ⟨m.cursor,some (.choose i),none,none,0⟩
       work := work.push ⟨("menuOption",s!"{scriptKey m.cursor.scene m.line}/{i}"),[[o]],
         fun db => db.seenChoices.contains (m.cursor,i),(fun cert => checkCertificate p [o] cert),true,{},none⟩
-  if scope.includes .persistent then
+  if scope.includes .persistent && scope.sectionId.all (· == "nagisa/51") then
    if let .ok goals := spendSequence p then
     work := work.push ⟨("hiddenOutcome","6729/light/true/meeting/true"),[goals],
       fun db => (secondLightFinding p c book db).status != "EVIDENCE_GAP",
@@ -99,6 +100,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       fun db => (persistentEvidence p c db claim).isOk,
       fun cert => claim.bindings.any (fun b => checkPersistent p c b cert),true,Std.HashSet.ofList histories,none⟩
   for ch in book do
+    if !scope.sectionId.all (· == ch.sectionId) then continue
     let standard := sectionIndex c ch
     let histories := Std.HashSet.ofList <| ch.nodes.toList.flatMap fun n =>
       ((referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten).toList.map (·.cursor)
@@ -264,6 +266,7 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
   let mut pointOffset := 0
   let mut titleOffset := 0
   let mut frontier : TitleFrontier := {}
+  let mut checkedSize : Option Nat := none
   let mut round := 0
   while !pending.isEmpty do
     round := round+1
@@ -282,11 +285,13 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
     frontier := nextFrontier
     let roots := titles ++ evolved
     if roots.isEmpty && points.isEmpty && frontier.pending then continue
+    let changed := checkedSize != some db.traces.size
+    checkedSize := some db.traces.size
     let mut workers := #[]
     for entry in pending do
       if d.proved.contains entry.task.key then continue
       workers := workers.push (← IO.asTask do
-        if entry.task.covered db then return none
+        if changed && entry.task.covered db then return none
         return some (solvePending p graph ret entry points roots))
     let mut retry := #[]
     let mut added := false
@@ -331,10 +336,7 @@ private structure InputRun where
   loaded : Bool := false
   deriving Inhabited
 
-private structure InputCoverage where
-  branches : Std.HashSet (Nat × Nat) := {}
-  successors : Std.HashSet (String × String) := {}
-  deriving Inhabited
+private abbrev InputCoverage := Std.HashSet TraceFeature
 
 private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRun)
     (coverage : InputCoverage) (forks : Bool) (firstUnrecorded := false) (stopBefore : Option Observation := none) :
@@ -373,18 +375,20 @@ private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRu
       | _,.choose i => some i
       | _,.answer b => some (if b then 1 else 0)
       | _,_ => none
-    if let some f := feature then
-      unless seen.branches.contains (id,f) do
-        seen := {seen with branches := seen.branches.insert (id,f)}
+    if let some f := feature then seen := seen.insert (.branch n.pos f)
+    let mut mapped := false
     if let some cards := idx.ordered[n.pos]? then
       for tag in cards do
-        if tag.badge || !tag.card.matches path.state action cur.memory then continue
+        unless tag.card.matches path.state action cur.memory do continue
+        mapped := true
+        if tag.badge then continue
         let src := cur.previous[tag.sectionId]?.getD ""
-        let edge := (src,tag.card.id)
-        unless seen.successors.contains edge do
-          seen := {seen with successors := seen.successors.insert edge}
+        seen := seen.insert (.successor src tag.card.id)
         cur := {cur with previous := cur.previous.insert tag.sectionId tag.card.id}
     let some next := execute p path.state n.pos n.ins.op action | break
+    if let .set slot _ := n.ins.op then
+      if !mapped && slot.bank == .g && path.state.regs.read slot != next.regs.read slot then
+        seen := seen.insert (.unmappedWrite n.pos slot (path.state.regs.read slot) (next.regs.read slot))
     cur := {cur with
       path := ⟨next,push path.moves action⟩
       memory := idx.record p cur.memory path.state action}
@@ -401,10 +405,16 @@ private def savedValues (p : Program) (endPos : Cursor) (regs : Store) : Store :
 
 /-- Preserve the reachable prefix and saved menu history at each entry. Blank
 title replays are additional candidates. Deduplicate only identical histories and inputs. -/
-private def inputRuns (p : Program) (db : Corpus) : Array InputRun := Id.run do
-  let mut runs := #[]
-  let mut unique : Std.HashSet (Moves × List (Cursor × Action) × Option Store × Bool) := {}
-  for trace in db.traces do
+private structure Profiles where
+  runs : Array InputRun := #[]
+  seen : Std.HashSet (NameMode × Moves × List (Cursor × Action) × Option Store × Bool) := {}
+  deriving Inhabited
+
+private def inputRuns (p : Program) (idx : Tags) (traces : Array Trace)
+    (previous : Profiles := {}) : Profiles := Id.run do
+  let mut runs := previous.runs
+  let mut unique := previous.seen
+  for trace in traces do
     let mut path : Path := {state := {names := trace.names}}
     let mut mem : Choices := {}
     let mut starts : Array InputPrefix := #[]
@@ -415,9 +425,15 @@ private def inputRuns (p : Program) (db : Corpus) : Array InputRun := Id.run do
     let size := trace.moves.foldl (fun n r => n+r.2) 0
     let mut i := 0
     for (a,count) in trace.moves do
-      for _ in [:count] do
-        let some next := path.step p a | break
-        mem := recordChoice p mem path.state a
+      let mut remaining := count
+      while remaining > 0 do
+        let room := if a == .advance then (path.state.cursor.map (p.narrationRoom ·)).getD 0 else 0
+        let n := min remaining room
+        let next : Path ← if n > 0 then pure ⟨path.state.afterNarrations path.state.cursor.get! n,push path.moves a n⟩
+          else
+            let some next := path.step p a | break
+            pure next
+        mem := idx.record p mem path.state a
         if a matches .enter _ then
           starts := #[⟨next,{},mem,{}⟩]
           if !path.moves.isEmpty then
@@ -435,14 +451,16 @@ private def inputRuns (p : Program) (db : Corpus) : Array InputRun := Id.run do
             tape := tape.insert pc ((tape[pc]?.getD #[]).push a)
             key := (pc,a)::key
         path := next
-        if path.state.cursor.isNone || i+1 == size then
+        let steps := max 1 n
+        remaining := remaining-steps
+        i := i+steps
+        if path.state.cursor.isNone || i == size then
           for start in starts do
-            unless unique.contains (start.path.moves,key,saved,loaded) do
-              unique := unique.insert (start.path.moves,key,saved,loaded)
+            unless unique.contains (trace.names,start.path.moves,key,saved,loaded) do
+              unique := unique.insert (trace.names,start.path.moves,key,saved,loaded)
               runs := runs.push ⟨start,tape,saved,loaded⟩
           starts := #[]
-        i := i+1
-  return runs
+  return ⟨runs,unique⟩
 
 set_option compiler.extract_closed false in
 /-- The same cafeteria and combo inputs reach both outcomes of the real
@@ -463,11 +481,11 @@ private def inventoryProfileTest (sections : Array Guide.Section) (pages : Array
   for title in [({} : Path),clear] do
     let some start := title.step p (.enter 0) | throw (IO.userError "new game unavailable")
     sample ← IO.ofExcept (sample.add p idx start)
-  let entries := (inputRuns p sample).filter (·.tape.isEmpty)
+  let entries := (inputRuns p idx sample.traces).runs.filter (·.tape.isEmpty)
   unless entries.size == 2 do throw (IO.userError "profile extraction lost a reachable title inventory")
   let src := "p30_box_19_0"
   let dests := #["p30_box_20_1","p30_box_20_0"]
-  for run in inputRuns p seed do
+  for run in (inputRuns p idx seed.traces).runs do
     if !run.tape.contains lunch then continue
     let tape := run.tape.insert lunch #[.choose 1]
     let mut steps := #[0,0]
@@ -496,7 +514,8 @@ private def savedProfileTest : IO Unit := do
     db ← IO.ofExcept (db.add p {} last)
   let graph := buildGraph p #[]
   let mut restored := #[]
-  for run in inputRuns p db do
+  let idx : Tags := {historySites := Std.HashSet.ofList [⟨6514,0⟩]}
+  for run in (inputRuns p idx db.traces).runs do
     if run.start.path.state.cursor != some ⟨6800,0⟩ then continue
     let (stop,_,_) := scanInputs p graph {} run {} false
     if let some ((_,i)::_) := stop.memory.loaded then restored := restored.push i
@@ -508,14 +527,14 @@ def worklistHistoryTest (sections : Array Guide.Section) (pages : Array Guide.Pa
   savedProfileTest
   inventoryProfileTest sections pages
 
-private def expandRuns (p : Program) (idx ordered : Tags) (graph : Graph)
+private def expandRuns (p : Program) (idx : Tags) (graph : Graph)
     (initial : Corpus) (runs : Array InputRun) (done_ : Corpus → Bool) : IO Corpus := do
   let mut queue := runs.map fun run => (run,run.start)
-  let mut coverage : InputCoverage := {}
+  let mut coverage : InputCoverage := initial.features.foldl (fun fs tape => tape.fold (·.insert ·) fs) {}
   let mut db := initial
   for run in runs do
-    let (stop,next,_) := scanInputs p graph ordered run coverage false
-    if next.successors.size > coverage.successors.size || next.branches.size > coverage.branches.size then
+    let (stop,next,_) := scanInputs p graph idx run coverage false
+    if next.size > coverage.size then
       db ← IO.ofExcept (db.add p idx stop.path)
       if done_ db then return db
       coverage := next
@@ -523,17 +542,17 @@ private def expandRuns (p : Program) (idx ordered : Tags) (graph : Graph)
   while head < queue.size do
     let (run,entry) := queue[head]!
     head := head+1
-    let (_,_,forks) := scanInputs p graph ordered run coverage true
+    let (_,_,forks) := scanInputs p graph idx run coverage true
     for fork in forks do
       -- Changing an input can expose a decision absent from the original run.
       -- Try its legal arms before discarding an otherwise familiar continuation.
-      let (stop,next,unrecorded) := scanInputs p graph ordered fork coverage false true
-      let productive := next.successors.size > coverage.successors.size || next.branches.size > coverage.branches.size
+      let (stop,next,unrecorded) := scanInputs p graph idx fork coverage false true
+      let productive := next.size > coverage.size
       let candidates := if productive then #[fork] else unrecorded
       for candidate in candidates do
         let (endPath,seen,_) := if productive then (stop,next,#[]) else
-          scanInputs p graph ordered candidate coverage false
-        if seen.successors.size > coverage.successors.size || seen.branches.size > coverage.branches.size then
+          scanInputs p graph idx candidate coverage false
+        if seen.size > coverage.size then
           db ← IO.ofExcept (db.add p idx endPath.path)
           if done_ db then return db
           let tape := endPath.played.fold (fun tape pos used =>
@@ -549,12 +568,10 @@ private def expandRuns (p : Program) (idx ordered : Tags) (graph : Graph)
 
 /-- Expand downstream decisions on existing legal input profiles. A changed
     guard or successor can expose another useful fork on the same continuation. -/
-def expandInputs (p : Program) (idx : Tags) (initial : Corpus)
+private def expandInputs (p : Program) (idx : Tags) (graph : Graph) (initial : Corpus) (profiles : Profiles)
     (done_ : Corpus → Bool := fun _ => false) : IO Corpus := do
-  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
-  let ordered := idx
-  let runs := (inputRuns p initial).qsort (fun a b => a.start.path.moves.length < b.start.path.moves.length)
-  return ← expandRuns p idx ordered graph initial runs done_
+  let runs := profiles.runs.qsort (fun a b => a.start.path.moves.length < b.start.path.moves.length)
+  return ← expandRuns p idx graph initial runs done_
 
 /-- Replay a donor entry's external choices from a different reachable title.
 The title history includes its original save and every promotion. -/
@@ -594,11 +611,8 @@ private def titleCounters (tests : Array Expr) : Array (Slot × Int) := Id.run d
 /-- Reuse input profiles at observed guarded menus, then compose actual save
 producers and consumers. Choose the longest observed consumer tape to retain
 downstream decisions while the ordinary fork worklist explores its alternatives. -/
-def crossEntryInputs (p : Program) (idx : Tags) (initial : Corpus)
-    (atMenus : Array Observation) : IO Corpus := do
-  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
-  let ordered := idx
-  let profiles := inputRuns p initial
+private def crossEntryInputs (p : Program) (idx : Tags) (graph : Graph) (initial : Corpus)
+    (profiles : Array InputRun) (atMenus : Array Observation) : IO Corpus := do
   let mut db := initial
   for goal in atMenus do
     let action := goal.action.getD .advance
@@ -609,7 +623,7 @@ def crossEntryInputs (p : Program) (idx : Tags) (initial : Corpus)
       for donor in profiles do
         unless donor.tape.contains goal.cursor do continue
         let some run := fromTitle p title donor | continue
-        let (stop,_,_) := scanInputs p graph ordered run {} false false (some goal)
+        let (stop,_,_) := scanInputs p graph idx run {} false false (some goal)
         unless goal.matches stop.path.state action do continue
         let some next := stop.path.step p action | continue
         db ← IO.ofExcept (db.add p idx next)
@@ -631,7 +645,7 @@ def crossEntryInputs (p : Program) (idx : Tags) (initial : Corpus)
       let some archive := donor.saved | continue
       if archives.contains archive then continue
       let some run := fromTitle p base donor | continue
-      let (endSchool,_,_) := scanInputs p graph ordered run {} false
+      let (endSchool,_,_) := scanInputs p graph idx run {} false
       unless endSchool.path.state.cursor.isNone && archive.all (fun (r,v) => endSchool.path.state.regs.read r == v) do continue
       let some story := fromTitle p endSchool.path consumer | continue
       archives := archives.insert archive
@@ -657,7 +671,7 @@ def crossEntryInputs (p : Program) (idx : Tags) (initial : Corpus)
       if first then fresh := starts ++ fresh
       first := false
       if fresh.isEmpty then break
-      db ← expandRuns p idx ordered graph db fresh (fun _ => false)
+      db ← expandRuns p idx graph db fresh (fun _ => false)
   return db
 
 /-- Forward intraprocedural reachability is used only to rank search seeds.
@@ -719,9 +733,8 @@ private def bridgeGuard (p : Program) (graph : Graph) (db : Corpus) (donor : Pat
 
 /-- Search unseen physical menus from covered tests in the same scene. Each
 accepted splice executes the real inputs again from its own reachable prefix. -/
-def bridgeMenus (p : Program) (idx : Tags) (initial : Corpus) : IO Corpus := do
+def bridgeMenus (p : Program) (graph : Graph) (idx : Tags) (initial : Corpus) : IO Corpus := do
   let mut db := initial
-  let graph := buildGraph p #[]
   for m in gameMenus p do
     if db.seenChoices.contains (m.cursor,0) then continue
     let goal : Observation := ⟨m.cursor,some (.choose 0),none,none,0⟩
@@ -756,10 +769,12 @@ private def forkMenus (p : Program) (idx : Tags) (initial : Corpus) : IO Corpus 
   return db
 
 /-- All book-level input discovery starts from the distributed reachable seeds. -/
-def inputCorpus (p : Program) (index : Tags) : IO Corpus := do
-  let explored ← expandInputs p index (← seedCorpus p index)
-  let composed ← crossEntryInputs p index explored ((strategyInventories p).map (·.2))
-  forkMenus p index (← bridgeMenus p index composed)
+def inputCorpus (p : Program) (index : Tags) (graph : Graph) (initial : Corpus) : IO Corpus := do
+  let profiles := inputRuns p index initial.traces
+  let explored ← expandInputs p index graph initial profiles
+  let profiles := inputRuns p index (explored.traces.extract initial.traces.size explored.traces.size) profiles
+  let composed ← crossEntryInputs p index graph explored profiles.runs ((strategyInventories p).map (·.2))
+  forkMenus p index (← bridgeMenus p graph index composed)
 
 def query (ids : List String) (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections pages)
@@ -783,10 +798,10 @@ def query (ids : List String) (sections : Array Guide.Section) (pages : Array Gu
   let task : Task := ⟨key,plans,fun _ => false,accepts,false,Std.HashSet.ofList sites,none⟩
   let showResult := fun (steps : Nat) => IO.println s!"{key.2}: {steps} checked steps from the title"
   if let some steps := existing corpus then return ← showResult steps
-  let graph := buildGraph program ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+  let graph := idx.graph program
   let fast ← discover program graph #[task] idx corpus
   if let some steps := fast.proved[key]? then return ← showResult steps
-  let expanded ← expandInputs program idx corpus (fun db => (existing db).isSome)
+  let expanded ← expandInputs program idx graph corpus (inputRuns program idx corpus.traces) (fun db => (existing db).isSome)
   if let some steps := existing expanded then return ← showResult steps
   let finalSearch ← discover program graph #[task] idx expanded
   if let some steps := finalSearch.proved[key]? then return ← showResult steps

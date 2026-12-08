@@ -10,7 +10,7 @@ def worklistCoverageTest (sections : Array Guide.Section) (pages : Array Guide.P
   let p := program
   let c ← IO.ofExcept (catalog p sections pages)
   let idx := watchLight p (tags p sections c)
-  let db ← inputCorpus p idx
+  let db ← inputCorpus p idx (idx.graph p) (← seedCorpus p idx)
   let claims ← IO.ofExcept (persistentClaims p sections c)
   for key in ["7100:4934/G0","7200:2371/G0"] do
     let some claim := claims.find? (·.key == key) | throw (IO.userError s!"missing award {key}")

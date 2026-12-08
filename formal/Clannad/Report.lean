@@ -23,7 +23,7 @@ private def scopedMenus (p : Program) (pages : Array Guide.Page) (localOnly : Bo
     for menu in page.hiddenMenus do keys := keys.insert menu.scriptMenuId
   return physical.filter fun m => keys.contains (scriptKey m.cursor.scene m.line)
 
-private def checkDomains (p : Program) (c : Catalog) (book chapters : Array Guide.Section)
+private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapters : Array Guide.Section)
     (pages : Array Guide.Page) (menus : Array GameMenu) (claims : Array PersistentClaim)
     (idx : Tags) (d : Discovery) (opts : VerifyOptions) : IO Report := do
   let mut jobs := #[]
@@ -35,15 +35,20 @@ private def checkDomains (p : Program) (c : Catalog) (book chapters : Array Guid
   if opts.includes .history then
     jobs := jobs.push (← IO.asTask do return historyFindings p c chapters d.db d.proved)
   let lights := opts.sectionId.all (· == "nagisa/51")
+  let arms ← IO.asTask do
+    unless opts.includes .menus || (lights && opts.includes .persistent) do return #[]
+    let (_,_,rows) ← downstream p graph c book pages idx d.db false (opts.includes .menus)
+      (lights && opts.includes .persistent)
+    return rows
   if opts.includes .persistent then
     jobs := jobs.push (← IO.asTask do
       let rows := persistentFindings p c claims d.db d.proved
       unless lights do return rows
-      let (_,hidden) ← downstream p c book #[] idx d.db false false true
+      let hidden ← IO.ofExcept arms.get
       return rows ++ hidden.filter (·.kind == "hiddenOutcome"))
   if opts.includes .menus then
     jobs := jobs.push (← IO.asTask do
-      let (_,hidden) ← downstream p c book pages idx d.db false true false
+      let hidden ← IO.ofExcept arms.get
       return menuFindings menus d.db ++ hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
     jobs := jobs.push (← IO.asTask do return jumpFindings p c book chapters d.db d.proved)
@@ -67,8 +72,9 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
     | .ok claims => pure (claims.filter fun claim => opts.sectionId.isNone || !claim.bindings.isEmpty)
     | .error msg => return ⟨#[⟨"persistentOutcome","guide-mappings","ERROR",msg,none⟩]⟩
   let idx := watchLight p (tags p book c)
-  let tasks := workItems p chapters c claims menus opts
-  let check := checkDomains p c book chapters pages menus claims idx
+  let tasks := workItems p book c claims menus opts
+  let graph := idx.graph p
+  let check := checkDomains p graph c book chapters pages menus claims idx
   match opts.mode with
   | .read file =>
     let db ← Corpus.read p idx file
@@ -77,19 +83,22 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
     if let some dir := file.parent then IO.FS.createDirAll dir
     IO.FS.withFile (file.toString ++ ".lock") .append fun lock => do
       lock.lock
-      let db ← if ← file.pathExists then Corpus.read p idx file
-        else if opts.only.isNone && opts.sectionId.isNone then inputCorpus p idx
-        else pure {}
-      let expand := fun (db : Corpus) => do
-        if opts.includes .persistent || opts.includes .menus then
-          let (next,_) ← downstream p c book pages idx db true (opts.includes .menus) (opts.includes .persistent)
-          return next
-        return db
-      let initial ← expand db
-      let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+      let saved ← if ← file.pathExists then Corpus.read p idx file else pure {}
+      let global := opts.only.isNone && opts.sectionId.isNone
+      let db ← if global then do
+        let start ← if saved.traces.isEmpty then seedCorpus p idx else pure saved
+        inputCorpus p idx graph start
+        else pure saved
+      let lights := opts.includes .persistent && opts.sectionId.all (· == "nagisa/51")
+      let expand := fun (db : Corpus) (cache : Downstream) => do
+        unless opts.includes .menus || lights do return (db,cache)
+        let (next,cache,_) ← downstream p graph c book pages idx db true (opts.includes .menus) lights cache
+        return (next,cache)
+      let (initial,cache) ← expand db {}
       let d ← discover p graph tasks idx initial (replayProofs p tasks initial)
-      let db ← expand d.db
-      let report ← check {d with db} opts
+      let (db,_) ← if d.db.traces.size == initial.traces.size then pure (d.db,cache) else expand d.db cache
+      let (db,report) ← db.minimize p idx (fun candidate =>
+        check ⟨candidate,replayProofs p tasks candidate,d.limits⟩ opts) global
       db.write file
       return report
 
@@ -100,7 +109,14 @@ def writeReport (file : System.FilePath) (r : Report) : IO Unit := do
 def verifyAll (opts : VerifyOptions)
     (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   let report ← verifyBook sections pages opts
-  if let some name := opts.output then writeReport name report
+  if let some name := opts.output then
+    let file := match opts.mode with | .read f | .update f => f
+    if ← (System.FilePath.mk name).pathExists then
+      let output ← IO.FS.realPath name
+      let corpus ← IO.FS.realPath file
+      if output == corpus || (System.Platform.isWindows && output.toString.toLower == corpus.toString.toLower) then
+        throw (IO.userError "choose distinct files for the witness corpus and the JSON report")
+    writeReport name report
   let errors := report.count "ERROR"
   let warnings := report.count "WARN"
   let gaps := report.count "EVIDENCE_GAP"

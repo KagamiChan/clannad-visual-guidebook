@@ -213,6 +213,8 @@ private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Pag
 def main : IO Unit := do
   guideReloadTest
   let (sections, pages) ← loadGuide "../data"
+  Checks.checkPackedForks
+  Checks.checkCorpusMinimization
   Checks.checkSavedSuccessor program sections pages
   Checks.checkTitleFrontier
   let (occurrences, physical) ← IO.ofExcept do
