@@ -330,7 +330,8 @@
       "choiceRef": {
         "sectionId": "public/18",
         "nodeId": "p20_box_7_2"
-      }
+      },
+      "includesSkipped": true
     },
     {
       "id": "p21_box_7_0",
@@ -2468,12 +2469,6 @@
       "from": "p22_box_19_0",
       "to": "p21_box_11_0",
       "source": "direct"
-    },
-    {
-      "id": "p21_box_5_0-p21_box_11_0",
-      "source": "direct",
-      "from": "p21_box_5_0",
-      "to": "p21_box_11_0"
     }
   ],
   "subgraphs": [
