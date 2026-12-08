@@ -6,6 +6,9 @@ import Checks.SearchState
 namespace Clannad.Verify
 open Solver Generated
 
+private def unowned (lookup : Cursor → Array Path) : Cursor → Array (Path × Option Nat) :=
+  fun cursor => (lookup cursor).map fun path => (path,none)
+
 /-- The event reference names the ending after a first-clear light. A later
 repeat completion cannot finish an interrupted first-clear certificate. -/
 private def awardEndingTest : IO Unit := do
@@ -32,7 +35,7 @@ private def awardEndingTest : IO Unit := do
     for moves in [[.enter 1,.advance],history ++ [.enter 1,.advance]] do
       let some state := replay p {} moves | throw "illegal fixture history"
       db ← db.add p idx ⟨state,moves.foldl (fun acc a => push acc a) []⟩
-    conditionEvidence p c book question ⟨ch.sectionId,ending.id⟩ {} db.atSite false
+    conditionEvidence p c book question ⟨ch.sectionId,ending.id⟩ {} (unowned db.atSite) false
   let win := [.enter 0] ++ List.replicate 6 .advance
   let interrupted := [.enter 0] ++ List.replicate 4 .advance ++ [.interrupt,.enter 0,.advance,.advance,.advance]
   let some repeatTitle := replay p {} interrupted | throw (IO.userError "illegal interrupted-clear fixture")

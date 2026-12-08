@@ -51,34 +51,35 @@ def checksActivity (p : Program) (c : Catalog) (main : Guide.Section) (master ba
     checksActivityFrom p c main master badge detail dst cert s m
 
 def eventReturn (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
-    (detail : Guide.Node) (j : Guide.Jump) : R Nat := do
+    (detail : Guide.Node) (j : Guide.Jump) : R Evidence := do
   let badge ← pairedEntry c detail j
   let some main := book.find? (·.sectionId == j.target.sectionId) | throw "missing main section"
   for (dst,hit) in db.activities[j.target.nodeId]?.getD #[] do
     let (cert,start) ← traceInterval p db hit false
     if checksActivityFrom p c main j.target.nodeId badge.id detail.id dst cert start.state start.choices then
-      return hit.stop
+      return ⟨hit.stop,[hit.trace]⟩
   throw "missing same-activity entry, detail and main successor"
 
 def jumpClaim (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
-    (ch : Guide.Section) (n : Guide.Node) (j : Guide.Jump) : R Nat := do
+    (ch : Guide.Section) (n : Guide.Node) (j : Guide.Jump) : R Evidence := do
   checkRefSection c j.target
   let dst := c.nodes[j.target.nodeId]!
   unless j.toAnchor.all dst.anchors.contains && j.toPage.all (· == dst.page) do
     throw "jump does not name an anchor on its destination"
   if (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isSome then return ← eventReturn p c book db n j
   if j.kind == "retry" then
-    let cert ← edgeFromTrace p c ch db n.id dst.id
-    return cert.history.length+cert.actions.length
-  let some hit := db.jumps[(n.id,dst.id)]? | throw "unobserved jump"
-  let cert ← extract db p hit
-  unless checkEndpoints p c n.id dst.id cert do throw "jump interval failed replay"
-  return hit.stop
+    let (cert,hit) ← edgeFromTrace p c ch db n.id dst.id
+    return ⟨cert.history.length+cert.actions.length,[hit.trace]⟩
+  let hits := db.jumps[(n.id,dst.id)]?.getD #[]
+  for hit in hits do
+    let cert ← extract db p hit
+    if checkEndpoints p c n.id dst.id cert then return ⟨hit.stop,[hit.trace]⟩
+  throw "unobserved jump"
 
 def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String)
     (ref : Guide.Ref) : Finding :=
   match liveOptions p c ref with
-  | .error why => ⟨"comment.choiceRef",key,"ERROR",why,none⟩
+  | .error why => finding "comment.choiceRef" key "ERROR" why none
   | .ok opts => result "comment.choiceRef" key (do
       let some h := db.optionCards[ref.nodeId]? | throw "no checked visit to the referenced option"
       let cert ← extract db p h
@@ -87,6 +88,7 @@ def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String
       unless goals.any (fun o => checkCertificate p [o] cert) && checkEndpoints p c ref.nodeId ref.nodeId cert do
         throw "referenced option failed replay in its guide context"
       return h.stop) s!"checked the physical option named by {ref.nodeId}"
+      ((db.optionCards[ref.nodeId]?.map fun h => [h.trace]).getD [])
 
 def jumpFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (ch : Guide.Section) (corpus : Corpus)
     (proved : Proved) : Array Finding := Id.run do
@@ -94,8 +96,8 @@ def jumpFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (ch : 
   for n in ch.nodes do
     for j in n.jumps do
       let key := n.id ++ " → " ++ j.target.nodeId
-      rows := rows.push (result "jump" key (do
-        if let some steps := proved[("jump",key)]? then return steps
+      rows := rows.push (resultEvidence "jump" key (do
+        if let some hit := proved[("jump",key)]? then return ⟨hit.stop,[hit.trace]⟩
         unless c.goals.contains n.id do throw s!"missing jump source {n.id}"
         unless c.goals.contains j.target.nodeId do throw s!"missing jump target {j.target.nodeId}"
         jumpClaim p c book corpus ch n j))

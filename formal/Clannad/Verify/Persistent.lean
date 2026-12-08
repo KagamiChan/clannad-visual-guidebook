@@ -61,11 +61,12 @@ def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path 
   return steps
 
 def outcomeFinding (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
-    (sc : Nat) (spent : Bool) (met := spent) : Finding :=
+    (sc : Nat) (spent : Bool) (met := spent) (traces : List Nat := []) : Finding :=
   let key := s!"{sc}/light/{spent}/meeting/{met}"
   match lightOutcome p c book path sc spent met with
-  | .ok steps => ⟨"hiddenOutcome",key,"PASS","verified the event card against both inventory writes and the meeting",some steps⟩
-  | .error msg => ⟨"hiddenOutcome",key,"ERROR",msg,none⟩
+  | .ok steps => finding "hiddenOutcome" key "PASS"
+      "verified the event card against both inventory writes and the meeting" (some steps) traces
+  | .error msg => finding "hiddenOutcome" key "ERROR" msg none
 
 /-- The physical debit, flag and meeting must all occur in the current
 playthrough. An existing G32 from a previous entry cannot qualify a guide error. -/
@@ -87,11 +88,11 @@ private def inCurrentRun (p : Program) (goals : List Observation) (path : Path) 
   checkCertificate p goals ⟨path.state.names,moves.take (moves.length-run.length),run.reverse,path.state⟩
 
 def secondLightFinding (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus) : Finding := Id.run do
-  let gap := fun msg => Finding.mk "hiddenOutcome" "6729/light/true/meeting/true" "EVIDENCE_GAP" msg none
+  let gap := fun msg => finding "hiddenOutcome" "6729/light/true/meeting/true" "EVIDENCE_GAP" msg none
   let .ok goals := spendSequence p | return gap "missing source mapping for the second debit and meeting"
-  for path in db.atSite goals.getLast!.cursor do
+  for (path,hit) in db.atSiteHits goals.getLast!.cursor do
     let some next := path.step p .advance | continue
-    if inCurrentRun p goals next then return outcomeFinding p c book next 6729 true
+    if inCurrentRun p goals next then return outcomeFinding p c book next 6729 true true [hit.trace]
   return gap "no checked second light debit and meeting in the current run"
 
 def watchLight (p : Program) (idx : Tags) : Tags := Id.run do
@@ -101,18 +102,21 @@ def watchLight (p : Program) (idx : Tags) : Tags := Id.run do
 
 /-- Check a changing write jointly with its guide card, including the scoped
 card on the far side of a declared first-clear award. -/
-def persistentEvidence (p : Program) (c : Catalog) (db : Corpus) (claim : PersistentClaim) : R Nat := do
+def persistentEvidence (p : Program) (c : Catalog) (db : Corpus) (claim : PersistentClaim) :
+    R Evidence := do
   if claim.bindings.isEmpty then throw "missing guide mapping for this persistent outcome"
   if let some (id,hit) := db.mappedWrites[claim.change.cursor]? then
     let cert ← extract db p hit
-    if claim.bindings.any (fun b => b.span == 1 && b.card == id && checkPersistent p c b cert) then return hit.stop
+    if claim.bindings.any (fun b => b.span == 1 && b.card == id && checkPersistent p c b cert) then
+      return ⟨hit.stop,[hit.trace]⟩
   for b in claim.bindings do
     if b.span == 1 then continue
-    for path in db.atSite b.site.cursor do
+    for (path,hit) in db.atSiteHits b.site.cursor do
       unless b.site.matches path.state .advance do continue
       let some next := path.step p .advance | continue
       let history := expand path.moves
-      if checkPersistent p c b ⟨path.state.names,history,[.advance],next.state⟩ then return history.length+1
+      if checkPersistent p c b ⟨path.state.names,history,[.advance],next.state⟩ then
+        return ⟨history.length+1,[hit.trace]⟩
   if !db.writes.contains claim.change.cursor then throw "no checked change to the persistent register"
   throw "persistent register changed without a checked matching guide card"
 
@@ -129,9 +133,9 @@ def persistentFindings (p : Program) (c : Catalog) (outcomes : Array PersistentC
   let mut rows := #[]
   for claim in outcomes do
     let evidence := match proved[("persistentOutcome",claim.key)]? with
-      | some steps => .ok steps
+      | some hit => .ok (⟨hit.stop,[hit.trace]⟩ : Evidence)
       | none => persistentEvidence p c corpus claim
-    rows := rows.push (result "persistentOutcome" claim.key evidence
+    rows := rows.push (resultEvidence "persistentOutcome" claim.key evidence
       "replayed the changing register and its mapped guide card")
   return rows
 

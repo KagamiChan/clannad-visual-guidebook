@@ -1,4 +1,4 @@
-import Clannad.Verify.Discovery
+import Clannad.Report
 
 namespace Clannad.Checks
 open Verify Lean
@@ -24,7 +24,7 @@ def checkPackedForks : IO Unit := do
     unless saved.suffix == expected && saved.path.state.cursor == some ⟨1,if throughStop then 5 else 4⟩ do
       throw (IO.userError "saved packed replay lost its stopping action or marker")
 
-def checkCorpusMinimization : IO Unit := do
+def checkCorpusCompaction : IO Unit := do
   let menu := Op.menu ⟨.f,0⟩ #[⟨1,none⟩,⟨2,none⟩]
   let scene := Scene.mk 1 #[] (.flat #[⟨1,menu⟩,⟨2,.returnmenu⟩])
   let write := Scene.mk 2 #[] (.flat #[⟨1,.set ⟨.g,9⟩ (.lit 1)⟩])
@@ -36,8 +36,6 @@ def checkCorpusMinimization : IO Unit := do
   let writeOnly : Trace := ⟨.steamDefault,#[(.enter 1,1),(.advance,1)]⟩
   let branchOnly : Trace := ⟨.steamDefault,#[(.enter 2,1),(.choose 1,1)]⟩
   let joint := fun db => (savedArms p db root .title none).isOk
-  let check := fun (db : Corpus) => pure (Report.mk #[
-    ⟨"hiddenMenu","two completed arms",if joint db then "PASS" else "EVIDENCE_GAP","",none⟩])
   let index := fun (ts : Array Trace) => IO.ofExcept
     (ts.foldlM (fun db t => db.indexTrace p {} t) ({} : Corpus))
   for i in [0,1] do
@@ -46,20 +44,47 @@ def checkCorpusMinimization : IO Unit := do
   let repeated := Array.mkArray 17 (arm 0) ++ tapes
   let sequential ← index repeated
   let parallel ← Corpus.indexTapes p {} repeated
-  let visits := fun (db : Corpus) => db.visits.map fun v =>
-    (v[Cursor.mk 1 0]?.getD #[]).map fun h => (h.trace,h.start,h.stop)
   let points := fun (db : Corpus) => db.newPoints.map fun (pos,pt) => (pos,pt.path.moves,pt.origins)
-  unless parallel.traces == sequential.traces && visits parallel == visits sequential &&
-      points parallel == points sequential && parallel.titles.map (·.moves) == sequential.titles.map (·.moves) &&
-      parallel.writes[Cursor.mk 2 0]!.trace == sequential.writes[Cursor.mk 2 0]!.trace do
+  unless parallel.traces == sequential.traces && points parallel == points sequential &&
+      parallel.titles.map (·.moves) == sequential.titles.map (·.moves) &&
+      parallel.writes[Cursor.mk 2 0]!.trace == sequential.writes[Cursor.mk 2 0]!.trace &&
+      parallel.seenChoices[(Cursor.mk 1 0,0)]? == sequential.seenChoices[(Cursor.mk 1 0,0)]? do
     throw (IO.userError "parallel indexing changed trace order or first witnesses across batches")
   let all ← index (tapes.push (arm 0))
-  let (localDb,_) ← all.minimize p {} check false
-  unless localDb.traces == tapes do throw (IO.userError "scoped update lost distinct out-of-scope evidence")
-  let (kept,report) ← all.minimize p {} check true
-  let (again,_) ← kept.minimize p {} check true
-  unless kept.traces == #[arm 0,arm 1,writeOnly,branchOnly] && report.count "PASS" == 1 &&
-      again.traces == kept.traces do throw (IO.userError "joint arms, unique features or fixed point lost")
+  let jointArms ← IO.ofExcept (savedArms p all root .title none)
+  let jointIds := jointArms.toList.filterMap (·.trace)
+  unless jointIds.length == 2 && jointIds.all (· > 1) do
+    throw (IO.userError "savedArms did not expose the two actual joint traces")
+  -- The two completed arms are joint witnesses. Their features cover the early
+  -- short prefixes, so the later feature pass must not retain those prefixes.
+  let witness := finding "hiddenMenu" "joint arms" "PASS" "" (some 1) jointIds
+  let kept := compactTapes all #[witness]
+  unless kept == #[arm 0,arm 1,writeOnly,branchOnly] do
+    throw (IO.userError "witness-first compaction retained short prefixes or lost a feature owner")
+  let reread ← index kept
+  unless joint reread do throw (IO.userError "compaction lost the joint multi-trace witness")
+  let errorRow := finding "missingSuccessor" "silent edge" "ERROR" "" (some 1) [4]
+  let withError := compactTapes all #[witness,errorRow]
+  unless withError.contains writeOnly do
+    throw (IO.userError "compaction dropped the trace named by a real ERROR row")
+  let menu : GameMenu := ⟨⟨1,0⟩,1,#[⟨1,none⟩,⟨2,none⟩]⟩
+  let menuRows := menuFindings #[menu] all
+  unless menuRows[0]!.traces == [0] && menuRows[1]!.traces == [1] do
+    throw (IO.userError "menuFindings lost the first-owner checkpoint trace")
+  let json := toJson witness
+  let back ← IO.ofExcept (fromJson? (α := Finding) json)
+  unless back.traces.isEmpty && toJson back == json do
+    throw (IO.userError "report JSON changed shape after adding internal trace provenance")
+  let empty : Corpus := {}
+  let nonEmpty : Corpus := {traces := #[arm 0]}
+  let rescan : VerifyOptions := {rescan := true}
+  let reuse : VerifyOptions := {}
+  unless rescan.needsInputCorpus empty && rescan.needsInputCorpus nonEmpty &&
+      reuse.needsInputCorpus empty && !reuse.needsInputCorpus nonEmpty do
+    throw (IO.userError "saved corpus reuse or --rescan selection changed")
+  unless (parseOptions ["--rescan","--corpus","witnesses.json"]) matches .error _ &&
+      (parseOptions ["--rescan","--update-corpus","witnesses.json"]).toOption.any (·.rescan) do
+    throw (IO.userError "--rescan accepted read mode or was lost in update mode")
 
 def checkTitleFrontier : IO Unit := do
   let flag : Slot := ⟨.g,1⟩
@@ -80,11 +105,12 @@ def checkTitleFrontier : IO Unit := do
 def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page) : IO Unit :=
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
+    let oldTape : Trace := ⟨.steamDefault, #[(.enter 0,1)]⟩
     let tape : Trace := ⟨.steamDefault, #[(.enter 0,1),(.advance,308),(.choose 0,1)]⟩
     let invalid := {tape with names := .custom p.nameProfiles.size}
     if (({} : Corpus).indexTrace p {} invalid).isOk then
       throw (IO.userError "an out-of-range name profile supplied physical menu coverage")
-    IO.FS.writeFile file (toJson #[tape]).compress
+    IO.FS.writeFile file (toJson #[oldTape]).compress
     let c ← IO.ofExcept (catalog p book pages)
     let ch := c.chapters["public/1"]!
     let src := "p1_box_7_0"
@@ -105,18 +131,37 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
     unless omitted.current == [(state,1)] && enter.current.isEmpty && load.loaded == some [(state,1)] do
       throw (IO.userError "irrelevant choice, title entry or school transfer changed retained menu history")
     let db ← Corpus.read p idx file
-    let cert ← IO.ofExcept (edgeFromTrace p c ch db src dst)
-    unless cert.history.length + cert.actions.length == 310 do
-      throw (IO.userError "wrong length for the saved prologue choice")
+    let db ← IO.ofExcept (db.indexTrace p idx tape)
+    let (cert,hit) ← IO.ofExcept (edgeFromTrace p c ch db src dst)
+    unless cert.history.length + cert.actions.length == 310 && hit.trace == 1 do
+      throw (IO.userError "wrong length or nonzero trace for the appended prologue choice")
     let removed := {ch with edges := ch.edges.filter fun e => !(e.fromId == src && e.to == dst)}
     let isMissing := fun (f : Finding) =>
-      f.kind == "missingSuccessor" && f.id == src ++ " → " ++ dst && f.status == "ERROR" && f.steps == some 310
+      f.kind == "missingSuccessor" && f.id == src ++ " → " ++ dst && f.status == "ERROR" &&
+        f.steps == some 310 && f.traces == [1]
     unless !(missingObserved p c #[ch] db).any isMissing && (missingObserved p c #[removed] db).any isMissing do
       throw (IO.userError "deleting the declared prologue choice did not expose the saved counterexample")
-    let redundant ← IO.ofExcept (db.indexTrace p idx ⟨.steamDefault,#[(.enter 0,1)]⟩)
-    let (kept,audit) ← redundant.minimize p idx (fun candidate =>
-      pure ⟨missingObserved p c #[removed] candidate⟩) true
-    unless kept.traces == #[tape] && audit.results.any isMissing do
-      throw (IO.userError "compaction lost the undeclared saved prologue successor")
+    let audit := missingObserved p c #[removed] db
+    unless audit.any isMissing do
+      throw (IO.userError "saved successor ERROR lost its exact appended trace")
+    let kept := compactTapes db audit
+    unless kept.contains tape do throw (IO.userError "compaction dropped the real missingObserved trace")
+    -- Append the nonzero witness to the unrelated valid tape already on disk.
+    let appended := compactTapes db audit 1
+    unless appended.size == 2 && appended.contains oldTape && appended.contains tape do
+      throw (IO.userError "append did not preserve the old tape and the new witness")
+    writeTapes appended file
+    let reread ← Corpus.read p idx file
+    unless reread.traces.size == 2 && reread.traces.contains oldTape && reread.traces.contains tape do
+      throw (IO.userError "written corpus lost one of the two persisted tapes")
+    let replayed := missingObserved p c #[removed] reread
+    unless replayed.any isMissing do
+      throw (IO.userError "independent --corpus replay lost the nonzero missingSuccessor trace")
+    -- Independent verification reads the file through verifyBook, not the live corpus.
+    let removedBook := book.map fun chapter => if chapter.sectionId == "public/1" then removed else chapter
+    let report ← verifyBook removedBook pages
+      {mode := .read file, sectionId := some "public/1", only := some .graph}
+    unless report.results.any isMissing do
+      throw (IO.userError "verifyBook --corpus replay did not reproduce the missingSuccessor finding")
 
 end Clannad.Checks

@@ -215,7 +215,7 @@ def main : IO Unit := do
   guideReloadTest
   let (sections, pages) ← loadGuide "../data"
   Checks.checkPackedForks
-  Checks.checkCorpusMinimization
+  Checks.checkCorpusCompaction
   Checks.checkSavedSuccessor program sections pages
   Checks.checkTitleFrontier
   let (occurrences, physical) ← IO.ofExcept do
