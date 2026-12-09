@@ -1,5 +1,4 @@
 import Clannad.Generated.Reachability
-import Clannad.SeedTraces
 import Clannad.Verify.Menus
 
 namespace Clannad.Verify
@@ -568,14 +567,8 @@ private def forkMenus (p : Program) (idx : Tags) (initial : Corpus) : IO Corpus 
   exploreStats "Fork menus" initial db
   return db
 
-/-- All book-level input discovery starts from the distributed reachable seeds
-and the bundled checked Batch E replays. Appending the supplemental tapes before
-profiling lets their real decisions participate in ordinary input expansion. -/
+/-- All book-level input discovery starts from the distributed reachable seeds. -/
 def inputCorpus (p : Program) (index : Tags) (graph : Graph) (initial : Corpus) : IO Corpus := do
-  let mut initial := initial
-  unless supplementalTraces.isEmpty do
-    let part ← Corpus.indexTapes p index supplementalTraces initial.traces.size
-    initial := initial.mergeTrace part
   let profiles := inputRuns p index initial.traces
   let explored ← expandInputs p index graph initial profiles
   let profiles := inputRuns p index (explored.traces.extract initial.traces.size explored.traces.size) profiles
