@@ -1,4 +1,5 @@
 import Clannad.Verify.Corpus
+import Clannad.Verify.Task
 
 namespace Clannad.Verify
 open Solver
@@ -208,5 +209,33 @@ def presentationFindings (c : Catalog) (book : Array Guide.Section) (edges : Arr
       else if declared.isEmpty then "missing guide mapping for this distinct source presentation"
       else "no checked incoming edge for the full presentation") none)
   return rows
+
+/-- Graph tasks for one chapter: each declared edge whose endpoints are mapped. -/
+def graphTasks (p : Program) (c : Catalog) (ch : Guide.Section) (histories : Std.HashSet Cursor)
+    (localHistory : Bool) (scope : VerifyOptions) : Array Task := Id.run do
+  let mut work := #[]
+  let standard := sectionIndex c ch
+  for e in ch.edges do
+    unless scope.includes .graph do break
+    let some sources := c.goals[e.fromId]? | continue
+    let some dests := c.goals[e.to]? | continue
+    unless sources.any (fun a => dests.any (directCoverage c ch a ·)) do continue
+    let isBadge := c.nodes[e.fromId]?.any (·.kind == "title_badge")
+    let idx := if isBadge then
+      sectionIndex c ch (some (e.fromId,e.to)) else standard
+    let .ok plans := objectives c [e.fromId,e.to] | continue
+    let check := checkedEndingEdge p c ch e idx
+    let hits := fun (db : Corpus) => if isBadge then db.jumps[(e.fromId,e.to)]?.getD #[]
+      else db.edgeHits ch.sectionId e.fromId e.to
+    let covered := fun db => (hits db).any (checkedTraceEnding p c ch e idx db)
+    work := work.push {
+      key := ("edge",ch.sectionId ++ "/" ++ e.id)
+      plans := plans
+      covered := covered
+      accepts := check
+      historySites := histories
+      indexed := some hits
+      titleStateOnly := localHistory }
+  return work
 
 end Clannad.Verify

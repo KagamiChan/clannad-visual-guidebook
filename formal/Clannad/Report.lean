@@ -1,4 +1,4 @@
-import Clannad.Verify.Discovery
+import Clannad.Verify.Worklist
 
 namespace Clannad.Verify
 open Generated Solver Lean
@@ -34,11 +34,11 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
       return edges ++ presentationFindings c chapters edges opts.sectionId.isSome)
   if opts.includes .history then
     jobs := jobs.push (← IO.asTask (historyFindings p c chapters d.db d.proved))
-  let lights := opts.sectionId.all (· == "nagisa/51")
+  let lights := opts.lights
   let arms ← IO.asTask do
-    unless opts.includes .menus || (lights && opts.includes .persistent) do return #[]
+    unless opts.includes .menus || lights do return #[]
     let (_,_,rows) ← downstream p graph c book pages idx d.db false (opts.includes .menus)
-      (lights && opts.includes .persistent) cache
+      lights cache
     return rows
   if opts.includes .persistent then
     jobs := jobs.push (← IO.asTask do
@@ -99,7 +99,7 @@ def validateOutputPaths (opts : VerifyOptions) : IO Unit := do
 
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts : VerifyOptions) : IO Report := do
   let p := program
-  let chapters := book.filter fun ch => opts.sectionId.all (· == ch.sectionId)
+  let chapters := book.filter fun ch => opts.sectionMatches ch.sectionId
   if chapters.isEmpty && opts.sectionId.isSome then throw (IO.userError s!"unknown section {opts.sectionId.get!}")
   let c ← match catalog p book menuPages with
     | .ok c => pure c
@@ -114,7 +114,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   let tasks := workItems p book c claims menus opts
   let graph := idx.graph p
   let check := fun d cache => checkDomains p graph c book chapters pages menus claims idx d opts cache
-  let lights := opts.includes .persistent && opts.sectionId.all (· == "nagisa/51")
+  let lights := opts.lights
   let expand := fun (db : Corpus) (cache : Downstream) => do
     unless opts.includes .menus || lights do return (db,cache)
     let (next,cache,_) ← downstream p graph c book pages idx db true (opts.includes .menus) lights cache

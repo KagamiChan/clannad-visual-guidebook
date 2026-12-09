@@ -1,4 +1,4 @@
-import Clannad.Verify.Discovery
+import Clannad.Verify.Worklist
 import Checks.Basketball
 import Checks.Successors
 import Checks.Hidden

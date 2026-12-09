@@ -1,5 +1,6 @@
 import Clannad.GuideHistory
 import Clannad.Verify.Graph
+import Clannad.Verify.Task
 
 namespace Clannad.Verify
 open Generated Solver Lean
@@ -117,5 +118,52 @@ def jumpFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (ch : 
         let key := s!"{n.id}/{gi}/{ci}"
         rows := rows.push (commentOptionFinding p c corpus key choice.choiceRef)
   return rows
+
+/-- Jump tasks for one node, including event returns and retry edges. -/
+def jumpTasks (p : Program) (c : Catalog) (book : Array Guide.Section) (ch : Guide.Section)
+    (n : Guide.Node) (histories : Std.HashSet Cursor) (localHistory : Bool)
+    (scope : VerifyOptions) : Array Task := Id.run do
+  let mut work := #[]
+  for (index,j) in n.jumps.toList.enum do
+    unless scope.includes .jumps do break
+    let dst := j.target.nodeId
+    if !(checkRefSection c j.target).isOk || !(c.nodes[dst]?).any (fun d =>
+      j.toAnchor.all d.anchors.contains && j.toPage.all (· == d.page)) then continue
+    let key := ("jump",jumpKey n index)
+    let covered : Corpus → Bool := fun db => (jumpClaim p c book db ch n j).isOk
+    if (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isSome then
+      let .ok badge := pairedEntry c n j | continue
+      let some main := book.find? (·.sectionId == j.target.sectionId) | continue
+      for e in main.edges.filter (·.fromId == dst) do
+        if !(missingCards c main).isEmpty then continue
+        let ids := [dst,badge.id] ++ (if badge.id == n.id then [] else [n.id]) ++ [e.to]
+        let .ok goalPlans := objectives c ids | continue
+        work := work.push {
+          key := key
+          plans := goalPlans
+          covered := covered
+          accepts := checksActivity p c main dst badge.id n.id e.to
+          historySites := histories
+          indexed := some (fun db => (db.activities[dst]?.getD #[]).map (·.2))
+          titleStateOnly := !main.nodes.any (usesSchoolSave c) && ![badge.id,n.id].any
+            (fun id => (sitesFor c id).any (·.fromSave)) }
+    else
+      let .ok goalPlans := objectives c [n.id,dst] | pure ()
+      let check := if j.kind == "retry" then acceptsEdge p c ch n.id dst (sectionIndex c ch)
+        else checkEndpoints p c n.id dst
+      let indexed : Option (Corpus → Array Hit) := if j.kind == "retry" then
+        some (fun db => db.edgeHits ch.sectionId n.id dst)
+        else some (fun db => db.jumps[(n.id,dst)]?.getD #[])
+      let localJump := if j.kind == "retry" then localHistory else
+        ![n.id,dst].any (fun id => (sitesFor c id).any (·.fromSave))
+      work := work.push {
+        key := key
+        plans := goalPlans
+        covered := covered
+        accepts := check
+        historySites := histories
+        indexed := indexed
+        titleStateOnly := localJump }
+  return work
 
 end Clannad.Verify
