@@ -45,8 +45,26 @@ def skipFinding (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node
 
 private abbrev ChoiceResults := Std.HashMap String (R Evidence)
 
-private def historyLookup (corpus : Corpus) : Cursor → Array (Path × Option Nat) :=
+def historyLookup (corpus : Corpus) : Cursor → Array (Path × Option Nat) :=
   fun cursor => (corpus.atSiteHits cursor).map fun (path,hit) => (path,some hit.trace)
+
+/-- The final report's choice evidence for one menu node: a proved witness on the
+exact branch, otherwise the original preceding-choice search. -/
+def nodeChoiceEvidence (p : Program) (c : Catalog) (lookup : Cursor → Array (Path × Option Nat))
+    (proved : Proved) (n : Guide.Node) : R Evidence :=
+  match proved[("choiceRef",n.id)]? with
+  | some hit => .ok ⟨hit.stop,[hit.trace]⟩
+  | none => precedingChoice p c n false lookup lookup false
+
+/-- Choice evidence for the explicit children of one condition node only. -/
+def childChoiceEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (lookup : Cursor → Array (Path × Option Nat)) (proved : Proved) :
+    Std.HashMap String (R Evidence) := Id.run do
+  let mut choices : Std.HashMap String (R Evidence) := {}
+  for child in (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]? do
+    if child.choiceRef.isSome then
+      choices := choices.insert child.id (nodeChoiceEvidence p c lookup proved child)
+  return choices
 
 /-- A saved proof pins the trace on the exact successful branch. The original
 preceding-choice search remains the fallback, including its def-use, fork and
@@ -57,9 +75,7 @@ private def chapterChoices (p : Program) (c : Catalog) (ch : Guide.Section) (cor
   let mut choices : ChoiceResults := {}
   for n in ch.nodes do
     if n.choiceRef.isSome then
-      choices := choices.insert n.id (match proved[("choiceRef",n.id)]? with
-        | some hit => .ok ⟨hit.stop,[hit.trace]⟩
-        | none => precedingChoice p c n false lookup lookup false)
+      choices := choices.insert n.id (nodeChoiceEvidence p c lookup proved n)
   return choices
 
 private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Corpus)

@@ -106,7 +106,7 @@ def checkTitleFrontier : IO Unit := do
   let db ← IO.ofExcept (({} : Corpus).indexTrace p {} ⟨.steamDefault,#[(.enter 0,1),(.choose 0,193)]⟩)
   let goal : Observation := ⟨⟨2,0⟩,some .advance,none,none,0⟩
   let key := ("fixture","title after the first batch")
-  let task : Verify.Task := ⟨key,[[goal]],fun _ => false,(fun cert => checkCertificate p [goal] cert),false,{},none,false⟩
+  let task : Verify.Task := ⟨key,[[goal]],fun _ => false,(fun cert => checkCertificate p [goal] cert),false,{},none,false,none⟩
   let found ← discover p (Solver.buildGraph p #[goal]) #[task] {} db
   unless db.newPoints.size == 193 && found.proved.contains key do
     throw (IO.userError "pending title successors were lost at the worklist batch boundary")

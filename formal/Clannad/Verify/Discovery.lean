@@ -18,6 +18,8 @@ structure Task where
   indexed : Option (Corpus → Array Hit) := none
   /-- An entry clears all pre-title evidence read by this checker. -/
   titleStateOnly : Bool := false
+  /-- The parent `conditionRef` node for a derived witness/choice task. -/
+  parent : Option String := none
 
 set_option compiler.extract_closed false in
 /-- Both source histories reach exactly the same menu state. Searching that
@@ -86,18 +88,18 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
         (scope.includes .persistent && scope.sectionId.all (· == "nagisa/51")) do break
     work := work.push ⟨("strategyInventory",toString empty),[[o]],
       fun db => (db.atSite o.cursor).any (fun path => o.matches path.state (.choose 0)),
-      (fun cert => checkCertificate p [o] cert),true,{},none,true⟩
+      (fun cert => checkCertificate p [o] cert),true,{},none,true,none⟩
   for m in menus do
     unless scope.includes .menus do break
     for i in [:m.choices.size] do
       let o : Observation := ⟨m.cursor,some (.choose i),none,none,0⟩
       work := work.push ⟨("menuOption",s!"{scriptKey m.cursor.scene m.line}/{i}"),[[o]],
-        fun db => db.seenChoices.contains (m.cursor,i),(fun cert => checkCertificate p [o] cert),true,{},none,true⟩
+        fun db => db.seenChoices.contains (m.cursor,i),(fun cert => checkCertificate p [o] cert),true,{},none,true,none⟩
   if scope.includes .persistent && scope.sectionId.all (· == "nagisa/51") then
    if let .ok goals := spendSequence p then
     work := work.push ⟨("hiddenOutcome","6729/light/true/meeting/true"),[goals],
       fun db => (secondLightFinding p c book db).status != "EVIDENCE_GAP",
-      (fun cert => checkCertificate p goals cert),false,{},none,true⟩
+      (fun cert => checkCertificate p goals cert),false,{},none,true,none⟩
   for claim in outcomes do
     unless scope.includes .persistent do break
     if claim.bindings.isEmpty then continue
@@ -109,7 +111,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       fun cert => claim.bindings.any (fun b => checkPersistent p c b cert),true,Std.HashSet.ofList histories,
       some fun db => (db.mappedWrites[claim.change.cursor]?.toList.map (·.2)).toArray ++
         poolHits db (claim.bindings.toList.map (·.site.cursor)),
-      claim.bindings.all (fun b => !(sitesFor c b.card).any (·.fromSave))⟩
+      claim.bindings.all (fun b => !(sitesFor c b.card).any (·.fromSave)),none⟩
   for ch in book do
     if !scope.sectionId.all (· == ch.sectionId) then continue
     let standard := sectionIndex c ch
@@ -129,7 +131,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       let hits := fun (db : Corpus) => if isBadge then db.jumps[(e.fromId,e.to)]?.getD #[]
         else db.edgeHits ch.sectionId e.fromId e.to
       let covered := fun db => (hits db).any (checkedTraceEnding p c ch e idx db)
-      work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,covered,check,false,histories,some hits,localHistory⟩
+      work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,covered,check,false,histories,some hits,localHistory,none⟩
     for n in ch.nodes do
       for (index,j) in n.jumps.toList.enum do
         unless scope.includes .jumps do break
@@ -148,7 +150,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
             work := work.push ⟨key,plans,covered,checksActivity p c main dst badge.id n.id e.to,false,histories,
               some fun db => (db.activities[dst]?.getD #[]).map (·.2),
               !main.nodes.any (usesSchoolSave c) && ![badge.id,n.id].any
-                (fun id => (sitesFor c id).any (·.fromSave))⟩
+                (fun id => (sitesFor c id).any (·.fromSave)),none⟩
         else
           let .ok plans := objectives c [n.id,dst] | continue
           let check := if j.kind == "retry" then acceptsEdge p c ch n.id dst (sectionIndex c ch)
@@ -158,9 +160,9 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
             else some fun db => db.jumps[(n.id,dst)]?.getD #[]
           let localJump := if j.kind == "retry" then localHistory else
             ![n.id,dst].any (fun id => (sitesFor c id).any (·.fromSave))
-          work := work.push ⟨key,plans,covered,check,false,histories,indexed,localJump⟩
+          work := work.push ⟨key,plans,covered,check,false,histories,indexed,localJump,none⟩
       unless scope.includes .history do continue
-      let mut arms := if n.choiceRef.isSome then #[(n,"choiceRef")] else #[]
+      let mut arms := if n.choiceRef.isSome then #[(n,"choiceRef",(none : Option String))] else #[]
       if let some ref := n.conditionRef then
         if (checkRefSection c ref).isOk then
           let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
@@ -177,13 +179,13 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
                     work := work.push ⟨("conditionWitness",s!"{n.id}/{writer.site.cursor.scene}/{writer.site.cursor.pc}/{site}/{positive}/{v}"),
                       [[g]],fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
                         (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩,
-                      check,false,{},none,slot.bank != .g⟩
+                      check,false,{},none,slot.bank != .g,some n.id⟩
           else if !children.any (·.choiceRef.isSome) then
             let refs := conditionMenuRefs p c ref
             for child in children do
               for opt in refs do
-                arms := arms.push ({child with choiceRef := some opt},"conditionChoice/" ++ n.id ++ "/" ++ opt.nodeId)
-      for (arm,kind) in arms do
+                arms := arms.push ({child with choiceRef := some opt},"conditionChoice/" ++ n.id ++ "/" ++ opt.nodeId,some n.id)
+      for (arm,kind,parent) in arms do
         let n := arm
         let .ok (opts,guards) := historyAnchors p c n | continue
         for skip in [false,true] do
@@ -215,7 +217,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
               for g in guards do
                 for point in db.pool[g.cursor]?.getD #[] do
                   if g.matches point.path.state .advance && eligible point.memory then hits := hits.push point.hit
-              return hits,!saved⟩
+              return hits,!saved,if skip then none else parent⟩
   return work
 
 /-- Saved search evidence is reachable only through the exact index supplied by
@@ -248,6 +250,9 @@ structure Discovery where
   db : Corpus
   proved : Proved := {}
   limits : Std.HashSet (String × String) := {}
+  /-- Unproved derived tasks removed before dispatch because their parent
+  condition already passed. Some might also have retired on their own. -/
+  withdrawn : Nat := 0
   deriving Inhabited
 
 private structure PreparedPlan where
@@ -301,6 +306,40 @@ private def Pending.cacheSearched (entry : Pending) (count : Nat)
         entry := {entry with searchedPrefixes :=
           entry.searchedPrefixes.insert (title.state.names,title.moves)}
   return entry
+
+/-- The final report's condition check for one parent node on the current corpus.
+This reuses the report's lookup and single-node choice evidence, and only
+resolves the explicit children of this parent. -/
+private def conditionPasses (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (db : Corpus) (proved : Proved) : Bool := Id.run do
+  let some ref := n.conditionRef | return false
+  let lookup := historyLookup db
+  let choices := childChoiceEvidence p c ch n lookup proved
+  return (conditionEvidence p c ch n ref choices lookup false).isOk
+
+/-- Withdraw every derived witness/choice task once its parent condition already
+verifies on this snapshot. A parent is evaluated once, however many siblings it
+owns. The count is only the unproved tasks removed before dispatch; tasks that
+would also have retired on their own are not distinguished or claimed as savings. -/
+private def retireSatisfied (p : Program) (c : Catalog) (book : Array Guide.Section)
+    (db : Corpus) (proved : Proved) (pending : Array Pending) : Array Pending × Nat := Id.run do
+  let mut parents : Std.HashSet String := {}
+  for entry in pending do
+    if proved.contains entry.task.key then continue
+    if let some parent := entry.task.parent then parents := parents.insert parent
+  if parents.isEmpty then return (pending,0)
+  let mut satisfied : Std.HashSet String := {}
+  for ch in book do
+    for n in ch.nodes do
+      if !parents.contains n.id || satisfied.contains n.id then continue
+      if conditionPasses p c ch n db proved then satisfied := satisfied.insert n.id
+  let mut kept := #[]
+  let mut withdrawn := 0
+  for entry in pending do
+    if entry.task.parent.any satisfied.contains then
+      if !proved.contains entry.task.key then withdrawn := withdrawn + 1
+    else kept := kept.push entry
+  return (kept,withdrawn)
 
 private def solvePending (p : Program) (graph : Graph) (ret : Array Nat) (entry : Pending)
     (points : Std.HashMap Cursor (Array Checkpoint)) (titles : Array Path) :
@@ -397,9 +436,9 @@ private def TitleRoots.advance (roots : TitleRoots) (p : Program) (starts : Arra
 /-- Each round reads one snapshot. Unresolved plans keep their slices and
 receive only the checkpoints and title states admitted since their last round. -/
 def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (initial : Corpus)
-    (proved : Proved := {}) : IO Discovery := do
+    (proved : Proved := {}) (c : Catalog := {}) (book : Array Guide.Section := #[]) : IO Discovery := do
   let ret := graph.returnDistances
-  let mut d : Discovery := ⟨initial,proved,{}⟩
+  let mut d : Discovery := ⟨initial,proved,{},0⟩
   let mut pending := tasks.map fun t => ({task := t} : Pending)
   let mut pointOffset := 0
   let mut titleOffset := 0
@@ -435,6 +474,13 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
     if !(roots.isEmpty && points.isEmpty && (frontier.head < frontier.queue.size)) then
       let changed := checkedSize != some db.traces.size
       checkedSize := some db.traces.size
+      -- A condition parent verified by the final report makes every remaining
+      -- witness/choice search under it redundant. Evaluate each parent once per
+      -- snapshot and keep the count of tasks that were not already retired.
+      if changed then
+        let (next,withdrawn) := retireSatisfied p c book db d.proved pending
+        pending := next
+        if withdrawn > 0 then d := {d with withdrawn := d.withdrawn + withdrawn}
       -- State-only tasks see the same first-per-state roots in round order.
       let stateRoots := Id.run do
         let mut seen : Std.HashSet State := {}
@@ -474,7 +520,7 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
       dispatched := dispatched + workers.size
       unless added || (frontier.head < frontier.queue.size) do break
       pending := retry
-  IO.println s!"Worklist finished after {round} rounds with {d.db.traces.size} replays, steady advance {advanceNanos/1000000} ms, steady solve {solveNanos/1000000} ms."
+  IO.println s!"Worklist finished after {round} rounds with {d.db.traces.size} replays, {d.withdrawn} unproved derived tasks withdrawn before dispatch after their condition passed, steady advance {advanceNanos/1000000} ms, steady solve {solveNanos/1000000} ms."
   (← IO.getStdout).flush
   return d
 
@@ -1063,7 +1109,7 @@ def query (ids : List String) (sections : Array Guide.Section) (pages : Array Gu
     let cert ← (extract db program hit).toOption
     guard (accepts cert)
     return hit.stop
-  let task : Task := ⟨key,plans,fun _ => false,accepts,false,Std.HashSet.ofList sites,none,false⟩
+  let task : Task := ⟨key,plans,fun _ => false,accepts,false,Std.HashSet.ofList sites,none,false,none⟩
   let showResult := fun (steps : Nat) => IO.println s!"{key.2}: {steps} checked steps from the title"
   if let some steps := existing corpus then return ← showResult steps
   let graph := idx.graph program
@@ -1150,5 +1196,182 @@ def checkTitleBudgetCache : IO Unit := do
   let inspectedHistory := (entry false).cacheSearched 1 #[inspected]
   unless inspectedHistory.cached t0 do
     throw (IO.userError "a fully budgeted inspected history root was not retired")
+
+/-- Only the final parent condition may withdraw derived siblings. One mapped
+side is not enough; both sides withdraw the v=0 and opposite-polarity searches
+as well. -/
+private def conditionWitnessRetirementTest : IO Unit := do
+  let a : Slot := ⟨.f,1⟩
+  let b : Slot := ⟨.f,2⟩
+  let writer := fun id slot => Scene.mk id #[] (.flat #[⟨1,.set slot (.lit 1)⟩,⟨2,.ret⟩])
+  let dest := Scene.mk 30 #[] (.flat #[⟨1,.test (.read a) 1⟩,⟨2,.returnmenu⟩])
+  let inverse := Scene.mk 31 #[] (.flat #[
+    ⟨1,.test (.bin .eq (.read a) (.lit 0)) 1⟩,⟨2,.returnmenu⟩])
+  let first := Scene.mk 1 #[] (.flat #[⟨1,.call 10 0⟩,⟨2,.call 20 0⟩,⟨3,.jump 30 0⟩])
+  let onlyA := Scene.mk 2 #[] (.flat #[⟨1,.call 10 0⟩,⟨2,.jump 30 0⟩])
+  let onlyB := Scene.mk 3 #[] (.flat #[⟨1,.call 20 0⟩,⟨2,.jump 30 0⟩])
+  let empty := Scene.mk 4 #[] (.flat #[⟨1,.jump 30 0⟩])
+  let p := Program.mk [first,onlyA,onlyB,writer 10 a,writer 20 b,dest,inverse,empty]
+    #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩,⟨3,3,.lit 1⟩,⟨4,4,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let node := fun id kind (point : Guide.ScriptPoint) =>
+    ({id,kind,page := 1,scriptPoints := some #[point],jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let writerNode := fun id scene => node id "option" {scene := scene,line := 1}
+  let parent := {node "conjunct" "condition" {scene := "seen30.ss",line := 1,conjunct := some 0,stage := some 1}
+    with
+    scriptPoints := some #[
+      {scene := "seen30.ss",line := 1,conjunct := some 0,stage := some 1},
+      {scene := "seen31.ss",line := 1,stage := some 1}],
+    conditionRef := some ⟨"test","A"⟩}
+  let ch : Guide.Section := {
+    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    subgraphs := #[],nodes := #[writerNode "A" "seen10.ss",writerNode "B" "seen20.ss",parent],edges := #[]}
+  let c ← IO.ofExcept (catalog p #[ch] #[])
+  let pending := (workItems p #[ch] c #[] #[] {only := some .history}).filter
+    (·.key.1 == "conditionWitness") |>.map fun t => ({task := t} : Pending)
+  unless pending.size == 4 && pending.all (·.task.parent == some "conjunct") do
+    throw (IO.userError "condition witness tasks lost their parent condition")
+  let corpusOf := fun (entries : List Nat) => do
+    let mut db : Corpus := {}
+    for i in entries do
+      let some start := ({} : Path).step p (.enter i)
+        | throw (IO.userError "unreachable condition witness fixture")
+      db ← IO.ofExcept (db.add p (tags p #[ch] c) (continueFork p start))
+    return db
+  let oneSided ← corpusOf [0,1]
+  let (kept,_) := retireSatisfied p c #[ch] oneSided {} pending
+  unless kept.size == pending.size do
+    throw (IO.userError "one side of a condition witness withdrew its siblings")
+  let full ← corpusOf [0,1,3]
+  let (kept,withdrawn) := retireSatisfied p c #[ch] full {} pending
+  unless kept.isEmpty && withdrawn == pending.size do
+    throw (IO.userError "a complete condition witness did not withdraw every sibling")
+
+/-- Production-built `conditionChoice` siblings: `workItems` derives them from a
+parent whose children carry no explicit choice, and the final parent check
+resolves each arm through `precedingChoice`. -/
+private def conditionChoiceRetirementTest : IO Unit := do
+  let slot : Slot := ⟨.f,0⟩
+  let code := Code.flat #[
+    ⟨10,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨20,.test (.bin .eq (.read slot) (.lit 0)) 2⟩,
+    ⟨30,.returnmenu⟩]
+  let p : Program := ⟨[Scene.mk 40 #[] code],#[⟨1,40,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
+  let menuSite : Cursor := ⟨40,0⟩
+  let guardSite : Cursor := ⟨40,1⟩
+  let guard : Expr := .bin .eq (.read slot) (.lit 0)
+  let ref := fun (id : String) => (⟨"test",id⟩ : Guide.Ref)
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let parent : Guide.Node := {(bare "parent" "condition") with conditionRef := some (ref "menuA")}
+  let child := bare "child" "option"
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node).insert "parent" parent
+      |>.insert "child" child
+      |>.insert "menuA" (bare "menuA" "selection")
+      |>.insert "opt1" (bare "opt1" "option") |>.insert "opt2" (bare "opt2" "option")
+  let sections : Std.HashMap String String :=
+    ({} : Std.HashMap String String).insert "parent" "test"
+      |>.insert "child" "test" |>.insert "menuA" "test"
+      |>.insert "opt1" "test" |>.insert "opt2" "test"
+  let siteAt := fun (cursor : Cursor) => (⟨cursor,none,none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation)).insert "menuA" #[siteAt menuSite]
+      |>.insert "opt1" #[⟨menuSite,some (.choose 0),none,none,0⟩]
+      |>.insert "opt2" #[⟨menuSite,some (.choose 1),none,none,0⟩]
+      |>.insert "parent" #[siteAt guardSite]
+      |>.insert "child" #[⟨guardSite,none,some (guard,true),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    subgraphs := #[],nodes := #[parent,child],
+    edges := #[⟨"e1","parent","child","test",none⟩]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes,sectionsByNode := sections,goals
+    menuPairs := #[("menuA","opt1"),("menuA","opt2")] }
+  let pending := (workItems p #[ch] c #[] #[] {only := some .history}).map
+    fun t => ({task := t} : Pending)
+  unless pending.size == 2 && pending.all (fun e =>
+      e.task.parent == some "parent" && e.task.key.1.startsWith "conditionChoice/parent/") do
+    throw (IO.userError "workItems did not derive the conditionChoice sibling group")
+  let mut db : Corpus := {}
+  for i in [0,1] do
+    let some entered := ({} : Path).step p (.enter 0)
+      | throw (IO.userError "unreachable condition choice fixture")
+    let some chosen := entered.step p (.choose i)
+      | throw (IO.userError "unreachable condition choice arm")
+    let some ended := chosen.step p .advance
+      | throw (IO.userError "unreachable condition choice guard")
+    db ← IO.ofExcept (db.add p (tags p #[ch] c) ended)
+  let (kept,withdrawn) := retireSatisfied p c #[ch] db {} pending
+  unless kept.isEmpty && withdrawn == pending.size do
+    throw (IO.userError "a complete condition choice did not withdraw its sibling group")
+
+/-- Explicit condition children withdraw only when every required child already
+has choice evidence. -/
+private def conditionExplicitChoiceTest : IO Unit := do
+  let code := Code.flat #[
+    ⟨10,.menu ⟨.f,0⟩ #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨11,.returnmenu⟩]
+  let p : Program := ⟨[Scene.mk 40 #[] code],#[⟨1,40,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
+  let ref := fun (id : String) => (⟨"test",id⟩ : Guide.Ref)
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let parent : Guide.Node := {(bare "parent" "condition") with conditionRef := some (ref "menuA")}
+  let option : String → String → Guide.Node := fun id opt =>
+    {(bare id "option") with choiceRef := some (ref opt)}
+  let c1 := option "c1" "opt1"
+  let c2 := option "c2" "opt2"
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node).insert "parent" parent
+      |>.insert "c1" c1 |>.insert "c2" c2
+      |>.insert "menuA" (bare "menuA" "selection")
+      |>.insert "opt1" (bare "opt1" "option") |>.insert "opt2" (bare "opt2" "option")
+  let sections : Std.HashMap String String :=
+    ({} : Std.HashMap String String).insert "parent" "test"
+      |>.insert "c1" "test" |>.insert "c2" "test"
+      |>.insert "menuA" "test" |>.insert "opt1" "test" |>.insert "opt2" "test"
+  let menuSite : Cursor := ⟨40,0⟩
+  let guardSite : Cursor := ⟨40,1⟩
+  let siteAt := fun (cursor : Cursor) => (⟨cursor,none,none,none,0⟩ : Observation)
+  let branch := fun (cursor : Cursor) =>
+    (⟨cursor,none,some (.lit 1,true),none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation)).insert "menuA" #[siteAt menuSite]
+      |>.insert "opt1" #[⟨menuSite,some (.choose 0),none,none,0⟩]
+      |>.insert "opt2" #[⟨menuSite,some (.choose 1),none,none,0⟩]
+      |>.insert "parent" #[siteAt guardSite]
+      |>.insert "c1" #[branch guardSite] |>.insert "c2" #[branch guardSite]
+  let ch : Guide.Section := {
+    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    subgraphs := #[],nodes := #[parent,c1,c2],
+    edges := #[⟨"e1","parent","c1","test",none⟩,⟨"e2","parent","c2","test",none⟩]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes,sectionsByNode := sections,goals
+    menuPairs := #[("menuA","opt1"),("menuA","opt2")] }
+  let task := fun (child opt) => ({
+    key := ("conditionChoice/parent/" ++ opt,child)
+    plans := ([] : List (List Observation))
+    covered := fun _ => false
+    accepts := fun _ => false
+    parent := some "parent" } : Task)
+  let pending := #[({task := task "c1" "opt1"} : Pending),
+    ({task := task "c2" "opt2"} : Pending)]
+  let both : Proved := ({} : Proved).insert ("choiceRef","c1") ⟨0,5,0⟩
+    |>.insert ("choiceRef","c2") ⟨0,7,0⟩
+  let (kept,withdrawn) := retireSatisfied p c #[ch] {} both pending
+  unless kept.isEmpty && withdrawn == 2 do
+    throw (IO.userError "a complete condition choice did not withdraw its siblings")
+  let onlyFirst : Proved := ({} : Proved).insert ("choiceRef","c1") ⟨0,5,0⟩
+  let (kept,withdrawn) := retireSatisfied p c #[ch] {} onlyFirst pending
+  unless kept.size == 2 && withdrawn == 0 do
+    throw (IO.userError "a condition choice without child evidence withdrew its siblings")
+
+/-- Condition-parent retirement regressions: one-sided witnesses, complete
+witnesses, complete explicit children and missing child evidence. -/
+def conditionRetirementTest : IO Unit := do
+  conditionWitnessRetirementTest
+  conditionChoiceRetirementTest
+  conditionExplicitChoiceTest
 
 end Clannad.Verify

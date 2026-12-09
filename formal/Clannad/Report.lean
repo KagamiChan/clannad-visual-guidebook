@@ -101,7 +101,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   match opts.mode with
   | .read file =>
     let db ← withCorpusLock file false (Corpus.read p idx file)
-    check ⟨db,← replayProofs p tasks db,{}⟩ {}
+    check ⟨db,← replayProofs p tasks db,{},0⟩ {}
   | .update file =>
     if let some dir := file.parent then IO.FS.createDirAll dir
     withCorpusLock file true do
@@ -113,7 +113,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
         let (next,cache,_) ← downstream p graph c book pages idx db true (opts.includes .menus) lights cache
         return (next,cache)
       let (initial,cache) ← expand db {}
-      let d ← discover p graph tasks idx initial (← replayProofs p tasks initial)
+      let d ← discover p graph tasks idx initial (← replayProofs p tasks initial) (c := c) (book := book)
       let (db,cache) ← if d.db.traces.size == initial.traces.size then pure (d.db,cache) else expand d.db cache
       let mut proved := d.proved
       if db.traces.size > initial.traces.size then
