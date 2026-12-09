@@ -201,6 +201,87 @@ private def carryTest : IO Unit := do
       ⟨.steamDefault,[],menuMoves,target⟩ then
     throw (IO.userError "carry test: menu destination accepted")
 
+/-- A carry needs the referenced branch at a genuinely earlier action. The
+final guard advance cannot serve as its own reference, while an earlier visit to
+the same physical test can. Direct certificates and indexed evidence agree. -/
+private def carryStrictTest : IO Unit := do
+  let refNode : Guide.Node := {
+    id := "ref", kind := "selection", page := 1,
+    scriptPoints := some #[{scene := "seen426.ss", line := 1, branch := true}],
+    jumps := #[], anchors := #[], routeBadges := #[]}
+  let guardNode : Guide.Node := {
+    id := "guard", kind := "condition", page := 1,
+    scriptPoints := some #[{scene := "seen426.ss", line := 1}],
+    jumps := #[], anchors := #[], routeBadges := #[], conditionRef := some ⟨"test","ref"⟩}
+  let chapter : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    subgraphs := #[], nodes := #[refNode,guardNode], edges := #[]}
+  let build (revisit writeBetween : Bool) : Program :=
+    let cond : Expr := .bin .eq (.read (f 844)) (.lit 0)
+    let guard := Scene.mk 426 #[] (.flat #[
+      ⟨1,.test cond 1⟩,
+      ⟨2,if revisit then .jump 427 0 else .ret⟩])
+    let loop := Scene.mk 427 #[] (.flat #[
+      ⟨1,if writeBetween then .jump 428 0 else .jump 426 0⟩])
+    let writer := Scene.mk 428 #[] (.flat #[
+      ⟨1,.set (f 844) (.lit 0)⟩, ⟨2,.jump 426 0⟩])
+    Program.mk [guard,loop,writer] #[⟨1,426,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let movesFor (revisit writeBetween : Bool) : List Action :=
+    if !revisit then [.enter 0,.advance]
+    else if !writeBetween then [.enter 0,.advance,.advance,.advance,.advance]
+    else [.enter 0,.advance,.advance,.advance,.advance,.advance,.advance]
+  let buildFresh : Program :=
+    let cond : Expr := .bin .eq (.read (f 844)) (.lit 0)
+    let route := f 845
+    let guard := Scene.mk 426 #[] (.flat #[
+      ⟨1,.test cond 1⟩,
+      ⟨2,.test (.bin .eq (.read route) (.lit 0)) 3⟩,
+      ⟨3,.jump 427 0⟩,
+      ⟨4,.jump 429 0⟩])
+    let writer := Scene.mk 427 #[] (.flat #[
+      ⟨1,.set (f 844) (.lit 0)⟩,
+      ⟨2,.set route (.lit 1)⟩,
+      ⟨3,.jump 426 0⟩])
+    let exit := Scene.mk 429 #[] (.flat #[⟨1,.jump 426 0⟩])
+    Program.mk [guard,writer,exit] #[⟨1,426,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let freshMoves : List Action :=
+    [.enter 0,
+     .advance, -- first observation of the shared test
+     .advance, .advance,
+     .advance, -- overwrite the guard register
+     .advance, .advance,
+     .advance, -- fresh observation after the overwrite
+     .advance, .advance, .advance,
+     .advance] -- final guard action
+  let check := fun (label : String) (p : Program) (moves : List Action) (expected : Bool) => do
+    let c ← IO.ofExcept (catalog p #[chapter] #[])
+    let some target := replay p {names := .steamDefault} moves
+      | throw (IO.userError s!"strict carry {label}: replay failed")
+    let cert : Certificate := ⟨.steamDefault,[],moves,target⟩
+    let ref := c.nodes["guard"]!.conditionRef.get!
+    let direct := carryCheck p c c.nodes["guard"]! ref cert
+    let beforeGuard := moves.dropLast
+    let some guardState := replay p {names := cert.names} beforeGuard
+      | throw (IO.userError s!"strict carry {label}: guard prefix replay failed")
+    let path : Path := ⟨guardState,beforeGuard.foldl (fun ms a => push ms a) []⟩
+    let some guardCursor := guardState.cursor
+      | throw (IO.userError s!"strict carry {label}: missing guard cursor")
+    let point : Checkpoint :=
+      {path := path,memory := ({} : Choices),hit := default,origins := []}
+    let db : Corpus :=
+      {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert guardCursor #[point]}
+    let indexed := carryCovered p c c.nodes["guard"]! ref db.atSite
+    unless direct == expected do
+      throw (IO.userError s!"strict carry {label}: direct check returned {direct}")
+    unless indexed == expected do
+      throw (IO.userError s!"strict carry {label}: indexed check returned {indexed}")
+    unless direct == indexed do
+      throw (IO.userError s!"strict carry {label}: direct and indexed checks disagree")
+  check "coincident first visit" (build false false) (movesFor false false) false
+  check "earlier same-site observation" (build true false) (movesFor true false) true
+  check "intervening write" (build true true) (movesFor true true) false
+  check "fresh observation after write" buildFresh freshMoves true
+
 /-- Both declared sibling mappings must resolve to the same physical test and
 scope with opposite polarity. Swapped refs, same polarity, a different child or
 sibling scope, and the same expression at a different source line all fail. -/
@@ -694,6 +775,7 @@ def criteriaTests (sections : Array Guide.Section) (pages : Array Guide.Page) : 
   optionFuelTest
   completionTest
   carryTest
+  carryStrictTest
   siblingSwapTest
   siblingSkipTest
   siblingReportTest
