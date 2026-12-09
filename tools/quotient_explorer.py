@@ -44,7 +44,7 @@ BIN_OPS = {
     "|": lambda a, b: int(bool(a) or bool(b)),
 }
 
-SPAN_LIMIT = 1_000_000  # the Lean checker's deterministic-span budget
+SPAN_CUT = 1024  # break long deterministic spans into ordinary queued states
 STUCK = -1  # Lean fetch fails: no instruction and no legal successor
 CACHE_KIB = 16 * 1024
 ENC = lambda value: json.dumps(value, separators=(",", ":"))
@@ -55,10 +55,6 @@ class ModelError(Exception):
 
 
 class ExplorationError(Exception):
-    pass
-
-
-class Limited(Exception):
     pass
 
 
@@ -466,7 +462,6 @@ def peak_mb():
 def _expand_state(store, model, key, state, bounded, max_depth):
     pc, stack, sy, regs, depth = state
     advances = 0
-    steps = 0
     key_depth = depth if bounded else 0
     last = len(model.p)
 
@@ -480,11 +475,17 @@ def _expand_state(store, model, key, state, bounded, max_depth):
         store.edge(key, f"terminal:{scene}:{target_pc}", tk, advances)
 
     while True:
-        steps += 1
-        if steps > SPAN_LIMIT:
-            raise Limited("deterministic span budget")
         if pc == STUCK or pc < 0 or pc >= len(model.p):
             raise ExplorationError("internal stuck cursor")
+        if advances >= SPAN_CUT:
+            nk = state_key(model, pc, stack, sy, regs, key_depth)
+            new = store.insert_node(
+                nk, "state", [pc, list(stack), int(sy), sorted(regs.items()), key_depth], key_depth
+            )
+            store.edge(key, f"adv:{advances}", nk, advances)
+            if new:
+                store.enqueue(nk)
+            return
         op = model.p[pc]
         code = op[0]
         sc = model.op_scene[pc]
@@ -749,9 +750,6 @@ def run(model, db_path, depth=None, cache_kib=CACHE_KIB, max_expansions=None):
                 break
         if status == "running":
             status = "bounded" if bounded else "closed"
-    except Limited as exc:
-        status = "limited"
-        reason = str(exc)
     except ExplorationError as exc:
         status = "error"
         reason = str(exc)
@@ -847,6 +845,22 @@ scene 1
 4 title
 """
 
+GO_LOOP = """\
+entry 1 1
+scene 1
+0 go 0
+"""
+
+LONG_SPAN = """\
+entry 1 1
+scene 1
+0 test 3 g0 5000 >=
+1 title
+2 title
+3 set g0 g0 1 +
+4 go 0
+"""
+
 
 def _graph(path):
     conn = sqlite3.connect(path)
@@ -919,12 +933,29 @@ def _selftest():
         conn.close()
         assert sorted(row[0] for row in seen) == [0, 4, 8], seen
 
+        loop_path = os.path.join(tmp, "go-loop.stream")
+        open(loop_path, "w").write(GO_LOOP)
+        model = load_model(loop_path)
+        loop = run(model, os.path.join(tmp, "go-loop.sqlite"))
+        assert loop["status"] == "closed" and loop["nodes"] == 2 and loop["edges"] == 2, loop
+
+        long_path = os.path.join(tmp, "long-span.stream")
+        open(long_path, "w").write(LONG_SPAN)
+        model = load_model(long_path)
+        long_db = os.path.join(tmp, "long-span.sqlite")
+        partial = run(model, long_db, max_expansions=2)
+        assert partial["status"] == "limited" and partial["frontier"] > 0, partial
+        resumed = run(model, long_db)
+        fresh = run(model, os.path.join(tmp, "long-span-fresh.sqlite"))
+        assert resumed["status"] == "closed", resumed
+        assert _graph(long_db) == _graph(os.path.join(tmp, "long-span-fresh.sqlite")), (resumed, fresh)
+
         print(
             "selftest: ok",
             low["nodes"],
             "nodes",
             low["edges"],
-            "edges; cycle reopened to",
+            "edges; long span reopened to",
             resumed["nodes"],
             "nodes",
         )
@@ -962,7 +993,7 @@ def main(argv=None):
             handle.close()
             db_path = handle.name
         result = run(model, db_path, depth)
-    except (OSError, ModelError, ExplorationError, Limited) as exc:
+    except (OSError, ModelError, ExplorationError) as exc:
         print(f"status error: {exc}", file=sys.stderr)
         return 2
     print(
