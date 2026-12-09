@@ -450,7 +450,9 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
             if onlyOther.any (· != j) then continue
             if let some evidence := forkWitness p opts chosen i j g origin fork.tape excluded none then
               return evidence
-      if !skipped then
+      -- Generic def-use is not a named sibling fork. It may only clear an
+      -- unrelated contract; a declared pair must use the actual named arm.
+      if !skipped && onlyOther.isNone then
         if let some evidence := defUseEvidence p opts chosen g (atGuard g.cursor) excluded then
           return evidence
   throw (failure (if skipped then "no current-run witness skipping the referenced menu" else
