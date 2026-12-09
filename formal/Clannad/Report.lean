@@ -1,3 +1,4 @@
+import Clannad.SeedTraces
 import Clannad.Verify.Worklist
 
 namespace Clannad.Verify
@@ -186,6 +187,13 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
     let (initialProofs,initialIndexed) ← replayProofsDetailed p tasks db
     let d ← discover p graph tasks idx db initialProofs (c := c) (book := book)
     let (db,_cache) ← if d.db.traces.size == beforeDiscover then pure (d.db,cache) else expand d.db cache
+    -- Bundled checked replays are evidence-only seeds for the unscoped full-book
+    -- run. Append them after ordinary discovery so the proven live corpus is
+    -- unchanged. Scoped runs pass an empty batch, and `mergeTrace` on an empty
+    -- batch is a no-op.
+    let supplement := if global then supplementalTraces else #[]
+    let part ← Corpus.indexTapes p idx supplement db.traces.size
+    let db := db.mergeTrace part
     -- Reuse the pre-discover replay when the corpus did not grow. After growth,
     -- re-run the same replay pass on the final snapshot: both the report and a
     -- later `--corpus` replay then pick their Hit from the same final indexes.

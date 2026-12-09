@@ -253,6 +253,12 @@ private def reportRoundTripTest (sections : Array Guide.Section) (pages : Array 
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
     let live ← verifyBook sections pages {opts with saveCorpus := some file}
+    -- The saved scoped corpus must be the seed-only corpus: no bundled full-book
+    -- tape may leak into a section or domain run.
+    let json ← IO.ofExcept (Json.parse (← IO.FS.readFile file))
+    let saved ← IO.ofExcept (fromJson? (α := Array Trace) json)
+    if saved.any supplementalTraces.contains then
+      throw (IO.userError "a scoped cold corpus contains a supplemental full-book tape")
     let read ← verifyBook sections pages {opts with corpus := some file}
     let rows := fun (r : Report) => r.results.toList.map fun f => (f.kind,f.id,f.status)
     unless rows live == rows read do
@@ -268,6 +274,6 @@ def auditTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO 
   savedExclusionTest
   completedAwardTest
   reportRoundTripTest sections pages
-  IO.println "Checked the audit negatives for local agreement, hidden arms, menu evidence and report replay."
+  IO.println "Checked the audit negatives for local agreement, hidden arms, menu evidence, report replay and scoped seed-only inputs."
 
 end Clannad.Verify
