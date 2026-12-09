@@ -62,9 +62,9 @@ def nodeChoiceEvidence (p : Program) (c : Catalog) (ch : Guide.Section)
         match siblingDeclarationError? p c ch n with
         | some message => .error message
         | none =>
-          match siblingOther? p c ch n with
-          | some other => precedingChoice p c n false lookup (some other)
-          | none => .error s!"{n.id}: declared sibling fork has no checked witness"
+          let arms := siblingOther? p c ch n
+          if arms.isEmpty then .error s!"{n.id}: declared sibling fork has no checked witness"
+          else precedingChoice p c n false lookup arms
     else precedingChoice p c n false lookup
 
 /-- Choice evidence for the explicit children of one condition node only. -/
@@ -246,7 +246,7 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
     -- A structurally declared sibling pair is never dispatched through an
     -- unconstrained generic search, even when its declaration is invalid. A
     -- valid pair may still search, but only against the named sibling arm.
-    let siblingLimit := if siblingDeclared p c ch n then siblingOther? p c ch n else none
+    let siblingLimit := if siblingDeclared p c ch n then siblingOther? p c ch n else #[]
     if kind == "choiceRef" && siblingDeclared p c ch n && !usesSchoolSave c n then
       if (siblingAnchors p c ch n).isSome then
         work := work ++ siblingTasks p c ch n
