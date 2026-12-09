@@ -1,20 +1,21 @@
-# Steam build 6751983 可达性穷举
+# Reachability results for Steam build 6751983
 
-从全新标题存档、Steam 默认姓名出发，允许使用所有已解锁入口，并在合法的中断点或剧情结束时回到标题。按 PR #134 导出的 Lean 模型计算，标题集合已达到不动点。
+The search starts at the title screen with an empty store and the default Steam names. It follows every enabled story entry and allows returns to the title screen at legal interrupts and story endings. The set of reachable title stores reached a fixpoint in the exported Lean model.
 
-| 观测 | 结果 |
+| Observation | Count |
 | --- | ---: |
-| 可达标题存档（含初始空存档） | 39,176,337,665 |
-| 可达菜单 | 309 |
-| 可达对话框 / 技能输入点 | 1 / 1 |
-| 可达选项（按位置和选项编号区分） | 684 |
-| 单独统计菜单选项 | 680 |
+| Reachable title stores, including the initial empty store | 39,176,337,665 |
+| Menus | 309 |
+| Dialog prompts | 1 |
+| Skill input prompts | 1 |
+| Options across all decision sites, counted by site and option index | 684 |
+| Menu options alone | 680 |
 
-标题存档按所有全局寄存器的值区分。按模式寄存器的值分组，`g1007=0` 有 179,201 个，`1` 有 37,659,327,744 个，`2` 有 1,441,333,248 个，`3` 有 75,497,472 个。
+Two title stores are distinct if they differ in any global register. Grouped by the mode register `g1007`, there are 179,201 stores in mode 0, 37,659,327,744 in mode 1, 1,441,333,248 in mode 2 and 75,497,472 in mode 3.
 
-## 查询
+## Query the results
 
-在本目录使用 Python 3，无需额外依赖。省略 `--title` 表示全新存档。提供存档时传入全局寄存器的 JSON 对象，省略的寄存器按零处理。
+Run these commands from this directory with Python 3. The query script uses the standard library. Omitting `--title` selects the initial empty store. To supply another store, pass its global registers as a JSON object. Omitted registers have value zero.
 
 ```sh
 python query.py --site 414 276
@@ -22,17 +23,17 @@ python query.py --site 6803 26
 python query.py --title '{}' --next-title '{"g20":1}'
 ```
 
-位置由场景编号和场景内从零开始的指令下标组成。第一条查询返回真，第二条返回假。第二处菜单对应场景 6803 的脚本第 48 行，共有 226,492,416 个可达标题存档能在一次进入剧情后到达它。`--next-title` 检查一次进入剧情后能否首次返回指定标题存档。
+A site is identified by its scene number and its zero-based instruction index within that scene. The first query returns true for reachability before the next title return. The second returns false from the empty store. That menu, on script line 48 of scene 6803, is reachable before the next return from 226,492,416 other reachable title stores. The third query asks whether a story entry from the supplied store can first return to the title screen with exactly the specified register values.
 
-## 文件
+## Files
 
-- [reachability.json](reachability.json) 给出模型哈希、闭包状态和逐项清单。每行含脚本行号、位置、输入类型、选项编号、能到达该位置的起始标题存档数，以及在决策图中查询它的根节点。
-- [reachability.bdd.json.gz](reachability.bdd.json.gz) 保存精确标题集合、各决策的起始条件和 17 组单周目标题转移关系。所有关系共享同一张二元决策图。`0`、`1` 为假、真，编号 `i >= 2` 对应 `nodes[i-2]` 的位编号、假分支和真分支。寄存器的值用 `values` 中的下标编码，比特从低到高排列。`written` 列出各转移关系显式编码输出的寄存器，其他寄存器保持输入值。
-- [query.py](query.py) 直接读取上述两个文件，可在 Windows 或 Linux 上运行。
+- The decision list gives the model hash and closure status. Each decision records its script line, location, input type, option indices, number of eligible starting title stores and the root of its starting condition in the decision diagram. [reachability.json](reachability.json)
+- The compressed binary decision diagram stores the exact title set, the starting condition for each decision and 17 groups of first-return transitions. Node IDs 0 and 1 denote false and true. For ID `i >= 2`, `nodes[i-2]` contains the bit index, false child and true child. A register value is encoded by its index in `values`, with bits listed least significant first. Each relation's `written` list identifies registers with explicit outputs. Other registers retain their input values. [reachability.bdd.json.gz](reachability.bdd.json.gz)
+- The query script reads both files and runs on Windows and Linux. [query.py](query.py)
 
-## 复现与核验
+## Reproduce and verify
 
-从仓库根目录运行以下命令。生成器使用项目固定的 Lean 工具链、Linux Python 3.10+ 和 BuDDy（Debian 的 `libbdd0c2` 提供 `libbdd.so.0`）。也可用 `--lib` 指定库文件。
+Run the following commands from the repository root using the project's pinned Lean toolchain, Python 3.10 or later on Linux, and BuDDy. On Debian, `libbdd0c2` provides `libbdd.so.0`. Use `--lib` to specify an alternate library path.
 
 ```sh
 mkdir -p formal/.lake/q134
@@ -40,10 +41,10 @@ mkdir -p formal/.lake/q134
 python3 tools/symbolic_reachability.py formal/.lake/q134/model.stream formal/results/steam-6751983/reachability.json
 ```
 
-生成器先计算从一次进入剧情到首次返回标题的寄存器关系，以及到达各决策所需的起始条件。随后从全零存档迭代这些关系，直到一整轮都没有新标题。最后一轮是第 5 轮。一轮中可以连续应用多组关系，因此轮数与玩家的周目数没有一一对应关系。
+The generator computes register transitions from story entry to first title return and the starting conditions for reaching each decision. It applies the transitions starting from the all-zero store. The fifth sweep added no new title stores. A sweep may apply several transitions in succession, so it can cover multiple playthroughs.
 
-- 真实模型深度 12 的全部 128 个按深度计的决策位置、200 个选项和 7 个标题存档，与 PR 的 SQLite 显式搜索逐项一致。
-- 在 PR 的五个小模型上，核对了全部位置、选项、标题及起止标题之间的首次返回关系，覆盖循环、重复中断和标题重入。
-- 完整模型分别使用 11,041 组原始转移和合并后的 17 组转移求闭包。两种计算的标题集合逐节点一致，全部选项坐标相同。独立读取程序复算了标题总数，并检查了 15,627 个具体重放样本的成员关系。
+- At decision depth 12 on the full model, the symbolic search matched the SQLite search on all 128 depth/site records, 200 depth/option records and seven title stores.
+- On five small models, the searches agreed on every site, option, title and first-return pair, including cases with loops, repeated interrupts and title re-entry.
+- On the full model, closure under the 11,041 original relations and closure under the 17 grouped relations produced identical title diagrams node for node and identical option coordinates. A separate reader recounted the titles and confirmed membership of all 15,627 concrete replay samples.
 
-结果对应模型的可达性。依赖具体选项顺序、文本展示或某项攻略断言的结论，仍需要对应的轨迹检查。
+These results describe reachability in the model. Guide claims about a particular choice sequence or text presentation still require the corresponding trace checks.
