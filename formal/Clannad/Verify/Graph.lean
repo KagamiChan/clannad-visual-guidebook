@@ -172,6 +172,17 @@ def checkedTraceEnding (p : Program) (c : Catalog) (ch : Guide.Section) (e : Gui
   (traceInterval p db hit (needsEntry c e)).toOption.any fun (cert,start) =>
     validEndingEdgeFrom p c ch e idx cert start
 
+/-- Edge IDs that occur more than once in one chapter. The report key is the
+chapter and ID, so every colliding edge must be excluded before a witness can be
+cached or reused. -/
+private def duplicateEdgeIds (ch : Guide.Section) : Std.HashSet String := Id.run do
+  let mut seen : Std.HashSet String := {}
+  let mut duplicates : Std.HashSet String := {}
+  for e in ch.edges do
+    if seen.contains e.id then duplicates := duplicates.insert e.id
+    else seen := seen.insert e.id
+  return duplicates
+
 def mappingFindings (c : Catalog) (ch : Guide.Section) : Array Finding :=
   (missingCards c ch).map fun id =>
     finding "cardMapping" id "EVIDENCE_GAP"
@@ -184,8 +195,20 @@ def graphFindings (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Cor
   for (src,dst) in c.menuPairs do
     if c.sectionsByNode[src]? == some ch.sectionId && !declared.contains (src,dst) then
       rows := rows.push (finding "menu" (src ++ " → " ++ dst) "ERROR" "game option has no successor edge" none)
+  let duplicates := duplicateEdgeIds ch
   for e in ch.edges do
     let key := ch.sectionId ++ "/" ++ e.id
+    -- A duplicate ID cannot identify one declared successor. Report every
+    -- colliding edge with both endpoints before any proved witness is consulted.
+    if duplicates.contains e.id then
+      let conflicts := ch.edges.filter fun other => other.id == e.id &&
+        (other.fromId != e.fromId || other.to != e.to)
+      let detail := if conflicts.isEmpty then "another copy of the same endpoints"
+        else String.intercalate ", " <| conflicts.toList.map fun other =>
+          s!"{other.fromId} → {other.to}"
+      rows := rows.push (finding "edge" key "ERROR"
+        s!"duplicate edge id {e.id} in {ch.sectionId}: {e.fromId} → {e.to} conflicts with {detail}" none)
+      continue
     let evidence : R Evidence := do
       if let some hit := proved[("edge",key)]? then return ⟨hit.stop⟩
       let some src := c.goals[e.fromId]? | throw s!"missing source anchor {e.fromId}"
@@ -219,8 +242,12 @@ def graphTasks (p : Program) (c : Catalog) (ch : Guide.Section) (histories : Std
     (localHistory : Bool) (scope : VerifyOptions) : Array Task := Id.run do
   let mut work := #[]
   let standard := sectionIndex c ch
+  let duplicates := duplicateEdgeIds ch
   for e in ch.edges do
     unless scope.includes .graph do break
+    -- A duplicated key would let the first proved direction answer for every
+    -- edge with the same ID. None of them may enter the proof cache.
+    if duplicates.contains e.id then continue
     let some sources := c.goals[e.fromId]? | continue
     let some dests := c.goals[e.to]? | continue
     unless sources.any (fun a => dests.any (directCoverage c ch a ·)) do continue

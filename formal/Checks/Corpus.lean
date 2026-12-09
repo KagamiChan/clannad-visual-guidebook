@@ -221,6 +221,56 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
       throw (IO.userError "verifyBook --corpus replay did not reproduce the missingSuccessor finding")
     checkTitleBadgeSuccessor p book pages
 
+/-- A duplicate edge ID inside one chapter must never share a proved witness.
+`graphTasks` drops every colliding edge, and `graphFindings` reports each one as
+an explicit error before consulting the proof cache. Distinct IDs keep the real
+forward witness and leave the unwitnessed reverse direction as a gap. -/
+def checkGraphDuplicateEdgeId (p : Program) (book : Array Guide.Section)
+    (pages : Array Guide.Page) : IO Unit := do
+  let some chapter := book.find? (·.sectionId == "public/1")
+    | throw (IO.userError "duplicate-edge fixture lost public/1")
+  let some forward := chapter.edges.find? fun e =>
+      e.fromId == "p1_box_6_0" && e.to == "p1_box_7_0"
+    | throw (IO.userError "duplicate-edge fixture lost the forward edge")
+  let reverse : Guide.Edge := {forward with fromId := forward.to, to := forward.fromId}
+  let tape : Trace := ⟨.steamDefault, #[(.enter 0,1),(.advance,308),(.choose 0,1)]⟩
+  let run := fun (modified : Guide.Section) => do
+    let modifiedBook := book.map fun ch =>
+      if ch.sectionId == "public/1" then modified else ch
+    let c ← IO.ofExcept (catalog p modifiedBook pages)
+    let idx := tags p modifiedBook c
+    let db ← IO.ofExcept (({} : Corpus).indexTrace p idx tape)
+    let ch := c.chapters["public/1"]!
+    let tasks := graphTasks p c ch (chapterHistorySites c ch) true {only := some .graph}
+    let proved ← replayProofs p tasks db
+    return (tasks,graphFindings p c ch db proved)
+  let duplicateChapter := {chapter with edges := chapter.edges.push reverse}
+  let (duplicateTasks,duplicateRows) ← run duplicateChapter
+  let key := ("edge","public/1/" ++ forward.id)
+  unless !duplicateTasks.any (fun task => task.key == key) do
+    throw (IO.userError "graphTasks kept a duplicate edge ID in the proof cache")
+  let duplicateRows := duplicateRows.filter fun row => row.kind == "edge" && row.id == key.2
+  unless duplicateRows.size == 2 && duplicateRows.all (fun row =>
+      row.status == "ERROR" && row.message.startsWith s!"duplicate edge id {forward.id}") do
+    throw (IO.userError "graphFindings did not reject every duplicate edge ID")
+  let reverseDistinct : Guide.Edge := {reverse with id := reverse.id ++ "-reverse"}
+  let distinctChapter := {chapter with edges := chapter.edges.push reverseDistinct}
+  let (distinctTasks,distinctRows) ← run distinctChapter
+  unless distinctTasks.any (fun task => task.key == key) do
+    throw (IO.userError "a distinct edge ID was excluded from graphTasks")
+  let forwardRow := distinctRows.find? fun row => row.kind == "edge" && row.id == key.2
+  let reverseKey := "public/1/" ++ reverse.id ++ "-reverse"
+  let reverseRow := distinctRows.find? fun row => row.kind == "edge" && row.id == reverseKey
+  unless forwardRow.any (fun row => row.status == "PASS" && row.steps == some 310) do
+    throw (IO.userError "the witnessed forward edge did not pass with distinct IDs")
+  unless reverseRow.any (fun row => row.status == "EVIDENCE_GAP") do
+    throw (IO.userError "the unwitnessed reverse edge did not remain a gap")
+  let (_,unchangedRows) ← run chapter
+  unless unchangedRows.any (fun row => row.kind == "edge" && row.id == key.2 &&
+      row.status == "PASS" && row.steps == some 310) &&
+      !unchangedRows.any (fun row => row.id == reverseKey) do
+    throw (IO.userError "the unchanged chapter edge report changed")
+
 /-- Batch 3 regressions: report gates, jump ids, unique writer identity, the
 simulated shared/exclusive corpus lock and restricted cold starts. -/
 def checkBatchThreeCorrectness : IO Unit := do

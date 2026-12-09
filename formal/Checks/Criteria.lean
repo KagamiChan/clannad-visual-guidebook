@@ -427,6 +427,97 @@ private def writeOnlyCompletionTest : IO Unit := do
   unless (← check true) do throw (IO.userError "write-only test: completed ending rejected")
   if (← check false) then throw (IO.userError "write-only test: missing quit site accepted")
 
+/-- Build a report fixture through the production `historyFindings` entry point.
+Mode 0 is a valid two-option sibling pair, mode 1 moves only one child predicate
+to another physical line, and mode 2 keeps a valid declaration but makes the two
+named options agree while a third, unnamed option flips the guard. -/
+private def siblingReportFixture (mode : Nat) :
+    IO (Program × Catalog × Guide.Section × Corpus) := do
+  let slot : Slot := ⟨.f,0⟩
+  let menu : Cursor := ⟨40,0⟩
+  let testSite : Cursor := ⟨40,1⟩
+  let e : Expr := .bin .ne (.read slot) (.lit 1)
+  let scene := Scene.mk 40 #[] (.flat #[
+    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩,⟨3,some 3⟩]⟩,
+    ⟨2,.test e 4⟩, ⟨3,.ret⟩,
+    ⟨4,.test e 5⟩, ⟨5,.ret⟩, ⟨6,.ret⟩])
+  let p := Program.mk [scene] #[⟨1,40,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let point := fun line => ({scene := "seen40.ss",line} : Guide.ScriptPoint)
+  let offGuard : Guide.ScriptGuard := {scene := "seen40.ss",line := 4,taken := true}
+  let wrongPoint : Guide.ScriptPoint := {point 2 with predicate := some offGuard}
+  let child1Ref := if mode == 2 then "opt2" else "opt1"
+  let parent : Guide.Node := {bare "parent" "condition" with conditionRef := some ⟨"test","menu"⟩, scriptPoints := some #[point 2]}
+  let child0Point := if mode == 1 || mode == 3 then wrongPoint else point 2
+  let child0 : Guide.Node := {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, includesSkipped := (if mode == 3 then some true else none), scriptPoints := some #[child0Point]}
+  let child1 : Guide.Node := {bare "child1" "selection" with choiceRef := some ⟨"test",child1Ref⟩, scriptPoints := some #[point 2]}
+  let option (id : String) : Guide.Node := bare id "option"
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node)
+      |>.insert "parent" parent |>.insert "child0" child0 |>.insert "child1" child1
+      |>.insert "menu" (bare "menu" "selection")
+      |>.insert "opt0" (option "opt0") |>.insert "opt1" (option "opt1")
+      |>.insert "opt2" (option "opt2")
+  let sections : Std.HashMap String String :=
+    (["parent","child0","child1","menu","opt0","opt1","opt2"].foldl
+      (fun m id => m.insert id "test") ({} : Std.HashMap String String))
+  let site : Cursor → Observation := fun cursor => ⟨cursor,none,none,none,0⟩
+  let choose := fun i => (⟨menu,some (.choose i),none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "menu" #[site menu]
+      |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
+      |>.insert "opt2" #[choose 2]
+      |>.insert "parent" #[site testSite]
+      |>.insert "child0" #[⟨testSite,none,some (e,true),none,0⟩]
+      |>.insert "child1" #[⟨testSite,none,some (e,false),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    subgraphs := #[], nodes := #[parent,child0,child1],
+    edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes, sectionsByNode := sections, goals
+    conditionTests := ({} : Std.HashMap String (Array (Observation × Expr)))
+      |>.insert "parent" #[⟨site testSite,e⟩]
+    menuPairs := #[("menu","opt0"),("menu","opt1"),("menu","opt2")] }
+  let pathAt := fun (i : Nat) => do
+    let some entered := ({} : Path).step p (.enter 0)
+      | throw (IO.userError "sibling report fixture lost its title entry")
+    let some chosen := entered.step p (.choose i)
+      | throw (IO.userError "sibling report fixture lost its menu arm")
+    return chosen
+  let paths ← [0,1,2].mapM pathAt
+  let points := (paths.map fun path =>
+    ({path := path,memory := ({} : Choices),hit := default,origins := []} : Checkpoint)).toArray
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert testSite points}
+  return (p,c,ch,db)
+
+private def siblingReportTest : IO Unit := do
+  let run := fun (mode : Nat) => do
+    let (p,c,ch,db) ← siblingReportFixture mode
+    return (← historyFindings p c #[ch] db {}).toList
+  let row := fun (rows : List Finding) (id kind : String) =>
+    rows.find? fun f => f.kind == kind && f.id == id
+  let valid ← run 0
+  for (kind,id) in [("choiceRef","child0"),("choiceRef","child1"),("conditionRef","parent")] do
+    unless (row valid id kind).any (·.status == "PASS") do
+      throw (IO.userError s!"valid sibling report row {kind} {id} was not PASS")
+  let wrongLine ← run 1
+  for (kind,id) in [("choiceRef","child0"),("choiceRef","child1"),("conditionRef","parent")] do
+    unless (row wrongLine id kind).any (fun f => f.status == "ERROR") do
+      throw (IO.userError s!"wrong-line sibling declaration left {kind} {id} without an ERROR")
+  let threeOption ← run 2
+  for (kind,id) in [("choiceRef","child0"),("choiceRef","child1"),("conditionRef","parent")] do
+    unless (row threeOption id kind).any (fun f => f.status != "PASS") do
+      throw (IO.userError s!"third-option substitution passed {kind} {id}")
+  -- A malformed child that also declares a skipped bypass must keep that row.
+  let skippedWrongLine ← run 3
+  unless (row skippedWrongLine "child0" "choiceRef").any (fun f => f.status == "ERROR") &&
+      (row skippedWrongLine "child0" "includesSkipped").any (fun f => f.status == "ERROR") do
+    throw (IO.userError "a malformed sibling declaration hid its skipped-bypass claim")
+
 private def realSiblingPolarityTest (sections : Array Guide.Section)
     (pages : Array Guide.Page) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections pages)
@@ -445,6 +536,7 @@ def criteriaTests (sections : Array Guide.Section) (pages : Array Guide.Page) : 
   carryTest
   siblingSwapTest
   siblingSkipTest
+  siblingReportTest
   writeOnlyCompletionTest
   realSiblingPolarityTest sections pages
 
