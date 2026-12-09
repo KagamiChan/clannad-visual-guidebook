@@ -1,10 +1,10 @@
 # Checker soundness audit for issue #123
 
-This branch is based on PR #121 (`3169556`) and hardens the domain checkers
-above the Lean proof kernel. It keeps the section 1 sibling skip/fork fixes
-from #121 and adds the master regressions, the shared validated-certificate
-boundary and the final-corpus reporting fixes from issue #123. No Batch E seed
-or data changes are included.
+This branch is based on merged #121 at `c6d2fcb` and hardens the domain
+checkers above the Lean proof kernel. It keeps the section 1 sibling skip/fork
+fixes from #121 and adds the master regressions, the shared
+validated-certificate boundary and the final-corpus reporting fixes from issue
+#123. No Batch E seed or data changes are included.
 
 ## Master regressions
 
@@ -82,8 +82,15 @@ lake exe clannad-verify --test
 
 The full book on this branch is **3839 PASS, 0 ERROR, 0 WARN, 46
 EVIDENCE_GAP**. The key-by-key diff against the corrected #121 report
-(`gap-ci-121-reviewed`, head `c6d2fcb`) is empty: no row changed status, so no
-previously passing claim was lost. In particular `conditionRef p67_box_3_0`
-and `persistentOutcome 6803:433/G43` remain PASS. A scoped live/raw-cache
-round-trip is part of `--test`; the full save-corpus and independent `--corpus`
-replay are confirmed on this head by the lead before merge.
+(`gap-ci-121-reviewed`, merged #121 `c6d2fcb`) is empty: no row changed status,
+so no previously passing claim was lost. In particular `conditionRef
+p67_box_3_0` and `persistentOutcome 6803:433/G43` remain PASS.
+
+Provenance: the full live `--save-corpus` run and the separate `--corpus`
+replay were verified by the lead on code revision `835234d`, whose Lean code is
+identical to the delivery head `9b08ed6` (the delta between those revisions is
+documentation only), against merged #121 `c6d2fcb`. All 3885 keys are
+identical, with 3839 PASS, 0 ERROR and 46 EVIDENCE_GAP, and witness steps
+match. Only diagnostic messages differ on 35 rows; no status or step changes.
+
+A scoped live/raw-cache round-trip is part of `--test`.
