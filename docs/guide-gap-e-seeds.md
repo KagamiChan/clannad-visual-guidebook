@@ -106,12 +106,16 @@ combined `3873 + 4` result through the normal cold production entry point.
   batch is a no-op, so `supplementalTraces` may stay empty. This preserves the
   original #124 search ordering and all of its passing rows while adding the
   checked evidence tapes.
+- The existing `global` flag (`only.isNone && sectionId.isNone`) gates the
+  append, so scoped `--section`/`--only` runs and `--test` keep the original
+  seed-only start.
 - `Clannad/SeedTraces.lean`: the fourteen compact tapes.
 
-Scoped runs (`--section`, `--only`) and `--test` still use only the distributed
-reachability seeds, so this does not enlarge scoped fixtures or weaken any
-checker. Every supplemental tape is replayed by `Corpus.indexTrace`; an illegal
-action fails the run.
+The audit round-trip test now also saves a scoped corpus, parses it back and
+fails if any bundled full-book tape leaked into it, then compares the scoped
+live and raw-cache reports. This is the small behavioural regression for the
+external `9` vs `23` scoped-corpus reproduction. Every supplemental tape is
+replayed by `Corpus.indexTrace`; an illegal action fails the run.
 
 ## Remaining gaps
 
