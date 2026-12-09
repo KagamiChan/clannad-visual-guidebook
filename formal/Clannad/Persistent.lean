@@ -84,15 +84,13 @@ def persistentClaims (p : Program) (book : Array Guide.Section) (c : Catalog) : 
       bound := bound.insert w ((bound[w]?.getD #[]) ++ bs)
   return writes.map fun (key,o) => ⟨key,o,bound[o.cursor]?.getD #[]⟩
 
-/-- The certificate ends on the named card. Only the bounded suffix of consecutive
-advances can witness the ordered guard, changing write and light increment. -/
-def checkPersistent (p : Program) (c : Catalog) (b : PersistentBinding) (cert : Certificate) : Bool := Id.run do
-  unless validProfile p cert.names do return false
-  let .advance :: earlier := cert.actions.reverse ++ cert.history.reverse | return false
-  let count := ((earlier.take (b.span-1)).takeWhile (· == .advance)).length
-  let some (start,history) := withHistory p {names := cert.names} {} (earlier.drop count).reverse | return false
+/-- The bounded suffix check shared by certificates and forward scans: apply
+`count` consecutive advances to the given state and choices, observe the
+binding goals, then require its site and the declared write. -/
+def checkPersistentSpan (p : Program) (c : Catalog) (b : PersistentBinding)
+    (start : State) (mem : Choices) (count : Nat) (target : State) : Bool := Id.run do
   let mut s := start
-  let mut mem := history
+  let mut mem := mem
   let mut goals := b.goals
   for _ in [:count] do
     let some next := transition p s .advance | return false
@@ -101,6 +99,15 @@ def checkPersistent (p : Program) (c : Catalog) (b : PersistentBinding) (cert : 
     s := next
   unless (sitesFor c b.card).any (fun site => site.site == b.site && site.matches s .advance mem) do return false
   if b.span > 0 then goals := observe s .advance goals
-  return goals.isEmpty && transition p s .advance == some cert.target
+  return goals.isEmpty && transition p s .advance == some target
+
+/-- The certificate ends on the named card. Only the bounded suffix of consecutive
+advances can witness the ordered guard, changing write and light increment. -/
+def checkPersistent (p : Program) (c : Catalog) (b : PersistentBinding) (cert : Certificate) : Bool := Id.run do
+  unless validProfile p cert.names do return false
+  let .advance :: earlier := cert.actions.reverse ++ cert.history.reverse | return false
+  let count := ((earlier.take (b.span-1)).takeWhile (· == .advance)).length
+  let some (start,history) := withHistory p {names := cert.names} {} (earlier.drop count).reverse | return false
+  return checkPersistentSpan p c b start history count cert.target
 
 end Clannad.Verify

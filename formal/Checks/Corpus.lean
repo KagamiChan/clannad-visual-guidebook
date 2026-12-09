@@ -68,8 +68,12 @@ def checkParallelIndex : IO Unit := do
   -- The live snapshot and the raw-cache read must choose the same Hit for a
   -- task with several indexed candidates, not merely agree on the status.
   let key := ("edge","index order")
-  let task : Verify.Task := ⟨key,[],fun _ => true,fun _ => true,false,{},
-    some fun db => (db.pool[Cursor.mk 1 0]?.getD #[]).map (·.hit),false,none⟩
+  let task : Verify.Task := {
+    key := key
+    plans := []
+    covered := fun _ => true
+    accepts := fun _ => true
+    indexed := some (fun db => (db.pool[Cursor.mk 1 0]?.getD #[]).map (·.hit)) }
   let live ← replayProofs p #[task] all
   IO.FS.withTempDir fun dir => do
     let file := dir / "tapes.json"
@@ -92,7 +96,11 @@ def checkTitleFrontier : IO Unit := do
   let db ← IO.ofExcept (({} : Corpus).indexTrace p {} ⟨.steamDefault,#[(.enter 0,1),(.choose 0,193)]⟩)
   let goal : Observation := ⟨⟨2,0⟩,some .advance,none,none,0⟩
   let key := ("fixture","title after the first batch")
-  let task : Verify.Task := ⟨key,[[goal]],fun _ => false,(fun cert => checkCertificate p [goal] cert),false,{},none,false,none⟩
+  let task : Verify.Task := {
+    key := key
+    plans := [[goal]]
+    covered := fun _ => false
+    accepts := fun cert => checkCertificate p [goal] cert }
   let found ← discover p (Solver.buildGraph p #[goal]) #[task] {} db
   unless db.newPoints.size == 193 && found.proved.contains key do
     throw (IO.userError "pending title successors were lost at the worklist batch boundary")

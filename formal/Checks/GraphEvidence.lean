@@ -1,4 +1,4 @@
-import Clannad.Verify.Persistent
+import Clannad.Verify.Menus
 import Clannad.Verify.Jumps
 
 namespace Checks.GraphEvidence

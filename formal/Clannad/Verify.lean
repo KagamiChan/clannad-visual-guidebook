@@ -115,6 +115,14 @@ def excludedOptions (c : Catalog) (n : Guide.Node) : Array (Array Observation) :
       (c.goals[ref.nodeId]?.getD #[]).filter (fun o => o.action matches some (.choose _))
     else #[]
 
+/-- Every physical site whose history can affect a claim about this node. -/
+def nodeHistorySites (c : Catalog) (n : Guide.Node) : Array Cursor :=
+  ((referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten).map (·.cursor)
+
+/-- The shared history set for every task constructed from one chapter. -/
+def chapterHistorySites (c : Catalog) (ch : Guide.Section) : Std.HashSet Cursor :=
+  Std.HashSet.ofList <| ch.nodes.toList.flatMap fun n => (nodeHistorySites c n).toList
+
 def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite :=
   ⟨n.id,o,referencedOptions c n,n.includesSkipped == some true,usesSchoolSave c n,excludedOptions c n⟩
 

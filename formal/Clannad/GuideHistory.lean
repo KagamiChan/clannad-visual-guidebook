@@ -276,26 +276,41 @@ structure EventWriter where
 the checked award and its direct ending edge on one run before the later guard. -/
 private def completedAward (p : Program) (c : Catalog) (ch : Guide.Section)
     (b : PersistentBinding) (ending : String) (g : Observation) (cert : Certificate) : Bool := Id.run do
+  unless validProfile p cert.names do return false
   let moves := (cert.history ++ cert.actions).toArray
   let idx := sectionIndex c ch
   let returns := (c.goals[ending]?.getD #[]).filter fun o =>
     o.cursor.scene == b.site.cursor.scene && (p.fetch o.cursor).any (·.op == .returnmenu)
-  let mut start := none
-  let mut complete := false
+  -- Keep the states and choices from the bounded suffix only. The forward scan
+  -- already built them, so the edge check never replays the title prefix.
+  let keep := max 1 b.span
   let mut s : State := {names := cert.names}
+  let mut mem : Choices := {}
+  let mut window : Array (State × Choices) := Array.mkArray keep (s,mem)
+  let mut advances := 0
+  let mut start : Option (Nat × State × Choices) := none
+  let mut complete := false
   for i in [:moves.size] do
     let a := moves[i]!
+    window := window.set! (i % keep) (s,mem)
     let some t := transition p s a | return false
     if complete && g.matches s a then return true
     if a matches .enter _ | .interrupt then start := none
-    if b.site.matches s a && checkPersistent p c b ⟨cert.names,(moves.extract 0 i).toList,[a],t⟩ then
-      start := some i
-    if let some j := start then
+    if b.site.matches s a && a == .advance then
+      let count := min advances (b.span - 1)
+      let (guardState,guardMem) := window[((i - count) % keep)]!
+      -- The guard window begins count steps earlier, but the edge itself starts
+      -- on the write/light step that actually matched the card.
+      if checkPersistentSpan p c b guardState guardMem count t then
+        start := some (i,s,mem)
+    if let some (j,startState,startMem) := start then
       if returns.any (fun o => o.matches s a) then
-        let interval := Certificate.mk cert.names (moves.extract 0 j).toList (moves.extract j (i+1)).toList t
-        complete := complete || acceptsEdge p c ch b.card ending idx interval
+        let actions := (moves.extract j (i+1)).toList
+        complete := complete || edgeTarget p c ch b.card ending idx cert.names startState startMem actions == some t
         start := none
+    mem := recordChoice p mem s a
     s := t
+    advances := if a == .advance then advances + 1 else 0
   return false
 
 /-- A historical event must identify a unique writer. For a separate ending

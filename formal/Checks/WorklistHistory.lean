@@ -1,4 +1,5 @@
-import Clannad.Verify.Discovery
+import Clannad.Verify.Explore
+import Clannad.Verify.Worklist
 
 namespace Clannad.Verify
 open Generated Solver Lean

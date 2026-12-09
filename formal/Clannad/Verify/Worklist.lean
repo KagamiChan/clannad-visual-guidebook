@@ -1,0 +1,623 @@
+import Clannad.Verify.Explore
+import Clannad.Verify.Graph
+import Clannad.Verify.History
+import Clannad.Verify.Jumps
+import Clannad.Verify.Menus
+import Clannad.Verify.Persistent
+import Clannad.Verify.Task
+
+namespace Clannad.Verify
+open Generated Solver Lean
+
+/-- Assemble the domain tasks in one stable order: menu inventory, persistent
+outcomes, then each chapter's graph, jump and history work. -/
+def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
+    (outcomes : Array PersistentClaim) (menus : Array GameMenu) (scope : VerifyOptions) : Array Task := Id.run do
+  let mut work : Array Task := #[]
+  work := work ++ menuTasks p c book menus scope
+  work := work ++ persistentTasks p c book outcomes scope
+  for ch in book do
+    if !scope.sectionMatches ch.sectionId then continue
+    let histories := chapterHistorySites c ch
+    let localHistory := !ch.nodes.any (usesSchoolSave c)
+    work := work ++ graphTasks p c ch histories localHistory scope
+    for n in ch.nodes do
+      work := work ++ jumpTasks p c book ch n histories localHistory scope
+      work := work ++ historyTasks p c ch n scope
+  return work
+
+/-- Saved search evidence is reachable only through the exact index supplied by
+the task. There is no unindexed pairing over every visit in the corpus. -/
+private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit := Id.run do
+  for hit in task.indexed.map (· db) |>.getD #[] do
+    if (extract db p hit).toOption.any task.accepts then return some hit
+  return none
+
+private def replayShard (p : Program) (tasks : Array Task) (db : Corpus) : Proved := Id.run do
+  let mut proved : Proved := {}
+  for task in tasks do
+    unless ["edge","jump","choiceRef","includesSkipped","persistentOutcome"].contains task.key.1 do continue
+    if proved.contains task.key then continue
+    if let some hit := storedProof p db task then proved := proved.insert task.key hit
+  return proved
+
+def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : IO Proved := do
+  let mut jobs := #[]
+  for base in [:tasks.size:16] do
+    let shard := tasks.extract base (base+16)
+    jobs := jobs.push (← IO.asTask (IO.lazyPure fun _ => replayShard p shard db))
+  let mut proved : Proved := {}
+  for job in jobs do
+    for (key,steps) in (← IO.wait job >>= IO.ofExcept) do
+      unless proved.contains key do proved := proved.insert key steps
+  return proved
+
+structure Discovery where
+  db : Corpus
+  proved : Proved := {}
+  limits : Std.HashSet (String × String) := {}
+  /-- Unproved derived tasks removed before dispatch because their parent
+  condition already passed. Some might also have retired on their own. -/
+  withdrawn : Nat := 0
+  deriving Inhabited
+
+private structure PreparedPlan where
+  goals : Array Observation
+  slices : Array Slice
+
+private structure Pending where
+  task : Task
+  plans : Option (Array PreparedPlan) := none
+  /-- Roots retired by state: titleStateOnly tasks, or any task whose plans never
+  reached the checker for this title. -/
+  searchedStates : Std.HashSet State := {}
+  /-- Exact history-sensitive prefixes retired after a rejected exploration. -/
+  searchedPrefixes : Std.HashSet (NameMode × Moves) := {}
+
+/-- Whether this task has already cached the root, so it can be skipped. -/
+private def Pending.cached (entry : Pending) (title : Path) : Bool :=
+  entry.searchedStates.contains title.state ||
+    (!entry.task.titleStateOnly &&
+      entry.searchedPrefixes.contains (title.state.names,title.moves))
+
+/-- One plan's ordered starts and the search report over them. -/
+private structure PlanSearch where
+  roots : Array Path
+  firstTitle : Nat
+  report : SearchReport
+  deriving Inhabited
+
+/-- Cache only roots this task actually searched. In every plan the title must
+either be fully explored or have had the complete budget by itself (root 0). A
+root that merely hit a shared budget is left eligible: a retry alone with the
+full budget may still succeed. When no plan reached the checker, the title state
+is a sound key even for history-sensitive tasks; otherwise history tasks retire
+only the exact prefix that was rejected. -/
+private def Pending.cacheSearched (entry : Pending) (count : Nat)
+    (plans : Array PlanSearch) : Pending := Id.run do
+  let mut entry := entry
+  for j in [:count] do
+    let qualified := plans.all fun p =>
+      let i := p.firstTitle + j
+      i < p.report.exhausted || (i == 0 && p.report.budgetRoot == some 0)
+    if qualified then
+      let inspected := plans.any fun p =>
+        let i := p.firstTitle + j
+        p.report.rejected[i]!
+      let first := plans[0]!
+      let title := first.roots[first.firstTitle+j]!
+      if entry.task.titleStateOnly || !inspected then
+        entry := {entry with searchedStates := entry.searchedStates.insert title.state}
+      else
+        entry := {entry with searchedPrefixes :=
+          entry.searchedPrefixes.insert (title.state.names,title.moves)}
+  return entry
+
+/-- The final report's condition check for one parent node on the current corpus.
+This reuses the report's lookup and single-node choice evidence, and only
+resolves the explicit children of this parent. -/
+private def conditionPasses (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (db : Corpus) (proved : Proved) : Bool := Id.run do
+  let some ref := n.conditionRef | return false
+  let lookup := historyLookup db
+  let choices := childChoiceEvidence p c ch n lookup proved
+  return (conditionEvidence p c ch n ref choices lookup).isOk
+
+/-- Withdraw every derived witness/choice task once its parent condition already
+verifies on this snapshot. A parent is evaluated once, however many siblings it
+owns. The count is only the unproved tasks removed before dispatch; tasks that
+would also have retired on their own are not distinguished or claimed as savings. -/
+private def retireSatisfied (p : Program) (c : Catalog) (book : Array Guide.Section)
+    (db : Corpus) (proved : Proved) (pending : Array Pending) : Array Pending × Nat := Id.run do
+  let mut parents : Std.HashSet String := {}
+  for entry in pending do
+    if proved.contains entry.task.key then continue
+    if let some parent := entry.task.parentCondition then parents := parents.insert parent
+  if parents.isEmpty then return (pending,0)
+  let mut satisfied : Std.HashSet String := {}
+  for ch in book do
+    for n in ch.nodes do
+      if !parents.contains n.id || satisfied.contains n.id then continue
+      if conditionPasses p c ch n db proved then satisfied := satisfied.insert n.id
+  let mut kept := #[]
+  let mut withdrawn := 0
+  for entry in pending do
+    if entry.task.parentCondition.any satisfied.contains then
+      if !proved.contains entry.task.key then withdrawn := withdrawn + 1
+    else kept := kept.push entry
+  return (kept,withdrawn)
+
+private def solvePending (p : Program) (graph : Graph) (ret : Array Nat) (entry : Pending)
+    (points : Std.HashMap Cursor (Array Checkpoint)) (titles : Array Path) :
+    Pending × Option (Path × Nat × Nat) × Bool := Id.run do
+  let plans := match entry.plans with
+    | some saved => saved
+    | none => Id.run do
+      let mut prepared := #[]
+      for plan in entry.task.plans do
+        let goals := plan.toArray
+        let slices := prepare graph ret goals
+        unless slices.isEmpty do prepared := prepared.push ⟨goals,slices⟩
+      return prepared
+  let mut entry := {entry with plans := some plans}
+  let search := fun (plan : PreparedPlan) (starts : Array Path) =>
+    let accept := fun (path : Path) (cut : Nat) =>
+      let tape := Trace.ofPath path
+      let stop := tape.moves.foldl (fun n r => n+r.2) 0
+      entry.task.accepts ⟨tape.names,tape.slice 0 cut,tape.slice cut stop,path.state⟩
+    searchSlices p graph ret plan.goals plan.slices starts 192 accept entry.task.historySites
+  let mut limited := false
+  let found := fun (path : Path) (cut : Nat) =>
+    some (path,cut,path.moves.foldl (fun n x => n+x.2) 0)
+  -- Remove roots already retired by this task. State-only roots are already
+  -- first-per-state in round order; history-sensitive tasks keep every prefix.
+  let eligible := if entry.task.titleStateOnly then
+    titles.filter fun title => !entry.searchedStates.contains title.state
+  else titles.filter fun title =>
+    !entry.searchedStates.contains title.state &&
+      !entry.searchedPrefixes.contains (title.state.names,title.moves)
+  if plans.isEmpty then return (entry,none,limited)
+  if points.isEmpty && eligible.isEmpty then return (entry,none,limited)
+  -- One budget per plan spans the ordered eligible roots. With checkpoints the
+  -- plan starts are seeded before those titles; otherwise the titles themselves
+  -- are the starts from the beginning.
+  let mut planSearches : Array PlanSearch := #[]
+  for plan in plans do
+    let starts := if points.isEmpty then eligible else
+      predecessorSeeds graph ret plan.slices[0]! plan.goals[0]! points eligible (·.path)
+    let firstTitle := if points.isEmpty then 0 else starts.size - eligible.size
+    let report := search plan starts
+    planSearches := planSearches.push ⟨starts,firstTitle,report⟩
+    match report.result with
+    | .found path cut => return (entry,found path cut,limited)
+    | .limit .. => limited := true
+    | .exhausted => pure ()
+  entry := entry.cacheSearched eligible.size planSearches
+  return (entry,none,limited)
+
+
+/-- The frontier reads only the starting machine state. Run its full bound
+once per state, then join every returned suffix to the actual witness prefix. -/
+private structure TitleRoots where
+  queue : Array Path := #[]
+  head : Nat := 0
+  seen : Std.HashSet (NameMode × Moves) := {}
+  suffixes : Std.HashMap State (Array Path × Bool) := {}
+  limited : Bool := false
+
+private def TitleRoots.advance (roots : TitleRoots) (p : Program) (starts : Array Path)
+    (budget : Nat) : TitleRoots × Array Path := Id.run do
+  let mut r := roots
+  for path in starts do
+    let key := (path.state.names,path.moves)
+    unless r.seen.contains key do
+      r := {r with seen := r.seen.insert key, queue := r.queue.push path}
+  let mut titles := #[]
+  let stop := min r.queue.size (r.head + budget)
+  for i in [r.head:stop] do
+    let root := r.queue[i]!
+    let cached := r.suffixes[root.state]?
+    let (suffixes,limited) := match cached with
+      | some result => result
+      | none => titlePrefixes p #[{state := root.state}] budget
+    if cached.isNone then r := {r with suffixes := r.suffixes.insert root.state (suffixes,limited)}
+    for suffix in suffixes do
+      let moves := suffix.moves.reverse.foldl (fun ms (a,n) => push ms a n) root.moves
+      titles := titles.push {suffix with moves}
+    r := {r with limited := r.limited || limited}
+  if stop == r.queue.size then r := {r with queue := #[], head := 0}
+  else r := {r with head := stop}
+  return (r,titles)
+
+/-- Each round reads one snapshot. Unresolved plans keep their slices and
+receive only the checkpoints and title states admitted since their last round. -/
+def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (initial : Corpus)
+    (proved : Proved := {}) (c : Catalog := {}) (book : Array Guide.Section := #[]) : IO Discovery := do
+  let ret := graph.returnDistances
+  let mut d : Discovery := ⟨initial,proved,{},0⟩
+  let mut pending := tasks.map fun t => ({task := t} : Pending)
+  let mut pointOffset := 0
+  let mut titleOffset := 0
+  let mut frontier : TitleRoots := {}
+  let mut checkedSize : Option Nat := none
+  let mut round := 0
+  let mut dispatched := 0
+  let mut advanceNanos := 0
+  let mut solveNanos := 0
+  while !pending.isEmpty do
+    round := round+1
+    let db := d.db
+    if checkedSize != some db.traces.size || round % 100 == 0 then
+      let timing := if round > 1 then
+        s!", steady advance {advanceNanos/1000000} ms, steady solve {solveNanos/1000000} ms" else ""
+      IO.println s!"Worklist round {round}: {pending.size} tasks, {db.traces.size} replays, {dispatched} task dispatches{timing}."
+      (← IO.getStdout).flush
+    let mut points : Std.HashMap Cursor (Array Checkpoint) := {}
+    let mut newRoots := #[]
+    for i in [pointOffset:db.newPoints.size] do
+      let (pos,point) := db.newPoints[i]!
+      points := points.insert pos ((points[pos]?.getD #[]).push point)
+      newRoots := newRoots.push point.path
+    let titles := db.titles.extract titleOffset db.titles.size
+    pointOffset := db.newPoints.size
+    titleOffset := db.titles.size
+    let advanceStart ← IO.monoNanosNow
+    let (nextFrontier,evolved) := frontier.advance p (titles ++ newRoots) 192
+    let advanceEnd ← IO.monoNanosNow
+    if round > 1 then advanceNanos := advanceNanos + (advanceEnd-advanceStart)
+    frontier := nextFrontier
+    let roots := titles ++ evolved
+    if !(roots.isEmpty && points.isEmpty && (frontier.head < frontier.queue.size)) then
+      let changed := checkedSize != some db.traces.size
+      checkedSize := some db.traces.size
+      -- A condition parent verified by the final report makes every remaining
+      -- witness/choice search under it redundant. Evaluate each parent once per
+      -- snapshot and keep the count of tasks that were not already retired.
+      if changed then
+        let (next,withdrawn) := retireSatisfied p c book db d.proved pending
+        pending := next
+        if withdrawn > 0 then d := {d with withdrawn := d.withdrawn + withdrawn}
+      -- State-only tasks see the same first-per-state roots in round order.
+      let stateRoots := Id.run do
+        let mut seen : Std.HashSet State := {}
+        let mut out := #[]
+        for title in roots do
+          if seen.contains title.state then continue
+          seen := seen.insert title.state
+          out := out.push title
+        return out
+      let solveStart ← IO.monoNanosNow
+      let mut workers := #[]
+      let mut retry := #[]
+      for entry in pending do
+        if d.proved.contains entry.task.key then continue
+        -- History-sensitive tasks still receive every real prefix; only the
+        -- state-only tasks share one deduplicated ordered root list per round.
+        let starts := if entry.task.titleStateOnly then stateRoots else roots
+        if !changed && points.isEmpty && starts.all entry.cached then
+          retry := retry.push entry
+          if frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
+          continue
+        workers := workers.push (← IO.asTask (IO.lazyPure fun _ =>
+          if changed && entry.task.covered db then none else some (solvePending p graph ret entry points starts)))
+      let mut added := false
+      for worker in workers do
+        let some (entry,found,limited) ← IO.wait worker >>= IO.ofExcept | continue
+        if limited || frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
+        if let some (path,cut,stop) := found then
+          unless d.proved.contains entry.task.key do
+            let trace := d.db.traces.size
+            let db ← IO.ofExcept (d.db.add p idx (if entry.task.extend then continueFork p path else path))
+            d := {d with db,proved := d.proved.insert entry.task.key ⟨cut,stop,trace⟩}
+            added := true
+        else retry := retry.push entry
+      let solveEnd ← IO.monoNanosNow
+      if round > 1 then solveNanos := solveNanos + (solveEnd-solveStart)
+      dispatched := dispatched + workers.size
+      unless added || (frontier.head < frontier.queue.size) do break
+      pending := retry
+  IO.println s!"Worklist finished after {round} rounds with {d.db.traces.size} replays, {d.withdrawn} unproved derived tasks withdrawn before dispatch after their condition passed, steady advance {advanceNanos/1000000} ms, steady solve {solveNanos/1000000} ms."
+  (← IO.getStdout).flush
+  return d
+
+
+def query (ids : List String) (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections pages)
+  let some src := ids.head? | throw (IO.userError "missing starting card")
+  let dst := ids.getLast!
+  let plans ← IO.ofExcept (objectives c ids)
+  let base := tags program sections c
+  let idx := base.withSites <| base.sites.map fun _ xs => xs.map fun t =>
+    if t.card.id == src && !t.destinations.contains dst then {t with destinations := t.destinations.push dst}
+    else t
+  let corpus ← seedCorpus program idx
+  let key := ("query",String.intercalate " → " ids)
+  let sites := (ids.flatMap fun id => (sitesFor c id).toList.flatMap fun s =>
+    ((s.prior.getD #[] ++ s.excludedChoices.flatten).map (·.cursor)).toList)
+  let accepts := checkEndpoints program c src dst
+  let existing := fun (db : Corpus) => (db.edgeHits c.sectionsByNode[src]! src dst ++
+      (db.jumps[(src,dst)]?.getD #[])).findSome? fun hit => do
+    let cert ← (extract db program hit).toOption
+    guard (accepts cert)
+    return hit.stop
+  let task : Task := {
+    key := key
+    plans := plans
+    covered := fun _ => false
+    accepts := accepts
+    historySites := Std.HashSet.ofList sites }
+  let showResult := fun (steps : Nat) => IO.println s!"{key.2}: {steps} checked steps from the title"
+  if let some steps := existing corpus then return ← showResult steps
+  let graph := idx.graph program
+  let fast ← discover program graph #[task] idx corpus
+  if let some hit := fast.proved[key]? then return ← showResult hit.stop
+  let expanded ← expandInputs program idx graph corpus (inputRuns program idx corpus.traces) (fun db => (existing db).isSome)
+  if let some steps := existing expanded then return ← showResult steps
+  let finalSearch ← discover program graph #[task] idx expanded
+  if let some hit := finalSearch.proved[key]? then return ← showResult hit.stop
+  if finalSearch.limits.contains key then throw (IO.userError "no checked witness within the search budget")
+  throw (IO.userError "exhausted the prepared search without a checked witness")
+
+/-- A mixed round can spend its shared budget on checkpoint roots before any
+title. Such a title must stay eligible: in every plan the title root must be
+exhausted or have had the complete budget by itself. A title whose checker was
+never reached can be cached by state even for a history task; otherwise history
+tasks retire only the exact rejected prefix. -/
+def checkTitleBudgetCache : IO Unit := do
+  let rootAt (n : Nat) : Path := {state := {cursor := some ⟨n,0⟩}}
+  let withMoves (n : Nat) (m : Moves) : Path := {state := {cursor := some ⟨n,0⟩}, moves := m}
+  let entry (stateOnly : Bool) : Pending :=
+    { task :=
+        ({
+          key := ("test","budgetCache")
+          plans := ([] : List (List Observation))
+          covered := fun _ => false
+          accepts := fun _ => false
+          titleStateOnly := stateOnly } : Task) }
+  unless (entry true).task.reportKey == ("test","budgetCache") do
+    throw (IO.userError "a task without a parent changed its default report key")
+  let report (result : Result) (exhausted size : Nat) (budget : Option Nat := none)
+      (rejected := Array.mkArray size false) : SearchReport :=
+    { result, exhausted, rejected, budgetRoot := budget }
+  let c0 := rootAt 90
+  let c1 := rootAt 91
+  let t0 := rootAt 1
+  let t1 := rootAt 2
+  -- Checkpoints precede both titles and the shared budget cuts off at t0.
+  let first : PlanSearch :=
+    { roots := #[c0,c1,t0,t1], firstTitle := 2, report := report (.limit 193 0) 2 4 (some 2) }
+  let second : PlanSearch :=
+    { roots := #[c0,t0,t1], firstTitle := 1, report := report (.limit 193 0) 1 3 (some 1) }
+  let mixed := (entry true).cacheSearched 2 #[first,second]
+  unless !mixed.cached t0 && !mixed.cached t1 do
+    throw (IO.userError "mixed-round cutoff retired a title that never had its own budget")
+  -- Two plans with different title offsets: one exhausts the title, the other
+  -- gives it the complete budget alone. Both qualify.
+  let exhaustedAt2 : PlanSearch :=
+    { roots := #[c0,c1,t0], firstTitle := 2, report := report .exhausted 3 3 }
+  let alone : PlanSearch :=
+    { roots := #[t0], firstTitle := 0, report := report (.limit 193 0) 0 1 (some 0) }
+  let qualified := (entry true).cacheSearched 1 #[exhaustedAt2,alone]
+  unless qualified.cached t0 do
+    throw (IO.userError "a fully searched title across offset plans was not cached")
+  -- A plan that neither exhausted the title nor gave it the full budget must
+  -- keep it eligible, even if another plan did qualify it.
+  let cutoffAt2 : PlanSearch :=
+    { roots := #[c1,t1,t0], firstTitle := 2, report := report (.limit 193 0) 2 3 (some 2) }
+  let mixedOffsets := (entry true).cacheSearched 1 #[cutoffAt2,alone]
+  unless !mixedOffsets.cached t0 do
+    throw (IO.userError "a plan that only gave a shared budget retired the title")
+  -- Fully explored roots are safe to retire.
+  let complete : PlanSearch :=
+    { roots := #[t0,t1], firstTitle := 0, report := report .exhausted 2 2 }
+  let done := (entry true).cacheSearched 2 #[complete]
+  unless done.cached t0 && done.cached t1 do
+    throw (IO.userError "exhausted title was not cached")
+  -- A history task retires only the exact rejected prefix, not its state.
+  let h0 := withMoves 5 [(.enter 0,1)]
+  let h0' := withMoves 5 [(.enter 0,1),(.advance,2)]
+  let fresh := withMoves 5 [(.enter 0,2)]
+  let rejected : SearchReport := { report .exhausted 1 1 with rejected := #[true] }
+  let history := (entry false).cacheSearched 1 #[{ roots := #[h0], firstTitle := 0, report := rejected }]
+  unless history.cached h0 && !history.cached h0' && !history.cached fresh do
+    throw (IO.userError "history caching lost a real prefix or retired an unsearched one")
+  -- A history task whose plans never reached the checker may retire the state.
+  let t0Same := withMoves 1 [(.enter 0,9)]
+  let plain := (entry false).cacheSearched 1 #[exhaustedAt2,alone]
+  unless plain.cached t0 && plain.cached t0Same && !plain.cached fresh do
+    throw (IO.userError "never-reached checker did not retire the searched state")
+  -- A root active at the cutoff had the whole budget only when it was first.
+  let standaloneState := (entry true).cacheSearched 1 #[alone]
+  let standaloneHistory := (entry false).cacheSearched 1 #[alone]
+  unless standaloneState.cached t0 && standaloneHistory.cached t0 do
+    throw (IO.userError "a full standalone budget was not cached")
+  let inspected : PlanSearch :=
+    { roots := #[t0], firstTitle := 0,
+      report := report (.limit 193 0) 0 1 (some 0) #[true] }
+  let inspectedHistory := (entry false).cacheSearched 1 #[inspected]
+  unless inspectedHistory.cached t0 do
+    throw (IO.userError "a fully budgeted inspected history root was not retired")
+
+/-- Only the final parent condition may withdraw derived siblings. One mapped
+side is not enough; both sides withdraw the v=0 and opposite-polarity searches
+as well. -/
+private def conditionWitnessRetirementTest : IO Unit := do
+  let a : Slot := ⟨.f,1⟩
+  let b : Slot := ⟨.f,2⟩
+  let writer := fun id slot => Scene.mk id #[] (.flat #[⟨1,.set slot (.lit 1)⟩,⟨2,.ret⟩])
+  let dest := Scene.mk 30 #[] (.flat #[⟨1,.test (.read a) 1⟩,⟨2,.returnmenu⟩])
+  let inverse := Scene.mk 31 #[] (.flat #[
+    ⟨1,.test (.bin .eq (.read a) (.lit 0)) 1⟩,⟨2,.returnmenu⟩])
+  let first := Scene.mk 1 #[] (.flat #[⟨1,.call 10 0⟩,⟨2,.call 20 0⟩,⟨3,.jump 30 0⟩])
+  let onlyA := Scene.mk 2 #[] (.flat #[⟨1,.call 10 0⟩,⟨2,.jump 30 0⟩])
+  let onlyB := Scene.mk 3 #[] (.flat #[⟨1,.call 20 0⟩,⟨2,.jump 30 0⟩])
+  let empty := Scene.mk 4 #[] (.flat #[⟨1,.jump 30 0⟩])
+  let p := Program.mk [first,onlyA,onlyB,writer 10 a,writer 20 b,dest,inverse,empty]
+    #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩,⟨3,3,.lit 1⟩,⟨4,4,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let node := fun id kind (point : Guide.ScriptPoint) =>
+    ({id,kind,page := 1,scriptPoints := some #[point],jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let writerNode := fun id scene => node id "option" {scene := scene,line := 1}
+  let parent := {node "conjunct" "condition" {scene := "seen30.ss",line := 1,conjunct := some 0,stage := some 1}
+    with
+    scriptPoints := some #[
+      {scene := "seen30.ss",line := 1,conjunct := some 0,stage := some 1},
+      {scene := "seen31.ss",line := 1,stage := some 1}],
+    conditionRef := some ⟨"test","A"⟩}
+  let ch : Guide.Section := {
+    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    subgraphs := #[],nodes := #[writerNode "A" "seen10.ss",writerNode "B" "seen20.ss",parent],edges := #[]}
+  let c ← IO.ofExcept (catalog p #[ch] #[])
+  let pending := (workItems p #[ch] c #[] #[] {only := some .history}).filter
+    (·.key.1 == "conditionWitness") |>.map fun t => ({task := t} : Pending)
+  unless pending.size == 4 do
+    throw (IO.userError "condition witness tasks lost their parent condition")
+  unless pending.all (fun e => e.task.reportKey == ("conditionRef","conjunct")) do
+    throw (IO.userError "condition witness tasks did not map to their parent condition report row")
+  let corpusOf := fun (entries : List Nat) => do
+    let mut db : Corpus := {}
+    for i in entries do
+      let some start := ({} : Path).step p (.enter i)
+        | throw (IO.userError "unreachable condition witness fixture")
+      db ← IO.ofExcept (db.add p (tags p #[ch] c) (continueFork p start))
+    return db
+  let oneSided ← corpusOf [0,1]
+  let (kept,_) := retireSatisfied p c #[ch] oneSided {} pending
+  unless kept.size == pending.size do
+    throw (IO.userError "one side of a condition witness withdrew its siblings")
+  let full ← corpusOf [0,1,3]
+  let (kept,withdrawn) := retireSatisfied p c #[ch] full {} pending
+  unless kept.isEmpty && withdrawn == pending.size do
+    throw (IO.userError "a complete condition witness did not withdraw every sibling")
+
+/-- Production-built `conditionChoice` siblings: `workItems` derives them from a
+parent whose children carry no explicit choice, and the final parent check
+resolves each arm through `precedingChoice`. -/
+private def conditionChoiceRetirementTest : IO Unit := do
+  let slot : Slot := ⟨.f,0⟩
+  let code := Code.flat #[
+    ⟨10,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨20,.test (.bin .eq (.read slot) (.lit 0)) 2⟩,
+    ⟨30,.returnmenu⟩]
+  let p : Program := ⟨[Scene.mk 40 #[] code],#[⟨1,40,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
+  let menuSite : Cursor := ⟨40,0⟩
+  let guardSite : Cursor := ⟨40,1⟩
+  let guard : Expr := .bin .eq (.read slot) (.lit 0)
+  let ref := fun (id : String) => (⟨"test",id⟩ : Guide.Ref)
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let parent : Guide.Node := {(bare "parent" "condition") with conditionRef := some (ref "menuA")}
+  let child := bare "child" "option"
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node).insert "parent" parent
+      |>.insert "child" child
+      |>.insert "menuA" (bare "menuA" "selection")
+      |>.insert "opt1" (bare "opt1" "option") |>.insert "opt2" (bare "opt2" "option")
+  let sections : Std.HashMap String String :=
+    ({} : Std.HashMap String String).insert "parent" "test"
+      |>.insert "child" "test" |>.insert "menuA" "test"
+      |>.insert "opt1" "test" |>.insert "opt2" "test"
+  let siteAt := fun (cursor : Cursor) => (⟨cursor,none,none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation)).insert "menuA" #[siteAt menuSite]
+      |>.insert "opt1" #[⟨menuSite,some (.choose 0),none,none,0⟩]
+      |>.insert "opt2" #[⟨menuSite,some (.choose 1),none,none,0⟩]
+      |>.insert "parent" #[siteAt guardSite]
+      |>.insert "child" #[⟨guardSite,none,some (guard,true),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    subgraphs := #[],nodes := #[parent,child],
+    edges := #[⟨"e1","parent","child",none⟩]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes,sectionsByNode := sections,goals
+    menuPairs := #[("menuA","opt1"),("menuA","opt2")] }
+  let pending := (workItems p #[ch] c #[] #[] {only := some .history}).map
+    fun t => ({task := t} : Pending)
+  unless pending.size == 2 && pending.all (fun e =>
+      e.task.key.1.startsWith "conditionChoice/parent/") do
+    throw (IO.userError "workItems did not derive the conditionChoice sibling group")
+  unless pending.all (fun e => e.task.reportKey == ("conditionRef","parent")) do
+    throw (IO.userError "condition choice tasks did not map to their parent condition report row")
+  let mut db : Corpus := {}
+  for i in [0,1] do
+    let some entered := ({} : Path).step p (.enter 0)
+      | throw (IO.userError "unreachable condition choice fixture")
+    let some chosen := entered.step p (.choose i)
+      | throw (IO.userError "unreachable condition choice arm")
+    let some ended := chosen.step p .advance
+      | throw (IO.userError "unreachable condition choice guard")
+    db ← IO.ofExcept (db.add p (tags p #[ch] c) ended)
+  let (kept,withdrawn) := retireSatisfied p c #[ch] db {} pending
+  unless kept.isEmpty && withdrawn == pending.size do
+    throw (IO.userError "a complete condition choice did not withdraw its sibling group")
+
+/-- Explicit condition children withdraw only when every required child already
+has choice evidence. -/
+private def conditionExplicitChoiceTest : IO Unit := do
+  let code := Code.flat #[
+    ⟨10,.menu ⟨.f,0⟩ #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨11,.returnmenu⟩]
+  let p : Program := ⟨[Scene.mk 40 #[] code],#[⟨1,40,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
+  let ref := fun (id : String) => (⟨"test",id⟩ : Guide.Ref)
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let parent : Guide.Node := {(bare "parent" "condition") with conditionRef := some (ref "menuA")}
+  let option : String → String → Guide.Node := fun id opt =>
+    {(bare id "option") with choiceRef := some (ref opt)}
+  let c1 := option "c1" "opt1"
+  let c2 := option "c2" "opt2"
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node).insert "parent" parent
+      |>.insert "c1" c1 |>.insert "c2" c2
+      |>.insert "menuA" (bare "menuA" "selection")
+      |>.insert "opt1" (bare "opt1" "option") |>.insert "opt2" (bare "opt2" "option")
+  let sections : Std.HashMap String String :=
+    ({} : Std.HashMap String String).insert "parent" "test"
+      |>.insert "c1" "test" |>.insert "c2" "test"
+      |>.insert "menuA" "test" |>.insert "opt1" "test" |>.insert "opt2" "test"
+  let menuSite : Cursor := ⟨40,0⟩
+  let guardSite : Cursor := ⟨40,1⟩
+  let siteAt := fun (cursor : Cursor) => (⟨cursor,none,none,none,0⟩ : Observation)
+  let branch := fun (cursor : Cursor) =>
+    (⟨cursor,none,some (.lit 1,true),none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation)).insert "menuA" #[siteAt menuSite]
+      |>.insert "opt1" #[⟨menuSite,some (.choose 0),none,none,0⟩]
+      |>.insert "opt2" #[⟨menuSite,some (.choose 1),none,none,0⟩]
+      |>.insert "parent" #[siteAt guardSite]
+      |>.insert "c1" #[branch guardSite] |>.insert "c2" #[branch guardSite]
+  let ch : Guide.Section := {
+    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    subgraphs := #[],nodes := #[parent,c1,c2],
+    edges := #[⟨"e1","parent","c1",none⟩,⟨"e2","parent","c2",none⟩]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes,sectionsByNode := sections,goals
+    menuPairs := #[("menuA","opt1"),("menuA","opt2")] }
+  let task := fun (child opt) => ({
+    key := ("conditionChoice/parent/" ++ opt,child)
+    reportKey := ("conditionRef","parent")
+    plans := ([] : List (List Observation))
+    covered := fun _ => false
+    accepts := fun _ => false } : Task)
+  let pending := #[({task := task "c1" "opt1"} : Pending),
+    ({task := task "c2" "opt2"} : Pending)]
+  let both : Proved := ({} : Proved).insert ("choiceRef","c1") ⟨0,5,0⟩
+    |>.insert ("choiceRef","c2") ⟨0,7,0⟩
+  let (kept,withdrawn) := retireSatisfied p c #[ch] {} both pending
+  unless kept.isEmpty && withdrawn == 2 do
+    throw (IO.userError "a complete condition choice did not withdraw its siblings")
+  let onlyFirst : Proved := ({} : Proved).insert ("choiceRef","c1") ⟨0,5,0⟩
+  let (kept,withdrawn) := retireSatisfied p c #[ch] {} onlyFirst pending
+  unless kept.size == 2 && withdrawn == 0 do
+    throw (IO.userError "a condition choice without child evidence withdrew its siblings")
+
+/-- Condition-parent retirement regressions: one-sided witnesses, complete
+witnesses, complete explicit children and missing child evidence. -/
+def conditionRetirementTest : IO Unit := do
+  conditionWitnessRetirementTest
+  conditionChoiceRetirementTest
+  conditionExplicitChoiceTest
+
+
+end Clannad.Verify

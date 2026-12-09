@@ -81,8 +81,8 @@ def tags (p : Program) (book : Array Guide.Section) (c : Catalog) : Tags := Id.r
   let mut historySites : Std.HashSet Cursor := {}
   for (_,ch) in c.chapters do
     for n in ch.nodes do
-      for o in (referencedOptions c n).getD #[] ++ (excludedOptions c n).flatten do
-        historySites := historySites.insert o.cursor
+      for pos in nodeHistorySites c n do
+        historySites := historySites.insert pos
       let some ref := n.conditionRef | continue
       let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
       if children.isEmpty || children.any (·.choiceRef.isSome) then continue
@@ -166,6 +166,14 @@ def guardBitsBy (eval : Expr → Int) (e : Expr) (bits : Nat := 1) : Nat :=
   | other => 2 * bits + (if eval other != 0 then 1 else 0)
 
 def guardBits (e : Expr) (regs : Store) := guardBitsBy (Expr.eval regs) e
+
+/-- The branch value both corpus indexing and input exploration record at a site. -/
+def traceFeatureAt (op : Op) (eval : Expr → Int) (action : Action) : Option Nat :=
+  match op,action with
+  | .test e _,_ => some (guardBitsBy eval e)
+  | _,.choose i => some i
+  | _,.answer b => some (if b then 1 else 0)
+  | _,_ => none
 
 inductive TraceFeature where
   | branch (site : Cursor) (value : Nat)
@@ -303,11 +311,7 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
       let some state := next | return .error s!"illegal action at trace {trace} step {i}"
       let t : Path := ⟨state,push current.moves a⟩
       if let some pos := s.cursor then
-        let feature := match ins.map Instr.op,a with
-          | some (.test e _),_ => some (guardBits e s.regs)
-          | _,.choose j => some j
-          | _,.answer v => some (if v then 1 else 0)
-          | _,_ => none
+        let feature := ins.bind fun i => traceFeatureAt i.op (Expr.eval s.regs) a
         if let some value := feature then features := features.insert (.branch pos value)
         if let some (.set slot _) := ins.map Instr.op then
           if slot.bank == .g && s.regs.read slot != state.regs.read slot then
@@ -418,6 +422,13 @@ structure VerifyOptions where
   deriving Inhabited
 
 def VerifyOptions.includes (opts : VerifyOptions) (domain : Domain) := opts.only.all (· == domain)
+
+def VerifyOptions.sectionMatches (opts : VerifyOptions) (sectionId : String) : Bool :=
+  opts.sectionId.all (· == sectionId)
+
+/-- The Nagisa light outcomes share one restricted section scope. -/
+def VerifyOptions.lights (opts : VerifyOptions) : Bool :=
+  opts.includes .persistent && opts.sectionMatches "nagisa/51"
 
 def VerifyOptions.checkCorpusModes (opts : VerifyOptions) : Except String Unit := do
   if opts.corpus.isSome && opts.saveCorpus.isSome then

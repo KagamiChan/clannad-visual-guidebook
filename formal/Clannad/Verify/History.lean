@@ -1,5 +1,6 @@
 import Clannad.GuideHistory
 import Clannad.Verify.Corpus
+import Clannad.Verify.Task
 
 namespace Clannad.Verify
 open Generated Solver Lean
@@ -107,5 +108,78 @@ def historyFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (co
   let mut rows := #[]
   for job in jobs do rows := rows ++ (← IO.wait job >>= IO.ofExcept)
   return rows
+
+/-- History tasks for one chapter: choice, skip, and derived condition arms. -/
+def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) (scope : VerifyOptions) : Array Task := Id.run do
+  let mut work := #[]
+  unless scope.includes .history do return work
+  let mut arms := if n.choiceRef.isSome then #[(n,"choiceRef",(none : Option String))] else #[]
+  if let some ref := n.conditionRef then
+    if (checkRefSection c ref).isOk then
+      let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
+      let writers := eventWriters p c ref
+      if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
+        for writer in writers do
+          let slot := writer.slot
+          for (site,(o,e)) in (c.conditionTests[n.id]?.getD #[]).toList.enum do
+            for positive in [true,false] do
+              let some on := eventGuard e slot o 1 positive | continue
+              let some off := eventGuard e slot o 0 (!positive) | continue
+              for (v,g) in [(1,on),(0,off)] do
+                let check := writer.check p (v == 1) g
+                work := work.push {
+                  key := ("conditionWitness",s!"{n.id}/{writer.site.cursor.scene}/{writer.site.cursor.pc}/{site}/{positive}/{v}")
+                  reportKey := ("conditionRef",n.id)
+                  plans := [[g]]
+                  covered := fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
+                    (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩
+                  accepts := check
+                  titleStateOnly := slot.bank != .g }
+      else if !children.any (·.choiceRef.isSome) then
+        let refs := conditionMenuRefs p c ref
+        for child in children do
+          for opt in refs do
+            arms := arms.push ({child with choiceRef := some opt},"conditionChoice/" ++ n.id ++ "/" ++ opt.nodeId,some n.id)
+  for (arm,kind,parent) in arms do
+    let n := arm
+    let .ok (opts,guards) := historyAnchors p c n | continue
+    for skip in [false,true] do
+      if skip && kind != "choiceRef" then continue
+      let check := fun (cert : Certificate) => Id.run do
+        let all := cert.history ++ cert.actions
+        let some a := all.getLast? | return false
+        let last := {cert with history := all.dropLast, actions := [a]}
+        return guards.any fun g => opts.any fun o =>
+          if usesSchoolSave c n then
+            if skip then savedVisit p opts o g last true else (savedCounterpart p opts o g last).isSome
+          else choiceProof p opts o g last skip (excludedOptions c n)
+      let saved := usesSchoolSave c n
+      let excluded := excludedOptions c n
+      let eligible := fun (mem : Choices) => Id.run do
+        if !saved && !allowsHistory excluded mem then return false
+        let some visits := (if saved then mem.loaded else some mem.current) | return false
+        match lastVisit opts visits with
+        | none => return skip
+        | some (prior,i) => return !skip && opts.any (fun o => o.matches prior (.choose i))
+      let plans := guards.toList.flatMap fun g =>
+        [[g]] ++ (if skip || usesSchoolSave c n then [] else opts.toList.map fun o => [o,g])
+      let key := (if skip then "includesSkipped" else kind,n.id)
+      work := work.push {
+        key := key
+        reportKey := if parent.isSome then ("conditionRef",parent.get!) else key
+        plans := plans
+        covered := fun db => guards.any fun g => (db.pool[g.cursor]?.getD #[]).any fun point =>
+          g.matches point.path.state .advance && eligible point.memory && (point.path.step p .advance).any fun t =>
+            check ⟨t.state.names,expand point.path.moves,[.advance],t.state⟩
+        accepts := check
+        historySites := Std.HashSet.ofList ((opts ++ (excludedOptions c n).flatten).toList.map (·.cursor))
+        indexed := some fun db => Id.run do
+          let mut hits := #[]
+          for g in guards do
+            for point in db.pool[g.cursor]?.getD #[] do
+              if g.matches point.path.state .advance && eligible point.memory then hits := hits.push point.hit
+          return hits
+        titleStateOnly := !saved }
+  return work
 
 end Clannad.Verify
