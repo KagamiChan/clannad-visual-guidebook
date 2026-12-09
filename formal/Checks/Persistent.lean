@@ -165,7 +165,8 @@ def persistentTest : IO Unit := do
   let cardSite := (c.goals[card.id]!)[0]!
   let cardGoal := {cardSite with action := some .advance}
   let writeBound : PersistentBinding :=
-    { card := card.id, site := cardSite, goals := [writeGoal,cardGoal], span := 0, write := some writeGoal }
+    { card := card.id, site := cardSite,
+      goals := [⟨writeGoal,false⟩,⟨cardGoal,true⟩], span := 0, write := some writeGoal }
   let fullMoves := moves ++ [.advance,.enter 0,.advance]
   let fullState ← IO.ofExcept ((replay p {} fullMoves).elim (.error "illegal write-only continuation") pure)
   let fullCert := Certificate.mk .steamDefault [] fullMoves fullState

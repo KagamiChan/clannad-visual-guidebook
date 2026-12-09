@@ -9,6 +9,60 @@ def checkRefSection (c : Catalog) (ref : Guide.Ref) : R Unit := do
   unless c.sectionsByNode[ref.nodeId]? == some ref.sectionId do
     throw s!"{ref.sectionId}/{ref.nodeId}: unknown reference in this section"
 
+/-- The validated-certificate boundary shared by custom history checkers: a
+valid name profile, a complete legal replay from the fresh title, an endpoint
+that equals the declared target, and the choice memory at that endpoint. The
+state after the certificate's history alone is exposed as the cut. -/
+structure CheckedRun where
+  start : State
+  finish : State
+  memory : Choices
+
+def checkRun (p : Program) (cert : Certificate) : Option CheckedRun :=
+  if validProfile p cert.names then
+    match withHistory p {names := cert.names} {} cert.history with
+    | none => none
+    | some (start,historyMemory) =>
+      match withHistory p start historyMemory cert.actions with
+      | none => none
+      | some (finish,memory) =>
+        if finish == cert.target then some ⟨start,finish,memory⟩ else none
+  else none
+
+theorem recorded_reachable {p : Program} {s m t last} (h : Recorded p s m t last) :
+    Reachable p s t := by
+  induction h with
+  | nil => exact .refl _
+  | cons step _ ih => exact .cons (.act _ step) ih
+
+theorem checkRun_sound {p : Program} {cert : Certificate} {run : CheckedRun}
+    (h : checkRun p cert = some run) :
+    validProfile p cert.names = true ∧
+      Reachable p {names := cert.names} run.start ∧
+      Reachable p run.start run.finish ∧ run.finish = cert.target := by
+  unfold checkRun at h
+  cases profile : validProfile p cert.names with
+  | false => simp [profile] at h
+  | true =>
+    simp only [profile,if_true] at h
+    cases hist : withHistory p {names := cert.names} {} cert.history with
+    | none => simp [hist] at h
+    | some pair =>
+      obtain ⟨start,historyMemory⟩ := pair
+      simp only [hist] at h
+      cases act : withHistory p start historyMemory cert.actions with
+      | none => simp [act] at h
+      | some pair =>
+        obtain ⟨finish,memory⟩ := pair
+        simp only [act] at h
+        cases endpoint : finish == cert.target with
+        | false => simp [endpoint] at h
+        | true =>
+          simp only [endpoint,if_true,Option.some.injEq] at h
+          cases h
+          exact ⟨by simp [profile],recorded_reachable (withHistory_sound hist),
+            recorded_reachable (withHistory_sound act),beq_iff_eq.mp endpoint⟩
+
 def liveOptions (p : Program) (c : Catalog) (ref : Guide.Ref) : R (Array (Cursor × Nat)) := do
   checkRefSection c ref
   let mut out := #[]
@@ -343,6 +397,10 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
           unless (if skipped then g else {g with branch := none}).matches path.state .advance do continue
           let some next := path.step p .advance | continue
           let cert := Certificate.mk path.state.names (expand path.moves) [.advance] next.state
+          -- The school save supplies the referenced choice, but an excluded
+          -- current-run option still disqualifies the claim.
+          let some (_,mem) := withHistory p {names := cert.names} {} cert.history | continue
+          unless allowsHistory excluded mem do continue
           if skipped then
             if savedVisit p opts chosen g cert true then
               return ⟨cert.history.length+1⟩
@@ -460,8 +518,10 @@ private def transferRun (p : Program) (w : EventWriter) (save load : Cursor)
   return true
 
 /-- The clear flag can be written before the light and the title return. Require
-the checked award and its direct ending edge on one run before the later guard. -/
-private def completedAward (p : Program) (c : Catalog) (ch : Guide.Section)
+the checked award and its direct ending edge on one run before the later guard.
+The whole certificate is replayed: a legal suffix after the guard must end on
+`cert.target`, not merely pass the guard halfway through. -/
+def completedAward (p : Program) (c : Catalog) (ch : Guide.Section)
     (b : PersistentBinding) (ending : String) (g : Observation) (cert : Certificate) : Bool := Id.run do
   unless validProfile p cert.names do return false
   let moves := (cert.history ++ cert.actions).toArray
@@ -477,11 +537,12 @@ private def completedAward (p : Program) (c : Catalog) (ch : Guide.Section)
   let mut advances := 0
   let mut start : Option (Nat × State × Choices) := none
   let mut complete := false
+  let mut done := false
   for i in [:moves.size] do
     let a := moves[i]!
     window := window.set! (i % keep) (s,mem)
     let some t := transition p s a | return false
-    if complete && g.matches s a then return true
+    if complete && g.matches s a then done := true
     if a matches .enter _ | .interrupt then start := none
     if b.site.matches s a && a == .advance then
       let count := min advances (b.span - 1)
@@ -498,13 +559,16 @@ private def completedAward (p : Program) (c : Catalog) (ch : Guide.Section)
     mem := recordChoice p mem s a
     s := t
     advances := if a == .advance then advances + 1 else 0
-  return false
+  return done && s == cert.target
 
 /-- A historical event must identify a unique writer. For a separate ending
 card, the declared first-clear award and its outgoing edge supply that link. -/
 def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array EventWriter := Id.run do
   let some n := c.nodes[ref.nodeId]? | return #[]
   if n.choiceRef.isSome || n.unlessChoice.isSome then return #[]
+  -- Write-only persistent points are real historical writers but never graph
+  -- observations. Appending them lets an ending write such as 6803:433 be
+  -- checked together with the card's own later quit site.
   let writeOnly := writeOnlySites p c ref.nodeId
   let sites := c.goals[ref.nodeId]?.getD #[] ++ writeOnly
   let mut writers := sites.filterMap fun writer => do
@@ -837,20 +901,22 @@ def siblingSkipEvidence? (p : Program) (c : Catalog) (ch : Guide.Section)
 
 /-- A checked sibling fork. The proof field is exactly the existing fork
 checker, so the new conclusion cannot be weaker than `checkFork_sound`. -/
-private structure SiblingFork (p : Program) where
+private structure SiblingFork (p : Program) (cert : Certificate) where
   menu : Cursor
   index : Nat
   other : Nat
   guard : Observation
   start : State
   tape : InputTape
+  checked : CheckedRun
+  checkedRun : checkRun p cert = some checked
   ok : checkFork p menu index other guard start tape 100000 = true
 
 /-- The sibling fork found in one certificate: the menu, the two arm indices,
 the shared guard with its declared polarity, and the origin state and tape. -/
-private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
-    (cert : Certificate) : Option (SiblingFork p) := Id.run do
-  unless validProfile p cert.names do return none
+private def siblingForkCore (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (cert : Certificate) (checked : CheckedRun) (hrun : checkRun p cert = some checked) :
+    Option (SiblingFork p cert) := Id.run do
   let some info := siblingInfo p c ch n | return none
   let moves := (cert.history ++ cert.actions).toArray
   let mut s : State := {names := cert.names}
@@ -863,8 +929,7 @@ private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gu
       beforeAtIdx := some s
     let some t := transition p s a | return none
     s := t
-  -- The certificate must replay to its declared endpoint, including an early exit.
-  unless s == cert.target do return none
+  -- `checkRun` already proved the full interval ends at `cert.target`.
   let some idx := startIdx | return none
   let some recorded := beforeAtIdx | return none
   let some before := replay p {names := cert.names} (moves.extract 0 idx).toList | return none
@@ -893,8 +958,14 @@ private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gu
       lastVisit opts mem.current == some (before, info.index) do return none
   let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
   if h : checkFork p info.menu info.index info.other g before tape 100000 then
-    return some {menu := info.menu, index := info.index, other := info.other, guard := g, start := before, tape := tape, ok := h}
+    return some {menu := info.menu, index := info.index, other := info.other, guard := g, start := before, tape := tape, checked := checked, checkedRun := hrun, ok := h}
   return none
+
+private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (cert : Certificate) : Option (SiblingFork p cert) :=
+  match hrun : checkRun p cert with
+  | none => none
+  | some checked => siblingForkCore p c ch n cert checked hrun
 
 /-- Certificate form of the sibling guard: the selected option and the other
 option must yield opposite outcomes at the shared physical test under one tape.
@@ -905,18 +976,24 @@ def siblingChoiceCheck (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gui
 
 theorem siblingChoiceCheck_sound {p : Program} {c : Catalog} {ch : Guide.Section}
     {n : Guide.Node} {cert : Certificate} (h : siblingChoiceCheck p c ch n cert = true) :
-    ∃ f : SiblingFork p, siblingFork p c ch n cert = some f ∧
+    ∃ f : SiblingFork p cert, siblingFork p c ch n cert = some f ∧
+      checkRun p cert = some f.checked ∧
+      validProfile p cert.names = true ∧
+      Reachable p {names := cert.names} f.checked.start ∧
+      Reachable p f.checked.start cert.target ∧
       checkFork p f.menu f.index f.other f.guard f.start f.tape 100000 = true := by
   unfold siblingChoiceCheck at h
   cases hf : siblingFork p c ch n cert with
   | none => simp [hf] at h
-  | some f => exact ⟨f,rfl,f.ok⟩
+  | some f =>
+    obtain ⟨profile,toStart,toFinish,target⟩ := checkRun_sound f.checkedRun
+    exact ⟨f,rfl,f.checkedRun,profile,toStart,target ▸ toFinish,f.ok⟩
 
 /-- Certificate form of a genuinely skipped sibling: the referenced option was
 not selected in the current run and the shared test was still reached. -/
 def siblingSkipCheck (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (cert : Certificate) : Bool := Id.run do
-  unless validProfile p cert.names do return false
+  let some _run := checkRun p cert | return false
   let some info := siblingInfo p c ch n | return false
   let opts := (referencedOptions c n).getD #[]
   let allMoves := cert.history ++ cert.actions
@@ -931,6 +1008,17 @@ def siblingSkipCheck (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide
   let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
   return g.matches guardState .advance
 
+theorem siblingSkipCheck_sound {p : Program} {c : Catalog} {ch : Guide.Section}
+    {n : Guide.Node} {cert : Certificate} (h : siblingSkipCheck p c ch n cert = true) :
+    ∃ run, checkRun p cert = some run ∧ validProfile p cert.names = true ∧
+      Reachable p {names := cert.names} run.start ∧ Reachable p run.start cert.target := by
+  unfold siblingSkipCheck at h
+  cases hc : checkRun p cert with
+  | none => simp [hc,Id.run] at h
+  | some run =>
+    obtain ⟨profile,toStart,toFinish,target⟩ := checkRun_sound hc
+    exact ⟨run,rfl,profile,toStart,target ▸ toFinish⟩
+
 def siblingChoiceCovered (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (lookup : Cursor → Array Path) : Bool :=
   (siblingChoiceEvidence? p c ch n lookup).isSome
@@ -943,10 +1031,8 @@ def siblingSkipCovered (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gui
 the guard, no read register is written and no title entry intervenes. -/
 def carryCheck (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
     (cert : Certificate) : Bool := Id.run do
-  unless validProfile p cert.names do return false
+  let some _run := checkRun p cert | return false
   let allMoves := cert.history ++ cert.actions
-  let some endState := replay p {names := cert.names} allMoves | return false
-  unless endState == cert.target do return false
   let some guardState := replay p {names := cert.names} allMoves.dropLast | return false
   let some tests := c.conditionTests[n.id]? | return false
   let some refSites := c.goals[ref.nodeId]? | return false
@@ -975,6 +1061,17 @@ def carryCheck (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
       if ok && refSeen && g.matches guardState .advance &&
           (transition p guardState .advance).isSome then return true
   return false
+
+theorem carryCheck_sound {p : Program} {c : Catalog} {n : Guide.Node} {ref : Guide.Ref}
+    {cert : Certificate} (h : carryCheck p c n ref cert = true) :
+    ∃ run, checkRun p cert = some run ∧ validProfile p cert.names = true ∧
+      Reachable p {names := cert.names} run.start ∧ Reachable p run.start cert.target := by
+  unfold carryCheck at h
+  cases hc : checkRun p cert with
+  | none => simp [hc,Id.run] at h
+  | some run =>
+    obtain ⟨profile,toStart,toFinish,target⟩ := checkRun_sound hc
+    exact ⟨run,rfl,profile,toStart,target ▸ toFinish⟩
 
 def carryCovered (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
     (lookup : Cursor → Array Path) : Bool :=

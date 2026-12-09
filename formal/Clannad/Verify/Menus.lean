@@ -374,6 +374,19 @@ def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.S
             "no checked dispatch from this roster" none)
   return (db,cache,rows)
 
+/-- The checked witness for one physical menu option: the exact interval that
+the corpus recorded executing that option, extracted and replayed. Merely
+booking a trace number, or a checkpoint at the menu that never chose this
+option, is not evidence. Read mode therefore keeps unexecuted options as gaps. -/
+def menuChoiceWitness? (p : Program) (db : Corpus) (menu : Cursor) (index : Nat) :
+    Option Certificate := do
+  let hit ← db.choiceHits[(menu,index)]?
+  let cert ← (extract db p hit).toOption
+  guard (cert.actions == [.choose index])
+  let option : Observation := ⟨menu,some (.choose index),none,none,0⟩
+  guard (checkCertificate p [option] cert)
+  return cert
+
 /-- Strategy inventories, physical menu options, and the second light outcome.
 The 6428/6429/6729 checkpoints live with the downstream checks that share them. -/
 def menuTasks (p : Program) (c : Catalog) (book : Array Guide.Section)
@@ -395,7 +408,7 @@ def menuTasks (p : Program) (c : Catalog) (book : Array Guide.Section)
       work := work.push {
         key := ("menuOption",s!"{scriptKey m.cursor.scene m.line}/{i}")
         plans := [[o]]
-        covered := fun db => db.seenChoices.contains (m.cursor,i)
+        covered := fun db => (menuChoiceWitness? p db m.cursor i).isSome
         accepts := fun cert => checkCertificate p [o] cert
         extend := true
         titleStateOnly := true }
@@ -409,16 +422,16 @@ def menuTasks (p : Program) (c : Catalog) (book : Array Guide.Section)
         titleStateOnly := true }
   return work
 
-def menuFindings (menus : Array GameMenu) (corpus : Corpus) : Array Finding := Id.run do
+def menuFindings (p : Program) (menus : Array GameMenu) (corpus : Corpus) : Array Finding := Id.run do
   let mut rows := #[]
   for m in menus do
     for i in [:m.choices.size] do
       let id := s!"{scriptKey m.cursor.scene m.line}/{i}"
-      rows := rows.push (if corpus.seenChoices.contains (m.cursor,i) then
-        finding "menuOption" id "PASS"
-          "executed the physical option from a reachable prefix" none
-      else finding "menuOption" id "EVIDENCE_GAP"
-        "mapped physical option not observed in legal replays" none)
+      rows := rows.push (match menuChoiceWitness? p corpus m.cursor i with
+        | some _ => finding "menuOption" id "PASS"
+          "replayed the physical option from a reachable prefix" none
+        | none => finding "menuOption" id "EVIDENCE_GAP"
+          "mapped physical option has no legal replay in this corpus" none)
   return rows
 
 end Clannad.Verify

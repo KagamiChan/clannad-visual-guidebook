@@ -61,9 +61,13 @@ def diagNote (diag : SearchDiag) : Option String :=
     some s!"{diag.indexedHitsTried} indexed hit(s) produced no checked candidate"
   else none
 
+/-- The report is always computed from the final corpus, never from a discovery
+or expansion-time `Downstream` cache. Reusing that cache would let a group,
+strategy or light outcome checked on an earlier snapshot keep a `PASS` that the
+final traces no longer support. `--corpus` and live runs share this path. -/
 private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapters : Array Guide.Section)
     (pages : Array Guide.Page) (menus : Array GameMenu) (claims : Array PersistentClaim)
-    (idx : Tags) (d : Discovery) (opts : VerifyOptions) (cache : Downstream := {}) : IO Report := do
+    (idx : Tags) (d : Discovery) (opts : VerifyOptions) : IO Report := do
   let mut jobs := #[]
   if opts.includes .graph then
     jobs := jobs.push (← IO.asTask do
@@ -76,7 +80,7 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
   let arms ← IO.asTask do
     unless opts.includes .menus || lights do return #[]
     let (_,_,rows) ← downstream p graph c book pages idx d.db false (opts.includes .menus)
-      lights cache
+      lights {}
     return rows
   if opts.includes .persistent then
     jobs := jobs.push (← IO.asTask do
@@ -87,7 +91,7 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
   if opts.includes .menus then
     jobs := jobs.push (← IO.asTask do
       let hidden ← IO.wait arms >>= IO.ofExcept
-      return menuFindings menus d.db ++ hidden.filter (·.kind != "hiddenOutcome"))
+      return menuFindings p menus d.db ++ hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
     jobs := jobs.push (← IO.asTask do
       let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => jumpFindings p c book ch d.db d.proved)
@@ -162,7 +166,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   let idx := watchLight p (tags p book c)
   let tasks := workItems p book c claims menus opts
   let graph := idx.graph p
-  let check := fun d cache => checkDomains p graph c book chapters pages menus claims idx d opts cache
+  let check := fun d => checkDomains p graph c book chapters pages menus claims idx d opts
   let lights := opts.lights
   let expand := fun (db : Corpus) (cache : Downstream) => do
     unless opts.includes .menus || lights do return (db,cache)
@@ -172,7 +176,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   | some file =>
     let db ← Corpus.read p idx file
     let (proved,indexed) ← replayProofsDetailed p tasks db
-    check ⟨db,proved,indexedDiags indexed,0⟩ {}
+    check ⟨db,proved,indexedDiags indexed,0⟩
   | none =>
     let seeded ← seedCorpus p idx
     let global := opts.only.isNone && opts.sectionId.isNone
@@ -181,13 +185,13 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
     let beforeDiscover := db.traces.size
     let (initialProofs,initialIndexed) ← replayProofsDetailed p tasks db
     let d ← discover p graph tasks idx db initialProofs (c := c) (book := book)
-    let (db,cache) ← if d.db.traces.size == beforeDiscover then pure (d.db,cache) else expand d.db cache
+    let (db,_cache) ← if d.db.traces.size == beforeDiscover then pure (d.db,cache) else expand d.db cache
     -- Reuse the pre-discover replay when the corpus did not grow. After growth,
     -- re-run the same replay pass on the final snapshot: both the report and a
     -- later `--corpus` replay then pick their Hit from the same final indexes.
     let (proved,indexed) ← if db.traces.size == beforeDiscover then pure (initialProofs,initialIndexed)
       else replayProofsDetailed p tasks db
-    let report ← check {d with db,proved,diags := indexedDiags indexed d.diags} cache
+    let report ← check {d with db,proved,diags := indexedDiags indexed d.diags}
     if let some file := opts.saveCorpus then
       if let some dir := file.parent then IO.FS.createDirAll dir
       writeTapes db.traces file

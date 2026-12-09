@@ -74,16 +74,23 @@ private partial def walkArmsLoop (p : Program) (stop : ArmStop) (endingMarker : 
           match p.fetch pos with
           | none => .error "unexpected EOF in a hidden branch"
           | some ins =>
-            let actions := match ins.op with
-              | .menu _ options => (List.range options.size).map Action.choose
-              | .dialog _ | .skillInput _ => [.answer true,.answer false]
-              | _ => [.advance]
-            match armChildren p endingMarker pos arm actions rest with
-            | .error e => .error e
-            | .ok nextPending =>
-              let steps := steps+1
-              if steps > 500000 then .error "unfinished branch before the downstream observation"
-              else walkArmsLoop p stop endingMarker nextPending done steps
+            -- A menu with no options has no legal continuation. Dropping it
+            -- would silently shrink the enumerated arm set instead of failing.
+            let actions? : Option (List Action) := match ins.op with
+              | .menu _ options =>
+                if options.size == 0 then none
+                else some ((List.range options.size).map Action.choose)
+              | .dialog _ | .skillInput _ => some [.answer true,.answer false]
+              | _ => some [.advance]
+            match actions? with
+            | none => .error "hidden menu has no options"
+            | some actions =>
+              match armChildren p endingMarker pos arm actions rest with
+              | .error e => .error e
+              | .ok nextPending =>
+                let steps := steps+1
+                if steps > 500000 then .error "unfinished branch before the downstream observation"
+                else walkArmsLoop p stop endingMarker nextPending done steps
 
 /-- Enumerate every story input until the next declared observation. A cap only
 signals a missing termination argument. An unfinished branch is never counted. -/
@@ -126,6 +133,10 @@ def bookArmsAt (p : Program) (root : Path) (arms : ArmReplay := fun start stop m
     | [1] => unless arm.path.state.cursor == some caller && arm.path.state.stack == root.state.stack.tail do throw "exit did not return to caller"
     | _ => throw "unexpected gamebook input"
   unless runs.size == 2 do throw "missing gamebook branch"
+  -- The pair must be exactly {0,1}: two copies of one arm are not two outcomes.
+  let inputs := runs.map fun arm => arm.decisions.map Prod.snd
+  unless inputs.any (· == [0]) && inputs.any (· == [1]) do
+    throw "gamebook arms did not choose both options 0 and 1"
   return runs
 
 structure HiddenJoin where
@@ -140,6 +151,9 @@ def localJoins : List HiddenJoin := [
   ⟨(4418,576),(4418,855),[(4415,382),(4417,907)]⟩]
 
 def localAgreement (p : Program) (graph : Graph) (c : Catalog) (j : HiddenJoin) (arms : Array Arm) : R Unit := do
+  -- Comparing a single arm with itself proves nothing; the local claim is that
+  -- two different branches agree on every read the continuation can observe.
+  unless arms.size >= 2 do throw "local comparison needs at least two arms"
   let some first := arms[0]? | throw "missing local comparison"
   let merged := first.path.state
   let goals := c.goals.toList.flatMap (fun (_,os) => os.toList)
@@ -165,8 +179,15 @@ def partnerArmsAt (p : Program) (site : GameMenu) (variant : Guide.Variant) (roo
   unless runs.size == 2 do throw s!"{variant.id}: expected two shot outcomes"
   for arm in runs do
     let [(pos,i)] := arm.decisions | throw s!"{variant.id}: unexpected shot sequence"
+    -- Only the declared two-arm pair is legal. A larger index would silently
+    -- reuse the 6501 route and must not stand in for arm 1.
+    unless i == 0 || i == 1 do throw s!"{variant.id}: final shot {i} is outside the declared pair"
     unless pos == site.cursor && arm.path.state.cursor == some ⟨if i == 0 then 6445 else 6501,0⟩ do
       throw s!"{variant.id}: final shot {i} dispatched to a different route"
+  -- Both final shots must be present; two copies of one shot prove only one arm.
+  let shots := runs.map fun arm => arm.decisions.map Prod.snd
+  unless shots.any (· == [0]) && shots.any (· == [1]) do
+    throw s!"{variant.id}: arms did not dispatch both final shots 0 and 1"
   return runs
 
 end Clannad.Verify

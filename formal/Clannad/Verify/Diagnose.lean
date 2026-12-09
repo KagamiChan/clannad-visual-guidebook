@@ -24,7 +24,7 @@ private def locateRows (p : Program) (graph : Graph) (c : Catalog) (book : Array
     let mut rows := #[]
     for ch in book do rows := rows ++ jumpFindings p c book ch db proved
     return rows
-  | "menuOption" => return menuFindings menus db
+  | "menuOption" => return menuFindings p menus db
   | "hiddenOutcome" | "hiddenMenu" | "partner" =>
     let needMenus := kind == "hiddenMenu" || kind == "partner"
     let (_,_,rows) ← downstream p graph c book pages idx db false needMenus (kind == "hiddenOutcome")

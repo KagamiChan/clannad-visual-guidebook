@@ -2,12 +2,22 @@ import Clannad.Verify
 
 namespace Clannad.Verify
 
+/-- One goal of an ordered persistent binding. The tag decides which checker
+runs. Only the mapped card is matched with its prior, skip and exclusion
+history; a plain goal matches the observation itself, including the register
+change carried in its scope. Cursor equality is not evidence. -/
+structure BindingGoal where
+  observation : Observation
+  /-- True exactly for the guide card's own mapped site. -/
+  mappedCard : Bool := false
+  deriving Inhabited
+
 /-- A persistent effect may have a card on the changing instruction, or a
 declared first-clear light card under the very guard disabled by the write. -/
 structure PersistentBinding where
   card : String
   site : Observation
-  goals : List Observation
+  goals : List BindingGoal
   span : Nat
   /-- A write that is not a general guide observation. It must occur in the
   same uninterrupted run as the mapped card site, and it is checked separately
@@ -117,7 +127,8 @@ def clearAwardBindings (p : Program) (c : Catalog) (ch : Guide.Section) (a : Gui
     unless straight do continue
     let start := Observation.mk gate (some .advance) (some (clear,true)) none 0
     let change := Observation.mk w (some .advance) none (some (clear,true)) 0
-    bindings := bindings.push ⟨a.cardId,site,[start,change,site],endPC-gate.pc+1,none⟩
+    bindings := bindings.push ⟨a.cardId,site,
+      [⟨start,false⟩,⟨change,false⟩,⟨site,false⟩],endPC-gate.pc+1,none⟩
   if bindings.isEmpty then throw s!"{a.cardId}: no mapped light increment in the same uninterrupted clear award"
   return (w,bindings)
 
@@ -131,7 +142,8 @@ def persistentClaims (p : Program) (book : Array Guide.Section) (c : Catalog) : 
         let some o := changes[site.cursor]? | continue
         let some required := o.scope | continue
         let goal := {site with action := some .advance, scope := requireGuard site.scope required}
-        bound := bound.insert site.cursor ((bound[site.cursor]?.getD #[]).push ⟨n.id,site,[goal],1,none⟩)
+        bound := bound.insert site.cursor
+          ((bound[site.cursor]?.getD #[]).push ⟨n.id,site,[⟨goal,false⟩],1,none⟩)
     for award in ch.clearAwards.getD #[] do
       let (w,bs) ← clearAwardBindings p c ch award
       unless changes.contains w do throw s!"{award.cardId}: write outside the persistent outcome inventory"
@@ -144,14 +156,15 @@ def persistentClaims (p : Program) (book : Array Guide.Section) (c : Catalog) : 
           | throw s!"{n.id}: persistent point at {point.scene}:{point.line} is not a story write"
         let some changed := o.scope
           | throw s!"{n.id}: persistent point has no register change"
-        let writeGoal := {o with action := some .advance, scope := requireGuard obs.scope changed}
+        let writeObs := {o with action := some .advance, scope := requireGuard obs.scope changed}
+        let writeGoal : BindingGoal := ⟨writeObs,false⟩
         for site in c.goals[n.id]?.getD #[] do
-          let cardGoal := {site with action := some .advance}
+          let cardGoal : BindingGoal := ⟨{site with action := some .advance},true⟩
           -- The run decides the order. Both statements are checked against the
           -- actual execution; a cross-scene numeric comparison would be wrong.
           for goals in [[writeGoal,cardGoal],[cardGoal,writeGoal]] do
             let binding : PersistentBinding :=
-              { card := n.id, site := site, goals := goals, span := 0, write := some writeGoal }
+              { card := n.id, site := site, goals := goals, span := 0, write := some writeObs }
             bound := bound.insert o.cursor ((bound[o.cursor]?.getD #[]).push binding)
   return writes.map fun (key,o) => ⟨key,o,bound[o.cursor]?.getD #[]⟩
 
@@ -162,7 +175,7 @@ def checkPersistentSpan (p : Program) (c : Catalog) (b : PersistentBinding)
     (start : State) (mem : Choices) (count : Nat) (target : State) : Bool := Id.run do
   let mut s := start
   let mut mem := mem
-  let mut goals := b.goals
+  let mut goals := b.goals.map (·.observation)
   for _ in [:count] do
     let some next := transition p s .advance | return false
     goals := observe s .advance goals
@@ -172,12 +185,28 @@ def checkPersistentSpan (p : Program) (c : Catalog) (b : PersistentBinding)
   if b.span > 0 then goals := observe s .advance goals
   return goals.isEmpty && transition p s .advance == some target
 
+/-- Consume the longest prefix of goals proved by the same executed action. A
+write and the mapped card can be the same physical instruction, so one legal
+execution can satisfy both. Each goal is still matched with its own checker:
+the write enforces the register change even when it shares the card's cursor. -/
+private def consumeOrdered (p : Program) (c : Catalog) (b : PersistentBinding)
+    (s : State) (a : Action) (mem : Choices) : List BindingGoal → List BindingGoal × Bool
+  | [] => ([],false)
+  | g :: rest =>
+    let hit := if g.mappedCard then
+        (sitesFor c b.card).any fun site => site.site == b.site && site.matches s a mem
+      else g.observation.matches s a
+    if hit then
+      let (tail, _) := consumeOrdered p c b s a mem rest
+      (tail,true)
+    else (g :: rest,false)
+
 /-- A write-only binding is complete only when every stated goal is visited in
 order in one uninterrupted run. In particular, the write alone cannot stand in
 for the mapped card, and a title entry between the write and that card breaks
 the claim. -/
 private def checkOrderedRun (p : Program) (c : Catalog) (b : PersistentBinding)
-    (goals : List Observation) (cert : Certificate) : Bool := Id.run do
+    (goals : List BindingGoal) (cert : Certificate) : Bool := Id.run do
   let some (start,mem) := withHistory p {names := cert.names} {} cert.history | return false
   let mut s := start
   let mut mem := mem
@@ -190,14 +219,10 @@ private def checkOrderedRun (p : Program) (c : Catalog) (b : PersistentBinding)
     if started && !pending.isEmpty && (a matches .enter _ | .interrupt) then
       pending := goals
       started := false
-    if let g :: rest := pending then
-      -- The mapped card keeps its real choice, skip and stage semantics.
-      let matched := if g.cursor == b.site.cursor then
-          (sitesFor c b.card).any fun site => site.site == b.site && site.matches s a mem
-        else g.matches s a
-      if matched then
-        started := true
-        pending := rest
+    let (remaining, matched) := consumeOrdered p c b s a mem pending
+    if matched then
+      started := true
+      pending := remaining
     let some next := transition p s a | return false
     mem := recordChoice p mem s a
     s := next
@@ -207,7 +232,7 @@ private def checkOrderedRun (p : Program) (c : Catalog) (b : PersistentBinding)
 mapped card site. The returned certificate is replayed independently from the
 title and never relies on a later title entry to justify the pair. -/
 def completionCut (p : Program) (c : Catalog) (b : PersistentBinding)
-    (goals : List Observation) (names : NameMode) (moves : List Action) :
+    (goals : List BindingGoal) (names : NameMode) (moves : List Action) :
     Option (Nat × List Action × State) := Id.run do
   let some (start,mem) := withHistory p {names} {} [] | return none
   let mut s := start
@@ -219,13 +244,10 @@ def completionCut (p : Program) (c : Catalog) (b : PersistentBinding)
     if started && !pending.isEmpty && (a matches .enter _ | .interrupt) then
       pending := goals
       started := false
-    if let g :: rest := pending then
-      let matched := if g.cursor == b.site.cursor then
-          (sitesFor c b.card).any fun site => site.site == b.site && site.matches s a mem
-        else g.matches s a
-      if matched then
-        started := true
-        pending := rest
+    let (remaining, matched) := consumeOrdered p c b s a mem pending
+    if matched then
+      started := true
+      pending := remaining
     let some next := transition p s a | return none
     mem := recordChoice p mem s a
     s := next
