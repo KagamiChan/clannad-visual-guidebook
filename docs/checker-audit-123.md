@@ -88,9 +88,9 @@ p67_box_3_0` and `persistentOutcome 6803:433/G43` remain PASS.
 
 Provenance: the full live `--save-corpus` run and the separate `--corpus`
 replay were verified by the lead on code revision `835234d`, whose Lean code is
-identical to the delivery head `9b08ed6` (the delta between those revisions is
-documentation only), against merged #121 `c6d2fcb`. All 3885 keys are
-identical, with 3839 PASS, 0 ERROR and 46 EVIDENCE_GAP, and witness steps
-match. Only diagnostic messages differ on 35 rows; no status or step changes.
+identical to `9b08ed6`; the delivery branch adds documentation only. The
+baseline is merged #121 `c6d2fcb`. All 3885 keys are identical, with 3839 PASS,
+0 ERROR and 46 EVIDENCE_GAP, and witness steps match. Only diagnostic messages
+differ on 35 rows; no status or step changes.
 
 A scoped live/raw-cache round-trip is part of `--test`.
