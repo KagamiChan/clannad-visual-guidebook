@@ -427,6 +427,58 @@ private def p60ScopedTest (sections : Array Guide.Section) (pages : Array Guide.
   if (scopedDefUseWitness p opts chosen {g with branch := some (e,!taken)} writer pool #[]).isSome then
     throw (IO.userError "p60 accepted the wrong guard polarity")
 
+/-- Another menu arm can write the same slot at a different site and reach the
+same in-scope positive guard; the unrelated skipped negative must not make the
+selected writer exclusive. This is a report-level negative through
+`historyFindings`. -/
+private def p60OtherArmReportTest : IO Unit := do
+  let slot : Slot := ⟨.f,0⟩
+  let flag : Slot := ⟨.f,1⟩
+  let menu : Cursor := ⟨60,0⟩
+  let guard : Cursor := ⟨60,6⟩
+  let e : Expr := .bin .eq (.read flag) (.lit 1)
+  let scene := Scene.mk 60 #[] (.flat #[
+    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨2,.test (.bin .eq (.read slot) (.lit 1)) 4⟩,
+    ⟨3,.set flag (.lit 1)⟩, ⟨4,.jump 60 6⟩,
+    ⟨5,.set flag (.lit 1)⟩, ⟨6,.jump 60 6⟩,
+    ⟨7,.test e 9⟩, ⟨8,.returnmenu⟩, ⟨9,.returnmenu⟩])
+  let bypass := Scene.mk 61 #[] (.flat #[⟨1,.jump 60 6⟩])
+  let p := Program.mk [scene,bypass] #[⟨1,60,.lit 1⟩,⟨2,61,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let card : Guide.Node := {bare "card" "selection" with choiceRef := some ⟨"test","opt1"⟩}
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node).insert "card" card
+      |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
+  let sections : Std.HashMap String String :=
+    (["card","opt0","opt1"].foldl (fun m id => m.insert id "test") ({} : Std.HashMap String String))
+  let choose := fun i => (⟨menu,some (.choose i),none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
+      |>.insert "card" #[⟨guard,none,some (e,true),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    subgraphs := #[], nodes := #[card], edges := #[]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes, sectionsByNode := sections, goals }
+  let pathOf := fun (moves : List Action) => do
+    let some state := replay p {names := .steamDefault} moves
+      | throw (IO.userError "p60 other-arm fixture lost a replay path")
+    return (⟨state,moves.foldl (fun ms a => push ms a) []⟩ : Path)
+  let selected ← pathOf [.enter 0,.choose 1,.advance,.advance,.advance]
+  let other ← pathOf [.enter 0,.choose 0,.advance,.advance,.advance]
+  let skipped ← pathOf [.enter 1,.advance]
+  let points := #[selected,other,skipped].map fun path =>
+    ({path := path,memory := ({} : Choices),hit := default,origins := []} : Checkpoint)
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert guard points}
+  let rows := (← historyFindings p c #[ch] db {}).toList
+  unless (rows.find? fun f => f.kind == "choiceRef" && f.id == "card").any
+      (fun f => f.status != "PASS") do
+    throw (IO.userError "another arm reaching the same positive guard was accepted")
+
 /-- The narrow writer proof rejects a second on-path write to the tested slot;
 the same shape with one write is accepted. -/
 private def p60OverwriteTest : IO Unit := do
@@ -479,6 +531,7 @@ def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) :
   let c ← IO.ofExcept (catalog p sections pages)
   skipOwnerTest p c
   p60ScopedTest sections pages
+  p60OtherArmReportTest
   p60OverwriteTest
   IO.println s!"page 39 lunch choice and condition: {← IO.ofExcept (lunchDefUseTest p c)} checked actions"
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩

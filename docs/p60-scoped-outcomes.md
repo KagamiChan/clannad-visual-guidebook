@@ -34,7 +34,12 @@ global-writer contract unchanged and adds one scoped form:
    declared guard consumes the register value.
 4. A separate genuine skip run bypasses the referenced menu entirely and
    reaches the opposite scope-matched guard.
-5. Other physical arms must still be excluded from reaching the writer.
+5. Every other physical arm is followed under the same subsequent inputs until
+   the run positively ends at a title. Any hit of the declared guard, fuel
+   exhaustion, stuck transition or missing input rejects the claim; a different
+   writer on another arm is still a possible source of the consumed value.
+   The scan covers all guard visits, so an out-of-scope first visit does not
+   mask a later in-scope hit in the same run.
 
 `checkFork` and `uniqueWrite` are unchanged. The scoped form is used only after
 the existing generic def-use form fails.
@@ -49,8 +54,11 @@ the existing generic def-use form fails.
 
 `p60ScopedTest` exercises the production `historyFindings` rows plus wrong
 writer, unrelated arm, wrong guard, positive-only, skip-only and out-of-scope
-negatives. `p60OverwriteTest` rejects a second on-path write to the tested
-register while accepting the single-writer shape.
+negatives. `p60OtherArmReportTest` is the report-level alternate-writer negative:
+another arm writes the same register at a different site and reaches the same
+positive guard, while an unrelated skipped path supplies the negative.
+`p60OverwriteTest` rejects a second on-path write to the tested register while
+accepting the single-writer shape.
 
 ## Verification
 

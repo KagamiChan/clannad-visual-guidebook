@@ -334,7 +334,7 @@ private def completedEnding (p : Program) (c : Catalog) (ref : Guide.Ref)
 
 private def chosenWrite (p : Program) (opts : Array Observation) (chosen g : Observation)
     (writer : Cursor) (slot : Slot) (arm : Nat) (path : Path)
-    (excluded : Array (Array Observation)) : Option State := do
+    (excluded : Array (Array Observation)) : Option (State × InputTape) := do
   guard (validProfile p path.state.names)
   let target ← transition p path.state .advance
   let (s,mem,fork) ← replayChoiceMoves p path.state.names path.moves false chosen.cursor
@@ -347,7 +347,7 @@ private def chosenWrite (p : Program) (opts : Array Observation) (chosen g : Obs
   let write : Observation := ⟨writer,some .advance,none,some (.bin .eq (.read slot) (.lit 0),true),0⟩
   guard (checkCertificate p [chosen,write,g] ⟨path.state.names,history,
     (expand path.moves).drop history.length ++ [.advance],target⟩)
-  return prior
+  return (prior,fork.tape)
 
 /-- On the selected run, the declared literal-one write is the only write to the
 tested register between the recorded arm and the final scope-matched guard. A
@@ -376,6 +376,43 @@ private def onPathOnlyWriter (p : Program) (slot : Slot) (writer menu guard : Cu
     s := t
   return valid && selected && sawWriter && s == path.state && s.cursor == some guard
 
+private inductive OtherArmEnd where
+  | clean | guardHit | unknown
+  deriving DecidableEq
+
+/-- Follow the selected run's subsequent inputs to the end of the playthrough.
+A guard hit with the declared observation blocks the claim. Fuel exhaustion,
+a stuck transition or missing input is unknown and also blocks it. -/
+private def otherArmRun (p : Program) (tape : InputTape) (guard : Observation) :
+    Nat → VisitCounts → State → OtherArmEnd
+  | 0,_,_ => .unknown
+  | n+1,counts,s =>
+    match s.cursor with
+    | none => .clean
+    | some pos =>
+      if guard.matches s .advance then .guardHit else
+        match inputAt p tape counts pos with
+        | none => .unknown
+        | some (a,next) =>
+          match transition p s a with
+          | none => .unknown
+          | some t => otherArmRun p tape guard n next t
+
+/-- No other menu arm may reach the declared guarded outcome under the selected
+run's subsequent inputs before the run positively ends at a title. A different
+writer on another arm is still a possible source of the consumed value. -/
+private def otherArmReachesPositive (p : Program) (menu : Cursor) (arm : Nat)
+    (guard : Observation) (start : State) (tape : InputTape) : Bool := Id.run do
+  let some (.menu _ options) := (p.fetch menu).map Instr.op | return true
+  for j in [:options.size] do
+    if j == arm then continue
+    let some s := transition p start (.choose j) | return true
+    match otherArmRun p tape guard 100000 {} s with
+    | .clean => pure ()
+    | .guardHit => return true
+    | .unknown => return true
+  return false
+
 /-- A skipped menu supplies the opposite guard outcome when a sibling arm
 leaves the route entirely. The chosen arm must actually turn on the flag, and
 every other physical arm must be excluded from that writer by control flow. -/
@@ -397,8 +434,10 @@ private def defUseWitnessWith (p : Program) (opts : Array Observation) (chosen g
   unless localWrite do guard (uniqueWrite p slot writer)
   let selected ← pool.findSome? (fun path => do
     guard (positive.matches path.state .advance)
-    let prior ← chosenWrite p opts chosen positive writer slot arm path excluded
-    if localWrite then guard (onPathOnlyWriter p slot writer chosen.cursor g.cursor arm path)
+    let (prior,tape) ← chosenWrite p opts chosen positive writer slot arm path excluded
+    if localWrite then
+      guard (onPathOnlyWriter p slot writer chosen.cursor g.cursor arm path)
+      guard (!otherArmReachesPositive p chosen.cursor arm g prior tape)
     guard ((Array.range arms.size).all (fun j => j == arm || ArmExclusion.excludes p chosen.cursor writer prior j))
     return (⟨moveCount path.moves+1⟩ : Evidence))
   return skipped.merge selected
