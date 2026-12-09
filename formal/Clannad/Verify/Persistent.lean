@@ -62,7 +62,7 @@ def persistentTasks (p : Program) (c : Catalog) (_book : Array Guide.Section)
       (nodeHistorySites c (c.nodes[b.card]!)).toList
     work := work.push {
       key := ("persistentOutcome",claim.key)
-      plans := claim.bindings.toList.map (·.goals)
+      plans := claim.bindings.toList.map fun b => b.goals.map (·.observation)
       covered := fun db => (persistentEvidence p c db claim).isOk
       accepts := fun cert => claim.bindings.any (fun b => checkPersistent p c b cert)
       extend := true

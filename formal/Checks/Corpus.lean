@@ -58,7 +58,8 @@ def checkParallelIndex : IO Unit := do
   unless parallel.traces == sequential.traces && points parallel == points sequential &&
       parallel.titles.map (·.moves) == sequential.titles.map (·.moves) &&
       parallel.writes[Cursor.mk 2 0]!.trace == sequential.writes[Cursor.mk 2 0]!.trace &&
-      parallel.seenChoices[(Cursor.mk 1 0,0)]? == sequential.seenChoices[(Cursor.mk 1 0,0)]? do
+      (parallel.choiceHits[(Cursor.mk 1 0,0)]?).map (fun h => (h.trace,h.start,h.stop)) ==
+        (sequential.choiceHits[(Cursor.mk 1 0,0)]?).map (fun h => (h.trace,h.start,h.stop)) do
     throw (IO.userError "parallel indexing changed trace order or first witnesses across batches")
   let all ← index (tapes.push (arm 0))
   let jointArms ← IO.ofExcept (savedArms p all root .title none)

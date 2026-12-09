@@ -533,7 +533,7 @@ accepted splice executes the real inputs again from its own reachable prefix. -/
 def bridgeMenus (p : Program) (graph : Graph) (idx : Tags) (initial : Corpus) : IO Corpus := do
   let mut db := initial
   for m in gameMenus p do
-    if db.seenChoices.contains (m.cursor,0) then continue
+    if db.choiceHits.contains (m.cursor,0) then continue
     let goal : Observation := ⟨m.cursor,some (.choose 0),none,none,0⟩
     let mut found := false
     for (pos,e,polarity) in localGuards p m.cursor do
@@ -555,15 +555,15 @@ private def forkMenus (p : Program) (idx : Tags) (initial : Corpus) : IO Corpus 
   let menus := gameMenus p
   let mut db := initial
   repeat
-    let old := db.seenChoices.size
+    let old := db.choiceHits.size
     for menu in menus do
       let some points := db.pool[menu.cursor]? | continue
       let some point := points[0]? | continue
       for i in [:menu.choices.size] do
-        if db.seenChoices.contains (menu.cursor,i) then continue
+        if db.choiceHits.contains (menu.cursor,i) then continue
         let some next := point.path.step p (.choose i) | continue
         db ← IO.ofExcept (db.add p idx (continueFork p next))
-    if old == db.seenChoices.size then break
+    if old == db.choiceHits.size then break
   exploreStats "Fork menus" initial db
   return db
 

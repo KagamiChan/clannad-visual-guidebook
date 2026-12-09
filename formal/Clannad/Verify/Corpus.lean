@@ -198,7 +198,10 @@ structure Corpus where
   pool : Std.HashMap Cursor (Array Checkpoint) := {}
   jumps : Std.HashMap (String × String) (Array Hit) := {}
   titles : Array Path := #[{}]
-  seenChoices : Std.HashMap (Cursor × Nat) Nat := {}
+  /-- The first recorded execution of each physical menu option. Coverage,
+  discovery and the report all replay this exact trace interval; the trace
+  number alone is never evidence. -/
+  choiceHits : Std.HashMap (Cursor × Nat) Hit := {}
   optionCards : Std.HashMap String Hit := {}
   writes : Std.HashMap Cursor Hit := {}
   mappedWrites : Std.HashMap Cursor (String × Hit) := {}
@@ -292,7 +295,8 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
               checkpoints := db.checkpoints.insert (s,origins)
               pool := db.pool.insert pos (points.push point)
               newPoints := db.newPoints.push (pos,point)}
-        if let .choose n := a then db := {db with seenChoices := db.seenChoices.insertIfNew (pos,n) trace}
+        if let .choose n := a then
+          db := {db with choiceHits := db.choiceHits.insertIfNew (pos,n) ⟨i,i+1,trace⟩}
         for level in (cards.toList.map (·.card.site.order)).eraseDups.mergeSort (· ≤ ·) do
           let mut groups : Std.HashMap String (Array String) := {}
           for t in cards do
@@ -376,7 +380,7 @@ def Corpus.mergeTrace (db part : Corpus) : Corpus := Id.run do
     newPoints := points
     checkpoints := keys
     pool, edges, activities, titles
-    seenChoices := keepFirst db.seenChoices part.seenChoices
+    choiceHits := keepFirst db.choiceHits part.choiceHits
     jumps := part.jumps.fold (fun m k hs => m.insert k ((m[k]?.getD #[]) ++ hs)) db.jumps
     optionCards := keepFirst db.optionCards part.optionCards
     writes := keepFirst db.writes part.writes

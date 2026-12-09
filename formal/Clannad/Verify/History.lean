@@ -214,6 +214,9 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
         let all := cert.history ++ cert.actions
         let some a := all.getLast? | return false
         let last := {cert with history := all.dropLast, actions := [a]}
+        if usesSchoolSave c n then
+          let some (_,mem) := withHistory p {names := last.names} {} last.history | return false
+          unless allowsHistory (excludedOptions c n) mem do return false
         return guards.any fun g => opts.any fun o =>
           if usesSchoolSave c n then
             if skip then savedVisit p opts o g last true else (savedCounterpart p opts o g last).isSome
@@ -221,7 +224,7 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
       let saved := usesSchoolSave c n
       let excluded := excludedOptions c n
       let eligible := fun (mem : Choices) => Id.run do
-        if !saved && !allowsHistory excluded mem then return false
+        unless allowsHistory excluded mem do return false
         let some visits := (if saved then mem.loaded else some mem.current) | return false
         match lastVisit opts visits with
         | none => return skip
