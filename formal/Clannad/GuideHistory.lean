@@ -104,9 +104,13 @@ private def advanceForkChoice (history : Choices × ForkHistory) (n : Nat) :=
 
 private def checkChoiceHistory (p : Program) (choices : Array Observation) (chosen current : Observation)
     (names : NameMode) (a : Action) (target : State) (skipped : Bool) (excluded : Array (Array Observation))
-    (readHistory : Cursor → Option (State × Choices × ForkHistory)) : Bool := Id.run do
+    (readHistory : Cursor → Option (State × Choices × ForkHistory))
+    (onlyOther : Array (Cursor × Nat) := #[]) : Bool := Id.run do
   let some (.choose index) := chosen.action | return false
   let menu := chosen.cursor
+  -- The named arm is bound to one physical menu, not merely to an option index.
+  let named := onlyOther.find? fun (namedMenu,_) => namedMenu == menu
+  if !onlyOther.isEmpty && named.isNone then return false
   unless current.branch.isSome && validProfile p names && Epoch.sameRun.permits [a] do return false
   let some (s,mem,fork) := readHistory menu | return false
   unless current.matches s a && transition p s a == some target && allowsHistory excluded mem do return false
@@ -115,17 +119,23 @@ private def checkChoiceHistory (p : Program) (choices : Array Observation) (chos
   let some (origin,arm) := fork.origin | return false
   unless chosen.matches prior (.choose i) && arm == index && origin.state == prior do return false
   let some (.menu _ opts) := (p.fetch menu).map Instr.op | return false
-  return (Array.range opts.size).any fun other =>
-    checkFork p menu index other current origin.state fork.tape 100000
+  let alternatives := match named with
+    | some (_,other) => [other]
+    | none => (Array.range opts.size).toList
+  return alternatives.any fun other =>
+    other != index && checkFork p menu index other current origin.state fork.tape 100000
 
 def choiceProof (p : Program) (choices : Array Observation) (chosen current : Observation)
-    (cert : Certificate) (skipped : Bool) (excluded : Array (Array Observation) := #[]) : Bool :=
+    (cert : Certificate) (skipped : Bool) (excluded : Array (Array Observation) := #[])
+    (onlyOther : Array (Cursor × Nat) := #[]) : Bool :=
   match cert.actions with
-  | [a] => checkChoiceHistory p choices chosen current cert.names a cert.target skipped excluded fun menu =>
-    if skipped then
-      (withHistory p {names := cert.names} {} cert.history).map fun (s,m) => (s,m,{})
-    else
-      PackedReplay.scan p (recordForkChoice p menu) advanceForkChoice {names := cert.names} ({},{}) cert.history
+  | [a] => checkChoiceHistory p choices chosen current cert.names a cert.target skipped excluded
+      (fun menu =>
+        if skipped then
+          (withHistory p {names := cert.names} {} cert.history).map fun (s,m) => (s,m,{})
+        else
+          PackedReplay.scan p (recordForkChoice p menu) advanceForkChoice {names := cert.names} ({},{}) cert.history)
+      onlyOther
   | _ => false
 
 private def replayChoiceMoves (p : Program) (names : NameMode) (moves : Moves) (skipped : Bool)
@@ -383,7 +393,7 @@ private def defUseEvidence (p : Program) (opts : Array Observation) (chosen g : 
   return none
 
 def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
-    (atGuard : Cursor → Array Path) : R Evidence := do
+    (atGuard : Cursor → Array Path) (onlyOther : Array (Cursor × Nat) := #[]) : R Evidence := do
   let (opts,guards) ← historyAnchors p c n
   let excluded := excludedOptions c n
   let guardCandidates := guards.foldl (fun n g => n + (atGuard g.cursor).size) 0
@@ -419,13 +429,14 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
     throw (failure "no verified choice evidence from the school run restored by After Story")
   for chosen in opts do
     let menu := chosen.cursor
+    if !onlyOther.isEmpty && !onlyOther.any (fun (namedMenu,_) => menu == namedMenu) then continue
     let some (.choose i) := chosen.action | continue
     for g in guards do
       for path in atGuard g.cursor do
         unless g.matches path.state .advance do continue
         let some next := path.step p .advance | continue
         if checkChoiceHistory p opts chosen g path.state.names .advance next.state skipped excluded
-            (replayChoiceMoves p path.state.names path.moves skipped) then
+            (replayChoiceMoves p path.state.names path.moves skipped) onlyOther then
           return ⟨moveCount path.moves+1⟩
       -- A reachable opposite arm can supply a continuation missing on the
       -- tested path. Both interventions must still pass the same fork checker.
@@ -440,9 +451,13 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
           let some (origin,_) := fork.origin | continue
           for j in [:options.size] do
             if i == j then continue
+            if let some (_,other) := onlyOther.find? (fun (namedMenu,_) => namedMenu == menu) then
+              if j != other then continue
             if let some evidence := forkWitness p opts chosen i j g origin fork.tape excluded none then
               return evidence
-      if !skipped then
+      -- Generic def-use is not a named sibling fork. It may only clear an
+      -- unrelated contract; a declared pair must use the actual named arm.
+      if !skipped && onlyOther.isEmpty then
         if let some evidence := defUseEvidence p opts chosen g (atGuard g.cursor) excluded then
           return evidence
   throw (failure (if skipped then "no current-run witness skipping the referenced menu" else
@@ -768,6 +783,11 @@ def carryEvidence (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
 
 private structure SiblingInfo where
   parent : Guide.Node
+  sibling : Guide.Node
+  /-- The guide observation site that carries the declared branch. It can differ
+  from `target`, the physical test line named by an explicit predicate. -/
+  site : Cursor
+  /-- The physical test instruction the predicate resolves to. -/
   target : Cursor
   test : Expr
   scope : Option (Expr × Bool)
@@ -793,14 +813,95 @@ private def scriptTargetOf (p : Program) (n : Guide.Node) (goal : Observation) :
     let sc ← (sceneId pred.scene).toOption
     (atLine p sc pred.line).toOption
 
-/-- Two sibling cards are the two arms of one physical test. The parent carries
-the shared test and scope; the children cite different options of one menu, and
-both child declarations must resolve to that same source line and scope. -/
-private def siblingInfo (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
-    Option SiblingInfo := do
-  guard n.choiceRef.isSome
+/-- Whether an expression occurs anywhere in a test term. A declared conjunct or
+disjunct can be nested inside another disjunct, so top-level splitting is not
+enough to identify the parent's selected term. -/
+private def exprContains (needle : Expr) : Expr → Bool
+  | e@(.lit _) => e == needle
+  | e@(.read _) => e == needle
+  | e@(.bin _ a b) =>
+    e == needle || exprContains needle a || exprContains needle b
+
+/-- Every physical menu option a card's `choiceRef` cites. One logical option
+can have several legitimate physical menu variants. -/
+private def declaredArms (c : Catalog) (n : Guide.Node) : Array (Cursor × Nat) := Id.run do
+  let mut out := #[]
+  for o in (referencedOptions c n).getD #[] do
+    if let some (.choose index) := o.action then
+      unless out.contains (o.cursor,index) do out := out.push (o.cursor,index)
+  return out
+
+/-- The first physical menu option a card's `choiceRef` cites. -/
+private def declaredArm (c : Catalog) (n : Guide.Node) : Option (Cursor × Nat) :=
+  (declaredArms c n)[0]?
+
+/-- Physical pairs shared by both declared options: the same menu, different
+option indices. A menu present for only one side is not a declared pair. -/
+private def siblingPairsOf (c : Catalog) (child sibling : Guide.Node) :
+    Array (Cursor × Nat × Nat) := Id.run do
+  let mut out := #[]
+  for (menu,index) in declaredArms c child do
+    for (otherMenu,other) in declaredArms c sibling do
+      if otherMenu == menu && other != index && !out.contains (menu,index,other) then
+        out := out.push (menu,index,other)
+  return out
+
+/-- One structurally declared sibling arm under the same condition parent: the
+sibling card and the different option of the same physical menu it cites. This
+is deliberately independent of the shared test, scope and polarity so an invalid
+declaration cannot quietly fall back to an unrelated choice search. -/
+private structure SiblingArm where
+  parent : Guide.Node
+  sibling : Guide.Node
+  menu : Cursor
+  index : Nat
+  other : Nat
+  deriving Inhabited
+
+private def siblingArms (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
+    Array SiblingArm := Id.run do
+  let mut out := #[]
+  if n.choiceRef.isNone then return out
   let some parent := (ch.edges.filter (·.to == n.id)).findSome? (fun e =>
-      (c.nodes[e.fromId]?).filter (·.kind == "condition")) | none
+      (c.nodes[e.fromId]?).filter (·.kind == "condition")) | return out
+  unless !(declaredArms c n).isEmpty do return out
+  let some tests := c.conditionTests[parent.id]? | return out
+  let some ownGoal := (c.goals[n.id]?.getD #[]).find? (·.branch.isSome) | return out
+  let some (ownExpr,_) := ownGoal.branch | return out
+  let some ownTarget := scriptTargetOf p n ownGoal | return out
+  -- A shared declaration must name a test the parent itself carries at the same
+  -- physical cursor. Different tests on the same menu are independent claims,
+  -- not one binary sibling pair.
+  unless tests.any (fun (site,e) => site.cursor == ownGoal.cursor && e == ownExpr) do
+    return out
+  for e in ch.edges.filter (·.fromId == parent.id) do
+    let some sibling := c.nodes[e.to]? | continue
+    if sibling.id == n.id || sibling.choiceRef.isNone then continue
+    let some siblingGoal := (c.goals[sibling.id]?.getD #[]).find? (·.branch.isSome) | continue
+    let some (siblingExpr,_) := siblingGoal.branch | continue
+    let some siblingTarget := scriptTargetOf p sibling siblingGoal | continue
+    unless siblingExpr == ownExpr &&
+        tests.any (fun (site,e) => site.cursor == siblingGoal.cursor && e == siblingExpr) do
+      continue
+    -- Alternate scene variants may observe one physical test at different
+    -- guide cursors. A same-cursor observation and a shared resolved test are
+    -- both valid declarations; a different test is unrelated.
+    unless siblingGoal.cursor == ownGoal.cursor || siblingTarget == ownTarget do continue
+    for (menu,index,other) in siblingPairsOf c n sibling do
+      out := out.push {parent,sibling,menu,index,other}
+  return out
+
+/-- Whether the card is structurally one arm of a same-menu sibling pair under a
+condition parent. A declared pair must be proved by named sibling evidence even
+when its own declaration is inconsistent. -/
+def siblingDeclared (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) : Bool :=
+  !(siblingArms p c ch n).isEmpty
+
+/-- Validate one declared sibling arm. The shared test, scope and opposite
+polarity must all agree; equal expressions at different lines are not the same. -/
+private def siblingInfoFrom (p : Program) (c : Catalog)
+    (n : Guide.Node) (arm : SiblingArm) : Option SiblingInfo := do
+  let parent := arm.parent
   let some tests := c.conditionTests[parent.id]? | none
   -- Match the test entry to the live child observation instead of assuming a
   -- single site. Each child's own script point supplies the polarity anchor.
@@ -822,37 +923,86 @@ private def siblingInfo (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gu
       (sceneId pred.scene).toOption.bind fun scene => (atLine p scene pred.line).toOption
   let some target := targetOpt | none
   let some (.test full _) := (p.fetch target).map Instr.op | none
-  guard (full == e || (conjuncts full).contains e || (disjuncts full).contains e)
+  guard (exprContains e full)
   -- The current child's own declaration must resolve to that exact source line
   -- and scope as well; equal expressions at different lines are not the same.
   let some childTarget := scriptTargetOf p n childGoal | none
   guard (childTarget == target && childGoal.scope == site.scope)
   let opts := (referencedOptions c n).getD #[]
-  let some o := opts.findSome? (fun o =>
-      match o.action with | some (.choose _) => some o | _ => none) | none
-  let some (.choose index) := o.action | none
-  let siblings := (ch.edges.filter (·.fromId == parent.id)).filterMap fun e => c.nodes[e.to]?
-  let some sibling := siblings.find? (fun s => s.id != n.id && s.choiceRef.isSome) | none
-  let sopts := (referencedOptions c sibling).getD #[]
-  let some so := sopts.findSome? (fun o =>
-      match o.action with | some (.choose _) => some o | _ => none) | none
-  let some (.choose other) := so.action | none
-  guard (so.cursor == o.cursor && index != other)
+  -- The arm must name a real option of this card, not merely the first
+  -- declared variant. An unpaired menu can legitimately appear earlier.
+  unless opts.any (fun o =>
+      match o.action with
+      | some (.choose index) => o.cursor == arm.menu && index == arm.index
+      | _ => false) do none
   -- Both declared sibling mappings must name the same physical test and scope
   -- with opposite polarity. One plausible arm alone is not enough.
+  let sibling := arm.sibling
   let some siblingGoal := (c.goals[sibling.id]?.getD #[]).find? (·.branch.isSome) | none
   let some (siblingExpr,siblingTaken) := siblingGoal.branch | none
   let some siblingTarget := scriptTargetOf p sibling siblingGoal | none
   guard (siblingTarget == target && siblingExpr == e &&
     siblingGoal.scope == site.scope && siblingTaken != childTaken)
-  return {parent,target,test := e,scope := site.scope,menu := o.cursor,index,other,taken := childTaken}
+  let result : SiblingInfo := {
+    parent := parent
+    sibling := arm.sibling
+    site := site.cursor
+    target := target
+    test := e
+    scope := site.scope
+    menu := arm.menu
+    index := arm.index
+    other := arm.other
+    taken := childTaken }
+  return result
 
-/-- The sibling's guard, using the child's declared polarity. -/
+/-- Two sibling cards are the two arms of one physical test. The parent carries
+the shared test and scope; the children cite different options of one menu, and
+both child declarations must resolve to that same source line and scope. A
+three-option menu may supply several same-menu sibling candidates; accept the
+first one whose declaration is actually consistent. -/
+private def siblingInfo (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
+    Option SiblingInfo :=
+  (siblingArms p c ch n).findSome? fun arm => siblingInfoFrom p c n arm
+
+/-- The named sibling arm for every physical menu where both declared options
+map. The generic choice search may use only those exact pairs; neither an
+unnamed third option nor a same-index option on an unpaired menu can substitute. -/
+def siblingOther? (p : Program) (c : Catalog) (ch : Guide.Section)
+    (n : Guide.Node) : Array (Cursor × Nat) :=
+  match siblingInfo p c ch n with
+  | none => #[]
+  | some info => (siblingPairsOf c n info.sibling).map fun (menu,_,other) => (menu,other)
+
+/-- A structurally declared sibling pair whose shared test, scope or polarity is
+inconsistent. The report must show this as a declaration error, not as an
+unrelated card whose evidence may come from any other menu option. -/
+def siblingDeclarationError? (p : Program) (c : Catalog) (ch : Guide.Section)
+    (n : Guide.Node) : Option String :=
+  -- Saved school choices carry their own cross-run checker; the current-run
+  -- named fork is not the intended evidence for that family.
+  if usesSchoolSave c n then none
+  else
+  let arms := siblingArms p c ch n
+  if arms.isEmpty || (siblingInfo p c ch n).isSome then none
+  else
+    let arm := arms[0]!
+    let options := String.intercalate ", " <| arms.toList.map fun a =>
+      s!"{a.sibling.id} option {a.other}"
+    some s!"{n.id}: declared sibling arm for menu seen{arm.menu.scene}.ss pc {arm.menu.pc} option {arm.index} under {arm.parent.id} has no shared physical test, scope and opposite branch polarity ({options})"
+
+/-- An explicit predicate can place the guide observation at a different scene
+variant than the physical test. Both sites are valid places to read the branch. -/
+private def siblingSites (info : SiblingInfo) : List Cursor :=
+  if info.target == info.site then [info.site] else [info.site,info.target]
+
+/-- The sibling's guards, using the child's declared polarity. -/
 def siblingAnchors (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
     Option (Array Observation × Array Observation) := do
   let info ← siblingInfo p c ch n
   let opts := (referencedOptions c n).getD #[]
-  let guards := #[⟨info.target,none,some (info.test,info.taken),info.scope,0⟩]
+  let guards := (siblingSites info).toArray.map fun site =>
+    ⟨site,none,some (info.test,info.taken),info.scope,0⟩
   return (opts,guards)
 
 /-- The shared physical test, declared polarity and option indices for a sibling
@@ -866,37 +1016,41 @@ def siblingChoiceEvidence? (p : Program) (c : Catalog) (ch : Guide.Section)
     (n : Guide.Node) (lookup : Cursor → Array Path) : Option Evidence := do
   let info ← siblingInfo p c ch n
   let opts := (referencedOptions c n).getD #[]
-  let some o := opts.findSome? (fun o =>
-      match o.action with | some (.choose i) => if i == info.index then some o else none | _ => none)
-    | none
-  for path in lookup info.target do
-    guard (validProfile p path.state.names)
-    let some endState := replay p {names := path.state.names} (expand path.moves) | none
-    guard (endState == path.state)
-    let some (_,fork) := PackedReplay.scanMoves p (ForkHistory.record info.menu) ForkHistory.advance
-      {names := path.state.names} {} path.moves | continue
-    let some (origin,arm) := fork.origin | continue
-    unless arm == info.index do continue
-    let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
-    if let some evidence := forkWitness p opts o info.index info.other g origin fork.tape
-        (excludedOptions c n) (some path.state) then
-      return evidence
+  for (menu,index,other) in siblingPairsOf c n info.sibling do
+    let some o := opts.findSome? (fun o => do
+        let some (.choose i) := o.action | none
+        guard (o.cursor == menu && i == index)
+        return o) | continue
+    for site in siblingSites info do
+      for path in lookup site do
+        guard (validProfile p path.state.names)
+        let some endState := replay p {names := path.state.names} (expand path.moves) | none
+        guard (endState == path.state)
+        let some (_,fork) := PackedReplay.scanMoves p (ForkHistory.record menu) ForkHistory.advance
+          {names := path.state.names} {} path.moves | continue
+        let some (origin,arm) := fork.origin | continue
+        unless arm == index do continue
+        let g : Observation := ⟨site,none,some (info.test,info.taken),info.scope,0⟩
+        if let some evidence := forkWitness p opts o index other g origin fork.tape
+            (excludedOptions c n) (some path.state) then
+          return evidence
   none
 
 def siblingSkipEvidence? (p : Program) (c : Catalog) (ch : Guide.Section)
     (n : Guide.Node) (lookup : Cursor → Array Path) : Option Evidence := do
   let info ← siblingInfo p c ch n
   let opts := (referencedOptions c n).getD #[]
-  for path in lookup info.target do
-    guard (validProfile p path.state.names)
-    let some endState := replay p {names := path.state.names} (expand path.moves) | none
-    guard (endState == path.state)
-    let some mem := (withHistoryMoves p {names := path.state.names} {} path.moves).map Prod.snd | none
-    if (lastVisit opts mem.current).isSome then continue
-    unless allowsHistory (excludedOptions c n) mem do continue
-    let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
-    if g.matches path.state .advance then
-      return ⟨moveCount path.moves+1⟩
+  for site in siblingSites info do
+    for path in lookup site do
+      guard (validProfile p path.state.names)
+      let some endState := replay p {names := path.state.names} (expand path.moves) | none
+      guard (endState == path.state)
+      let some mem := (withHistoryMoves p {names := path.state.names} {} path.moves).map Prod.snd | none
+      if (lastVisit opts mem.current).isSome then continue
+      unless allowsHistory (excludedOptions c n) mem do continue
+      let g : Observation := ⟨site,none,some (info.test,info.taken),info.scope,0⟩
+      if g.matches path.state .advance then
+        return ⟨moveCount path.moves+1⟩
   none
 
 /-- A checked sibling fork. The proof field is exactly the existing fork
@@ -912,24 +1066,19 @@ private structure SiblingFork (p : Program) (cert : Certificate) where
   checkedRun : checkRun p cert = some checked
   ok : checkFork p menu index other guard start tape 100000 = true
 
-/-- The sibling fork found in one certificate: the menu, the two arm indices,
-the shared guard with its declared polarity, and the origin state and tape. -/
-private def siblingForkCore (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
-    (cert : Certificate) (checked : CheckedRun) (hrun : checkRun p cert = some checked) :
-    Option (SiblingFork p cert) := Id.run do
-  let some info := siblingInfo p c ch n | return none
-  let moves := (cert.history ++ cert.actions).toArray
+/-- Rebuild the fork origin and subsequent inputs for one physical menu arm. -/
+private def siblingForkPath (p : Program) (cert : Certificate) (moves : Array Action)
+    (menu : Cursor) (index : Nat) : Option (State × InputTape) := Id.run do
   let mut s : State := {names := cert.names}
   let mut startIdx : Option Nat := none
   let mut beforeAtIdx : Option State := none
   for idx in [:moves.size] do
     let a := moves[idx]!
-    if s.cursor == some info.menu && a == .choose info.index then
+    if s.cursor == some menu && a == .choose index then
       startIdx := some idx
       beforeAtIdx := some s
     let some t := transition p s a | return none
     s := t
-  -- `checkRun` already proved the full interval ends at `cert.target`.
   let some idx := startIdx | return none
   let some recorded := beforeAtIdx | return none
   let some before := replay p {names := cert.names} (moves.extract 0 idx).toList | return none
@@ -946,19 +1095,31 @@ private def siblingForkCore (p : Program) (c : Catalog) (ch : Guide.Section) (n 
     let some t := transition p ts a | return none
     ts := t
   unless ts == cert.target do return none
+  return (before,tape)
+
+/-- The sibling fork found in one certificate: the menu, the two arm indices,
+the shared guard with its declared polarity, and the origin state and tape. -/
+private def siblingForkCore (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (cert : Certificate) (checked : CheckedRun) (hrun : checkRun p cert = some checked) :
+    Option (SiblingFork p cert) := Id.run do
+  let some info := siblingInfo p c ch n | return none
+  let moves := (cert.history ++ cert.actions).toArray
   unless 0 < moves.size do return none
   let some (guardState,mem) :=
     withHistory p {names := cert.names} {} (moves.extract 0 (moves.size-1)).toList
     | return none
-  let some leftEnd := (transition p before (.choose info.index)).bind
-    (runInputs p tape info.target 100000 {}) | return none
-  unless leftEnd == guardState do return none
+  unless allowsHistory (excludedOptions c n) mem do return none
   let opts := (referencedOptions c n).getD #[]
-  unless allowsHistory (excludedOptions c n) mem &&
-      lastVisit opts mem.current == some (before, info.index) do return none
-  let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
-  if h : checkFork p info.menu info.index info.other g before tape 100000 then
-    return some {menu := info.menu, index := info.index, other := info.other, guard := g, start := before, tape := tape, checked := checked, checkedRun := hrun, ok := h}
+  for (menu,index,other) in siblingPairsOf c n info.sibling do
+    let some (before,tape) := siblingForkPath p cert moves menu index | continue
+    unless lastVisit opts mem.current == some (before,index) do continue
+    for site in siblingSites info do
+      let some leftEnd := (transition p before (.choose index)).bind
+        (runInputs p tape site 100000 {}) | continue
+      unless leftEnd == guardState do continue
+      let g : Observation := ⟨site,none,some (info.test,info.taken),info.scope,0⟩
+      if h : checkFork p menu index other g before tape 100000 then
+        return some {menu := menu, index := index, other := other, guard := g, start := before, tape := tape, checked := checked, checkedRun := hrun, ok := h}
   return none
 
 private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
@@ -1005,8 +1166,8 @@ def siblingSkipCheck (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide
   unless next == cert.target do return false
   if (lastVisit opts mem.current).isSome then return false
   unless allowsHistory (excludedOptions c n) mem do return false
-  let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
-  return g.matches guardState .advance
+  return (siblingSites info).any fun site =>
+    (⟨site,none,some (info.test,info.taken),info.scope,0⟩ : Observation).matches guardState .advance
 
 theorem siblingSkipCheck_sound {p : Program} {c : Catalog} {ch : Guide.Section}
     {n : Guide.Node} {cert : Certificate} (h : siblingSkipCheck p c ch n cert = true) :
@@ -1086,6 +1247,12 @@ def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guid
   let sameTest := fun (child : Guide.Node) => (c.goals[child.id]?.getD #[]).any fun g =>
     g.branch.isSome && parents.any (fun o => o.cursor == g.cursor && o.scope == g.scope && o.stage == g.stage)
   if parents.isEmpty then throw "missing current condition anchor"
+  -- A parent claim cannot borrow a third option when one of its declared
+  -- sibling children has an inconsistent shared test, scope or polarity.
+  for child in children do
+    if child.choiceRef.isSome then
+      if let some message := siblingDeclarationError? p c ch child then
+        throw s!"{n.id}: {message}"
   let mut best : Evidence := ⟨0⟩
   let mut explicit := false
   for child in children do

@@ -427,6 +427,257 @@ private def writeOnlyCompletionTest : IO Unit := do
   unless (← check true) do throw (IO.userError "write-only test: completed ending rejected")
   if (← check false) then throw (IO.userError "write-only test: missing quit site accepted")
 
+/-- Build a report fixture through the production `historyFindings` entry point.
+Mode 0 is a valid two-option sibling pair, mode 1 moves only one child predicate
+to another physical line, and mode 2 keeps a valid declaration but makes the two
+named options agree while a third, unnamed option flips the guard. -/
+private def siblingReportFixture (mode : Nat) :
+    IO (Program × Catalog × Guide.Section × Corpus) := do
+  let slot : Slot := ⟨.f,0⟩
+  let menu : Cursor := ⟨40,0⟩
+  let testSite : Cursor := ⟨40,1⟩
+  let e : Expr := .bin .ne (.read slot) (.lit 1)
+  let scene := Scene.mk 40 #[] (.flat #[
+    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩,⟨3,some 3⟩]⟩,
+    ⟨2,.test e 4⟩, ⟨3,.ret⟩,
+    ⟨4,.test e 5⟩, ⟨5,.ret⟩, ⟨6,.ret⟩])
+  let p := Program.mk [scene] #[⟨1,40,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let point := fun line => ({scene := "seen40.ss",line} : Guide.ScriptPoint)
+  let offGuard : Guide.ScriptGuard := {scene := "seen40.ss",line := 4,taken := true}
+  let wrongPoint : Guide.ScriptPoint := {point 2 with predicate := some offGuard}
+  let child1Ref := if mode == 2 then "opt2" else "opt1"
+  let parent : Guide.Node := {bare "parent" "condition" with conditionRef := some ⟨"test","menu"⟩, scriptPoints := some #[point 2]}
+  let child0Point := if mode == 1 || mode == 3 then wrongPoint else point 2
+  let child0 : Guide.Node := {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, includesSkipped := (if mode == 3 then some true else none), scriptPoints := some #[child0Point]}
+  let child1 : Guide.Node := {bare "child1" "selection" with choiceRef := some ⟨"test",child1Ref⟩, scriptPoints := some #[point 2]}
+  let option (id : String) : Guide.Node := bare id "option"
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node)
+      |>.insert "parent" parent |>.insert "child0" child0 |>.insert "child1" child1
+      |>.insert "menu" (bare "menu" "selection")
+      |>.insert "opt0" (option "opt0") |>.insert "opt1" (option "opt1")
+      |>.insert "opt2" (option "opt2")
+  let sections : Std.HashMap String String :=
+    (["parent","child0","child1","menu","opt0","opt1","opt2"].foldl
+      (fun m id => m.insert id "test") ({} : Std.HashMap String String))
+  let site : Cursor → Observation := fun cursor => ⟨cursor,none,none,none,0⟩
+  let choose := fun i => (⟨menu,some (.choose i),none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "menu" #[site menu]
+      |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
+      |>.insert "opt2" #[choose 2]
+      |>.insert "parent" #[site testSite]
+      |>.insert "child0" #[⟨testSite,none,some (e,true),none,0⟩]
+      |>.insert "child1" #[⟨testSite,none,some (e,false),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    subgraphs := #[], nodes := #[parent,child0,child1],
+    edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes, sectionsByNode := sections, goals
+    conditionTests := ({} : Std.HashMap String (Array (Observation × Expr)))
+      |>.insert "parent" #[⟨site testSite,e⟩]
+    menuPairs := #[("menu","opt0"),("menu","opt1"),("menu","opt2")] }
+  let pathAt := fun (i : Nat) => do
+    let some entered := ({} : Path).step p (.enter 0)
+      | throw (IO.userError "sibling report fixture lost its title entry")
+    let some chosen := entered.step p (.choose i)
+      | throw (IO.userError "sibling report fixture lost its menu arm")
+    return chosen
+  let paths ← [0,1,2].mapM pathAt
+  let points := (paths.map fun path =>
+    ({path := path,memory := ({} : Choices),hit := default,origins := []} : Checkpoint)).toArray
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert testSite points}
+  return (p,c,ch,db)
+
+private def siblingReportTest : IO Unit := do
+  let run := fun (mode : Nat) => do
+    let (p,c,ch,db) ← siblingReportFixture mode
+    return (← historyFindings p c #[ch] db {}).toList
+  let row := fun (rows : List Finding) (id kind : String) =>
+    rows.find? fun f => f.kind == kind && f.id == id
+  let valid ← run 0
+  for (kind,id) in [("choiceRef","child0"),("choiceRef","child1"),("conditionRef","parent")] do
+    unless (row valid id kind).any (·.status == "PASS") do
+      throw (IO.userError s!"valid sibling report row {kind} {id} was not PASS")
+  let wrongLine ← run 1
+  for (kind,id) in [("choiceRef","child0"),("choiceRef","child1"),("conditionRef","parent")] do
+    unless (row wrongLine id kind).any (fun f => f.status == "ERROR") do
+      throw (IO.userError s!"wrong-line sibling declaration left {kind} {id} without an ERROR")
+  let threeOption ← run 2
+  for (kind,id) in [("choiceRef","child0"),("choiceRef","child1"),("conditionRef","parent")] do
+    unless (row threeOption id kind).any (fun f => f.status != "PASS") do
+      throw (IO.userError s!"third-option substitution passed {kind} {id}")
+  -- A malformed child that also declares a skipped bypass must keep that row.
+  let skippedWrongLine ← run 3
+  unless (row skippedWrongLine "child0" "choiceRef").any (fun f => f.status == "ERROR") &&
+      (row skippedWrongLine "child0" "includesSkipped").any (fun f => f.status == "ERROR") do
+    throw (IO.userError "a malformed sibling declaration hid its skipped-bypass claim")
+
+/-- A unique post-menu writer and a skipped bypass can satisfy the generic
+def-use fallback even when the named sibling arm exits before the guard. That
+fallback is not tied to the declared sibling and must not clear a declared
+choice row (or its parent) through `historyFindings`. -/
+private def siblingDefUseFixture : IO (Program × Catalog × Guide.Section × Corpus) := do
+  let menu : Cursor := ⟨40,0⟩
+  let guard : Cursor := ⟨40,3⟩
+  let slot : Slot := ⟨.f,0⟩
+  let flag : Slot := ⟨.f,1⟩
+  let e : Expr := .bin .eq (.read flag) (.lit 1)
+  let scene := Scene.mk 40 #[] (.flat #[
+    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨2,.test (.bin .eq (.read slot) (.lit 0)) 4⟩,
+    ⟨3,.set flag (.lit 1)⟩,
+    ⟨4,.test e 6⟩,
+    ⟨5,.returnmenu⟩, ⟨6,.returnmenu⟩, ⟨7,.returnmenu⟩])
+  let bypass := Scene.mk 41 #[] (.flat #[⟨1,.jump 40 3⟩])
+  let p := Program.mk [scene,bypass] #[⟨1,40,.lit 1⟩,⟨2,41,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let guardPoint : Guide.ScriptPoint := {scene := "seen40.ss",line := 4}
+  let parent : Guide.Node := {bare "parent" "condition" with conditionRef := some ⟨"test","menu"⟩, scriptPoints := some #[guardPoint]}
+  let child0 : Guide.Node := {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, scriptPoints := some #[guardPoint]}
+  let child1 : Guide.Node := {bare "child1" "selection" with choiceRef := some ⟨"test","opt1"⟩, scriptPoints := some #[guardPoint]}
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node)
+      |>.insert "parent" parent |>.insert "child0" child0 |>.insert "child1" child1
+      |>.insert "menu" (bare "menu" "selection")
+      |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
+  let sections : Std.HashMap String String :=
+    (["parent","child0","child1","menu","opt0","opt1"].foldl
+      (fun m id => m.insert id "test") ({} : Std.HashMap String String))
+  let site : Cursor → Observation := fun cursor => ⟨cursor,none,none,none,0⟩
+  let choose := fun i => (⟨menu,some (.choose i),none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "menu" #[site menu]
+      |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
+      |>.insert "parent" #[site guard]
+      |>.insert "child0" #[⟨guard,none,some (e,true),none,0⟩]
+      |>.insert "child1" #[⟨guard,none,some (e,false),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    subgraphs := #[], nodes := #[parent,child0,child1],
+    edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes, sectionsByNode := sections, goals
+    conditionTests := ({} : Std.HashMap String (Array (Observation × Expr)))
+      |>.insert "parent" #[⟨site guard,e⟩]
+    menuPairs := #[("menu","opt0"),("menu","opt1")] }
+  let pathOf := fun (actions : List Action) => do
+    let some state := replay p {names := .steamDefault} actions
+      | throw (IO.userError "sibling def-use fixture lost a replay path")
+    return (⟨state,actions.foldl (fun ms a => push ms a) []⟩ : Path)
+  let selected ← pathOf [.enter 0,.choose 0,.advance,.advance]
+  let bypassPath ← pathOf [.enter 1,.advance]
+  let points := #[selected,bypassPath].map fun path =>
+    ({path := path,memory := ({} : Choices),hit := default,origins := []} : Checkpoint)
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert guard points}
+  return (p,c,ch,db)
+
+private def siblingDefUseReportTest : IO Unit := do
+  let (p,c,ch,db) ← siblingDefUseFixture
+  let rows := (← historyFindings p c #[ch] db {}).toList
+  let row := fun (id kind : String) => rows.find? fun f => f.kind == kind && f.id == id
+  unless (row "child0" "choiceRef").any (fun f => f.status != "PASS") do
+    throw (IO.userError "generic def-use cleared a declared sibling whose named arm exits")
+  unless (row "parent" "conditionRef").any (fun f => f.status != "PASS") do
+    throw (IO.userError "parent accepted generic def-use instead of the named sibling")
+
+/-- A guide card can reference alternate physical menus for the same logical
+option. The named sibling belongs to one physical menu; a fork at the same
+option indices on another menu must not supply its evidence. -/
+private def siblingVariantFixture (validB : Bool) :
+    IO (Program × Catalog × Guide.Section × Corpus) := do
+  let slot : Slot := ⟨.f,0⟩
+  let menuA : Cursor := ⟨50,0⟩
+  let menuB : Cursor := ⟨51,0⟩
+  let guard : Cursor := ⟨51,2⟩
+  let e : Expr := .bin .eq (.read slot) (.lit 0)
+  let sceneA := Scene.mk 50 #[] (.flat #[
+    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨2,.jump 51 2⟩])
+  let sceneB := Scene.mk 51 #[] (.flat <|
+    if validB then #[
+      ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+      ⟨2,.jump 51 2⟩,
+      ⟨3,.test e 5⟩,
+      ⟨4,.returnmenu⟩, ⟨5,.returnmenu⟩]
+    else #[
+      ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+      ⟨2,.test e 4⟩,
+      ⟨3,.test e 5⟩,
+      ⟨4,.returnmenu⟩, ⟨5,.returnmenu⟩])
+  let p := Program.mk [sceneA,sceneB] #[⟨1,50,.lit 1⟩,⟨2,51,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let guardPoint : Guide.ScriptPoint := {scene := "seen51.ss",line := 3}
+  let parent : Guide.Node := {bare "parent" "condition" with conditionRef := some ⟨"test","menuB"⟩, scriptPoints := some #[guardPoint]}
+  let child0 : Guide.Node := {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, scriptPoints := some #[guardPoint]}
+  let child1 : Guide.Node := {bare "child1" "selection" with choiceRef := some ⟨"test","opt1"⟩, scriptPoints := some #[guardPoint]}
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node)
+      |>.insert "parent" parent |>.insert "child0" child0 |>.insert "child1" child1
+      |>.insert "menuA" (bare "menuA" "selection")
+      |>.insert "menuB" (bare "menuB" "selection")
+      |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
+  let sections : Std.HashMap String String :=
+    (["parent","child0","child1","menuA","menuB","opt0","opt1"].foldl
+      (fun m id => m.insert id "test") ({} : Std.HashMap String String))
+  let site : Cursor → Observation := fun cursor => ⟨cursor,none,none,none,0⟩
+  let choose := fun (menu : Cursor) i =>
+    (⟨menu,some (.choose i),none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "menuA" #[site menuA] |>.insert "menuB" #[site menuB]
+      |>.insert "opt0" #[choose menuA 0,choose menuB 0]
+      |>.insert "opt1" #[choose menuB 1]
+      |>.insert "parent" #[site guard]
+      |>.insert "child0" #[⟨guard,none,some (e,true),none,0⟩]
+      |>.insert "child1" #[⟨guard,none,some (e,false),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    subgraphs := #[], nodes := #[parent,child0,child1],
+    edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes, sectionsByNode := sections, goals
+    conditionTests := ({} : Std.HashMap String (Array (Observation × Expr)))
+      |>.insert "parent" #[⟨site guard,e⟩]
+    menuPairs := #[("menuB","opt0"),("menuB","opt1"),("menuA","opt0"),("menuA","opt1")] }
+  let moves := if validB then [.enter 1,.choose 0,.advance]
+    else [.enter 0,.choose 0,.advance]
+  let some state := replay p {names := .steamDefault} moves
+    | throw (IO.userError "sibling variant fixture lost its cross-menu path")
+  let path : Path := ⟨state,moves.foldl (fun ms a => push ms a) []⟩
+  let point : Checkpoint := {path := path,memory := ({} : Choices),hit := default,origins := []}
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert guard #[point]}
+  return (p,c,ch,db)
+
+private def siblingVariantReportTest : IO Unit := do
+  let rowsOf := fun (validB : Bool) => do
+    let (p,c,ch,db) ← siblingVariantFixture validB
+    return (← historyFindings p c #[ch] db {}).toList
+  let row := fun (rows : List Finding) (id kind : String) =>
+    rows.find? fun f => f.kind == kind && f.id == id
+  -- The unpaired A menu comes first in the guide's option list, but the real
+  -- shared sibling is on B. Validation must select B, not stop at A.
+  let valid ← rowsOf true
+  for (kind,id) in [("choiceRef","child0"),("conditionRef","parent")] do
+    unless (row valid id kind).any (·.status == "PASS") do
+      throw (IO.userError s!"shared physical B was rejected behind unpaired A for {kind} {id}")
+  -- Evidence available only from A must still not clear the B claim.
+  let adverse ← rowsOf false
+  unless (row adverse "child0" "choiceRef").any (fun f => f.status != "PASS") do
+    throw (IO.userError "a fork on another physical menu cleared the declared sibling")
+  unless (row adverse "parent" "conditionRef").any (fun f => f.status != "PASS") do
+    throw (IO.userError "parent accepted a fork from another physical menu")
+
 private def realSiblingPolarityTest (sections : Array Guide.Section)
     (pages : Array Guide.Page) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections pages)
@@ -445,6 +696,9 @@ def criteriaTests (sections : Array Guide.Section) (pages : Array Guide.Page) : 
   carryTest
   siblingSwapTest
   siblingSkipTest
+  siblingReportTest
+  siblingDefUseReportTest
+  siblingVariantReportTest
   writeOnlyCompletionTest
   realSiblingPolarityTest sections pages
 

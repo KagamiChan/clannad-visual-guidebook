@@ -47,12 +47,25 @@ private abbrev ChoiceResults := Std.HashMap String (R Evidence)
 def historyLookup (corpus : Corpus) : Cursor → Array Path := corpus.atSite
 
 /-- The final report's choice evidence for one menu node: a proved witness on the
-exact branch, otherwise the original preceding-choice search. -/
-def nodeChoiceEvidence (p : Program) (c : Catalog) (lookup : Cursor → Array Path)
-    (proved : Proved) (n : Guide.Node) : R Evidence :=
+exact branch, otherwise the original preceding-choice search. A structurally
+declared sibling pair never falls back to an unrelated option: it is proved only
+by the named sibling fork, and an inconsistent declaration is an error. -/
+def nodeChoiceEvidence (p : Program) (c : Catalog) (ch : Guide.Section)
+    (lookup : Cursor → Array Path) (proved : Proved) (n : Guide.Node) : R Evidence :=
   match proved[("choiceRef",n.id)]? with
   | some hit => .ok ⟨hit.stop⟩
-  | none => precedingChoice p c n false lookup
+  | none =>
+    if siblingDeclared p c ch n && !usesSchoolSave c n then
+      match siblingChoiceEvidence? p c ch n lookup with
+      | some evidence => .ok evidence
+      | none =>
+        match siblingDeclarationError? p c ch n with
+        | some message => .error message
+        | none =>
+          let arms := siblingOther? p c ch n
+          if arms.isEmpty then .error s!"{n.id}: declared sibling fork has no checked witness"
+          else precedingChoice p c n false lookup arms
+    else precedingChoice p c n false lookup
 
 /-- Choice evidence for the explicit children of one condition node only. -/
 def childChoiceEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
@@ -61,7 +74,7 @@ def childChoiceEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gu
   let mut choices : Std.HashMap String (R Evidence) := {}
   for child in (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]? do
     if child.choiceRef.isSome then
-      choices := choices.insert child.id (nodeChoiceEvidence p c lookup proved child)
+      choices := choices.insert child.id (nodeChoiceEvidence p c ch lookup proved child)
   return choices
 
 /-- A saved proof pins the trace on the exact successful branch. The original
@@ -73,7 +86,7 @@ private def chapterChoices (p : Program) (c : Catalog) (ch : Guide.Section) (cor
   let mut choices : ChoiceResults := {}
   for n in ch.nodes do
     if n.choiceRef.isSome then
-      choices := choices.insert n.id (nodeChoiceEvidence p c lookup proved n)
+      choices := choices.insert n.id (nodeChoiceEvidence p c ch lookup proved n)
   return choices
 
 private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Corpus)
@@ -81,21 +94,47 @@ private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (cor
   let lookup := historyLookup corpus
   let mut rows := #[]
   for n in ch.nodes do
-    if let some evidence := choices[n.id]? then
+    let declaration := siblingDeclarationError? p c ch n
+    if n.choiceRef.isSome && declaration.isSome then
+      rows := rows.push (finding "choiceRef" n.id "ERROR" declaration.get! none)
+      -- A malformed declaration must not remove an independent skip claim from
+      -- the report key set. Keep the declared/badged bypass row visible.
+      let skippedClaim := n.includesSkipped == some true ||
+        n.routeBadges.any fun b => b.effect == "untrigger" && b.key == "not-triggered"
+      if skippedClaim then
+        rows := rows.push (finding "includesSkipped" n.id "ERROR"
+          s!"cannot check the declared bypass: {declaration.get!}" none)
+    else if let some evidence := choices[n.id]? then
       rows := rows.push (result "choiceRef" n.id (evidence.map (·.steps))
         (if usesSchoolSave c n then "replayed both school choices through the accepted save, load and current test"
          else "replayed the current-run choice and checked the alternate guard outcome"))
       let skipped : R Evidence := match proved[("includesSkipped",n.id)]? with
         | some hit => .ok ⟨hit.stop⟩
-        | none => precedingChoice p c n true lookup
+        | none =>
+          if siblingDeclared p c ch n && !usesSchoolSave c n then
+            match siblingSkipEvidence? p c ch n lookup with
+            | some evidence => .ok evidence
+            | none =>
+              match siblingDeclarationError? p c ch n with
+              | some message => .error message
+              | none => precedingChoice p c n true lookup
+          else precedingChoice p c n true lookup
       let skippedSteps := skipped.map (·.steps)
       if let some row := skipFinding p c ch n (evidence.map (·.steps)) skippedSteps then
         rows := rows.push row
     else if n.includesSkipped == some true then
       rows := rows.push (finding "includesSkipped" n.id "ERROR" "no referenced choice" none)
     if let some ref := n.conditionRef then
-      let evidence := conditionEvidence p c ch n ref choices lookup
-      rows := rows.push (result "conditionRef" n.id (evidence.map (·.steps)))
+      let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
+      let invalid := children.findSome? fun child =>
+        if child.choiceRef.isSome then siblingDeclarationError? p c ch child else none
+      match invalid with
+      | some message =>
+        rows := rows.push (finding "conditionRef" n.id "ERROR"
+          s!"{n.id}: cannot use an invalid sibling declaration: {message}" none)
+      | none =>
+        let evidence := conditionEvidence p c ch n ref choices lookup
+        rows := rows.push (result "conditionRef" n.id (evidence.map (·.steps)))
   return rows
 
 def historyFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (corpus : Corpus)
@@ -204,9 +243,15 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
                 arms := arms.push ({child with choiceRef := some opt},"conditionChoice/" ++ n.id ++ "/" ++ opt.nodeId,some n.id)
   for (arm,kind,parent) in arms do
     let n := arm
-    if kind == "choiceRef" && (siblingAnchors p c ch n).isSome then
-      work := work ++ siblingTasks p c ch n
-      continue
+    -- A structurally declared sibling pair is never dispatched through an
+    -- unconstrained generic search, even when its declaration is invalid. A
+    -- valid pair may still search, but only against the named sibling arm.
+    let siblingLimit := if siblingDeclared p c ch n then siblingOther? p c ch n else #[]
+    if kind == "choiceRef" && siblingDeclared p c ch n && !usesSchoolSave c n then
+      if (siblingAnchors p c ch n).isSome then
+        work := work ++ siblingTasks p c ch n
+      else
+        continue
     let .ok (opts,guards) := historyAnchors p c n | continue
     for skip in [false,true] do
       if skip && kind != "choiceRef" then continue
@@ -220,7 +265,7 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
         return guards.any fun g => opts.any fun o =>
           if usesSchoolSave c n then
             if skip then savedVisit p opts o g last true else (savedCounterpart p opts o g last).isSome
-          else choiceProof p opts o g last skip (excludedOptions c n)
+          else choiceProof p opts o g last skip (excludedOptions c n) siblingLimit
       let saved := usesSchoolSave c n
       let excluded := excludedOptions c n
       let eligible := fun (mem : Choices) => Id.run do

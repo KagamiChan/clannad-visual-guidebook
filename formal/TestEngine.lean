@@ -231,6 +231,7 @@ def main (_args : List String) : IO Unit := do
   Checks.checkPackedForks
   Checks.checkParallelIndex
   Checks.checkSavedSuccessor program sections pages
+  Checks.checkGraphDuplicateEdgeId program sections pages
   Checks.checkTitleFrontier
   Verify.checkTitleBudgetCache
   let (occurrences, physical) ← IO.ofExcept do
