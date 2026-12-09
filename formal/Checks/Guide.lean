@@ -377,6 +377,99 @@ private def skipOwnerTest (p : Program) (c : Catalog) : IO Unit := do
     throw (IO.userError "skipped historical answers must have one owner at the matching guard")
 
 set_option compiler.extract_closed false in
+/-- Production p60 scoped outcomes: the positive refusal trace owns the only
+on-path F307 write, while the genuine skip trace bypasses the menu and reaches
+the opposite scope-matched guard. The narrow proof is accepted; wrong writer,
+unrelated arm, wrong guard, positive-only, skip-only and out-of-scope traces
+are not. -/
+private def p60ScopedTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  let p := program
+  let c ← IO.ofExcept (catalog p sections pages)
+  let idx := tags p sections c
+  let json ← IO.ofExcept (Json.parse (← IO.FS.readFile "Checks/fixtures/p60-scoped.json"))
+  let traces ← IO.ofExcept (fromJson? (α := Array Trace) json)
+  unless traces.size == 3 do throw (IO.userError "p60 fixture must contain positive, skip and out-of-scope traces")
+  let positive := traces[0]!
+  let skip := traces[1]!
+  let out := traces[2]!
+  let chapter := c.chapters["gunfight/59"]!
+  let rowsOf := fun (ts : Array Trace) => do
+    let db ← Corpus.indexTapes p idx ts
+    return (← historyFindings p c #[chapter] db {}).toList
+  let row := fun (rows : List Finding) (id kind : String) =>
+    rows.find? fun f => f.kind == kind && f.id == id
+  let two ← rowsOf #[positive,skip]
+  for (kind,id) in [("choiceRef","p60_box_10_3"),("conditionRef","p60_box_10_2")] do
+    unless (row two id kind).any (fun f => f.status == "PASS") do
+      throw (IO.userError s!"p60 scoped row {kind} {id} did not pass on the two-trace witness")
+  for ts in [#[positive], #[skip], #[out]] do
+    let rows ← rowsOf ts
+    unless (row rows "p60_box_10_3" "choiceRef").any (fun f => f.status != "PASS") do
+      throw (IO.userError "p60 scoped row passed without both positive and in-scope skip evidence")
+  let db ← Corpus.indexTapes p idx #[positive,skip]
+  let node := c.nodes["p60_box_10_3"]!
+  let (opts,guards) ← IO.ofExcept (historyAnchors p c node)
+  let some chosen := opts.find? (fun o => o.action == some (.choose 1))
+    | throw (IO.userError "p60 fixture lost the refusal option")
+  let some g := guards.find? (·.branch.isSome)
+    | throw (IO.userError "p60 fixture lost the production guard")
+  let pool := db.atSite g.cursor
+  let writer ← IO.ofExcept (atLine p 3424 1559)
+  let wrongWriter ← IO.ofExcept (atLine p 3425 688)
+  unless (scopedDefUseWitness p opts chosen g writer pool #[]).isSome do
+    throw (IO.userError "p60 on-path writer was rejected")
+  if (scopedDefUseWitness p opts chosen g wrongWriter pool #[]).isSome then
+    throw (IO.userError "p60 accepted an off-path writer")
+  let other := {chosen with action := some (.choose 0)}
+  if (scopedDefUseWitness p opts other g writer pool #[]).isSome then
+    throw (IO.userError "p60 accepted an unrelated menu arm")
+  let some (e,taken) := g.branch | throw (IO.userError "p60 guard lost its branch")
+  if (scopedDefUseWitness p opts chosen {g with branch := some (e,!taken)} writer pool #[]).isSome then
+    throw (IO.userError "p60 accepted the wrong guard polarity")
+
+/-- The narrow writer proof rejects a second on-path write to the tested slot;
+the same shape with one write is accepted. -/
+private def p60OverwriteTest : IO Unit := do
+  let slot : Slot := ⟨.f,0⟩
+  let flag : Slot := ⟨.f,1⟩
+  let e : Expr := .bin .eq (.read flag) (.lit 1)
+  let build := fun (overwrite : Bool) => Id.run do
+    let guardPc := if overwrite then 4 else 3
+    let code := if overwrite then #[
+      ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+      ⟨2,.test (.bin .eq (.read slot) (.lit 1)) 6⟩,
+      ⟨3,.set flag (.lit 1)⟩, ⟨4,.set flag (.lit 1)⟩,
+      ⟨5,.test e 7⟩, ⟨6,.returnmenu⟩, ⟨7,.returnmenu⟩, ⟨8,.returnmenu⟩]
+    else #[
+      ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+      ⟨2,.test (.bin .eq (.read slot) (.lit 1)) 5⟩,
+      ⟨3,.set flag (.lit 1)⟩, ⟨4,.test e 6⟩,
+      ⟨5,.returnmenu⟩, ⟨6,.returnmenu⟩, ⟨7,.returnmenu⟩]
+    let p := Program.mk [Scene.mk 60 #[] (.flat code),Scene.mk 61 #[] (.flat #[⟨1,.jump 60 guardPc⟩])]
+      #[⟨1,60,.lit 1⟩,⟨2,61,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+    return (p,⟨60,guardPc⟩)
+  for overwrite in [false,true] do
+    let (p,guard) := build overwrite
+    let moves := if overwrite then
+      [.enter 0,.choose 1,.advance,.advance,.advance]
+      else [.enter 0,.choose 1,.advance,.advance]
+    let some state := replay p {names := .steamDefault} moves
+      | throw (IO.userError "p60 overwrite fixture lost its selected path")
+    let selected : Path := ⟨state,moves.foldl (fun ms a => push ms a) []⟩
+    let skipMoves := [.enter 1,.advance]
+    let some skipState := replay p {names := .steamDefault} skipMoves
+      | throw (IO.userError "p60 overwrite fixture lost its skip path")
+    let skipped : Path := ⟨skipState,skipMoves.foldl (fun ms a => push ms a) []⟩
+    let chosen : Observation := ⟨⟨60,0⟩,some (.choose 1),none,none,0⟩
+    let other : Observation := {chosen with action := some (.choose 0)}
+    let g : Observation := ⟨guard,none,some (e,true),none,0⟩
+    let evidence := scopedDefUseWitness p #[chosen,other] chosen g ⟨60,2⟩ #[selected,skipped] #[]
+    if overwrite then
+      if evidence.isSome then
+        throw (IO.userError "p60 accepted an on-path overwrite of the tested register")
+    else unless evidence.isSome do
+      throw (IO.userError "p60 rejected a single on-path writer")
+
 def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   eventWriterTest
   mappedEventTest
@@ -384,6 +477,8 @@ def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) :
   let p := program
   let c ← IO.ofExcept (catalog p sections pages)
   skipOwnerTest p c
+  p60ScopedTest sections pages
+  p60OverwriteTest
   IO.println s!"page 39 lunch choice and condition: {← IO.ofExcept (lunchDefUseTest p c)} checked actions"
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
   let status := fun r => (commentOptionFinding p c {} "option/0/0" r).status
