@@ -349,14 +349,30 @@ def returnToTitle (p : Program) (initial : Path) : R Path := do
   while path.state.cursor.isSome do
     let some c := path.state.cursor | break
     let some ins := p.fetch c | throw "unexpected EOF before title"
-    let a := match ins.op with
-      | .nar _ | .menu .. => if path.state.syscomEnabled then .interrupt
-        else if ins.op matches .menu .. then .choose 0 else .advance
-      | .dialog _ | .skillInput _ => .answer true
-      | _ => .advance
-    let some next := path.step p a | throw "invalid return to title"
+    -- An enabled system menu returns at the first legal interrupt. Without it,
+    -- one jump still crosses the whole narration leaf and is charged its steps.
+    let (next,cost) ← match ins.op with
+      | .nar _ =>
+        if path.state.syscomEnabled then
+          let some next := path.step p .interrupt | throw "invalid return to title"
+          pure (next,1)
+        else
+          let room := p.narrationRoom c
+          if room > 0 then pure (path.afterNarrations c room,room) else
+            let some next := path.step p .advance | throw "invalid return to title"
+            pure (next,1)
+      | .menu .. =>
+        let some next := path.step p (if path.state.syscomEnabled then .interrupt else .choose 0)
+          | throw "invalid return to title"
+        pure (next,1)
+      | .dialog _ | .skillInput _ =>
+        let some next := path.step p (.answer true) | throw "invalid return to title"
+        pure (next,1)
+      | _ =>
+        let some next := path.step p .advance | throw "invalid return to title"
+        pure (next,1)
     path := next
-    steps := steps+1
+    steps := steps+cost
     if steps > 100000 then throw "no title return in the selected continuation"
   return path
 

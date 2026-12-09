@@ -96,6 +96,22 @@ private def narrationReplayTests : Test Unit := do
   expect (!checkCertificate p [atPC 5] cert) "interrupt counted as an observation"
   expect ((replay p {start with syscomEnabled := false} [.advance,.interrupt]).isNone)
     "interrupt in a disabled narration leaf"
+  -- Returning to the title crosses one whole narration leaf without the menu,
+  -- but keeps the first legal interrupt and the original step bound.
+  let retry := Code.branch 5 (.narration 5 0 0) (.flat #[⟨6,.returnmenu⟩])
+  let q : Program := ⟨[Scene.mk 43 #[] retry],#[⟨1,43,.lit 1⟩],g 0,#[],#[]⟩
+  let atNarration : Solver.Path := {state := {cursor := some ⟨43,0⟩, syscomEnabled := false}}
+  let skipped ← Verify.returnToTitle q atNarration
+  expect (skipped.state.cursor.isNone && skipped.moves == [(.advance,6)])
+    "disabled title return skipped one narration leaf"
+  let interrupted ← Verify.returnToTitle q {atNarration with state := {atNarration.state with syscomEnabled := true}}
+  expect (interrupted.state.cursor.isNone && interrupted.moves == [(.interrupt,1)])
+    "enabled title return kept the first legal interrupt"
+  let long := Code.branch 100001 (.narration 100001 0 0) (.flat #[⟨1,.returnmenu⟩])
+  let r : Program := ⟨[Scene.mk 44 #[] long],#[⟨1,44,.lit 1⟩],g 0,#[],#[]⟩
+  match Verify.returnToTitle r {state := {cursor := some ⟨44,0⟩, syscomEnabled := false}} with
+  | .error _ => pure ()
+  | .ok _ => throw "disabled title return crossed the step bound"
 
 private def controlTests : Test Unit := do
   for (off,nar) in [(592,596),(612,616)] do

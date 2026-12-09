@@ -324,17 +324,10 @@ private def solvePending (p : Program) (graph : Graph) (ret : Array Nat) (entry 
   let mut limited := false
   let found := fun (path : Path) (cut : Nat) =>
     some (path,cut,path.moves.foldl (fun n x => n+x.2) 0)
-  -- Remove roots already retired by this task. Deduplicate states only for
-  -- state-only tasks; history-sensitive tasks keep every real prefix.
-  let eligible := if entry.task.titleStateOnly then Id.run do
-    let mut seen : Std.HashSet State := {}
-    let mut out := #[]
-    for title in titles do
-      if entry.searchedStates.contains title.state then continue
-      if seen.contains title.state then continue
-      seen := seen.insert title.state
-      out := out.push title
-    return out
+  -- Remove roots already retired by this task. State-only roots are already
+  -- first-per-state in round order; history-sensitive tasks keep every prefix.
+  let eligible := if entry.task.titleStateOnly then
+    titles.filter fun title => !entry.searchedStates.contains title.state
   else titles.filter fun title =>
     !entry.searchedStates.contains title.state &&
       !entry.searchedPrefixes.contains (title.state.names,title.moves)
@@ -414,11 +407,15 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
   let mut checkedSize : Option Nat := none
   let mut round := 0
   let mut dispatched := 0
+  let mut advanceNanos := 0
+  let mut solveNanos := 0
   while !pending.isEmpty do
     round := round+1
     let db := d.db
     if checkedSize != some db.traces.size || round % 100 == 0 then
-      IO.println s!"Worklist round {round}: {pending.size} tasks, {db.traces.size} replays, {dispatched} task dispatches."
+      let timing := if round > 1 then
+        s!", steady advance {advanceNanos/1000000} ms, steady solve {solveNanos/1000000} ms" else ""
+      IO.println s!"Worklist round {round}: {pending.size} tasks, {db.traces.size} replays, {dispatched} task dispatches{timing}."
       (← IO.getStdout).flush
     let mut points : Std.HashMap Cursor (Array Checkpoint) := {}
     let mut newRoots := #[]
@@ -429,41 +426,55 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
     let titles := db.titles.extract titleOffset db.titles.size
     pointOffset := db.newPoints.size
     titleOffset := db.titles.size
+    let advanceStart ← IO.monoNanosNow
     let (nextFrontier,evolved) := frontier.advance p (titles ++ newRoots) 192
+    let advanceEnd ← IO.monoNanosNow
+    if round > 1 then advanceNanos := advanceNanos + (advanceEnd-advanceStart)
     frontier := nextFrontier
     let roots := titles ++ evolved
-    if roots.isEmpty && points.isEmpty && (frontier.head < frontier.queue.size) then continue
-    let changed := checkedSize != some db.traces.size
-    checkedSize := some db.traces.size
-    let mut workers := #[]
-    let mut retry := #[]
-    for entry in pending do
-      if d.proved.contains entry.task.key then continue
-      -- Every task receives the full roots; state-only deduplication happens
-      -- per task inside `solvePending`, so a state is never retired globally
-      -- before a history-sensitive task has examined this prefix.
-      let starts := roots
-      if !changed && points.isEmpty && starts.all entry.cached then
-        retry := retry.push entry
-        if frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
-        continue
-      workers := workers.push (← IO.asTask (IO.lazyPure fun _ =>
-        if changed && entry.task.covered db then none else some (solvePending p graph ret entry points starts)))
-    let mut added := false
-    for worker in workers do
-      let some (entry,found,limited) ← IO.wait worker >>= IO.ofExcept | continue
-      if limited || frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
-      if let some (path,cut,stop) := found then
-        unless d.proved.contains entry.task.key do
-          let trace := d.db.traces.size
-          let db ← IO.ofExcept (d.db.add p idx (if entry.task.extend then continueFork p path else path))
-          d := {d with db,proved := d.proved.insert entry.task.key ⟨cut,stop,trace⟩}
-          added := true
-      else retry := retry.push entry
-    dispatched := dispatched + workers.size
-    unless added || (frontier.head < frontier.queue.size) do break
-    pending := retry
-  IO.println s!"Worklist finished after {round} rounds with {d.db.traces.size} replays."
+    if !(roots.isEmpty && points.isEmpty && (frontier.head < frontier.queue.size)) then
+      let changed := checkedSize != some db.traces.size
+      checkedSize := some db.traces.size
+      -- State-only tasks see the same first-per-state roots in round order.
+      let stateRoots := Id.run do
+        let mut seen : Std.HashSet State := {}
+        let mut out := #[]
+        for title in roots do
+          if seen.contains title.state then continue
+          seen := seen.insert title.state
+          out := out.push title
+        return out
+      let solveStart ← IO.monoNanosNow
+      let mut workers := #[]
+      let mut retry := #[]
+      for entry in pending do
+        if d.proved.contains entry.task.key then continue
+        -- History-sensitive tasks still receive every real prefix; only the
+        -- state-only tasks share one deduplicated ordered root list per round.
+        let starts := if entry.task.titleStateOnly then stateRoots else roots
+        if !changed && points.isEmpty && starts.all entry.cached then
+          retry := retry.push entry
+          if frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
+          continue
+        workers := workers.push (← IO.asTask (IO.lazyPure fun _ =>
+          if changed && entry.task.covered db then none else some (solvePending p graph ret entry points starts)))
+      let mut added := false
+      for worker in workers do
+        let some (entry,found,limited) ← IO.wait worker >>= IO.ofExcept | continue
+        if limited || frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
+        if let some (path,cut,stop) := found then
+          unless d.proved.contains entry.task.key do
+            let trace := d.db.traces.size
+            let db ← IO.ofExcept (d.db.add p idx (if entry.task.extend then continueFork p path else path))
+            d := {d with db,proved := d.proved.insert entry.task.key ⟨cut,stop,trace⟩}
+            added := true
+        else retry := retry.push entry
+      let solveEnd ← IO.monoNanosNow
+      if round > 1 then solveNanos := solveNanos + (solveEnd-solveStart)
+      dispatched := dispatched + workers.size
+      unless added || (frontier.head < frontier.queue.size) do break
+      pending := retry
+  IO.println s!"Worklist finished after {round} rounds with {d.db.traces.size} replays, steady advance {advanceNanos/1000000} ms, steady solve {solveNanos/1000000} ms."
   (← IO.getStdout).flush
   return d
 
@@ -691,52 +702,84 @@ private def savedProfileTest : IO Unit := do
   unless restored.contains 0 && restored.contains 1 do
     throw (IO.userError "profile extraction conflated two saved school histories")
 
-def worklistHistoryTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
-  slicedHistoryTest
-  savedProfileTest
-  inventoryProfileTest sections pages
+/-- Process one queued profile. The outer loop below only pops the next head and
+tail-calls itself, so no per-entry closure drives the growing queue. -/
+private def expandEntry (p : Program) (idx : Tags) (graph : Graph) (done_ : Corpus → Bool)
+    (entry : InputRun × InputPrefix) (coverage : InputCoverage) (db : Corpus) :
+    IO (InputCoverage × Corpus × Array (InputRun × InputPrefix) × Bool) := do
+  let (run,start) := entry
+  let (_,_,forks) := scanInputs p graph idx run coverage true
+  let trials ← forks.mapM fun fork => IO.asTask (IO.lazyPure fun _ => scanInputs p graph idx fork {} false true)
+  let mut coverage := coverage
+  let mut db := db
+  let mut added : Array (InputRun × InputPrefix) := #[]
+  let mut stopped := false
+  for (fork,trial) in forks.zip trials do
+    if stopped then break
+    -- Changing an input can expose a decision absent from the original run.
+    -- Try its legal arms before discarding an otherwise familiar continuation.
+    let (stop,features,unrecorded) ← IO.wait trial >>= IO.ofExcept
+    let (productive,next) := features.fold (fun (productive,acc) feature =>
+      if acc.contains feature then (productive,acc) else (true,acc.insert feature)) (false,coverage)
+    let candidates := if productive then #[fork] else unrecorded
+    for candidate in candidates do
+      if stopped then break
+      let (endPath,seen,_) := if productive then (stop,next,#[]) else
+        scanInputs p graph idx candidate coverage false
+      if seen.size > coverage.size then
+        db ← IO.ofExcept (db.add p idx endPath.path)
+        if done_ db then stopped := true
+        else
+          let tape := endPath.played.fold (fun tape pos used =>
+            let prior := tape[pos]?.getD #[]
+            tape.insert pos (used ++ prior.extract used.size prior.size)) candidate.tape
+          added := added.push ({start := start,tape},start)
+          coverage := seen
+  return (coverage,db,added,stopped)
+
+@[noinline] private def expandStep (p : Program) (idx : Tags) (graph : Graph) (done_ : Corpus → Bool)
+    (head : Nat) (queue : Array (InputRun × InputPrefix)) (coverage : InputCoverage) (db : Corpus) :
+    IO (Array (InputRun × InputPrefix) × InputCoverage × Corpus × Bool) := do
+  let (coverage,db,added,stopped) ← expandEntry p idx graph done_ queue[head]! coverage db
+  if stopped then
+    IO.println s!"Input exploration: {head+1} profiles, {db.traces.size} checked replays."
+    (← IO.getStdout).flush
+    return (queue,coverage,db,true)
+  let queue := queue ++ added
+  if (head+1) % 100 == 0 then
+    IO.println s!"Input exploration: {head+1}/{queue.size} profiles"
+    (← IO.getStdout).flush
+  return (queue,coverage,db,false)
+
+@[noinline] private def expandFinish (head : Nat) (db : Corpus) : IO Unit := do
+  IO.println s!"Input exploration: {head} profiles, {db.traces.size} checked replays."
+  (← IO.getStdout).flush
+
+private partial def expandQueue (p : Program) (idx : Tags) (graph : Graph) (done_ : Corpus → Bool)
+    (head : Nat) (queue : Array (InputRun × InputPrefix)) (coverage : InputCoverage)
+    (db : Corpus) : IO Corpus := do
+  if head < queue.size then
+    let (queue,coverage,db,stopped) ← expandStep p idx graph done_ head queue coverage db
+    if stopped then return db
+    else expandQueue p idx graph done_ (head+1) queue coverage db
+  else
+    expandFinish head db
+    return db
 
 private def expandRuns (p : Program) (idx : Tags) (graph : Graph)
     (initial : Corpus) (runs : Array InputRun) (done_ : Corpus → Bool) : IO Corpus := do
   let mut queue := runs.map fun run => (run,run.start)
   let mut coverage : InputCoverage := initial.features.foldl (fun fs tape => tape.fold (·.insert ·) fs) {}
   let mut db := initial
+  let mut stopped := false
   for run in runs do
+    if stopped then break
     let (stop,next,_) := scanInputs p graph idx run coverage false
     if next.size > coverage.size then
       db ← IO.ofExcept (db.add p idx stop.path)
-      if done_ db then return db
-      coverage := next
-  let mut head := 0
-  while head < queue.size do
-    let (run,entry) := queue[head]!
-    head := head+1
-    let (_,_,forks) := scanInputs p graph idx run coverage true
-    let trials ← forks.mapM fun fork => IO.asTask (IO.lazyPure fun _ => scanInputs p graph idx fork {} false true)
-    for (fork,trial) in forks.zip trials do
-      -- Changing an input can expose a decision absent from the original run.
-      -- Try its legal arms before discarding an otherwise familiar continuation.
-      let (stop,features,unrecorded) ← IO.wait trial >>= IO.ofExcept
-      let productive := features.toList.any (!coverage.contains ·)
-      let next := if productive then features.fold (·.insert ·) coverage else coverage
-      let candidates := if productive then #[fork] else unrecorded
-      for candidate in candidates do
-        let (endPath,seen,_) := if productive then (stop,next,#[]) else
-          scanInputs p graph idx candidate coverage false
-        if seen.size > coverage.size then
-          db ← IO.ofExcept (db.add p idx endPath.path)
-          if done_ db then return db
-          let tape := endPath.played.fold (fun tape pos used =>
-            let prior := tape[pos]?.getD #[]
-            tape.insert pos (used ++ prior.extract used.size prior.size)) candidate.tape
-          queue := queue.push ({start := entry,tape},entry)
-          coverage := seen
-    if head % 100 == 0 then
-      IO.println s!"Input exploration: {head}/{queue.size} profiles"
-      (← IO.getStdout).flush
-  IO.println s!"Input exploration: {head} profiles, {db.traces.size} checked replays."
-  (← IO.getStdout).flush
-  return db
+      if done_ db then stopped := true else coverage := next
+  if stopped then return db
+  expandQueue p idx graph done_ 0 queue coverage db
 
 /-- Expand downstream decisions on existing legal input profiles. A changed
     guard or successor can expose another useful fork on the same continuation. -/
@@ -747,10 +790,14 @@ private def expandInputs (p : Program) (idx : Tags) (graph : Graph) (initial : C
 
 /-- Replay a donor entry's external choices from a different reachable title.
 The title history includes its original save and every promotion. -/
-private def fromTitle (p : Program) (title : Path) (donor : InputRun) : Option InputRun := do
+private def titleHistory (p : Program) (title : Path) : Option Choices := do
+  let (_,mem) ← withHistoryMoves p {names := title.state.names} {} title.moves
+  return mem
+
+private def fromTitle (p : Program) (title : Path) (mem : Choices) (donor : InputRun) :
+    Option InputRun := do
   let (.enter i,_) :: _ := donor.start.path.moves | none
   let start ← title.step p (.enter i)
-  let (_,mem) ← withHistoryMoves p {names := title.state.names} {} title.moves
   return {donor with start := ⟨start,{},recordChoice p mem title.state (.enter i),{}⟩}
 
 private def titleBefore (p : Program) (run : InputRun) : Option Path := do
@@ -786,15 +833,17 @@ downstream decisions while the ordinary fork worklist explores its alternatives.
 private def crossEntryInputs (p : Program) (idx : Tags) (graph : Graph) (initial : Corpus)
     (profiles : Array InputRun) (atMenus : Array Observation) : IO Corpus := do
   let mut db := initial
+  let titleHistories := initial.titles.filterMap fun title =>
+    (titleHistory p title).map fun mem => (title,mem)
   for goal in atMenus do
     let action := goal.action.getD .advance
     if (db.atSite goal.cursor).any (fun path => goal.matches path.state action) then continue
     let mut found := false
-    for title in initial.titles do
+    for (title,mem) in titleHistories do
       unless goal.scope.all (fun (e,b) => (e.eval title.state.regs != 0) == b) do continue
       for donor in profiles do
         unless donor.tape.contains goal.cursor do continue
-        let some run := fromTitle p title donor | continue
+        let some run := fromTitle p title mem donor | continue
         let (stop,_,_) := scanInputs p graph idx run {} false false (some goal)
         unless goal.matches stop.path.state action do continue
         let some next := stop.path.step p action | continue
@@ -811,15 +860,17 @@ private def crossEntryInputs (p : Program) (idx : Tags) (graph : Graph) (initial
   let counters := titleCounters predicates
   for (_,consumer) in loads do
     let some base := titleBefore p consumer | continue
+    let some mem := titleHistory p base | continue
     let mut archives : Std.HashSet Store := {}
     let mut starts := #[]
     for donor in profiles do
       let some archive := donor.saved | continue
       if archives.contains archive then continue
-      let some run := fromTitle p base donor | continue
+      let some run := fromTitle p base mem donor | continue
       let (endSchool,_,_) := scanInputs p graph idx run {} false
       unless endSchool.path.state.cursor.isNone && archive.all (fun (r,v) => endSchool.path.state.regs.read r == v) do continue
-      let some story := fromTitle p endSchool.path consumer | continue
+      let some schoolMem := titleHistory p endSchool.path | continue
+      let some story := fromTitle p endSchool.path schoolMem consumer | continue
       archives := archives.insert archive
       starts := starts.push story
     -- Replay on newly witnessed outcomes of source tests over persistent registers. A
@@ -839,7 +890,8 @@ private def crossEntryInputs (p : Program) (idx : Tags) (graph : Graph) (initial
             novel := true
             consumed := consumed.insert feature
         unless novel do continue
-        if let some run := fromTitle p title consumer then fresh := fresh.push run
+        let some mem := titleHistory p title | continue
+        if let some run := fromTitle p title mem consumer then fresh := fresh.push run
       if first then fresh := starts ++ fresh
       first := false
       if fresh.isEmpty then break
@@ -875,25 +927,41 @@ private def bridgeGuard (p : Program) (graph : Graph) (db : Corpus) (donor : Pat
   let mut tape : InputTape := {}
   let mut decisions := []
   let mut state : State := {names := donor.state.names}
-  for a in expand donor.moves do
-    if a matches .enter _ then
-      tape := {}
-      decisions := []
-    if (a matches .choose _ | .answer _) then
-      let some pos := state.cursor | return none
-      decisions := (pos,state,tape)::decisions
-      tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
-    let some next := transition p state a | return none
-    state := next
+  for (a,count) in donor.moves.reverse do
+    let mut remaining := count
+    while remaining > 0 do
+      if a matches .enter _ then
+        tape := {}
+        decisions := []
+      if (a matches .choose _ | .answer _) then
+        let some pos := state.cursor | return none
+        decisions := (pos,state,tape)::decisions
+        tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
+      -- Only a run of advances inside narration can skip its leaf. Every other
+      -- input, including an advance over a write or test, executes once.
+      let room := if a == .advance then (state.cursor.map (p.narrationRoom ·)).getD 0 else 0
+      let n := min remaining room
+      if n > 0 then
+        state := state.afterNarrations state.cursor.get! n
+        remaining := remaining-n
+        continue
+      let some next := transition p state a | return none
+      state := next
+      remaining := remaining-1
   for (pos,s,played) in decisions do
     if (e.eval s.regs != 0) == polarity then continue
+    let sLookup := s.regs.foldl (fun m (k,v) => m.insertIfNew k v) ({} : Std.HashMap Slot Int)
     let mut best := none
     let mut distance := 0
     for point in db.pool[pos]?.getD #[] do
       let t := point.path.state
       unless t.stack == s.stack && (e.eval t.regs != 0) == polarity do continue
-      let different := (s.regs.filter fun (k,v) => t.regs.read k != v).length +
-        (t.regs.filter fun (k,_) => s.regs.read k == 0).length
+      -- First-wins lookup matches `Store.read`; count every original row so
+      -- repeated slots, zeros and ties keep the old distance exactly.
+      let tLookup := t.regs.foldl (fun m (k,v) => m.insertIfNew k v) ({} : Std.HashMap Slot Int)
+      let missing := s.regs.foldl (fun n (k,v) => if tLookup.getD k 0 != v then n+1 else n) 0
+      let extra := t.regs.foldl (fun n (k,_) => if sLookup.getD k 0 == 0 then n+1 else n) 0
+      let different := missing + extra
       if best.isNone || different < distance then
         best := some point
         distance := different
@@ -902,6 +970,34 @@ private def bridgeGuard (p : Program) (graph : Graph) (db : Corpus) (donor : Pat
     let (stop,_,_) := scanInputs p graph {} run {} false false (some goal)
     if goal.matches stop.path.state (.choose 0) then return some stop.path
   return none
+
+/-- Two adjacent menus can share one compressed run of the same choice. Every
+actual input step keeps its own cursor, tape and played prefix. -/
+private def bridgeRunTest : IO Unit := do
+  let choices : Array Choice := #[⟨0,some 0⟩,⟨1,some 1⟩]
+  let code := Code.flat #[
+    ⟨10,.menu ⟨.f,0⟩ choices⟩,
+    ⟨11,.menu ⟨.f,1⟩ choices⟩,
+    ⟨12,.menu ⟨.f,2⟩ choices⟩,
+    ⟨13,.returnmenu⟩]
+  let p : Program := ⟨[Scene.mk 1 #[] code],#[⟨1,1,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
+  let some entered := ({} : Path).step p (.enter 0) | throw (IO.userError "missing bridge entry")
+  let some alt := entered.step p (.choose 0) | throw (IO.userError "missing alternate history")
+  let some donor := (entered.step p (.choose 1)).bind (·.step p (.choose 1))
+    | throw (IO.userError "missing repeated decision donor")
+  let point : Checkpoint := ⟨alt,{},⟨0,0,0⟩,[]⟩
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert ⟨1,1⟩ #[point]}
+  let goal : Observation := ⟨⟨1,2⟩,some (.choose 0),none,none,0⟩
+  let some path := bridgeGuard p (buildGraph p #[]) db donor (.read ⟨.f,0⟩) false goal
+    | throw (IO.userError "bridge lost the second decision in one input run")
+  unless path.state.cursor == some ⟨1,2⟩ do
+    throw (IO.userError "bridge did not replay the alternate second decision")
+
+def worklistHistoryTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  slicedHistoryTest
+  savedProfileTest
+  bridgeRunTest
+  inventoryProfileTest sections pages
 
 /-- Search unseen physical menus from covered tests in the same scene. Each
 accepted splice executes the real inputs again from its own reachable prefix. -/
