@@ -218,6 +218,7 @@ def main : IO Unit := do
   Checks.checkCorpusCompaction
   Checks.checkSavedSuccessor program sections pages
   Checks.checkTitleFrontier
+  Verify.checkTitleBudgetCache
   let (occurrences, physical) ← IO.ofExcept do
     sceneIndexTests
     narrationReplayTests

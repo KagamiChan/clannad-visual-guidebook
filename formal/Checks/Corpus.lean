@@ -7,6 +7,15 @@ def checkPackedForks : IO Unit := do
   let scene := Scene.mk 1 #[] (.branch 5 (.narration 5 0 0) (.flat #[⟨6,.returnmenu⟩]))
   let p := Program.mk [scene] #[⟨1,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let some root := ({} : Solver.Path).step p (.enter 0) | throw (IO.userError "missing entry")
+  let goal : Observation := ⟨⟨1,3⟩,some .advance,none,none,0⟩
+  let plain := Solver.buildGraph p #[]
+  let anchored := Solver.buildGraph p #[goal]
+  if plain.nodes[plain.vertex goal.cursor]?.any (·.pos == goal.cursor) then
+    throw (IO.userError "expected the plain graph to skip the narration")
+  unless anchored.nodes[anchored.vertex goal.cursor]?.any (·.pos == goal.cursor) do
+    throw (IO.userError "packed graph dropped a query anchor inside a narration leaf")
+  let (cert,_) ← IO.ofExcept (search p [goal] root)
+  unless checkCertificate p [goal] cert do throw (IO.userError "packed query failed replay")
   for fuel in [:8] do
     let slow := (List.range fuel).foldl (fun path _ => (path.step p .advance).getD path) root
     let fast := Solver.continueFork p root fuel
@@ -97,10 +106,23 @@ def checkTitleFrontier : IO Unit := do
   let db ← IO.ofExcept (({} : Corpus).indexTrace p {} ⟨.steamDefault,#[(.enter 0,1),(.choose 0,193)]⟩)
   let goal : Observation := ⟨⟨2,0⟩,some .advance,none,none,0⟩
   let key := ("fixture","title after the first batch")
-  let task : Verify.Task := ⟨key,[[goal]],fun _ => false,(fun cert => checkCertificate p [goal] cert),false,{},none⟩
+  let task : Verify.Task := ⟨key,[[goal]],fun _ => false,(fun cert => checkCertificate p [goal] cert),false,{},none,false⟩
   let found ← discover p (Solver.buildGraph p #[goal]) #[task] {} db
   unless db.newPoints.size == 193 && found.proved.contains key do
     throw (IO.userError "pending title successors were lost at the worklist batch boundary")
+  -- These runs reach the same checkpoint. Reusing its interrupt suffix must
+  -- keep the earlier playthrough in the second run's certificate.
+  let start : Solver.Path := {}
+  let some entered := start.step p (.enter 0) | throw (IO.userError "missing fixture entry")
+  let some back := entered.step p .interrupt | throw (IO.userError "missing fixture interrupt")
+  let some again := back.step p (.enter 0) | throw (IO.userError "missing repeated entry")
+  let points : Array (Cursor × Checkpoint) := #[entered,again].map fun path =>
+    (Cursor.mk 1 0, {path := path, memory := {}, hit := default, origins := []})
+  let atMenu : Observation := ⟨⟨1,0⟩,some (.choose 0),none,none,0⟩
+  let task := {task with plans := [[atMenu]], accepts := fun cert =>
+    cert.history == [.enter 0,.interrupt,.enter 0,.interrupt,.enter 0] && checkCertificate p [atMenu] cert}
+  let found ← discover p (Solver.buildGraph p #[atMenu]) #[task] {} {newPoints := points}
+  unless found.proved.contains key do throw (IO.userError "discarded a distinct title history")
 
 def checkTitleBadgeSuccessor (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page) : IO Unit :=
   IO.FS.withTempDir fun dir => do

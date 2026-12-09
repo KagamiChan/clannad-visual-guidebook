@@ -93,7 +93,7 @@ def Scene.code (s : Scene) := s.stream.collect #[]
 structure Cursor where
   scene : Nat
   pc : Nat
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq, Repr, Inhabited, Hashable
 
 /-- `atLine` uses the position in the source listing, which concatenates both
 children. Preserve the earliest occurrence across flat and packed leaves. -/
