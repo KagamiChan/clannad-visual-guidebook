@@ -22,6 +22,16 @@ def persistentEvidence (p : Program) (c : Catalog) (db : Corpus) (claim : Persis
       lastError := some "mapped persistent write rejected by the guide-card checker"
   let mut siteCandidates := 0
   for b in claim.bindings do
+    -- A write-only binding may be completed anywhere in a stored run, not at
+    -- the card's checkpoints. Scan the recorded runs in order and accept the
+    -- first one that visits both the write and the real card site in one run.
+    if b.write.isSome then
+      for trace in db.traces do
+        let total := trace.moves.foldl (fun n (_,k) => n+k) 0
+        let moves := Trace.slice trace 0 total
+        let some (cut, actions, target) := completionCut p c b b.goals trace.names moves | continue
+        let cert := Certificate.mk trace.names [] actions target
+        if checkPersistent p c b cert then return ⟨cut⟩
     for (path,_hit) in db.atSiteHits b.site.cursor do
       siteCandidates := siteCandidates + 1
       unless b.site.matches path.state .advance do continue
