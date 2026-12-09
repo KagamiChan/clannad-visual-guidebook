@@ -123,6 +123,19 @@ The full-book run still reports exactly these 8 rows:
 - E1: `edge yukine/31/p31_box_11_0-p31_box_14_0`.
 - Persistent outcome: `2511:1081/G23`.
 
+### Gunfight `p60` mapping finding
+
+`conditionRef p60_box_10_2` / `choiceRef p60_box_10_3` are not a search-budget
+problem. Both arms of the currently mapped fork reach `444:37` with `f307=1`:
+index 1 at the mapped menu `seen3424:1483` is not the last bento-refusal chance,
+because the other arm goes through `424:908 f307==0` → `3425:484` (default
+index 0) → `f307=1` at `3425:688` → `444`. The existing `checkFork` therefore
+correctly reports that the two arms do not produce opposite guard outcomes.
+The evidence points to a book mapping error, not a checker gap: the card should
+be remapped to a genuinely forkable card in the `fujibayashi/34` `3425:484`
+family, or the two references should be explicitly withdrawn. This PR leaves
+the rows as gaps and does not weaken `checkFork`.
+
 ## Verification
 
 Local gates on this head:
