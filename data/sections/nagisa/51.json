@@ -483,16 +483,6 @@
       },
       "scriptPoints": [
         {
-          "scene": "seen6427.ss",
-          "line": 12,
-          "predicate": {
-            "scene": "seen6428.ss",
-            "line": 534,
-            "taken": true
-          },
-          "branch": true
-        },
-        {
           "scene": "seen6727.ss",
           "line": 12,
           "predicate": {
@@ -531,16 +521,6 @@
       "scriptPoints": [
         {
           "scene": "seen6427.ss",
-          "line": 12,
-          "predicate": {
-            "scene": "seen6428.ss",
-            "line": 534,
-            "taken": true
-          },
-          "branch": false
-        },
-        {
-          "scene": "seen6727.ss",
           "line": 12,
           "predicate": {
             "scene": "seen6428.ss",
@@ -1643,22 +1623,6 @@
             "taken": true
           },
           "branch": true
-        },
-        {
-          "scene": "seen6729.ss",
-          "line": 13,
-          "predicate": {
-            "scene": "seen6430.ss",
-            "line": 2947,
-            "taken": true,
-            "disjunct": 0
-          },
-          "scope": {
-            "scene": "seen6428.ss",
-            "line": 534,
-            "taken": true
-          },
-          "branch": true
         }
       ]
     },
@@ -1687,22 +1651,6 @@
       },
       "includesSkipped": true,
       "scriptPoints": [
-        {
-          "scene": "seen6429.ss",
-          "line": 13,
-          "predicate": {
-            "scene": "seen6430.ss",
-            "line": 2947,
-            "taken": true,
-            "disjunct": 0
-          },
-          "scope": {
-            "scene": "seen6428.ss",
-            "line": 534,
-            "taken": true
-          },
-          "branch": false
-        },
         {
           "scene": "seen6729.ss",
           "line": 13,
