@@ -376,7 +376,6 @@ private def skipOwnerTest (p : Program) (c : Catalog) : IO Unit := do
       classify owner plain true false (.error "no replay") == some "EVIDENCE_GAP" do
     throw (IO.userError "skipped historical answers must have one owner at the matching guard")
 
-set_option compiler.extract_closed false in
 /-- Production p60 scoped outcomes: the positive refusal trace owns the only
 on-path F307 write, while the genuine skip trace bypasses the menu and reaches
 the opposite scope-matched guard. The narrow proof is accepted; wrong writer,
@@ -402,10 +401,11 @@ private def p60ScopedTest (sections : Array Guide.Section) (pages : Array Guide.
   for (kind,id) in [("choiceRef","p60_box_10_3"),("conditionRef","p60_box_10_2")] do
     unless (row two id kind).any (fun f => f.status == "PASS") do
       throw (IO.userError s!"p60 scoped row {kind} {id} did not pass on the two-trace witness")
-  for ts in [#[positive], #[skip], #[out]] do
+  for ts in [#[positive], #[skip], #[out], #[positive,out]] do
     let rows ← rowsOf ts
-    unless (row rows "p60_box_10_3" "choiceRef").any (fun f => f.status != "PASS") do
-      throw (IO.userError "p60 scoped row passed without both positive and in-scope skip evidence")
+    for (kind,id) in [("choiceRef","p60_box_10_3"),("conditionRef","p60_box_10_2")] do
+      unless (row rows id kind).any (fun f => f.status != "PASS") do
+        throw (IO.userError s!"p60 scoped row {kind} {id} passed without both positive and in-scope skip evidence")
   let db ← Corpus.indexTapes p idx #[positive,skip]
   let node := c.nodes["p60_box_10_3"]!
   let (opts,guards) ← IO.ofExcept (historyAnchors p c node)
@@ -470,6 +470,7 @@ private def p60OverwriteTest : IO Unit := do
     else unless evidence.isSome do
       throw (IO.userError "p60 rejected a single on-path writer")
 
+set_option compiler.extract_closed false in
 def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   eventWriterTest
   mappedEventTest
