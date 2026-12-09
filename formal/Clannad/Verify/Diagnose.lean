@@ -36,6 +36,15 @@ private def isStrategyHidden (pages : Array Guide.Page) (id : String) : Bool :=
     (sceneId m.scene).toOption == some 6428 &&
       m.choices.any fun opt => s!"{m.scriptMenuId}/{opt.index}" == id
 
+/-- Windows may decode the argv arrow as replacement characters. Compare the
+exact report-row id, or the same id with only its separator replaced. Other
+spaces and the surrounding ids are untouched. -/
+private def rowIdMatches (requested actual : String) : Bool :=
+  let bad := String.singleton (Char.ofNat 0xFFFD)
+  requested == actual ||
+    requested == actual.replace " → " (" " ++ bad ++ bad ++ " ") ||
+    requested == actual.replace " → " (" " ++ bad ++ " ")
+
 private def reportTasks (tasks : Array Task) (pages : Array Guide.Page)
     (kind id : String) : Array Task := Id.run do
   let add := fun (selected : Array Task) (task : Task) =>
@@ -86,6 +95,10 @@ private def printHit (p : Program) (db : Corpus) (hit : Hit) : IO Unit := do
   | .error err => IO.println s!"    trace {hit.trace} [{hit.start},{hit.stop}) -> replay error: {err}"
   | .ok (cert,_) => IO.println s!"    trace {hit.trace} [{hit.start},{hit.stop}) -> {cert.actions.length} actions"
 
+private def printHits (p : Program) (db : Corpus) (hits : Array Hit) : IO Unit := do
+  for hit in hits.take 5 do printHit p db hit
+  if hits.size > 5 then IO.println s!"    ... {hits.size-5} more hit(s)"
+
 private def printDirect (p : Program) (c : Catalog) (book : Array Guide.Section)
     (claims : Array PersistentClaim) (db : Corpus) (kind id : String) : IO Unit := do
   match kind with
@@ -120,7 +133,7 @@ private def printDirect (p : Program) (c : Catalog) (book : Array Guide.Section)
         else db.edgeHits ch.sectionId e.fromId e.to
       let index := if isBadge then "jump" else "chapter-edge"
       IO.println s!"  declared {ch.sectionId}/{e.id}: {e.fromId} -> {e.to}, {hits.size} {index} hit(s)"
-      for hit in hits do printHit p db hit
+      printHits p db hits
   | "missingSuccessor" =>
     let parts := id.splitOn " → "
     match parts with
@@ -134,7 +147,7 @@ private def printDirect (p : Program) (c : Catalog) (book : Array Guide.Section)
           let hits := (db.edges[ch.sectionId]?.getD {})[(src,dst)]?.getD #[]
           let declared := ch.edges.any (fun e => e.fromId == src && e.to == dst)
           IO.println s!"  observed edge {src} -> {dst} in {ch.sectionId}, declared {declared}, {hits.size} hit(s)"
-          for hit in hits do printHit p db hit
+          printHits p db hits
     | _ => IO.println s!"  malformed missingSuccessor id {id}"
   | "jump" =>
     let mut found := false
@@ -149,7 +162,7 @@ private def printDirect (p : Program) (c : Catalog) (book : Array Guide.Section)
                 (db.activities[dst]?.getD #[]).map (·.2)
               else db.jumps[(n.id,dst)]?.getD #[]
             IO.println s!"  jump {id}: {n.id} ({n.kind}) -> {dst}, retry {j.kind == "retry"}, {hits.size} hit(s)"
-            for hit in hits do printHit p db hit
+            printHits p db hits
     unless found do IO.println s!"  no jump key {id} in the guide"
   | _ => pure ()
 
@@ -171,15 +184,16 @@ def diagnose (kind id : String) (opts : VerifyOptions)
   IO.println s!"Diagnose {kind} {id} on {db.traces.size} traces ({source})."
   let (proved,indexed) ← replayProofsDetailed p tasks db
   let rows ← locateRows p graph c book pages menus claims idx db proved kind
-  let matched := rows.filter fun f => f.kind == kind && f.id == id
+  let matched := rows.filter fun f => f.kind == kind && rowIdMatches id f.id
   if matched.isEmpty then
     IO.println s!"No {kind} {id} report row on this corpus."
-  else
-    for row in matched do
-      let steps := row.steps.map (fun n => s!", {n} steps") |>.getD ""
-      IO.println s!"[{row.status}] {row.kind} {row.id}: {row.message}{steps}"
-  printDirect p c book claims db kind id
-  let selected := reportTasks tasks pages kind id
+    return
+  let resolvedId := matched[0]!.id
+  for row in matched do
+    let steps := row.steps.map (fun n => s!", {n} steps") |>.getD ""
+    IO.println s!"[{row.status}] {row.kind} {row.id}: {row.message}{steps}"
+  printDirect p c book claims db kind resolvedId
+  let selected := reportTasks tasks pages kind resolvedId
   if selected.isEmpty then
     IO.println "No search task for this report row (direct domain evidence only)."
     return
