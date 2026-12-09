@@ -68,6 +68,11 @@ def persistentTest : IO Unit := do
   let mapping := fun q a => persistentClaims q #[{ch with clearAwards := some #[a]}] c
   let claims ← IO.ofExcept (mapping p award)
   let some clear := claims.find? (·.key == "0001:2/G9") | throw (IO.userError "missing flag in outcome inventory")
+  let some outcomeTask := (persistentTasks p c #[ch] claims {only := some .persistent}).find?
+    (·.key == ("persistentOutcome",clear.key))
+    | throw (IO.userError "missing persistent outcome task for the clear claim")
+  unless outcomeTask.extend do
+    throw (IO.userError "persistent outcome task lost its continuation merge")
   let bound := clear.bindings[0]!
   let moves := [.enter 0,.advance,.advance,.advance,.advance]
   let state ← IO.ofExcept ((replay p {} moves).elim (.error "illegal first clear") pure)
