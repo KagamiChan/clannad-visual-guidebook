@@ -171,4 +171,32 @@ def arguments (s : String) : List String := Id.run do
       if c == ')' then depth := depth - 1
   return (out.push arg.trim).toList
 
+/-- A formal may be a prefix of another source name, so only replace it as a
+whole token. In particular `@DNAME_CHRA` is a distinct `S[1001]` alias, not the
+formal `@DNAME` followed by text. -/
+private def identifierChar (c : Char) : Bool :=
+  c.isAlpha || c.isDigit || c == '_' || c == '＿'
+
+private def replaceFormal (s formal actual : String) : String := Id.run do
+  if formal.isEmpty then return s
+  let cs := s.toList.toArray
+  let fs := formal.toList.toArray
+  let mut out : List Char := []
+  let mut i := 0
+  while i < cs.size do
+    let hit := i + fs.size ≤ cs.size &&
+      (List.range fs.size).all (fun j => cs[i+j]! == fs[j]!) &&
+      (i == 0 || !identifierChar cs[i-1]!) &&
+      (i + fs.size == cs.size || !identifierChar cs[i+fs.size]!)
+    if hit then
+      out := actual.toList.reverse ++ out
+      i := i + fs.size
+    else
+      out := cs[i]! :: out
+      i := i + 1
+  return String.mk out.reverse
+
+def substitute (params args : List String) (s : String) : String :=
+  (params.zip args).foldl (fun text (p,a) => replaceFormal text p a) s
+
 end Compiler
