@@ -32,7 +32,8 @@ private def checksActivityFrom (p : Program) (c : Catalog) (main : Guide.Section
   let masters := sitesFor c master
   let successors := sitesFor c dst
   let length := cert.actions.length
-  for (i,a) in cert.actions.enum do
+  let mut i := 0
+  for a in cert.actions do
     let atEntry := entries.filter fun b => b.matches state a mem && (i != 0 ||
       masters.any (fun m => m.matches state a mem && m.site.order ≤ b.site.order))
     if details.any (fun d => d.matches state a mem &&
@@ -43,6 +44,7 @@ private def checksActivityFrom (p : Program) (c : Catalog) (main : Guide.Section
     let some next := transition p state a | return false
     mem := recordChoice p mem state a
     state := next
+    i := i + 1
   return false
 
 def checksActivity (p : Program) (c : Catalog) (main : Guide.Section) (master badge detail dst : String)
