@@ -1,4 +1,4 @@
-import Clannad.Prior
+import Clannad.Certificate
 import Clannad.Solver
 
 namespace Clannad

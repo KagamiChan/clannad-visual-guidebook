@@ -1,6 +1,7 @@
 import Clannad.Verify
 import Clannad.BatchSyntax
 import Clannad.Presentation
+import Clannad.Verify.SeedSearch
 open Clannad Generated Solver Verify
 
 private def stateText (s : State) := Id.run do

@@ -50,18 +50,6 @@ def edgeFromTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Co
   let (cert,_,hit) ← acceptedTrace p c chapter db src dst false
   return (cert,hit)
 
-def findEdge (p : Program) (c : Catalog) (ch : Guide.Section) (db : Corpus)
-    (e : Guide.Edge) : R Certificate := do
-  let some sources := c.goals[e.fromId]? | throw s!"missing source anchor {e.fromId}"
-  let some dests := c.goals[e.to]? | throw s!"missing target anchor {e.to}"
-  unless sources.any (fun a => dests.any (fun b => directCoverage c ch a b)) do
-    throw s!"incomplete intermediate card coverage in {ch.sectionId}"
-  if let .ok (cert,_) := edgeFromTrace p c ch db e.fromId e.to then return cert
-  for a in sources do
-    for seed in db.atSite a.cursor do
-      if let .ok cert := directEdge p c ch e.fromId e.to seed 2000 then return cert
-  directEdge p c ch e.fromId e.to {} 3000
-
 /-- A drawn return link can land on the badge attached to the next menu.
 Split the actual successor interval at that badge and replay both pieces. -/
 private def viaBadgeFrom (p : Program) (c : Catalog) (ch : Guide.Section) (src : Guide.Node)
@@ -95,11 +83,6 @@ private def viaBadgeFrom (p : Program) (c : Catalog) (ch : Guide.Section) (src :
       suffix := suffix.drop 1
       atStart := false
   return false
-
-def viaBadge (p : Program) (c : Catalog) (ch : Guide.Section) (src : Guide.Node) (dst : String)
-    (cert : Certificate) : Bool :=
-  (withHistory p {names := cert.names} {} cert.history).any fun (s,m) =>
-    viaBadgeFrom p c ch src dst cert s m
 
 /-- Compare replay-derived successors against the declared graph, independently
 of the forward loop over declarations. Exiting a section ends its observation. -/

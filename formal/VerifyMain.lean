@@ -1,6 +1,7 @@
 import Checks.Guide
-import Checks.WorklistCoverage
 import Checks.Persistent
+import Checks.SeedSearch
+import Checks.WorklistHistory
 import Clannad.GuideLoader
 
 open Clannad Generated Verify
@@ -12,25 +13,7 @@ private def withGuide (run : Array Guide.Section → Array Guide.Page → IO Uni
 set_option compiler.extract_closed false in
 def main (args : List String) : IO Unit :=
   match args with
-  | ["--ending-test"] => discard (commonEndings program)
-  | ["--persistent-test"] => persistentTest
-  | ["--partner-test"] => withGuide fun _ pages => partnerTest pages
-  | ["--reference-test"] => withGuide referenceTests
-  | ["--ending-card-test"] => withGuide fun sections pages => do
-    endingCardTests sections pages
-    kappeiSkippedTest sections pages
-  | ["--hidden-test"] => withGuide testHidden
-  | ["--light-test"] => IO.ofExcept (hiddenLightTest program)
-  | ["--worklist-coverage-test"] => withGuide worklistCoverageTest
-  | ["--worklist-test"] => withGuide worklistHistoryTest
-  | ["--basketball-test"] => withGuide basketballTest
-  | ["--successor-test"] => withGuide fun sections pages => do
-    successorTest sections pages (← unlockAfterStory program)
-  | ["--school-test"] => withGuide fun sections pages => do
-    savedSchoolTest sections pages (← unlockAfterStory program)
-  | ["--after-test"] => discard (unlockAfterStory program)
   | ["--test"] => withGuide fun sections pages => do
-    persistentTest
     worklistHistoryTest sections pages
     conditionRetirementTest
     basketballTest sections pages

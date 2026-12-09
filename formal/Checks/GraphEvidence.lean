@@ -8,7 +8,7 @@ private def node (id kind : String) : Guide.Node := {(default : Guide.Node) with
 private def chapter (id : String) (nodes : Array Guide.Node) (edges : Array Guide.Edge) : Guide.Section :=
   {(default : Guide.Section) with sectionId := id,nodes,edges}
 private def edge (src dst : String) (w : Option Guide.SourcePoint := none) : Guide.Edge :=
-  ⟨"edge",src,dst,"direct",w⟩
+  ⟨"edge",src,dst,w⟩
 
 private def edgeTests : R Unit := do
   let pos := Cursor.mk 1
@@ -117,5 +117,3 @@ def run : IO Unit := IO.ofExcept do
   lightTests
 
 end Checks.GraphEvidence
-
-#eval Checks.GraphEvidence.run

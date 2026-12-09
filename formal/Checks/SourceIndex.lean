@@ -47,11 +47,17 @@ def sourceIndexTests : IO Unit := do
   require ((atLine repeated 7 99 matches .error "no instruction at seen7:99") &&
     (atLine repeated 8 99 matches .error "unknown scene 8")) "missing lines and shadowed scenes"
   require (uniqueWrite repeated flag site && !uniqueWrite (make 0) flag site &&
-    !uniqueWrite repeated ignored site && !uniqueWrite repeated repeated.mode site) "duplicate writer or clipped leaf"
+    !uniqueWrite repeated ignored site) "duplicate writer or clipped leaf"
   let twice := {p with sceneTable := [Scene.mk 7 #[] (.flat #[⟨1,.set flag (.lit 1)⟩,⟨2,.set flag (.lit 1)⟩])]}
   require (repeated.sceneTable.sourceIndex.writers[flag]!.sites == #[site,site] &&
     twice.sceneTable.sourceIndex.writers[flag]!.sites == #[site,⟨7,1⟩] && !uniqueWrite twice flag site)
     "literal-one writes at repeated and distinct cursors"
+  -- A title-mode slot must stay excluded even when it has exactly one literal-one writer.
+  let modeProgram := {p with sceneTable := [Scene.mk 7 #[] (.flat #[⟨1,.set repeated.mode (.lit 1)⟩,⟨2,.returnmenu⟩])]}
+  let modeSite := Cursor.mk 7 0
+  require ((modeProgram.sceneTable.sourceIndex.writers[repeated.mode]?).any (·.sites == #[modeSite]) &&
+    (modeProgram.fetch modeSite).any (·.op == .set repeated.mode (.lit 1)) &&
+    !uniqueWrite modeProgram repeated.mode modeSite) "title promotion exception"
   for i in [1:5] do
     let slot := Slot.mk .f (i+2)
     require (!uniqueWrite repeated slot ⟨7,i⟩ && !scanUnique repeated slot ⟨7,i⟩)

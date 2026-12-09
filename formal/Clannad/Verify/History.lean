@@ -54,7 +54,7 @@ def nodeChoiceEvidence (p : Program) (c : Catalog) (lookup : Cursor → Array (P
     (proved : Proved) (n : Guide.Node) : R Evidence :=
   match proved[("choiceRef",n.id)]? with
   | some hit => .ok ⟨hit.stop,[hit.trace]⟩
-  | none => precedingChoice p c n false lookup lookup false
+  | none => precedingChoice p c n false lookup
 
 /-- Choice evidence for the explicit children of one condition node only. -/
 def childChoiceEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
@@ -90,7 +90,7 @@ private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (cor
         ((evidence.toOption.map (·.traces)).getD []))
       let skipped : R Evidence := match proved[("includesSkipped",n.id)]? with
         | some hit => .ok ⟨hit.stop,[hit.trace]⟩
-        | none => precedingChoice p c n true lookup lookup false
+        | none => precedingChoice p c n true lookup
       let skippedSteps := skipped.map (·.steps)
       let skippedTraces := (skipped.toOption.map (·.traces)).getD []
       if let some row := skipFinding p c ch n (evidence.map (·.steps)) skippedSteps skippedTraces then
@@ -98,7 +98,7 @@ private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (cor
     else if n.includesSkipped == some true then
       rows := rows.push (finding "includesSkipped" n.id "ERROR" "no referenced choice" none)
     if let some ref := n.conditionRef then
-      let evidence := conditionEvidence p c ch n ref choices lookup false
+      let evidence := conditionEvidence p c ch n ref choices lookup
       rows := rows.push (result "conditionRef" n.id (evidence.map (·.steps))
         (traces := (evidence.toOption.map (·.traces)).getD []))
   return rows

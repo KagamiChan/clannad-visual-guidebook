@@ -1,4 +1,5 @@
 import Clannad.Report
+import Clannad.Verify.SeedSearch
 
 namespace Clannad.Checks
 open Verify Lean
@@ -275,18 +276,7 @@ def checkBatchThreeCorrectness : IO Unit := do
   let unique := {src with jumps := #[jump]}
   unless jumpKey src 0 != jumpKey src 1 && jumpKey unique 0 == "src → dst" do
     throw (IO.userError "a unique jump lost its historical id")
-  -- 3. A slot with no indexed writer is not uniquely written.
-  let writer := Scene.mk 1 #[] (.flat #[⟨1,.set ⟨.f,3⟩ (.lit 1)⟩,⟨2,.set ⟨.g,0⟩ (.lit 1)⟩,
-    ⟨3,.returnmenu⟩])
-  let wp := Program.mk [writer] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
-  unless uniqueWrite wp ⟨.f,3⟩ ⟨1,0⟩ && !uniqueWrite wp ⟨.f,4⟩ ⟨1,0⟩ &&
-      !uniqueWrite wp ⟨.g,0⟩ ⟨1,1⟩ do
-    throw (IO.userError "uniqueWrite accepted a missing writer or the title mode")
-  let twice := Scene.mk 1 #[] (.flat #[⟨1,.set ⟨.f,5⟩ (.lit 1)⟩,⟨2,.set ⟨.f,5⟩ (.lit 1)⟩])
-  let wp2 := Program.mk [twice] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
-  unless !uniqueWrite wp2 ⟨.f,5⟩ ⟨1,0⟩ && !uniqueWrite wp2 ⟨.f,5⟩ ⟨1,1⟩ do
-    throw (IO.userError "uniqueWrite accepted a second writer")
-  -- 4. Cross-process probing observes the real Windows lock: a reader excludes
+  -- 3. Cross-process probing observes the real Windows lock: a reader excludes
   -- a writer while admitting another reader, and an update excludes both.
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
@@ -307,7 +297,7 @@ def checkBatchThreeCorrectness : IO Unit := do
       let held ← probe ()
       unless held == ["false","false"] do
         throw (IO.userError "update lock did not exclude readers")
-  -- 5. A restricted update with an empty corpus seeds without whole-book input.
+  -- 4. A restricted update with an empty corpus seeds without whole-book input.
   let sc := Scene.mk 1 #[] (.flat #[⟨1,.set ⟨.g,1⟩ (.lit 1)⟩,⟨2,.returnmenu⟩])
   let cp := Program.mk [sc] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let graph := Solver.buildGraph cp #[]

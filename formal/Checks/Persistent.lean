@@ -27,7 +27,7 @@ private def awardEndingTest : IO Unit := do
   let question := node "question" "condition" "seen2.ss" 1
   let ch : Guide.Section := { (default : Guide.Section) with
     sectionId := "test", nodes := #[lamp,ending,question]
-    clearAwards := some #[⟨"seen1.ss",3,15,lamp.id⟩], edges := #[⟨"light-ending",lamp.id,ending.id,"direct",none⟩]}
+    clearAwards := some #[⟨"seen1.ss",3,15,lamp.id⟩], edges := #[⟨"light-ending",lamp.id,ending.id,none⟩]}
   let proof := fun (book : Guide.Section) (history : List Action) => do
     let c ← catalog p #[book] #[]
     let idx := tags p #[book] c
@@ -35,7 +35,7 @@ private def awardEndingTest : IO Unit := do
     for moves in [[.enter 1,.advance],history ++ [.enter 1,.advance]] do
       let some state := replay p {} moves | throw "illegal fixture history"
       db ← db.add p idx ⟨state,moves.foldl (fun acc a => push acc a) []⟩
-    conditionEvidence p c book question ⟨ch.sectionId,ending.id⟩ {} (unowned db.atSite) false
+    conditionEvidence p c book question ⟨ch.sectionId,ending.id⟩ {} (unowned db.atSite)
   let win := [.enter 0] ++ List.replicate 6 .advance
   let interrupted := [.enter 0] ++ List.replicate 4 .advance ++ [.interrupt,.enter 0,.advance,.advance,.advance]
   let some repeatTitle := replay p {} interrupted | throw (IO.userError "illegal interrupted-clear fixture")

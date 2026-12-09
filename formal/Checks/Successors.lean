@@ -1,4 +1,4 @@
-import Clannad.Hidden
+import Checks.Hidden
 
 namespace Clannad.Verify
 open Solver

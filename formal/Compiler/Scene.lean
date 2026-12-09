@@ -27,7 +27,7 @@ def tree (rows : Array Line) : Result (Array Node) := do
       menu := some l
       opts := #[]
       continue
-    if l.src.startsWith "#define" || l.src.toUpper.startsWith "#DEFINE" then continue
+    if l.src.toUpper.startsWith "#DEFINE" then continue
     let parts := if has l.src "{" || has l.src "}" then
       ((l.src.replace "{" "{\n").replace "}" "\n}\n").splitOn "\n" else [l.src]
     for part in parts do
@@ -140,7 +140,7 @@ partial def statement (c : Context) (l : Line) : Result Chunk := do
         (" ".intercalate (pieces low)) then return #[]
     if c.scene == 9081 && low == "goto #end" then return #[]
     return #[(l.no,.transfer (!(low.startsWith "goto")) c.scene (label ("#" ++ after low "#")))]
-  if ["@カレンダー"].contains s then return one (.syscom false) ++ one (.syscom true)
+  if s == "@カレンダー" then return one (.syscom false) ++ one (.syscom true)
   if (c.scene == 9074 && (s.startsWith "『" || (s.startsWith "\"" && s != "\"\"") ||
       low.startsWith "nl\"")) || (c.scene == 9071 && s == "………") then return one (.nar none)
   if low == "return" || low.startsWith "return(" then return one .ret
@@ -205,11 +205,7 @@ partial def statement (c : Context) (l : Line) : Result Chunk := do
       for b in m.body do
         let b := (m.params.zip args).foldl (fun (v : String) (p,a) => v.replace (before p "(") a) b
         let lb := b.toLower
-        if lb == "@set_systemmenu_off" then
-          result := result.push (l.no, Asm.ins (.syscom false))
-        else if lb == "@set_systemmenu_on" then
-          result := result.push (l.no, Asm.ins (.syscom true))
-        else if has lb "farcall(" then
+        if has lb "farcall(" then
           let preLen := (before lb "farcall(").length
           let pre := (b.take preLen).trim
           unless pre.isEmpty do result := result ++ (← supported pre)
@@ -242,6 +238,7 @@ partial def statement (c : Context) (l : Line) : Result Chunk := do
     "break","savepoint","r","pp","nl","koe","property","$obj_no","$obj_no1","$obj_no2"]
   if c.defs.vocabulary.contains head || engine.contains head ||
       (resolved c.defs head).toLower.startsWith "z[" || low.startsWith "\"" ||
+      -- This one literal line is an engine-side no-op in the shared Takafumi scene.
       (c.scene == 9054 && l.no == 20) then return #[]
   if c.scene == 9035 && ["$disp_dialog(@type_saveresult)","$disp_dialog(@type_afterload)"].contains low then
     return #[]

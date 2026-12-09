@@ -1,7 +1,7 @@
 import Clannad.CardReplay
 import Clannad.ChoiceEffect
 import Clannad.Hidden
-import Clannad.SchoolRoutes
+import Checks.SchoolRoutes
 
 namespace Checks
 open Clannad Clannad.Solver Clannad.Verify
@@ -37,10 +37,6 @@ def packedReplayTests : IO Unit := do
     | throw (IO.userError "packed history failed")
   expect (reached == state 4 && mem.current == visits && mem.saved.isNone)
     "narration at the school save's source line must preserve history"
-  expect (replayPrior p (pc 4) (state 0) (some 7) moves == some (state 4,some 7))
-    "narration must retain the prior selection"
-  expect ((replayPrior p (pc 4) (state 0) (some 7) (moves ++ [.choose 0])).map Prod.snd == some (some 0))
-    "the menu after a leaf must update the prior selection"
   expect ((withHistory p {state 0 with syscomEnabled := false} {} [.advance,.interrupt]).isNone)
     "a disabled interrupt inside a leaf must reject the history"
   let forkCode := Code.branch 3 (.narration 3 0 0) (.flat #[⟨1,.dialog ⟨.f,3⟩⟩,
