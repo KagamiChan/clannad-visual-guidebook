@@ -81,13 +81,23 @@ def gain (p : Program) (start : Path) (flag : Nat) : R Path := do
     | .error why => attempts := attempts.push s!"{repr site.cursor}: {why}"
   throw s!"no verified title checkpoint for G{flag} ({String.intercalate ", " attempts.toList})"
 
-def unlockAfterStory (p : Program) : IO Path := do
+private def unlockWith (p : Program) (order : List Nat) : IO Path := do
   let mut seed := ({} : Path)
-  for i in [1,2,13,31,3,4,5,30,6,9,12,15] do
+  for i in order do
     seed ← IO.ofExcept (gain p seed i)
     IO.println s!"Reached title with G{i}, mode {seed.state.regs.read ⟨.g,1007⟩}"
   let (_,entered) ← IO.ofExcept (search p [⟨⟨6800,0⟩,some .advance,none,none,0⟩] seed)
   return entered
+
+/-- The original full-light order: the April 29 wish is taken, so G32 is set
+and the After Story Kouko event branch stays available. -/
+def unlockAfterStory (p : Program) : IO Path :=
+  unlockWith p [1,2,13,31,3,4,5,30,6,9,12,15]
+
+/-- The complementary real input: taking G15 before G2 leaves G32 clear, which
+is the branch that skips the wish and later reaches the other card. -/
+def unlockAfterStoryUnspent (p : Program) : IO Path :=
+  unlockWith p [1,15,2,13,31,3,4,5,30,6,9,12]
 
 def commonEndings (p : Program) : IO (Array Path) := do
   let prompts : List (List (Nat × Nat)) := [

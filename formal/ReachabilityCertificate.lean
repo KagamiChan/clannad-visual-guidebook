@@ -123,7 +123,8 @@ private def writeModules (w : Writer) (check : Bool) : IO Unit := do
     #["def seedBlocks : List (State × List (List (Block program))) := [", ",\n".intercalate w.seeds.toList ++ "]"]))
 
 def main (args : List String) : IO Unit := do
-  let mut w ← IO.ofExcept (emitPath {} "afterStory" (← unlockAfterStory program))
+  let mut w ← IO.ofExcept (emitPath {} "afterStory" (← unlockAfterStoryUnspent program))
+  w ← IO.ofExcept (emitPath w "afterStorySpent" (← unlockAfterStory program))
   let ends ← commonEndings program
   for i in [:ends.size] do
     w ← IO.ofExcept (emitPath w s!"ending{i}" ends[i]!)
