@@ -3409,10 +3409,22 @@
       "source": "direct"
     },
     {
+      "id": "p64_box_8_0-p64_box_10_0",
+      "from": "p64_box_8_0",
+      "to": "p64_box_10_0",
+      "source": "restored"
+    },
+    {
       "id": "p64_box_8_1-p64_box_9_0",
       "from": "p64_box_8_1",
       "to": "p64_box_9_0",
       "source": "direct"
+    },
+    {
+      "id": "p64_box_8_1-p64_box_10_0",
+      "from": "p64_box_8_1",
+      "to": "p64_box_10_0",
+      "source": "restored"
     },
     {
       "id": "p64_box_8_2-p64_box_9_1",
@@ -3473,6 +3485,12 @@
       "from": "p64_box_11_1",
       "to": "p64_box_12_0",
       "source": "direct"
+    },
+    {
+      "id": "p64_box_11_1-p64_box_13_0",
+      "from": "p64_box_11_1",
+      "to": "p64_box_13_0",
+      "source": "restored"
     },
     {
       "id": "p64_box_12_0-p64_box_13_0",
@@ -3701,6 +3719,12 @@
       "from": "p65_box_11_0",
       "to": "p65_box_12_0",
       "source": "direct"
+    },
+    {
+      "id": "p65_box_11_0-p65_box_13_0",
+      "from": "p65_box_11_0",
+      "to": "p65_box_13_0",
+      "source": "restored"
     },
     {
       "id": "p65_box_11_1-p65_box_13_0",
@@ -4134,6 +4158,12 @@
       "from": "p67_box_15_0",
       "to": "p67_box_16_0",
       "source": "direct"
+    },
+    {
+      "id": "p67_box_15_0-p67_box_17_0",
+      "from": "p67_box_15_0",
+      "to": "p67_box_17_0",
+      "source": "restored"
     },
     {
       "id": "p67_box_15_0-p67_box_18_0",
