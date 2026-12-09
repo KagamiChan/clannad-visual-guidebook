@@ -4,6 +4,15 @@ import Clannad.Verify.Graph
 namespace Clannad.Verify
 open Generated Solver Lean
 
+/-- Production and report consumption share one jump id. A target reached by a
+single jump keeps the historical id; equal-target jumps from one node carry
+their position so their separate proofs cannot be exchanged. -/
+def jumpKey (n : Guide.Node) (index : Nat) : String :=
+  let dst := ((n.jumps[index]?).map (·.target.nodeId)).getD ""
+  if (n.jumps.filter (·.target.nodeId == dst)).size > 1 then
+    s!"{n.id} → {dst} #{index}"
+  else s!"{n.id} → {dst}"
+
 /-- Resolve both anchor names and both destinations of an event expansion. -/
 def pairedEntry (c : Catalog) (detail : Guide.Node) (back : Guide.Jump) : R Guide.Node := do
   checkRefSection c back.target
@@ -96,8 +105,8 @@ def jumpFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (ch : 
     (proved : Proved) : Array Finding := Id.run do
   let mut rows := #[]
   for n in ch.nodes do
-    for j in n.jumps do
-      let key := n.id ++ " → " ++ j.target.nodeId
+    for (index,j) in n.jumps.toList.enum do
+      let key := jumpKey n index
       rows := rows.push (resultEvidence "jump" key (do
         if let some hit := proved[("jump",key)]? then return ⟨hit.stop,[hit.trace]⟩
         unless c.goals.contains n.id do throw s!"missing jump source {n.id}"

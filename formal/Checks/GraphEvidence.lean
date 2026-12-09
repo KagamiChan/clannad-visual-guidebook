@@ -101,6 +101,14 @@ private def lightTests : R Unit := do
     let count ← lightOutcome p observed #[ch] ⟨s,moves⟩ 6429 true
     unless count == 13 && !(lightOutcome p observed #[ch] ⟨{},moves⟩ 6429 true).isOk do
       throw "packed light guard, reset or endpoint"
+  -- The path was recorded under a custom name profile. Replaying it from the
+  -- default profile changes the final name mode and must not be accepted.
+  let names := NameMode.custom 0
+  let some renamed := replay p {names := names} (expand moves) | throw "fixture custom light path"
+  for pc in [1,2,4] do
+    let observed := {c with goals := c.goals.insert arm.id #[{cursor := ⟨6429,pc⟩}]}
+    unless (lightOutcome p observed #[ch] ⟨renamed,moves⟩ 6429 true).isOk do
+      throw "light outcome dropped its recorded name profile"
   if (lightOutcome p c #[ch] ⟨s,moves⟩ 6429 true).isOk then throw "missing light guard"
 
 def run : IO Unit := IO.ofExcept do

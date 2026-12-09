@@ -67,6 +67,17 @@ def savedArms (p : Program) (corpus : Corpus) (root : Path) (stop : ArmStop)
     throw "saved corpus is missing a completed arm from the shared checkpoint"
   return arms
 
+/-- A missing strategy inventory becomes explicit gaps. Any real ERROR row is
+kept as-is: it closes the gate so the shared 6428 checkpoint cannot turn an
+unchecked hidden menu into a PASS. -/
+def strategyGate (results : Array Finding) (empty : Bool) : Array Finding × Bool :=
+  let results := if results.isEmpty then
+    #[false,true].map fun i => finding "hiddenOutcome"
+      (s!"6429/light/{!empty && i}/meeting/{i}" ++ (if empty then "/empty" else ""))
+      "EVIDENCE_GAP" "no checked strategy fork with the required inventory" none
+    else results
+  (results,results.all (·.status == "PASS"))
+
 private def savedLightArms (p : Program) (db : Corpus) (root : Path) : R (Array (Path × Option Nat)) := do
   let joinPoint ← atLine p 6429 569
   let arms ← savedArms p db root (.cursors [joinPoint]) none false true
@@ -143,16 +154,12 @@ def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.S
         let f := outcomeFinding p c book arm 6429 (!empty && i == 1) (i == 1) traces.toList
         results := results.push {f with id := f.id ++ (if empty then "/empty" else "")}
       break
-    if results.isEmpty then
-      checkedStrategy := false
-      for i in [false,true] do
-        results := results.push (finding "hiddenOutcome" (s!"6429/light/{!empty && i}/meeting/{i}" ++
-          (if empty then "/empty" else "")) "EVIDENCE_GAP"
-          "no checked strategy fork with the required inventory" none)
-    else if results.all (·.status == "PASS") then
+    let (groupRows,checked) := strategyGate results empty
+    if checked then
       cache := {cache with strategies := cache.strategies.insert empty results}
-    rows := rows ++ results
-    strategyRows := strategyRows ++ results
+    else checkedStrategy := false
+    rows := rows ++ groupRows
+    strategyRows := strategyRows ++ groupRows
   if checkedStrategy && requiresScene 6428 then
     -- The rows already carry the exact witnesses of both inventory groups,
     -- whether cached or checked now. Aggregate them instead of guessing a

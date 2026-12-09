@@ -6,11 +6,15 @@ open Clannad Clannad.Verify
 private def require (value : Bool) (message : String) : IO Unit :=
   unless value do throw (IO.userError message)
 
-/-- Source enumeration used by the writer check, including shadowed scene IDs. -/
+/-- Source enumeration used by the writer check, including shadowed scene IDs.
+A slot with no writer is not uniquely written. -/
 private def scanUnique (p : Program) (slot : Slot) (site : Cursor) : Bool :=
-  p.mode != slot && p.sceneList.all fun sc =>
-    (List.range (ReadFlow.limit sc.stream)).all fun pc => (sc.stream.fetch pc).all fun i =>
-      i.op.destination != some slot || (sc.id == site.scene && pc == site.pc && i.op == .set slot (.lit 1))
+  p.mode != slot &&
+    p.sceneList.any (fun sc => (List.range (ReadFlow.limit sc.stream)).any fun pc =>
+      (sc.stream.fetch pc).any fun i => i.op.destination == some slot) &&
+    p.sceneList.all fun sc =>
+      (List.range (ReadFlow.limit sc.stream)).all fun pc => (sc.stream.fetch pc).all fun i =>
+        i.op.destination != some slot || (sc.id == site.scene && pc == site.pc && i.op == .set slot (.lit 1))
 
 def sourceIndexTests : IO Unit := do
   let p := Generated.program
@@ -43,7 +47,7 @@ def sourceIndexTests : IO Unit := do
   require ((atLine repeated 7 99 matches .error "no instruction at seen7:99") &&
     (atLine repeated 8 99 matches .error "unknown scene 8")) "missing lines and shadowed scenes"
   require (uniqueWrite repeated flag site && !uniqueWrite (make 0) flag site &&
-    uniqueWrite repeated ignored site && !uniqueWrite repeated repeated.mode site) "duplicate writer or clipped leaf"
+    !uniqueWrite repeated ignored site && !uniqueWrite repeated repeated.mode site) "duplicate writer or clipped leaf"
   let twice := {p with sceneTable := [Scene.mk 7 #[] (.flat #[⟨1,.set flag (.lit 1)⟩,⟨2,.set flag (.lit 1)⟩])]}
   require (repeated.sceneTable.sourceIndex.writers[flag]!.sites == #[site,site] &&
     twice.sceneTable.sourceIndex.writers[flag]!.sites == #[site,⟨7,1⟩] && !uniqueWrite twice flag site)

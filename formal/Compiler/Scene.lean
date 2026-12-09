@@ -192,29 +192,39 @@ partial def statement (c : Context) (l : Line) : Result Chunk := do
     if let [b] := m.body.toList then
       if has b "=" && !b.startsWith "if" then
         if let some (.set r (.lit n)) := (assign c.defs b).toOption.join then return one (.set r (.lit n))
-    if m.body.any (fun b => b == "@SET_SYSTEMMENU_OFF" || b == "@SET_SYSTEMMENU_ON") then
-      return (m.body.filterMap fun b =>
-        if b == "@SET_SYSTEMMENU_OFF" then some (l.no, Asm.ins (.syscom false))
-        else if b == "@SET_SYSTEMMENU_ON" then some (l.no, Asm.ins (.syscom true))
-        else none)
-    if m.body.any (fun b => has b.toLower "farcall(" || b.startsWith "G[" ||
-        b.startsWith "＠小物" || b.startsWith "@幻想世界ＥＣ番号=") then
+    if m.body.any (fun b =>
+        let lb := b.toLower
+        has lb "farcall(" || lb.startsWith "@set_systemmenu_" || b.startsWith "G[" ||
+          b.startsWith "＠小物" || b.startsWith "@幻想世界ＥＣ番号=") then
       let args := arguments s
       let mut result := #[]
+      -- Nested expansion drops this macro from the environment, so a cycle
+      -- through another macro cannot recurse back into it.
+      let bodyCtx := { c with defs := { c.defs with macros := c.defs.macros.erase m.name } }
+      let supported := fun (text : String) => statement bodyCtx { l with src := text.trim }
       for b in m.body do
         let b := (m.params.zip args).foldl (fun (v : String) (p,a) => v.replace (before p "(") a) b
-        let parts := b.splitOn "FARCALL("
-        if parts.length > 1 then
-          if let some op ← assign c.defs parts.head!.trim then result := result ++ one op
-          result := result.push (l.no, ← xfer ("FARCALL(" ++ parts[1]!))
-        else if ["$fantasy_world_ec","$fantasy_world_ec_white"].contains b.toLower then
-          result := result.push (l.no,.transfer true 9054 b.toLower)
-        else if let some op ← assign c.defs b then result := result ++ one op
+        let lb := b.toLower
+        if lb == "@set_systemmenu_off" then
+          result := result.push (l.no, Asm.ins (.syscom false))
+        else if lb == "@set_systemmenu_on" then
+          result := result.push (l.no, Asm.ins (.syscom true))
+        else if has lb "farcall(" then
+          let preLen := (before lb "farcall(").length
+          let pre := (b.take preLen).trim
+          unless pre.isEmpty do result := result ++ (← supported pre)
+          let (call, tail) := scanCall ((b.drop preLen).trim)
+          result := result.push (l.no, ← xfer call)
+          let tail := tail.trim
+          unless tail.isEmpty do result := result ++ (← supported tail)
+        else if ["$fantasy_world_ec","$fantasy_world_ec_white"].contains lb then
+          result := result.push (l.no,.transfer true 9054 lb)
+        else result := result ++ (← supported b)
       return result
   -- A presentation command may prefix a message or a second control macro.
   if has low "@mes(" then
-    let pre := before s "@mes("
-    return (← again pre) ++ (← again (s.drop pre.length))
+    let preLen := (before low "@mes(").length
+    return (← again (s.take preLen)) ++ (← again (s.drop preLen))
   if s.startsWith "@" then
     let mut depth := 0
     for (i,ch) in s.toList.enum do
@@ -241,9 +251,10 @@ def predicate (c : Context) (s : String) : Result Expr :=
   if s.startsWith "@@IF" then pure (.read ⟨.address,addressed s⟩)
   else expr c.defs (inside s)
 
-partial def lower (c : Context) (nodes : List Node) : Result Chunk := do
+partial def lowerFrom (c : Context) (nextBlock : Nat) (nodes : List Node) : Result (Chunk × Nat) := do
   let mut rest := nodes
   let mut out := #[]
+  let mut nextBlock := nextBlock
   while !rest.isEmpty do
     let node := rest.head!
     rest := rest.tail!
@@ -261,16 +272,24 @@ partial def lower (c : Context) (nodes : List Node) : Result Chunk := do
     | .block l body =>
       let low := l.src.toLower
       if low.startsWith "if(" || low.startsWith "@@if(" || low.startsWith "if " then
-        let mut arms := #[(l, ← lower c body.toList)]
+        -- Every if chain owns a globally fresh id. Line numbers collide when
+        -- several arms share a physical line or when an if is nested in one.
+        let blockId := nextBlock
+        nextBlock := nextBlock + 1
+        let (first, afterFirst) ← lowerFrom c nextBlock body.toList
+        nextBlock := afterFirst
+        let mut arms := #[(l, first)]
         while true do
           let .block e b :: tail := rest | break
           unless e.src.toLower.startsWith "else" do break
-          arms := arms.push (e, ← lower c b.toList)
+          let (code, afterArm) ← lowerFrom c nextBlock b.toList
+          nextBlock := afterArm
+          arms := arms.push (e, code)
           rest := tail
         if arms.all (·.2.isEmpty) then continue
-        let endLabel := s!"end{l.no}"
-        for (head,code) in arms do
-          let nextLabel := s!"next{head.no}"
+        let endLabel := s!"end{blockId}"
+        for (idx,(head,code)) in arms.toList.enum do
+          let nextLabel := s!"next{blockId}_{idx}"
           if head.src.toLower != "else" then
             let cond ← (predicate c head.src).mapError (fun e => s!"{head.no}: {e}")
             out := out.push (head.no,.branch cond nextLabel)
@@ -278,12 +297,13 @@ partial def lower (c : Context) (nodes : List Node) : Result Chunk := do
           let stops := match code.back? with
             | some (_, .ins .ret) | some (_, .ins .returnmenu) | some (_, .transfer false ..) => true
             | _ => false
-          if head.no != arms.back!.1.no && !stops then
+          if idx + 1 < arms.size && !stops then
             out := out.push (head.no,.transfer false c.scene endLabel)
           out := out.push (head.no,.mark nextLabel)
         out := out.push (l.no,.mark endLabel)
       else
-        let code ← lower c body.toList
+        let (code, afterBlock) ← lowerFrom c nextBlock body.toList
+        nextBlock := afterBlock
         if low.startsWith "command" then
           let sym := (before (pieces low)[1]! "(")
           out := out.push (l.no,.mark sym) ++ code
@@ -291,6 +311,9 @@ partial def lower (c : Context) (nodes : List Node) : Result Chunk := do
           unless ["while","switch","for"].contains (commandName low) do
             throw s!"{l.no}: unsupported block {l.src}"
           unless code.isEmpty do throw s!"{l.no}: live control in {l.src}"
-  return out
+  return (out,nextBlock)
+
+def lower (c : Context) (nodes : List Node) : Result Chunk := do
+  return (← lowerFrom c 0 nodes).1
 
 end Compiler

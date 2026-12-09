@@ -1,0 +1,144 @@
+import Compiler.Program
+import Clannad.Semantics
+
+namespace Checks.Compiler
+open _root_.Compiler _root_.Clannad
+
+private def expect (ok : Bool) (message : String) : IO Unit :=
+  unless ok do throw (IO.userError message)
+
+private def context (defs : Defs := {}) : Context := ⟨defs,1,#[],"",{}⟩
+
+private def lowerSource (defs : Defs) (src : String) : Except String Chunk := do
+  let rows : Array Line := #[⟨1,src⟩]
+  lower (context defs) (← tree rows).toList
+
+/-- Every branch/transfer names a defined mark and no mark is repeated. -/
+private def labelProblems (chunk : Chunk) : Array String := Id.run do
+  let mut marks : Std.HashSet String := {}
+  let mut problems := #[]
+  for (_,a) in chunk do
+    if let .mark tag := a then
+      if marks.contains tag then problems := problems.push s!"duplicate {tag}"
+      marks := marks.insert tag
+  for (_,a) in chunk do
+    let target? : Option String := match a with
+      | .branch _ tag | .transfer _ _ tag => some tag
+      | _ => none
+    if let some tag := target? then
+      unless marks.contains tag do problems := problems.push s!"missing {tag}"
+  return problems
+
+private def isSet (chunk : Chunk) (slot : Slot) (value : Int) : Bool :=
+  chunk.any fun (_,a) => match a with
+    | .ins (.set s (.lit n)) => s == slot && n == value
+    | _ => false
+
+private def isSyscom (chunk : Chunk) (on : Bool) : Bool :=
+  chunk.any fun (_,a) => match a with
+    | .ins (.syscom b) => b == on
+    | _ => false
+
+private def calls (chunk : Chunk) (scene : Nat) (tag : String) : Bool :=
+  chunk.any fun (_,a) => match a with
+    | .transfer true id label => id == scene && label == tag
+    | _ => false
+
+private def narrates (chunk : Chunk) (serial : Nat) : Bool :=
+  chunk.any fun (_,a) => match a with
+    | .ins (.nar (some n)) => n == serial
+    | _ => false
+
+private def ifLabelsTest : IO Unit := do
+  let sameLine ← IO.ofExcept (lowerSource {} "if(G[0]){G[1]=1}else{G[1]=2} G[3]=9")
+  expect ((labelProblems sameLine).isEmpty) "same-line if/else reused a label"
+  let scenes ← IO.ofExcept (link #[⟨1,sameLine⟩])
+  expect (scenes.size == 1) "same-line if/else did not link"
+  let p := Program.mk scenes.toList #[⟨0,1,.lit 1⟩] ⟨.g,9⟩ #[] #[]
+  -- Run through the shared continuation after the if so a missing jump to the
+  -- end label would fall into the else arm and change G1.
+  let run : Nat → Option State := fun value => Id.run do
+    let mut s : State := {regs := [(⟨.g,0⟩,value)]}
+    let some entered := transition p s (.enter 0) | return none
+    s := entered
+    for _ in [:8] do
+      if s.regs.read ⟨.g,3⟩ == 9 then break
+      let some next := transition p s .advance | return none
+      s := next
+    return some s
+  expect ((run 1).map (fun (s : State) => (s.regs.read ⟨.g,1⟩,s.regs.read ⟨.g,3⟩)) == some (1,9))
+    "taken then-arm fell into the else arm before the shared continuation"
+  expect ((run 0).map (fun (s : State) => (s.regs.read ⟨.g,1⟩,s.regs.read ⟨.g,3⟩)) == some (2,9))
+    "false condition missed the else arm before the shared continuation"
+  let nested ← IO.ofExcept
+    (lowerSource {} "if(G[0]){if(G[1]){G[2]=1}else{G[2]=2}}else{G[2]=3}")
+  expect ((labelProblems nested).isEmpty) "nested if on one line reused a label"
+  discard <| IO.ofExcept (link #[⟨1,nested⟩])
+  let siblings ← IO.ofExcept (lowerSource {} "if(G[0]){G[1]=1} if(G[2]){G[3]=2}")
+  expect ((labelProblems siblings).isEmpty) "two sibling if blocks on one line reused a label"
+  discard <| IO.ofExcept (link #[⟨1,siblings⟩])
+
+private def commentTest : IO Unit := do
+  let quoted ← IO.ofExcept do
+    let (code,block) := uncomment "@mes(\"a//b;c\")" false
+    unless !block do throw "string content opened a block comment"
+    return code
+  expect (quoted == "@mes(\"a//b;c\")")
+    "a line comment or semicolon inside a string was treated as syntax"
+  let (markers,openBlock) := uncomment "@mes(\"/* keep */\")" false
+  expect (markers == "@mes(\"/* keep */\")" && !openBlock)
+    "block comment markers inside a string were treated as syntax"
+  let (blockLine,stillOpen) := uncomment "/* a // b */ code" false
+  expect (blockLine == " code" && !stillOpen)
+    "a line comment inside a block comment swallowed the code after it"
+  let (openLine,openBlock) := uncomment "prefix /* trailing" false
+  expect (openLine == "prefix " && openBlock) "an open block comment was lost"
+  let (closed,stillOpen) := uncomment "after */ suffix // gone" true
+  expect (closed == " suffix " && !stillOpen) "closing a block comment lost the rest of the line"
+  let (semi,_) := uncomment "code ; comment" false
+  expect (semi == "code ") "semicolon did not start a line comment"
+
+private def mesTest : IO Unit := do
+  -- The prefixed message marker is matched case-insensitively. Computing the
+  -- prefix length from the lowered text prevents a mixed-case infinite loop.
+  let chunk ← IO.ofExcept (statement (context {}) ⟨1,"@カレンダー@MES(123,\"x\")"⟩)
+  expect (narrates chunk 123) "prefixed mixed-case @MES( did not emit narration"
+  expect (isSyscom chunk false && isSyscom chunk true) "the presentation prefix was dropped"
+  let plain ← IO.ofExcept (statement (context {}) ⟨1,"@MES(77,\"x\")"⟩)
+  expect (narrates plain 77) "a plain mixed-case @MES( stopped narrating"
+
+private def macroTest : IO Unit := do
+  let macroWith (body : Array String) : Defs :=
+    { macros := ({} : Std.HashMap String Macro).insert "testmacro" ⟨"testmacro",[],body⟩ }
+  let merged ← IO.ofExcept (statement (context (macroWith #["@SET_SYSTEMMENU_OFF","G[1]=1",
+    "farcall(seen9054,0)","@MES(123,\"x\")"])) ⟨1,"TESTMACRO()"⟩)
+  expect (isSyscom merged false) "macro system-menu write was dropped"
+  expect (isSet merged ⟨.g,1⟩ 1) "macro instruction after the system-menu write was dropped"
+  expect (calls merged 9054 (labelZ 0)) "macro farcall was dropped"
+  expect (narrates merged 123) "macro message after the farcall was dropped"
+  let order := merged.toList.filterMap fun (_,a) => match a with
+    | .ins (.syscom false) => some 0
+    | .ins (.set ⟨.g,1⟩ (.lit 1)) => some 1
+    | .transfer true 9054 _ => some 2
+    | .ins (.nar (some 123)) => some 3
+    | _ => none
+  expect (order == [0,1,2,3]) "macro body instructions were reordered"
+  let inline ← IO.ofExcept
+    (statement (context (macroWith #["G[1]=1 FARCALL(seen9054,0) @MES(9,\"x\")"])) ⟨1,"TESTMACRO()"⟩)
+  expect (isSet inline ⟨.g,1⟩ 1 && calls inline 9054 (labelZ 0) && narrates inline 9)
+    "an inline farcall dropped its prefix or tail instruction"
+  let lowerCall ← IO.ofExcept
+    (statement (context (macroWith #["farcall(seen9054,0)"])) ⟨1,"TESTMACRO()"⟩)
+  expect (calls lowerCall 9054 (labelZ 0)) "lowercase macro farcall was dropped"
+  let upperCall ← IO.ofExcept
+    (statement (context (macroWith #["FARCALL(seen9054,1)"])) ⟨1,"TESTMACRO()"⟩)
+  expect (calls upperCall 9054 (labelZ 1)) "uppercase macro farcall was dropped"
+
+def run : IO Unit := do
+  ifLabelsTest
+  commentTest
+  mesTest
+  macroTest
+  IO.println "Checked compiler if/else labels, comment scanning, mixed-case @MES and merged macro bodies."
+
+end Checks.Compiler

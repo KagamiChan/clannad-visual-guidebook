@@ -66,17 +66,24 @@ private theorem runInputs_span (cur : s.cursor = some pos) (enough : steps ≤ f
     simp only [beq_eq_false_iff_ne.mpr ne,Bool.false_eq_true,↓reduceIte,input,PackedReplay.advance p s room]
 
 private def runInputsPacked (p : Program) (tape : InputTape) (site : Cursor)
-    (fuel : Nat) (counts : VisitCounts) (s : State) : Option State := do
-  let n+1 := fuel | none
-  let pos ← s.cursor
-  if pos == site then return s
-  let steps := min (n+1) (PackedReplay.before pos site (p.narrationRoom pos))
-  if 0 < steps then
-    -- Re-enter the fuel check even when the jump lands exactly on the site.
-    runInputsPacked p tape site (n+1-steps) counts (s.afterNarrations pos steps)
-  else
-    let (a,next) ← inputAt p tape counts pos
-    runInputsPacked p tape site n next (← transition p s a)
+    (fuel : Nat) (counts : VisitCounts) (s : State) : Option State :=
+  match fuel with
+  | 0 => none
+  | n+1 =>
+    match s.cursor with
+    | none => none
+    | some pos =>
+      if pos == site then some s else
+        let steps := min (n+1) (PackedReplay.before pos site (p.narrationRoom pos))
+        if 0 < steps then
+          runInputsPacked p tape site (n+1-steps) counts (s.afterNarrations pos steps)
+        else
+          match inputAt p tape counts pos with
+          | none => none
+          | some (a,next) =>
+            match transition p s a with
+            | none => none
+            | some t => runInputsPacked p tape site n next t
 termination_by fuel
 decreasing_by all_goals omega
 

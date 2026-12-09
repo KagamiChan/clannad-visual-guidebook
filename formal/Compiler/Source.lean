@@ -20,16 +20,42 @@ def after (s sep : String) : String := sep.intercalate (s.splitOn sep).tail!
 def inside (s : String) := ((after s "(").dropRight 1).trim
 def compact (s : String) := String.mk (s.toList.filter (!·.isWhitespace))
 
-/-- Consume line and block comments in lexical order, preserving physical lines. -/
-partial def uncomment (s : String) (block : Bool) : String × Bool := Id.run do
-  if block then
-    if has s "*/" then return uncomment (after s "*/") false
-    return ("", true)
-  let s := before (before s "//") ";"
-  if has s "/*" then
-    let (tail, b) := uncomment (after s "/*") true
-    return (before s "/*" ++ tail, b)
-  return (s, false)
+/-- Consume line and block comments in one lexical pass. Comment markers inside
+a quoted string are source text, not syntax. -/
+def uncomment (s : String) (block : Bool) : String × Bool := Id.run do
+  let cs := s.toList.toArray
+  let mut out : List Char := []
+  let mut i := 0
+  let mut block := block
+  let mut quoted := false
+  while i < cs.size do
+    let c := cs[i]!
+    if block then
+      if c == '*' && cs[i+1]? == some '/' then
+        block := false
+        i := i + 2
+      else i := i + 1
+    else if quoted then
+      out := c :: out
+      if c == '\\' && i+1 < cs.size then
+        out := cs[i+1]! :: out
+        i := i + 2
+      else
+        if c == '"' then quoted := false
+        i := i + 1
+    else if c == '"' then
+      quoted := true
+      out := c :: out
+      i := i + 1
+    else if c == '/' && cs[i+1]? == some '*' then
+      block := true
+      i := i + 2
+    else if c == '/' && cs[i+1]? == some '/' then break
+    else if c == ';' then break
+    else
+      out := c :: out
+      i := i + 1
+  return (String.mk out.reverse,block)
 
 def source (file : System.FilePath) : IO (Array Line) := do
   let mut rows := #[]

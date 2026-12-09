@@ -48,42 +48,59 @@ def Arm.afterNarrations (arm : Arm) (pos : Cursor) (count : Nat) (endingMarker :
       (fun xs i => {pos with pc := first+i} :: xs) tail
   return {arm with path := arm.path.afterNarrations pos count,suffix}
 
+/-- Push every child arm for one instruction, in the original order. -/
+private def armChildren (p : Program) (endingMarker : Option Cursor) (pos : Cursor) (arm : Arm) :
+    List Action → List Arm → R (List Arm)
+  | [], pending => .ok pending
+  | a :: rest, pending =>
+    match arm.path.step p a with
+    | none => .error "illegal branch during hidden menu traversal"
+    | some path =>
+      let history := match a with | .choose i => (pos,i)::arm.decisions | _ => arm.decisions
+      let trace := if some pos == endingMarker then some [pos] else arm.suffix.map (pos :: ·)
+      armChildren p endingMarker pos arm rest (⟨path,history,trace,none⟩ :: pending)
+
+/-- Explicit tail-recursive worklist for `walkArms`. Every branch ends in a
+direct recursive call, so the generated loop does not grow the native stack. -/
+private partial def walkArmsLoop (p : Program) (stop : ArmStop) (endingMarker : Option Cursor)
+    (pending : List Arm) (done : Array Arm) (steps : Nat) : R (Array Arm) :=
+  match pending with
+  | [] => if done.isEmpty then .error "no terminating branch" else .ok done
+  | arm :: rest =>
+    let s := arm.path.state
+    if stop.matches s then
+      if checkWitness p ⟨{names := s.names},expand arm.path.moves,s⟩ then
+        walkArmsLoop p stop endingMarker rest (done.push arm) steps
+      else .error "unreplayable hidden branch"
+    else
+      match s.cursor with
+      | none => .error "unexpected title before the downstream observation"
+      | some pos =>
+        let count := stop.room pos (p.narrationRoom pos)
+        if count > 0 then
+          let steps := steps+count
+          if steps > 500000 then .error "unfinished branch before the downstream observation"
+          else walkArmsLoop p stop endingMarker (arm.afterNarrations pos count endingMarker :: rest) done steps
+        else
+          match p.fetch pos with
+          | none => .error "unexpected EOF in a hidden branch"
+          | some ins =>
+            let actions := match ins.op with
+              | .menu _ options => (List.range options.size).map Action.choose
+              | .dialog _ | .skillInput _ => [.answer true,.answer false]
+              | _ => [.advance]
+            match armChildren p endingMarker pos arm actions rest with
+            | .error e => .error e
+            | .ok nextPending =>
+              let steps := steps+1
+              if steps > 500000 then .error "unfinished branch before the downstream observation"
+              else walkArmsLoop p stop endingMarker nextPending done steps
+
 /-- Enumerate every story input until the next declared observation. A cap only
 signals a missing termination argument. An unfinished branch is never counted. -/
 def walkArms (p : Program) (start : Path) (stop : ArmStop)
-    (endingMarker : Option Cursor := none) : R (Array Arm) := do
-  let mut pending : List Arm := [⟨start,[],none,none⟩]
-  let mut done := #[]
-  let mut steps := 0
-  while !pending.isEmpty do
-    let arm := pending.head!
-    pending := pending.tail!
-    let s := arm.path.state
-    if stop.matches s then
-      unless checkWitness p ⟨{names := s.names},expand arm.path.moves,s⟩ do throw "unreplayable hidden branch"
-      done := done.push arm
-      continue
-    let some pos := s.cursor | throw "unexpected title before the downstream observation"
-    let count := stop.room pos (p.narrationRoom pos)
-    if count > 0 then
-      steps := steps+count
-      if steps > 500000 then throw "unfinished branch before the downstream observation"
-      pending := arm.afterNarrations pos count endingMarker :: pending
-      continue
-    let some ins := p.fetch pos | throw "unexpected EOF in a hidden branch"
-    let actions := match ins.op with
-      | .menu _ options => (List.range options.size).map Action.choose
-      | .dialog _ | .skillInput _ => [.answer true,.answer false]
-      | _ => [.advance]
-    for a in actions do
-      let some path := arm.path.step p a | throw "illegal branch during hidden menu traversal"
-      let history := match a with | .choose i => (pos,i)::arm.decisions | _ => arm.decisions
-      let trace := if some pos == endingMarker then some [pos] else arm.suffix.map (pos :: ·)
-      pending := ⟨path,history,trace,none⟩ :: pending
-    steps := steps+1
-    if steps > 500000 then throw "unfinished branch before the downstream observation"
-  if done.isEmpty then throw "no terminating branch"
-  return done
+    (endingMarker : Option Cursor := none) : R (Array Arm) :=
+  walkArmsLoop p stop endingMarker [⟨start,[],none,none⟩] #[] 0
 
 abbrev ArmReplay := Path → ArmStop → Option Cursor → R (Array Arm)
 
