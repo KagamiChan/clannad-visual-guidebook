@@ -91,6 +91,18 @@ def persistentTest : IO Unit := do
       !(mapping (programFor (code.set! 2 ⟨3,.nar none⟩)) award).isOk &&
       !(mapping (programFor (code.set! 3 ⟨4,.set lights (.lit 0)⟩)) award).isOk do
     throw (IO.userError "first-clear award accepted a wrong register, card, interval or repeat")
+  -- A same-step (span 1) binding must also be recoverable from the checked site
+  -- pool when the mapped-write index points at a different card.
+  let some debit := claims.find? (·.key == "0001:4/G0") |
+    throw (IO.userError "missing span-1 debit fixture")
+  unless debit.bindings.any (·.span == 1) do
+    throw (IO.userError "fixture lost its span-1 binding")
+  let some (_,debitHit) := db.mappedWrites[debit.change.cursor]? |
+    throw (IO.userError "missing mapped debit write")
+  let otherMapped : Corpus :=
+    {db with mappedWrites := db.mappedWrites.insert debit.change.cursor ("other-card",debitHit)}
+  unless (persistentEvidence p c otherMapped debit).isOk do
+    throw (IO.userError "a span-1 binding was skipped when the mapped card disagreed")
   -- A forward jump can shorten the award. A later alternate site for the same
   -- card must not complete a certificate for the earlier increment.
   let shorter := programFor #[⟨1,.test guardExpr 5⟩,⟨2,.set flag (.lit 1)⟩,

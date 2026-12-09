@@ -111,6 +111,8 @@ def historyReplayTests : IO Unit := do
   let skipCert ← makeCert (play 1 ++ [.enter 2,.advance])
   expect (choiceProof p options chosen {opposite with cursor := pc 3} skipCert true)
     "entering from the title clears the current-run fork"
+  expect (!(choiceProof p #[] chosen localGuard localCert true))
+    "a skipped menu without an option identity passed"
   let start := ({} : Path)
   let some arm := (start.step p (.enter 0)).bind (·.step p (.choose 1)) | throw (IO.userError "unreachable arm")
   let arms ← IO.ofExcept (walkArms p arm (.cursors [pc 6]) (some (pc 2)))

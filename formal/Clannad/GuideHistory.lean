@@ -63,7 +63,7 @@ private def checkChoiceHistory (p : Program) (choices : Array Observation) (chos
   unless current.branch.isSome && validProfile p names && Epoch.sameRun.permits [a] do return false
   let some (s,mem,fork) := readHistory menu | return false
   unless current.matches s a && transition p s a == some target && allowsHistory excluded mem do return false
-  if skipped then return (lastVisit choices mem.current).isNone
+  if skipped then return !choices.isEmpty && (lastVisit choices mem.current).isNone
   let some (prior,i) := lastVisit choices mem.current | return false
   let some (origin,arm) := fork.origin | return false
   unless chosen.matches prior (.choose i) && arm == index && origin.state == prior do return false
@@ -166,7 +166,7 @@ def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List
   coords.mapM fun (sc,line) => do return ⟨← atLine p sc line,none,none,none,0⟩
 
 def uniqueWrite (p : Program) (k : Slot) (site : Cursor) :=
-  p.mode != k && (p.sceneTable.sourceIndex.writers[k]?).all (·.uniqueSetOne == some site)
+  p.mode != k && (p.sceneTable.sourceIndex.writers[k]?.bind (·.uniqueSetOne)) == some site
 
 def sensitiveGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) : Option Observation := do
   let lo := ReadFlow.specialize slot 0 e

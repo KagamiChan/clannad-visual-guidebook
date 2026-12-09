@@ -60,6 +60,27 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
       {f with message := f.message ++ " (mapped target, sliced search reached its state budget)"}
     else f⟩
 
+/-- Take the sidecar lock so concurrent readers exclude an in-place writer.
+The handle must stay live for the whole critical section and is unlocked
+explicitly on both paths. -/
+def withCorpusLock (file : System.FilePath) (exclusive : Bool) (act : IO α) : IO α :=
+  IO.FS.withFile (file.toString ++ ".lock") .append fun lock => do
+    lock.lock (exclusive := exclusive)
+    try act finally lock.unlock
+
+/-- A restricted update still needs the checked seeds when its corpus is empty,
+but it deliberately skips the whole-book input exploration. Only a global run
+ever calls the expander. -/
+def primeCorpus (p : Program) (graph : Graph) (idx : Tags) (opts : VerifyOptions) (saved : Corpus)
+    (seed : IO Corpus := seedCorpus p idx)
+    (expand : Corpus → IO Corpus := inputCorpus p idx graph) : IO Corpus := do
+  let global := opts.only.isNone && opts.sectionId.isNone
+  if saved.traces.isEmpty then
+    let start ← seed
+    if global then expand start else pure start
+  else if global && opts.needsInputCorpus saved then expand saved
+  else pure saved
+
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts : VerifyOptions) : IO Report := do
   let p := program
   let chapters := book.filter fun ch => opts.sectionId.all (· == ch.sectionId)
@@ -79,18 +100,13 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   let check := fun d cache => checkDomains p graph c book chapters pages menus claims idx d opts cache
   match opts.mode with
   | .read file =>
-    let db ← Corpus.read p idx file
+    let db ← withCorpusLock file false (Corpus.read p idx file)
     check ⟨db,← replayProofs p tasks db,{}⟩ {}
   | .update file =>
     if let some dir := file.parent then IO.FS.createDirAll dir
-    IO.FS.withFile (file.toString ++ ".lock") .append fun lock => do
-      lock.lock
+    withCorpusLock file true do
       let saved ← if ← file.pathExists then Corpus.read p idx file else pure {}
-      let global := opts.only.isNone && opts.sectionId.isNone
-      let db ← if global && opts.needsInputCorpus saved then do
-        let start ← if saved.traces.isEmpty then seedCorpus p idx else pure saved
-        inputCorpus p idx graph start
-        else pure saved
+      let db ← primeCorpus p graph idx opts saved
       let lights := opts.includes .persistent && opts.sectionId.all (· == "nagisa/51")
       let expand := fun (db : Corpus) (cache : Downstream) => do
         unless opts.includes .menus || lights do return (db,cache)
@@ -105,6 +121,7 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
         for (key,hit) in (← replayProofs p unresolved db) do
           proved := proved.insert key hit
       let report ← check {d with db,proved} cache
+      let global := opts.only.isNone && opts.sectionId.isNone
       let tapes := compactTapes db report.results (if global then 0 else saved.traces.size)
       writeTapes tapes file
       return report

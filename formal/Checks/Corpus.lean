@@ -235,4 +235,115 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
       throw (IO.userError "verifyBook --corpus replay did not reproduce the missingSuccessor finding")
     checkTitleBadgeSuccessor p book pages
 
+/-- Batch 3 regressions: report gates, jump ids, unique writer identity, the
+simulated shared/exclusive corpus lock and restricted cold starts. -/
+def checkBatchThreeCorrectness : IO Unit := do
+  -- 1. A hidden strategy group with an ERROR row must not open the menu gate.
+  let pass := finding "hiddenOutcome" "strategy/pass" "PASS" "" (some 1)
+  let err := finding "hiddenOutcome" "strategy/error" "ERROR" "unchecked arm" none
+  let (emptyRows,emptyOk) := strategyGate #[] true
+  unless emptyRows.size == 2 && emptyRows.all (·.status == "EVIDENCE_GAP") && !emptyOk do
+    throw (IO.userError "a missing strategy inventory did not become two explicit gaps")
+  let (errorRows,errorOk) := strategyGate #[pass,err] true
+  unless errorRows.size == 2 && errorRows.any (·.status == "ERROR") &&
+      !errorRows.any (·.status == "EVIDENCE_GAP") && !errorOk do
+    throw (IO.userError "an ERROR strategy row was replaced or still opened the hidden-menu gate")
+  let (checkedRows,checkedOk) := strategyGate #[pass] true
+  unless checkedRows.size == 1 && checkedOk do
+    throw (IO.userError "a fully checked strategy inventory closed its gate")
+  -- 2. Equal-target jumps keep separate ids; unique targets keep the old id.
+  let jp := Program.mk [Scene.mk 1 #[] (.flat #[⟨1,.set ⟨.g,1⟩ (.lit 1)⟩,⟨2,.returnmenu⟩])]
+    #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let dst : Guide.Node := { (default : Guide.Node) with id := "dst",kind := "option",page := 1,anchors := #["anc"],scriptPoints := some #[{scene := "seen1.ss",line := 2}]}
+  let jump : Guide.Jump := {kind := "gotolink",target := ⟨"test","dst"⟩,toAnchor := some "anc",toPage := some 1}
+  let src : Guide.Node := { (default : Guide.Node) with id := "src",kind := "option",page := 1,scriptPoints := some #[{scene := "seen1.ss",line := 1}],jumps := #[jump,jump]}
+  let ch : Guide.Section := { (default : Guide.Section) with sectionId := "test",route := "test",nodes := #[src,dst]}
+  let c ← IO.ofExcept (catalog jp #[ch] #[])
+  let tasks := workItems jp #[ch] c #[] #[] {only := some .jumps}
+  let produced := (tasks.filter (·.key.1 == "jump")).map (·.key.2)
+  unless produced.size == 2 && produced.toList.eraseDups.length == 2 &&
+      produced == #[jumpKey src 0,jumpKey src 1] do
+    throw (IO.userError "equal-target jumps shared a production id")
+  let consumed := (jumpFindings jp c #[ch] ch ({} : Corpus)
+    ({ (("jump",jumpKey src 0), ({ start := 0, stop := 1, trace := 0 } : Hit)) } : Proved)).filter (·.kind == "jump")
+  unless consumed.map (·.id) == produced do
+    throw (IO.userError "jump production and report consumption disagree")
+  let first := consumed.find? (·.id == jumpKey src 0)
+  let second := consumed.find? (·.id == jumpKey src 1)
+  unless first.any (·.status == "PASS") && !second.any (·.status == "PASS") do
+    throw (IO.userError "a proof for one equal-target jump qualified the other")
+  let unique := {src with jumps := #[jump]}
+  unless jumpKey src 0 != jumpKey src 1 && jumpKey unique 0 == "src → dst" do
+    throw (IO.userError "a unique jump lost its historical id")
+  -- 3. A slot with no indexed writer is not uniquely written.
+  let writer := Scene.mk 1 #[] (.flat #[⟨1,.set ⟨.f,3⟩ (.lit 1)⟩,⟨2,.set ⟨.g,0⟩ (.lit 1)⟩,
+    ⟨3,.returnmenu⟩])
+  let wp := Program.mk [writer] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  unless uniqueWrite wp ⟨.f,3⟩ ⟨1,0⟩ && !uniqueWrite wp ⟨.f,4⟩ ⟨1,0⟩ &&
+      !uniqueWrite wp ⟨.g,0⟩ ⟨1,1⟩ do
+    throw (IO.userError "uniqueWrite accepted a missing writer or the title mode")
+  let twice := Scene.mk 1 #[] (.flat #[⟨1,.set ⟨.f,5⟩ (.lit 1)⟩,⟨2,.set ⟨.f,5⟩ (.lit 1)⟩])
+  let wp2 := Program.mk [twice] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  unless !uniqueWrite wp2 ⟨.f,5⟩ ⟨1,0⟩ && !uniqueWrite wp2 ⟨.f,5⟩ ⟨1,1⟩ do
+    throw (IO.userError "uniqueWrite accepted a second writer")
+  -- 4. Cross-process probing observes the real Windows lock: a reader excludes
+  -- a writer while admitting another reader, and an update excludes both.
+  IO.FS.withTempDir fun dir => do
+    let file := dir / "corpus.json"
+    let exe ← IO.appPath
+    let probe := fun () => do
+      let out ← IO.Process.output { cmd := exe.toString, args := #["--lock-probe",file.toString] }
+      unless out.exitCode == 0 do
+        throw (IO.userError s!"lock probe failed: {out.stderr}")
+      return out.stdout.trim.splitOn " "
+    let free ← probe ()
+    unless free == ["true","true"] do
+      throw (IO.userError "an uncontended lock probe was refused")
+    withCorpusLock file false do
+      let held ← probe ()
+      unless held == ["true","false"] do
+        throw (IO.userError "reader lock did not exclude a writer or admit another reader")
+    withCorpusLock file true do
+      let held ← probe ()
+      unless held == ["false","false"] do
+        throw (IO.userError "update lock did not exclude readers")
+  -- 5. A restricted update with an empty corpus seeds without whole-book input.
+  let sc := Scene.mk 1 #[] (.flat #[⟨1,.set ⟨.g,1⟩ (.lit 1)⟩,⟨2,.returnmenu⟩])
+  let cp := Program.mk [sc] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let graph := Solver.buildGraph cp #[]
+  let idx : Tags := {}
+  let seedTape : Trace := ⟨.steamDefault,#[(.enter 0,1),(.advance,1)]⟩
+  let savedTape : Trace := ⟨.steamDefault,#[(.enter 0,1)]⟩
+  let seedValue : Corpus := {traces := #[seedTape]}
+  let saved : Corpus := {traces := #[savedTape]}
+  let seedCalls ← IO.mkRef 0
+  let expandCalls ← IO.mkRef 0
+  let seed := do seedCalls.modify (·+1); pure seedValue
+  let expand := fun (c : Corpus) => do expandCalls.modify (·+1); pure c
+  let reset := do seedCalls.set 0; expandCalls.set 0
+  let run := fun (opts : VerifyOptions) (start : Corpus) =>
+    primeCorpus cp graph idx opts start (seed := seed) (expand := expand)
+  let restricted : VerifyOptions := {sectionId := some "test",only := some .graph}
+  let restrictedEmpty ← run restricted {}
+  unless (← seedCalls.get) == 1 && (← expandCalls.get) == 0 && restrictedEmpty.traces == #[seedTape] do
+    throw (IO.userError "a restricted empty corpus skipped its seeds or ran whole-book input")
+  reset
+  let restrictedSaved ← run restricted saved
+  unless (← seedCalls.get) == 0 && (← expandCalls.get) == 0 && restrictedSaved.traces == saved.traces do
+    throw (IO.userError "a restricted update re-seeded or re-explored a saved corpus")
+  reset
+  let globalEmpty ← run ({} : VerifyOptions) {}
+  unless (← seedCalls.get) == 1 && (← expandCalls.get) == 1 && globalEmpty.traces == #[seedTape] do
+    throw (IO.userError "a global empty corpus did not seed and explore once")
+  reset
+  let rescan : VerifyOptions := {rescan := true}
+  let globalRescan ← run rescan saved
+  unless (← seedCalls.get) == 0 && (← expandCalls.get) == 1 && globalRescan.traces == saved.traces do
+    throw (IO.userError "a global rescan did not explore the saved corpus once")
+  reset
+  let globalReuse ← run ({} : VerifyOptions) saved
+  unless (← seedCalls.get) == 0 && (← expandCalls.get) == 0 && globalReuse.traces == saved.traces do
+    throw (IO.userError "an existing global corpus was re-explored without --rescan")
+  IO.println "Checked Batch 3 gates, jump ids, writer identity, corpus locks and restricted cold starts."
+
 end Clannad.Checks

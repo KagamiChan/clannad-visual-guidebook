@@ -131,12 +131,12 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       let covered := fun db => (hits db).any (checkedTraceEnding p c ch e idx db)
       work := work.push ⟨("edge",ch.sectionId ++ "/" ++ e.id),plans,covered,check,false,histories,some hits,localHistory⟩
     for n in ch.nodes do
-      for j in n.jumps do
+      for (index,j) in n.jumps.toList.enum do
         unless scope.includes .jumps do break
         let dst := j.target.nodeId
         if !(checkRefSection c j.target).isOk || !(c.nodes[dst]?).any (fun d =>
           j.toAnchor.all d.anchors.contains && j.toPage.all (· == d.page)) then continue
-        let key := ("jump",n.id ++ " → " ++ dst)
+        let key := ("jump",jumpKey n index)
         let covered := fun db => (jumpClaim p c book db ch n j).isOk
         if (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isSome then
           let .ok badge := pairedEntry c n j | continue
@@ -735,6 +735,7 @@ private def expandRuns (p : Program) (idx : Tags) (graph : Graph)
       IO.println s!"Input exploration: {head}/{queue.size} profiles"
       (← IO.getStdout).flush
   IO.println s!"Input exploration: {head} profiles, {db.traces.size} checked replays."
+  (← IO.getStdout).flush
   return db
 
 /-- Expand downstream decisions on existing legal input profiles. A changed

@@ -22,7 +22,7 @@ def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path 
     throw s!"{id} does not identify the inventory write at {sc}:{orbLine}"
   let some branch := c.nodes[arm]? | throw s!"missing light condition outcome {arm}"
   let guards := (c.goals[arm]?.getD #[]).map (mappedSite c branch)
-  let mut s : State := {}
+  let mut s : State := {names := path.state.names}
   let mut mem := ({} : Choices)
   let mut events := (#[] : Array Nat)
   let watched := #[flag,orb,meeting] ++ guards.map (·.site.cursor)
@@ -57,7 +57,7 @@ def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path 
       s := t
       left := left-1
   unless s == path.state && events == ((if spent then #[0,1,2] else #[]) ++ (if met then #[3] else #[])) &&
-      checkWitness p ⟨{},expand path.moves,s⟩ do throw s!"{id}: wrong downstream events on the replay"
+      checkWitness p ⟨{names := path.state.names},expand path.moves,s⟩ do throw s!"{id}: wrong downstream events on the replay"
   return steps
 
 def outcomeFinding (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
@@ -110,7 +110,6 @@ def persistentEvidence (p : Program) (c : Catalog) (db : Corpus) (claim : Persis
     if claim.bindings.any (fun b => b.span == 1 && b.card == id && checkPersistent p c b cert) then
       return ⟨hit.stop,[hit.trace]⟩
   for b in claim.bindings do
-    if b.span == 1 then continue
     for (path,hit) in db.atSiteHits b.site.cursor do
       unless b.site.matches path.state .advance do continue
       let some next := path.step p .advance | continue
