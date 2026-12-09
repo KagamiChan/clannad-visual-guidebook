@@ -8,7 +8,8 @@ name = "Clannad"
 # Large constant initializers dominate native compilation. Optimize the engine normally.
 [[lean_lib]]
 name = "GeneratedData"
-roots = ["Clannad.Generated.Program"]
+roots = ["Clannad.Generated"]
+globs = ["Clannad.Generated.+"]
 moreLeancArgs = ["-O0"]
 
 [[lean_lib]]

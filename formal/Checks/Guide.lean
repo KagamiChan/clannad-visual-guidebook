@@ -5,6 +5,10 @@ import Clannad.Successors
 namespace Clannad.Verify
 open Generated Solver Lean
 
+/-- Test-built prefixes have no saved corpus trace owner. -/
+private def unowned (lookup : Cursor → Array Path) : Cursor → Array (Path × Option Nat) :=
+  fun cursor => (lookup cursor).map fun path => (path,none)
+
 def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (byPC : Tags)
     (initial : Corpus) (book : Array Guide.Section) : R (Corpus × Array Finding) := do
   let mut db := initial
@@ -49,8 +53,8 @@ def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (b
       let pos ← atLine p (← sceneId m.scene) m.menuLine
       for opt in m.choices do
         unless seen.contains (pos,opt.index) do throw s!"{m.scriptMenuId}/{opt.index}: unexplored branch"
-        records := records.push ⟨"hiddenMenu",s!"{m.scriptMenuId}/{opt.index}","PASS",
-          "replayed from a shared legal menu state to the downstream outcome",none⟩
+        records := records.push (finding "hiddenMenu" s!"{m.scriptMenuId}/{opt.index}" "PASS"
+          "replayed from a shared legal menu state to the downstream outcome" none)
   return (db,records)
 
 set_option compiler.extract_closed false in
@@ -178,12 +182,12 @@ private def mappedEventTest : IO Unit := do
     db ← IO.ofExcept (db.add p (tags p #[ch] c) (continueFork p entry))
     if i == 3 then correlated := db
   let event := fun (question : Guide.Node) (pool : Corpus) =>
-    conditionEvidence p c ch question ⟨"test",wa.id⟩ {} pool.atSite false
+    conditionEvidence p c ch question ⟨"test",wa.id⟩ {} (unowned pool.atSite) false
   if (event equal correlated).isOk then throw (IO.userError "equal predicate outcomes accepted")
   discard <| IO.ofExcept (event equal db)
   discard <| IO.ofExcept (event inverted correlated)
   for (question,yes,no) in [(parent,wa,wb),(explicit,wb,wa)] do
-    let check := fun (event : Guide.Node) => conditionEvidence p c ch question ⟨"test",event.id⟩ {} db.atSite false
+    let check := fun (event : Guide.Node) => conditionEvidence p c ch question ⟨"test",event.id⟩ {} (unowned db.atSite) false
     discard <| IO.ofExcept (check yes)
     if (check no).isOk then throw (IO.userError "an unrelated event satisfied a mapped predicate")
 
@@ -235,13 +239,14 @@ private def lunchDefUseTest (p : Program) (c : Catalog) : R Nat := do
     let some state := replay p {} history | throw "invalid lunch path"
     paths := paths.push ⟨state,history.foldl (fun ms a => push ms a) []⟩
   let lookup := fun pos => if pos == g.cursor then paths else #[]
-  let steps ← precedingChoice p c card false lookup lookup false
+  let evidence ← precedingChoice p c card false (unowned lookup) (unowned lookup) false
+  let steps := evidence.steps
   discard <| conditionEvidence p c ch parent parent.conditionRef.get!
-    (({} : Std.HashMap String (R Nat)).insert card.id (.ok steps)) lookup false
+    (({} : Std.HashMap String (R Evidence)).insert card.id (.ok evidence)) (unowned lookup) false
   let other := {opts[0]! with action := some (.choose 1)}
   let wrong ← atLine p 6421 379
-  if (defUseWitness p opts opts[0]! g wrong paths #[]).isSome ||
-      (defUseWitness p opts other g writer paths #[]).isSome then
+  if (defUseWitness p opts opts[0]! g wrong (paths.map fun path => (path,none)) #[]).isSome ||
+      (defUseWitness p opts other g writer (paths.map fun path => (path,none)) #[]).isSome then
     throw "unrelated write or opposite lunch option accepted"
   let some (origin,_) := forkSetup p opts[0]!.cursor ⟨.steamDefault,expand paths[0]!.moves,[],paths[0]!.state⟩
     | throw "missing physical lunch menu"
@@ -294,20 +299,20 @@ def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) :
   for id in ["p23_box_2_0","p23_box_12_1","p43_box_4_0","p46_box_2_0","p49_box_1_1"] do
     let n := c.nodes[id]!
     for skipped in [false,true] do
-      match precedingChoice p c n skipped empty empty with
-      | .ok steps => IO.println s!"{id} skipped={skipped}: {steps} checked actions"
+      match precedingChoice p c n skipped (unowned empty) (unowned empty) with
+      | .ok evidence => IO.println s!"{id} skipped={skipped}: {evidence.steps} checked actions"
       | .error msg => throw (IO.userError s!"{id} skipped={skipped}: {msg}")
   for id in ["p10_box_12_0","p10_box_12_1"] do
-    let steps ← IO.ofExcept (precedingChoice p c c.nodes[id]! false empty empty)
-    IO.println s!"{id}: {steps} checked actions through the lunch gate"
+    let evidence ← IO.ofExcept (precedingChoice p c c.nodes[id]! false (unowned empty) (unowned empty))
+    IO.println s!"{id}: {evidence.steps} checked actions through the lunch gate"
   let n := c.nodes["p29_box_17_0"]!
   let some ref := n.conditionRef | throw (IO.userError "missing Misae clear reference")
   let chapter := (sections.find? (·.sectionId == "tomoyo/27")).get!
-  discard <| IO.ofExcept (conditionEvidence p c chapter n ref {} empty)
-  if (conditionEvidence p c chapter n {ref with nodeId := "p26_box_10_0"} {} empty).isOk then
+  discard <| IO.ofExcept (conditionEvidence p c chapter n ref {} (unowned empty))
+  if (conditionEvidence p c chapter n {ref with nodeId := "p26_box_10_0"} {} (unowned empty)).isOk then
     throw (IO.userError "Misae bad ending accepted as the source of the clear flag")
   let opposite := c.nodes["p23_box_2_1"]!
-  if (precedingChoice p c opposite true empty empty).isOk then
+  if (precedingChoice p c opposite true (unowned empty) (unowned empty)).isOk then
     throw (IO.userError "the confession branch accepted a skipped menu")
 
 set_option compiler.extract_closed false in
@@ -351,7 +356,7 @@ def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page
   let lookup := db.atSite
   for (parent,arm,dst) in [("p37_box_1_0","p37_box_2_1","p37_box_7_0"),
       ("p37_box_10_0","p37_box_11_1","p37_box_13_0")] do
-    discard <| IO.ofExcept (precedingChoice p c c.nodes[arm]! true lookup lookup)
+    discard <| IO.ofExcept (precedingChoice p c c.nodes[arm]! true (unowned lookup) (unowned lookup))
     discard <| IO.ofExcept (edgeFromTrace p c ch db parent arm)
     discard <| IO.ofExcept (edgeFromTrace p c ch db arm dst)
     if !(db.edgeHits ch.sectionId parent dst).isEmpty then throw (IO.userError s!"{parent} bypassed its historical branch")
@@ -360,8 +365,8 @@ def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page
   let db ← IO.ofExcept (db.add p (tags p #[ch] c) explicit)
   let lookup := db.atSite
   for id in ["p37_box_2_0","p37_box_2_1"] do
-    let steps ← IO.ofExcept (precedingChoice p c c.nodes[id]! false lookup lookup)
-    IO.println s!"{id}: explicit choice on {steps} checked steps"
+    let evidence ← IO.ofExcept (precedingChoice p c c.nodes[id]! false (unowned lookup) (unowned lookup))
+    IO.println s!"{id}: explicit choice on {evidence.steps} checked steps"
 
 def partnerCoverage (p : Program) (menuPages : Array Guide.Page) (idx : Tags) (initial : Corpus) :
     R (Corpus × Array Finding) := do
@@ -371,13 +376,14 @@ def partnerCoverage (p : Program) (menuPages : Array Guide.Page) (idx : Tags) (i
     for m in page.menus do
       for v in m.variants.getD #[] do
         match partnerPaths p m v with
-        | .error why => notes := notes.push ⟨"partner",v.id,"EVIDENCE_GAP",why,none⟩
+        | .error why => notes := notes.push (finding "partner" v.id "EVIDENCE_GAP" why none)
         | .ok arms =>
           for arm in arms do
             db ← db.add p idx arm.path
             let index := arm.decisions.head!.2
-            notes := notes.push ⟨"partner",s!"{v.id}/{index}","PASS",
-              s!"final shot reaches scene {arm.path.state.cursor.get!.scene}",some (expand arm.path.moves).length⟩
+            notes := notes.push (finding "partner" s!"{v.id}/{index}" "PASS"
+              s!"final shot reaches scene {arm.path.state.cursor.get!.scene}"
+              (some (expand arm.path.moves).length) arm.trace.toList)
   return (db,notes)
 
 set_option compiler.extract_closed false in
@@ -425,7 +431,8 @@ def savedSchoolTest (sections : Array Guide.Section) (pages : Array Guide.Page)
     let lookup := db.atSite
     unless school.state.regs.read ⟨.g,56⟩ == (if overwrite then 0 else 1) do
       throw (IO.userError s!"wrong archive after overwrite={overwrite}")
-    let steps ← IO.ofExcept (precedingChoice p c c.nodes[id]! false lookup lookup)
+    let evidence ← IO.ofExcept (precedingChoice p c c.nodes[id]! false (unowned lookup) (unowned lookup))
+    let steps := evidence.steps
     let some guardPath := (lookup pos).back? | throw (IO.userError "missing Sanae test")
     let some next := guardPath.step p .advance | throw (IO.userError "invalid Sanae test")
     let cert := Certificate.mk .steamDefault (expand guardPath.moves) [.advance] next.state
@@ -443,8 +450,8 @@ def savedSchoolTest (sections : Array Guide.Section) (pages : Array Guide.Page)
   for ch in sections do
     for n in ch.nodes do
       if usesSchoolSave c n then
-        match precedingChoice p c n false lookup lookup with
-        | .ok steps => IO.println s!"{n.id}: saved choice, {steps} steps"
+        match precedingChoice p c n false (unowned lookup) (unowned lookup) with
+        | .ok evidence => IO.println s!"{n.id}: saved choice, {evidence.steps} steps"
         | .error why => failed := failed.push n.id; IO.println s!"{n.id}: {why}"
   unless failed.isEmpty do throw (IO.userError s!"missing school evidence: {failed}")
   for ch in sections.filter (·.sectionId.startsWith "after-story/") do
@@ -511,7 +518,7 @@ def successorTest (sections : Array Guide.Section) (pages : Array Guide.Page)
       ("p40_box_12_3","p40_box_15_0"),("p14_box_1_1","p14_box_6_1"),("p14_box_7_3","p13_box_5_0"),("p13_box_13_3","p13_box_19_0"),
       ("p8_box_9_1","p8_box_10_1"),("p10_box_8_1","p10_box_10_0"),("p10_box_8_0","p10_box_10_0")] do
     let ch := (chapters.find? (·.sectionId == c.sectionsByNode[src]!)).get!
-    let cert ← IO.ofExcept ((edgeFromTrace p c ch db src dst).mapError (fun why => s!"{src} → {dst}: {why}"))
+    let (cert,_) ← IO.ofExcept ((edgeFromTrace p c ch db src dst).mapError (fun why => s!"{src} → {dst}: {why}"))
     if src == "p40_box_13_0" then
       let publicChapter := (chapters.find? (·.sectionId == "public/13")).get!
       let wrong := if dst == "p40_box_14_0" then "p14_box_9_0" else "p14_box_9_1"
@@ -520,11 +527,11 @@ def successorTest (sections : Array Guide.Section) (pages : Array Guide.Page)
     IO.println s!"{src} → {dst}: {cert.history.length+cert.actions.length} steps"
   let lookup := db.atSite
   for id in ["p28_box_10_0","p28_box_10_1"] do
-    discard <| IO.ofExcept (precedingChoice p c c.nodes[id]! false lookup lookup)
-  discard <| IO.ofExcept (precedingChoice p c c.nodes["p40_box_12_3"]! true lookup lookup)
+    discard <| IO.ofExcept (precedingChoice p c c.nodes[id]! false (unowned lookup) (unowned lookup))
+  discard <| IO.ofExcept (precedingChoice p c c.nodes["p40_box_12_3"]! true (unowned lookup) (unowned lookup))
   let publicChapter := (chapters.find? (·.sectionId == "public/13")).get!
   let parent := c.nodes["p13_box_12_1"]!
-  discard <| IO.ofExcept (conditionEvidence p c publicChapter parent parent.conditionRef.get! {} lookup)
+  discard <| IO.ofExcept (conditionEvidence p c publicChapter parent parent.conditionRef.get! {} (unowned lookup))
   let differences := missingObserved p c chapters db
   for f in differences do IO.println s!"{f.kind}: {f.id}"
   unless differences.isEmpty do throw (IO.userError "unexpected direct successors in route replay")
@@ -547,7 +554,7 @@ private def coachHistoryTest (p : Program) (c : Catalog) (idx : Tags) : IO Unit 
         let cert := Certificate.mk .steamDefault (expand path.moves) [.advance] next.state
         guards.any fun g => options.any fun o => choiceProof p options o g cert skip
       unless found do throw (IO.userError s!"Yukimura pool lacks evidence for skipped={skip}")
-      discard <| IO.ofExcept (precedingChoice p c card skip db.atSite db.atSite)
+      discard <| IO.ofExcept (precedingChoice p c card skip (unowned db.atSite) (unowned db.atSite))
 
 private def activityTest (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
     (first : Path) : IO Unit := do
@@ -603,8 +610,8 @@ def basketballTest (sections : Array Guide.Section) (pages : Array Guide.Page) :
     for n in ch.nodes do
       for j in n.jumps do
         if j.toAnchor.any (fun key => (key.splitOn "_ret").length == 2) then
-          let steps ← IO.ofExcept ((eventReturn p c chapters db n j).mapError (fun why => s!"{n.id}: {why}"))
-          IO.println s!"return {n.id}: {steps} steps"
+          let evidence ← IO.ofExcept ((eventReturn p c chapters db n j).mapError (fun why => s!"{n.id}: {why}"))
+          IO.println s!"return {n.id}: {evidence.steps} steps"
   let missing := missingObserved p c chapters db
   for f in missing do IO.println s!"{f.kind}: {f.id}"
   unless missing.isEmpty do throw (IO.userError "unexpected successor in basketball replay")

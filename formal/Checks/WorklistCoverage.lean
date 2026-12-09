@@ -14,8 +14,8 @@ def worklistCoverageTest (sections : Array Guide.Section) (pages : Array Guide.P
   let claims ← IO.ofExcept (persistentClaims p sections c)
   for key in ["7100:4934/G0","7200:2371/G0"] do
     let some claim := claims.find? (·.key == key) | throw (IO.userError s!"missing award {key}")
-    let steps ← IO.ofExcept (persistentEvidence p c db claim)
-    IO.println s!"{key}: {steps} checked steps"
+    let evidence ← IO.ofExcept (persistentEvidence p c db claim)
+    IO.println s!"{key}: {evidence.steps} checked steps"
   let sequence ← ["7000:2090/G0","7100:4934/G0","6802:4030/G0","6802:5624/G0",
     "6802:5757/G0","7200:2371/G0"].mapM fun key => do
       let some claim := claims.find? (·.key == key) | throw (IO.userError s!"missing source write {key}")
@@ -48,7 +48,7 @@ def worklistCoverageTest (sections : Array Guide.Section) (pages : Array Guide.P
   for id in ["public/18","public/21","fuuko/46"] do
     let some ch := sections.find? (·.sectionId == id) | throw (IO.userError s!"missing section {id}")
     for e in ch.edges do
-      let evidence := (edgeFromTrace p c ch db e.fromId e.to).bind (validateEnding p c e)
+      let evidence := ((edgeFromTrace p c ch db e.fromId e.to).map Prod.fst).bind (validateEnding p c e)
       if let .error why := evidence then throw (IO.userError s!"{id}/{e.id}: {why}")
     IO.println s!"{id}: {ch.edges.size}/{ch.edges.size} checked edges"
   for page in pages do

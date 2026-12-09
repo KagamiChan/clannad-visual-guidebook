@@ -18,6 +18,8 @@ structure Arm where
   decisions : List (Cursor × Nat) := []
   /-- Instructions from the requested ending marker through return to the title. -/
   suffix : Option (List Cursor) := none
+  /-- Corpus trace supplying this arm when it was replayed from saved witnesses. -/
+  trace : Option Nat := none
   deriving Inhabited
 
 inductive ArmStop where
@@ -50,7 +52,7 @@ def Arm.afterNarrations (arm : Arm) (pos : Cursor) (count : Nat) (endingMarker :
 signals a missing termination argument. An unfinished branch is never counted. -/
 def walkArms (p : Program) (start : Path) (stop : ArmStop)
     (endingMarker : Option Cursor := none) : R (Array Arm) := do
-  let mut pending : List Arm := [⟨start,[],none⟩]
+  let mut pending : List Arm := [⟨start,[],none,none⟩]
   let mut done := #[]
   let mut steps := 0
   while !pending.isEmpty do
@@ -77,7 +79,7 @@ def walkArms (p : Program) (start : Path) (stop : ArmStop)
       let some path := arm.path.step p a | throw "illegal branch during hidden menu traversal"
       let history := match a with | .choose i => (pos,i)::arm.decisions | _ => arm.decisions
       let trace := if some pos == endingMarker then some [pos] else arm.suffix.map (pos :: ·)
-      pending := ⟨path,history,trace⟩ :: pending
+      pending := ⟨path,history,trace,none⟩ :: pending
     steps := steps+1
     if steps > 500000 then throw "unfinished branch before the downstream observation"
   if done.isEmpty then throw "no terminating branch"

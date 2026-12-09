@@ -4,7 +4,7 @@ import Lean.Data.Json.Printer
 namespace Clannad.Verify
 open Generated Solver Lean
 
-structure Finding where
+structure FindingRow where
   kind : String
   id : String
   status : String
@@ -12,15 +12,33 @@ structure Finding where
   steps : Option Nat := none
   deriving ToJson, FromJson, Inhabited
 
+/-- Trace numbers are local to the in-memory corpus and never enter report JSON. -/
+structure Finding extends FindingRow where
+  traces : List Nat := []
+  deriving Inhabited
+
+instance : ToJson Finding := ⟨fun f => toJson f.toFindingRow⟩
+instance : FromJson Finding := ⟨fun j => return ⟨← fromJson? j, []⟩⟩
+
+def finding (kind id status message : String) (steps : Option Nat) (traces : List Nat := []) : Finding :=
+  ⟨⟨kind,id,status,message,steps⟩,traces⟩
+
 structure Report where
   results : Array Finding := #[]
   deriving ToJson, FromJson, Inhabited
 
 def Report.count (r : Report) (status : String) := (r.results.filter (·.status == status)).size
 
-def result (kind id : String) (r : R Nat) (message := "replayed from the fresh title") : Finding := match r with
-  | .ok n => ⟨kind,id,"PASS",message,some n⟩
-  | .error e => ⟨kind,id,"EVIDENCE_GAP",e,none⟩
+def result (kind id : String) (r : R Nat) (message := "replayed from the fresh title")
+    (traces : List Nat := []) : Finding := match r with
+  | .ok n => finding kind id "PASS" message (some n) traces
+  | .error e => finding kind id "EVIDENCE_GAP" e none
+
+/-- A checked conclusion together with the corpus traces used to replay it. -/
+def resultEvidence (kind id : String) (r : R Evidence)
+    (message := "replayed from the fresh title") : Finding := match r with
+  | .ok e => finding kind id "PASS" message (some e.steps) e.traces
+  | .error e => finding kind id "EVIDENCE_GAP" e none
 
 structure Tag where
   sectionId : String
@@ -92,8 +110,11 @@ def tags (p : Program) (book : Array Guide.Section) (c : Catalog) : Tags := Id.r
         guard (c.sectionsByNode[badge.id]? == some j.target.sectionId &&
           n.anchors.any (entranceMatches n badge j))
         return (j.target.sectionId,badge.id)
-      let dests := (n.jumps.filter fun j => j.kind != "retry" &&
+      let jumps := (n.jumps.filter fun j => j.kind != "retry" &&
         (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isNone).map (·.target.nodeId)
+      let edges := if n.kind == "title_badge" then
+        (ch.edges.filter (·.fromId == n.id)).map (·.to) else #[]
+      let dests := ((jumps ++ edges).toList.eraseDups).toArray
       for o in c.goals[n.id]?.getD #[] do
         index := index.insert o.cursor ((index[o.cursor]?.getD #[]).push
           ⟨ch.sectionId,mappedSite c n o,opens,n.kind == "title_badge",dests⟩)
@@ -110,6 +131,7 @@ an otherwise identical game state. Menus and unrelated sites use the empty key. 
 structure Checkpoint where
   path : Path
   memory : Choices
+  hit : Hit
   origins : List (Option (Cursor × Nat))
   deriving Inhabited
 
@@ -167,16 +189,15 @@ inductive TraceFeature where
 
 structure Corpus where
   features : Array (Std.HashSet TraceFeature) := #[]
-  visits : Array (Std.HashMap Cursor (Array Hit)) := #[]
   newPoints : Array (Cursor × Checkpoint) := #[]
   traces : Array Trace := #[]
   activities : Std.HashMap String (Array (String × Hit)) := {}
   edges : Std.HashMap String (Std.HashMap (String × String) (Array Hit)) := {}
   checkpoints : Std.HashSet (State × List (Option (Cursor × Nat))) := {}
   pool : Std.HashMap Cursor (Array Checkpoint) := {}
-  jumps : Std.HashMap (String × String) Hit := {}
+  jumps : Std.HashMap (String × String) (Array Hit) := {}
   titles : Array Path := #[{}]
-  seenChoices : Std.HashSet (Cursor × Nat) := {}
+  seenChoices : Std.HashMap (Cursor × Nat) Nat := {}
   optionCards : Std.HashMap String Hit := {}
   writes : Std.HashMap Cursor Hit := {}
   mappedWrites : Std.HashMap Cursor (String × Hit) := {}
@@ -185,8 +206,11 @@ structure Corpus where
 def Corpus.edgeHits (db : Corpus) (ch src dst : String) : Array Hit :=
   (db.edges[ch]?.bind (·[(src,dst)]?)).getD #[]
 
+def Corpus.atSiteHits (db : Corpus) (pos : Cursor) : Array (Path × Hit) :=
+  (db.pool[pos]?.getD #[]).map fun point => (point.path,point.hit)
+
 def Corpus.atSite (db : Corpus) (pos : Cursor) : Array Path :=
-  (db.pool[pos]?.getD #[]).map (·.path)
+  (db.atSiteHits pos).map (·.1)
 
 /-- Index the actual ordered observations of a replay. Title entry starts a new
 run. The checker replays each reported interval with the chapter's own card set. -/
@@ -200,7 +224,6 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
   let mut last : Std.HashMap String (Array String × Nat) := {}
   let mut current : Path := {state := {names := tape.names}}
   let mut mem : Choices := {}
-  let mut visits : Std.HashMap Cursor (Array Hit) := {}
   let mut features : Std.HashSet TraceFeature := {}
   let mut previous : Std.HashMap String String := {}
   let mut dirty := false
@@ -244,14 +267,13 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
             if (t.card.site.action matches some (.choose _)) && !db.optionCards.contains t.card.id then
               db := {db with optionCards := db.optionCards.insert t.card.id ⟨i,i+1,trace⟩}
             for dst in t.destinations do
-              if !db.jumps.contains (t.card.id,dst) then
-                let prev := (departures[dst]?.getD []).filter (·.1 != t.card.id)
-                departures := departures.insert dst ((t.card.id,i,t.card.site.order)::prev)
+              let prev := (departures[dst]?.getD []).filter (·.1 != t.card.id)
+              departures := departures.insert dst ((t.card.id,i,t.card.site.order)::prev)
           for t in hits do
             for (src,start,level) in departures[t.card.id]?.getD [] do
-              if (start < i || level < t.card.site.order || t.sectionId != (hits.find? (·.card.id == src)).get!.sectionId) &&
-                  !db.jumps.contains (src,t.card.id) then
-                db := {db with jumps := db.jumps.insert (src,t.card.id) ⟨start,i+1,trace⟩}
+              if start < i || level < t.card.site.order || t.sectionId != (hits.find? (·.card.id == src)).get!.sectionId then
+                db := {db with jumps := db.jumps.alter (src,t.card.id) (fun hs =>
+                  some ((hs.getD #[]).push ⟨start,i+1,trace⟩))}
           pending := pending.filter fun (main,_,_) => !hits.any (fun t => !t.badge && t.sectionId == main)
           for t in hits do
             for (sid,badge) in t.opens do pending := (t.sectionId,sid,badge)::pending
@@ -261,16 +283,15 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
         let isMenu := a matches .choose _
         if isMenu || (a matches .answer _) || byPC.sites.contains pos then
           let visit : Hit := ⟨i,i+1,trace⟩
-          visits := visits.insert pos ((visits[pos]?.getD #[]).push visit)
           let points := db.pool[pos]?.getD #[]
           let origins := originsAt cards mem
           unless db.checkpoints.contains (s,origins) do
-            let point : Checkpoint := ⟨current,mem,origins⟩
+            let point : Checkpoint := ⟨current,mem,visit,origins⟩
             db := {db with
               checkpoints := db.checkpoints.insert (s,origins)
               pool := db.pool.insert pos (points.push point)
               newPoints := db.newPoints.push (pos,point)}
-        if let .choose n := a then db := {db with seenChoices := db.seenChoices.insert (pos,n)}
+        if let .choose n := a then db := {db with seenChoices := db.seenChoices.insertIfNew (pos,n) trace}
         for level in (cards.toList.map (·.card.site.order)).eraseDups.mergeSort (· ≤ ·) do
           let mut groups : Std.HashMap String (Array String) := {}
           for t in cards do
@@ -312,8 +333,6 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
                 db := {db with mappedWrites := db.mappedWrites.insert pos (tag.card.id,hit)}
             else
               features := features.insert (.unmappedWrite pos slot (s.regs.read slot) (state.regs.read slot))
-            unless byPC.sites.contains pos do
-              visits := visits.insert pos ((visits[pos]?.getD #[]).push hit)
       mem := byPC.record p mem s a
       current := t
       i := i+1
@@ -321,7 +340,7 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
   unless expected.all (· == current.state) do return .error "corpus endpoint disagrees with replay"
   if current.state.cursor.isNone && !db.titles.any (·.state == current.state) then
     db := {db with titles := db.titles.push current}
-  return .ok {db with features := db.features.push features, visits := db.visits.push visits}
+  return .ok {db with features := db.features.push features}
 
 def Corpus.add (db : Corpus) (p : Program) (byPC : Tags) (path : Path) : R Corpus :=
   db.indexTrace p byPC (.ofPath path) (some path.state)
@@ -356,13 +375,12 @@ def Corpus.mergeTrace (db part : Corpus) : Corpus := Id.run do
   let titles := part.titles.foldl (fun ts t => if ts.any (·.state == t.state) then ts else ts.push t) db.titles
   return {
     features := db.features ++ part.features
-    visits := db.visits ++ part.visits
     traces := db.traces ++ part.traces
     newPoints := points
     checkpoints := keys
     pool, edges, activities, titles
-    seenChoices := part.seenChoices.fold (·.insert ·) db.seenChoices
-    jumps := keepFirst db.jumps part.jumps
+    seenChoices := keepFirst db.seenChoices part.seenChoices
+    jumps := part.jumps.fold (fun m k hs => m.insert k ((m[k]?.getD #[]) ++ hs)) db.jumps
     optionCards := keepFirst db.optionCards part.optionCards
     writes := keepFirst db.writes part.writes
     mappedWrites := keepFirst db.mappedWrites part.mappedWrites }
@@ -388,59 +406,48 @@ def Corpus.read (p : Program) (index : Tags) (file : System.FilePath) : IO Corpu
     {t with moves := normalized.reverse.toArray}
   indexTapes p index tapes
 
-def Corpus.write (db : Corpus) (file : System.FilePath) : IO Unit := do
+def writeTapes (tapes : Array Trace) (file : System.FilePath) : IO Unit := do
   let tmp : System.FilePath := file.toString ++ s!".{← IO.Process.getPID}.{← IO.monoNanosNow}.tmp"
   try
-    IO.FS.withFile tmp .writeNew fun out => out.putStrLn (toJson db.traces).compress
+    IO.FS.withFile tmp .writeNew fun out => out.putStrLn (toJson tapes).compress
     IO.FS.rename tmp file
   finally
     if ← tmp.pathExists then IO.FS.removeFile tmp
 
-private def evidenceKeys (report : Report) : Std.HashSet (String × String × String) :=
-  report.results.foldl (init := {}) fun keys row =>
-    if row.status == "PASS" || row.status == "ERROR" then keys.insert (row.kind,row.id,row.status)
-    else keys
+/-- Only a checked conclusion keeps its actual witness traces. Features fill
+whatever remains, so the result never depends on trial deletions. -/
+def Corpus.usedTraces (db : Corpus) (rows : Array Finding) : Std.HashSet Nat := Id.run do
+  let mut used : Std.HashSet Nat := {}
+  for row in rows do
+    if row.status == "PASS" || row.status == "ERROR" then
+      for i in row.traces do
+        if i < db.traces.size then used := used.insert i
+  return used
 
-/-- Trial deletions run the same pure checker on all remaining tapes together.
-    In particular, coverage of either arm alone cannot substitute for a checked pair. -/
-def Corpus.minimize (initial : Corpus) (p : Program) (idx : Tags) (check : Corpus → IO Report)
-    (global : Bool) (checkInitial := check) : IO (Corpus × Report) := do
-  let index := indexTapes p idx
-  let mut seen : Std.HashSet Trace := {}
+/-- Witnesses come first, then the first owner of every still-uncovered feature.
+The second pass must run afterwards: otherwise an early short prefix could claim
+a feature before the complete joint arm that actually witnesses a conclusion. -/
+def compactTapes (db : Corpus) (rows : Array Finding) (keepPrefix : Nat := 0) : Array Trace := Id.run do
+  let mut used := db.usedTraces rows
+  for i in [:min keepPrefix db.traces.size] do used := used.insert i
+  let mut covered : Std.HashSet TraceFeature := {}
+  for i in used do
+    if h : i < db.features.size then covered := db.features[i].fold (·.insert ·) covered
+  for h : i in [:db.features.size] do
+    let fs := db.features[i]
+    if fs.any (!covered.contains ·) then
+      used := used.insert i
+      covered := fs.fold (·.insert ·) covered
   let mut tapes := #[]
-  for tape in initial.traces do
-    unless seen.contains tape do
-      tapes := tapes.push tape
-      seen := seen.insert tape
-  let unique ← if tapes.size == initial.traces.size then pure initial else index tapes
-  let mut db : Corpus := unique
-  let mut report ← checkInitial db
-  unless global do return (db,report)
-  let mut owners : Std.HashMap TraceFeature Nat := {}
-  for fs in db.features do
-    for f in fs do owners := owners.insert f (owners[f]?.getD 0 + 1)
-  let mut evidence := evidenceKeys report
-  repeat
-    let mut changed := false
-    for offset in [:tapes.size] do
-      let i := tapes.size-1-offset
-      let fs := db.features[i]!
-      if fs.toList.any (fun f => owners[f]? == some 1) then continue
-      let rest := db.traces.eraseIdx! i
-      let candidate ← index rest
-      let next ← check candidate
-      let keys := evidenceKeys next
-      if evidence.toList.all keys.contains then
-        for f in fs do owners := owners.insert f (owners[f]!-1)
-        db := candidate
-        report := next
-        evidence := keys
-        changed := true
-    tapes := db.traces
-    unless changed do break
-  return (db,report)
+  let mut seen : Std.HashSet Trace := {}
+  for h : i in [:db.traces.size] do
+    let t := db.traces[i]
+    if used.contains i && !seen.contains t then
+      tapes := tapes.push t
+      seen := seen.insert t
+  return tapes
 
-abbrev Proved := Std.HashMap (String × String) Nat
+abbrev Proved := Std.HashMap (String × String) Hit
 
 inductive Domain where
   | graph | history | persistent | menus | jumps
@@ -455,10 +462,42 @@ structure VerifyOptions where
   mode : CorpusMode := .update ".lake/witnesses.json"
   sectionId : Option String := none
   only : Option Domain := none
+  rescan : Bool := false
   strict : Bool := false
   output : Option String := none
   deriving Inhabited
 
 def VerifyOptions.includes (opts : VerifyOptions) (domain : Domain) := opts.only.all (· == domain)
+
+/-- Existing witnesses are reused unless the run explicitly asks to rescan. -/
+def VerifyOptions.needsInputCorpus (opts : VerifyOptions) (saved : Corpus) : Bool :=
+  saved.traces.isEmpty || opts.rescan
+
+def parseOptions (args : List String) : Except String VerifyOptions := do
+  let rec parse (opts : VerifyOptions) (modeSet : Bool) : List String → Except String VerifyOptions
+    | [] => do
+      if opts.rescan && (opts.mode matches .read _) then throw "--rescan requires update mode"
+      return opts
+    | "--section" :: id :: rest => parse {opts with sectionId := some id} modeSet rest
+    | "--only" :: value :: rest => do
+      let domain ← match value with
+        | "graph" => pure Domain.graph
+        | "history" => pure Domain.history
+        | "persistent" => pure Domain.persistent
+        | "menus" => pure Domain.menus
+        | "jumps" => pure Domain.jumps
+        | _ => throw s!"unknown verification domain {value}"
+      parse {opts with only := some domain} modeSet rest
+    | "--rescan" :: rest => parse {opts with rescan := true} modeSet rest
+    | "--strict-gaps" :: rest => parse {opts with strict := true} modeSet rest
+    | "--json" :: file :: rest | "export-json" :: file :: rest =>
+      parse {opts with output := some file} modeSet rest
+    | flag :: file :: rest => do
+      unless flag == "--corpus" || flag == "--update-corpus" do throw s!"unknown option {flag}"
+      if modeSet then throw "select one corpus file and mode"
+      let mode := if flag == "--update-corpus" then CorpusMode.update file else .read file
+      parse {opts with mode} true rest
+    | flag :: _ => throw s!"unknown or incomplete option {flag}"
+  parse {} false args
 
 end Clannad.Verify

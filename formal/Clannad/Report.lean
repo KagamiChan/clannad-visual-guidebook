@@ -66,30 +66,28 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   if chapters.isEmpty && opts.sectionId.isSome then throw (IO.userError s!"unknown section {opts.sectionId.get!}")
   let c ← match catalog p book menuPages with
     | .ok c => pure c
-    | .error msg => return ⟨#[⟨"menu","source-inventory","ERROR",msg,none⟩]⟩
+    | .error msg => return ⟨#[finding "menu" "source-inventory" "ERROR" msg none]⟩
   let pages := menuPages.filter fun page =>
     opts.sectionId.isNone || chapters.any (fun ch => ch.sourcePages.contains page.page)
   let menus := scopedMenus p pages opts.sectionId.isSome
   let claims ← match (if opts.includes .persistent then persistentClaims p chapters c else pure #[]) with
     | .ok claims => pure (claims.filter fun claim => opts.sectionId.isNone || !claim.bindings.isEmpty)
-    | .error msg => return ⟨#[⟨"persistentOutcome","guide-mappings","ERROR",msg,none⟩]⟩
+    | .error msg => return ⟨#[finding "persistentOutcome" "guide-mappings" "ERROR" msg none]⟩
   let idx := watchLight p (tags p book c)
   let tasks := workItems p book c claims menus opts
   let graph := idx.graph p
-  let check := fun (db : Corpus) limits cache => do
-    let proved ← replayProofs p tasks db
-    checkDomains p graph c book chapters pages menus claims idx ⟨db,proved,limits⟩ opts cache
+  let check := fun d cache => checkDomains p graph c book chapters pages menus claims idx d opts cache
   match opts.mode with
   | .read file =>
     let db ← Corpus.read p idx file
-    check db {} {}
+    check ⟨db,← replayProofs p tasks db,{}⟩ {}
   | .update file =>
     if let some dir := file.parent then IO.FS.createDirAll dir
     IO.FS.withFile (file.toString ++ ".lock") .append fun lock => do
       lock.lock
       let saved ← if ← file.pathExists then Corpus.read p idx file else pure {}
       let global := opts.only.isNone && opts.sectionId.isNone
-      let db ← if global then do
+      let db ← if global && opts.needsInputCorpus saved then do
         let start ← if saved.traces.isEmpty then seedCorpus p idx else pure saved
         inputCorpus p idx graph start
         else pure saved
@@ -101,9 +99,14 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
       let (initial,cache) ← expand db {}
       let d ← discover p graph tasks idx initial (← replayProofs p tasks initial)
       let (db,cache) ← if d.db.traces.size == initial.traces.size then pure (d.db,cache) else expand d.db cache
-      let (db,report) ← db.minimize p idx (fun candidate => check candidate d.limits {}) global
-        (fun initial => check initial d.limits cache)
-      db.write file
+      let mut proved := d.proved
+      if db.traces.size > initial.traces.size then
+        let unresolved := tasks.filter fun task => !proved.contains task.key
+        for (key,hit) in (← replayProofs p unresolved db) do
+          proved := proved.insert key hit
+      let report ← check {d with db,proved} cache
+      let tapes := compactTapes db report.results (if global then 0 else saved.traces.size)
+      writeTapes tapes file
       return report
 
 def writeReport (file : System.FilePath) (r : Report) : IO Unit := do

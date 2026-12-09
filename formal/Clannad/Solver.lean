@@ -272,8 +272,10 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
     (slices : Array Slice) (starts : Array Path) (budget : Nat)
     (accept : Path → Nat → Bool := fun _ _ => true) (historySites : Std.HashSet Cursor := {}) : Result := Id.run do
   if slices.size != goals.size then return .exhausted
-  let mut pending := starts.toList.enum.map fun (root,path) =>
-    (FastPath.ofPath path,0,0,true,root,([] : List (Cursor × Nat)))
+  let mut pending := []
+  for i in [:starts.size] do
+    let root := starts.size - 1 - i
+    pending := (FastPath.ofPath starts[root]!,0,0,true,root,([] : List (Cursor × Nat))) :: pending
   let mut seen : Std.HashSet Key := {}
   let mut expanded := 0
   let mut popped := 0
