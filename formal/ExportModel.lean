@@ -1,0 +1,49 @@
+import Clannad.Generated.Program
+open Clannad Clannad.Generated
+
+/-! Public exporter for the local quotient explorer.
+
+Run from `formal/` and write the line-oriented model to a file:
+
+```
+lake env lean --run ExportModel.lean > /tmp/clannad-model.stream
+```
+
+The explorer reads `entry`, `promotion`, `scene`, and one instruction per
+line.  This file contains code only; it does not ship any game data. -/
+
+def slotId (r : Slot) : String :=
+  (match r.bank with | .g => "g" | .f => "f" | .a => "a" | .address => "d") ++ toString r.index
+
+def exprText : Expr → String
+  | .lit n => toString n
+  | .read k => slotId k
+  | .bin op x y => exprText x ++ " " ++ exprText y ++ " " ++ (match op with
+    | .add => "+" | .sub => "-" | .mul => "*" | .eq => "=" | .ne => "!=" | .lt => "<" | .gt => ">"
+    | .le => "<=" | .ge => ">=" | .and => "&" | .or => "|")
+
+def opText : Op → String
+  | .set r e => "set " ++ slotId r ++ " " ++ exprText e
+  | .test e t => s!"test {t} " ++ exprText e
+  | .go t => s!"go {t}"
+  | .jump s t => s!"jump {s} {t}"
+  | .call s t => s!"call {s} {t}"
+  | .ret => "ret"
+  | .returnmenu => "title"
+  | .nar _ => "nar"
+  | .event _ => "event"
+  | .syscom b => s!"sys {b}"
+  | .nameCheck r i b => s!"name {slotId r} {i} {b}"
+  | .menu r opts => s!"menu {slotId r} {opts.size}"
+  | .dialog r => s!"dialog {slotId r}"
+  | .skillInput r => s!"skill {slotId r}"
+
+def main : IO Unit := do
+  for e in program.entries do
+    IO.println s!"entry {e.scene} {exprText e.guard}"
+  for v in program.promotions do
+    IO.println s!"promotion {slotId program.mode} {v.mode} {exprText v.guard}"
+  for s in program.sceneList do
+    IO.println s!"scene {s.id}"
+    for i in s.code do
+      IO.println s!"{i.line} {opText i.op}"
