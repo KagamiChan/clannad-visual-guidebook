@@ -28,34 +28,58 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
 
 /-- Saved search evidence is reachable only through the exact index supplied by
 the task. There is no unindexed pairing over every visit in the corpus. -/
-private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit := Id.run do
+private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit × SearchDiag := Id.run do
+  let mut diag : SearchDiag := { checker := some task.key.1 }
+  let mut tried := 0
   for hit in task.indexed.map (· db) |>.getD #[] do
-    if (extract db p hit).toOption.any task.accepts then return some hit
-  return none
+    tried := tried+1
+    match extract db p hit with
+    | .error err =>
+      -- A replay/extract failure is a real sample, but not a checker rejection.
+      diag := {diag with sampleRejection := some err, sampleSource := some "replay/extract", checker := none}
+    | .ok cert =>
+      if task.accepts cert then return (some hit,{diag with indexedHitsTried := tried})
+      diag := {diag with checkerRejections := diag.checkerRejections+1}
+  return (none,{diag with indexedHitsTried := tried})
 
-private def replayShard (p : Program) (tasks : Array Task) (db : Corpus) : Proved := Id.run do
+private def replayShard (p : Program) (tasks : Array Task) (db : Corpus) :
+    Proved × Std.HashMap (String × String) SearchDiag := Id.run do
   let mut proved : Proved := {}
+  let mut diags : Std.HashMap (String × String) SearchDiag := {}
   for task in tasks do
     unless ["edge","jump","choiceRef","includesSkipped","persistentOutcome"].contains task.key.1 do continue
     if proved.contains task.key then continue
-    if let some hit := storedProof p db task then proved := proved.insert task.key hit
-  return proved
+    let (hit,diag) := storedProof p db task
+    diags := diags.alter task.reportKey fun n => some ((n.getD {}).merge diag)
+    if let some hit := hit then proved := proved.insert task.key hit
+  return (proved,diags)
 
-def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : IO Proved := do
+/-- Proof replay reports the indexed candidates it actually read and any real
+extract error. A later search round must not multiply the same bucket by its
+dispatch count. -/
+def replayProofsDetailed (p : Program) (tasks : Array Task) (db : Corpus) :
+    IO (Proved × Std.HashMap (String × String) SearchDiag) := do
   let mut jobs := #[]
   for base in [:tasks.size:16] do
     let shard := tasks.extract base (base+16)
     jobs := jobs.push (← IO.asTask (IO.lazyPure fun _ => replayShard p shard db))
   let mut proved : Proved := {}
+  let mut diags : Std.HashMap (String × String) SearchDiag := {}
   for job in jobs do
-    for (key,steps) in (← IO.wait job >>= IO.ofExcept) do
+    let (part,counts) ← IO.wait job >>= IO.ofExcept
+    for (key,steps) in part do
       unless proved.contains key do proved := proved.insert key steps
-  return proved
+    for (key,diag) in counts do
+      diags := diags.alter key fun n => some ((n.getD {}).merge diag)
+  return (proved,diags)
+
+def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : IO Proved :=
+  return (← replayProofsDetailed p tasks db).1
 
 structure Discovery where
   db : Corpus
   proved : Proved := {}
-  limits : Std.HashSet (String × String) := {}
+  diags : Std.HashMap (String × String) SearchDiag := {}
   /-- Unproved derived tasks removed before dispatch because their parent
   condition already passed. Some might also have retired on their own. -/
   withdrawn : Nat := 0
@@ -68,6 +92,9 @@ private structure PreparedPlan where
 private structure Pending where
   task : Task
   plans : Option (Array PreparedPlan) := none
+  /-- A plan was dropped because a goal cursor was absent from the graph. -/
+  goalMissing : Bool := false
+  goalMissingReason : Option String := none
   /-- Roots retired by state: titleStateOnly tasks, or any task whose plans never
   reached the checker for this title. -/
   searchedStates : Std.HashSet State := {}
@@ -147,26 +174,39 @@ private def retireSatisfied (p : Program) (c : Catalog) (book : Array Guide.Sect
     else kept := kept.push entry
   return (kept,withdrawn)
 
-private def solvePending (p : Program) (graph : Graph) (ret : Array Nat) (entry : Pending)
-    (points : Std.HashMap Cursor (Array Checkpoint)) (titles : Array Path) :
-    Pending × Option (Path × Nat × Nat) × Bool := Id.run do
-  let plans := match entry.plans with
-    | some saved => saved
+private def solvePending (p : Program) (graph : Graph) (ret : Array Nat)
+    (entry : Pending) (points : Std.HashMap Cursor (Array Checkpoint)) (titles : Array Path) :
+    Pending × Option (Path × Nat × Nat) × SearchDiag := Id.run do
+  let checker := some entry.task.key.1
+  let mut diag : SearchDiag := {
+    missingGoal := entry.goalMissing
+    missingGoalReason := entry.goalMissingReason
+    checker }
+  let (plans,missingReason) : Array PreparedPlan × Option String := match entry.plans with
+    | some saved => (saved,none)
     | none => Id.run do
-      let mut prepared := #[]
+      let mut prepared : Array PreparedPlan := #[]
+      let mut missing : Option String := none
       for plan in entry.task.plans do
         let goals := plan.toArray
-        let slices := prepare graph ret goals
-        unless slices.isEmpty do prepared := prepared.push ⟨goals,slices⟩
-      return prepared
+        let (slices,reason) := prepareChecked graph ret goals
+        if slices.isEmpty then
+          if missing.isNone then missing := some (reason.getD "prepared search goal is missing from the graph")
+        else prepared := prepared.push ⟨goals,slices⟩
+      return (prepared,missing)
   let mut entry := {entry with plans := some plans}
+  if !entry.task.plans.isEmpty then
+    match missingReason with
+    | some reason =>
+      entry := {entry with goalMissing := true, goalMissingReason := some reason}
+      diag := {diag with missingGoal := true, missingGoalReason := some reason}
+    | none => pure ()
   let search := fun (plan : PreparedPlan) (starts : Array Path) =>
     let accept := fun (path : Path) (cut : Nat) =>
       let tape := Trace.ofPath path
       let stop := tape.moves.foldl (fun n r => n+r.2) 0
       entry.task.accepts ⟨tape.names,tape.slice 0 cut,tape.slice cut stop,path.state⟩
     searchSlices p graph ret plan.goals plan.slices starts 192 accept entry.task.historySites
-  let mut limited := false
   let found := fun (path : Path) (cut : Nat) =>
     some (path,cut,path.moves.foldl (fun n x => n+x.2) 0)
   -- Remove roots already retired by this task. State-only roots are already
@@ -176,8 +216,8 @@ private def solvePending (p : Program) (graph : Graph) (ret : Array Nat) (entry 
   else titles.filter fun title =>
     !entry.searchedStates.contains title.state &&
       !entry.searchedPrefixes.contains (title.state.names,title.moves)
-  if plans.isEmpty then return (entry,none,limited)
-  if points.isEmpty && eligible.isEmpty then return (entry,none,limited)
+  if plans.isEmpty then return (entry,none,diag)
+  if points.isEmpty && eligible.isEmpty then return (entry,none,diag)
   -- One budget per plan spans the ordered eligible roots. With checkpoints the
   -- plan starts are seeded before those titles; otherwise the titles themselves
   -- are the starts from the beginning.
@@ -188,12 +228,24 @@ private def solvePending (p : Program) (graph : Graph) (ret : Array Nat) (entry 
     let firstTitle := if points.isEmpty then 0 else starts.size - eligible.size
     let report := search plan starts
     planSearches := planSearches.push ⟨starts,firstTitle,report⟩
+    diag := diag.merge (SearchDiag.ofReport report starts.size 0 (checker := checker))
     match report.result with
-    | .found path cut => return (entry,found path cut,limited)
-    | .limit .. => limited := true
+    | .found path cut => return (entry,found path cut,diag)
+    | .limit .. => pure ()
     | .exhausted => pure ()
   entry := entry.cacheSearched eligible.size planSearches
-  return (entry,none,limited)
+  return (entry,none,diag)
+
+/-- One bounded production search for diagnosis. It uses the same plans, budget
+and, checker as the worklist but never writes a trace or changes discovery. -/
+def diagnoseTask (p : Program) (graph : Graph) (task : Task) (db : Corpus) :
+    SearchDiag × Option (Path × Nat × Nat) := Id.run do
+  let ret := graph.returnDistances
+  let mut points : Std.HashMap Cursor (Array Checkpoint) := {}
+  for (pos,point) in db.newPoints do
+    points := points.insert pos ((points[pos]?.getD #[]).push point)
+  let (_,found,diag) := solvePending p graph ret {task := task} points db.titles
+  return (diag,found)
 
 
 /-- The frontier reads only the starting machine state. Run its full bound
@@ -232,9 +284,10 @@ private def TitleRoots.advance (roots : TitleRoots) (p : Program) (starts : Arra
 /-- Each round reads one snapshot. Unresolved plans keep their slices and
 receive only the checkpoints and title states admitted since their last round. -/
 def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (initial : Corpus)
-    (proved : Proved := {}) (c : Catalog := {}) (book : Array Guide.Section := #[]) : IO Discovery := do
+    (proved : Proved := {}) (c : Catalog := {}) (book : Array Guide.Section := #[])
+    (diags : Std.HashMap (String × String) SearchDiag := {}) : IO Discovery := do
   let ret := graph.returnDistances
-  let mut d : Discovery := ⟨initial,proved,{},0⟩
+  let mut d : Discovery := ⟨initial,proved,diags,0⟩
   let mut pending := tasks.map fun t => ({task := t} : Pending)
   let mut pointOffset := 0
   let mut titleOffset := 0
@@ -296,14 +349,21 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
         let starts := if entry.task.titleStateOnly then stateRoots else roots
         if !changed && points.isEmpty && starts.all entry.cached then
           retry := retry.push entry
-          if frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
+          if frontier.limited then
+            let key := entry.task.reportKey
+            let base := d.diags[key]?.getD {}
+            let diag := {base with titleFrontierLimited := true}
+            d := {d with diags := d.diags.insert key diag}
           continue
         workers := workers.push (← IO.asTask (IO.lazyPure fun _ =>
           if changed && entry.task.covered db then none else some (solvePending p graph ret entry points starts)))
       let mut added := false
       for worker in workers do
-        let some (entry,found,limited) ← IO.wait worker >>= IO.ofExcept | continue
-        if limited || frontier.limited then d := {d with limits := d.limits.insert entry.task.key}
+        let some (entry,found,diag) ← IO.wait worker >>= IO.ofExcept | continue
+        let key := entry.task.reportKey
+        let merged := (d.diags[key]?.getD {}).merge diag
+        let merged := if frontier.limited then {merged with titleFrontierLimited := true} else merged
+        d := {d with diags := d.diags.insert key merged}
         if let some (path,cut,stop) := found then
           unless d.proved.contains entry.task.key do
             let trace := d.db.traces.size
@@ -355,7 +415,10 @@ def query (ids : List String) (sections : Array Guide.Section) (pages : Array Gu
   if let some steps := existing expanded then return ← showResult steps
   let finalSearch ← discover program graph #[task] idx expanded
   if let some hit := finalSearch.proved[key]? then return ← showResult hit.stop
-  if finalSearch.limits.contains key then throw (IO.userError "no checked witness within the search budget")
+  let limited := match finalSearch.diags[key]? with
+    | some diag => diag.hitExpandedLimit || diag.hitPoppedLimit || diag.titleFrontierLimited
+    | none => false
+  if limited then throw (IO.userError "no checked witness within the search budget")
   throw (IO.userError "exhausted the prepared search without a checked witness")
 
 /-- A mixed round can spend its shared budget on checkpoint roots before any

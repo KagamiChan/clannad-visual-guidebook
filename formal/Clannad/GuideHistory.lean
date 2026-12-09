@@ -206,6 +206,10 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
     (atGuard : Cursor → Array Path) : R Evidence := do
   let (opts,guards) ← historyAnchors p c n
   let excluded := excludedOptions c n
+  let guardCandidates := guards.foldl (fun n g => n + (atGuard g.cursor).size) 0
+  let failure := fun (message : String) =>
+    if guardCandidates == 0 then s!"{message} (no guard checkpoints seen)"
+    else s!"{message} ({guardCandidates} guard checkpoints seen; none accepted by the choice checker)"
   if usesSchoolSave c n then
     for chosen in opts do
       for g in guards do
@@ -228,7 +232,7 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
               let opposite := {g with branch := some (cond,!taken)}
               if let some target := savedCounterpart p opts other opposite cert (some want) then
                 return ⟨target.history.length+1⟩
-    throw "no verified choice evidence from the school run restored by After Story"
+    throw (failure "no verified choice evidence from the school run restored by After Story")
   for chosen in opts do
     let menu := chosen.cursor
     let some (.choose i) := chosen.action | continue
@@ -257,8 +261,8 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
       if !skipped then
         if let some evidence := defUseEvidence p opts chosen g (atGuard g.cursor) excluded then
           return evidence
-  throw (if skipped then "no current-run witness skipping the referenced menu" else
-    "no current-run choice witness with a different guard outcome under the same subsequent inputs")
+  throw (failure (if skipped then "no current-run witness skipping the referenced menu" else
+    "no current-run choice witness with a different guard outcome under the same subsequent inputs"))
 
 def testAt (p : Program) (o : Observation) : Option Expr := do
   let i ← p.fetch o.cursor

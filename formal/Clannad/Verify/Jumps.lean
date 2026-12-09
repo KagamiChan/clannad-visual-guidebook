@@ -66,11 +66,13 @@ def eventReturn (p : Program) (c : Catalog) (book : Array Guide.Section) (db : C
     (detail : Guide.Node) (j : Guide.Jump) : R Evidence := do
   let badge ← pairedEntry c detail j
   let some main := book.find? (·.sectionId == j.target.sectionId) | throw "missing main section"
-  for (dst,hit) in db.activities[j.target.nodeId]?.getD #[] do
+  let candidates := db.activities[j.target.nodeId]?.getD #[]
+  if candidates.isEmpty then throw "no observed activity candidate for this event return"
+  for (dst,hit) in candidates do
     let (cert,start) ← traceInterval p db hit false
     if checksActivityFrom p c main j.target.nodeId badge.id detail.id dst cert start.state start.choices then
       return ⟨hit.stop⟩
-  throw "missing same-activity entry, detail and main successor"
+  throw s!"all {candidates.size} activity candidates rejected by the same-activity checker"
 
 def jumpClaim (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
     (ch : Guide.Section) (n : Guide.Node) (j : Guide.Jump) : R Evidence := do
@@ -83,10 +85,15 @@ def jumpClaim (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Cor
     let (cert,_hit) ← edgeFromTrace p c ch db n.id dst.id
     return ⟨cert.history.length+cert.actions.length⟩
   let hits := db.jumps[(n.id,dst.id)]?.getD #[]
+  if hits.isEmpty then throw "unobserved jump"
+  let mut lastError : Option String := none
   for hit in hits do
-    let cert ← extract db p hit
-    if checkEndpoints p c n.id dst.id cert then return ⟨hit.stop⟩
-  throw "unobserved jump"
+    match extract db p hit with
+    | .error err => lastError := some err
+    | .ok cert =>
+      if checkEndpoints p c n.id dst.id cert then return ⟨hit.stop⟩
+      lastError := some "jump candidate rejected by the endpoint checker"
+  throw (appendLastError s!"all {hits.size} jump candidates rejected" lastError)
 
 def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String)
     (ref : Guide.Ref) : Finding :=

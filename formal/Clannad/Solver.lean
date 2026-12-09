@@ -274,19 +274,100 @@ structure SearchReport where
   rejected : Array Bool
   /-- The root active when the complete budget was reached, for a `limit`. -/
   budgetRoot : Option Nat := none
+  /-- The expansion budget (`expanded > budget`) stopped this search. -/
+  hitExpandedLimit : Bool := false
+  /-- The hidden pop budget (`popped > (budget+1)*64`) stopped this search. -/
+  hitPoppedLimit : Bool := false
+  /-- No slice could be prepared because a goal cursor is absent from the graph. -/
+  missingGoal : Bool := false
+  /-- Number of goal cursors in this plan, the denominator for `furthest`. -/
+  goalCount : Nat := 0
+  /-- Deepest goal stage reached by any popped candidate. -/
+  furthest : Nat := 0
+  /-- Number of expanded search states. -/
+  expanded : Nat := 0
+  /-- Checker calls that actually returned false (a root can call it repeatedly). -/
+  checkerRejections : Nat := 0
   deriving Inhabited
+
+/-- Observed failure boundary for one report row. Fields are pure diagnostics;
+they never feed the solver's admission decision. `maxStage` is
+`(deepest goal stage, that plan's goal count)`. `sampleRejection` is only the
+real checker text when a checker returns one; a Bool-only checker contributes
+its name and the count of actual rejection calls instead. -/
+structure SearchDiag where
+  hitExpandedLimit : Bool := false
+  hitPoppedLimit : Bool := false
+  missingGoal : Bool := false
+  missingGoalReason : Option String := none
+  rootsTried : Nat := 0
+  maxStage : Nat × Nat := (0,0)
+  expandedStates : Nat := 0
+  indexedHitsTried : Nat := 0
+  checkerRejections : Nat := 0
+  sampleRejection : Option String := none
+  /-- Where `sampleRejection` came from: `replay/extract` or a checker. -/
+  sampleSource : Option String := none
+  /-- The task checker kind that rejected the sample candidates. -/
+  checker : Option String := none
+  /-- The title frontier itself hit its replay budget before this task retried. -/
+  titleFrontierLimited : Bool := false
+  deriving Inhabited
+
+def SearchDiag.ofReport (report : SearchReport) (roots indexed : Nat)
+    (sampleRejection : Option String := none) (checker : Option String := none) : SearchDiag :=
+  let tried := match report.result with
+    | .exhausted => report.exhausted
+    | .found .. | .limit .. => min roots (report.exhausted+1)
+  { hitExpandedLimit := report.hitExpandedLimit
+    hitPoppedLimit := report.hitPoppedLimit
+    missingGoal := report.missingGoal
+    rootsTried := if report.missingGoal then 0 else tried
+    maxStage := (report.furthest,report.goalCount)
+    expandedStates := report.expanded
+    indexedHitsTried := indexed
+    checkerRejections := report.checkerRejections
+    sampleRejection, checker }
+
+def SearchDiag.merge (a b : SearchDiag) : SearchDiag :=
+  -- Keep the denominator and depth from one observed plan, never mix them.
+  let maxStage :=
+    if a.maxStage.1 > b.maxStage.1 then a.maxStage
+    else if b.maxStage.1 > a.maxStage.1 then b.maxStage
+    else if a.maxStage.2 >= b.maxStage.2 then a.maxStage
+    else b.maxStage
+  -- A sample, its source and the checker that produced it always travel together.
+  let (sampleRejection,sampleSource,checker) :=
+    if a.sampleRejection.isSome then (a.sampleRejection,a.sampleSource,a.checker)
+    else if b.sampleRejection.isSome then (b.sampleRejection,b.sampleSource,b.checker)
+    else if a.checker.isSome then (none,none,a.checker)
+    else (none,none,b.checker)
+  { hitExpandedLimit := a.hitExpandedLimit || b.hitExpandedLimit
+    hitPoppedLimit := a.hitPoppedLimit || b.hitPoppedLimit
+    missingGoal := a.missingGoal || b.missingGoal
+    missingGoalReason := match a.missingGoalReason with | some _ => a.missingGoalReason | none => b.missingGoalReason
+    rootsTried := a.rootsTried+b.rootsTried
+    maxStage
+    expandedStates := a.expandedStates+b.expandedStates
+    indexedHitsTried := a.indexedHitsTried+b.indexedHitsTried
+    checkerRejections := a.checkerRejections+b.checkerRejections
+    sampleRejection, sampleSource, checker
+    titleFrontierLimited := a.titleFrontierLimited || b.titleFrontierLimited }
 
 def Graph.returnDistances (g : Graph) := distances g g.returns
 
 /-- The live inputs of each later goal flow backwards into the preceding slice.
-Prepare once for all legal prefixes considered for the same obligation. -/
-def prepare (g : Graph) (ret : Array Nat) (goals : Array Observation) : Array Slice := Id.run do
+Prepare once for all legal prefixes considered for the same obligation. A goal
+cursor outside the graph is reported explicitly instead of looking exhausted. -/
+def prepareChecked (g : Graph) (ret : Array Nat) (goals : Array Observation) :
+    Array Slice × Option String := Id.run do
   let mut slices := #[]
   let mut after := 0
   for k in [:goals.size] do
-    let i := g.vertex goals[goals.size-1-k]!.cursor
-    if i ≥ g.nodes.size then return #[]
     let goal := goals[goals.size-1-k]!
+    let i := g.vertex goal.cursor
+    if i ≥ g.nodes.size then
+      return (#[], some s!"missing goal cursor {goal.cursor.scene}:{goal.cursor.pc}")
     let needed := (goal.branch.map (fun (e,_) => reads e)).getD 0 |||
       (goal.scope.map (fun (e,_) => reads e)).getD 0
     let sl := slice g ret i (after ||| needed)
@@ -294,8 +375,10 @@ def prepare (g : Graph) (ret : Array Nat) (goals : Array Observation) : Array Sl
       let prev := g.vertex goals[goals.size-2-k]!.cursor
       after := sl.live[prev]!
     slices := slices.push sl
-  return slices.reverse
+  return (slices.reverse,none)
 
+def prepare (g : Graph) (ret : Array Nat) (goals : Array Observation) : Array Slice :=
+  (prepareChecked g ret goals).1
 /-- Search prioritizes reachable prefixes closest to the first goal. A rejected
 candidate does not finish the search. Only the caller's checker admits evidence.
 All initial roots share one budget; roots are consumed in order. -/
@@ -306,7 +389,7 @@ def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Obse
   -- A rejection can depend on the full witness prefix, even at identical states.
   let mut rejected := Array.mkArray starts.size false
   if slices.size != goals.size then
-    return { result := .exhausted, exhausted := starts.size, rejected }
+    return { result := .exhausted, exhausted := 0, rejected, missingGoal := true, goalCount := goals.size }
   let mut pending := []
   for i in [:starts.size] do
     let root := starts.size - 1 - i
@@ -314,18 +397,20 @@ def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Obse
   let mut seen : Std.HashSet Key := {}
   let mut expanded := 0
   let mut popped := 0
+  let mut rejections := 0
   let mut furthest := 0
   while !pending.isEmpty do
     let (path,stage,cut,initial,root,visits) := pending.head!
     popped := popped + 1
     if popped > (budget+1)*64 then
-      return { result := .limit expanded furthest, exhausted := root, rejected, budgetRoot := some root }
+      return { result := .limit expanded furthest, exhausted := root, rejected, budgetRoot := some root, hitPoppedLimit := true, goalCount := goals.size, furthest := furthest, expanded := expanded, checkerRejections := rejections }
     pending := pending.tail!
     furthest := max furthest stage
     if stage == goals.size then
       let path := path.toPath
       if accept path cut then
-        return { result := .found path cut, exhausted := root, rejected }
+        return { result := .found path cut, exhausted := root, rejected, goalCount := goals.size, furthest := furthest, expanded := expanded, checkerRejections := rejections }
+      rejections := rejections+1
       rejected := rejected.set! root true
       continue
     if path.state.cursor.isNone then
@@ -354,7 +439,7 @@ def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Obse
       seen := seen.insert key
       expanded := expanded+1
       if expanded > budget then
-        return { result := .limit expanded furthest, exhausted := root, rejected, budgetRoot := some root }
+        return { result := .limit expanded furthest, exhausted := root, rejected, budgetRoot := some root, hitExpandedLimit := true, goalCount := goals.size, furthest := furthest, expanded := expanded, checkerRejections := rejections }
     let child := fun (path : FastPath) a => do
       let hit := path.state.matches goal a
       let state ← path.state.execute p n.pos n.ins.op a
@@ -375,7 +460,7 @@ def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Obse
     | _ =>
       let children := actions.filterMap (child path)
       pending := (children.mergeSort (·.1 ≤ ·.1)).map (·.2) ++ pending
-  return { result := .exhausted, exhausted := starts.size, rejected }
+  return { result := .exhausted, exhausted := starts.size, rejected, goalCount := goals.size, furthest := furthest, expanded := expanded, checkerRejections := rejections }
 
 /-- Explore reachable titles, retaining a legal action sequence for each.
 The bound counts popped queue entries. A nonempty tail records a budget cut. -/

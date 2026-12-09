@@ -2,7 +2,9 @@ import Checks.Guide
 import Checks.Persistent
 import Checks.SeedSearch
 import Checks.WorklistHistory
+import Checks.Diagnostics
 import Clannad.GuideLoader
+import Clannad.Verify.Diagnose
 
 open Clannad Generated Verify
 
@@ -16,6 +18,7 @@ def main (args : List String) : IO Unit :=
   | ["--test"] => withGuide fun sections pages => do
     worklistHistoryTest sections pages
     conditionRetirementTest
+    diagnosticsTest
     basketballTest sections pages
     historyTest sections pages
     referenceTests sections pages
@@ -26,6 +29,9 @@ def main (args : List String) : IO Unit :=
     savedSchoolTest sections pages entered
     successorTest sections pages entered
   | ["diff",left,right] => diffReports left right
+  | ["diagnose",kind,id] => withGuide fun sections pages => diagnose kind id {} sections pages
+  | ["diagnose",kind,id,"--corpus",file] => withGuide fun sections pages =>
+    diagnose kind id {corpus := some file} sections pages
   | ["query","--from",n] => withGuide (query [n])
   | ["query","--from",n,"--to",m] => withGuide (query [n,m])
   | _ => do

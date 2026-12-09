@@ -26,6 +26,13 @@ def result (kind id : String) (r : R Nat) (message := "replayed from the fresh t
   | .ok n => finding kind id "PASS" message (some n)
   | .error e => finding kind id "EVIDENCE_GAP" e none
 
+/-- Keep the real checker text when one exists; Bool-only checkers report only
+the candidate count and checker name at the call site. -/
+def appendLastError (message : String) (lastError : Option String) : String :=
+  match lastError with
+  | some err => s!"{message}: {err}"
+  | none => message
+
 structure Tag where
   sectionId : String
   card : CardSite
