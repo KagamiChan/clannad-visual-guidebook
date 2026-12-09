@@ -21,16 +21,16 @@ theorem specialize_eval (h : s.read k = v) (e : Expr) : (specialize k v e).eval 
     cases x : specialize k v a <;> cases y : specialize k v b <;>
       simp [specialize,x,y,Expr.eval] at ha hb ⊢ <;> rw [← ha,← hb]
 
-inductive Flow where
+inductive Flow (τ : Type) where
   | stop | hazard | ret
-  | go (to : Cursor)
-  | fork (a b : Cursor)
-  | call (callee returnTo : Cursor)
+  | go (to : τ)
+  | fork (a b : τ)
+  | call (callee returnTo : τ)
   deriving Inhabited
 
 abbrev Observers := Std.HashMap Cursor (Array Expr)
 
-def flow (obs : Observers) (k : Slot) (x y : Int) (c : Cursor) (op : Op) : Flow := Id.run do
+def flow (obs : Observers) (k : Slot) (x y : Int) (c : Cursor) (op : Op) : Flow Cursor := Id.run do
   let different := fun e => specialize k x e != specialize k y e
   if (obs[c]?.getD #[]).any different then return .hazard
   let next := Cursor.mk c.scene (c.pc+1)
@@ -57,14 +57,28 @@ structure Summary where
   returns : Bool := false
   deriving BEq, Inhabited
 
-def effect (tab : Cursor → Summary) : Flow → Summary
+/-- The same effect over cursor targets or over graph vertex IDs. -/
+def effect (tab : τ → Summary) : Flow τ → Summary
   | .stop => {}
   | .hazard => ⟨true,false⟩
   | .ret => ⟨false,true⟩
   | .go a => tab a
-  | .fork a b => ⟨(tab a).hazard || (tab b).hazard,(tab a).returns || (tab b).returns⟩
-  | .call a b => ⟨(tab a).hazard || ((tab a).returns && (tab b).hazard),
-                     (tab a).returns && (tab b).returns⟩
+  | .fork a b =>
+    let sa := tab a
+    let sb := tab b
+    ⟨sa.hazard || sb.hazard,sa.returns || sb.returns⟩
+  | .call a b =>
+    let sa := tab a
+    let sb := tab b
+    ⟨sa.hazard || (sa.returns && sb.hazard),sa.returns && sb.returns⟩
+
+def Flow.map (f : α → β) : Flow α → Flow β
+  | .stop => .stop
+  | .hazard => .hazard
+  | .ret => .ret
+  | .go a => .go (f a)
+  | .fork a b => .fork (f a) (f b)
+  | .call a b => .call (f a) (f b)
 
 /-- The two may-properties allow a callee to return without first overwriting k.
 An overwrite stops the comparison of the incoming values. -/
@@ -74,7 +88,7 @@ def safeStack (tab : Cursor → Summary) : List Cursor → Prop
   | [] => True
   | c :: stack => (tab c).hazard = false ∧ ((tab c).returns → safeStack tab stack)
 
-inductive Exposed (f : Cursor → Flow) : List Cursor → Prop where
+inductive Exposed (f : Cursor → Flow Cursor) : List Cursor → Prop where
   | hazard : f c = .hazard → Exposed f (c::stack)
   | ret : f c = .ret → Exposed f stack → Exposed f (c::stack)
   | go : f c = .go a → Exposed f (a::stack) → Exposed f (c::stack)
@@ -212,7 +226,7 @@ theorem bounded_sound (h : bounded a b = true) : within a b := by
     cases b with | mk bh br =>
       cases ah <;> cases ar <;> cases bh <;> cases br <;> simp_all [bounded,within]
 
-def programFlow (p : Program) (obs : Observers) (k : Slot) (x y : Int) (c : Cursor) : Flow :=
+def programFlow (p : Program) (obs : Observers) (k : Slot) (x y : Int) (c : Cursor) : Flow Cursor :=
   ((p.fetch c).map (fun i => flow obs k x y c i.op)).getD .stop
 
 def closedCheck (p : Program) (obs : Observers) (k : Slot) (x y : Int) (tab : Cursor → Summary) :=
@@ -419,16 +433,22 @@ theorem safeB_sound (yes : safeB tab stk = true) : safeStack tab stk := by
 /-- Produce summaries on the compressed graph. Check closure again at the
 original instruction positions, including the cues compressed out of the graph. -/
 def summaries (g : Graph) (obs : Observers) (k : Slot) (x y : Int) : Array Summary := Id.run do
-  let flows := g.nodes.map fun n => flow obs k x y n.pos n.ins.op
+  let flows := g.nodes.map fun n => (flow obs k x y n.pos n.ins.op).map g.vertex
   let mut rows : Array Summary := Array.mkArray (g.nodes.size+1) {}
-  let mut pending := (List.range g.nodes.size).reverse
-  while !pending.isEmpty do
-    let i := pending.head!
-    pending := pending.tail!
-    let row := effect (fun c => rows[g.vertex c]!) flows[i]!
+  let mut queue : Array Nat := (Array.range g.nodes.size).reverse
+  let mut head := 0
+  let mut queued := Array.mkArray g.nodes.size true
+  while head < queue.size do
+    let i := queue[head]!
+    head := head+1
+    queued := queued.set! i false
+    let row := effect (fun v => rows[v]!) flows[i]!
     if row != rows[i]! then
       rows := rows.set! i row
-      pending := g.pred[i]! ++ pending
+      for p in g.pred[i]! do
+        if !queued[p]! then
+          queued := queued.set! p true
+          queue := queue.push p
   return rows
 
 def check (p : Program) (g : Graph) (obs : Observers) (k : Slot) (x y : Int) (stack : List Cursor) :=

@@ -325,9 +325,15 @@ def objectives (c : Catalog) (ids : List String) : R (List (List Observation)) :
       return [combined :: rest,separate]
   return paths.map List.reverse
 
+deriving instance DecidableEq for Code, SceneEntry, Scene
+
+private def baseGraph := buildGraph program #[]
+
 def search (p : Program) (goals : List Observation) (start : Path := {}) (budget := 500000) :
     R (Certificate × Path) := do
-  let graph := buildGraph p goals.toArray
+  let shared := sameView id p.sceneList program.sceneList && goals.all fun o =>
+    (baseGraph.nodes[baseGraph.vertex o.cursor]?).any (·.pos == o.cursor)
+  let graph := if shared then baseGraph else buildGraph p goals.toArray
   match findPath p graph start goals.toArray budget with
   | .found path cut =>
     let actions := expand path.moves

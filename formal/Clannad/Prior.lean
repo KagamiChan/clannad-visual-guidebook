@@ -44,11 +44,67 @@ theorem ChoiceHistory.reachable (h : ChoiceHistory p menu s before t after) : Re
   | nil => exact .refl _
   | cons step _ ih => exact .cons (.act _ step) ih
 
+/-- The prior tracker walks the same history as the ordinary replay. -/
+private theorem replayPrior_replay (h : replayPrior p menu s old actions = some (t,last)) :
+    replay p s actions = some t := by
+  induction actions generalizing s old with
+  | nil =>
+    cases Option.some.inj h
+    rfl
+  | cons a rest ih =>
+    cases st : transition p s a with
+    | none => simp [replayPrior, st] at h
+    | some u =>
+      have tail := ih (old := priorUpdate menu s old a) (by simpa [replayPrior, st] using h)
+      simpa [replay, st] using tail
+
+/-- With one observation and one action, the certificate's replay and visited
+replay are both determined by matching at the start and the resulting cursor. -/
+private theorem checkCertificate_single {p : Program} {current : Observation} {c : Certificate}
+    {a : Action} (hact : c.actions = [a]) {s : State}
+    (hrep : replay p {names := c.names} c.history = some s) :
+    checkCertificate p [current] c Epoch.sameRun =
+      (validProfile p c.names && Epoch.sameRun.permits c.actions &&
+        current.matches s a && (transition p s a == some c.target)) := by
+  simp only [checkCertificate, hrep, hact, checkWitness, replayVisits]
+  cases hm : current.matches s a <;> cases ht : transition p s a <;>
+    simp_all [observe, replay, Bool.beq_eq_decide_eq]
+
 def checkPrior (p : Program) (menu : Cursor) (required : Option Nat) (current : Observation)
     (cert : Certificate) := checkCertificate p [current] cert &&
   match cert.actions, replayPrior p menu {names := cert.names} none cert.history with
   | [a],some (s,seen) => seen == required && current.matches s a && transition p s a == some cert.target
   | _,_ => false
+
+/-- The prior tracker already replays the history and the single action, so the
+generic certificate replay is redundant. -/
+private def checkPriorOnce (p : Program) (menu : Cursor) (required : Option Nat)
+    (current : Observation) (cert : Certificate) :=
+  match cert.actions, replayPrior p menu {names := cert.names} none cert.history with
+  | [a],some (s,seen) =>
+    validProfile p cert.names && Epoch.sameRun.permits cert.actions &&
+      seen == required && current.matches s a && transition p s a == some cert.target
+  | _,_ => false
+
+@[csimp] theorem checkPrior_eq_once : checkPrior = checkPriorOnce := by
+  funext p menu required current cert
+  cases cert with
+  | mk names history actions target =>
+    cases actions with
+    | nil => simp [checkPrior, checkPriorOnce]
+    | cons a rest =>
+      cases rest with
+      | cons b more => simp [checkPrior, checkPriorOnce]
+      | nil =>
+        cases prior : replayPrior p menu {names := names} none history with
+        | none => simp [checkPrior, checkPriorOnce, prior]
+        | some pair =>
+          obtain ⟨s,seen⟩ := pair
+          have rp := replayPrior_replay prior
+          simp only [checkPrior, checkPriorOnce, prior]
+          rw [checkCertificate_single (c := ⟨names,history,[a],target⟩) rfl rp]
+          simp [Bool.and_assoc, Bool.and_left_comm, Bool.and_comm, Bool.and_self]
+
 
 theorem checkPrior_sound {p : Program} {current : Observation}
     (h : checkPrior p menu required current cert = true) :

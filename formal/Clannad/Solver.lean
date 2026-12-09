@@ -4,7 +4,7 @@ import Std
 namespace Clannad.Solver
 open Clannad
 
-deriving instance Hashable for Cursor, NameMode, Action
+deriving instance Hashable for NameMode, Action
 
 structure Node where
   pos : Cursor
@@ -27,22 +27,43 @@ private def pureCue : Op → Bool
   | .event _ | .nar _ => true
   | _ => false
 
-def buildGraph (p : Program) (anchors : Array Observation) : Graph := Id.run do
-  let keep := Std.HashSet.ofList (anchors.toList.map (·.cursor))
-  let mut pcs : Std.HashMap Nat (Array Nat) := {}
-  let mut nodes : Array Node := #[]
-  for sc in p.scenes do
-    let mut ids := #[]
-    let code := sc.code
-    for pc in [:code.size] do
-      let pos := Cursor.mk sc.id pc
-      let ins := code[pc]!
-      if pureCue ins.op && !keep.contains pos then ids := ids.push none
+private def graphRows (scene : Nat) (keep : Std.HashSet Nat) (nodes : Array Node)
+    (ids : Array (Option Nat)) : Code → Array Node × Array (Option Nat)
+  | .branch _ left right =>
+    let (nodes,ids) := graphRows scene keep nodes ids left
+    graphRows scene keep nodes ids right
+  | .flat rows => Id.run do
+    let mut nodes := nodes
+    let mut ids := ids
+    for ins in rows do
+      let pc := ids.size
+      if pureCue ins.op && !keep.contains pc then ids := ids.push none
       else
         ids := ids.push (some nodes.size)
-        nodes := nodes.push ⟨pos,ins,0,0⟩
+        nodes := nodes.push ⟨⟨scene,pc⟩,ins,0,0⟩
+    return (nodes,ids)
+  | block@(.narration count ..) => Id.run do
+    let mut nodes := nodes
+    let mut ids := ids
+    for i in [:count] do
+      let pc := ids.size
+      if keep.contains pc then
+        ids := ids.push (some nodes.size)
+        nodes := nodes.push ⟨⟨scene,pc⟩,(block.fetch i).get!,0,0⟩
+      else ids := ids.push none
+    return (nodes,ids)
+
+def buildGraph (p : Program) (anchors : Array Observation) : Graph := Id.run do
+  let mut keep : Std.HashMap Nat (Std.HashSet Nat) := {}
+  for o in anchors do
+    keep := keep.alter o.cursor.scene fun pcs => some ((pcs.getD {}).insert o.cursor.pc)
+  let mut pcs : Std.HashMap Nat (Array Nat) := {}
+  let mut nodes : Array Node := #[]
+  for sc in p.sceneList do
+    let (next,ids) := graphRows sc.id (keep[sc.id]?.getD {}) nodes #[] sc.stream
+    nodes := next
     let mut point := none
-    let mut map := Array.mkArray code.size 0
+    let mut map := Array.mkArray ids.size 0
     for j in [:ids.size] do
       let pc := ids.size-1-j
       point := ids[pc]!.orElse (fun _ => point)
@@ -246,6 +267,19 @@ inductive Result where
   | limit (expanded stage : Nat)
   deriving Inhabited
 
+/-- Outcome of one bounded search over ordered initial roots. Roots are explored
+depth-first in order, so before a limit every root below the active one has been
+fully explored. `budgetRoot` is the root that consumed the complete budget. -/
+structure SearchReport where
+  result : Result
+  /-- Number of initial ordered roots fully explored before a limit. -/
+  exhausted : Nat
+  /-- Per-root flag: this root reached a checker that rejected its candidate. -/
+  rejected : Array Bool
+  /-- The root active when the complete budget was reached, for a `limit`. -/
+  budgetRoot : Option Nat := none
+  deriving Inhabited
+
 def Graph.returnDistances (g : Graph) := distances g g.returns
 
 /-- The live inputs of each later goal flow backwards into the preceding slice.
@@ -267,11 +301,16 @@ def prepare (g : Graph) (ret : Array Nat) (goals : Array Observation) : Array Sl
   return slices.reverse
 
 /-- Search prioritizes reachable prefixes closest to the first goal. A rejected
-candidate does not finish the search. Only the caller's checker admits evidence. -/
-private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Observation)
+candidate does not finish the search. Only the caller's checker admits evidence.
+All initial roots share one budget; roots are consumed in order. -/
+def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Observation)
     (slices : Array Slice) (starts : Array Path) (budget : Nat)
-    (accept : Path → Nat → Bool := fun _ _ => true) (historySites : Std.HashSet Cursor := {}) : Result := Id.run do
-  if slices.size != goals.size then return .exhausted
+    (accept : Path → Nat → Bool := fun _ _ => true)
+    (historySites : Std.HashSet Cursor := {}) : SearchReport := Id.run do
+  -- A rejection can depend on the full witness prefix, even at identical states.
+  let mut rejected := Array.mkArray starts.size false
+  if slices.size != goals.size then
+    return { result := .exhausted, exhausted := starts.size, rejected }
   let mut pending := []
   for i in [:starts.size] do
     let root := starts.size - 1 - i
@@ -281,18 +320,23 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
   let mut popped := 0
   let mut furthest := 0
   while !pending.isEmpty do
-    popped := popped + 1
-    if popped > (budget+1)*64 then return .limit expanded furthest
     let (path,stage,cut,initial,root,visits) := pending.head!
+    popped := popped + 1
+    if popped > (budget+1)*64 then
+      return { result := .limit expanded furthest, exhausted := root, rejected, budgetRoot := some root }
     pending := pending.tail!
     furthest := max furthest stage
     if stage == goals.size then
       let path := path.toPath
-      if accept path cut then return .found path cut
+      if accept path cut then
+        return { result := .found path cut, exhausted := root, rejected }
+      rejected := rejected.set! root true
       continue
     if path.state.cursor.isNone then
       if initial then
         for i in [:p.entries.size] do
+          let id := g.vertex ⟨p.entries[i]!.scene,0⟩
+          if slices[stage]!.distance[id]! > g.nodes.size then continue
           if let some state := path.state.enter p i then
             let next : FastPath := ⟨state,push path.moves (.enter i)⟩
             pending := (next,stage,cut,false,root,visits)::pending
@@ -313,7 +357,8 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
       if seen.contains key then continue
       seen := seen.insert key
       expanded := expanded+1
-      if expanded > budget then return .limit expanded furthest
+      if expanded > budget then
+        return { result := .limit expanded furthest, exhausted := root, rejected, budgetRoot := some root }
     let child := fun (path : FastPath) a => do
       let hit := path.state.matches goal a
       let state ← path.state.execute p n.pos n.ins.op a
@@ -334,49 +379,36 @@ private def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Ar
     | _ =>
       let children := actions.filterMap (child path)
       pending := (children.mergeSort (·.1 ≤ ·.1)).map (·.2) ++ pending
-  return .exhausted
+  return { result := .exhausted, exhausted := starts.size, rejected }
 
-/-- Explore title changes using the concrete semantics, including interrupts
-at narration compressed out of the target slice. The bound counts queue entries. -/
-structure TitleFrontier where
-  queue : Array (Nat × Path) := #[]
-  head : Nat := 0
-  roots : Std.HashSet (NameMode × Moves) := {}
-  remaining : Array Nat := #[]
-  seen : Std.HashSet (Nat × Option Cursor × List Cursor × Store × Bool × NameMode) := {}
-  limited : Bool := false
-  deriving Inhabited
-
-def TitleFrontier.pending (f : TitleFrontier) : Bool := f.head < f.queue.size
-
-/-- Give each distinct reachable prefix the original bounded search. A batch
-boundary suspends the frontier and never discards its unprocessed successors. -/
-def TitleFrontier.advance (f : TitleFrontier) (p : Program) (starts : Array Path) (budget : Nat) :
-    TitleFrontier × Array Path := Id.run do
-  let mut roots := f.roots
-  let mut queue := f.queue
-  let mut remaining := f.remaining
+/-- Explore reachable titles, retaining a legal action sequence for each.
+The bound counts popped queue entries. A nonempty tail records a budget cut. -/
+def titlePrefixes (p : Program) (starts : Array Path) (budget : Nat) : Array Path × Bool := Id.run do
+  let mut roots : Std.HashSet (NameMode × Moves) := {}
+  let mut queue : Array (Nat × Path) := #[]
   for path in starts do
     let key := (path.state.names,path.moves)
     if roots.contains key then continue
     roots := roots.insert key
-    queue := queue.push (remaining.size,path)
-    remaining := remaining.push budget
-  let mut seen := f.seen
-  let mut limited := f.limited
+    queue := queue.push (queue.size,path)
+  let initial := queue.size
+  let mut seen : Std.HashSet (Nat × Option Cursor × List Cursor × Store × Bool × NameMode) := {}
   let mut titles := #[]
-  let mut head := f.head
-  while head < queue.size && head-f.head < budget do
+  let mut head := 0
+  while head < queue.size && head < budget do
     let (root,path) := queue[head]!
     head := head+1
-    let left := remaining[root]!
-    if left == 0 then limited := true; continue
-    remaining := remaining.set! root (left-1)
     let s := path.state
     let key := (root,s.cursor,s.stack,s.regs,s.syscomEnabled,s.names)
     if seen.contains key then continue
     seen := seen.insert key
-    if s.cursor.isNone && left < budget then titles := titles.push path
+    if s.cursor.isNone && head > initial then titles := titles.push path
+    if let some pos := s.cursor then
+      let room := p.narrationRoom pos
+      if room > 0 then
+        if let some back := path.step p .interrupt then queue := queue.push (root,back)
+        queue := queue.push (root,path.afterNarrations pos room)
+        continue
     let actions := match s.cursor with
       | none => (List.range p.entries.size).map Action.enter
       | some pos => match (p.fetch pos).map Instr.op with
@@ -386,34 +418,27 @@ def TitleFrontier.advance (f : TitleFrontier) (p : Program) (starts : Array Path
         | _ => [.advance]
     for a in actions do
       if let some next := path.step p a then queue := queue.push (root,next)
-  if 2*head ≥ queue.size then
-    queue := queue.extract head queue.size
-    head := 0
-  return (⟨queue,head,roots,remaining,seen,limited⟩,titles)
-
-def titlePrefixes (p : Program) (starts : Array Path) (budget : Nat) : Array Path × Bool :=
-  let (f,titles) := ({} : TitleFrontier).advance p starts budget
-  (titles,f.pending || f.limited)
+  return (titles,head < queue.size)
 
 def findPrepared (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Observation)
     (slices : Array Slice) (starts : Array Path) (budget : Nat)
     (accept : Path → Nat → Bool := fun _ _ => true) (historySites : Std.HashSet Cursor := {})
     (evolveTitles := true) : Result := Id.run do
-  let result := searchSlices p g ret goals slices starts budget accept historySites
+  let result := (searchSlices p g ret goals slices starts budget accept historySites).result
   if !evolveTitles || (result matches .found ..) then return result
   let (evolved,cut) := titlePrefixes p starts budget
   let unfinished := match result with
     | .exhausted => if cut then Result.limit budget 0 else result
     | _ => result
   if evolved.isEmpty then return unfinished
-  match searchSlices p g ret goals slices evolved budget accept historySites with
+  match (searchSlices p g ret goals slices evolved budget accept historySites).result with
   | .exhausted => return unfinished
   | other => return other
 
 def findPath (p : Program) (g : Graph) (start : Path) (goals : Array Observation)
     (budget : Nat := 500000) : Result :=
   let ret := g.returnDistances
-  searchSlices p g ret goals (prepare g ret goals) #[start] budget
+  (searchSlices p g ret goals (prepare g ret goals) #[start] budget).result
 
 /-- A guard reached with the wrong registers needs a predecessor checkpoint.
 Prefer nearby input sites that control the target slice. Distinct concrete
