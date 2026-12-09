@@ -37,12 +37,15 @@ structure Writer where
   endpoints : Array String := #[]
   seeds : Array String := #[]
 
-private def emitPath (w : Writer) (name : String) (path : Path) : Except String Writer := do
-  let actions := (expand path.moves).toArray
-  let mut s : State := {}
+private def emitRun (w : Writer) (name : String) (start : State) (proofStart : String)
+    (path : Path) (drop : Nat) (wrap : Option String) (shared : Option String) (seed : Bool) :
+    Except String (Writer × Array String × String) := do
+  let all := (expand path.moves).toArray
+  let actions := all.extract drop all.size
+  let mut s := start
   let mut i := 0
   let mut out := w
-  let mut previous := "({} : State)"
+  let mut previous := proofStart
   let mut facts := #[]
   let mut blocks := #[]
   while i < actions.size do
@@ -93,10 +96,19 @@ private def emitPath (w : Writer) (name : String) (path : Path) : Except String 
   unless s == path.state do throw "trace reconstruction disagrees with solver"
   -- Compose chronologically, without reducing intermediate states.
   let proof := facts.toList.foldr (fun f t => if t == "" then f else s!"{f}.trans ({t})") ""
-  return {out with
-    endpoints := out.endpoints ++ #[s!"def {name}State := {previous}",
-      s!"theorem {name} : Reachable program " ++ "({} : State) " ++ s!"{name}State := {proof}"]
-    seeds := out.seeds.push s!"  ({name}State,[{",".intercalate blocks.toList}])"}
+  let theoremProof := match wrap with
+    | none => proof
+    | some pre => if proof == "" then pre else s!"{pre}.trans ({proof})"
+  let defName := name ++ "State"
+  let blockList := s!"[{",".intercalate blocks.toList}]"
+  let seedBody := match shared with
+    | none => blockList
+    | some base => s!"{base} ++ {blockList}"
+  out := {out with
+    endpoints := out.endpoints ++ #[s!"def {defName} := {previous}",
+      s!"theorem {name} : Reachable program " ++ "({} : State) " ++ s!"{defName} := {theoremProof}"]}
+  if seed then out := {out with seeds := out.seeds.push s!"  ({defName},{seedBody})"}
+  return (out, blocks, previous)
 
 private def writeModules (w : Writer) (check : Bool) : IO Unit := do
   let dir : System.FilePath := "Clannad/Generated/Reachability"
@@ -123,10 +135,24 @@ private def writeModules (w : Writer) (check : Bool) : IO Unit := do
     #["def seedBlocks : List (State × List (List (Block program))) := [", ",\n".intercalate w.seeds.toList ++ "]"]))
 
 def main (args : List String) : IO Unit := do
-  let mut w ← IO.ofExcept (emitPath {} "afterStory" (← unlockAfterStoryUnspent program))
-  w ← IO.ofExcept (emitPath w "afterStorySpent" (← unlockAfterStory program))
+  let title ← unlockAfterStoryTitle program
+  let titleActions := (expand title.moves).length
+  let (base, baseBlockNames, baseLast) ← IO.ofExcept
+    (emitRun {} "afterStoryTitle" {} "({} : State)" title 0 none none false)
+  let baseBlocks := s!"[{",".intercalate baseBlockNames.toList}]"
+  let baseEndpoints := base.endpoints.push
+    s!"def afterStoryTitleBlocks : List (List (Block program)) := {baseBlocks}"
+  let base := {base with endpoints := baseEndpoints}
+  let unspent ← afterStoryFromTitle program title
+  let (w1, _, _) ← IO.ofExcept (emitRun base "afterStory" title.state baseLast
+    unspent titleActions (some "afterStoryTitle") (some "afterStoryTitleBlocks") true)
+  let spent ← afterStorySpent program title
+  let (w2, _, _) ← IO.ofExcept (emitRun w1 "afterStorySpent" title.state baseLast
+    spent titleActions (some "afterStoryTitle") (some "afterStoryTitleBlocks") true)
   let ends ← commonEndings program
+  let mut w := w2
   for i in [:ends.size] do
-    w ← IO.ofExcept (emitPath w s!"ending{i}" ends[i]!)
+    let (next, _, _) ← IO.ofExcept (emitRun w s!"ending{i}" {} "({} : State)" ends[i]! 0 none none true)
+    w := next
   unless args == [] || args == ["--check"] do throw (IO.userError "reachability-certificate [--check]")
   writeModules w (args == ["--check"])

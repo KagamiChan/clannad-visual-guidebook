@@ -36,59 +36,40 @@ import Clannad.Generated.Reachability.Part33
 import Clannad.Generated.Reachability.Part34
 import Clannad.Generated.Reachability.Part35
 import Clannad.Generated.Reachability.Part36
-import Clannad.Generated.Reachability.Part37
-import Clannad.Generated.Reachability.Part38
-import Clannad.Generated.Reachability.Part39
-import Clannad.Generated.Reachability.Part40
-import Clannad.Generated.Reachability.Part41
-import Clannad.Generated.Reachability.Part42
-import Clannad.Generated.Reachability.Part43
-import Clannad.Generated.Reachability.Part44
-import Clannad.Generated.Reachability.Part45
-import Clannad.Generated.Reachability.Part46
-import Clannad.Generated.Reachability.Part47
-import Clannad.Generated.Reachability.Part48
-import Clannad.Generated.Reachability.Part49
-import Clannad.Generated.Reachability.Part50
-import Clannad.Generated.Reachability.Part51
-import Clannad.Generated.Reachability.Part52
-import Clannad.Generated.Reachability.Part53
-import Clannad.Generated.Reachability.Part54
-import Clannad.Generated.Reachability.Part55
-import Clannad.Generated.Reachability.Part56
-import Clannad.Generated.Reachability.Part57
-import Clannad.Generated.Reachability.Part58
 namespace Clannad.Generated.Positive
 open Clannad.Generated
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 set_option Elab.async false
-def afterStoryState := state120
-theorem afterStory : Reachable program ({} : State) afterStoryState := chunk0.trans (chunk1.trans (chunk2.trans (chunk3.trans (chunk4.trans (chunk5.trans (chunk6.trans (chunk7.trans (chunk8.trans (chunk9.trans (chunk10.trans (chunk11.trans (chunk12.trans (chunk13.trans (chunk14.trans (chunk15.trans (chunk16.trans (chunk17.trans (chunk18.trans (chunk19.trans (chunk20.trans (chunk21.trans (chunk22.trans (chunk23.trans (chunk24.trans (chunk25.trans (chunk26.trans (chunk27.trans (chunk28.trans (chunk29.trans (chunk30.trans (chunk31.trans (chunk32.trans (chunk33.trans (chunk34.trans (chunk35.trans (chunk36.trans (chunk37.trans (chunk38.trans (chunk39.trans (chunk40.trans (chunk41.trans (chunk42.trans (chunk43.trans (chunk44.trans (chunk45.trans (chunk46.trans (chunk47.trans (chunk48.trans (chunk49.trans (chunk50.trans (chunk51.trans (chunk52.trans (chunk53.trans (chunk54.trans (chunk55.trans (chunk56.trans (chunk57.trans (chunk58.trans (chunk59.trans (chunk60.trans (chunk61.trans (chunk62.trans (chunk63.trans (chunk64.trans (chunk65.trans (chunk66.trans (chunk67.trans (chunk68.trans (chunk69.trans (chunk70.trans (chunk71.trans (chunk72.trans (chunk73.trans (chunk74.trans (chunk75.trans (chunk76.trans (chunk77.trans (chunk78.trans (chunk79.trans (chunk80.trans (chunk81.trans (chunk82.trans (chunk83.trans (chunk84.trans (chunk85.trans (chunk86.trans (chunk87.trans (chunk88.trans (chunk89.trans (chunk90.trans (chunk91.trans (chunk92.trans (chunk93.trans (chunk94.trans (chunk95.trans (chunk96.trans (chunk97.trans (chunk98.trans (chunk99.trans (chunk100.trans (chunk101.trans (chunk102.trans (chunk103.trans (chunk104.trans (chunk105.trans (chunk106.trans (chunk107.trans (chunk108.trans (chunk109.trans (chunk110.trans (chunk111.trans (chunk112.trans (chunk113.trans (chunk114.trans (chunk115.trans (chunk116.trans (chunk117.trans (chunk118.trans (chunk119.trans (chunk120))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-def afterStorySpentState := state241
-theorem afterStorySpent : Reachable program ({} : State) afterStorySpentState := chunk121.trans (chunk122.trans (chunk123.trans (chunk124.trans (chunk125.trans (chunk126.trans (chunk127.trans (chunk128.trans (chunk129.trans (chunk130.trans (chunk131.trans (chunk132.trans (chunk133.trans (chunk134.trans (chunk135.trans (chunk136.trans (chunk137.trans (chunk138.trans (chunk139.trans (chunk140.trans (chunk141.trans (chunk142.trans (chunk143.trans (chunk144.trans (chunk145.trans (chunk146.trans (chunk147.trans (chunk148.trans (chunk149.trans (chunk150.trans (chunk151.trans (chunk152.trans (chunk153.trans (chunk154.trans (chunk155.trans (chunk156.trans (chunk157.trans (chunk158.trans (chunk159.trans (chunk160.trans (chunk161.trans (chunk162.trans (chunk163.trans (chunk164.trans (chunk165.trans (chunk166.trans (chunk167.trans (chunk168.trans (chunk169.trans (chunk170.trans (chunk171.trans (chunk172.trans (chunk173.trans (chunk174.trans (chunk175.trans (chunk176.trans (chunk177.trans (chunk178.trans (chunk179.trans (chunk180.trans (chunk181.trans (chunk182.trans (chunk183.trans (chunk184.trans (chunk185.trans (chunk186.trans (chunk187.trans (chunk188.trans (chunk189.trans (chunk190.trans (chunk191.trans (chunk192.trans (chunk193.trans (chunk194.trans (chunk195.trans (chunk196.trans (chunk197.trans (chunk198.trans (chunk199.trans (chunk200.trans (chunk201.trans (chunk202.trans (chunk203.trans (chunk204.trans (chunk205.trans (chunk206.trans (chunk207.trans (chunk208.trans (chunk209.trans (chunk210.trans (chunk211.trans (chunk212.trans (chunk213.trans (chunk214.trans (chunk215.trans (chunk216.trans (chunk217.trans (chunk218.trans (chunk219.trans (chunk220.trans (chunk221.trans (chunk222.trans (chunk223.trans (chunk224.trans (chunk225.trans (chunk226.trans (chunk227.trans (chunk228.trans (chunk229.trans (chunk230.trans (chunk231.trans (chunk232.trans (chunk233.trans (chunk234.trans (chunk235.trans (chunk236.trans (chunk237.trans (chunk238.trans (chunk239.trans (chunk240.trans (chunk241))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-def ending0State := state247
-theorem ending0 : Reachable program ({} : State) ending0State := chunk242.trans (chunk243.trans (chunk244.trans (chunk245.trans (chunk246.trans (chunk247)))))
-def ending1State := state254
-theorem ending1 : Reachable program ({} : State) ending1State := chunk248.trans (chunk249.trans (chunk250.trans (chunk251.trans (chunk252.trans (chunk253.trans (chunk254))))))
-def ending2State := state261
-theorem ending2 : Reachable program ({} : State) ending2State := chunk255.trans (chunk256.trans (chunk257.trans (chunk258.trans (chunk259.trans (chunk260.trans (chunk261))))))
-def ending3State := state268
-theorem ending3 : Reachable program ({} : State) ending3State := chunk262.trans (chunk263.trans (chunk264.trans (chunk265.trans (chunk266.trans (chunk267.trans (chunk268))))))
-def ending4State := state276
-theorem ending4 : Reachable program ({} : State) ending4State := chunk269.trans (chunk270.trans (chunk271.trans (chunk272.trans (chunk273.trans (chunk274.trans (chunk275.trans (chunk276)))))))
-def ending5State := state284
-theorem ending5 : Reachable program ({} : State) ending5State := chunk277.trans (chunk278.trans (chunk279.trans (chunk280.trans (chunk281.trans (chunk282.trans (chunk283.trans (chunk284)))))))
-def ending6State := state293
-theorem ending6 : Reachable program ({} : State) ending6State := chunk285.trans (chunk286.trans (chunk287.trans (chunk288.trans (chunk289.trans (chunk290.trans (chunk291.trans (chunk292.trans (chunk293))))))))
+def afterStoryTitleState := state120
+theorem afterStoryTitle : Reachable program ({} : State) afterStoryTitleState := chunk0.trans (chunk1.trans (chunk2.trans (chunk3.trans (chunk4.trans (chunk5.trans (chunk6.trans (chunk7.trans (chunk8.trans (chunk9.trans (chunk10.trans (chunk11.trans (chunk12.trans (chunk13.trans (chunk14.trans (chunk15.trans (chunk16.trans (chunk17.trans (chunk18.trans (chunk19.trans (chunk20.trans (chunk21.trans (chunk22.trans (chunk23.trans (chunk24.trans (chunk25.trans (chunk26.trans (chunk27.trans (chunk28.trans (chunk29.trans (chunk30.trans (chunk31.trans (chunk32.trans (chunk33.trans (chunk34.trans (chunk35.trans (chunk36.trans (chunk37.trans (chunk38.trans (chunk39.trans (chunk40.trans (chunk41.trans (chunk42.trans (chunk43.trans (chunk44.trans (chunk45.trans (chunk46.trans (chunk47.trans (chunk48.trans (chunk49.trans (chunk50.trans (chunk51.trans (chunk52.trans (chunk53.trans (chunk54.trans (chunk55.trans (chunk56.trans (chunk57.trans (chunk58.trans (chunk59.trans (chunk60.trans (chunk61.trans (chunk62.trans (chunk63.trans (chunk64.trans (chunk65.trans (chunk66.trans (chunk67.trans (chunk68.trans (chunk69.trans (chunk70.trans (chunk71.trans (chunk72.trans (chunk73.trans (chunk74.trans (chunk75.trans (chunk76.trans (chunk77.trans (chunk78.trans (chunk79.trans (chunk80.trans (chunk81.trans (chunk82.trans (chunk83.trans (chunk84.trans (chunk85.trans (chunk86.trans (chunk87.trans (chunk88.trans (chunk89.trans (chunk90.trans (chunk91.trans (chunk92.trans (chunk93.trans (chunk94.trans (chunk95.trans (chunk96.trans (chunk97.trans (chunk98.trans (chunk99.trans (chunk100.trans (chunk101.trans (chunk102.trans (chunk103.trans (chunk104.trans (chunk105.trans (chunk106.trans (chunk107.trans (chunk108.trans (chunk109.trans (chunk110.trans (chunk111.trans (chunk112.trans (chunk113.trans (chunk114.trans (chunk115.trans (chunk116.trans (chunk117.trans (chunk118.trans (chunk119.trans (chunk120))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+def afterStoryTitleBlocks : List (List (Block program)) := [blocks0,blocks1,blocks2,blocks3,blocks4,blocks5,blocks6,blocks7,blocks8,blocks9,blocks10,blocks11,blocks12,blocks13,blocks14,blocks15,blocks16,blocks17,blocks18,blocks19,blocks20,blocks21,blocks22,blocks23,blocks24,blocks25,blocks26,blocks27,blocks28,blocks29,blocks30,blocks31,blocks32,blocks33,blocks34,blocks35,blocks36,blocks37,blocks38,blocks39,blocks40,blocks41,blocks42,blocks43,blocks44,blocks45,blocks46,blocks47,blocks48,blocks49,blocks50,blocks51,blocks52,blocks53,blocks54,blocks55,blocks56,blocks57,blocks58,blocks59,blocks60,blocks61,blocks62,blocks63,blocks64,blocks65,blocks66,blocks67,blocks68,blocks69,blocks70,blocks71,blocks72,blocks73,blocks74,blocks75,blocks76,blocks77,blocks78,blocks79,blocks80,blocks81,blocks82,blocks83,blocks84,blocks85,blocks86,blocks87,blocks88,blocks89,blocks90,blocks91,blocks92,blocks93,blocks94,blocks95,blocks96,blocks97,blocks98,blocks99,blocks100,blocks101,blocks102,blocks103,blocks104,blocks105,blocks106,blocks107,blocks108,blocks109,blocks110,blocks111,blocks112,blocks113,blocks114,blocks115,blocks116,blocks117,blocks118,blocks119,blocks120]
+def afterStoryState := state121
+theorem afterStory : Reachable program ({} : State) afterStoryState := afterStoryTitle.trans (chunk121)
+def afterStorySpentState := state132
+theorem afterStorySpent : Reachable program ({} : State) afterStorySpentState := afterStoryTitle.trans (chunk122.trans (chunk123.trans (chunk124.trans (chunk125.trans (chunk126.trans (chunk127.trans (chunk128.trans (chunk129.trans (chunk130.trans (chunk131.trans (chunk132)))))))))))
+def ending0State := state138
+theorem ending0 : Reachable program ({} : State) ending0State := chunk133.trans (chunk134.trans (chunk135.trans (chunk136.trans (chunk137.trans (chunk138)))))
+def ending1State := state145
+theorem ending1 : Reachable program ({} : State) ending1State := chunk139.trans (chunk140.trans (chunk141.trans (chunk142.trans (chunk143.trans (chunk144.trans (chunk145))))))
+def ending2State := state152
+theorem ending2 : Reachable program ({} : State) ending2State := chunk146.trans (chunk147.trans (chunk148.trans (chunk149.trans (chunk150.trans (chunk151.trans (chunk152))))))
+def ending3State := state159
+theorem ending3 : Reachable program ({} : State) ending3State := chunk153.trans (chunk154.trans (chunk155.trans (chunk156.trans (chunk157.trans (chunk158.trans (chunk159))))))
+def ending4State := state167
+theorem ending4 : Reachable program ({} : State) ending4State := chunk160.trans (chunk161.trans (chunk162.trans (chunk163.trans (chunk164.trans (chunk165.trans (chunk166.trans (chunk167)))))))
+def ending5State := state175
+theorem ending5 : Reachable program ({} : State) ending5State := chunk168.trans (chunk169.trans (chunk170.trans (chunk171.trans (chunk172.trans (chunk173.trans (chunk174.trans (chunk175)))))))
+def ending6State := state184
+theorem ending6 : Reachable program ({} : State) ending6State := chunk176.trans (chunk177.trans (chunk178.trans (chunk179.trans (chunk180.trans (chunk181.trans (chunk182.trans (chunk183.trans (chunk184))))))))
 def seedBlocks : List (State × List (List (Block program))) := [
-  (afterStoryState,[blocks0,blocks1,blocks2,blocks3,blocks4,blocks5,blocks6,blocks7,blocks8,blocks9,blocks10,blocks11,blocks12,blocks13,blocks14,blocks15,blocks16,blocks17,blocks18,blocks19,blocks20,blocks21,blocks22,blocks23,blocks24,blocks25,blocks26,blocks27,blocks28,blocks29,blocks30,blocks31,blocks32,blocks33,blocks34,blocks35,blocks36,blocks37,blocks38,blocks39,blocks40,blocks41,blocks42,blocks43,blocks44,blocks45,blocks46,blocks47,blocks48,blocks49,blocks50,blocks51,blocks52,blocks53,blocks54,blocks55,blocks56,blocks57,blocks58,blocks59,blocks60,blocks61,blocks62,blocks63,blocks64,blocks65,blocks66,blocks67,blocks68,blocks69,blocks70,blocks71,blocks72,blocks73,blocks74,blocks75,blocks76,blocks77,blocks78,blocks79,blocks80,blocks81,blocks82,blocks83,blocks84,blocks85,blocks86,blocks87,blocks88,blocks89,blocks90,blocks91,blocks92,blocks93,blocks94,blocks95,blocks96,blocks97,blocks98,blocks99,blocks100,blocks101,blocks102,blocks103,blocks104,blocks105,blocks106,blocks107,blocks108,blocks109,blocks110,blocks111,blocks112,blocks113,blocks114,blocks115,blocks116,blocks117,blocks118,blocks119,blocks120]),
-  (afterStorySpentState,[blocks121,blocks122,blocks123,blocks124,blocks125,blocks126,blocks127,blocks128,blocks129,blocks130,blocks131,blocks132,blocks133,blocks134,blocks135,blocks136,blocks137,blocks138,blocks139,blocks140,blocks141,blocks142,blocks143,blocks144,blocks145,blocks146,blocks147,blocks148,blocks149,blocks150,blocks151,blocks152,blocks153,blocks154,blocks155,blocks156,blocks157,blocks158,blocks159,blocks160,blocks161,blocks162,blocks163,blocks164,blocks165,blocks166,blocks167,blocks168,blocks169,blocks170,blocks171,blocks172,blocks173,blocks174,blocks175,blocks176,blocks177,blocks178,blocks179,blocks180,blocks181,blocks182,blocks183,blocks184,blocks185,blocks186,blocks187,blocks188,blocks189,blocks190,blocks191,blocks192,blocks193,blocks194,blocks195,blocks196,blocks197,blocks198,blocks199,blocks200,blocks201,blocks202,blocks203,blocks204,blocks205,blocks206,blocks207,blocks208,blocks209,blocks210,blocks211,blocks212,blocks213,blocks214,blocks215,blocks216,blocks217,blocks218,blocks219,blocks220,blocks221,blocks222,blocks223,blocks224,blocks225,blocks226,blocks227,blocks228,blocks229,blocks230,blocks231,blocks232,blocks233,blocks234,blocks235,blocks236,blocks237,blocks238,blocks239,blocks240,blocks241]),
-  (ending0State,[blocks242,blocks243,blocks244,blocks245,blocks246,blocks247]),
-  (ending1State,[blocks248,blocks249,blocks250,blocks251,blocks252,blocks253,blocks254]),
-  (ending2State,[blocks255,blocks256,blocks257,blocks258,blocks259,blocks260,blocks261]),
-  (ending3State,[blocks262,blocks263,blocks264,blocks265,blocks266,blocks267,blocks268]),
-  (ending4State,[blocks269,blocks270,blocks271,blocks272,blocks273,blocks274,blocks275,blocks276]),
-  (ending5State,[blocks277,blocks278,blocks279,blocks280,blocks281,blocks282,blocks283,blocks284]),
-  (ending6State,[blocks285,blocks286,blocks287,blocks288,blocks289,blocks290,blocks291,blocks292,blocks293])]
+  (afterStoryState,afterStoryTitleBlocks ++ [blocks121]),
+  (afterStorySpentState,afterStoryTitleBlocks ++ [blocks122,blocks123,blocks124,blocks125,blocks126,blocks127,blocks128,blocks129,blocks130,blocks131,blocks132]),
+  (ending0State,[blocks133,blocks134,blocks135,blocks136,blocks137,blocks138]),
+  (ending1State,[blocks139,blocks140,blocks141,blocks142,blocks143,blocks144,blocks145]),
+  (ending2State,[blocks146,blocks147,blocks148,blocks149,blocks150,blocks151,blocks152]),
+  (ending3State,[blocks153,blocks154,blocks155,blocks156,blocks157,blocks158,blocks159]),
+  (ending4State,[blocks160,blocks161,blocks162,blocks163,blocks164,blocks165,blocks166,blocks167]),
+  (ending5State,[blocks168,blocks169,blocks170,blocks171,blocks172,blocks173,blocks174,blocks175]),
+  (ending6State,[blocks176,blocks177,blocks178,blocks179,blocks180,blocks181,blocks182,blocks183,blocks184])]
 end Clannad.Generated.Positive
