@@ -34,12 +34,15 @@ global-writer contract unchanged and adds one scoped form:
    declared guard consumes the register value.
 4. A separate genuine skip run bypasses the referenced menu entirely and
    reaches the opposite scope-matched guard.
-5. Every other physical arm is followed under the same subsequent inputs until
-   the run positively ends at a title. Any hit of the declared guard, fuel
-   exhaustion, stuck transition or missing input rejects the claim; a different
-   writer on another arm is still a possible source of the consumed value.
-   The scan covers all guard visits, so an out-of-scope first visit does not
-   mask a later in-scope hit in the same run.
+5. Every other physical arm is followed under the fixed recorded subsequent
+   inputs. A missing record is never filled with a default menu option or
+   dialog answer. Any declared guard hit, fuel exhaustion, stuck transition,
+   missing input without a structural cut, or later in-scope revisit rejects
+   the claim.
+6. The structural cut runs the reachable-scene closure once from the current
+   scene plus every live return-stack scene, checking writes and jump/call
+   transfers in the same pass. It requires the scope to be currently false and
+   no reachable scene to write a slot the scope reads.
 
 `checkFork` and `uniqueWrite` are unchanged. The scoped form is used only after
 the existing generic def-use form fails.
@@ -57,8 +60,11 @@ writer, unrelated arm, wrong guard, positive-only, skip-only and out-of-scope
 negatives. `p60OtherArmReportTest` is the report-level alternate-writer negative:
 another arm writes the same register at a different site and reaches the same
 positive guard, while an unrelated skipped path supplies the negative.
-`p60OverwriteTest` rejects a second on-path write to the tested register while
-accepting the single-writer shape.
+`p60AlternateMenuReportTest` is the alternate-only-menu negative: the other arm
+reaches an unrecorded menu and choosing 1 reaches the scoped positive guard.
+`p60ScopeCutTest` directly covers a frozen-scope positive and writers reachable
+through the live stack, a jump or a call. `p60OverwriteTest` rejects a second
+on-path write to the tested register while accepting the single-writer shape.
 
 ## Verification
 
