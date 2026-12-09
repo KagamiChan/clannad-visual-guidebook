@@ -81,13 +81,56 @@ def gain (p : Program) (start : Path) (flag : Nat) : R Path := do
     | .error why => attempts := attempts.push s!"{repr site.cursor}: {why}"
   throw s!"no verified title checkpoint for G{flag} ({String.intercalate ", " attempts.toList})"
 
-def unlockAfterStory (p : Program) : IO Path := do
+private def unlockTitleWith (p : Program) (order : List Nat) : IO Path := do
   let mut seed := ({} : Path)
-  for i in [1,2,13,31,3,4,5,30,6,9,12,15] do
+  for i in order do
     seed ← IO.ofExcept (gain p seed i)
     IO.println s!"Reached title with G{i}, mode {seed.state.regs.read ⟨.g,1007⟩}"
-  let (_,entered) ← IO.ofExcept (search p [⟨⟨6800,0⟩,some .advance,none,none,0⟩] seed)
+  return seed
+
+private def enterAfterStory (p : Program) (seed : Path) : R Path := do
+  let (_,entered) ← search p [⟨⟨6800,0⟩,some .advance,none,none,0⟩] seed
   return entered
+
+/-- Shared certificate prefix and the only light schedule: collecting G15
+before G2 leaves the April 29 wish unspent, so the title has G32 clear. -/
+def unlockAfterStoryTitle (p : Program) : IO Path :=
+  unlockTitleWith p [1,15,2,13,31,3,4,5,30,6,9,12]
+
+/-- Enter After Story from a title checkpoint, keeping the title prefix. -/
+def afterStoryFromTitle (p : Program) (title : Path) : IO Path :=
+  IO.ofExcept (enterAfterStory p title)
+
+/-- From the shared title, one real school run takes the April 29 wish at
+`seen6429.ss:413` (G32 becomes 1), then returns to the title and enters
+After Story. -/
+def afterStorySpent (p : Program) (title : Path) : IO Path := do
+  -- Same route waypoints the light schedule uses, stopping right after the
+  -- April 29 wish write so G32 is genuinely set by the school playthrough.
+  let route := [(6421,379),(424,43),(6425,2109),(6426,2232)]
+  let mut goals ← route.mapM fun (sc,line) => do
+    return Observation.mk (← IO.ofExcept (atLine p sc line)) none none none 0
+  -- Target the mapping write itself: before it executes G32 is clear, and the
+  -- next instruction observes it set. The two goals together pin the 0→1 step.
+  goals := goals ++ [
+    Observation.mk (← IO.ofExcept (atLine p 6429 413)) (some .advance) none
+      (some (Expr.bin .eq (.read ⟨.g,32⟩) (.lit 0), true)) 0,
+    Observation.mk (← IO.ofExcept (atLine p 6429 414)) (some .advance) none
+      (some (Expr.bin .eq (.read ⟨.g,32⟩) (.lit 1), true)) 0]
+  let (_,school) ← IO.ofExcept (search p goals title)
+  unless school.state.regs.read ⟨.g,32⟩ == 1 do throw (IO.userError "spent suffix did not set G32")
+  let back ← IO.ofExcept (returnToTitle p school)
+  let entered ← IO.ofExcept (enterAfterStory p back)
+  let suffix := (expand entered.moves).drop (expand title.moves).length
+  let enters := suffix.filter fun a => match a with | .enter _ => true | _ => false
+  unless enters == [.enter 0, .enter 1] do
+    throw (IO.userError s!"spent suffix must enter school then After Story, got {repr enters}")
+  return entered
+
+/-- Complete G32=1 path from the title for `--test`: shared title plus the
+same single school suffix used by the certificate. -/
+def unlockAfterStory (p : Program) : IO Path := do
+  afterStorySpent p (← unlockAfterStoryTitle p)
 
 def commonEndings (p : Program) : IO (Array Path) := do
   let prompts : List (List (Nat × Nat)) := [
