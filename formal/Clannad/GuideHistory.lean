@@ -334,7 +334,7 @@ private def completedEnding (p : Program) (c : Catalog) (ref : Guide.Ref)
 
 private def chosenWrite (p : Program) (opts : Array Observation) (chosen g : Observation)
     (writer : Cursor) (slot : Slot) (arm : Nat) (path : Path)
-    (excluded : Array (Array Observation)) : Option State := do
+    (excluded : Array (Array Observation)) : Option (State × InputTape) := do
   guard (validProfile p path.state.names)
   let target ← transition p path.state .advance
   let (s,mem,fork) ← replayChoiceMoves p path.state.names path.moves false chosen.cursor
@@ -347,14 +347,117 @@ private def chosenWrite (p : Program) (opts : Array Observation) (chosen g : Obs
   let write : Observation := ⟨writer,some .advance,none,some (.bin .eq (.read slot) (.lit 0),true),0⟩
   guard (checkCertificate p [chosen,write,g] ⟨path.state.names,history,
     (expand path.moves).drop history.length ++ [.advance],target⟩)
-  return prior
+  return (prior,fork.tape)
+
+/-- On the selected run, the declared literal-one write is the only write to the
+tested register between the recorded arm and the final scope-matched guard. A
+later menu visit or chapter entry resets the local selection. -/
+private def onPathOnlyWriter (p : Program) (slot : Slot) (writer menu guard : Cursor)
+    (arm : Nat) (path : Path) : Bool := Id.run do
+  let mut s : State := {names := path.state.names}
+  let mut selected := false
+  let mut sawWriter := false
+  let mut valid := true
+  for a in expand path.moves do
+    if a matches .enter _ | .interrupt then
+      selected := false
+      sawWriter := false
+    if s.cursor == some menu && a == .choose arm then
+      selected := true
+      sawWriter := false
+      valid := true
+    if selected && valid then
+      if let some pos := s.cursor then
+        if (p.fetch pos).any (fun ins => ins.op.destination == some slot) then
+          if pos == writer && (p.fetch pos).any (fun ins => ins.op == .set slot (.lit 1)) then
+            sawWriter := true
+          else valid := false
+    let some t := transition p s a | return false
+    s := t
+  return valid && selected && sawWriter && s == path.state && s.cursor == some guard
+
+private inductive OtherArmEnd where
+  | clean | guardHit | unknown
+  deriving DecidableEq
+
+/-- A compact structural cut: the scope is currently false, and no reachable
+scene from the current scene plus the live return stack can write any slot the
+scope reads. The scene closure includes every literal jump/call target, so a
+return to a stack scene is already covered. -/
+def scopeClosed (p : Program) (s : State) (guard : Observation) : Bool := Id.run do
+  let some (e,taken) := guard.scope | return false
+  if (e.eval s.regs != 0) == taken then return false
+  let slots := readSlots e
+  if slots.isEmpty then return false
+  let mut pending : Array Nat := #[]
+  if let some pos := s.cursor then pending := pending.push pos.scene
+  for pos in s.stack do pending := pending.push pos.scene
+  let mut visited : Std.HashSet Nat := {}
+  let mut head := 0
+  while head < pending.size do
+    let sceneId := pending[head]!
+    head := head + 1
+    if visited.contains sceneId then continue
+    visited := visited.insert sceneId
+    let some scene := p.findScene? sceneId | continue
+    for pc in [:ReadFlow.limit scene.stream] do
+      let some ins := scene.stream.fetch pc | continue
+      if let some slot := ins.op.destination then
+        if slots.contains slot then return false
+      match ins.op with
+      | .jump target _ | .call target _ =>
+        unless visited.contains target do pending := pending.push target
+      | _ => pure ()
+  return true
+
+/-- Follow the other arm under the fixed, recorded subsequent inputs. A missing
+recorded input is accepted only with the structural scope cut above; fuel
+exhaustion or a stuck transition is unknown and rejects the claim. -/
+private def otherArmRun (p : Program) (tape : InputTape) (guard : Observation) :
+    Nat → VisitCounts → State → OtherArmEnd
+  | 0,_,_ => .unknown
+  | n+1,counts,s =>
+    match s.cursor with
+    | none => .clean
+    | some pos =>
+      if guard.matches s .advance then .guardHit else
+        match (p.fetch pos).map Instr.op with
+        | some (.menu _ _) | some (.dialog _) | some (.skillInput _) =>
+          let occurrence := counts[pos]?.getD 0
+          match (tape[pos]?.getD #[])[occurrence]? with
+          | some a =>
+            match transition p s a with
+            | none => .unknown
+            | some t => otherArmRun p tape guard n (counts.insert pos (occurrence+1)) t
+          | none =>
+            if scopeClosed p s guard then .clean else .unknown
+        | _ =>
+          match transition p s .advance with
+          | none => .unknown
+          | some t => otherArmRun p tape guard n counts t
+termination_by n _ _ => n
+
+/-- No other menu arm may reach the declared guarded outcome under the fixed
+recorded subsequent inputs before the run positively ends at a title. Unknown
+or too-expensive runs block the claim. -/
+private def otherArmReachesPositive (p : Program) (menu : Cursor) (arm : Nat)
+    (guard : Observation) (start : State) (tape : InputTape) : Bool := Id.run do
+  let some (.menu _ options) := (p.fetch menu).map Instr.op | return true
+  for j in [:options.size] do
+    if j == arm then continue
+    let some s := transition p start (.choose j) | return true
+    match otherArmRun p tape guard 100000 {} s with
+    | .clean => pure ()
+    | .guardHit => return true
+    | .unknown => return true
+  return false
 
 /-- A skipped menu supplies the opposite guard outcome when a sibling arm
 leaves the route entirely. The chosen arm must actually turn on the flag, and
 every other physical arm must be excluded from that writer by control flow. -/
-def defUseWitness (p : Program) (opts : Array Observation) (chosen g : Observation)
-    (writer : Cursor) (pool : Array Path) (excluded : Array (Array Observation)) :
-    Option Evidence := do
+private def defUseWitnessWith (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (writer : Cursor) (pool : Array Path) (excluded : Array (Array Observation))
+    (localWrite : Bool) : Option Evidence := do
   let .choose arm ← chosen.action | none
   let .menu _ arms := (← p.fetch chosen.cursor).op | none
   let .set slot (.lit 1) := (← p.fetch writer).op | none
@@ -367,18 +470,37 @@ def defUseWitness (p : Program) (opts : Array Observation) (chosen g : Observati
     let mem ← guardHistory p negative path
     guard (latestArm chosen.cursor mem == none && allowsHistory excluded mem && (lastVisit opts mem.current).isNone)
     return (⟨moveCount path.moves+1⟩ : Evidence))
-  guard (uniqueWrite p slot writer)
+  unless localWrite do guard (uniqueWrite p slot writer)
   let selected ← pool.findSome? (fun path => do
     guard (positive.matches path.state .advance)
-    let prior ← chosenWrite p opts chosen positive writer slot arm path excluded
+    let (prior,tape) ← chosenWrite p opts chosen positive writer slot arm path excluded
+    if localWrite then
+      guard (onPathOnlyWriter p slot writer chosen.cursor g.cursor arm path)
+      guard (!otherArmReachesPositive p chosen.cursor arm g prior tape)
     guard ((Array.range arms.size).all (fun j => j == arm || ArmExclusion.excludes p chosen.cursor writer prior j))
     return (⟨moveCount path.moves+1⟩ : Evidence))
   return skipped.merge selected
 
+/-- The existing global-writer form. -/
+def defUseWitness (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (writer : Cursor) (pool : Array Path) (excluded : Array (Array Observation)) :
+    Option Evidence :=
+  defUseWitnessWith p opts chosen g writer pool excluded false
+
+/-- The narrow on-path form: the selected arm owns the only write to the tested
+register before the guard. Other arms must still be excluded from reaching the
+writer. Global writer uniqueness is not required. -/
+def scopedDefUseWitness (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (writer : Cursor) (pool : Array Path) (excluded : Array (Array Observation)) :
+    Option Evidence :=
+  defUseWitnessWith p opts chosen g writer pool excluded true
+
+
 /-- Discover writers from the mapped predicate and menu scene. Each complete
 pair is checked against both original action histories. -/
-private def defUseEvidence (p : Program) (opts : Array Observation) (chosen g : Observation)
-    (pool : Array Path) (excluded : Array (Array Observation)) : Option Evidence := Id.run do
+private def defUseEvidenceWith (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (pool : Array Path) (excluded : Array (Array Observation)) (localWrite : Bool) :
+    Option Evidence := Id.run do
   let some (e,taken) := g.branch | return none
   let flip := {g with branch := some (e,!taken)}
   unless pool.any (fun path => flip.matches path.state .advance) &&
@@ -388,9 +510,19 @@ private def defUseEvidence (p : Program) (opts : Array Observation) (chosen g : 
   for pc in [chosen.cursor.pc+1:ReadFlow.limit scene.stream] do
     let some ⟨_,.set slot (.lit 1)⟩ := scene.stream.fetch pc | continue
     unless slot.bank == .f && (slots &&& bit slot) != 0 do continue
-    if let some evidence := defUseWitness p opts chosen g ⟨scene.id,pc⟩ pool excluded then
+    if let some evidence := defUseWitnessWith p opts chosen g ⟨scene.id,pc⟩ pool excluded localWrite then
       return some evidence
   return none
+
+private def defUseEvidence (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (pool : Array Path) (excluded : Array (Array Observation)) : Option Evidence :=
+  defUseEvidenceWith p opts chosen g pool excluded false
+
+/-- The same writer discovery, accepting the narrow on-path ownership proof when
+the register has several global writers. -/
+private def scopedDefUseEvidence (p : Program) (opts : Array Observation) (chosen g : Observation)
+    (pool : Array Path) (excluded : Array (Array Observation)) : Option Evidence :=
+  defUseEvidenceWith p opts chosen g pool excluded true
 
 def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
     (atGuard : Cursor → Array Path) (onlyOther : Array (Cursor × Nat) := #[]) : R Evidence := do
@@ -459,6 +591,10 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
       -- unrelated contract; a declared pair must use the actual named arm.
       if !skipped && onlyOther.isEmpty then
         if let some evidence := defUseEvidence p opts chosen g (atGuard g.cursor) excluded then
+          return evidence
+        -- Several global writers can still be one on-path writer. The scoped
+        -- proof stays separate from the global uniqueWrite contract.
+        if let some evidence := scopedDefUseEvidence p opts chosen g (atGuard g.cursor) excluded then
           return evidence
   throw (failure (if skipped then "no current-run witness skipping the referenced menu" else
     "no current-run choice witness with a different guard outcome under the same subsequent inputs"))

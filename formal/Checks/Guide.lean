@@ -376,6 +376,228 @@ private def skipOwnerTest (p : Program) (c : Catalog) : IO Unit := do
       classify owner plain true false (.error "no replay") == some "EVIDENCE_GAP" do
     throw (IO.userError "skipped historical answers must have one owner at the matching guard")
 
+/-- Production p60 scoped outcomes: the positive refusal trace owns the only
+on-path F307 write, while the genuine skip trace bypasses the menu and reaches
+the opposite scope-matched guard. The narrow proof is accepted; wrong writer,
+unrelated arm, wrong guard, positive-only, skip-only and out-of-scope traces
+are not. -/
+private def p60ScopedTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  let p := program
+  let c ← IO.ofExcept (catalog p sections pages)
+  let idx := tags p sections c
+  let json ← IO.ofExcept (Json.parse (← IO.FS.readFile "Checks/fixtures/p60-scoped.json"))
+  let traces ← IO.ofExcept (fromJson? (α := Array Trace) json)
+  unless traces.size == 3 do throw (IO.userError "p60 fixture must contain positive, skip and out-of-scope traces")
+  let positive := traces[0]!
+  let skip := traces[1]!
+  let out := traces[2]!
+  let chapter := c.chapters["gunfight/59"]!
+  let rowsOf := fun (ts : Array Trace) => do
+    let db ← Corpus.indexTapes p idx ts
+    return (← historyFindings p c #[chapter] db {}).toList
+  let row := fun (rows : List Finding) (id kind : String) =>
+    rows.find? fun f => f.kind == kind && f.id == id
+  let two ← rowsOf #[positive,skip]
+  for (kind,id) in [("choiceRef","p60_box_10_3"),("conditionRef","p60_box_10_2")] do
+    unless (row two id kind).any (fun f => f.status == "PASS") do
+      throw (IO.userError s!"p60 scoped row {kind} {id} did not pass on the two-trace witness")
+  for ts in [#[positive], #[skip], #[out], #[positive,out]] do
+    let rows ← rowsOf ts
+    for (kind,id) in [("choiceRef","p60_box_10_3"),("conditionRef","p60_box_10_2")] do
+      unless (row rows id kind).any (fun f => f.status != "PASS") do
+        throw (IO.userError s!"p60 scoped row {kind} {id} passed without both positive and in-scope skip evidence")
+  let db ← Corpus.indexTapes p idx #[positive,skip]
+  let node := c.nodes["p60_box_10_3"]!
+  let (opts,guards) ← IO.ofExcept (historyAnchors p c node)
+  let some chosen := opts.find? (fun o => o.action == some (.choose 1))
+    | throw (IO.userError "p60 fixture lost the refusal option")
+  let some g := guards.find? (·.branch.isSome)
+    | throw (IO.userError "p60 fixture lost the production guard")
+  let pool := db.atSite g.cursor
+  let writer ← IO.ofExcept (atLine p 3424 1559)
+  let wrongWriter ← IO.ofExcept (atLine p 3425 688)
+  unless (scopedDefUseWitness p opts chosen g writer pool #[]).isSome do
+    throw (IO.userError "p60 on-path writer was rejected")
+  if (scopedDefUseWitness p opts chosen g wrongWriter pool #[]).isSome then
+    throw (IO.userError "p60 accepted an off-path writer")
+  let other := {chosen with action := some (.choose 0)}
+  if (scopedDefUseWitness p opts other g writer pool #[]).isSome then
+    throw (IO.userError "p60 accepted an unrelated menu arm")
+  let some (e,taken) := g.branch | throw (IO.userError "p60 guard lost its branch")
+  if (scopedDefUseWitness p opts chosen {g with branch := some (e,!taken)} writer pool #[]).isSome then
+    throw (IO.userError "p60 accepted the wrong guard polarity")
+
+/-- Direct structural-cut coverage: a frozen scope with no reachable writer is
+accepted, while a writer reached through the live stack, a jump or a call is
+rejected. -/
+private def p60ScopeCutTest : IO Unit := do
+  let f838 : Slot := ⟨.f,838⟩
+  let e : Expr := .bin .eq (.read f838) (.lit 0)
+  let g : Observation := ⟨⟨1,0⟩,none,none,some (e,false),0⟩
+  let writer := Scene.mk 10 #[] (.flat #[⟨1,.set f838 (.lit 1)⟩,⟨2,.ret⟩])
+  let programWith := fun (op : Op) =>
+    Program.mk [Scene.mk 1 #[] (.flat #[⟨1,op⟩]),writer]
+      #[⟨1,1,.lit 1⟩,⟨2,10,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let state := fun (stack : List Cursor) => ({cursor := some ⟨1,0⟩,stack} : State)
+  unless scopeClosed (programWith .returnmenu) (state []) g do
+    throw (IO.userError "frozen scope was not accepted")
+  if scopeClosed (programWith (.jump 10 0)) (state []) g then
+    throw (IO.userError "jump-reachable scope writer was accepted")
+  if scopeClosed (programWith (.call 10 0)) (state []) g then
+    throw (IO.userError "call-reachable scope writer was accepted")
+  if scopeClosed (programWith .returnmenu) (state [⟨10,0⟩]) g then
+    throw (IO.userError "stack-reachable scope writer was accepted")
+
+/-- Another menu arm can write the same slot at a different site and reach the
+same in-scope positive guard; the unrelated skipped negative must not make the
+selected writer exclusive. This is a report-level negative through
+`historyFindings`. -/
+private def p60OtherArmReportTest : IO Unit := do
+  let slot : Slot := ⟨.f,0⟩
+  let flag : Slot := ⟨.f,1⟩
+  let menu : Cursor := ⟨60,0⟩
+  let guard : Cursor := ⟨60,6⟩
+  let e : Expr := .bin .eq (.read flag) (.lit 1)
+  let scene := Scene.mk 60 #[] (.flat #[
+    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨2,.test (.bin .eq (.read slot) (.lit 1)) 4⟩,
+    ⟨3,.set flag (.lit 1)⟩, ⟨4,.jump 60 6⟩,
+    ⟨5,.set flag (.lit 1)⟩, ⟨6,.jump 60 6⟩,
+    ⟨7,.test e 9⟩, ⟨8,.returnmenu⟩, ⟨9,.returnmenu⟩])
+  let bypass := Scene.mk 61 #[] (.flat #[⟨1,.jump 60 6⟩])
+  let p := Program.mk [scene,bypass] #[⟨1,60,.lit 1⟩,⟨2,61,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let card : Guide.Node := {bare "card" "selection" with choiceRef := some ⟨"test","opt1"⟩}
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node).insert "card" card
+      |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
+  let sections : Std.HashMap String String :=
+    (["card","opt0","opt1"].foldl (fun m id => m.insert id "test") ({} : Std.HashMap String String))
+  let choose := fun i => (⟨menu,some (.choose i),none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
+      |>.insert "card" #[⟨guard,none,some (e,true),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    subgraphs := #[], nodes := #[card], edges := #[]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes, sectionsByNode := sections, goals }
+  let pathOf := fun (moves : List Action) => do
+    let some state := replay p {names := .steamDefault} moves
+      | throw (IO.userError "p60 other-arm fixture lost a replay path")
+    return (⟨state,moves.foldl (fun ms a => push ms a) []⟩ : Path)
+  let selected ← pathOf [.enter 0,.choose 1,.advance,.advance,.advance]
+  let other ← pathOf [.enter 0,.choose 0,.advance,.advance,.advance]
+  let skipped ← pathOf [.enter 1,.advance]
+  let points := #[selected,other,skipped].map fun path =>
+    ({path := path,memory := ({} : Choices),hit := default,origins := []} : Checkpoint)
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert guard points}
+  let rows := (← historyFindings p c #[ch] db {}).toList
+  unless (rows.find? fun f => f.kind == "choiceRef" && f.id == "card").any
+      (fun f => f.status != "PASS") do
+    throw (IO.userError "another arm reaching the same positive guard was accepted")
+
+/-- Arm 0 reaches an alternate-only menu that is absent from the selected run's
+tape; choosing 1 there writes the flag and reaches the same positive guard. An
+arbitrary default choose-0 fallback must not clear the claim. -/
+private def p60AlternateMenuReportTest : IO Unit := do
+  let slot : Slot := ⟨.f,0⟩
+  let flag : Slot := ⟨.f,1⟩
+  let menu : Cursor := ⟨60,0⟩
+  let guard : Cursor := ⟨60,8⟩
+  let e : Expr := .bin .eq (.read flag) (.lit 1)
+  let scene := Scene.mk 60 #[] (.flat #[
+    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨2,.test (.bin .eq (.read slot) (.lit 1)) 4⟩,
+    ⟨3,.set flag (.lit 1)⟩, ⟨4,.jump 60 8⟩,
+    ⟨5,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨6,.test (.bin .eq (.read slot) (.lit 1)) 10⟩,
+    ⟨7,.set flag (.lit 1)⟩, ⟨8,.jump 60 8⟩,
+    ⟨9,.test e 10⟩, ⟨10,.returnmenu⟩, ⟨11,.returnmenu⟩])
+  let bypass := Scene.mk 61 #[] (.flat #[⟨1,.jump 60 8⟩])
+  let p := Program.mk [scene,bypass] #[⟨1,60,.lit 1⟩,⟨2,61,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let card : Guide.Node := {bare "card" "selection" with choiceRef := some ⟨"test","opt1"⟩}
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node).insert "card" card
+      |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
+  let sections : Std.HashMap String String :=
+    (["card","opt0","opt1"].foldl (fun m id => m.insert id "test") ({} : Std.HashMap String String))
+  let choose := fun i => (⟨menu,some (.choose i),none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
+      |>.insert "card" #[⟨guard,none,some (e,true),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    subgraphs := #[], nodes := #[card], edges := #[]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes, sectionsByNode := sections, goals }
+  let pathOf := fun (moves : List Action) => do
+    let some state := replay p {names := .steamDefault} moves
+      | throw (IO.userError "p60 alternate-menu fixture lost a replay path")
+    return (⟨state,moves.foldl (fun ms a => push ms a) []⟩ : Path)
+  let selected ← pathOf [.enter 0,.choose 1,.advance,.advance,.advance]
+  let skipped ← pathOf [.enter 1,.advance]
+  let counterexample ← pathOf [.enter 0,.choose 0,.advance,.choose 1,.advance,.advance,.advance]
+  unless counterexample.state.cursor == some guard && counterexample.state.regs.read flag == 1 do
+    throw (IO.userError "alternate-only menu counterexample no longer reaches the guard")
+  let points := #[selected,skipped].map fun path =>
+    ({path := path,memory := ({} : Choices),hit := default,origins := []} : Checkpoint)
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert guard points}
+  let rows := (← historyFindings p c #[ch] db {}).toList
+  unless (rows.find? fun f => f.kind == "choiceRef" && f.id == "card").any
+      (fun f => f.status != "PASS") do
+    throw (IO.userError "alternate-only menu input was not explored")
+
+/-- The narrow writer proof rejects a second on-path write to the tested slot;
+the same shape with one write is accepted. -/
+private def p60OverwriteTest : IO Unit := do
+  let slot : Slot := ⟨.f,0⟩
+  let flag : Slot := ⟨.f,1⟩
+  let e : Expr := .bin .eq (.read flag) (.lit 1)
+  let build := fun (overwrite : Bool) => Id.run do
+    let guardPc := if overwrite then 4 else 3
+    let code := if overwrite then #[
+      ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+      ⟨2,.test (.bin .eq (.read slot) (.lit 1)) 6⟩,
+      ⟨3,.set flag (.lit 1)⟩, ⟨4,.set flag (.lit 1)⟩,
+      ⟨5,.test e 7⟩, ⟨6,.returnmenu⟩, ⟨7,.returnmenu⟩, ⟨8,.returnmenu⟩]
+    else #[
+      ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+      ⟨2,.test (.bin .eq (.read slot) (.lit 1)) 5⟩,
+      ⟨3,.set flag (.lit 1)⟩, ⟨4,.test e 6⟩,
+      ⟨5,.returnmenu⟩, ⟨6,.returnmenu⟩, ⟨7,.returnmenu⟩]
+    let p := Program.mk [Scene.mk 60 #[] (.flat code),Scene.mk 61 #[] (.flat #[⟨1,.jump 60 guardPc⟩])]
+      #[⟨1,60,.lit 1⟩,⟨2,61,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+    return (p,⟨60,guardPc⟩)
+  for overwrite in [false,true] do
+    let (p,guard) := build overwrite
+    let moves := if overwrite then
+      [.enter 0,.choose 1,.advance,.advance,.advance]
+      else [.enter 0,.choose 1,.advance,.advance]
+    let some state := replay p {names := .steamDefault} moves
+      | throw (IO.userError "p60 overwrite fixture lost its selected path")
+    let selected : Path := ⟨state,moves.foldl (fun ms a => push ms a) []⟩
+    let skipMoves := [.enter 1,.advance]
+    let some skipState := replay p {names := .steamDefault} skipMoves
+      | throw (IO.userError "p60 overwrite fixture lost its skip path")
+    let skipped : Path := ⟨skipState,skipMoves.foldl (fun ms a => push ms a) []⟩
+    let chosen : Observation := ⟨⟨60,0⟩,some (.choose 1),none,none,0⟩
+    let other : Observation := {chosen with action := some (.choose 0)}
+    let g : Observation := ⟨guard,none,some (e,true),none,0⟩
+    let evidence := scopedDefUseWitness p #[chosen,other] chosen g ⟨60,2⟩ #[selected,skipped] #[]
+    if overwrite then
+      if evidence.isSome then
+        throw (IO.userError "p60 accepted an on-path overwrite of the tested register")
+    else unless evidence.isSome do
+      throw (IO.userError "p60 rejected a single on-path writer")
+
 set_option compiler.extract_closed false in
 def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
   eventWriterTest
@@ -384,6 +606,11 @@ def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) :
   let p := program
   let c ← IO.ofExcept (catalog p sections pages)
   skipOwnerTest p c
+  p60ScopedTest sections pages
+  p60ScopeCutTest
+  p60OtherArmReportTest
+  p60AlternateMenuReportTest
+  p60OverwriteTest
   IO.println s!"page 39 lunch choice and condition: {← IO.ofExcept (lunchDefUseTest p c)} checked actions"
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
   let status := fun r => (commentOptionFinding p c {} "option/0/0" r).status
