@@ -16,6 +16,27 @@ def slotbits(bits):
 class Diagram:
     def __init__(self, lib):
         self.lib = C.CDLL(lib)
+        # BuDDy's bdd.h defines BDD as int. A variable-replacement pair is a
+        # bddPair pointer, and the garbage-collection hook is a function pointer.
+        integer, pointer = C.c_int, C.c_void_p
+        signatures = {
+            "bdd_init": (integer, integer, integer),
+            "bdd_gbc_hook": (pointer, pointer),
+            "bdd_setmaxincrease": (integer, integer),
+            "bdd_setvarnum": (integer, integer),
+            "bdd_newpair": (pointer,),
+            "bdd_setpair": (integer, pointer, integer, integer),
+            "bdd_replace": (integer, integer, pointer),
+            "bdd_apply": (integer, integer, integer, integer),
+            "bdd_appex": (integer, integer, integer, integer, integer),
+            "bdd_exist": (integer, integer, integer),
+        }
+        for name in ("addref", "delref", "ithvar", "nithvar", "var", "low", "high", "nodecount"):
+            signatures["bdd_" + name] = (integer, integer)
+        for name, (result, *args) in signatures.items():
+            function = getattr(self.lib, name)
+            function.restype = result
+            function.argtypes = args
         self.lib.bdd_init(1000003, 100003)
         self.lib.bdd_gbc_hook(None)
         self.lib.bdd_setmaxincrease(1000000)
@@ -540,7 +561,6 @@ class Solver:
         m, g = self.m, self.g
         rels, visits = self.compile()
         lib = self.d.lib
-        lib.bdd_newpair.restype = C.c_void_p
         pair = C.c_void_p(lib.bdd_newpair())
         for k in slotbits(m.all_g):
             for new, old in zip(self.bits[k + self.N], self.bits[k]):
