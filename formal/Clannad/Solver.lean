@@ -116,6 +116,12 @@ def reads : Expr → Nat
   | .read r => bit r
   | .bin _ x y => reads x ||| reads y
 
+/-- The registers a predicate reads, in source order and with duplicates. -/
+def readSlots : Expr → List Slot
+  | .lit _ => []
+  | .read r => [r]
+  | .bin _ x y => readSlots x ++ readSlots y
+
 structure Slice where
   distance : Array Nat
   live : Array Nat
