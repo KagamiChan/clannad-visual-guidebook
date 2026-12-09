@@ -11,8 +11,28 @@ structure Choices where
   loaded : Option MenuVisits := none
   deriving Inhabited
 
+/-- The declared school save/load transfer at one instruction, if any. The
+archive bank keeps a copy of an `.f` school event across playthroughs. -/
+def schoolTransferPair (p : Program) (pos : Cursor) (save : Bool) : Option (Slot × Slot) :=
+  (p.fetch pos).bind fun ins => do
+    guard (if save then pos.scene == 6514 else pos.scene == 6800)
+    if save then
+      let .set archive (.read school) := ins.op | none
+      guard (school.bank == .f && archive.bank == .g)
+      guard ((school.index == 826 && archive.index == 58 && ins.line == 733) ||
+        (school.index == 833 && archive.index == 63 && ins.line == 738))
+      return (school,archive)
+    else
+      let .set school (.read archive) := ins.op | none
+      guard (school.bank == .f && archive.bank == .g)
+      guard ((school.index == 826 && archive.index == 58 && ins.line == 16) ||
+        (school.index == 833 && archive.index == 63 && ins.line == 21))
+      return (school,archive)
+
 /-- Last copy in each uninterrupted block of fourteen transfers. Both source
-location and transfer direction are checked against the executing program. -/
+location and transfer direction are checked against the executing program. This
+is the final F833/G63 copy only; `recordChoice` uses it to record the whole
+school menu block once. The per-register D2 checks use `schoolTransferPair`. -/
 def schoolTransfer (p : Program) (pos : Cursor) (save : Bool) : Bool :=
   let school := Slot.mk .f 833
   let archive := Slot.mk .g 63

@@ -1,0 +1,306 @@
+import Clannad.Verify.Worklist
+
+namespace Clannad.Verify
+open Generated Solver Lean
+
+private def advAt (scene pc : Nat) : Observation := ⟨⟨scene,pc⟩,some .advance,none,none,0⟩
+private def f (n : Nat) : Slot := ⟨.f,n⟩
+private def g (n : Nat) : Slot := ⟨.g,n⟩
+
+private def moves : List Action :=
+  [.enter 0,.advance,.advance,.advance,.advance,.enter 1,.advance,.advance,.advance]
+
+/-- Build one `.f` school transfer pair. `freshScene` is a second school entry
+that reaches the save without writing the event; `guardOnly` is a later entry
+whose guard is used to prove a re-entry resets `.f`. -/
+private def d2Program (school archive extra : Nat) : Program :=
+  let flag := f school
+  let archiveSlot := g archive
+  let saveLine := if school == 826 then 733 else 738
+  let loadLine := if school == 826 then 16 else 21
+  let schoolScene := Scene.mk 1 #[] (.flat #[
+    ⟨1,.set flag (.lit 1)⟩, ⟨2,.jump 6514 0⟩])
+  let freshScene := Scene.mk 2 #[] (.flat #[
+    ⟨1,if extra == 1 then .set flag (.lit 1) else .jump 6514 0⟩,
+    ⟨2,.jump 6514 0⟩])
+  let saveScene := Scene.mk 6514 #[] (.flat #[
+    ⟨saveLine,.set archiveSlot (.read flag)⟩,
+    ⟨735,if extra == 2 then .set archiveSlot (.lit 0) else .returnmenu⟩,
+    ⟨736,.returnmenu⟩])
+  let storyScene := Scene.mk 6800 #[] (.flat #[
+    ⟨loadLine,.set flag (.read archiveSlot)⟩, ⟨17,.set (f 1112) (.lit 1)⟩,
+    ⟨20,.test (.bin .eq (.read flag) (.lit 1)) 4⟩,
+    ⟨21,.returnmenu⟩, ⟨22,.returnmenu⟩])
+  let guardScene := Scene.mk 6801 #[] (.flat #[
+    ⟨1,.test (.bin .eq (.read flag) (.lit 1)) 3⟩, ⟨2,.returnmenu⟩, ⟨3,.returnmenu⟩])
+  Program.mk [schoolScene,freshScene,saveScene,storyScene,guardScene]
+    #[⟨1,1,.lit 1⟩,⟨16,6800,.lit 1⟩,⟨1,2,.lit 1⟩,⟨1,6801,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+
+private def d2Chapter : Guide.Section :=
+  let ref : Guide.Ref := ⟨"test","school"⟩
+  let schoolNode : Guide.Node := {
+    id := "school", kind := "quit", page := 1,
+    scriptPoints := some #[{scene := "seen1.ss", line := 1}],
+    jumps := #[], anchors := #[], routeBadges := #[]}
+  let guardNode : Guide.Node := {
+    id := "guard", kind := "condition", page := 1,
+    scriptPoints := some #[{scene := "seen6800.ss", line := 20}],
+    jumps := #[], anchors := #[], routeBadges := #[], conditionRef := some ref}
+  {sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    subgraphs := #[], nodes := #[schoolNode,guardNode], edges := #[]}
+
+private def d2PairTest (school archive : Nat) : IO Unit := do
+  let p := d2Program school archive 0
+  let c ← IO.ofExcept (catalog p #[d2Chapter] #[])
+  let ref : Guide.Ref := ⟨"test","school"⟩
+  let writers := eventWriters p c ref
+  let some w := writers[0]? | do
+    IO.println s!"D2 debug F{school}: chain={repr (schoolChainOf p (f school))} transfer={repr (schoolTransferOf p (f school))} goals={repr (c.goals[ref.nodeId]?)}"
+    throw (IO.userError "D2: no saved event writer")
+  unless w.transfer.isSome do throw (IO.userError "D2: writer is not a school transfer")
+  let flag := f school
+  let guard := {advAt 6800 2 with branch := some (.bin .eq (.read flag) (.lit 1),true)}
+  let some target := replay p {} moves | throw (IO.userError "D2: positive replay failed")
+  let positive : Certificate := ⟨.steamDefault,[],moves,target⟩
+  unless w.check p true guard positive do
+    throw (IO.userError s!"D2 F{school}: positive transfer rejected")
+  -- A later save with no new write overwrites the archive with zero.
+  let overwrite : List Action :=
+    [.enter 0,.advance,.advance,.advance,.advance,.enter 2,.advance,.advance,.advance,
+     .enter 1,.advance,.advance,.advance]
+  let some target := replay p {} overwrite | throw (IO.userError "D2: overwrite replay failed")
+  let cert : Certificate := ⟨.steamDefault,[],overwrite,target⟩
+  if w.check p true guard cert then
+    throw (IO.userError s!"D2 F{school}: overwritten save accepted")
+  -- A new entry after the restore resets `.f`; the guard-only run must not pass.
+  let reentry : List Action :=
+    [.enter 0,.advance,.advance,.advance,.advance,.enter 1,.advance,.advance,.advance,
+     .advance,.enter 3,.advance]
+  let some target := replay p {} reentry | throw (IO.userError "D2: re-entry replay failed")
+  let guard2 := {advAt 6801 0 with branch := some (.bin .eq (.read flag) (.lit 1),true)}
+  let cert : Certificate := ⟨.steamDefault,[],reentry,target⟩
+  if w.check p true guard2 cert then
+    throw (IO.userError s!"D2 F{school}: re-entry after restore accepted")
+  -- An extra source writer or an extra archive writer must break the chain.
+  for extra in [1,2] do
+    let q := d2Program school archive extra
+    let cq ← IO.ofExcept (catalog q #[d2Chapter] #[])
+    unless (eventWriters q cq ref).isEmpty do
+      throw (IO.userError s!"D2 F{school}: extra writer {extra} kept the transfer chain")
+
+/-- Option 0 reaches the write; option 1 either stops at the title (a proof) or
+loops forever (unknown fuel), which must reject the writer. -/
+private def optionFuelTest : IO Unit := do
+  let menu : Op := .menu (f 1089) #[⟨1,some 1⟩,⟨2,some 2⟩]
+  let test : Expr := .bin .eq (.read (f 1089)) (.lit 0)
+  let flag := f 405
+  let writer : Cursor := ⟨4419,0⟩
+  let build (loop : Bool) : Program :=
+    let first := Scene.mk 4418 #[] (.flat #[
+      ⟨1,menu⟩, ⟨2,.test test (if loop then 4 else 3)⟩, ⟨3,.jump 4419 0⟩,
+      ⟨4,.ret⟩, ⟨5,.go 4⟩])
+    let second := Scene.mk 4419 #[] (.flat #[
+      ⟨1,.set flag (.lit 1)⟩, ⟨2,.ret⟩])
+    Program.mk [first,second] #[⟨1,4418,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let w : EventWriter := {
+    site := ⟨writer,some .advance,none,some (.bin .ne (.read flag) (.lit 1),true),0⟩
+    slot := flag
+    choice := some (⟨4418,0⟩,0)
+    prior := [⟨⟨4418,0⟩,some (.choose 0),none,none,0⟩] }
+  let certOf (p : Program) : IO Certificate := do
+    let moves := [.enter 0,.choose 0,.advance,.advance,.advance,.advance]
+    let some target := replay p {} moves | throw (IO.userError "option test replay failed")
+    return ⟨.steamDefault,[],moves,target⟩
+  let guard := advAt 4419 1
+  let halted := build false
+  unless w.check halted true guard (← certOf halted) do
+    throw (IO.userError "option test: title-terminated other arm rejected")
+  let looping := build true
+  if w.check looping true guard (← certOf looping) then
+    throw (IO.userError "option test: exhausted other arm accepted")
+
+/-- A required ending completion must reach the referenced quit site. A write
+alone, or a card with no later quit mapping, must fail. -/
+private def completionTest : IO Unit := do
+  let flag := g 43
+  let build (incomplete : Bool) : Program :=
+    let guard := if incomplete then 2 else 3
+    let scene := Scene.mk 6803 #[] (.flat #[
+      ⟨1,.set flag (.lit 1)⟩, ⟨2,.test (.lit (if incomplete then 1 else 0)) guard⟩,
+      ⟨3,.ret⟩, ⟨4,.returnmenu⟩])
+    Program.mk [scene] #[⟨1,6803,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let node : Guide.Node := {
+    id := "ending", kind := "quit", page := 1,
+    scriptPoints := some #[{scene := "seen6803.ss", line := 1}, {scene := "seen6803.ss", line := 4}],
+    jumps := #[], anchors := #[], routeBadges := #[]}
+  let chapter : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    subgraphs := #[], nodes := #[node], edges := #[]}
+  let check := fun (incomplete : Bool) => do
+    let p := build incomplete
+    let c ← IO.ofExcept (catalog p #[chapter] #[])
+    let some w := (eventWriters p c ⟨"test","ending"⟩)[0]?
+      | throw (IO.userError "completion test: missing writer")
+    let moves := [.enter 0,.advance,.advance,.advance]
+    let some target := replay p {} moves | throw (IO.userError "completion replay failed")
+    let guard := if incomplete then advAt 6803 2 else advAt 6803 3
+    return w.check p true guard ⟨.steamDefault,[],moves,target⟩
+  unless (← check false) do throw (IO.userError "completion test: positive ending rejected")
+  if (← check true) then throw (IO.userError "completion test: write alone accepted")
+
+/-- A historical carry needs the referenced branch before the guard, with no
+read-register write and no title entry in between. -/
+private def carryTest : IO Unit := do
+  let refNode : Guide.Node := {
+    id := "ref", kind := "selection", page := 1,
+    scriptPoints := some #[{scene := "seen425.ss", line := 1, branch := true}],
+    jumps := #[], anchors := #[], routeBadges := #[]}
+  let guardNode : Guide.Node := {
+    id := "guard", kind := "condition", page := 1,
+    scriptPoints := some #[{scene := "seen426.ss", line := 1}],
+    jumps := #[], anchors := #[], routeBadges := #[], conditionRef := some ⟨"test","ref"⟩}
+  let chapter : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    subgraphs := #[], nodes := #[refNode,guardNode], edges := #[]}
+  let build (writeBetween inverted : Bool) : Program :=
+    let cond : Expr := .bin .eq (.read (f 844)) (.lit (if inverted then 1 else 0))
+    let two : Expr := .bin .eq (.read (f 844)) (.lit 0)
+    let first := Scene.mk 425 #[] (.flat #[
+      ⟨1,.test cond 1⟩,
+      ⟨2,if writeBetween then .set (f 844) (.lit 0) else .jump 426 0⟩,
+      ⟨3,if writeBetween then .jump 426 0 else .ret⟩])
+    let second := Scene.mk 426 #[] (.flat #[
+      ⟨1,.test two 3⟩, ⟨2,.ret⟩, ⟨3,.ret⟩])
+    Program.mk [first,second] #[⟨1,425,.lit 1⟩,⟨1,426,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let run := fun (writeBetween inverted : Bool) (fromSecond : Bool) => do
+    let p := build writeBetween inverted
+    let c ← IO.ofExcept (catalog p #[chapter] #[])
+    let moves := if fromSecond then [.enter 1,.advance]
+      else if writeBetween then [.enter 0,.advance,.advance,.advance,.advance]
+      else [.enter 0,.advance,.advance,.advance]
+    let some target := replay p {} moves | throw (IO.userError "carry replay failed")
+    return carryCheck p c c.nodes["guard"]! c.nodes["guard"]!.conditionRef.get!
+      ⟨.steamDefault,[],moves,target⟩
+  unless (← run false false false) do throw (IO.userError "carry test: positive carry rejected")
+  if (← run true false false) then throw (IO.userError "carry test: intervening write accepted")
+  if (← run false false true) then throw (IO.userError "carry test: unrelated guard state accepted")
+  if (← run false true false) then throw (IO.userError "carry test: inverted predicate accepted")
+
+/-- Both declared sibling mappings must resolve to the same physical test and
+scope with opposite polarity. Swapped refs, same polarity, a different child or
+sibling scope, and the same expression at a different source line all fail. -/
+private def siblingSwapTest : IO Unit := do
+  let menu : Cursor := ⟨40,0⟩
+  let testSite : Cursor := ⟨40,1⟩
+  let e : Expr := .bin .eq (.read (f 0)) (.lit 0)
+  let scene := Scene.mk 40 #[] (.flat #[
+    ⟨1,.menu (f 0) #[⟨1,some 1⟩,⟨2,some 2⟩]⟩, ⟨2,.test e 4⟩,
+    ⟨3,.ret⟩, ⟨4,.test e 5⟩, ⟨5,.ret⟩, ⟨6,.ret⟩])
+  let p : Program := Program.mk [scene] #[⟨1,40,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let guardPoint : Guide.ScriptGuard := {scene := "seen40.ss", line := 2, taken := true}
+  let parentPoint : Guide.ScriptPoint :=
+    {scene := "seen40.ss", line := 2, predicate := some guardPoint}
+  let parent : Guide.Node :=
+    {bare "parent" "condition" with scriptPoints := some #[parentPoint]}
+  let childPoint : Guide.ScriptPoint := {scene := "seen40.ss", line := 2}
+  let child0 : Guide.Node :=
+    {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, scriptPoints := some #[childPoint]}
+  let child1 : Guide.Node := {bare "child1" "selection" with choiceRef := some ⟨"test","opt1"⟩, includesSkipped := some true, routeBadges := #[⟨"right","untrigger","not-triggered"⟩], scriptPoints := some #[childPoint]}
+  let swapped0 : Guide.Node := {child0 with choiceRef := some ⟨"test","opt1"⟩}
+  let swapped1 : Guide.Node := {child1 with choiceRef := some ⟨"test","opt0"⟩}
+  let mkSection : Guide.Node → Guide.Node → Guide.Section := fun first second =>
+    { sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+      subgraphs := #[], nodes := #[parent,first,second],
+      edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩] }
+  let site : Cursor → Observation := fun c => ⟨c,none,none,none,0⟩
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "opt0" #[⟨menu,some (.choose 0),none,none,0⟩]
+      |>.insert "opt1" #[⟨menu,some (.choose 1),none,none,0⟩]
+      |>.insert "parent" #[site testSite]
+      |>.insert "child0" #[⟨testSite,none,some (e,true),none,0⟩]
+      |>.insert "child1" #[⟨testSite,none,some (e,false),none,0⟩]
+  let sections : Std.HashMap String String :=
+    ({} : Std.HashMap String String).insert "parent" "test"
+      |>.insert "child0" "test" |>.insert "child1" "test"
+      |>.insert "opt0" "test" |>.insert "opt1" "test"
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node)
+      |>.insert "parent" parent
+      |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
+  let tests : Std.HashMap String (Array (Observation × Expr)) :=
+    ({} : Std.HashMap String (Array (Observation × Expr)))
+      |>.insert "parent" #[⟨site testSite,e⟩]
+  let build : Guide.Node → Guide.Node → Std.HashMap String (Array Observation) → Catalog :=
+    fun first second childGoals =>
+      { chapters := ({} : Std.HashMap String Guide.Section).insert "test" (mkSection first second)
+        nodes := nodes.insert "child0" first |>.insert "child1" second
+        sectionsByNode := sections, goals := childGoals, conditionTests := tests }
+  let cert := fun (idx : Nat) => do
+    let moves := [.enter 0,.choose idx,.advance,.advance]
+    let some target := replay p {} moves | throw (IO.userError "sibling replay failed")
+    return ⟨.steamDefault,[],moves,target⟩
+  let c0 := build child0 child1 goals
+  unless siblingChoiceCheck p c0 (mkSection child0 child1) child0 (← cert 0) do
+    throw (IO.userError "sibling test: true arm rejected")
+  unless siblingChoiceCheck p c0 (mkSection child0 child1) child1 (← cert 1) do
+    throw (IO.userError "sibling test: skipped false arm rejected")
+  let cs := build swapped0 swapped1 goals
+  if siblingChoiceCheck p cs (mkSection swapped0 swapped1) swapped0 (← cert 1) then
+    throw (IO.userError "sibling test: swapped true arm accepted")
+  if siblingChoiceCheck p cs (mkSection swapped0 swapped1) swapped1 (← cert 0) then
+    throw (IO.userError "sibling test: swapped skipped arm accepted")
+  let e9 : Expr := .bin .eq (.read (f 9)) (.lit 0)
+  let badGoals := goals.insert "child0" #[⟨testSite,none,some (e9,true),none,0⟩]
+  let cu := build child0 child1 badGoals
+  if siblingChoiceCheck p cu (mkSection child0 child1) child0 (← cert 0) then
+    throw (IO.userError "sibling test: unrelated child predicate accepted")
+  let samePolarity := goals.insert "child1" #[⟨testSite,none,some (e,true),none,0⟩]
+  let cp := build child0 child1 samePolarity
+  if siblingChoiceCheck p cp (mkSection child0 child1) child0 (← cert 0) then
+    throw (IO.userError "sibling test: same-polarity sibling accepted")
+  let otherScope := goals.insert "child1"
+    #[⟨testSite,none,some (e,false),some (.lit 1,true),0⟩]
+  let csc := build child0 child1 otherScope
+  if siblingChoiceCheck p csc (mkSection child0 child1) child0 (← cert 0) then
+    throw (IO.userError "sibling test: different sibling scope accepted")
+  let childScope := goals.insert "child0"
+    #[⟨testSite,none,some (e,true),some (.lit 1,true),0⟩]
+  let ccs := build child0 child1 childScope
+  if siblingChoiceCheck p ccs (mkSection child0 child1) child0 (← cert 0) then
+    throw (IO.userError "sibling test: different child scope accepted")
+  -- Same expression, different physical source line.
+  let offLine : Guide.ScriptGuard := {scene := "seen40.ss", line := 4, taken := true}
+  let offPoint : Guide.ScriptPoint :=
+    {scene := "seen40.ss", line := 2, predicate := some offLine}
+  let offChild0 : Guide.Node := {child0 with scriptPoints := some #[offPoint]}
+  let co0 := build offChild0 child1 goals
+  if siblingChoiceCheck p co0 (mkSection offChild0 child1) offChild0 (← cert 0) then
+    throw (IO.userError "sibling test: child predicate on another line accepted")
+  let offChild1 : Guide.Node := {child1 with scriptPoints := some #[offPoint]}
+  let co1 := build child0 offChild1 goals
+  if siblingChoiceCheck p co1 (mkSection child0 offChild1) child0 (← cert 0) then
+    throw (IO.userError "sibling test: sibling predicate on another line accepted")
+
+private def realSiblingPolarityTest (sections : Array Guide.Section)
+    (pages : Array Guide.Page) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections pages)
+  for (id,taken) in [("p40_box_12_3",true),("p40_box_12_2",false)] do
+    let ch := c.chapters[c.sectionsByNode[id]!]!
+    let some (_,actual,_,_) := siblingDebug program c ch c.nodes[id]!
+      | throw (IO.userError s!"{id}: missing sibling fixture")
+    unless actual == taken do
+      throw (IO.userError s!"{id}: skipped badge changed the declared polarity")
+
+def criteriaTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  d2PairTest 826 58
+  d2PairTest 833 63
+  optionFuelTest
+  completionTest
+  carryTest
+  siblingSwapTest
+  realSiblingPolarityTest sections pages
+
+end Clannad.Verify

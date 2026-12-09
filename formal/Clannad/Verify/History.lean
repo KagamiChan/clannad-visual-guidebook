@@ -109,6 +109,64 @@ def historyFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (co
   for job in jobs do rows := rows ++ (← IO.wait job >>= IO.ofExcept)
   return rows
 
+/-- One bounded witness task per event writer and guard polarity. The positive
+task plans through the write; the negative task only needs the guard. -/
+private def conditionWriterTasks (p : Program) (c : Catalog) (n : Guide.Node)
+    (writers : Array EventWriter) : Array Task := Id.run do
+  let mut work := #[]
+  for writer in writers do
+    let slot := writer.slot
+    for (site,(o,e)) in (c.conditionTests[n.id]?.getD #[]).toList.enum do
+      for positive in [true,false] do
+        let some on := eventGuard e slot o 1 positive | continue
+        let some off := eventGuard e slot o 0 (!positive) | continue
+        for (v,g) in [(1,on),(0,off)] do
+          let check := writer.check p (v == 1) g
+          -- A school transfer crosses a title entry, which the instruction graph
+          -- does not model; its evidence lives in the trace prefix instead.
+          let plan := if writer.transfer.isSome then [g]
+            else writer.prior ++ [writer.site] ++ writer.via ++ [g]
+          work := work.push {
+            key := ("conditionWitness",s!"{n.id}/{writer.site.cursor.scene}/{writer.site.cursor.pc}/{site}/{positive}/{v}")
+            reportKey := ("conditionRef",n.id)
+            plans := if v == 1 then [plan] else [[g]]
+            covered := fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
+              (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩
+            accepts := check
+            historySites := Std.HashSet.ofList ((writer.prior ++ [writer.site] ++ writer.via).map (·.cursor))
+            indexed := some fun db => (db.atSiteHits g.cursor).map (·.2)
+            titleStateOnly := slot.bank != .g && writer.transfer.isNone }
+  return work
+
+/-- A sibling choice is accepted only when its option and the sibling option
+fork the shared physical test under one tape. The skip task is separate. -/
+private def siblingTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
+    Array Task := Id.run do
+  let some (opts,guards) := siblingAnchors p c ch n | return #[]
+  let mut work := #[]
+  let plans := guards.toList.flatMap fun g => opts.toList.map fun o => [o,g]
+  work := work.push {
+    key := ("choiceRef",n.id)
+    plans := plans
+    covered := fun db => siblingChoiceCovered p c ch n db.atSite
+    accepts := siblingChoiceCheck p c ch n
+    historySites := Std.HashSet.ofList (opts.toList.map (·.cursor))
+    indexed := some fun db =>
+      (guards.toList.flatMap fun g => (db.atSiteHits g.cursor).toList.map (·.2)).toArray
+    titleStateOnly := false }
+  if n.includesSkipped == some true then
+    let skipPlans := guards.toList.map fun g => [g]
+    work := work.push {
+      key := ("includesSkipped",n.id)
+      plans := skipPlans
+      covered := fun db => siblingSkipCovered p c ch n db.atSite
+      accepts := siblingSkipCheck p c ch n
+      historySites := Std.HashSet.ofList (opts.toList.map (·.cursor))
+      indexed := some fun db =>
+        (guards.toList.flatMap fun g => (db.atSiteHits g.cursor).toList.map (·.2)).toArray
+      titleStateOnly := false }
+  return work
+
 /-- History tasks for one chapter: choice, skip, and derived condition arms. -/
 def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) (scope : VerifyOptions) : Array Task := Id.run do
   let mut work := #[]
@@ -119,29 +177,37 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
       let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
       let writers := eventWriters p c ref
       if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
-        for writer in writers do
-          let slot := writer.slot
-          for (site,(o,e)) in (c.conditionTests[n.id]?.getD #[]).toList.enum do
-            for positive in [true,false] do
-              let some on := eventGuard e slot o 1 positive | continue
-              let some off := eventGuard e slot o 0 (!positive) | continue
-              for (v,g) in [(1,on),(0,off)] do
-                let check := writer.check p (v == 1) g
-                work := work.push {
-                  key := ("conditionWitness",s!"{n.id}/{writer.site.cursor.scene}/{writer.site.cursor.pc}/{site}/{positive}/{v}")
-                  reportKey := ("conditionRef",n.id)
-                  plans := [[g]]
-                  covered := fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
-                    (path.step p .advance).any fun t => check ⟨t.state.names,expand path.moves,[.advance],t.state⟩
-                  accepts := check
-                  titleStateOnly := slot.bank != .g }
-      else if !children.any (·.choiceRef.isSome) then
-        let refs := conditionMenuRefs p c ref
-        for child in children do
-          for opt in refs do
-            arms := arms.push ({child with choiceRef := some opt},"conditionChoice/" ++ n.id ++ "/" ++ opt.nodeId,some n.id)
+        work := work ++ conditionWriterTasks p c n writers
+      else
+        let optionWriters := menuOptionWriters p c n ref
+        if !optionWriters.isEmpty then
+          work := work ++ conditionWriterTasks p c n optionWriters
+        else
+          let guards := carryGuards p c n ref
+          if !guards.isEmpty then
+            for g in guards do
+              let check := carryCheck p c n ref
+              work := work.push {
+                key := ("conditionWitness",s!"{n.id}/carry/{g.cursor.scene}/{g.cursor.pc}")
+                reportKey := ("conditionRef",n.id)
+                plans := [[g]]
+                covered := fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
+                  carryCovered p c n ref db.atSite
+                accepts := check
+                historySites := Std.HashSet.ofList
+                  ((c.goals[ref.nodeId]?.getD #[]).toList.map (·.cursor))
+                indexed := some fun db => (db.atSiteHits g.cursor).map (·.2)
+                titleStateOnly := false }
+          else if !children.any (·.choiceRef.isSome) then
+            let refs := conditionMenuRefs p c ref
+            for child in children do
+              for opt in refs do
+                arms := arms.push ({child with choiceRef := some opt},"conditionChoice/" ++ n.id ++ "/" ++ opt.nodeId,some n.id)
   for (arm,kind,parent) in arms do
     let n := arm
+    if kind == "choiceRef" && (siblingAnchors p c ch n).isSome then
+      work := work ++ siblingTasks p c ch n
+      continue
     let .ok (opts,guards) := historyAnchors p c n | continue
     for skip in [false,true] do
       if skip && kind != "choiceRef" then continue

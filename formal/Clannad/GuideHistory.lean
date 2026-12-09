@@ -142,6 +142,131 @@ def sensitiveGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) : Op
   let active := requireGuard o.scope (sensitive,true)
   return {o with scope := requireGuard active (.bin .eq (.read slot) (.lit value),true)}
 
+/-- Literal-one source writes of a register, in program order. The school copy
+load is not a source write: it copies the archived value back into `.f`. -/
+private def literalOneSites (p : Program) (slot : Slot) : Array Cursor :=
+  ((p.sceneTable.sourceIndex.writers[slot]?).map (·.sites)).getD #[] |>.filter fun pos =>
+    (p.fetch pos).any fun ins => ins.op == .set slot (.lit 1)
+
+/-- A unique literal-one source write. The restore site is excluded because it
+does not write a literal. -/
+def uniqueSourceWrite (p : Program) (slot : Slot) : Option Cursor :=
+  let sites := literalOneSites p slot
+  if sites.size == 1 then sites[0]? else none
+
+/-- The exact declared school save and After Story restore for one `.f` slot.
+Both directions and both slots come from `schoolTransferPair`, not from a shape
+test, so a moved line cannot silently become a new edge. -/
+def schoolTransferOf (p : Program) (slot : Slot) : Option (Cursor × Cursor) := Id.run do
+  let mut saves := #[]
+  let mut loads := #[]
+  for sc in p.sceneList do
+    if sc.id == 6514 || sc.id == 6800 then
+      for pc in [:sc.code.size] do
+        let pos : Cursor := ⟨sc.id,pc⟩
+        if let some (school,archive) := schoolTransferPair p pos (sc.id == 6514) then
+          if school == slot then
+            if sc.id == 6514 then saves := saves.push (pos,archive)
+            else loads := loads.push (pos,archive)
+  if saves.size == 1 && loads.size == 1 && saves[0]!.2 == loads[0]!.2 then
+    return some (saves[0]!.1,loads[0]!.1)
+  return none
+
+/-- A school source write, its save and its restore. Every writer of the event
+register must be the source or its restore, and the archive register may only
+have the declared save. An unexpected extra write is not a chain. -/
+def schoolChainOf (p : Program) (slot : Slot) : Option (Cursor × Cursor × Cursor) := do
+  let source ← uniqueSourceWrite p slot
+  let (save,load) ← schoolTransferOf p slot
+  let sites := ((p.sceneTable.sourceIndex.writers[slot]?).map (·.sites)).getD #[]
+  guard (sites.size == 2 && sites.contains source && sites.contains load)
+  let some ins := p.fetch save | none
+  let .set archive (.read _) := ins.op | none
+  let archiveSites := ((p.sceneTable.sourceIndex.writers[archive]?).map (·.sites)).getD #[]
+  guard (archiveSites.size == 1 && archiveSites[0]? == some save)
+  return (source,save,load)
+
+/-- A bounded deterministic run has either reached the writer, legally stopped
+at a title, or remains unknown (stuck/illegal step or exhausted fuel). Only the
+first two are proofs; an unknown result must not count as an exclusion. -/
+private inductive RunEnd where
+  | hit | halt | unknown
+  deriving DecidableEq
+
+private def runKnown (p : Program) (tape : InputTape) (site : Cursor) :
+    Nat → VisitCounts → State → RunEnd
+  | 0,_,_ => .unknown
+  | n+1,counts,s =>
+    match s.cursor with
+    | none => .halt
+    | some pos =>
+      if pos == site then .hit else
+        match inputAt p tape counts pos with
+        | none => .unknown
+        | some (a,next) =>
+          match transition p s a with
+          | none => .unknown
+          | some t => runKnown p tape site n next t
+
+/-- The selected menu arm is the only arm that reaches this write. The tape is
+taken from the actual run so every later input is held fixed. Other arms are
+accepted only by the existing symbolic exclusion or by a run that legally stops
+at the title; unknown outcomes are rejected. -/
+private def optionExclusive (p : Program) (menu : Cursor) (index : Nat)
+    (writer : Cursor) (cert : Certificate) : Bool := Id.run do
+  let moves := (cert.history ++ cert.actions).toArray
+  let mut s : State := {names := cert.names}
+  let mut startIdx : Option Nat := none
+  for idx in [:moves.size] do
+    let a := moves[idx]!
+    if s.cursor == some menu && a == .choose index then startIdx := some idx
+    let some t := transition p s a | return false
+    s := t
+  let some idx := startIdx | return false
+  let some before ← replay p {names := cert.names} (moves.extract 0 idx).toList | return false
+  let suffix := (moves.extract idx moves.size).toList
+  let mut tape : InputTape := {}
+  let mut ts := before
+  for a in suffix do
+    if let some pos := ts.cursor then
+      match (p.fetch pos).map Instr.op with
+      | some (.menu _ _) | some (.dialog _) | some (.skillInput _) =>
+        tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
+      | _ => pure ()
+    let some t := transition p ts a | return false
+    ts := t
+  -- The selected arm must positively reach the write. Every other arm must be
+  -- excluded symbolically or end at a title; fuel exhaustion and a stuck step
+  -- are unknown and reject the claim.
+  let chosen := (transition p before (.choose index)).map (runKnown p tape writer 100000 {}) |>.getD .unknown
+  unless chosen == .hit do return false
+  let some (.menu _ opts) := (p.fetch menu).map Instr.op | return false
+  return (Array.range opts.size).all fun j =>
+    j == index || ArmExclusion.excludes p menu writer before j ||
+      ((transition p before (.choose j)).map (runKnown p tape writer 100000 {})).getD .unknown == .halt
+
+/-- A referenced ending is complete only when the run reaches one of its
+`returnmenu` sites in the same interval. A write alone cannot establish the
+history used by a later guard. -/
+private def completedEnding (p : Program) (c : Catalog) (ref : Guide.Ref)
+    (start : Observation) (cert : Certificate) : Bool := Id.run do
+  let some sites := c.goals[ref.nodeId]? | return false
+  let returns := sites.filter fun o =>
+    o.cursor.scene == start.cursor.scene && start.cursor.pc < o.cursor.pc &&
+      (p.fetch o.cursor).any (·.op == .returnmenu)
+  -- A required completion must name a real later quit site and actually reach it.
+  if returns.isEmpty then return false
+  let moves := (cert.history ++ cert.actions).toArray
+  let mut s : State := {names := cert.names}
+  let mut seen := false
+  for a in moves do
+    if seen && (a matches .enter _ | .interrupt) then return false
+    if seen && returns.any (fun o => o.matches s a) then return true
+    if start.matches s a then seen := true
+    let some t := transition p s a | return false
+    s := t
+  return false
+
 private def chosenWrite (p : Program) (opts : Array Observation) (chosen g : Observation)
     (writer : Cursor) (slot : Slot) (arm : Nat) (path : Path)
     (excluded : Array (Array Observation)) : Option State := do
@@ -273,8 +398,65 @@ def testAt (p : Program) (o : Observation) : Option Expr := do
 structure EventWriter where
   site : Observation
   slot : Slot
+  /-- A physical menu option that must select this write. -/
+  choice : Option (Cursor × Nat) := none
+  /-- Observations that must occur before the write, e.g. the selecting option. -/
+  prior : List Observation := []
+  /-- School save and restore sites for an `.f` event kept across playthroughs. -/
+  transfer : Option (Cursor × Cursor) := none
+  /-- Observations between the write and the guard, e.g. the save and restore. -/
+  via : List Observation := []
   /-- Extra evidence when the referenced ending follows a separately displayed award. -/
   completed : Observation → Certificate → Bool := fun _ _ => true
+
+/-- A `.f` event survives a playthrough only through the declared school copy.
+The same run must write the source, save it, restore it and then reach the guard;
+a title entry between the write and the save, or after the restore, breaks the
+claim. The last save before the restore is the one the load actually consumes. -/
+private def transferRun (p : Program) (w : EventWriter) (save load : Cursor)
+    (cert : Certificate) : Bool := Id.run do
+  let moves := (cert.history ++ cert.actions).toArray
+  if moves.size == 0 then return false
+  let guardIdx := moves.size - 1
+  let mut s : State := {names := cert.names}
+  let mut writeIdx : Option Nat := none
+  let mut saveIdx : Option Nat := none
+  let mut loadIdx : Option Nat := none
+  for idx in [:moves.size] do
+    let a := moves[idx]!
+    if w.site.matches s a then writeIdx := some idx
+    if s.cursor == some save then saveIdx := some idx
+    if s.cursor == some load then loadIdx := some idx
+    let some t := transition p s a | return false
+    s := t
+  let some wi := writeIdx | return false
+  let some si := saveIdx | return false
+  let some li := loadIdx | return false
+  unless wi < si && si < li && li ≤ guardIdx do return false
+  -- Reject any write that is not the source, the declared save or the restore.
+  let some saveIns := p.fetch save | return false
+  let .set archive (.read _) := saveIns.op | return false
+  let mut checkState := {names := cert.names}
+  for idx in [:moves.size] do
+    let a := moves[idx]!
+    if let some pos := checkState.cursor then
+      if let some (.set slot _) := (p.fetch pos).map Instr.op then
+        if (slot == w.slot && pos != w.site.cursor && pos != load) ||
+            (slot == archive && pos != save) then return false
+    let some t := transition p checkState a | return false
+    checkState := t
+  let noTitle := fun lo hi => (List.range (hi-lo)).all fun k =>
+    !(moves[lo+k]! matches .enter _ | .interrupt)
+  unless noTitle wi si && noTitle li guardIdx do return false
+  let some before ← replay p {names := cert.names} (moves.extract 0 li).toList | return false
+  let mut st := before
+  for k in [li:guardIdx] do
+    let a := moves[k]!
+    if let some pos := st.cursor then
+      if (p.fetch pos).any fun ins => ins.op == .set w.slot (.lit 1) then return false
+    let some t := transition p st a | return false
+    st := t
+  return true
 
 /-- The clear flag can be written before the light and the title return. Require
 the checked award and its direct ending edge on one run before the later guard. -/
@@ -325,7 +507,29 @@ def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array EventWrit
   let sites := c.goals[ref.nodeId]?.getD #[]
   let mut writers := sites.filterMap fun writer => do
     let .set slot (.lit 1) := (← p.fetch writer.cursor).op | none
-    guard ((slot.bank == .f || (slot.bank == .g && n.kind == "quit")) && uniqueWrite p slot writer.cursor)
+    if slot.bank == .f then
+      if let some (source,save,load) := schoolChainOf p slot then
+        guard (source == writer.cursor)
+        let archived : Observation := ⟨save,some .advance,none,
+          some (.bin .eq (.read slot) (.lit 1),true),0⟩
+        let restored : Observation := ⟨load,some .advance,none,none,0⟩
+        let result : EventWriter :=
+          { site := writer, slot := slot, transfer := some (save, load), via := [archived, restored] }
+        return result
+      guard ((slot.bank == .f) && uniqueWrite p slot writer.cursor)
+      return {site := writer, slot := slot : EventWriter}
+    guard ((slot.bank == .g && n.kind == "quit") && uniqueWrite p slot writer.cursor)
+    -- An ending write establishes history only after the card's own quit site.
+    -- A card with no later quit site keeps the ordinary event semantics; when a
+    -- quit site exists, a write alone fails closed.
+    let complete := sites.any fun o =>
+      o.cursor.scene == writer.cursor.scene && writer.cursor.pc < o.cursor.pc &&
+        (p.fetch o.cursor).any (·.op == .returnmenu)
+    if complete then
+      let result : EventWriter :=
+        { site := writer, slot := slot,
+          completed := fun _ cert => completedEnding p c ref writer cert }
+      return result
     return {site := writer, slot := slot : EventWriter}
   unless n.kind == "quit" do return writers
   let some ch := c.chapters[ref.sectionId]? | return writers
@@ -336,7 +540,9 @@ def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array EventWrit
     unless sites.any (fun o => o.cursor.scene == w.scene && (p.fetch o.cursor).any (·.op == .returnmenu)) &&
         uniqueWrite p slot w do continue
     for b in bs do
-      writers := writers.push ⟨⟨w,some .advance,none,none,0⟩,slot,completedAward p c ch b n.id⟩
+      let result : EventWriter :=
+        { site := ⟨w,some .advance,none,none,0⟩, slot := slot, completed := completedAward p c ch b n.id }
+      writers := writers.push result
   return writers
 
 /-- Local flags reset on entry. Their positive witness has to contain the
@@ -350,9 +556,20 @@ def checkEventRun (p : Program) (slot : Slot) (goals : List Observation) (cert :
     checkCertificate p goals {cert with history := moves.take (moves.length-suffix.length),actions := suffix.reverse}
 
 def EventWriter.check (w : EventWriter) (p : Program) (positive : Bool) (guardSite : Observation)
-    (cert : Certificate) : Bool :=
-  checkEventRun p w.slot (if positive then [w.site,guardSite] else [guardSite]) cert &&
-    (!positive || w.completed guardSite cert)
+    (cert : Certificate) : Bool := Id.run do
+  let goals := if positive then w.prior ++ [w.site] ++ w.via ++ [guardSite] else [guardSite]
+  let across := w.slot.bank == .g || w.transfer.isSome
+  let ok := if across then
+      checkCertificate p goals {cert with history := [], actions := cert.history ++ cert.actions} .acrossRuns
+    else checkEventRun p w.slot goals cert
+  unless ok do return false
+  unless positive do return true
+  unless w.completed guardSite cert do return false
+  if let some (menu,index) := w.choice then
+    unless optionExclusive p menu index w.site.cursor cert do return false
+  if let some (save,load) := w.transfer then
+    unless transferRun p w save load cert do return false
+  return true
 
 /-- Constrain the actual mapped predicate as well as its sensitivity at this
 flag value. A pair uses complementary outcomes at the same mapped site. -/
@@ -389,6 +606,336 @@ def eventCondition (p : Program) (c : Catalog) (parent : Guide.Node) (writers : 
         return a.merge b
   throw "no verified event writer with opposite outcomes of the mapped predicate"
 
+/-- A referenced physical option names the write that sets the tested flag. The
+writer is unique, the selected arm is the only arm that reaches it, and the
+guard is reached afterwards in the same run. -/
+def menuOptionWriters (p : Program) (c : Catalog) (parent : Guide.Node)
+    (ref : Guide.Ref) : Array EventWriter := Id.run do
+  let some tests := c.conditionTests[parent.id]? | return #[]
+  let .ok options := liveOptions p c ref | return #[]
+  let mut writers : Array EventWriter := #[]
+  for (_o,e) in tests do
+    for slot in readSlots e do
+      let some writer := uniqueSourceWrite p slot | continue
+      for (menu,index) in options do
+        unless menu.scene == writer.scene && menu.pc < writer.pc do continue
+        let straight := (List.range (writer.pc-menu.pc-1)).all fun k =>
+          let pc := menu.pc+1+k
+          (p.fetch ⟨menu.scene,pc⟩).any fun ins => match ins.op with
+            | .menu _ _ | .dialog _ | .skillInput _ => false
+            | .jump _ _ | .call _ _ => false
+            | .ret | .returnmenu => false
+            | _ => true
+        unless straight do continue
+        let choice : Observation := ⟨menu,some (.choose index),none,none,0⟩
+        let site : Observation := ⟨writer,some .advance,none,
+          some (.bin .ne (.read slot) (.lit 1),true),0⟩
+        let result : EventWriter :=
+          { site := site, slot := slot, choice := some (menu, index), prior := [choice] }
+        writers := writers.push result
+  return writers
+
+/-- A referenced historical observation carries the same predicate value to a
+later guard. The run must really visit the referenced branch, the guard must
+match the same polarity, and no read register may be written in between. A bare
+same-value state at the guard is not evidence. -/
+private def carryWitness (p : Program) (slots : List Slot) (refObs guardObs : Observation)
+    (path : Path) : Option Evidence := Id.run do
+  unless validProfile p path.state.names do return none
+  let moves := expand path.moves
+  let some endState := replay p {names := path.state.names} moves | return none
+  unless endState == path.state do return none
+  let mut s : State := {names := path.state.names}
+  let mut refSeen := false
+  for a in moves do
+    if refSeen && (a matches .enter _ | .interrupt) then return none
+    if let some pos := s.cursor then
+      if refSeen && (p.fetch pos).any (fun ins => match ins.op with
+          | .set slot _ => slots.contains slot
+          | _ => false) then return none
+    if refObs.matches s a then refSeen := true
+    let some t := transition p s a | return none
+    s := t
+  unless refSeen && guardObs.matches endState .advance &&
+      (transition p endState .advance).isSome do return none
+  return some ⟨moves.length+1⟩
+
+private def carryEvidence? (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
+    (lookup : Cursor → Array Path) : Option Evidence := do
+  let some tests := c.conditionTests[n.id]? | none
+  let some refSites := c.goals[ref.nodeId]? | none
+  for (g0,e) in tests do
+    let slots := readSlots e
+    for r in refSites do
+      let some (e',taken) := r.branch | continue
+      unless e' == e do continue
+      unless (p.fetch r.cursor).any (fun ins => match ins.op with
+          | .test t _ => t == e' | _ => false) do continue
+      let g : Observation := {g0 with branch := some (e,taken)}
+      for path in lookup g.cursor do
+        if let some ev := carryWitness p slots r g path then return ev
+  none
+
+/-- The guard observations whose referenced historical predicate is the same
+physical test and branch. Used to seed the same-run carry search. -/
+def carryGuards (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref) :
+    Array Observation := Id.run do
+  let mut out := #[]
+  let some tests := c.conditionTests[n.id]? | return out
+  let some refSites := c.goals[ref.nodeId]? | return out
+  for (g0,e) in tests do
+    for r in refSites do
+      let some (e',taken) := r.branch | continue
+      unless e' == e do continue
+      unless (p.fetch r.cursor).any (fun ins => match ins.op with
+          | .test t _ => t == e' | _ => false) do continue
+      out := out.push {g0 with branch := some (e,taken)}
+  return out
+
+def carryEvidence (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
+    (lookup : Cursor → Array Path) : R Evidence :=
+  match carryEvidence? p c n ref lookup with
+  | some ev => .ok ev
+  | none => .error "no same-run observation of the referenced predicate before this guard"
+
+private structure SiblingInfo where
+  parent : Guide.Node
+  target : Cursor
+  test : Expr
+  scope : Option (Expr × Bool)
+  menu : Cursor
+  index : Nat
+  other : Nat
+  /-- The guide's `not-triggered` card is the false arm; its sibling is true. -/
+  taken : Bool
+
+/-- Resolve the physical test a card's own script point observes. A predicate
+point names the tested line; a plain point observes the instruction itself. -/
+private def scriptTargetOf (p : Program) (n : Guide.Node) (goal : Observation) :
+    Option Cursor := do
+  let some pt := (n.scriptPoints.getD #[]).findSome? (fun pt => do
+      let sc ← (sceneId pt.scene).toOption
+      let cur ← (atLine p sc pt.line).toOption
+      guard (cur == goal.cursor)
+      return pt) | none
+  match pt.predicate with
+  | none => some goal.cursor
+  | some pred => do
+    let sc ← (sceneId pred.scene).toOption
+    (atLine p sc pred.line).toOption
+
+/-- Two sibling cards are the two arms of one physical test. The parent carries
+the shared test and scope; the children cite different options of one menu, and
+both child declarations must resolve to that same source line and scope. -/
+private def siblingInfo (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
+    Option SiblingInfo := do
+  guard n.choiceRef.isSome
+  let some parent := (ch.edges.filter (·.to == n.id)).findSome? (fun e =>
+      (c.nodes[e.fromId]?).filter (·.kind == "condition")) | none
+  let some tests := c.conditionTests[parent.id]? | none
+  -- Match the test entry to the live child observation instead of assuming a
+  -- single site. Each child's own script point supplies the polarity anchor.
+  let some childGoal := (c.goals[n.id]?.getD #[]).find? (·.branch.isSome) | none
+  let some (childExpr,childTaken) := childGoal.branch | none
+  let some k := tests.findIdx? (fun (site,e) => e == childExpr && site.cursor == childGoal.cursor)
+    | none
+  let (site,e) := tests[k]!
+  let some pt := (parent.scriptPoints.getD #[])[k]? | none
+  let targetOpt : Option Cursor := match pt.predicate with
+    | none => some site.cursor
+    | some pred =>
+      (sceneId pred.scene).toOption.bind fun scene => (atLine p scene pred.line).toOption
+  let some target := targetOpt | none
+  let some (.test full _) := (p.fetch target).map Instr.op | none
+  guard (full == e || (conjuncts full).contains e || (disjuncts full).contains e)
+  -- The current child's own declaration must resolve to that exact source line
+  -- and scope as well; equal expressions at different lines are not the same.
+  let some childTarget := scriptTargetOf p n childGoal | none
+  guard (childTarget == target && childGoal.scope == site.scope)
+  let opts := (referencedOptions c n).getD #[]
+  let some o := opts.findSome? (fun o =>
+      match o.action with | some (.choose _) => some o | _ => none) | none
+  let some (.choose index) := o.action | none
+  let siblings := (ch.edges.filter (·.fromId == parent.id)).filterMap fun e => c.nodes[e.to]?
+  let some sibling := siblings.find? (fun s => s.id != n.id && s.choiceRef.isSome) | none
+  let sopts := (referencedOptions c sibling).getD #[]
+  let some so := sopts.findSome? (fun o =>
+      match o.action with | some (.choose _) => some o | _ => none) | none
+  let some (.choose other) := so.action | none
+  guard (so.cursor == o.cursor && index != other)
+  -- Both declared sibling mappings must name the same physical test and scope
+  -- with opposite polarity. One plausible arm alone is not enough.
+  let some siblingGoal := (c.goals[sibling.id]?.getD #[]).find? (·.branch.isSome) | none
+  let some (siblingExpr,siblingTaken) := siblingGoal.branch | none
+  let some siblingTarget := scriptTargetOf p sibling siblingGoal | none
+  guard (siblingTarget == target && siblingExpr == e &&
+    siblingGoal.scope == site.scope && siblingTaken != childTaken)
+  return {parent,target,test := e,scope := site.scope,menu := o.cursor,index,other,taken := childTaken}
+
+/-- The sibling's guard, using the child's declared polarity. -/
+def siblingAnchors (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
+    Option (Array Observation × Array Observation) := do
+  let info ← siblingInfo p c ch n
+  let opts := (referencedOptions c n).getD #[]
+  let guards := #[⟨info.target,none,some (info.test,info.taken),info.scope,0⟩]
+  return (opts,guards)
+
+/-- The shared physical test, declared polarity and option indices for a sibling
+card. Exposed for diagnostics and dedicated regression tests. -/
+def siblingDebug (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node) :
+    Option (Cursor × Bool × Nat × Nat) := do
+  let info ← siblingInfo p c ch n
+  return (info.target, info.taken, info.index, info.other)
+
+def siblingChoiceEvidence? (p : Program) (c : Catalog) (ch : Guide.Section)
+    (n : Guide.Node) (lookup : Cursor → Array Path) : Option Evidence := do
+  let info ← siblingInfo p c ch n
+  let opts := (referencedOptions c n).getD #[]
+  let some o := opts.findSome? (fun o =>
+      match o.action with | some (.choose i) => if i == info.index then some o else none | _ => none)
+    | none
+  for path in lookup info.target do
+    let some (_,fork) := PackedReplay.scanMoves p (ForkHistory.record info.menu) ForkHistory.advance
+      {names := path.state.names} {} path.moves | continue
+    let some (origin,arm) := fork.origin | continue
+    unless arm == info.index do continue
+    let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
+    if let some evidence := forkWitness p opts o info.index info.other g origin fork.tape #[] then
+      return evidence
+  none
+
+def siblingSkipEvidence? (p : Program) (c : Catalog) (ch : Guide.Section)
+    (n : Guide.Node) (lookup : Cursor → Array Path) : Option Evidence := do
+  let info ← siblingInfo p c ch n
+  let opts := (referencedOptions c n).getD #[]
+  for path in lookup info.target do
+    let some mem := (withHistoryMoves p {names := path.state.names} {} path.moves).map Prod.snd | none
+    if (lastVisit opts mem.current).isSome then continue
+    let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
+    if g.matches path.state .advance then
+      return ⟨moveCount path.moves+1⟩
+  none
+
+/-- A checked sibling fork. The proof field is exactly the existing fork
+checker, so the new conclusion cannot be weaker than `checkFork_sound`. -/
+private structure SiblingFork (p : Program) where
+  menu : Cursor
+  index : Nat
+  other : Nat
+  guard : Observation
+  start : State
+  tape : InputTape
+  ok : checkFork p menu index other guard start tape 100000 = true
+
+/-- The sibling fork found in one certificate: the menu, the two arm indices,
+the shared guard with its declared polarity, and the origin state and tape. -/
+private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (cert : Certificate) : Option (SiblingFork p) := Id.run do
+  let some info := siblingInfo p c ch n | return none
+  let moves := (cert.history ++ cert.actions).toArray
+  let mut s : State := {names := cert.names}
+  let mut startIdx : Option Nat := none
+  for idx in [:moves.size] do
+    let a := moves[idx]!
+    if s.cursor == some info.menu && a == .choose info.index then startIdx := some idx
+    let some t := transition p s a | return none
+    s := t
+  let some idx := startIdx | return none
+  let some before := replay p {names := cert.names} (moves.extract 0 idx).toList | return none
+  let suffix := (moves.extract idx moves.size).toList
+  let mut tape : InputTape := {}
+  let mut ts := before
+  for a in suffix do
+    if let some pos := ts.cursor then
+      match (p.fetch pos).map Instr.op with
+      | some (.menu _ _) | some (.dialog _) | some (.skillInput _) =>
+        tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
+      | _ => pure ()
+    let some t := transition p ts a | return none
+    ts := t
+  let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
+  if h : checkFork p info.menu info.index info.other g before tape 100000 then
+    return some {menu := info.menu, index := info.index, other := info.other, guard := g, start := before, tape := tape, ok := h}
+  return none
+
+/-- Certificate form of the sibling guard: the selected option and the other
+option must yield opposite outcomes at the shared physical test under one tape.
+The guide's `not-triggered` sibling is bound to the false arm. -/
+def siblingChoiceCheck (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (cert : Certificate) : Bool :=
+  (siblingFork p c ch n cert).isSome
+
+theorem siblingChoiceCheck_sound {p : Program} {c : Catalog} {ch : Guide.Section}
+    {n : Guide.Node} {cert : Certificate} (h : siblingChoiceCheck p c ch n cert = true) :
+    ∃ f : SiblingFork p, siblingFork p c ch n cert = some f ∧
+      checkFork p f.menu f.index f.other f.guard f.start f.tape 100000 = true := by
+  unfold siblingChoiceCheck at h
+  cases hf : siblingFork p c ch n cert with
+  | none => simp [hf] at h
+  | some f => exact ⟨f,rfl,f.ok⟩
+
+/-- Certificate form of a genuinely skipped sibling: the referenced option was
+not selected in the current run and the shared test was still reached. -/
+def siblingSkipCheck (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (cert : Certificate) : Bool := Id.run do
+  let some info := siblingInfo p c ch n | return false
+  let opts := (referencedOptions c n).getD #[]
+  let moves := cert.history ++ cert.actions
+  let some (_,mem) := withHistory p {names := cert.names} {} moves | return false
+  if (lastVisit opts mem.current).isSome then return false
+  let gT : Observation := ⟨info.target,none,some (info.test,true),info.scope,0⟩
+  let gF : Observation := {gT with branch := some (info.test,false)}
+  return gT.matches cert.target .advance || gF.matches cert.target .advance
+
+def siblingChoiceCovered (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (lookup : Cursor → Array Path) : Bool :=
+  (siblingChoiceEvidence? p c ch n lookup).isSome
+
+def siblingSkipCovered (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
+    (lookup : Cursor → Array Path) : Bool :=
+  (siblingSkipEvidence? p c ch n lookup).isSome
+
+/-- Certificate form of a historical carry: the referenced branch occurs before
+the guard, no read register is written and no title entry intervenes. -/
+def carryCheck (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
+    (cert : Certificate) : Bool := Id.run do
+  unless validProfile p cert.names do return false
+  let allMoves := cert.history ++ cert.actions
+  let some endState := replay p {names := cert.names} allMoves | return false
+  unless endState == cert.target do return false
+  let some guardState := replay p {names := cert.names} allMoves.dropLast | return false
+  let some tests := c.conditionTests[n.id]? | return false
+  let some refSites := c.goals[ref.nodeId]? | return false
+  for (g0,e) in tests do
+    let slots := readSlots e
+    for r in refSites do
+      let some (e',taken) := r.branch | continue
+      unless e' == e do continue
+      unless (p.fetch r.cursor).any (fun ins => match ins.op with
+          | .test t _ => t == e' | _ => false) do continue
+      let g : Observation := {g0 with branch := some (e,taken)}
+      let moves := (cert.history ++ cert.actions).toArray
+      let mut s : State := {names := cert.names}
+      let mut refSeen := false
+      let mut ok := true
+      for idx in [:moves.size] do
+        let a := moves[idx]!
+        if refSeen && (a matches .enter _ | .interrupt) then ok := false; break
+        if let some pos := s.cursor then
+          if refSeen && (p.fetch pos).any (fun ins => match ins.op with
+              | .set slot _ => slots.contains slot
+              | _ => false) then ok := false; break
+        if r.matches s a then refSeen := true
+        let some t := transition p s a | ok := false; break
+        s := t
+      if ok && refSeen && g.matches guardState .advance &&
+          (transition p guardState .advance).isSome then return true
+  return false
+
+def carryCovered (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
+    (lookup : Cursor → Array Path) : Bool :=
+  (carryEvidence? p c n ref lookup).isSome
+
 def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (ref : Guide.Ref) (choices : Std.HashMap String (R Evidence))
     (lookup : Cursor → Array Path) : R Evidence := do
@@ -407,13 +954,24 @@ def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guid
     unless ref.sectionId == opt.sectionId &&
         (ref.nodeId == opt.nodeId || c.menuPairs.contains (ref.nodeId,opt.nodeId)) do
       throw s!"{ref.nodeId}: condition target differs from the referenced menu"
-    unless sameTest child do throw "parent and child lack a common current script test"
-    let some evidence := choices[child.id]? | throw "missing choice evidence"
+    let evidence : R Evidence :=
+      if sameTest child then
+        match choices[child.id]? with
+        | some evidence => evidence
+        | none => .error "missing choice evidence"
+      else
+        match siblingChoiceEvidence? p c ch child lookup with
+        | some evidence => .ok evidence
+        | none => .error "parent and child lack a common current script test"
     best := best.merge (← evidence)
   if explicit then return best
   let writers := eventWriters p c ref
   if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
     return ← eventCondition p c n writers lookup
+  let optionWriters := menuOptionWriters p c n ref
+  if !optionWriters.isEmpty then
+    if let .ok evidence := eventCondition p c n optionWriters lookup then return evidence
+  if let some evidence := carryEvidence? p c n ref lookup then return evidence
   let refs := conditionMenuRefs p c ref
   for child in children do
     if sameTest child then

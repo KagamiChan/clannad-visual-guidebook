@@ -2,6 +2,7 @@ import Checks.Guide
 import Checks.Persistent
 import Checks.SeedSearch
 import Checks.WorklistHistory
+import Checks.Criteria
 import Checks.Diagnostics
 import Clannad.GuideLoader
 import Clannad.Verify.Diagnose
@@ -17,6 +18,7 @@ def main (args : List String) : IO Unit :=
   match args with
   | ["--test"] => withGuide fun sections pages => do
     worklistHistoryTest sections pages
+    criteriaTests sections pages
     conditionRetirementTest
     diagnosticsTest
     basketballTest sections pages
