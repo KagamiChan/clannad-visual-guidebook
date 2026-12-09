@@ -32,6 +32,7 @@ def main (args : List String) : IO Unit :=
   | ["--test"] => withGuide fun sections pages => do
     persistentTest
     worklistHistoryTest sections pages
+    conditionRetirementTest
     basketballTest sections pages
     historyTest sections pages
     referenceTests sections pages
