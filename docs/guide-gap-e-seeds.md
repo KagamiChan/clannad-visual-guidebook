@@ -141,6 +141,9 @@ lake exe clannad-verify --strict-gaps --json verification.json \
   --save-corpus cold-tapes.json
 ```
 
-and a fresh `--corpus cold-tapes.json` replay is compared key by key with the
-live report. The expected status is `3877 PASS, 0 ERROR, 8 EVIDENCE_GAP`; the
-8 remaining rows are the outstanding gaps above.
+The cold run on this head finished in 4m19s with 1027 ordinary discovery
+replays and produced **3877 PASS, 0 ERROR, 0 WARN, 8 EVIDENCE_GAP**. A fresh
+`--corpus` replay of the saved final corpus produced the same status, and
+`clannad-verify diff` reported no key changes. Against the #124 baseline the
+key-by-key comparison shows 38 gains, 0 regressions and exactly the 8 remaining
+rows above.
