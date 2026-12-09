@@ -380,9 +380,39 @@ private inductive OtherArmEnd where
   | clean | guardHit | unknown
   deriving DecidableEq
 
-/-- Follow the selected run's subsequent inputs to the end of the playthrough.
-A guard hit with the declared observation blocks the claim. Fuel exhaustion,
-a stuck transition or missing input is unknown and also blocks it. -/
+/-- A compact structural cut: the scope is currently false, and no reachable
+scene from the current scene plus the live return stack can write any slot the
+scope reads. The scene closure includes every literal jump/call target, so a
+return to a stack scene is already covered. -/
+def scopeClosed (p : Program) (s : State) (guard : Observation) : Bool := Id.run do
+  let some (e,taken) := guard.scope | return false
+  if (e.eval s.regs != 0) == taken then return false
+  let slots := readSlots e
+  if slots.isEmpty then return false
+  let mut pending : Array Nat := #[]
+  if let some pos := s.cursor then pending := pending.push pos.scene
+  for pos in s.stack do pending := pending.push pos.scene
+  let mut visited : Std.HashSet Nat := {}
+  let mut head := 0
+  while head < pending.size do
+    let sceneId := pending[head]!
+    head := head + 1
+    if visited.contains sceneId then continue
+    visited := visited.insert sceneId
+    let some scene := p.findScene? sceneId | continue
+    for pc in [:ReadFlow.limit scene.stream] do
+      let some ins := scene.stream.fetch pc | continue
+      if let some slot := ins.op.destination then
+        if slots.contains slot then return false
+      match ins.op with
+      | .jump target _ | .call target _ =>
+        unless visited.contains target do pending := pending.push target
+      | _ => pure ()
+  return true
+
+/-- Follow the other arm under the fixed, recorded subsequent inputs. A missing
+recorded input is accepted only with the structural scope cut above; fuel
+exhaustion or a stuck transition is unknown and rejects the claim. -/
 private def otherArmRun (p : Program) (tape : InputTape) (guard : Observation) :
     Nat → VisitCounts → State → OtherArmEnd
   | 0,_,_ => .unknown
@@ -391,16 +421,25 @@ private def otherArmRun (p : Program) (tape : InputTape) (guard : Observation) :
     | none => .clean
     | some pos =>
       if guard.matches s .advance then .guardHit else
-        match inputAt p tape counts pos with
-        | none => .unknown
-        | some (a,next) =>
-          match transition p s a with
+        match (p.fetch pos).map Instr.op with
+        | some (.menu _ _) | some (.dialog _) | some (.skillInput _) =>
+          let occurrence := counts[pos]?.getD 0
+          match (tape[pos]?.getD #[])[occurrence]? with
+          | some a =>
+            match transition p s a with
+            | none => .unknown
+            | some t => otherArmRun p tape guard n (counts.insert pos (occurrence+1)) t
+          | none =>
+            if scopeClosed p s guard then .clean else .unknown
+        | _ =>
+          match transition p s .advance with
           | none => .unknown
-          | some t => otherArmRun p tape guard n next t
+          | some t => otherArmRun p tape guard n counts t
+termination_by n _ _ => n
 
-/-- No other menu arm may reach the declared guarded outcome under the selected
-run's subsequent inputs before the run positively ends at a title. A different
-writer on another arm is still a possible source of the consumed value. -/
+/-- No other menu arm may reach the declared guarded outcome under the fixed
+recorded subsequent inputs before the run positively ends at a title. Unknown
+or too-expensive runs block the claim. -/
 private def otherArmReachesPositive (p : Program) (menu : Cursor) (arm : Nat)
     (guard : Observation) (start : State) (tape : InputTape) : Bool := Id.run do
   let some (.menu _ options) := (p.fetch menu).map Instr.op | return true

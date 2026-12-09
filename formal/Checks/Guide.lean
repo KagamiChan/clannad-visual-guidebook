@@ -427,6 +427,27 @@ private def p60ScopedTest (sections : Array Guide.Section) (pages : Array Guide.
   if (scopedDefUseWitness p opts chosen {g with branch := some (e,!taken)} writer pool #[]).isSome then
     throw (IO.userError "p60 accepted the wrong guard polarity")
 
+/-- Direct structural-cut coverage: a frozen scope with no reachable writer is
+accepted, while a writer reached through the live stack, a jump or a call is
+rejected. -/
+private def p60ScopeCutTest : IO Unit := do
+  let f838 : Slot := ⟨.f,838⟩
+  let e : Expr := .bin .eq (.read f838) (.lit 0)
+  let g : Observation := ⟨⟨1,0⟩,none,none,some (e,false),0⟩
+  let writer := Scene.mk 10 #[] (.flat #[⟨1,.set f838 (.lit 1)⟩,⟨2,.ret⟩])
+  let programWith := fun (op : Op) =>
+    Program.mk [Scene.mk 1 #[] (.flat #[⟨1,op⟩]),writer]
+      #[⟨1,1,.lit 1⟩,⟨2,10,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let state := fun (stack : List Cursor) => ({cursor := some ⟨1,0⟩,stack} : State)
+  unless scopeClosed (programWith .returnmenu) (state []) g do
+    throw (IO.userError "frozen scope was not accepted")
+  if scopeClosed (programWith (.jump 10 0)) (state []) g then
+    throw (IO.userError "jump-reachable scope writer was accepted")
+  if scopeClosed (programWith (.call 10 0)) (state []) g then
+    throw (IO.userError "call-reachable scope writer was accepted")
+  if scopeClosed (programWith .returnmenu) (state [⟨10,0⟩]) g then
+    throw (IO.userError "stack-reachable scope writer was accepted")
+
 /-- Another menu arm can write the same slot at a different site and reach the
 same in-scope positive guard; the unrelated skipped negative must not make the
 selected writer exclusive. This is a report-level negative through
@@ -478,6 +499,61 @@ private def p60OtherArmReportTest : IO Unit := do
   unless (rows.find? fun f => f.kind == "choiceRef" && f.id == "card").any
       (fun f => f.status != "PASS") do
     throw (IO.userError "another arm reaching the same positive guard was accepted")
+
+/-- Arm 0 reaches an alternate-only menu that is absent from the selected run's
+tape; choosing 1 there writes the flag and reaches the same positive guard. An
+arbitrary default choose-0 fallback must not clear the claim. -/
+private def p60AlternateMenuReportTest : IO Unit := do
+  let slot : Slot := ⟨.f,0⟩
+  let flag : Slot := ⟨.f,1⟩
+  let menu : Cursor := ⟨60,0⟩
+  let guard : Cursor := ⟨60,8⟩
+  let e : Expr := .bin .eq (.read flag) (.lit 1)
+  let scene := Scene.mk 60 #[] (.flat #[
+    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨2,.test (.bin .eq (.read slot) (.lit 1)) 4⟩,
+    ⟨3,.set flag (.lit 1)⟩, ⟨4,.jump 60 8⟩,
+    ⟨5,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨6,.test (.bin .eq (.read slot) (.lit 1)) 10⟩,
+    ⟨7,.set flag (.lit 1)⟩, ⟨8,.jump 60 8⟩,
+    ⟨9,.test e 10⟩, ⟨10,.returnmenu⟩, ⟨11,.returnmenu⟩])
+  let bypass := Scene.mk 61 #[] (.flat #[⟨1,.jump 60 8⟩])
+  let p := Program.mk [scene,bypass] #[⟨1,60,.lit 1⟩,⟨2,61,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let card : Guide.Node := {bare "card" "selection" with choiceRef := some ⟨"test","opt1"⟩}
+  let nodes : Std.HashMap String Guide.Node :=
+    ({} : Std.HashMap String Guide.Node).insert "card" card
+      |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
+  let sections : Std.HashMap String String :=
+    (["card","opt0","opt1"].foldl (fun m id => m.insert id "test") ({} : Std.HashMap String String))
+  let choose := fun i => (⟨menu,some (.choose i),none,none,0⟩ : Observation)
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
+      |>.insert "card" #[⟨guard,none,some (e,true),none,0⟩]
+  let ch : Guide.Section := {
+    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    subgraphs := #[], nodes := #[card], edges := #[]}
+  let c : Catalog := {
+    chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
+    nodes, sectionsByNode := sections, goals }
+  let pathOf := fun (moves : List Action) => do
+    let some state := replay p {names := .steamDefault} moves
+      | throw (IO.userError "p60 alternate-menu fixture lost a replay path")
+    return (⟨state,moves.foldl (fun ms a => push ms a) []⟩ : Path)
+  let selected ← pathOf [.enter 0,.choose 1,.advance,.advance,.advance]
+  let skipped ← pathOf [.enter 1,.advance]
+  let counterexample ← pathOf [.enter 0,.choose 0,.advance,.choose 1,.advance,.advance,.advance]
+  unless counterexample.state.cursor == some guard && counterexample.state.regs.read flag == 1 do
+    throw (IO.userError "alternate-only menu counterexample no longer reaches the guard")
+  let points := #[selected,skipped].map fun path =>
+    ({path := path,memory := ({} : Choices),hit := default,origins := []} : Checkpoint)
+  let db : Corpus := {pool := ({} : Std.HashMap Cursor (Array Checkpoint)).insert guard points}
+  let rows := (← historyFindings p c #[ch] db {}).toList
+  unless (rows.find? fun f => f.kind == "choiceRef" && f.id == "card").any
+      (fun f => f.status != "PASS") do
+    throw (IO.userError "alternate-only menu input was not explored")
 
 /-- The narrow writer proof rejects a second on-path write to the tested slot;
 the same shape with one write is accepted. -/
@@ -531,7 +607,9 @@ def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) :
   let c ← IO.ofExcept (catalog p sections pages)
   skipOwnerTest p c
   p60ScopedTest sections pages
+  p60ScopeCutTest
   p60OtherArmReportTest
+  p60AlternateMenuReportTest
   p60OverwriteTest
   IO.println s!"page 39 lunch choice and condition: {← IO.ofExcept (lunchDefUseTest p c)} checked actions"
   let ref : Guide.Ref := ⟨"public/2","p2_box_8_0"⟩
