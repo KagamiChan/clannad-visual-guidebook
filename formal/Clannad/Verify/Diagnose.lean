@@ -201,12 +201,11 @@ def diagnose (kind id : String) (opts : VerifyOptions)
     printPlan task
     printIndexSample p db task
     let (diag,found) := diagnoseTask p graph task db
-    let (indexedTried,indexedRejected) := indexed[task.reportKey]?.getD (diag.indexedHitsTried,0)
-    let diag := {diag with indexedHitsTried := indexedTried, checkerRejections := diag.checkerRejections+indexedRejected}
+    let diag := (indexed[task.reportKey]?.getD {}).merge diag
     IO.println s!"  single solve: {stopReason diag found.isSome}; rootsTried {diag.rootsTried}; maxStage {diag.maxStage.1}/{diag.maxStage.2}; expanded {diag.expandedStates}"
     IO.println s!"  indexedHitsTried {diag.indexedHitsTried}; checkerRejections {diag.checkerRejections}; checker {diag.checker.getD "-"}"
     if let some sample := diag.sampleRejection then
-      IO.println s!"  sampleRejection: {sample}"
+      IO.println s!"  sampleRejection ({diag.sampleSource.getD "checker"}): {sample}"
     if let some (path,cut,stop) := found then
       IO.println s!"  found witness: {stop} steps, cut {cut}, final cursor {repr path.state.cursor}"
 

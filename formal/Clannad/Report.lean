@@ -44,17 +44,19 @@ private def reportDiag (d : Discovery) (strategyMenus : Std.HashSet String)
     some ((own.getD {}).merge group)
   else own
 
-private def diagNote (diag : SearchDiag) : Option String :=
+def diagNote (diag : SearchDiag) : Option String :=
   if diag.missingGoal then
     some (appendLastError "prepared search goal is missing from the graph" diag.missingGoalReason)
   else if diag.hitPoppedLimit then some "sliced search reached its popped-candidate budget"
   else if diag.hitExpandedLimit then some "sliced search reached its expanded-state budget"
   else if diag.titleFrontierLimited then some "title frontier reached its replay budget"
+  else if let some sample := diag.sampleRejection then
+    match diag.sampleSource with
+    | some "replay/extract" => some s!"candidate replay/extract failed: {sample}"
+    | _ => some (appendLastError s!"{diag.checker.getD "checker"} rejected a candidate" (some sample))
   else if diag.checkerRejections > 0 then
     let checker := diag.checker.getD "checker"
-    some (appendLastError
-      s!"{checker} rejected {diag.checkerRejections} candidate(s) after {diag.indexedHitsTried} indexed hit(s)"
-      diag.sampleRejection)
+    some s!"{checker} rejected {diag.checkerRejections} candidate(s) after {diag.indexedHitsTried} indexed hit(s)"
   else if diag.indexedHitsTried > 0 then
     some s!"{diag.indexedHitsTried} indexed hit(s) produced no checked candidate"
   else none
@@ -139,12 +141,10 @@ def validateOutputPaths (opts : VerifyOptions) : IO Unit := do
     if (← pathIdentity file) == output then
       throw (IO.userError "choose distinct files for the corpus and the JSON report")
 
-private def indexedDiags (counts : Std.HashMap (String × String) (Nat × Nat))
+private def indexedDiags (counts : Std.HashMap (String × String) SearchDiag)
     (base : Std.HashMap (String × String) SearchDiag := {}) :=
   counts.fold (fun diags key count =>
-    let previous := diags[key]?.getD {}
-    let (tried,rejected) := count
-    diags.insert key {previous with indexedHitsTried := tried, checkerRejections := previous.checkerRejections+rejected}) base
+    diags.insert key ((diags[key]?.getD {}).merge count)) base
 
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts : VerifyOptions) : IO Report := do
   let p := program

@@ -72,6 +72,46 @@ def savedArms (p : Program) (corpus : Corpus) (root : Path) (stop : ArmStop)
       throw s!"saved corpus is missing a completed arm from the shared checkpoint (options seen/arity: {String.intercalate ", " detail})"
   return arms
 
+/-- Keep a real checker error next to the report row that swallowed it. A
+candidate group note is explicitly labelled with its root position and is never
+treated as this row's own error. -/
+def hiddenMenuMessage (seen : Bool) (lastError : Option String)
+    (groupNote : Option String := none) : String :=
+  let message := if seen then "checked the downstream branches from a shared legal prefix"
+    else appendLastError "no checked downstream comparison for this menu arm" lastError
+  match groupNote with
+  | some note => s!"{message} ({note})"
+  | none => message
+
+/-- Ordinary hidden menus read the arm-group error for their exact root
+`(scene,line)`. The 6428 checkpoint is gated by the strategy inventory, so it
+prefers that real failure reason when present. -/
+def hiddenMenuLastError (groupErrors : Std.HashMap (Nat × Nat) (Option String))
+    (strategyError : Option String) (scene line : Nat) : Option String :=
+  let exact := groupErrors[(scene,line)]?.getD none
+  if scene == 6428 then
+    match strategyError with | some error => some error | none => exact
+  else exact
+
+/-- A nested menu cannot prove which same-scene group owns it. Report the
+same-scene root positions instead of assigning one group's error to this row. -/
+def hiddenMenuGroupNote (groupErrors : Std.HashMap (Nat × Nat) (Option String))
+    (scene : Nat) : Option String :=
+  let failures := groupErrors.toList.filterMap fun ((rootScene,line),error) =>
+    if rootScene == scene then error.map fun message => (line,message) else none
+  match failures with
+  | [] => none
+  | [(line,message)] => some s!"candidate group at {scene}:{line}: {message}"
+  | entries => some <| "candidate groups " ++ String.intercalate ", "
+      (entries.map fun (line,message) => s!"{scene}:{line}: {message}")
+
+/-- A real ERROR outcome is a stronger, later failure than the last arm-replay
+error, so the 6428 hidden menus must point at it first. -/
+def strategyFailure (results : Array Finding) (fallback : Option String) : Option String :=
+  match results.find? (·.status == "ERROR") with
+  | some row => some row.message
+  | none => fallback
+
 /-- Keep a real checker error next to the report row that swallowed it. -/
 def strategyGate (results : Array Finding) (empty : Bool) (lastError : Option String := none) :
     Array Finding × Bool :=
@@ -219,7 +259,7 @@ def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.S
   let hidden := if needMenus then menuPages.flatMap (·.hiddenMenus) else #[]
   let requiresScene := fun sc => hidden.any fun m => (sceneId m.scene).toOption == some sc
   let mut rows := #[]
-  let mut groupErrors : Std.HashMap Nat (Option String) := {}
+  let mut groupErrors : Std.HashMap (Nat × Nat) (Option String) := {}
   let replayArms : ArmReplay := if discoverArms then fun start stop marker => walkArms p start stop marker else fun root stop marker =>
     savedArms p initial root stop marker
   let mut groups : Array ((Nat × Nat) × (Path → R (Array Arm))) := #[
@@ -234,7 +274,7 @@ def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.S
     if cache.groups.contains (sc,line) || !requiresScene sc then continue
     let pos ← IO.ofExcept (atLine p sc line)
     let paths := db.atSite pos
-    if paths.isEmpty then groupErrors := groupErrors.insert sc (some "no reachable checkpoint candidates")
+    if paths.isEmpty then groupErrors := groupErrors.insert (sc,line) (some "no reachable checkpoint candidates")
     let mut lastError : Option String := none
     let mut checked := false
     for path in paths do
@@ -251,9 +291,10 @@ def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.S
         checked := true
         break
     unless checked do
-      groupErrors := groupErrors.insert sc (some (lastError.getD "no reachable checkpoint candidates"))
+      groupErrors := groupErrors.insert (sc,line) (some (lastError.getD "no reachable checkpoint candidates"))
   let strategy ← IO.ofExcept (atLine p 6428 4542)
   let mut checkedStrategy := true
+  let mut strategyErrors : Std.HashMap Bool (Option String) := {}
   for empty in [true,false] do
     unless needLights || requiresScene 6428 do break
     if let some previous := cache.strategies[empty]? then
@@ -276,9 +317,11 @@ def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.S
           let f := outcomeFinding p c book arm 6429 (!empty && i == 1) (i == 1)
           results := results.push {f with id := f.id ++ (if empty then "/empty" else "")}
         break
-    let groupError := if candidates == 0 then some "no reachable checkpoint prefix carries this inventory"
+    let localError := if candidates == 0 then some "no reachable checkpoint prefix carries this inventory"
       else strategyError
-    let (groupRows,checked) := strategyGate results empty groupError
+    let (groupRows,checked) := strategyGate results empty localError
+    let failure := strategyFailure results localError
+    strategyErrors := strategyErrors.insert empty failure
     if checked then
       cache := {cache with strategies := cache.strategies.insert empty results}
     else checkedStrategy := false
@@ -293,18 +336,22 @@ def downstream (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.S
       | none => secondLightFinding p c book db
     rows := rows.push second
     if second.status == "PASS" then cache := {cache with second := some second}
+  let strategyError := match strategyErrors[true]?.getD none with
+    | some error => some error
+    | none => strategyErrors[false]?.getD none
   let menus := gameMenus p
   for page in menuPages do
     unless needMenus do break
     for m in page.hiddenMenus do
-      let pos ← IO.ofExcept (atLine p (← IO.ofExcept (sceneId m.scene)) m.menuLine)
+      let sc ← IO.ofExcept (sceneId m.scene)
+      let pos ← IO.ofExcept (atLine p sc m.menuLine)
       for opt in m.choices do
         let key := s!"{m.scriptMenuId}/{opt.index}"
-        rows := rows.push (if cache.seen.contains (pos,opt.index) then
-          finding "hiddenMenu" key "PASS"
-            "checked the downstream branches from a shared legal prefix" none
-          else finding "hiddenMenu" key "EVIDENCE_GAP"
-            "no checked downstream comparison for this menu arm" none)
+        let seen := cache.seen.contains (pos,opt.index)
+        let lastError := hiddenMenuLastError groupErrors strategyError sc m.menuLine
+        let groupNote := if lastError.isNone && sc != 6428 then hiddenMenuGroupNote groupErrors sc else none
+        rows := rows.push (finding "hiddenMenu" key
+          (if seen then "PASS" else "EVIDENCE_GAP") (hiddenMenuMessage seen lastError groupNote) none)
     for m in page.menus do
       for v in m.variants.getD #[] do
         let sc ← IO.ofExcept (sceneId m.scene)

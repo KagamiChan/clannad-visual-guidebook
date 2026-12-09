@@ -306,6 +306,8 @@ structure SearchDiag where
   indexedHitsTried : Nat := 0
   checkerRejections : Nat := 0
   sampleRejection : Option String := none
+  /-- Where `sampleRejection` came from: `replay/extract` or a checker. -/
+  sampleSource : Option String := none
   /-- The task checker kind that rejected the sample candidates. -/
   checker : Option String := none
   /-- The title frontier itself hit its replay budget before this task retried. -/
@@ -329,13 +331,17 @@ def SearchDiag.ofReport (report : SearchReport) (roots indexed : Nat)
 
 def SearchDiag.merge (a b : SearchDiag) : SearchDiag :=
   -- Keep the denominator and depth from one observed plan, never mix them.
-  let maxStage := if a.maxStage.1 >= b.maxStage.1 then a.maxStage else b.maxStage
-  -- A sample and the checker that produced it always travel together.
-  let (sampleRejection,checker) :=
-    if a.sampleRejection.isSome then (a.sampleRejection,a.checker)
-    else if b.sampleRejection.isSome then (b.sampleRejection,b.checker)
-    else if a.checker.isSome then (none,a.checker)
-    else (none,b.checker)
+  let maxStage :=
+    if a.maxStage.1 > b.maxStage.1 then a.maxStage
+    else if b.maxStage.1 > a.maxStage.1 then b.maxStage
+    else if a.maxStage.2 >= b.maxStage.2 then a.maxStage
+    else b.maxStage
+  -- A sample, its source and the checker that produced it always travel together.
+  let (sampleRejection,sampleSource,checker) :=
+    if a.sampleRejection.isSome then (a.sampleRejection,a.sampleSource,a.checker)
+    else if b.sampleRejection.isSome then (b.sampleRejection,b.sampleSource,b.checker)
+    else if a.checker.isSome then (none,none,a.checker)
+    else (none,none,b.checker)
   { hitExpandedLimit := a.hitExpandedLimit || b.hitExpandedLimit
     hitPoppedLimit := a.hitPoppedLimit || b.hitPoppedLimit
     missingGoal := a.missingGoal || b.missingGoal
@@ -345,7 +351,7 @@ def SearchDiag.merge (a b : SearchDiag) : SearchDiag :=
     expandedStates := a.expandedStates+b.expandedStates
     indexedHitsTried := a.indexedHitsTried+b.indexedHitsTried
     checkerRejections := a.checkerRejections+b.checkerRejections
-    sampleRejection, checker
+    sampleRejection, sampleSource, checker
     titleFrontierLimited := a.titleFrontierLimited || b.titleFrontierLimited }
 
 def Graph.returnDistances (g : Graph) := distances g g.returns

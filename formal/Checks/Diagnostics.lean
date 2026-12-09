@@ -1,3 +1,4 @@
+import Clannad.Report
 import Clannad.Verify.Worklist
 import Clannad.Verify.Menus
 
@@ -73,6 +74,50 @@ private def searchDiagTest : IO Unit := do
   let missing : SearchReport := { result := .exhausted, exhausted := 0, rejected := #[], missingGoal := true }
   let missingDiag := SearchDiag.ofReport missing 5 0
   expect (missingDiag.rootsTried == 0 && missingDiag.missingGoal) "a missing goal claimed attempt roots"
+  let emptyDiag : SearchDiag := {}
+  let zeroWithGoal : SearchDiag := { maxStage := (0,4) }
+  expect ((emptyDiag.merge zeroWithGoal).maxStage == (0,4) &&
+    (zeroWithGoal.merge emptyDiag).maxStage == (0,4))
+    "merged maxStage discarded a real (0,N) plan pair"
+  let extractDiag : SearchDiag := {
+    sampleRejection := some "unknown trace"
+    sampleSource := some "replay/extract" }
+  let fromExtract := extractDiag.merge diag
+  expect (fromExtract.sampleRejection == some "unknown trace" &&
+    fromExtract.sampleSource == some "replay/extract" && fromExtract.checker.isNone)
+    "extract sample was attributed to a task checker or lost its source"
+
+/-- The replay pipeline must keep an extract error as a real sample while a
+Bool-only rejection counts as a checker rejection without inventing a reason. -/
+private def replayDiagnosticsTest : IO Unit := do
+  let menuCode := Code.flat #[⟨10,.menu ⟨.f,0⟩ #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,⟨11,.returnmenu⟩]
+  let p : Program := ⟨[Scene.mk 4 #[] menuCode],#[⟨1,4,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
+  let some root := ({} : Path).step p (.enter 0) | throw (IO.userError "missing replay entry")
+  let some chosen := root.step p (.choose 0) | throw (IO.userError "missing replay arm")
+  let some ended := chosen.step p .advance | throw (IO.userError "missing replay ending")
+  let mut db : Corpus := {}
+  db ← IO.ofExcept (db.add p {} ended)
+  let task : String → Hit → (Certificate → Bool) → Task := fun id hit accepts => {
+    key := ("edge",id)
+    plans := ([] : List (List Observation))
+    covered := fun _ => false
+    accepts
+    indexed := some fun _ => #[hit] }
+  let badTask := task "badReplay" ⟨0,1,999⟩ (fun _ => false)
+  let (_,badDiags) ← replayProofsDetailed p #[badTask] db
+  let bad := badDiags[badTask.reportKey]?.getD {}
+  expect (bad.sampleRejection == some "unknown trace" && bad.sampleSource == some "replay/extract")
+    "extract error lost its real text or source"
+  expect (bad.checkerRejections == 0 && bad.checker.isNone)
+    "extract error was counted or attributed as a task checker rejection"
+  expect (diagNote bad == some "candidate replay/extract failed: unknown trace")
+    "the report note dropped the real extract error"
+  let boolTask := task "boolReplay" ⟨0,1,0⟩ (fun _ => false)
+  let (_,boolDiags) ← replayProofsDetailed p #[boolTask] db
+  let boolDiag := boolDiags[boolTask.reportKey]?.getD {}
+  expect (boolDiag.checkerRejections == 1 && boolDiag.sampleRejection.isNone)
+    "a Bool-only rejection invented a reason or was not counted"
+  expect (boolDiag.checker == some "edge") "a Bool-only rejection lost its checker identity"
 
 /-- A saved corpus arm group missing one option must keep the real seen/arity
 text, and the strategy gate must attach a checker error instead of discarding it. -/
@@ -88,6 +133,34 @@ private def menusDiagnosticsTest : IO Unit := do
   | .ok _ => throw (IO.userError "savedArms accepted an incomplete arm group")
   | .error message =>
     expect ((message.splitOn "1/2").length > 1) s!"savedArms hid the missing branch counts: {message}"
+    let hiddenLine := hiddenMenuMessage false (some message)
+    expect ((hiddenLine.splitOn "no checked downstream comparison").length > 1 &&
+      (hiddenLine.splitOn "1/2").length > 1)
+      "an ordinary hiddenMenu GAP dropped the real savedArms error"
+    let errors := ({} : Std.HashMap (Nat × Nat) (Option String)).insert (7500,1243) (some message)
+    expect (hiddenMenuLastError errors none 7500 1243 == some message)
+      "an ordinary hiddenMenu did not read the error for its own scene"
+    let sameScene := ({} : Std.HashMap (Nat × Nat) (Option String)).insert (425,1663) (some "first group")
+      |>.insert (425,1758) (some "second group")
+    expect (hiddenMenuLastError sameScene none 425 1663 == some "first group" &&
+      hiddenMenuLastError sameScene none 425 1758 == some "second group")
+      "two groups in one scene overwrote each other's failure reason"
+    let groupNote := hiddenMenuGroupNote sameScene 425
+    expect (groupNote.any fun note =>
+      (note.splitOn "425:1663").length > 1 && (note.splitOn "425:1758").length > 1)
+      "a nested menu did not keep the labelled root positions of its same-scene groups"
+    expect (hiddenMenuLastError errors (some "strategy savedArms failed") 6428 4542 ==
+      some "strategy savedArms failed")
+      "the 6428 hiddenMenu lost the strategy inventory failure"
+    expect (((hiddenMenuMessage false none
+      (hiddenMenuLastError errors (some "strategy savedArms failed") 6428 4542)).splitOn
+      "strategy savedArms failed").length > 1)
+      "the 6428 hiddenMenu output line dropped its real failure reason"
+    let outcomeError := strategyFailure
+      #[finding "hiddenOutcome" "6429/light/false/meeting/false" "ERROR" "real outcome failure" none]
+      (some "older savedArms error")
+    expect (outcomeError == some "real outcome failure")
+      "a real ERROR outcome was replaced by the previous savedArms error"
   let (rows,_) := strategyGate #[] true (some "saved corpus is missing a completed arm")
   expect (rows.size == 2 && rows.all (fun row => (row.message.splitOn "saved corpus is missing").length > 1))
     "strategyGate dropped the real checker error"
@@ -97,6 +170,7 @@ private def menusDiagnosticsTest : IO Unit := do
 def diagnosticsTest : IO Unit := do
   searchLimitTest
   searchDiagTest
+  replayDiagnosticsTest
   menusDiagnosticsTest
 
 end Clannad.Verify

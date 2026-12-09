@@ -28,53 +28,50 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
 
 /-- Saved search evidence is reachable only through the exact index supplied by
 the task. There is no unindexed pairing over every visit in the corpus. -/
-private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit × Nat × Nat := Id.run do
+private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit × SearchDiag := Id.run do
+  let mut diag : SearchDiag := { checker := some task.key.1 }
   let mut tried := 0
-  let mut rejected := 0
   for hit in task.indexed.map (· db) |>.getD #[] do
     tried := tried+1
     match extract db p hit with
-    | .error _ => pure ()
+    | .error err =>
+      -- A replay/extract failure is a real sample, but not a checker rejection.
+      diag := {diag with sampleRejection := some err, sampleSource := some "replay/extract", checker := none}
     | .ok cert =>
-      if task.accepts cert then return (some hit,tried,rejected)
-      rejected := rejected+1
-  return (none,tried,rejected)
+      if task.accepts cert then return (some hit,{diag with indexedHitsTried := tried})
+      diag := {diag with checkerRejections := diag.checkerRejections+1}
+  return (none,{diag with indexedHitsTried := tried})
 
 private def replayShard (p : Program) (tasks : Array Task) (db : Corpus) :
-    Proved × Std.HashMap (String × String) (Nat × Nat) := Id.run do
+    Proved × Std.HashMap (String × String) SearchDiag := Id.run do
   let mut proved : Proved := {}
-  let mut tried : Std.HashMap (String × String) (Nat × Nat) := {}
+  let mut diags : Std.HashMap (String × String) SearchDiag := {}
   for task in tasks do
     unless ["edge","jump","choiceRef","includesSkipped","persistentOutcome"].contains task.key.1 do continue
     if proved.contains task.key then continue
-    let (hit,count,rejections) := storedProof p db task
-    tried := tried.alter task.reportKey fun n =>
-      let (old,oldRejected) := n.getD (0,0)
-      some (old+count,oldRejected+rejections)
+    let (hit,diag) := storedProof p db task
+    diags := diags.alter task.reportKey fun n => some ((n.getD {}).merge diag)
     if let some hit := hit then proved := proved.insert task.key hit
-  return (proved,tried)
+  return (proved,diags)
 
-/-- Proof replay also reports how many indexed candidates were actually read
-and rejected. A later search round must not multiply the same bucket by its
+/-- Proof replay reports the indexed candidates it actually read and any real
+extract error. A later search round must not multiply the same bucket by its
 dispatch count. -/
 def replayProofsDetailed (p : Program) (tasks : Array Task) (db : Corpus) :
-    IO (Proved × Std.HashMap (String × String) (Nat × Nat)) := do
+    IO (Proved × Std.HashMap (String × String) SearchDiag) := do
   let mut jobs := #[]
   for base in [:tasks.size:16] do
     let shard := tasks.extract base (base+16)
     jobs := jobs.push (← IO.asTask (IO.lazyPure fun _ => replayShard p shard db))
   let mut proved : Proved := {}
-  let mut tried : Std.HashMap (String × String) (Nat × Nat) := {}
+  let mut diags : Std.HashMap (String × String) SearchDiag := {}
   for job in jobs do
     let (part,counts) ← IO.wait job >>= IO.ofExcept
     for (key,steps) in part do
       unless proved.contains key do proved := proved.insert key steps
-    for (key,count) in counts do
-      tried := tried.alter key fun n =>
-        let (old,oldRejected) := n.getD (0,0)
-        let (newCount,newRejected) := count
-        some (old+newCount,oldRejected+newRejected)
-  return (proved,tried)
+    for (key,diag) in counts do
+      diags := diags.alter key fun n => some ((n.getD {}).merge diag)
+  return (proved,diags)
 
 def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : IO Proved :=
   return (← replayProofsDetailed p tasks db).1
