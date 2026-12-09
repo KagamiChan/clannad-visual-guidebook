@@ -710,7 +710,8 @@ private structure SiblingInfo where
   menu : Cursor
   index : Nat
   other : Nat
-  /-- The guide's `not-triggered` card is the false arm; its sibling is true. -/
+  /-- The card's declared branch polarity, read from its live child mapping.
+  A `not-triggered` badge does not imply false. -/
   taken : Bool
 
 /-- Resolve the physical test a card's own script point observes. A predicate
