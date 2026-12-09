@@ -116,6 +116,55 @@ def scanCall (s : String) : String × String := Id.run do
 
 def addressed (s : String) := if has s "早苗" then 1 else 0
 
+private def wipeMenu (s : String) : Option Bool :=
+  match s.trim.toLower with
+  | "@set_systemmenu_off" => some false
+  | "@set_systemmenu_on" => some true
+  | _ => none
+
+private def wipeRead (s : String) : Bool :=
+  compact (s.trim.toLower) == "a[1000]=syscom.get_no_wipe_anime_onoff"
+
+/-- The only control flow in the audited wipe wrappers branches on the
+animation setting. `F[1017]` saves that visual setting, not a story branch. -/
+private def wipeHead (s : String) : Bool :=
+  match compact (s.trim.toLower) with
+  | "if(a[1000]==0)" | "elseif(a[1000]==1)"
+  | "if(@waip_anm_save==@on)" | "elseif(@waip_anm_save==@off)"
+  | "if(@sw==@on)" | "elseif(@sw==@off)" => true
+  | _ => false
+
+private def wipeBodyLeaf (s : String) : Bool :=
+  match compact (s.trim.toLower) with
+  | "@waip_anm_save=@on" | "@waip_anm_save=@off"
+  | "syscom.set_no_wipe_anime_onoff(0)"
+  | "syscom.set_no_wipe_anime_onoff(1)" => true
+  | _ => false
+
+private partial def wipeBlockBody : List Node → Bool
+  | [] => true
+  | .leaf l :: rest => wipeBodyLeaf l.src && wipeBlockBody rest
+  | _ => false
+
+/-- Project only the two audited wipe wrappers. Any other effect, including a
+transfer attached to a conditional body line, rejects the projection so the
+generic (fail-closed) macro path runs instead. The saved setting must still be
+the documented visual `F[1017]`; a changed alias falls back to fail-closed. -/
+private def projectWipe (d : Defs) (name : String) (nodes : List Node) : Option Chunk := Id.run do
+  unless ["@waip_anm_so_set","@waip_anm_so_reset"].contains name do return none
+  unless (slot d "@WAIP_ANM_SAVE").toOption == some ⟨.f,1017⟩ do return none
+  let mut out := #[]
+  for node in nodes do
+    match node with
+    | .leaf l =>
+      if let some on := wipeMenu l.src then
+        out := out.push (l.no, Asm.ins (.syscom on))
+      else unless wipeRead l.src do return none
+    | .block head body =>
+      unless wipeHead head.src && wipeBlockBody body.toList do return none
+    | (.menu ..) => return none
+  return some out
+
 partial def statement (c : Context) (l : Line) : Result Chunk := do
   let s := l.src
   let low := s.toLower
@@ -197,25 +246,34 @@ partial def statement (c : Context) (l : Line) : Result Chunk := do
         has lb "farcall(" || lb.startsWith "@set_systemmenu_" || b.startsWith "G[" ||
           b.startsWith "＠小物" || b.startsWith "@幻想世界ＥＣ番号=") then
       let args := arguments s
+      let sourceNodes ← tree (m.body.map fun b => ⟨l.no,b⟩)
+      if let some projected := projectWipe c.defs m.name sourceNodes.toList then return projected
+      let rows := m.body.map fun b => ⟨l.no, substitute m.params args b⟩
+      let nodes ← tree rows
       let mut result := #[]
       -- Nested expansion drops this macro from the environment, so a cycle
       -- through another macro cannot recurse back into it.
       let bodyCtx := { c with defs := { c.defs with macros := c.defs.macros.erase m.name } }
       let supported := fun (text : String) => statement bodyCtx { l with src := text.trim }
-      for b in m.body do
-        let b := (m.params.zip args).foldl (fun (v : String) (p,a) => v.replace (before p "(") a) b
-        let lb := b.toLower
-        if has lb "farcall(" then
-          let preLen := (before lb "farcall(").length
-          let pre := (b.take preLen).trim
-          unless pre.isEmpty do result := result ++ (← supported pre)
-          let (call, tail) := scanCall ((b.drop preLen).trim)
-          result := result.push (l.no, ← xfer call)
-          let tail := tail.trim
-          unless tail.isEmpty do result := result ++ (← supported tail)
-        else if ["$fantasy_world_ec","$fantasy_world_ec_white"].contains lb then
-          result := result.push (l.no,.transfer true 9054 lb)
-        else result := result ++ (← supported b)
+      for node in nodes do
+        match node with
+        | .leaf b =>
+          let text := b.src
+          let lb := text.toLower
+          if has lb "farcall(" then
+            let preLen := (before lb "farcall(").length
+            let pre := (text.take preLen).trim
+            unless pre.isEmpty do result := result ++ (← supported pre)
+            let (call, tail) := scanCall ((text.drop preLen).trim)
+            result := result.push (l.no, ← xfer call)
+            let tail := tail.trim
+            unless tail.isEmpty do result := result ++ (← supported tail)
+          else if ["$fantasy_world_ec","$fantasy_world_ec_white"].contains lb then
+            result := result.push (l.no,.transfer true 9054 lb)
+          else result := result ++ (← supported text)
+        | .block head _ =>
+          throw s!"{head.no}: unsupported control in macro {m.name}: {head.src}"
+        | .menu head _ => throw s!"{head.no}: unsupported menu in macro {m.name}"
       return result
   -- A presentation command may prefix a message or a second control macro.
   if has low "@mes(" then

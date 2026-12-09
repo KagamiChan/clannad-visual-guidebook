@@ -7,6 +7,11 @@ open _root_.Compiler _root_.Clannad
 private def expect (ok : Bool) (message : String) : IO Unit :=
   unless ok do throw (IO.userError message)
 
+private def expectError (result : Except String α) (message : String) : IO Unit :=
+  match result with
+  | .error _ => pure ()
+  | .ok _ => throw (IO.userError message)
+
 private def context (defs : Defs := {}) : Context := ⟨defs,1,#[],"",{}⟩
 
 private def lowerSource (defs : Defs) (src : String) : Except String Chunk := do
@@ -133,6 +138,56 @@ private def macroTest : IO Unit := do
   let upperCall ← IO.ofExcept
     (statement (context (macroWith #["FARCALL(seen9054,1)"])) ⟨1,"TESTMACRO()"⟩)
   expect (calls upperCall 9054 (labelZ 1)) "uppercase macro farcall was dropped"
+  -- A formal must not rewrite a longer alias: @DNAME_CHRA is S[1001], not
+  -- @DNAME followed by "_CHRA".
+  let prefixDefs : Defs :=
+    { aliases := ({} : Dict).insert "@dname_chra" "S[1001]"
+      macros := ({} : Std.HashMap String Macro).insert "button"
+        ⟨"button",["@DNAME"],#["@DNAME_CHRA = @DNAME","FARCALL(seen9054,0)"]⟩ }
+  let buttonCall ← IO.ofExcept (statement (context prefixDefs) ⟨1,"BUTTON(cgbt11)"⟩)
+  expect (calls buttonCall 9054 (labelZ 0)) "a formal was replaced inside a longer alias"
+  -- The wipe wrappers only save/restore a visual setting. Projection is
+  -- restricted to their audited source forms so another effect cannot vanish.
+  let menuOrder (chunk : Chunk) := chunk.toList.filterMap fun (_,a) => match a with
+    | .ins (.syscom b) => some b
+    | _ => none
+  let wipeAlias : Dict := ({} : Dict).insert "@waip_anm_save" "F[1017]"
+  let wipeSet : Defs :=
+    { aliases := wipeAlias
+      macros := ({} : Std.HashMap String Macro).insert "@waip_anm_so_set"
+        ⟨"@waip_anm_so_set",["@SW"],
+          #["@SET_SYSTEMMENU_OFF","A[1000]=syscom.get_no_wipe_anime_onoff",
+            "IF(A[1000]==0){","@WAIP_ANM_SAVE=@ON","}",
+            "ELSEIF(A[1000]==1){","@WAIP_ANM_SAVE=@OFF","}",
+            "IF(@SW==@ON){","syscom.set_no_wipe_anime_onoff(0)","}",
+            "ELSEIF(@SW==@OFF){","syscom.set_no_wipe_anime_onoff(1)","}"]⟩ }
+  let wipeOff ← IO.ofExcept (statement (context wipeSet) ⟨1,"@WAIP_ANM_SO_SET(@ON)"⟩)
+  expect (menuOrder wipeOff == [false]) "wipe setter system-menu transition changed"
+  let wipeReset : Defs :=
+    { aliases := wipeAlias
+      macros := ({} : Std.HashMap String Macro).insert "@waip_anm_so_reset"
+        ⟨"@waip_anm_so_reset",[],
+          #["IF(@WAIP_ANM_SAVE==@ON){","syscom.set_no_wipe_anime_onoff(0)","}",
+            "ELSEIF(@WAIP_ANM_SAVE==@OFF){","syscom.set_no_wipe_anime_onoff(1)","}",
+            "@SET_SYSTEMMENU_ON"]⟩ }
+  let wipeOn ← IO.ofExcept (statement (context wipeReset) ⟨1,"@WAIP_ANM_SO_RESET"⟩)
+  expect (menuOrder wipeOn == [true]) "wipe reset system-menu transition changed"
+  let adverseWipe : Defs :=
+    { aliases := wipeAlias
+      macros := ({} : Std.HashMap String Macro).insert "@waip_anm_so_set"
+        ⟨"@waip_anm_so_set",["@SW"],
+          #["@SET_SYSTEMMENU_OFF","IF(A[1000]==0){",
+            "@WAIP_ANM_SAVE=@ON FARCALL(seen9054,0)","}"]⟩ }
+  expectError (statement (context adverseWipe) ⟨1,"@WAIP_ANM_SO_SET(@ON)"⟩)
+    "wipe projection dropped an inline transfer in a conditional body"
+  let changedAlias : Defs := { wipeSet with aliases := ({} : Dict).insert "@waip_anm_save" "G[1]" }
+  expectError (statement (context changedAlias) ⟨1,"@WAIP_ANM_SO_SET(@ON)"⟩)
+    "wipe projection accepted a story register in place of F[1017]"
+  let guarded : Defs :=
+    { macros := ({} : Std.HashMap String Macro).insert "guarded"
+        ⟨"guarded",[],#["IF(G[0]==0){","G[1]=1","}"]⟩ }
+  expectError (statement (context guarded) ⟨1,"GUARDED()"⟩)
+    "a gameplay write inside macro control flow was silently dropped"
 
 def run : IO Unit := do
   ifLabelsTest
