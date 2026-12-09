@@ -10,19 +10,30 @@ card on the far side of a declared first-clear award. -/
 def persistentEvidence (p : Program) (c : Catalog) (db : Corpus) (claim : PersistentClaim) :
     R Evidence := do
   if claim.bindings.isEmpty then throw "missing guide mapping for this persistent outcome"
+  let mut mappedTried := 0
+  let mut lastError : Option String := none
   if let some (id,hit) := db.mappedWrites[claim.change.cursor]? then
-    let cert ← extract db p hit
-    if claim.bindings.any (fun b => b.span == 1 && b.card == id && checkPersistent p c b cert) then
-      return ⟨hit.stop⟩
+    mappedTried := mappedTried + 1
+    match extract db p hit with
+    | .error err => lastError := some err
+    | .ok cert =>
+      if claim.bindings.any (fun b => b.span == 1 && b.card == id && checkPersistent p c b cert) then
+        return ⟨hit.stop⟩
+      lastError := some "mapped persistent write rejected by the guide-card checker"
+  let mut siteCandidates := 0
   for b in claim.bindings do
     for (path,_hit) in db.atSiteHits b.site.cursor do
+      siteCandidates := siteCandidates + 1
       unless b.site.matches path.state .advance do continue
       let some next := path.step p .advance | continue
       let history := expand path.moves
       if checkPersistent p c b ⟨path.state.names,history,[.advance],next.state⟩ then
         return ⟨history.length+1⟩
-  if !db.writes.contains claim.change.cursor then throw "no checked change to the persistent register"
-  throw "persistent register changed without a checked matching guide card"
+  let summary := s!"{claim.bindings.size} mapped bindings, {mappedTried} mapped writes checked, {siteCandidates} site candidates seen"
+  if !db.writes.contains claim.change.cursor then
+    throw (appendLastError s!"no checked change to the persistent register ({summary})" lastError)
+  throw (appendLastError s!"persistent register changed without a checked matching guide card ({summary})"
+    lastError)
 
 private def poolHits (db : Corpus) (cursors : List Cursor) : Array Hit := Id.run do
   let mut hits := #[]

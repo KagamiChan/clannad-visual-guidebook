@@ -23,6 +23,42 @@ private def scopedMenus (p : Program) (pages : Array Guide.Page) (localOnly : Bo
     for menu in page.hiddenMenus do keys := keys.insert menu.scriptMenuId
   return physical.filter fun m => keys.contains (scriptKey m.cursor.scene m.line)
 
+private def strategyHiddenKeys (pages : Array Guide.Page) : Std.HashSet String := Id.run do
+  let mut keys : Std.HashSet String := {}
+  for page in pages do
+    for m in page.hiddenMenus do
+      if (sceneId m.scene).toOption == some 6428 then
+        for opt in m.choices do keys := keys.insert s!"{m.scriptMenuId}/{opt.index}"
+  return keys
+
+private def reportDiag (d : Discovery) (strategyMenus : Std.HashSet String)
+    (kind id : String) : Option SearchDiag :=
+  let own := d.diags[(kind,id)]?
+  if kind == "hiddenOutcome" && id.startsWith "6429/light/" then
+    let empty := id.endsWith "/empty"
+    let group := d.diags[("strategyInventory",toString empty)]?
+    some ((own.getD {}).merge (group.getD {}))
+  else if kind == "hiddenMenu" && strategyMenus.contains id then
+    let group := (d.diags[("strategyInventory","true")]?.getD {}).merge
+      (d.diags[("strategyInventory","false")]?.getD {})
+    some ((own.getD {}).merge group)
+  else own
+
+private def diagNote (diag : SearchDiag) : Option String :=
+  if diag.missingGoal then
+    some (appendLastError "prepared search goal is missing from the graph" diag.missingGoalReason)
+  else if diag.hitPoppedLimit then some "sliced search reached its popped-candidate budget"
+  else if diag.hitExpandedLimit then some "sliced search reached its expanded-state budget"
+  else if diag.titleFrontierLimited then some "title frontier reached its replay budget"
+  else if diag.checkerRejections > 0 then
+    let checker := diag.checker.getD "checker"
+    some (appendLastError
+      s!"{checker} rejected {diag.checkerRejections} candidate(s) after {diag.indexedHitsTried} indexed hit(s)"
+      diag.sampleRejection)
+  else if diag.indexedHitsTried > 0 then
+    some s!"{diag.indexedHitsTried} indexed hit(s) produced no checked candidate"
+  else none
+
 private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapters : Array Guide.Section)
     (pages : Array Guide.Page) (menus : Array GameMenu) (claims : Array PersistentClaim)
     (idx : Tags) (d : Discovery) (opts : VerifyOptions) (cache : Downstream := {}) : IO Report := do
@@ -55,9 +91,15 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
       let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => jumpFindings p c book ch d.db d.proved)
       collectRows workers)
   let rows ← collectRows jobs
+  let strategyMenus := strategyHiddenKeys pages
   return ⟨rows.map fun f =>
-    if f.status == "EVIDENCE_GAP" && d.limits.contains (f.kind,f.id) then
-      {f with message := f.message ++ " (mapped target, sliced search reached its state budget)"}
+    if f.status == "EVIDENCE_GAP" then
+      match reportDiag d strategyMenus f.kind f.id with
+      | some diag =>
+        match diagNote diag with
+        | some note => {f with message := s!"{f.message} ({note})"}
+        | none => f
+      | none => f
     else f⟩
 
 /-- Resolve existing components through `realPath`, then keep appending the
@@ -97,6 +139,13 @@ def validateOutputPaths (opts : VerifyOptions) : IO Unit := do
     if (← pathIdentity file) == output then
       throw (IO.userError "choose distinct files for the corpus and the JSON report")
 
+private def indexedDiags (counts : Std.HashMap (String × String) (Nat × Nat))
+    (base : Std.HashMap (String × String) SearchDiag := {}) :=
+  counts.fold (fun diags key count =>
+    let previous := diags[key]?.getD {}
+    let (tried,rejected) := count
+    diags.insert key {previous with indexedHitsTried := tried, checkerRejections := previous.checkerRejections+rejected}) base
+
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts : VerifyOptions) : IO Report := do
   let p := program
   let chapters := book.filter fun ch => opts.sectionMatches ch.sectionId
@@ -122,22 +171,23 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   match opts.corpus with
   | some file =>
     let db ← Corpus.read p idx file
-    check ⟨db,← replayProofs p tasks db,{},0⟩ {}
+    let (proved,indexed) ← replayProofsDetailed p tasks db
+    check ⟨db,proved,indexedDiags indexed,0⟩ {}
   | none =>
     let seeded ← seedCorpus p idx
     let global := opts.only.isNone && opts.sectionId.isNone
     let explored ← if global then inputCorpus p idx graph seeded else pure seeded
     let (db,cache) ← expand explored {}
     let beforeDiscover := db.traces.size
-    let initialProofs ← replayProofs p tasks db
+    let (initialProofs,initialIndexed) ← replayProofsDetailed p tasks db
     let d ← discover p graph tasks idx db initialProofs (c := c) (book := book)
     let (db,cache) ← if d.db.traces.size == beforeDiscover then pure (d.db,cache) else expand d.db cache
     -- Reuse the pre-discover replay when the corpus did not grow. After growth,
     -- re-run the same replay pass on the final snapshot: both the report and a
     -- later `--corpus` replay then pick their Hit from the same final indexes.
-    let proved ← if db.traces.size == beforeDiscover then pure initialProofs
-      else replayProofs p tasks db
-    let report ← check {d with db,proved} cache
+    let (proved,indexed) ← if db.traces.size == beforeDiscover then pure (initialProofs,initialIndexed)
+      else replayProofsDetailed p tasks db
+    let report ← check {d with db,proved,diags := indexedDiags indexed d.diags} cache
     if let some file := opts.saveCorpus then
       if let some dir := file.parent then IO.FS.createDirAll dir
       writeTapes db.traces file

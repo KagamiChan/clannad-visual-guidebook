@@ -3,6 +3,7 @@ import Clannad.Verify
 import Checks.ControlFlow
 import Checks.Corpus
 import Checks.Compiler
+import Checks.Diagnostics
 import Checks.Persistent
 import Checks.StructuralClosure
 import Checks.GraphEvidence
@@ -225,6 +226,7 @@ def main (_args : List String) : IO Unit := do
   Checks.GraphEvidence.run
   Clannad.Verify.persistentTest
   Checks.checkBatchThreeCorrectness
+  Clannad.Verify.diagnosticsTest
   let (sections, pages) ← loadGuide "../data"
   Checks.checkPackedForks
   Checks.checkParallelIndex

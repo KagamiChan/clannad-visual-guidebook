@@ -40,11 +40,15 @@ private def acceptedTrace (p : Program) (c : Catalog) (chapter : Guide.Section) 
   let hits := if isBadge then db.jumps[(src,dst)]?.getD #[] else db.edgeHits chapter.sectionId src dst
   if hits.isEmpty then throw "unobserved successor"
   let idx := sectionIndex c chapter (if isBadge then some (src,dst) else none)
+  let mut lastError : Option String := none
   for hit in hits do
-    let (cert,start) ← traceInterval p db hit presentation
-    if edgeTarget p c chapter src dst idx cert.names start.state start.choices cert.actions ==
-        some cert.target then return (cert,start,hit)
-  throw "interval rejected by direct successor checker"
+    match traceInterval p db hit presentation with
+    | .error err => lastError := some err
+    | .ok (cert,start) =>
+      if edgeTarget p c chapter src dst idx cert.names start.state start.choices cert.actions ==
+          some cert.target then return (cert,start,hit)
+      lastError := some "interval rejected by direct successor checker"
+  throw (appendLastError s!"all {hits.size} successor candidates rejected" lastError)
 
 def edgeFromTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Corpus)
     (src dst : String) : R (Certificate × Hit) := do

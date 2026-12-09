@@ -4,6 +4,18 @@ import Clannad.Verify.Menus
 namespace Clannad.Verify
 open Generated Solver Lean
 
+/-- Report only additive exploration work; this does not decide any search. -/
+private def exploreStats (label : String) (before after : Corpus) : IO Unit := do
+  let mut old : Std.HashSet TraceFeature := {}
+  for features in before.features do
+    for feature in features do old := old.insert feature
+  let mut fresh : Std.HashSet TraceFeature := {}
+  for features in after.features.extract before.features.size after.features.size do
+    for feature in features do
+      unless old.contains feature do fresh := fresh.insert feature
+  IO.println s!"{label}: {after.traces.size - before.traces.size} new traces, {fresh.size} new covered features."
+  (← IO.getStdout).flush
+
 /-- Start with the checked action data already distributed with the reachability
 certificate. Every prefix is replayed and indexed against this book's mappings. -/
 def seedCorpus (p : Program) (idx : Tags) : IO Corpus := do
@@ -418,6 +430,7 @@ private def crossEntryInputs (p : Program) (idx : Tags) (graph : Graph) (initial
       first := false
       if fresh.isEmpty then break
       db ← expandRuns p idx graph db fresh (fun _ => false)
+  exploreStats "Cross-entry inputs" initial db
   return db
 
 /-- Forward intraprocedural reachability is used only to rank search seeds.
@@ -533,6 +546,7 @@ def bridgeMenus (p : Program) (graph : Graph) (idx : Tags) (initial : Corpus) : 
         found := true
         break
       if found then break
+  exploreStats "Bridge menus" initial db
   return db
 
 /-- Expand all physical arms for which the corpus already has a reachable
@@ -550,6 +564,7 @@ private def forkMenus (p : Program) (idx : Tags) (initial : Corpus) : IO Corpus 
         let some next := point.path.step p (.choose i) | continue
         db ← IO.ofExcept (db.add p idx (continueFork p next))
     if old == db.seenChoices.size then break
+  exploreStats "Fork menus" initial db
   return db
 
 /-- All book-level input discovery starts from the distributed reachable seeds. -/
