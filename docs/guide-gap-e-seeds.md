@@ -10,12 +10,12 @@ replayed supplemental tapes before the final report is rebuilt.
 
 Against the #124 baseline (`3839 PASS, 0 ERROR, 46 EVIDENCE_GAP`):
 
-- **3877 PASS, 0 ERROR, 0 WARN, 8 EVIDENCE_GAP**
-- 38 former gaps now PASS; no previously passing row regressed.
-- The 8 remaining gaps are listed below and are not suppressed or withdrawn.
+- **3879 PASS, 0 ERROR, 0 WARN, 6 EVIDENCE_GAP**
+- 40 former gaps now PASS; no previously passing row regressed.
+- The 6 remaining gaps are listed below and are not suppressed or withdrawn.
 
-The merged evidence corpus (the #124 production corpus plus the fourteen
-supplemental tapes) reproduces the same `3877 / 0 / 8` status.
+The merged evidence corpus (the #124 production corpus plus the sixteen
+supplemental tapes) reproduces the same `3879 / 0 / 6` status.
 
 ### Gained rows
 
@@ -52,6 +52,14 @@ Kappei / events-48 (15):
 - `edge events/48/p49_box_14_0-p49_return_5_p37`
 - `edge events/48/p49_box_15_0-p49_return_5_p37`
 
+Yukine repeat route (1):
+
+- `edge yukine/31/p31_box_11_0-p31_box_14_0`
+
+Persistent outcome (1):
+
+- `persistentOutcome 2511:1081/G23`
+
 Cold-exploration bonus rows (11):
 
 - `edge events/48/p49_box_5_0-p49_return_4_p22`
@@ -69,7 +77,7 @@ Cold-exploration bonus rows (11):
 ## Inputs and provenance
 
 `Clannad/SeedTraces.lean` is the durable, reviewed source of the supplemental
-tapes. It contains fourteen compact tapes and no synthetic states or hand-edited
+tapes. It contains sixteen compact tapes and no synthetic states or hand-edited
 movies:
 
 - S4 Fuuko traces at zero-based positions 43 and 45 (248 move groups each).
@@ -82,6 +90,10 @@ movies:
   change is made.
 - Three Kappei tapes (110, 110 and 108 move groups) derived from the verified
   two-waypoint Kappei playthrough.
+- One Yukine repeated-route tape (894 move groups) that re-enters `seen5430`
+  and reaches `p31_box_14_0` from the declared `p31_box_11_0` predecessor.
+- One G23 tape (542 move groups) whose real fresh-title run reaches
+  `seen2511.ss:1080` with `f1123=64` and then writes `G23` at `:1081`.
 - Seven accepted cold-exploration witnesses (one trace each for the four
   events-48 returns, the two gunfight edges, the gunfight choice/skip/condition
   rows and `9999:1002/G42`; some of these rows share a trace). They were
@@ -109,7 +121,7 @@ combined `3873 + 4` result through the normal cold production entry point.
 - The existing `global` flag (`only.isNone && sectionId.isNone`) gates the
   append, so scoped `--section`/`--only` runs and `--test` keep the original
   seed-only start.
-- `Clannad/SeedTraces.lean`: the fourteen compact tapes.
+- `Clannad/SeedTraces.lean`: the sixteen compact tapes.
 
 The audit round-trip test now also saves a scoped corpus, parses it back and
 fails if any bundled full-book tape leaked into it, then compares the scoped
@@ -119,13 +131,11 @@ replayed by `Corpus.indexTrace`; an illegal action fails the run.
 
 ## Remaining gaps
 
-The full-book run still reports exactly these 8 rows:
+The full-book run still reports exactly these 6 rows:
 
 - Gunfight: `conditionRef p60_box_10_2`, `choiceRef p60_box_10_3`.
 - E5: `includesSkipped p30_box_7_1`, `includesSkipped p30_box_12_2`,
   `includesSkipped p51_box_6_1`, `edge fujibayashi/34/p35_box_16_0-p35_box_17_0`.
-- E1: `edge yukine/31/p31_box_11_0-p31_box_14_0`.
-- Persistent outcome: `2511:1081/G23`.
 
 ## Verification
 
@@ -146,8 +156,8 @@ lake exe clannad-verify --strict-gaps --json verification.json \
 ```
 
 The cold run on this head finished in 4m19s with 1027 ordinary discovery
-replays and produced **3877 PASS, 0 ERROR, 0 WARN, 8 EVIDENCE_GAP**. A fresh
+replays and produced **3879 PASS, 0 ERROR, 0 WARN, 6 EVIDENCE_GAP**. A fresh
 `--corpus` replay of the saved final corpus produced the same status, and
 `clannad-verify diff` reported no key changes. Against the #124 baseline the
-key-by-key comparison shows 38 gains, 0 regressions and exactly the 8 remaining
+key-by-key comparison shows 40 gains, 0 regressions and exactly the 6 remaining
 rows above.
