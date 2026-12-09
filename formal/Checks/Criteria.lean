@@ -592,7 +592,8 @@ private def siblingDefUseReportTest : IO Unit := do
 /-- A guide card can reference alternate physical menus for the same logical
 option. The named sibling belongs to one physical menu; a fork at the same
 option indices on another menu must not supply its evidence. -/
-private def siblingVariantFixture : IO (Program × Catalog × Guide.Section × Corpus) := do
+private def siblingVariantFixture (validB : Bool) :
+    IO (Program × Catalog × Guide.Section × Corpus) := do
   let slot : Slot := ⟨.f,0⟩
   let menuA : Cursor := ⟨50,0⟩
   let menuB : Cursor := ⟨51,0⟩
@@ -601,11 +602,17 @@ private def siblingVariantFixture : IO (Program × Catalog × Guide.Section × C
   let sceneA := Scene.mk 50 #[] (.flat #[
     ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
     ⟨2,.jump 51 2⟩])
-  let sceneB := Scene.mk 51 #[] (.flat #[
-    ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
-    ⟨2,.test e 4⟩,
-    ⟨3,.test e 5⟩,
-    ⟨4,.returnmenu⟩, ⟨5,.returnmenu⟩])
+  let sceneB := Scene.mk 51 #[] (.flat <|
+    if validB then #[
+      ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+      ⟨2,.jump 51 2⟩,
+      ⟨3,.test e 5⟩,
+      ⟨4,.returnmenu⟩, ⟨5,.returnmenu⟩]
+    else #[
+      ⟨1,.menu slot #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+      ⟨2,.test e 4⟩,
+      ⟨3,.test e 5⟩,
+      ⟨4,.returnmenu⟩, ⟨5,.returnmenu⟩])
   let p := Program.mk [sceneA,sceneB] #[⟨1,50,.lit 1⟩,⟨2,51,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
     ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
@@ -628,7 +635,7 @@ private def siblingVariantFixture : IO (Program × Catalog × Guide.Section × C
   let goals : Std.HashMap String (Array Observation) :=
     ({} : Std.HashMap String (Array Observation))
       |>.insert "menuA" #[site menuA] |>.insert "menuB" #[site menuB]
-      |>.insert "opt0" #[choose menuB 0,choose menuA 0]
+      |>.insert "opt0" #[choose menuA 0,choose menuB 0]
       |>.insert "opt1" #[choose menuB 1]
       |>.insert "parent" #[site guard]
       |>.insert "child0" #[⟨guard,none,some (e,true),none,0⟩]
@@ -643,7 +650,8 @@ private def siblingVariantFixture : IO (Program × Catalog × Guide.Section × C
     conditionTests := ({} : Std.HashMap String (Array (Observation × Expr)))
       |>.insert "parent" #[⟨site guard,e⟩]
     menuPairs := #[("menuB","opt0"),("menuB","opt1"),("menuA","opt0"),("menuA","opt1")] }
-  let moves := [.enter 0,.choose 0,.advance]
+  let moves := if validB then [.enter 1,.choose 0,.advance]
+    else [.enter 0,.choose 0,.advance]
   let some state := replay p {names := .steamDefault} moves
     | throw (IO.userError "sibling variant fixture lost its cross-menu path")
   let path : Path := ⟨state,moves.foldl (fun ms a => push ms a) []⟩
@@ -652,12 +660,22 @@ private def siblingVariantFixture : IO (Program × Catalog × Guide.Section × C
   return (p,c,ch,db)
 
 private def siblingVariantReportTest : IO Unit := do
-  let (p,c,ch,db) ← siblingVariantFixture
-  let rows := (← historyFindings p c #[ch] db {}).toList
-  let row := fun (id kind : String) => rows.find? fun f => f.kind == kind && f.id == id
-  unless (row "child0" "choiceRef").any (fun f => f.status != "PASS") do
+  let rowsOf := fun (validB : Bool) => do
+    let (p,c,ch,db) ← siblingVariantFixture validB
+    return (← historyFindings p c #[ch] db {}).toList
+  let row := fun (rows : List Finding) (id kind : String) =>
+    rows.find? fun f => f.kind == kind && f.id == id
+  -- The unpaired A menu comes first in the guide's option list, but the real
+  -- shared sibling is on B. Validation must select B, not stop at A.
+  let valid ← rowsOf true
+  for (kind,id) in [("choiceRef","child0"),("conditionRef","parent")] do
+    unless (row valid id kind).any (·.status == "PASS") do
+      throw (IO.userError s!"shared physical B was rejected behind unpaired A for {kind} {id}")
+  -- Evidence available only from A must still not clear the B claim.
+  let adverse ← rowsOf false
+  unless (row adverse "child0" "choiceRef").any (fun f => f.status != "PASS") do
     throw (IO.userError "a fork on another physical menu cleared the declared sibling")
-  unless (row "parent" "conditionRef").any (fun f => f.status != "PASS") do
+  unless (row adverse "parent" "conditionRef").any (fun f => f.status != "PASS") do
     throw (IO.userError "parent accepted a fork from another physical menu")
 
 private def realSiblingPolarityTest (sections : Array Guide.Section)

@@ -929,10 +929,12 @@ private def siblingInfoFrom (p : Program) (c : Catalog)
   let some childTarget := scriptTargetOf p n childGoal | none
   guard (childTarget == target && childGoal.scope == site.scope)
   let opts := (referencedOptions c n).getD #[]
-  let some o := opts.findSome? (fun o =>
-      match o.action with | some (.choose _) => some o | _ => none) | none
-  let some (.choose index) := o.action | none
-  guard (o.cursor == arm.menu && index == arm.index)
+  -- The arm must name a real option of this card, not merely the first
+  -- declared variant. An unpaired menu can legitimately appear earlier.
+  unless opts.any (fun o =>
+      match o.action with
+      | some (.choose index) => o.cursor == arm.menu && index == arm.index
+      | _ => false) do none
   -- Both declared sibling mappings must name the same physical test and scope
   -- with opposite polarity. One plausible arm alone is not enough.
   let sibling := arm.sibling
@@ -948,8 +950,8 @@ private def siblingInfoFrom (p : Program) (c : Catalog)
     target := target
     test := e
     scope := site.scope
-    menu := o.cursor
-    index := index
+    menu := arm.menu
+    index := arm.index
     other := arm.other
     taken := childTaken }
   return result
