@@ -219,20 +219,7 @@ private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Pag
   let _ ← Verify.catalog program sections pages
   return (occurrences, physical)
 
-/-- Child-process probe used to observe a lock held by the parent process.
-Windows file locks only exclude other processes, not another handle in the same
-process. -/
-private def lockProbe (file : System.FilePath) : IO Unit := do
-  let shared ← IO.FS.withFile (file.toString ++ ".lock") .append fun h =>
-    h.tryLock (exclusive := false)
-  let exclusive ← IO.FS.withFile (file.toString ++ ".lock") .append fun h =>
-    h.tryLock (exclusive := true)
-  IO.println s!"{shared} {exclusive}"
-
-def main (args : List String) : IO Unit := do
-  match args with
-  | ["--lock-probe", file] => lockProbe (System.FilePath.mk file); return
-  | _ => pure ()
+def main (_args : List String) : IO Unit := do
   guideReloadTest
   Checks.Compiler.run
   Checks.GraphEvidence.run
@@ -240,7 +227,7 @@ def main (args : List String) : IO Unit := do
   Checks.checkBatchThreeCorrectness
   let (sections, pages) ← loadGuide "../data"
   Checks.checkPackedForks
-  Checks.checkCorpusCompaction
+  Checks.checkParallelIndex
   Checks.checkSavedSuccessor program sections pages
   Checks.checkTitleFrontier
   Verify.checkTitleBudgetCache

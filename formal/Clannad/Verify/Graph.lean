@@ -108,7 +108,7 @@ def missingObserved (p : Program) (c : Catalog) (book : Array Guide.Section) (db
             some cert.target do continue
         if viaBadgeFrom p c ch node dst cert start.state start.choices then continue
         missing := missing.push (finding "missingSuccessor" (src ++ " → " ++ dst) "ERROR"
-          "the next guide observation on this run has no declared edge" (some hit.stop) [hit.trace])
+          "the next guide observation on this run has no declared edge" (some hit.stop))
         break
   return missing.qsort (·.id < ·.id)
 
@@ -182,32 +182,31 @@ def graphFindings (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Cor
   for e in ch.edges do
     let key := ch.sectionId ++ "/" ++ e.id
     let evidence : R Evidence := do
-      if let some hit := proved[("edge",key)]? then return ⟨hit.stop,[hit.trace]⟩
+      if let some hit := proved[("edge",key)]? then return ⟨hit.stop⟩
       let some src := c.goals[e.fromId]? | throw s!"missing source anchor {e.fromId}"
       let some dst := c.goals[e.to]? | throw s!"missing target anchor {e.to}"
       unless src.any (fun a => dst.any (directCoverage c ch a ·)) do
         throw s!"incomplete intermediate card coverage in {ch.sectionId}"
-      let (cert,start,hit) ← acceptedTrace p c ch corpus e.fromId e.to (needsEntry c e)
+      let (cert,start,_hit) ← acceptedTrace p c ch corpus e.fromId e.to (needsEntry c e)
       validateEndingFrom p c e cert (fun _ => some start)
-      return ⟨cert.history.length+cert.actions.length,[hit.trace]⟩
-    rows := rows.push (resultEvidence "edge" key evidence)
+      return ⟨cert.history.length+cert.actions.length⟩
+    rows := rows.push (result "edge" key (evidence.map (·.steps)))
   return rows ++ missingObserved p c #[ch] corpus
 
 def presentationFindings (c : Catalog) (book : Array Guide.Section) (edges : Array Finding)
     (localOnly : Bool) : Array Finding := Id.run do
   let mut rows := #[]
-  let passedEdges := Std.HashMap.ofList <| edges.toList.filterMap fun f =>
-    if f.kind == "edge" && f.status == "PASS" then some (f.id,f.traces) else none
+  let passedEdges := Std.HashSet.ofList <| edges.toList.filterMap fun f =>
+    if f.kind == "edge" && f.status == "PASS" then some f.id else none
   for key in Ending.presentationKeys do
     let declared := book.toList.flatMap fun ch => ch.edges.toList.filterMap fun e =>
       if c.nodes[e.to]?.bind (·.presentation) == some key then some (ch.sectionId ++ "/" ++ e.id) else none
     if localOnly && declared.isEmpty then continue
-    let traces := declared.flatMap fun k => passedEdges[k]?.getD []
     let proved := declared.any passedEdges.contains
     rows := rows.push (finding "endingPresentation" key (if proved then "PASS" else "EVIDENCE_GAP")
       (if proved then "replayed the full source presentation on its declared incoming edge"
       else if declared.isEmpty then "missing guide mapping for this distinct source presentation"
-      else "no checked incoming edge for the full presentation") none traces)
+      else "no checked incoming edge for the full presentation") none)
   return rows
 
 end Clannad.Verify

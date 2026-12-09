@@ -20,22 +20,20 @@ private def skipSiblings (p : Program) (c : Catalog) (ch : Guide.Section) (n : G
       usesSchoolSave c n == usesSchoolSave c other && excludedOptions c n == excludedOptions c other
 
 def skipFinding (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
-    (explicit skipped : R Nat) (skippedTraces : List Nat := []) : Option Finding := Id.run do
+    (explicit skipped : R Nat) : Option Finding := Id.run do
   let declared := n.includesSkipped == some true
   let both := explicit >>= fun _ => skipped
-  let traced := fun (row : Finding) =>
-    if row.traces.isEmpty then {row with traces := skippedTraces} else row
-  let .ok count := skipped | return if declared then some (traced (result "includesSkipped" n.id both)) else none
+  let .ok count := skipped | return if declared then some (result "includesSkipped" n.id both) else none
   let siblings := skipSiblings p c ch n
   let marked := fun (node : Guide.Node) => node.routeBadges.any fun b =>
     b.effect == "untrigger" && b.key == "not-triggered"
-  let err := fun msg => some (traced (finding "includesSkipped" n.id "ERROR" msg (some count)))
+  let err := fun msg => some (finding "includesSkipped" n.id "ERROR" msg (some count))
   if declared then
     if siblings.any (·.includesSkipped == some true) then
       return err "multiple historical answers claim the same checked bypass"
     if !marked n && siblings.any marked then
       return err "the checked bypass belongs to the sibling with the guide's skipped-menu badge"
-    return some (traced (result "includesSkipped" n.id both))
+    return some (result "includesSkipped" n.id both)
   if !marked n && siblings.any (fun other => marked other || other.includesSkipped == some true) then
     return none
   if explicit.isOk || marked n then
@@ -45,20 +43,19 @@ def skipFinding (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node
 
 private abbrev ChoiceResults := Std.HashMap String (R Evidence)
 
-def historyLookup (corpus : Corpus) : Cursor → Array (Path × Option Nat) :=
-  fun cursor => (corpus.atSiteHits cursor).map fun (path,hit) => (path,some hit.trace)
+def historyLookup (corpus : Corpus) : Cursor → Array Path := corpus.atSite
 
 /-- The final report's choice evidence for one menu node: a proved witness on the
 exact branch, otherwise the original preceding-choice search. -/
-def nodeChoiceEvidence (p : Program) (c : Catalog) (lookup : Cursor → Array (Path × Option Nat))
+def nodeChoiceEvidence (p : Program) (c : Catalog) (lookup : Cursor → Array Path)
     (proved : Proved) (n : Guide.Node) : R Evidence :=
   match proved[("choiceRef",n.id)]? with
-  | some hit => .ok ⟨hit.stop,[hit.trace]⟩
+  | some hit => .ok ⟨hit.stop⟩
   | none => precedingChoice p c n false lookup
 
 /-- Choice evidence for the explicit children of one condition node only. -/
 def childChoiceEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
-    (lookup : Cursor → Array (Path × Option Nat)) (proved : Proved) :
+    (lookup : Cursor → Array Path) (proved : Proved) :
     Std.HashMap String (R Evidence) := Id.run do
   let mut choices : Std.HashMap String (R Evidence) := {}
   for child in (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]? do
@@ -86,21 +83,18 @@ private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (cor
     if let some evidence := choices[n.id]? then
       rows := rows.push (result "choiceRef" n.id (evidence.map (·.steps))
         (if usesSchoolSave c n then "replayed both school choices through the accepted save, load and current test"
-         else "replayed the current-run choice and checked the alternate guard outcome")
-        ((evidence.toOption.map (·.traces)).getD []))
+         else "replayed the current-run choice and checked the alternate guard outcome"))
       let skipped : R Evidence := match proved[("includesSkipped",n.id)]? with
-        | some hit => .ok ⟨hit.stop,[hit.trace]⟩
+        | some hit => .ok ⟨hit.stop⟩
         | none => precedingChoice p c n true lookup
       let skippedSteps := skipped.map (·.steps)
-      let skippedTraces := (skipped.toOption.map (·.traces)).getD []
-      if let some row := skipFinding p c ch n (evidence.map (·.steps)) skippedSteps skippedTraces then
+      if let some row := skipFinding p c ch n (evidence.map (·.steps)) skippedSteps then
         rows := rows.push row
     else if n.includesSkipped == some true then
       rows := rows.push (finding "includesSkipped" n.id "ERROR" "no referenced choice" none)
     if let some ref := n.conditionRef then
       let evidence := conditionEvidence p c ch n ref choices lookup
-      rows := rows.push (result "conditionRef" n.id (evidence.map (·.steps))
-        (traces := (evidence.toOption.map (·.traces)).getD []))
+      rows := rows.push (result "conditionRef" n.id (evidence.map (·.steps)))
   return rows
 
 def historyFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (corpus : Corpus)

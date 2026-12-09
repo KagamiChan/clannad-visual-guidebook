@@ -9,8 +9,6 @@ structure Arm where
   decisions : List (Cursor × Nat) := []
   /-- Instructions from the requested ending marker through return to the title. -/
   suffix : Option (List Cursor) := none
-  /-- Corpus trace supplying this arm when it was replayed from saved witnesses. -/
-  trace : Option Nat := none
   deriving Inhabited
 
 inductive ArmStop where
@@ -49,7 +47,7 @@ private def armChildren (p : Program) (endingMarker : Option Cursor) (pos : Curs
     | some path =>
       let history := match a with | .choose i => (pos,i)::arm.decisions | _ => arm.decisions
       let trace := if some pos == endingMarker then some [pos] else arm.suffix.map (pos :: ·)
-      armChildren p endingMarker pos arm rest (⟨path,history,trace,none⟩ :: pending)
+      armChildren p endingMarker pos arm rest (⟨path,history,trace⟩ :: pending)
 
 /-- Explicit tail-recursive worklist for `walkArms`. Every branch ends in a
 direct recursive call, so the generated loop does not grow the native stack. -/
@@ -91,7 +89,7 @@ private partial def walkArmsLoop (p : Program) (stop : ArmStop) (endingMarker : 
 signals a missing termination argument. An unfinished branch is never counted. -/
 def walkArms (p : Program) (start : Path) (stop : ArmStop)
     (endingMarker : Option Cursor := none) : R (Array Arm) :=
-  walkArmsLoop p stop endingMarker [⟨start,[],none,none⟩] #[] 0
+  walkArmsLoop p stop endingMarker [⟨start,[],none⟩] #[] 0
 
 abbrev ArmReplay := Path → ArmStop → Option Cursor → R (Array Arm)
 
