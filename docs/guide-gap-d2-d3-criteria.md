@@ -2,8 +2,9 @@
 
 This branch implements the historical checker work for Batch D2, Batch D3, the
 G43 composition from C1, and the two B5 plus one B6 condition references. It
-does not modify `data/sections/nagisa/51.json`, `formal/Clannad/Persistent.lean`
-or the other Batch C chapter files; those remain owned by the Batch C worker.
+includes the C-authored live-point deletion hunk in
+`data/sections/nagisa/51.json`; it does not modify
+`formal/Clannad/Persistent.lean` or the other Batch C chapter files.
 
 ## D2: `.f` events saved across playthroughs
 
@@ -55,9 +56,9 @@ opposite, zero-hit sites: `p51_box_12_0` keeps `seen6727.ss:12` and drops
 `seen6727.ss:12`; `p53_box_4_0` keeps `seen6729.ss:13` and drops
 `seen6429.ss:13`; `p53_box_4_1` keeps `seen6429.ss:13` and drops
 `seen6729.ss:13`. The kept branch and scope values are unchanged. This is the
-C-authored live-point selection; C agreed it is delivered in this PR (the
-duplicate #122 was closed), so the tested state lands in one branch. The earlier
-patch that kept the zero-hit sites broke `basketballTest` and is not used.
+C-authored live-point selection, delivered in this PR (the duplicate #122 was
+closed) so the tested state lands in one branch. The earlier patch that kept the
+zero-hit sites broke `basketballTest` and is not used.
 
 ## G43: completed ending before history
 

@@ -284,6 +284,77 @@ private def siblingSwapTest : IO Unit := do
   if siblingChoiceCheck p co1 (mkSection child0 offChild1) child0 (← cert 0) then
     throw (IO.userError "sibling test: sibling predicate on another line accepted")
 
+/-- A skipped certificate must end in a legal advance and replay to its declared
+target; the guard uses only the child's declared polarity, and an excluded
+option in the current run is rejected. -/
+private def siblingSkipTest : IO Unit := do
+  let menu : Cursor := ⟨40,0⟩
+  let testSite : Cursor := ⟨40,1⟩
+  let e : Expr := .bin .eq (.read (f 0)) (.lit 0)
+  let first := Scene.mk 40 #[] (.flat #[
+    ⟨1,.menu (f 0) #[⟨1,some 1⟩,⟨2,some 2⟩]⟩, ⟨2,.test e 2⟩, ⟨3,.ret⟩])
+  let bypass := Scene.mk 41 #[] (.flat #[⟨1,.jump 40 1⟩, ⟨2,.ret⟩])
+  let other := Scene.mk 42 #[] (.flat #[
+    ⟨1,.menu (f 1) #[⟨1,some 1⟩,⟨2,some 2⟩]⟩, ⟨2,.jump 40 1⟩, ⟨3,.ret⟩])
+  let p : Program := Program.mk [first,bypass,other]
+    #[⟨1,40,.lit 1⟩,⟨1,41,.lit 1⟩,⟨1,42,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let bare : String → String → Guide.Node := fun id kind =>
+    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+  let guardPoint : Guide.ScriptGuard := {scene := "seen40.ss", line := 2, taken := true}
+  let parentPoint : Guide.ScriptPoint := {scene := "seen40.ss", line := 2, predicate := some guardPoint}
+  let childPoint : Guide.ScriptPoint := {scene := "seen40.ss", line := 2}
+  let parent : Guide.Node := {bare "parent" "condition" with scriptPoints := some #[parentPoint]}
+  let child0 : Guide.Node := {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, scriptPoints := some #[childPoint]}
+  let child1 : Guide.Node := {bare "child1" "selection" with choiceRef := some ⟨"test","opt1"⟩, includesSkipped := some true, scriptPoints := some #[childPoint]}
+  let other1 : Guide.Node := {bare "other1" "option" with choiceRef := none}
+  let excludedChild0 : Guide.Node :=
+    {child0 with unlessChoice := some ⟨#[⟨"test","other1"⟩]⟩}
+  let mkSection : Guide.Node → Guide.Section := fun c0 =>
+    {sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+      subgraphs := #[], nodes := #[parent,c0,child1,other1],
+      edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
+  let site : Cursor → Observation := fun c => ⟨c,none,none,none,0⟩
+  let goals : Std.HashMap String (Array Observation) :=
+    ({} : Std.HashMap String (Array Observation))
+      |>.insert "opt0" #[⟨menu,some (.choose 0),none,none,0⟩]
+      |>.insert "opt1" #[⟨menu,some (.choose 1),none,none,0⟩]
+      |>.insert "other1" #[⟨⟨42,0⟩,some (.choose 1),none,none,0⟩]
+      |>.insert "parent" #[site testSite]
+      |>.insert "child0" #[⟨testSite,none,some (e,true),none,0⟩]
+      |>.insert "child1" #[⟨testSite,none,some (e,false),none,0⟩]
+  let sections : Std.HashMap String String :=
+    ({} : Std.HashMap String String).insert "parent" "test"
+      |>.insert "child0" "test" |>.insert "child1" "test"
+      |>.insert "opt0" "test" |>.insert "opt1" "test" |>.insert "other1" "test"
+  let tests : Std.HashMap String (Array (Observation × Expr)) :=
+    ({} : Std.HashMap String (Array (Observation × Expr))).insert "parent" #[⟨site testSite,e⟩]
+  let build : Guide.Node → Catalog := fun c0 =>
+    {chapters := ({} : Std.HashMap String Guide.Section).insert "test" (mkSection c0)
+     nodes := ({} : Std.HashMap String Guide.Node).insert "parent" parent
+       |>.insert "child0" c0 |>.insert "child1" child1 |>.insert "other1" other1
+       |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
+     sectionsByNode := sections, goals := goals, conditionTests := tests}
+  let certOf (moves : List Action) (names : NameMode := .steamDefault) : IO Certificate := do
+    let some target := replay p {names} moves | throw (IO.userError "skip replay failed")
+    return ⟨names,[],moves,target⟩
+  let c0 := build child0
+  let skipMoves := [.enter 1,.advance,.advance]
+  let skipCert ← certOf skipMoves
+  unless siblingSkipCheck p c0 (mkSection child0) child0 skipCert do
+    throw (IO.userError "skip test: valid skipped witness rejected")
+  if siblingSkipCheck p c0 (mkSection child0) child1 skipCert then
+    throw (IO.userError "skip test: opposite declared guard accepted")
+  let forged : Certificate := {skipCert with target := {names := .steamDefault, cursor := some ⟨40,1⟩}}
+  if siblingSkipCheck p c0 (mkSection child0) child0 forged then
+    throw (IO.userError "skip test: forged target accepted")
+  let badProfile : Certificate := ⟨.custom 99,[],skipMoves,skipCert.target⟩
+  if siblingSkipCheck p c0 (mkSection child0) child0 badProfile then
+    throw (IO.userError "skip test: invalid profile accepted")
+  let excludedCert ← certOf [.enter 2,.choose 1,.advance,.advance]
+  let ce := build excludedChild0
+  if siblingSkipCheck p ce (mkSection excludedChild0) excludedChild0 excludedCert then
+    throw (IO.userError "skip test: excluded option accepted")
+
 private def realSiblingPolarityTest (sections : Array Guide.Section)
     (pages : Array Guide.Page) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections pages)
@@ -301,6 +372,7 @@ def criteriaTests (sections : Array Guide.Section) (pages : Array Guide.Page) : 
   completionTest
   carryTest
   siblingSwapTest
+  siblingSkipTest
   realSiblingPolarityTest sections pages
 
 end Clannad.Verify

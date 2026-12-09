@@ -191,8 +191,7 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
                 key := ("conditionWitness",s!"{n.id}/carry/{g.cursor.scene}/{g.cursor.pc}")
                 reportKey := ("conditionRef",n.id)
                 plans := [[g]]
-                covered := fun db => (db.atSite g.cursor).any fun path => g.matches path.state .advance &&
-                  carryCovered p c n ref db.atSite
+                covered := fun db => carryCovered p c n ref db.atSite
                 accepts := check
                 historySites := Std.HashSet.ofList
                   ((c.goals[ref.nodeId]?.getD #[]).toList.map (·.cursor))

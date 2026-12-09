@@ -504,7 +504,10 @@ card, the declared first-clear award and its outgoing edge supply that link. -/
 def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array EventWriter := Id.run do
   let some n := c.nodes[ref.nodeId]? | return #[]
   if n.choiceRef.isSome || n.unlessChoice.isSome then return #[]
-  let sites := c.goals[ref.nodeId]?.getD #[]
+  let mut sites := c.goals[ref.nodeId]?.getD #[]
+  -- Write-only persistent bindings (e.g. G43 6803:433) are guide evidence but
+  -- never graph observations, so they do not create early successor edges.
+  sites := sites ++ writeOnlySites p c ref.nodeId
   let mut writers := sites.filterMap fun writer => do
     let .set slot (.lit 1) := (← p.fetch writer.cursor).op | none
     if slot.bank == .f then
@@ -795,6 +798,9 @@ def siblingChoiceEvidence? (p : Program) (c : Catalog) (ch : Guide.Section)
       match o.action with | some (.choose i) => if i == info.index then some o else none | _ => none)
     | none
   for path in lookup info.target do
+    guard (validProfile p path.state.names)
+    let some endState := replay p {names := path.state.names} (expand path.moves) | none
+    guard (endState == path.state)
     let some (_,fork) := PackedReplay.scanMoves p (ForkHistory.record info.menu) ForkHistory.advance
       {names := path.state.names} {} path.moves | continue
     let some (origin,arm) := fork.origin | continue
@@ -809,8 +815,12 @@ def siblingSkipEvidence? (p : Program) (c : Catalog) (ch : Guide.Section)
   let info ← siblingInfo p c ch n
   let opts := (referencedOptions c n).getD #[]
   for path in lookup info.target do
+    guard (validProfile p path.state.names)
+    let some endState := replay p {names := path.state.names} (expand path.moves) | none
+    guard (endState == path.state)
     let some mem := (withHistoryMoves p {names := path.state.names} {} path.moves).map Prod.snd | none
     if (lastVisit opts mem.current).isSome then continue
+    unless allowsHistory (excludedOptions c n) mem do continue
     let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
     if g.matches path.state .advance then
       return ⟨moveCount path.moves+1⟩
@@ -831,17 +841,25 @@ private structure SiblingFork (p : Program) where
 the shared guard with its declared polarity, and the origin state and tape. -/
 private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (cert : Certificate) : Option (SiblingFork p) := Id.run do
+  unless validProfile p cert.names do return none
   let some info := siblingInfo p c ch n | return none
   let moves := (cert.history ++ cert.actions).toArray
   let mut s : State := {names := cert.names}
   let mut startIdx : Option Nat := none
+  let mut beforeAtIdx : Option State := none
   for idx in [:moves.size] do
     let a := moves[idx]!
-    if s.cursor == some info.menu && a == .choose info.index then startIdx := some idx
+    if s.cursor == some info.menu && a == .choose info.index then
+      startIdx := some idx
+      beforeAtIdx := some s
     let some t := transition p s a | return none
     s := t
+  -- The certificate must replay to its declared endpoint, including an early exit.
+  unless s == cert.target do return none
   let some idx := startIdx | return none
+  let some recorded := beforeAtIdx | return none
   let some before := replay p {names := cert.names} (moves.extract 0 idx).toList | return none
+  unless before == recorded do return none
   let suffix := (moves.extract idx moves.size).toList
   let mut tape : InputTape := {}
   let mut ts := before
@@ -853,6 +871,7 @@ private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gu
       | _ => pure ()
     let some t := transition p ts a | return none
     ts := t
+  unless ts == cert.target do return none
   let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
   if h : checkFork p info.menu info.index info.other g before tape 100000 then
     return some {menu := info.menu, index := info.index, other := info.other, guard := g, start := before, tape := tape, ok := h}
@@ -878,14 +897,20 @@ theorem siblingChoiceCheck_sound {p : Program} {c : Catalog} {ch : Guide.Section
 not selected in the current run and the shared test was still reached. -/
 def siblingSkipCheck (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (cert : Certificate) : Bool := Id.run do
+  unless validProfile p cert.names do return false
   let some info := siblingInfo p c ch n | return false
   let opts := (referencedOptions c n).getD #[]
-  let moves := cert.history ++ cert.actions
-  let some (_,mem) := withHistory p {names := cert.names} {} moves | return false
+  let allMoves := cert.history ++ cert.actions
+  let some last := allMoves.getLast? | return false
+  unless last == .advance do return false
+  let some (guardState,mem) := withHistory p {names := cert.names} {} allMoves.dropLast
+    | return false
+  let some next := transition p guardState .advance | return false
+  unless next == cert.target do return false
   if (lastVisit opts mem.current).isSome then return false
-  let gT : Observation := ⟨info.target,none,some (info.test,true),info.scope,0⟩
-  let gF : Observation := {gT with branch := some (info.test,false)}
-  return gT.matches cert.target .advance || gF.matches cert.target .advance
+  unless allowsHistory (excludedOptions c n) mem do return false
+  let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
+  return g.matches guardState .advance
 
 def siblingChoiceCovered (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (lookup : Cursor → Array Path) : Bool :=
