@@ -68,7 +68,7 @@ def eventReturn (p : Program) (c : Catalog) (book : Array Guide.Section) (db : C
   for (dst,hit) in db.activities[j.target.nodeId]?.getD #[] do
     let (cert,start) ← traceInterval p db hit false
     if checksActivityFrom p c main j.target.nodeId badge.id detail.id dst cert start.state start.choices then
-      return ⟨hit.stop,[hit.trace]⟩
+      return ⟨hit.stop⟩
   throw "missing same-activity entry, detail and main successor"
 
 def jumpClaim (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
@@ -79,12 +79,12 @@ def jumpClaim (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Cor
     throw "jump does not name an anchor on its destination"
   if (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isSome then return ← eventReturn p c book db n j
   if j.kind == "retry" then
-    let (cert,hit) ← edgeFromTrace p c ch db n.id dst.id
-    return ⟨cert.history.length+cert.actions.length,[hit.trace]⟩
+    let (cert,_hit) ← edgeFromTrace p c ch db n.id dst.id
+    return ⟨cert.history.length+cert.actions.length⟩
   let hits := db.jumps[(n.id,dst.id)]?.getD #[]
   for hit in hits do
     let cert ← extract db p hit
-    if checkEndpoints p c n.id dst.id cert then return ⟨hit.stop,[hit.trace]⟩
+    if checkEndpoints p c n.id dst.id cert then return ⟨hit.stop⟩
   throw "unobserved jump"
 
 def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String)
@@ -99,7 +99,6 @@ def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String
       unless goals.any (fun o => checkCertificate p [o] cert) && checkEndpoints p c ref.nodeId ref.nodeId cert do
         throw "referenced option failed replay in its guide context"
       return h.stop) s!"checked the physical option named by {ref.nodeId}"
-      ((db.optionCards[ref.nodeId]?.map fun h => [h.trace]).getD [])
 
 def jumpFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (ch : Guide.Section) (corpus : Corpus)
     (proved : Proved) : Array Finding := Id.run do
@@ -107,11 +106,12 @@ def jumpFindings (p : Program) (c : Catalog) (book : Array Guide.Section) (ch : 
   for n in ch.nodes do
     for (index,j) in n.jumps.toList.enum do
       let key := jumpKey n index
-      rows := rows.push (resultEvidence "jump" key (do
-        if let some hit := proved[("jump",key)]? then return ⟨hit.stop,[hit.trace]⟩
+      let evidence : R Evidence := do
+        if let some hit := proved[("jump",key)]? then return ⟨hit.stop⟩
         unless c.goals.contains n.id do throw s!"missing jump source {n.id}"
         unless c.goals.contains j.target.nodeId do throw s!"missing jump target {j.target.nodeId}"
-        jumpClaim p c book corpus ch n j))
+        jumpClaim p c book corpus ch n j
+      rows := rows.push (result "jump" key (evidence.map (·.steps)))
     for (gi,g) in (n.comment.bind (·.optionGroups) |>.getD #[]).toList.enum do
       for (ci,choice) in g.choices.toList.enum do
         let key := s!"{n.id}/{gi}/{ci}"

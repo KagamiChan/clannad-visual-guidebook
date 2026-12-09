@@ -4,7 +4,7 @@ import Lean.Data.Json.Printer
 namespace Clannad.Verify
 open Generated Solver Lean
 
-structure FindingRow where
+structure Finding where
   kind : String
   id : String
   status : String
@@ -12,16 +12,8 @@ structure FindingRow where
   steps : Option Nat := none
   deriving ToJson, FromJson, Inhabited
 
-/-- Trace numbers are local to the in-memory corpus and never enter report JSON. -/
-structure Finding extends FindingRow where
-  traces : List Nat := []
-  deriving Inhabited
-
-instance : ToJson Finding := ⟨fun f => toJson f.toFindingRow⟩
-instance : FromJson Finding := ⟨fun j => return ⟨← fromJson? j, []⟩⟩
-
-def finding (kind id status message : String) (steps : Option Nat) (traces : List Nat := []) : Finding :=
-  ⟨⟨kind,id,status,message,steps⟩,traces⟩
+def finding (kind id status message : String) (steps : Option Nat) : Finding :=
+  ⟨kind,id,status,message,steps⟩
 
 structure Report where
   results : Array Finding := #[]
@@ -29,15 +21,9 @@ structure Report where
 
 def Report.count (r : Report) (status : String) := (r.results.filter (·.status == status)).size
 
-def result (kind id : String) (r : R Nat) (message := "replayed from the fresh title")
-    (traces : List Nat := []) : Finding := match r with
-  | .ok n => finding kind id "PASS" message (some n) traces
-  | .error e => finding kind id "EVIDENCE_GAP" e none
-
-/-- A checked conclusion together with the corpus traces used to replay it. -/
-def resultEvidence (kind id : String) (r : R Evidence)
-    (message := "replayed from the fresh title") : Finding := match r with
-  | .ok e => finding kind id "PASS" message (some e.steps) e.traces
+def result (kind id : String) (r : R Nat) (message := "replayed from the fresh title") : Finding :=
+  match r with
+  | .ok n => finding kind id "PASS" message (some n)
   | .error e => finding kind id "EVIDENCE_GAP" e none
 
 structure Tag where
@@ -414,71 +400,35 @@ def writeTapes (tapes : Array Trace) (file : System.FilePath) : IO Unit := do
   finally
     if ← tmp.pathExists then IO.FS.removeFile tmp
 
-/-- Only a checked conclusion keeps its actual witness traces. Features fill
-whatever remains, so the result never depends on trial deletions. -/
-def Corpus.usedTraces (db : Corpus) (rows : Array Finding) : Std.HashSet Nat := Id.run do
-  let mut used : Std.HashSet Nat := {}
-  for row in rows do
-    if row.status == "PASS" || row.status == "ERROR" then
-      for i in row.traces do
-        if i < db.traces.size then used := used.insert i
-  return used
-
-/-- Witnesses come first, then the first owner of every still-uncovered feature.
-The second pass must run afterwards: otherwise an early short prefix could claim
-a feature before the complete joint arm that actually witnesses a conclusion. -/
-def compactTapes (db : Corpus) (rows : Array Finding) (keepPrefix : Nat := 0) : Array Trace := Id.run do
-  let mut used := db.usedTraces rows
-  for i in [:min keepPrefix db.traces.size] do used := used.insert i
-  let mut covered : Std.HashSet TraceFeature := {}
-  for i in used do
-    if h : i < db.features.size then covered := db.features[i].fold (·.insert ·) covered
-  for h : i in [:db.features.size] do
-    let fs := db.features[i]
-    if fs.any (!covered.contains ·) then
-      used := used.insert i
-      covered := fs.fold (·.insert ·) covered
-  let mut tapes := #[]
-  let mut seen : Std.HashSet Trace := {}
-  for h : i in [:db.traces.size] do
-    let t := db.traces[i]
-    if used.contains i && !seen.contains t then
-      tapes := tapes.push t
-      seen := seen.insert t
-  return tapes
-
 abbrev Proved := Std.HashMap (String × String) Hit
 
 inductive Domain where
   | graph | history | persistent | menus | jumps
   deriving DecidableEq, Inhabited
 
-inductive CorpusMode where
-  | read (file : System.FilePath)
-  | update (file : System.FilePath)
-  deriving Inhabited
-
 structure VerifyOptions where
-  mode : CorpusMode := .update ".lake/witnesses.json"
+  /-- Replay a raw `Array Trace` cache without writing anything. -/
+  corpus : Option System.FilePath := none
+  /-- Write the final in-memory traces as raw `Array Trace` JSON. -/
+  saveCorpus : Option System.FilePath := none
   sectionId : Option String := none
   only : Option Domain := none
-  rescan : Bool := false
   strict : Bool := false
   output : Option String := none
   deriving Inhabited
 
 def VerifyOptions.includes (opts : VerifyOptions) (domain : Domain) := opts.only.all (· == domain)
 
-/-- Existing witnesses are reused unless the run explicitly asks to rescan. -/
-def VerifyOptions.needsInputCorpus (opts : VerifyOptions) (saved : Corpus) : Bool :=
-  saved.traces.isEmpty || opts.rescan
+def VerifyOptions.checkCorpusModes (opts : VerifyOptions) : Except String Unit := do
+  if opts.corpus.isSome && opts.saveCorpus.isSome then
+    throw "--corpus and --save-corpus are mutually exclusive"
 
 def parseOptions (args : List String) : Except String VerifyOptions := do
-  let rec parse (opts : VerifyOptions) (modeSet : Bool) : List String → Except String VerifyOptions
+  let rec parse (opts : VerifyOptions) : List String → Except String VerifyOptions
     | [] => do
-      if opts.rescan && (opts.mode matches .read _) then throw "--rescan requires update mode"
+      opts.checkCorpusModes
       return opts
-    | "--section" :: id :: rest => parse {opts with sectionId := some id} modeSet rest
+    | "--section" :: id :: rest => parse {opts with sectionId := some id} rest
     | "--only" :: value :: rest => do
       let domain ← match value with
         | "graph" => pure Domain.graph
@@ -487,17 +437,17 @@ def parseOptions (args : List String) : Except String VerifyOptions := do
         | "menus" => pure Domain.menus
         | "jumps" => pure Domain.jumps
         | _ => throw s!"unknown verification domain {value}"
-      parse {opts with only := some domain} modeSet rest
-    | "--rescan" :: rest => parse {opts with rescan := true} modeSet rest
-    | "--strict-gaps" :: rest => parse {opts with strict := true} modeSet rest
+      parse {opts with only := some domain} rest
+    | "--strict-gaps" :: rest => parse {opts with strict := true} rest
     | "--json" :: file :: rest | "export-json" :: file :: rest =>
-      parse {opts with output := some file} modeSet rest
-    | flag :: file :: rest => do
-      unless flag == "--corpus" || flag == "--update-corpus" do throw s!"unknown option {flag}"
-      if modeSet then throw "select one corpus file and mode"
-      let mode := if flag == "--update-corpus" then CorpusMode.update file else .read file
-      parse {opts with mode} true rest
+      parse {opts with output := some file} rest
+    | "--corpus" :: file :: rest => do
+      if opts.corpus.isSome then throw "choose one corpus file"
+      parse {opts with corpus := some file} rest
+    | "--save-corpus" :: file :: rest => do
+      if opts.saveCorpus.isSome then throw "choose one corpus output file"
+      parse {opts with saveCorpus := some file} rest
     | flag :: _ => throw s!"unknown or incomplete option {flag}"
-  parse {} false args
+  parse {} args
 
 end Clannad.Verify

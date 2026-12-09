@@ -34,7 +34,7 @@ def checkPackedForks : IO Unit := do
     unless saved.suffix == expected && saved.path.state.cursor == some ⟨1,if throughStop then 5 else 4⟩ do
       throw (IO.userError "saved packed replay lost its stopping action or marker")
 
-def checkCorpusCompaction : IO Unit := do
+def checkParallelIndex : IO Unit := do
   let menu := Op.menu ⟨.f,0⟩ #[⟨1,none⟩,⟨2,none⟩]
   let scene := Scene.mk 1 #[] (.flat #[⟨1,menu⟩,⟨2,.returnmenu⟩])
   let write := Scene.mk 2 #[] (.flat #[⟨1,.set ⟨.g,9⟩ (.lit 1)⟩])
@@ -62,39 +62,24 @@ def checkCorpusCompaction : IO Unit := do
     throw (IO.userError "parallel indexing changed trace order or first witnesses across batches")
   let all ← index (tapes.push (arm 0))
   let jointArms ← IO.ofExcept (savedArms p all root .title none)
-  let jointIds := jointArms.toList.filterMap (·.trace)
-  unless jointIds.length == 2 && jointIds.all (· > 1) do
-    throw (IO.userError "savedArms did not expose the two actual joint traces")
-  -- The two completed arms are joint witnesses. Their features cover the early
-  -- short prefixes, so the later feature pass must not retain those prefixes.
-  let witness := finding "hiddenMenu" "joint arms" "PASS" "" (some 1) jointIds
-  let kept := compactTapes all #[witness]
-  unless kept == #[arm 0,arm 1,writeOnly,branchOnly] do
-    throw (IO.userError "witness-first compaction retained short prefixes or lost a feature owner")
-  let reread ← index kept
-  unless joint reread do throw (IO.userError "compaction lost the joint multi-trace witness")
-  let errorRow := finding "missingSuccessor" "silent edge" "ERROR" "" (some 1) [4]
-  let withError := compactTapes all #[witness,errorRow]
-  unless withError.contains writeOnly do
-    throw (IO.userError "compaction dropped the trace named by a real ERROR row")
-  let menu : GameMenu := ⟨⟨1,0⟩,1,#[⟨1,none⟩,⟨2,none⟩]⟩
-  let menuRows := menuFindings #[menu] all
-  unless menuRows[0]!.traces == [0] && menuRows[1]!.traces == [1] do
-    throw (IO.userError "menuFindings lost the first-owner checkpoint trace")
-  let json := toJson witness
-  let back ← IO.ofExcept (fromJson? (α := Finding) json)
-  unless back.traces.isEmpty && toJson back == json do
-    throw (IO.userError "report JSON changed shape after adding internal trace provenance")
-  let empty : Corpus := {}
-  let nonEmpty : Corpus := {traces := #[arm 0]}
-  let rescan : VerifyOptions := {rescan := true}
-  let reuse : VerifyOptions := {}
-  unless rescan.needsInputCorpus empty && rescan.needsInputCorpus nonEmpty &&
-      reuse.needsInputCorpus empty && !reuse.needsInputCorpus nonEmpty do
-    throw (IO.userError "saved corpus reuse or --rescan selection changed")
-  unless (parseOptions ["--rescan","--corpus","witnesses.json"]) matches .error _ &&
-      (parseOptions ["--rescan","--update-corpus","witnesses.json"]).toOption.any (·.rescan) do
-    throw (IO.userError "--rescan accepted read mode or was lost in update mode")
+  unless jointArms.size == 2 &&
+      (jointArms.toList.map (·.decisions)).eraseDups.length == jointArms.size do
+    throw (IO.userError "savedArms did not expose two distinct joint arms")
+  -- The live snapshot and the raw-cache read must choose the same Hit for a
+  -- task with several indexed candidates, not merely agree on the status.
+  let key := ("edge","index order")
+  let task : Verify.Task := ⟨key,[],fun _ => true,fun _ => true,false,{},
+    some fun db => (db.pool[Cursor.mk 1 0]?.getD #[]).map (·.hit),false,none⟩
+  let live ← replayProofs p #[task] all
+  IO.FS.withTempDir fun dir => do
+    let file := dir / "tapes.json"
+    writeTapes all.traces file
+    let reread ← Corpus.read p {} file
+    let disk ← replayProofs p #[task] reread
+    let hitKey := fun (hit : Hit) => (hit.start,hit.stop,hit.trace)
+    unless live[key]?.map hitKey == disk[key]?.map hitKey && live[key]?.isSome do
+      throw (IO.userError "live and raw-cache replay chose different indexed hits")
+  IO.println "Checked parallel corpus indexing, live/read hit agreement and joint multi-trace witnesses."
 
 def checkTitleFrontier : IO Unit := do
   let flag : Slot := ⟨.g,1⟩
@@ -159,14 +144,10 @@ def checkTitleBadgeSuccessor (p : Program) (book : Array Guide.Section) (pages :
       throw (IO.userError "replayProofs lost the title_badge chapter-edge witness")
     -- Consumer 2: an independent read through verifyBook, without either live object.
     let report ← verifyBook badgeBook pages
-      {mode := .read file, sectionId := some "public/1", only := some .graph}
+      {corpus := some file, sectionId := some "public/1", only := some .graph}
     let row := report.results.find? fun finding => finding.kind == "edge" && finding.id == key.2
-    unless row.any (fun finding => finding.status == "PASS" && finding.traces == [0]) do
-      throw (IO.userError "verifyBook .read did not pass the title_badge chapter edge")
-    -- A failed outcome must still carry the witnesses the caller supplied.
-    let bad := outcomeFinding p c badgeBook {} 6429 true true [7,9]
-    unless bad.status == "ERROR" && bad.traces == [7,9] do
-      throw (IO.userError "outcomeFinding ERROR dropped its supplied trace IDs")
+    unless row.any (fun finding => finding.status == "PASS") do
+      throw (IO.userError "verifyBook --corpus did not pass the title_badge chapter edge")
     -- Consumer 3: the direct interval reader, tested last so the other two
     -- consumers cannot hide a badge-index fallback failure.
     let (cert,hit) ← IO.ofExcept (edgeFromTrace p c ch db src dst)
@@ -209,18 +190,13 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
     let removed := {ch with edges := ch.edges.filter fun e => !(e.fromId == src && e.to == dst)}
     let isMissing := fun (f : Finding) =>
       f.kind == "missingSuccessor" && f.id == src ++ " → " ++ dst && f.status == "ERROR" &&
-        f.steps == some 310 && f.traces == [1]
+        f.steps == some 310
     unless !(missingObserved p c #[ch] db).any isMissing && (missingObserved p c #[removed] db).any isMissing do
       throw (IO.userError "deleting the declared prologue choice did not expose the saved counterexample")
-    let audit := missingObserved p c #[removed] db
-    unless audit.any isMissing do
-      throw (IO.userError "saved successor ERROR lost its exact appended trace")
-    let kept := compactTapes db audit
-    unless kept.contains tape do throw (IO.userError "compaction dropped the real missingObserved trace")
     -- Append the nonzero witness to the unrelated valid tape already on disk.
-    let appended := compactTapes db audit 1
-    unless appended.size == 2 && appended.contains oldTape && appended.contains tape do
-      throw (IO.userError "append did not preserve the old tape and the new witness")
+    let appended := #[oldTape,tape]
+    unless db.traces.contains tape do
+      throw (IO.userError "saved corpus lost the real missingObserved trace")
     writeTapes appended file
     let reread ← Corpus.read p idx file
     unless reread.traces.size == 2 && reread.traces.contains oldTape && reread.traces.contains tape do
@@ -231,7 +207,7 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
     -- Independent verification reads the file through verifyBook, not the live corpus.
     let removedBook := book.map fun chapter => if chapter.sectionId == "public/1" then removed else chapter
     let report ← verifyBook removedBook pages
-      {mode := .read file, sectionId := some "public/1", only := some .graph}
+      {corpus := some file, sectionId := some "public/1", only := some .graph}
     unless report.results.any isMissing do
       throw (IO.userError "verifyBook --corpus replay did not reproduce the missingSuccessor finding")
     checkTitleBadgeSuccessor p book pages
@@ -276,64 +252,46 @@ def checkBatchThreeCorrectness : IO Unit := do
   let unique := {src with jumps := #[jump]}
   unless jumpKey src 0 != jumpKey src 1 && jumpKey unique 0 == "src → dst" do
     throw (IO.userError "a unique jump lost its historical id")
-  -- 3. Cross-process probing observes the real Windows lock: a reader excludes
-  -- a writer while admitting another reader, and an update excludes both.
+  -- 3. Corpus CLI modes are exclusive and never write over the JSON report.
+  let reject := fun (args : List String) => do
+    unless (parseOptions args) matches .error _ do
+      throw (IO.userError s!"accepted invalid corpus CLI {args}")
+  reject ["--corpus","a","--save-corpus","b"]
+  reject ["--save-corpus","b","--corpus","a"]
+  unless (parseOptions ["--save-corpus","b"]).toOption.any (·.saveCorpus == some (System.FilePath.mk "b")) do
+    throw (IO.userError "--save-corpus was not parsed")
   IO.FS.withTempDir fun dir => do
-    let file := dir / "corpus.json"
-    let exe ← IO.appPath
-    let probe := fun () => do
-      let out ← IO.Process.output { cmd := exe.toString, args := #["--lock-probe",file.toString] }
-      unless out.exitCode == 0 do
-        throw (IO.userError s!"lock probe failed: {out.stderr}")
-      return out.stdout.trim.splitOn " "
-    let free ← probe ()
-    unless free == ["true","true"] do
-      throw (IO.userError "an uncontended lock probe was refused")
-    withCorpusLock file false do
-      let held ← probe ()
-      unless held == ["true","false"] do
-        throw (IO.userError "reader lock did not exclude a writer or admit another reader")
-    withCorpusLock file true do
-      let held ← probe ()
-      unless held == ["false","false"] do
-        throw (IO.userError "update lock did not exclude readers")
-  -- 4. A restricted update with an empty corpus seeds without whole-book input.
-  let sc := Scene.mk 1 #[] (.flat #[⟨1,.set ⟨.g,1⟩ (.lit 1)⟩,⟨2,.returnmenu⟩])
-  let cp := Program.mk [sc] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
-  let graph := Solver.buildGraph cp #[]
-  let idx : Tags := {}
-  let seedTape : Trace := ⟨.steamDefault,#[(.enter 0,1),(.advance,1)]⟩
-  let savedTape : Trace := ⟨.steamDefault,#[(.enter 0,1)]⟩
-  let seedValue : Corpus := {traces := #[seedTape]}
-  let saved : Corpus := {traces := #[savedTape]}
-  let seedCalls ← IO.mkRef 0
-  let expandCalls ← IO.mkRef 0
-  let seed := do seedCalls.modify (·+1); pure seedValue
-  let expand := fun (c : Corpus) => do expandCalls.modify (·+1); pure c
-  let reset := do seedCalls.set 0; expandCalls.set 0
-  let run := fun (opts : VerifyOptions) (start : Corpus) =>
-    primeCorpus cp graph idx opts start (seed := seed) (expand := expand)
-  let restricted : VerifyOptions := {sectionId := some "test",only := some .graph}
-  let restrictedEmpty ← run restricted {}
-  unless (← seedCalls.get) == 1 && (← expandCalls.get) == 0 && restrictedEmpty.traces == #[seedTape] do
-    throw (IO.userError "a restricted empty corpus skipped its seeds or ran whole-book input")
-  reset
-  let restrictedSaved ← run restricted saved
-  unless (← seedCalls.get) == 0 && (← expandCalls.get) == 0 && restrictedSaved.traces == saved.traces do
-    throw (IO.userError "a restricted update re-seeded or re-explored a saved corpus")
-  reset
-  let globalEmpty ← run ({} : VerifyOptions) {}
-  unless (← seedCalls.get) == 1 && (← expandCalls.get) == 1 && globalEmpty.traces == #[seedTape] do
-    throw (IO.userError "a global empty corpus did not seed and explore once")
-  reset
-  let rescan : VerifyOptions := {rescan := true}
-  let globalRescan ← run rescan saved
-  unless (← seedCalls.get) == 0 && (← expandCalls.get) == 1 && globalRescan.traces == saved.traces do
-    throw (IO.userError "a global rescan did not explore the saved corpus once")
-  reset
-  let globalReuse ← run ({} : VerifyOptions) saved
-  unless (← seedCalls.get) == 0 && (← expandCalls.get) == 0 && globalReuse.traces == saved.traces do
-    throw (IO.userError "an existing global corpus was re-explored without --rescan")
-  IO.println "Checked Batch 3 gates, jump ids, writer identity, corpus locks and restricted cold starts."
+    let existing := dir / "same.json"
+    let original := "{\"untouched\":true}\n"
+    IO.FS.writeFile existing original
+    let sub := dir / "sub"
+    IO.FS.createDirAll sub
+    let cases : List (System.FilePath × System.FilePath) := [
+      (existing, existing),
+      (existing, dir / "." / "same.json"),
+      (existing, sub / ".." / "same.json"),
+      (dir / "new.json", dir / "." / "new.json"),
+      (dir / "new.json", sub / ".." / "new.json"),
+      (dir / "new.json", dir / "missing" / ".." / "new.json")]
+    for (corpus, output) in cases do
+      let opts : VerifyOptions := {saveCorpus := some corpus, output := some output.toString}
+      let rejected ← try
+        validateOutputPaths opts
+        pure false
+      catch _ => pure true
+      unless rejected do
+        throw (IO.userError s!"accepted the same report and corpus path {output}")
+    if System.Platform.isWindows then
+      let upper := System.FilePath.mk existing.toString.toUpper
+      let opts : VerifyOptions := {saveCorpus := some existing, output := some upper.toString}
+      let rejected ← try
+        validateOutputPaths opts
+        pure false
+      catch _ => pure true
+      unless rejected do
+        throw (IO.userError "Windows case variant bypassed the report guard")
+    if (← IO.FS.readFile existing) != original then
+      throw (IO.userError "path validation modified the existing report file")
+  IO.println "Checked Batch 3 gates, jump ids, unique writer identity and CLI path guards."
 
 end Clannad.Checks

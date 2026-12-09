@@ -60,26 +60,42 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
       {f with message := f.message ++ " (mapped target, sliced search reached its state budget)"}
     else f⟩
 
-/-- Take the sidecar lock so concurrent readers exclude an in-place writer.
-The handle must stay live for the whole critical section and is unlocked
-explicitly on both paths. -/
-def withCorpusLock (file : System.FilePath) (exclusive : Bool) (act : IO α) : IO α :=
-  IO.FS.withFile (file.toString ++ ".lock") .append fun lock => do
-    lock.lock (exclusive := exclusive)
-    try act finally lock.unlock
+/-- Resolve existing components through `realPath`, then keep appending the
+not-yet-created suffix. `..` and `.` are resolved by walking to the existing
+ancestor, so `./x`, `sub/../x` and a symlinked parent all reach one identity. -/
+private partial def canonicalPath (file : System.FilePath) : IO System.FilePath := do
+  if ← file.pathExists then return ← IO.FS.realPath file
+  let cwd ← IO.currentDir
+  let absolute := if file.isAbsolute then file else cwd / file
+  if ← absolute.pathExists then return ← IO.FS.realPath absolute
+  match absolute.fileName with
+  | some name =>
+    let parent := absolute.parent.getD cwd
+    let parent ← canonicalPath parent
+    return (parent / name).normalize
+  | none =>
+    match absolute.parent with
+    | some parent =>
+      let parent ← canonicalPath parent
+      if absolute.toString.endsWith ".." then
+        return (parent.parent.getD parent).normalize
+      else
+        return parent.normalize
+    | none => return absolute.normalize
 
-/-- A restricted update still needs the checked seeds when its corpus is empty,
-but it deliberately skips the whole-book input exploration. Only a global run
-ever calls the expander. -/
-def primeCorpus (p : Program) (graph : Graph) (idx : Tags) (opts : VerifyOptions) (saved : Corpus)
-    (seed : IO Corpus := seedCorpus p idx)
-    (expand : Corpus → IO Corpus := inputCorpus p idx graph) : IO Corpus := do
-  let global := opts.only.isNone && opts.sectionId.isNone
-  if saved.traces.isEmpty then
-    let start ← seed
-    if global then expand start else pure start
-  else if global && opts.needsInputCorpus saved then expand saved
-  else pure saved
+private def pathIdentity (file : System.FilePath) : IO String := do
+  let text := (← canonicalPath file).normalize.toString
+  return if System.Platform.isWindows then text.toLower else text
+
+/-- Reject a report path that would overwrite an input or output corpus. The
+comparison is case-insensitive on Windows and runs before anything is written. -/
+def validateOutputPaths (opts : VerifyOptions) : IO Unit := do
+  IO.ofExcept opts.checkCorpusModes
+  let some name := opts.output | return
+  let output ← pathIdentity (System.FilePath.mk name)
+  for file in [opts.corpus, opts.saveCorpus].filterMap id do
+    if (← pathIdentity file) == output then
+      throw (IO.userError "choose distinct files for the corpus and the JSON report")
 
 def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts : VerifyOptions) : IO Report := do
   let p := program
@@ -98,33 +114,34 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   let tasks := workItems p book c claims menus opts
   let graph := idx.graph p
   let check := fun d cache => checkDomains p graph c book chapters pages menus claims idx d opts cache
-  match opts.mode with
-  | .read file =>
-    let db ← withCorpusLock file false (Corpus.read p idx file)
+  let lights := opts.includes .persistent && opts.sectionId.all (· == "nagisa/51")
+  let expand := fun (db : Corpus) (cache : Downstream) => do
+    unless opts.includes .menus || lights do return (db,cache)
+    let (next,cache,_) ← downstream p graph c book pages idx db true (opts.includes .menus) lights cache
+    return (next,cache)
+  match opts.corpus with
+  | some file =>
+    let db ← Corpus.read p idx file
     check ⟨db,← replayProofs p tasks db,{},0⟩ {}
-  | .update file =>
-    if let some dir := file.parent then IO.FS.createDirAll dir
-    withCorpusLock file true do
-      let saved ← if ← file.pathExists then Corpus.read p idx file else pure {}
-      let db ← primeCorpus p graph idx opts saved
-      let lights := opts.includes .persistent && opts.sectionId.all (· == "nagisa/51")
-      let expand := fun (db : Corpus) (cache : Downstream) => do
-        unless opts.includes .menus || lights do return (db,cache)
-        let (next,cache,_) ← downstream p graph c book pages idx db true (opts.includes .menus) lights cache
-        return (next,cache)
-      let (initial,cache) ← expand db {}
-      let d ← discover p graph tasks idx initial (← replayProofs p tasks initial) (c := c) (book := book)
-      let (db,cache) ← if d.db.traces.size == initial.traces.size then pure (d.db,cache) else expand d.db cache
-      let mut proved := d.proved
-      if db.traces.size > initial.traces.size then
-        let unresolved := tasks.filter fun task => !proved.contains task.key
-        for (key,hit) in (← replayProofs p unresolved db) do
-          proved := proved.insert key hit
-      let report ← check {d with db,proved} cache
-      let global := opts.only.isNone && opts.sectionId.isNone
-      let tapes := compactTapes db report.results (if global then 0 else saved.traces.size)
-      writeTapes tapes file
-      return report
+  | none =>
+    let seeded ← seedCorpus p idx
+    let global := opts.only.isNone && opts.sectionId.isNone
+    let explored ← if global then inputCorpus p idx graph seeded else pure seeded
+    let (db,cache) ← expand explored {}
+    let beforeDiscover := db.traces.size
+    let initialProofs ← replayProofs p tasks db
+    let d ← discover p graph tasks idx db initialProofs (c := c) (book := book)
+    let (db,cache) ← if d.db.traces.size == beforeDiscover then pure (d.db,cache) else expand d.db cache
+    -- Reuse the pre-discover replay when the corpus did not grow. After growth,
+    -- re-run the same replay pass on the final snapshot: both the report and a
+    -- later `--corpus` replay then pick their Hit from the same final indexes.
+    let proved ← if db.traces.size == beforeDiscover then pure initialProofs
+      else replayProofs p tasks db
+    let report ← check {d with db,proved} cache
+    if let some file := opts.saveCorpus then
+      if let some dir := file.parent then IO.FS.createDirAll dir
+      writeTapes db.traces file
+    return report
 
 def writeReport (file : System.FilePath) (r : Report) : IO Unit := do
   if let some parent := file.parent then IO.FS.createDirAll parent
@@ -132,15 +149,9 @@ def writeReport (file : System.FilePath) (r : Report) : IO Unit := do
 
 def verifyAll (opts : VerifyOptions)
     (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+  validateOutputPaths opts
   let report ← verifyBook sections pages opts
-  if let some name := opts.output then
-    let file := match opts.mode with | .read f | .update f => f
-    if ← (System.FilePath.mk name).pathExists then
-      let output ← IO.FS.realPath name
-      let corpus ← IO.FS.realPath file
-      if output == corpus || (System.Platform.isWindows && output.toString.toLower == corpus.toString.toLower) then
-        throw (IO.userError "choose distinct files for the witness corpus and the JSON report")
-    writeReport name report
+  if let some name := opts.output then writeReport name report
   let errors := report.count "ERROR"
   let warnings := report.count "WARN"
   let gaps := report.count "EVIDENCE_GAP"

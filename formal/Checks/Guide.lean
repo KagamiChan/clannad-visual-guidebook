@@ -7,10 +7,6 @@ import Checks.SeedSearch
 namespace Clannad.Verify
 open Generated Solver Lean
 
-/-- Test-built prefixes have no saved corpus trace owner. -/
-private def unowned (lookup : Cursor → Array Path) : Cursor → Array (Path × Option Nat) :=
-  fun cursor => (lookup cursor).map fun path => (path,none)
-
 private def beforeLastMove : Moves → Moves
   | [] => []
   | (_,0)::rest => beforeLastMove rest
@@ -28,7 +24,7 @@ private def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) :
     if menu.scene == 1003 then coords := coords ++ [(1003,65)]
   coords.mapM fun (sc,line) => do return ⟨← atLine p sc line,none,none,none,0⟩
 
-private abbrev GuardPool := Std.HashMap Cursor (Array (Path × Option Nat))
+private abbrev GuardPool := Std.HashMap Cursor (Array Path)
 
 /-- Add the searched path's pre-final-action prefix at its cursor. The production
 evidence checker replays this prefix and applies the final advance itself. -/
@@ -39,25 +35,25 @@ private def addPrefix (p : Program) (pool : GuardPool) (path : Path) : GuardPool
   | some state =>
     match state.cursor with
     | none => pool
-    | some pos => pool.insert pos ((pool[pos]?.getD #[]).push (⟨state,history⟩,none))
+    | some pos => pool.insert pos ((pool[pos]?.getD #[]).push ⟨state,history⟩)
 
 private def mergePool (a b : GuardPool) : GuardPool :=
   b.toList.foldl (fun acc (pos,xs) => acc.insert pos ((acc[pos]?.getD #[]) ++ xs)) a
 
 /-- Search only supplies candidate prefixes. -/
 private def searchedChoicePool (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
-    (atMenu : Cursor → Array (Path × Option Nat)) : R GuardPool := do
+    (atMenu : Cursor → Array Path) : R GuardPool := do
   let (opts,guards) ← historyAnchors p c n
   let mut pool : GuardPool := {}
   for chosen in opts do
     let menu := chosen.cursor
     let some (.choose i) := chosen.action | continue
     for g in guards do
-      let attempts := if skipped then #[(({} : Path),none)] else (atMenu menu).push (({} : Path),none)
+      let attempts := if skipped then #[({} : Path)] else (atMenu menu).push ({} : Path)
       for seed in attempts do
-        let lead ← if seed.1.moves.isEmpty then priorWaypoints p menu g.cursor skipped else pure []
+        let lead ← if seed.moves.isEmpty then priorWaypoints p menu g.cursor skipped else pure []
         let goals := lead ++ (if skipped then [g] else [chosen,g])
-        if let .ok (_,path) := search p goals seed.1 (if lead.isEmpty then 5000 else 500000) then
+        if let .ok (_,path) := search p goals seed (if lead.isEmpty then 5000 else 500000) then
           pool := addPrefix p pool path
       if !skipped then
         let some (expr,taken) := g.branch | continue
@@ -66,16 +62,16 @@ private def searchedChoicePool (p : Program) (c : Catalog) (n : Guide.Node) (ski
         for j in [:options.size] do
           if i == j then continue
           for seed in attempts do
-            let lead ← if seed.1.moves.isEmpty then priorWaypoints p menu g.cursor false else pure []
+            let lead ← if seed.moves.isEmpty then priorWaypoints p menu g.cursor false else pure []
             let goals := lead ++ [{chosen with action := some (.choose j)},alt]
-            if let .ok (_,path) := search p goals seed.1 (if lead.isEmpty then 5000 else 500000) then
+            if let .ok (_,path) := search p goals seed (if lead.isEmpty then 5000 else 500000) then
               pool := addPrefix p pool path
   return pool
 
 /-- `precedingChoice` performs every choice, fork and def-use check. Only add
 searched candidates when the caller's existing lookup has no evidence. -/
 private def precedingChoiceSearched (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
-    (lookup : Cursor → Array (Path × Option Nat)) : R Evidence := do
+    (lookup : Cursor → Array Path) : R Evidence := do
   match precedingChoice p c n skipped lookup with
   | .ok evidence => return evidence
   | .error _ =>
@@ -86,7 +82,7 @@ private def precedingChoiceSearched (p : Program) (c : Catalog) (n : Guide.Node)
 `conditionEvidence` checker. -/
 private def conditionEvidenceSearched (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (ref : Guide.Ref) (choices : Std.HashMap String (R Evidence))
-    (lookup : Cursor → Array (Path × Option Nat)) : R Evidence := do
+    (lookup : Cursor → Array Path) : R Evidence := do
   if let .ok evidence := conditionEvidence p c ch n ref choices lookup then return evidence
   let mut pool : GuardPool := {}
   let some sites := c.conditionTests[n.id]? | throw "missing current script guard"
@@ -287,12 +283,12 @@ private def mappedEventTest : IO Unit := do
     db ← IO.ofExcept (db.add p (tags p #[ch] c) (continueFork p entry))
     if i == 3 then correlated := db
   let event := fun (question : Guide.Node) (pool : Corpus) =>
-    conditionEvidence p c ch question ⟨"test",wa.id⟩ {} (unowned pool.atSite)
+    conditionEvidence p c ch question ⟨"test",wa.id⟩ {} (pool.atSite)
   if (event equal correlated).isOk then throw (IO.userError "equal predicate outcomes accepted")
   discard <| IO.ofExcept (event equal db)
   discard <| IO.ofExcept (event inverted correlated)
   for (question,yes,no) in [(parent,wa,wb),(explicit,wb,wa)] do
-    let check := fun (event : Guide.Node) => conditionEvidence p c ch question ⟨"test",event.id⟩ {} (unowned db.atSite)
+    let check := fun (event : Guide.Node) => conditionEvidence p c ch question ⟨"test",event.id⟩ {} (db.atSite)
     discard <| IO.ofExcept (check yes)
     if (check no).isOk then throw (IO.userError "an unrelated event satisfied a mapped predicate")
 
@@ -344,14 +340,14 @@ private def lunchDefUseTest (p : Program) (c : Catalog) : R Nat := do
     let some state := replay p {} history | throw "invalid lunch path"
     paths := paths.push ⟨state,history.foldl (fun ms a => push ms a) []⟩
   let lookup := fun pos => if pos == g.cursor then paths else #[]
-  let evidence ← precedingChoice p c card false (unowned lookup)
+  let evidence ← precedingChoice p c card false (lookup)
   let steps := evidence.steps
   discard <| conditionEvidence p c ch parent parent.conditionRef.get!
-    (({} : Std.HashMap String (R Evidence)).insert card.id (.ok evidence)) (unowned lookup)
+    (({} : Std.HashMap String (R Evidence)).insert card.id (.ok evidence)) (lookup)
   let other := {opts[0]! with action := some (.choose 1)}
   let wrong ← atLine p 6421 379
-  if (defUseWitness p opts opts[0]! g wrong (paths.map fun path => (path,none)) #[]).isSome ||
-      (defUseWitness p opts other g writer (paths.map fun path => (path,none)) #[]).isSome then
+  if (defUseWitness p opts opts[0]! g wrong paths #[]).isSome ||
+      (defUseWitness p opts other g writer paths #[]).isSome then
     throw "unrelated write or opposite lunch option accepted"
   let some mem := (withHistoryMoves p {names := .steamDefault} {} paths[0]!.moves).map Prod.snd
     | throw "missing physical lunch menu"
@@ -405,20 +401,20 @@ def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) :
   for id in ["p23_box_2_0","p23_box_12_1","p43_box_4_0","p46_box_2_0","p49_box_1_1"] do
     let n := c.nodes[id]!
     for skipped in [false,true] do
-      match precedingChoiceSearched p c n skipped (unowned empty) with
+      match precedingChoiceSearched p c n skipped (empty) with
       | .ok evidence => IO.println s!"{id} skipped={skipped}: {evidence.steps} checked actions"
       | .error msg => throw (IO.userError s!"{id} skipped={skipped}: {msg}")
   for id in ["p10_box_12_0","p10_box_12_1"] do
-    let evidence ← IO.ofExcept (precedingChoiceSearched p c c.nodes[id]! false (unowned empty))
+    let evidence ← IO.ofExcept (precedingChoiceSearched p c c.nodes[id]! false (empty))
     IO.println s!"{id}: {evidence.steps} checked actions through the lunch gate"
   let n := c.nodes["p29_box_17_0"]!
   let some ref := n.conditionRef | throw (IO.userError "missing Misae clear reference")
   let chapter := (sections.find? (·.sectionId == "tomoyo/27")).get!
-  discard <| IO.ofExcept (conditionEvidenceSearched p c chapter n ref {} (unowned empty))
-  if (conditionEvidenceSearched p c chapter n {ref with nodeId := "p26_box_10_0"} {} (unowned empty)).isOk then
+  discard <| IO.ofExcept (conditionEvidenceSearched p c chapter n ref {} (empty))
+  if (conditionEvidenceSearched p c chapter n {ref with nodeId := "p26_box_10_0"} {} (empty)).isOk then
     throw (IO.userError "Misae bad ending accepted as the source of the clear flag")
   let opposite := c.nodes["p23_box_2_1"]!
-  if (precedingChoiceSearched p c opposite true (unowned empty)).isOk then
+  if (precedingChoiceSearched p c opposite true (empty)).isOk then
     throw (IO.userError "the confession branch accepted a skipped menu")
 
 set_option compiler.extract_closed false in
@@ -462,7 +458,7 @@ def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page
   let lookup := db.atSite
   for (parent,arm,dst) in [("p37_box_1_0","p37_box_2_1","p37_box_7_0"),
       ("p37_box_10_0","p37_box_11_1","p37_box_13_0")] do
-    discard <| IO.ofExcept (precedingChoiceSearched p c c.nodes[arm]! true (unowned lookup))
+    discard <| IO.ofExcept (precedingChoiceSearched p c c.nodes[arm]! true (lookup))
     discard <| IO.ofExcept (edgeFromTrace p c ch db parent arm)
     discard <| IO.ofExcept (edgeFromTrace p c ch db arm dst)
     if !(db.edgeHits ch.sectionId parent dst).isEmpty then throw (IO.userError s!"{parent} bypassed its historical branch")
@@ -471,7 +467,7 @@ def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page
   let db ← IO.ofExcept (db.add p (tags p #[ch] c) explicit)
   let lookup := db.atSite
   for id in ["p37_box_2_0","p37_box_2_1"] do
-    let evidence ← IO.ofExcept (precedingChoiceSearched p c c.nodes[id]! false (unowned lookup))
+    let evidence ← IO.ofExcept (precedingChoiceSearched p c c.nodes[id]! false (lookup))
     IO.println s!"{id}: explicit choice on {evidence.steps} checked steps"
 
 def schoolCorpus (p : Program) (c : Catalog) (idx : Tags) (title : Path) (initial : Corpus) : R Corpus := do
@@ -513,7 +509,7 @@ def savedSchoolTest (sections : Array Guide.Section) (pages : Array Guide.Page)
     let lookup := db.atSite
     unless school.state.regs.read ⟨.g,56⟩ == (if overwrite then 0 else 1) do
       throw (IO.userError s!"wrong archive after overwrite={overwrite}")
-    let evidence ← IO.ofExcept (precedingChoiceSearched p c c.nodes[id]! false (unowned lookup))
+    let evidence ← IO.ofExcept (precedingChoiceSearched p c c.nodes[id]! false (lookup))
     let steps := evidence.steps
     let some guardPath := (lookup pos).back? | throw (IO.userError "missing Sanae test")
     let some next := guardPath.step p .advance | throw (IO.userError "invalid Sanae test")
@@ -532,7 +528,7 @@ def savedSchoolTest (sections : Array Guide.Section) (pages : Array Guide.Page)
   for ch in sections do
     for n in ch.nodes do
       if usesSchoolSave c n then
-        match precedingChoiceSearched p c n false (unowned lookup) with
+        match precedingChoiceSearched p c n false (lookup) with
         | .ok evidence => IO.println s!"{n.id}: saved choice, {evidence.steps} steps"
         | .error why => failed := failed.push n.id; IO.println s!"{n.id}: {why}"
   unless failed.isEmpty do throw (IO.userError s!"missing school evidence: {failed}")
@@ -609,11 +605,11 @@ def successorTest (sections : Array Guide.Section) (pages : Array Guide.Page)
     IO.println s!"{src} → {dst}: {cert.history.length+cert.actions.length} steps"
   let lookup := db.atSite
   for id in ["p28_box_10_0","p28_box_10_1"] do
-    discard <| IO.ofExcept (precedingChoiceSearched p c c.nodes[id]! false (unowned lookup))
-  discard <| IO.ofExcept (precedingChoiceSearched p c c.nodes["p40_box_12_3"]! true (unowned lookup))
+    discard <| IO.ofExcept (precedingChoiceSearched p c c.nodes[id]! false (lookup))
+  discard <| IO.ofExcept (precedingChoiceSearched p c c.nodes["p40_box_12_3"]! true (lookup))
   let publicChapter := (chapters.find? (·.sectionId == "public/13")).get!
   let parent := c.nodes["p13_box_12_1"]!
-  discard <| IO.ofExcept (conditionEvidenceSearched p c publicChapter parent parent.conditionRef.get! {} (unowned lookup))
+  discard <| IO.ofExcept (conditionEvidenceSearched p c publicChapter parent parent.conditionRef.get! {} (lookup))
   let differences := missingObserved p c chapters db
   for f in differences do IO.println s!"{f.kind}: {f.id}"
   unless differences.isEmpty do throw (IO.userError "unexpected direct successors in route replay")
@@ -636,7 +632,7 @@ private def coachHistoryTest (p : Program) (c : Catalog) (idx : Tags) : IO Unit 
         let cert := Certificate.mk .steamDefault (expand path.moves) [.advance] next.state
         guards.any fun g => options.any fun o => choiceProof p options o g cert skip
       unless found do throw (IO.userError s!"Yukimura pool lacks evidence for skipped={skip}")
-      discard <| IO.ofExcept (precedingChoiceSearched p c card skip (unowned db.atSite))
+      discard <| IO.ofExcept (precedingChoiceSearched p c card skip (db.atSite))
 
 private def activityTest (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
     (first : Path) : IO Unit := do
