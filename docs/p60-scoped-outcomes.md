@@ -6,16 +6,19 @@ This branch adds a narrow proof for the two gunfight/59 refusal claims:
 - `conditionRef p60_box_10_2`
 
 Both rows previously stayed `EVIDENCE_GAP` because the production guard at
-`seen0444.ss:37` is scoped to the gunfight chapter:
+`seen0444.ss:77` (compiled `pc 37`) is scoped to the gunfight chapter:
 
 ```text
 branch  F[307] == 1
 scope   F[838] != 0   (seen0425.ss:27 taken=false)
 ```
 
-No in-scope same-tape counterfactual exists: every explored donor with
-`F[307] = 0` also has `F[838] = 0`, so `checkFork` correctly rejects them. The
-unscoped synthetic guard that would fork is not production history.
+The tested same-tape counterfactuals reach the guard outside chapter scope: the
+explored donor with `F[307] = 0` also has `F[838] = 0`, so `checkFork` correctly
+rejects it. This scope conclusion is specifically about tested same-tape
+counterfactuals, not skip history: genuine skip trace 6 bypasses the menu and
+reaches the guard with `F[307] = 0` and `F[838] = 1`. The unscoped synthetic
+guard that would fork is not production history.
 
 ## Narrow checker
 
