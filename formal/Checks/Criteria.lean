@@ -185,6 +185,21 @@ private def carryTest : IO Unit := do
   if (← run true false false) then throw (IO.userError "carry test: intervening write accepted")
   if (← run false false true) then throw (IO.userError "carry test: unrelated guard state accepted")
   if (← run false true false) then throw (IO.userError "carry test: inverted predicate accepted")
+  -- A menu destination writes the same register just like `.set`.
+  let cond : Expr := .bin .eq (.read (f 844)) (.lit 0)
+  let two : Expr := .bin .eq (.read (f 844)) (.lit 0)
+  let menuFirst := Scene.mk 425 #[] (.flat #[
+    ⟨1,.test cond 1⟩, ⟨2,.dialog (f 844)⟩,
+    ⟨3,.jump 426 0⟩, ⟨4,.ret⟩])
+  let menuSecond := Scene.mk 426 #[] (.flat #[⟨1,.test two 3⟩, ⟨2,.ret⟩, ⟨3,.ret⟩])
+  let pm : Program := Program.mk [menuFirst,menuSecond]
+    #[⟨1,425,.lit 1⟩,⟨1,426,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let cm ← IO.ofExcept (catalog pm #[chapter] #[])
+  let menuMoves := [.enter 0,.advance,.answer true,.advance,.advance]
+  let some target := replay pm {} menuMoves | throw (IO.userError "carry menu replay failed")
+  if carryCheck pm cm cm.nodes["guard"]! cm.nodes["guard"]!.conditionRef.get!
+      ⟨.steamDefault,[],menuMoves,target⟩ then
+    throw (IO.userError "carry test: menu destination accepted")
 
 /-- Both declared sibling mappings must resolve to the same physical test and
 scope with opposite polarity. Swapped refs, same polarity, a different child or
@@ -239,7 +254,7 @@ private def siblingSwapTest : IO Unit := do
         nodes := nodes.insert "child0" first |>.insert "child1" second
         sectionsByNode := sections, goals := childGoals, conditionTests := tests }
   let cert := fun (idx : Nat) => do
-    let moves := [.enter 0,.choose idx,.advance,.advance]
+    let moves := [.enter 0,.choose idx,.advance]
     let some target := replay p {} moves | throw (IO.userError "sibling replay failed")
     return ⟨.steamDefault,[],moves,target⟩
   let c0 := build child0 child1 goals
@@ -296,8 +311,10 @@ private def siblingSkipTest : IO Unit := do
   let bypass := Scene.mk 41 #[] (.flat #[⟨1,.jump 40 1⟩, ⟨2,.ret⟩])
   let other := Scene.mk 42 #[] (.flat #[
     ⟨1,.menu (f 1) #[⟨1,some 1⟩,⟨2,some 2⟩]⟩, ⟨2,.jump 40 1⟩, ⟨3,.ret⟩])
-  let p : Program := Program.mk [first,bypass,other]
-    #[⟨1,40,.lit 1⟩,⟨1,41,.lit 1⟩,⟨1,42,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let choiceEntry := Scene.mk 43 #[] (.flat #[
+    ⟨1,.menu (f 1) #[⟨1,some 1⟩,⟨2,some 2⟩]⟩, ⟨2,.jump 40 0⟩, ⟨3,.ret⟩])
+  let p : Program := Program.mk [first,bypass,other,choiceEntry]
+    #[⟨1,40,.lit 1⟩,⟨1,41,.lit 1⟩,⟨1,42,.lit 1⟩,⟨1,43,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
     ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
   let guardPoint : Guide.ScriptGuard := {scene := "seen40.ss", line := 2, taken := true}
@@ -307,11 +324,12 @@ private def siblingSkipTest : IO Unit := do
   let child0 : Guide.Node := {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, scriptPoints := some #[childPoint]}
   let child1 : Guide.Node := {bare "child1" "selection" with choiceRef := some ⟨"test","opt1"⟩, includesSkipped := some true, scriptPoints := some #[childPoint]}
   let other1 : Guide.Node := {bare "other1" "option" with choiceRef := none}
+  let other2 : Guide.Node := {bare "other2" "option" with choiceRef := none}
   let excludedChild0 : Guide.Node :=
-    {child0 with unlessChoice := some ⟨#[⟨"test","other1"⟩]⟩}
+    {child0 with unlessChoice := some ⟨#[⟨"test","other1"⟩,⟨"test","other2"⟩]⟩}
   let mkSection : Guide.Node → Guide.Section := fun c0 =>
     {sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
-      subgraphs := #[], nodes := #[parent,c0,child1,other1],
+      subgraphs := #[], nodes := #[parent,c0,child1,other1,other2],
       edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
   let site : Cursor → Observation := fun c => ⟨c,none,none,none,0⟩
   let goals : Std.HashMap String (Array Observation) :=
@@ -319,19 +337,22 @@ private def siblingSkipTest : IO Unit := do
       |>.insert "opt0" #[⟨menu,some (.choose 0),none,none,0⟩]
       |>.insert "opt1" #[⟨menu,some (.choose 1),none,none,0⟩]
       |>.insert "other1" #[⟨⟨42,0⟩,some (.choose 1),none,none,0⟩]
+      |>.insert "other2" #[⟨⟨43,0⟩,some (.choose 1),none,none,0⟩]
       |>.insert "parent" #[site testSite]
       |>.insert "child0" #[⟨testSite,none,some (e,true),none,0⟩]
       |>.insert "child1" #[⟨testSite,none,some (e,false),none,0⟩]
   let sections : Std.HashMap String String :=
     ({} : Std.HashMap String String).insert "parent" "test"
       |>.insert "child0" "test" |>.insert "child1" "test"
-      |>.insert "opt0" "test" |>.insert "opt1" "test" |>.insert "other1" "test"
+      |>.insert "opt0" "test" |>.insert "opt1" "test"
+      |>.insert "other1" "test" |>.insert "other2" "test"
   let tests : Std.HashMap String (Array (Observation × Expr)) :=
     ({} : Std.HashMap String (Array (Observation × Expr))).insert "parent" #[⟨site testSite,e⟩]
   let build : Guide.Node → Catalog := fun c0 =>
     {chapters := ({} : Std.HashMap String Guide.Section).insert "test" (mkSection c0)
      nodes := ({} : Std.HashMap String Guide.Node).insert "parent" parent
-       |>.insert "child0" c0 |>.insert "child1" child1 |>.insert "other1" other1
+       |>.insert "child0" c0 |>.insert "child1" child1
+       |>.insert "other1" other1 |>.insert "other2" other2
        |>.insert "opt0" (bare "opt0" "option") |>.insert "opt1" (bare "opt1" "option")
      sectionsByNode := sections, goals := goals, conditionTests := tests}
   let certOf (moves : List Action) (names : NameMode := .steamDefault) : IO Certificate := do
@@ -354,6 +375,57 @@ private def siblingSkipTest : IO Unit := do
   let ce := build excludedChild0
   if siblingSkipCheck p ce (mkSection excludedChild0) excludedChild0 excludedCert then
     throw (IO.userError "skip test: excluded option accepted")
+  -- Choice fork: an excluded option in the same run and a forged endpoint fail.
+  let validChoice ← certOf [.enter 0,.choose 0,.advance]
+  unless siblingChoiceCheck p ce (mkSection excludedChild0) excludedChild0 validChoice do
+    throw (IO.userError "skip test: valid choice with exclusions rejected")
+  let excludedChoice ← certOf [.enter 3,.choose 1,.advance,.choose 0,.advance]
+  if siblingChoiceCheck p ce (mkSection excludedChild0) excludedChild0 excludedChoice then
+    throw (IO.userError "skip test: excluded option in fork accepted")
+  let forgedChoice : Certificate := {validChoice with target := {names := .steamDefault}}
+  if siblingChoiceCheck p ce (mkSection excludedChild0) excludedChild0 forgedChoice then
+    throw (IO.userError "skip test: forged fork endpoint accepted")
+  -- conditionTests order differs from scriptPoints order; binding is by cursor.
+  let reversedTests : Std.HashMap String (Array (Observation × Expr)) :=
+    ({} : Std.HashMap String (Array (Observation × Expr)))
+      |>.insert "parent" #[⟨site ⟨40,3⟩,e⟩,⟨site testSite,e⟩]
+  let cr := {c0 with conditionTests := reversedTests}
+  unless siblingChoiceCheck p cr (mkSection child0) child0 validChoice do
+    throw (IO.userError "skip test: reordered conditionTests rejected")
+
+/-- A write-only persistent point requires completion even when the card has no
+quit-site mapping; a missing site must fail closed. -/
+private def writeOnlyCompletionTest : IO Unit := do
+  let flag := g 43
+  let build (complete : Bool) : Program :=
+    let scene := Scene.mk 6803 #[] (.flat #[
+      ⟨1,.set flag (.lit 1)⟩,
+      ⟨2,if complete then .go 2 else .ret⟩,
+      ⟨3,.returnmenu⟩, ⟨4,.ret⟩])
+    Program.mk [scene] #[⟨1,6803,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let chapter (complete : Bool) : Guide.Section :=
+    let points := if complete then #[{scene := "seen6803.ss", line := 3}] else #[]
+    let node : Guide.Node :=
+      { id := "ending", kind := "quit", page := 1, scriptPoints := some points,
+        persistentPoints := some #[{scene := "seen6803.ss", line := 1}],
+        jumps := #[], anchors := #[], routeBadges := #[] }
+    { sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+      subgraphs := #[], nodes := #[node], edges := #[] }
+  let check := fun (complete : Bool) => do
+    let p := build complete
+    let c ← IO.ofExcept (catalog p #[chapter complete] #[])
+    let writers := eventWriters p c ⟨"test","ending"⟩
+    unless !writers.isEmpty do
+      throw (IO.userError "write-only test: missing writer")
+    let some w := writers[0]? | throw (IO.userError "write-only test: missing writer")
+    let moves := if complete
+      then [.enter 0,.advance,.advance,.advance]
+      else [.enter 0,.advance,.advance]
+    let some target := replay p {} moves | throw (IO.userError "write-only replay failed")
+    let guard := if complete then advAt 6803 2 else advAt 6803 1
+    return w.check p true guard ⟨.steamDefault,[],moves,target⟩
+  unless (← check true) do throw (IO.userError "write-only test: completed ending rejected")
+  if (← check false) then throw (IO.userError "write-only test: missing quit site accepted")
 
 private def realSiblingPolarityTest (sections : Array Guide.Section)
     (pages : Array Guide.Page) : IO Unit := do
@@ -373,6 +445,7 @@ def criteriaTests (sections : Array Guide.Section) (pages : Array Guide.Page) : 
   carryTest
   siblingSwapTest
   siblingSkipTest
+  writeOnlyCompletionTest
   realSiblingPolarityTest sections pages
 
 end Clannad.Verify

@@ -112,8 +112,8 @@ def historyAnchors (p : Program) (c : Catalog) (n : Guide.Node) :
   return (options,guards)
 
 private def forkWitness (p : Program) (choices : Array Observation) (o : Observation) (i other : Nat)
-    (g : Observation) (origin : Path) (tape : InputTape) (excluded : Array (Array Observation)) :
-    Option Evidence := do
+    (g : Observation) (origin : Path) (tape : InputTape) (excluded : Array (Array Observation))
+    (endpoint : Option State) : Option Evidence := do
   let menu := o.cursor
   guard (o.matches origin.state (.choose i))
   guard (checkFork p menu i other g origin.state tape 100000)
@@ -122,6 +122,7 @@ private def forkWitness (p : Program) (choices : Array Observation) (o : Observa
   for _ in [:100000] do
     let pos ← path.state.cursor
     if pos == g.cursor then
+      if let some recorded := endpoint then guard (path.state == recorded)
       let mem ← guardHistory p g path
       guard (latestArm menu mem == some i && allowsHistory excluded mem &&
         lastVisit choices mem.current == some (origin.state,i))
@@ -381,7 +382,7 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
           let some (origin,_) := fork.origin | continue
           for j in [:options.size] do
             if i == j then continue
-            if let some evidence := forkWitness p opts chosen i j g origin fork.tape excluded then
+            if let some evidence := forkWitness p opts chosen i j g origin fork.tape excluded none then
               return evidence
       if !skipped then
         if let some evidence := defUseEvidence p opts chosen g (atGuard g.cursor) excluded then
@@ -504,10 +505,8 @@ card, the declared first-clear award and its outgoing edge supply that link. -/
 def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array EventWriter := Id.run do
   let some n := c.nodes[ref.nodeId]? | return #[]
   if n.choiceRef.isSome || n.unlessChoice.isSome then return #[]
-  let mut sites := c.goals[ref.nodeId]?.getD #[]
-  -- Write-only persistent bindings (e.g. G43 6803:433) are guide evidence but
-  -- never graph observations, so they do not create early successor edges.
-  sites := sites ++ writeOnlySites p c ref.nodeId
+  let writeOnly := writeOnlySites p c ref.nodeId
+  let sites := c.goals[ref.nodeId]?.getD #[] ++ writeOnly
   let mut writers := sites.filterMap fun writer => do
     let .set slot (.lit 1) := (← p.fetch writer.cursor).op | none
     if slot.bank == .f then
@@ -523,12 +522,14 @@ def eventWriters (p : Program) (c : Catalog) (ref : Guide.Ref) : Array EventWrit
       return {site := writer, slot := slot : EventWriter}
     guard ((slot.bank == .g && n.kind == "quit") && uniqueWrite p slot writer.cursor)
     -- An ending write establishes history only after the card's own quit site.
-    -- A card with no later quit site keeps the ordinary event semantics; when a
-    -- quit site exists, a write alone fails closed.
+    -- A write-only persistent point requires completion even when the quit site
+    -- mapping is missing, so the claim fails closed; ordinary points keep the
+    -- legacy semantics when the card has no later quit site.
     let complete := sites.any fun o =>
       o.cursor.scene == writer.cursor.scene && writer.cursor.pc < o.cursor.pc &&
         (p.fetch o.cursor).any (·.op == .returnmenu)
-    if complete then
+    let mandatory := writeOnly.any (·.cursor == writer.cursor)
+    if mandatory || complete then
       let result : EventWriter :=
         { site := writer, slot := slot,
           completed := fun _ cert => completedEnding p c ref writer cert }
@@ -653,9 +654,9 @@ private def carryWitness (p : Program) (slots : List Slot) (refObs guardObs : Ob
   for a in moves do
     if refSeen && (a matches .enter _ | .interrupt) then return none
     if let some pos := s.cursor then
-      if refSeen && (p.fetch pos).any (fun ins => match ins.op with
-          | .set slot _ => slots.contains slot
-          | _ => false) then return none
+      if refSeen && (p.fetch pos).any (fun ins => match ins.op.destination with
+          | some slot => slots.contains slot
+          | none => false) then return none
     if refObs.matches s a then refSeen := true
     let some t := transition p s a | return none
     s := t
@@ -743,7 +744,13 @@ private def siblingInfo (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gu
   let some k := tests.findIdx? (fun (site,e) => e == childExpr && site.cursor == childGoal.cursor)
     | none
   let (site,e) := tests[k]!
-  let some pt := (parent.scriptPoints.getD #[])[k]? | none
+  -- `conditionTests` only records points with a term, so its index cannot be
+  -- reused for `scriptPoints`. Bind the parent point by its physical cursor.
+  let some pt := (parent.scriptPoints.getD #[]).findSome? (fun pt => do
+      let sc ← (sceneId pt.scene).toOption
+      let cur ← (atLine p sc pt.line).toOption
+      guard (cur == site.cursor)
+      return pt) | none
   let targetOpt : Option Cursor := match pt.predicate with
     | none => some site.cursor
     | some pred =>
@@ -806,7 +813,8 @@ def siblingChoiceEvidence? (p : Program) (c : Catalog) (ch : Guide.Section)
     let some (origin,arm) := fork.origin | continue
     unless arm == info.index do continue
     let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
-    if let some evidence := forkWitness p opts o info.index info.other g origin fork.tape #[] then
+    if let some evidence := forkWitness p opts o info.index info.other g origin fork.tape
+        (excludedOptions c n) (some path.state) then
       return evidence
   none
 
@@ -872,6 +880,16 @@ private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gu
     let some t := transition p ts a | return none
     ts := t
   unless ts == cert.target do return none
+  unless 0 < moves.size do return none
+  let some (guardState,mem) :=
+    withHistory p {names := cert.names} {} (moves.extract 0 (moves.size-1)).toList
+    | return none
+  let some leftEnd := (transition p before (.choose info.index)).bind
+    (runInputs p tape info.target 100000 {}) | return none
+  unless leftEnd == guardState do return none
+  let opts := (referencedOptions c n).getD #[]
+  unless allowsHistory (excludedOptions c n) mem &&
+      lastVisit opts mem.current == some (before, info.index) do return none
   let g : Observation := ⟨info.target,none,some (info.test,info.taken),info.scope,0⟩
   if h : checkFork p info.menu info.index info.other g before tape 100000 then
     return some {menu := info.menu, index := info.index, other := info.other, guard := g, start := before, tape := tape, ok := h}
@@ -879,7 +897,7 @@ private def siblingFork (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gu
 
 /-- Certificate form of the sibling guard: the selected option and the other
 option must yield opposite outcomes at the shared physical test under one tape.
-The guide's `not-triggered` sibling is bound to the false arm. -/
+The guard uses the child's own declared branch. -/
 def siblingChoiceCheck (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (cert : Certificate) : Bool :=
   (siblingFork p c ch n cert).isSome
@@ -947,9 +965,9 @@ def carryCheck (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
         let a := moves[idx]!
         if refSeen && (a matches .enter _ | .interrupt) then ok := false; break
         if let some pos := s.cursor then
-          if refSeen && (p.fetch pos).any (fun ins => match ins.op with
-              | .set slot _ => slots.contains slot
-              | _ => false) then ok := false; break
+          if refSeen && (p.fetch pos).any (fun ins => match ins.op.destination with
+              | some slot => slots.contains slot
+              | none => false) then ok := false; break
         if r.matches s a then refSeen := true
         let some t := transition p s a | ok := false; break
         s := t
