@@ -10,12 +10,12 @@ replayed supplemental tapes before the final report is rebuilt.
 
 Against the #124 baseline (`3839 PASS, 0 ERROR, 46 EVIDENCE_GAP`):
 
-- **3879 PASS, 0 ERROR, 0 WARN, 6 EVIDENCE_GAP**
-- 40 former gaps now PASS; no previously passing row regressed.
-- The 6 remaining gaps are listed below and are not suppressed or withdrawn.
+- **3884 PASS, 0 ERROR, 0 WARN, 1 EVIDENCE_GAP**
+- 45 former gaps now PASS; no previously passing row regressed.
+- The remaining gap is listed below and is not suppressed or withdrawn.
 
-The merged evidence corpus (the #124 production corpus plus the sixteen
-supplemental tapes) reproduces the same `3879 / 0 / 6` status.
+The merged evidence corpus (the #124 production corpus plus the seventeen
+supplemental tapes) reproduces the same `3884 / 0 / 1` status.
 
 ### Gained rows
 
@@ -60,6 +60,14 @@ Persistent outcome (1):
 
 - `persistentOutcome 2511:1081/G23`
 
+E5 p30 first-run skips (2):
+
+- `includesSkipped p30_box_7_1`
+- `includesSkipped p30_box_12_2`
+
+The overall result also includes the Fujibayashi mapping in #133 and the p60
+checker in #135; neither is a seed change.
+
 Cold-exploration bonus rows (11):
 
 - `edge events/48/p49_box_5_0-p49_return_4_p22`
@@ -77,7 +85,7 @@ Cold-exploration bonus rows (11):
 ## Inputs and provenance
 
 `Clannad/SeedTraces.lean` is the durable, reviewed source of the supplemental
-tapes. It contains sixteen compact tapes and no synthetic states or hand-edited
+tapes. It contains seventeen compact tapes and no synthetic states or hand-edited
 movies:
 
 - S4 Fuuko traces at zero-based positions 43 and 45 (248 move groups each).
@@ -94,6 +102,9 @@ movies:
   and reaches `p31_box_14_0` from the declared `p31_box_11_0` predecessor.
 - One G23 tape (542 move groups) whose real fresh-title run reaches
   `seen2511.ss:1080` with `f1123=64` and then writes `G23` at `:1081`.
+- One p30 tape from a single fresh-title first run that reaches both
+  `seen2511.ss` skip guards; the referenced phone/menu points are in
+  `seen0417.ss` and `seen0419.ss`. No guide declaration changes.
 - Seven accepted cold-exploration witnesses (one trace each for the four
   events-48 returns, the two gunfight edges, the gunfight choice/skip/condition
   rows and `9999:1002/G42`; some of these rows share a trace). They were
@@ -121,7 +132,7 @@ combined `3873 + 4` result through the normal cold production entry point.
 - The existing `global` flag (`only.isNone && sectionId.isNone`) gates the
   append, so scoped `--section`/`--only` runs and `--test` keep the original
   seed-only start.
-- `Clannad/SeedTraces.lean`: the sixteen compact tapes.
+- `Clannad/SeedTraces.lean`: the seventeen compact tapes.
 
 The audit round-trip test now also saves a scoped corpus, parses it back and
 fails if any bundled full-book tape leaked into it, then compares the scoped
@@ -129,13 +140,11 @@ live and raw-cache reports. This is the small behavioural regression for the
 external `9` vs `23` scoped-corpus reproduction. Every supplemental tape is
 replayed by `Corpus.indexTrace`; an illegal action fails the run.
 
-## Remaining gaps
+## Remaining gap
 
-The full-book run still reports exactly these 6 rows:
+The full-book run still reports exactly this row:
 
-- Gunfight: `conditionRef p60_box_10_2`, `choiceRef p60_box_10_3`.
-- E5: `includesSkipped p30_box_7_1`, `includesSkipped p30_box_12_2`,
-  `includesSkipped p51_box_6_1`, `edge fujibayashi/34/p35_box_16_0-p35_box_17_0`.
+- E5: `includesSkipped p51_box_6_1` (the Nagisa branch remains separate work).
 
 ## Verification
 
@@ -155,8 +164,6 @@ lake exe clannad-verify --strict-gaps --json verification.json \
   --save-corpus cold-tapes.json
 ```
 
-The cold run produced **3879 PASS, 0 ERROR, 0 WARN, 6 EVIDENCE_GAP**. A fresh
-`--corpus` replay of the saved final corpus produced the same status, and
-`clannad-verify diff` reported no key changes. Against the #124 baseline the
-key-by-key comparison shows 40 gains, 0 regressions and exactly the 6 remaining
-rows above.
+The combined production-corpus replay produced **3884 PASS, 0 ERROR, 0 WARN,
+1 EVIDENCE_GAP**. Against the #124 baseline the key-by-key comparison shows
+45 gains, 0 regressions and exactly the remaining row above.
