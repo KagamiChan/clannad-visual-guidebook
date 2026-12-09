@@ -386,7 +386,7 @@ def Corpus.mergeTrace (db part : Corpus) : Corpus := Id.run do
     writes := keepFirst db.writes part.writes
     mappedWrites := keepFirst db.mappedWrites part.mappedWrites }
 
-def Corpus.indexTapes (p : Program) (idx : Tags) (tapes : Array Trace) : IO Corpus := do
+def Corpus.indexTapes (p : Program) (idx : Tags) (tapes : Array Trace) (offset := 0) : IO Corpus := do
   let mut db : Corpus := {}
   -- Bound the number of live partial indexes while long tapes are replaying.
   for base in [:tapes.size:16] do
@@ -394,7 +394,7 @@ def Corpus.indexTapes (p : Program) (idx : Tags) (tapes : Array Trace) : IO Corp
     for i in [base:min tapes.size (base+16)] do
       let tape := tapes[i]!
       jobs := jobs.push (← IO.asTask do
-        let result ← IO.lazyPure fun _ => ({} : Corpus).indexTrace p idx tape none i
+        let result ← IO.lazyPure fun _ => ({} : Corpus).indexTrace p idx tape none (offset+i)
         IO.ofExcept result)
     for job in jobs do db := db.mergeTrace (← IO.wait job >>= IO.ofExcept)
   return db
