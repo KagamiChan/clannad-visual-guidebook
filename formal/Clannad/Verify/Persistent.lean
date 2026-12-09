@@ -44,6 +44,7 @@ def persistentTasks (p : Program) (c : Catalog) (_book : Array Guide.Section)
       plans := claim.bindings.toList.map (·.goals)
       covered := fun db => (persistentEvidence p c db claim).isOk
       accepts := fun cert => claim.bindings.any (fun b => checkPersistent p c b cert)
+      extend := true
       historySites := Std.HashSet.ofList histories
       indexed := some fun db => (db.mappedWrites[claim.change.cursor]?.toList.map (·.2)).toArray ++
         poolHits db (claim.bindings.toList.map (·.site.cursor))
