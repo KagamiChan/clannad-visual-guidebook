@@ -9,6 +9,10 @@ structure PersistentBinding where
   site : Observation
   goals : List Observation
   span : Nat
+  /-- A write that is not a general guide observation. It must occur in the
+  same uninterrupted run as the mapped card site, and it is checked separately
+  from the card's original graph timing. -/
+  write : Option Observation := none
   deriving Inhabited
 
 structure PersistentClaim where
@@ -17,9 +21,20 @@ structure PersistentClaim where
   bindings : Array PersistentBinding
   deriving Inhabited
 
+/-- Exact source sites withdrawn from the persistent outcome inventory because
+they are cleanup/reset writes, internal counters or shared subtitle switches,
+not guide outcomes. Entries are (scene, source line, register). -/
+private def withdrawnStoryWrites : List (Nat × Nat × Nat) := [
+  (2508, 340, 22), (2513, 240, 22), (2511, 740, 23),
+  (415, 314, 20), (415, 367, 20), (415, 370, 20),
+  (422, 1562, 21), (1422, 195, 21), (2422, 1195, 21),
+  (9999, 265, 41)]
+
 /-- Source-side inventory. G0 is the orb count. The low persistent story
-flags record route and event progress; G117 and G118 are the two mapped event
-achievements. Save-copy and system-register writes have separate semantics. -/
+flags record route and event progress. G117 and G118 are not guide outcomes:
+their user events keep complete formal witnesses through G22
+(`1430:1818` → `p50_box_22_0`) and G23 (`2511:1081` → `p30_return`).
+Save-copy and system-register writes have separate semantics. -/
 def storyWrites (p : Program) : Array (String × Observation) := Id.run do
   let mut out := #[]
   for scene in p.scenes do
@@ -27,11 +42,48 @@ def storyWrites (p : Program) : Array (String × Observation) := Id.run do
     for pc in [:code.size] do
       let ins := code[pc]!
       let .set slot value := ins.op | continue
-      unless slot.bank == .g && (slot.index < 50 || [117,118].contains slot.index) do continue
+      unless slot.bank == .g && slot.index < 50 do continue
+      unless !withdrawnStoryWrites.contains (scene.id, ins.line, slot.index) do continue
       let changed := Expr.bin .ne (.read slot) value
       let goal : Observation := ⟨⟨scene.id,pc⟩,some .advance,none,some (changed,true),0⟩
       out := out.push (s!"{scriptKey scene.id ins.line}/G{slot.index}",goal)
   return out
+
+/-- Decode a write-only persistent point from the chapter JSON. It must be a
+plain source instruction; predicates and branches belong in `scriptPoints`,
+where they are ordinary guide observations. -/
+private def persistentPointObservation (p : Program) (n : Guide.Node)
+    (point : Guide.ScriptPoint) : R Observation := do
+  let cursor ← atLine p (← sceneId point.scene) point.line
+  unless point.predicate.isNone && point.branch.isNone && point.conjunct.isNone do
+    throw s!"{n.id}: persistent point may not carry a predicate or branch"
+  let mut scope ← point.scope.mapM (sourceGuard p)
+  for required in point.additionalScope.getD #[] do
+    scope := requireGuard scope (← sourceGuard p required)
+  for i in point.ifConjuncts.getD #[] do
+    let some (.test e _) := (p.fetch cursor).map Instr.op
+      | throw s!"{n.id}: persistent point expected a compound test"
+    let some term := (conjuncts e)[i]?
+      | throw s!"{n.id}: persistent point names a nonexistent conjunct {i}"
+    scope := requireGuard scope (term,true)
+  return {cursor, action := none, branch := none, scope, stage := point.stage.getD 0}
+
+/-- The write observations declared on one guide card. These are read by the
+persistent checker and by historical-event checks, never as graph observations. -/
+def writeOnlySites (p : Program) (c : Catalog) (card : String) : Array Observation :=
+  match c.nodes[card]? with
+  | none => #[]
+  | some n => (n.persistentPoints.getD #[]).filterMap fun point =>
+    match persistentPointObservation p n point with
+    | .ok o => some {o with action := some .advance}
+    | .error _ => none
+
+/-- A first-clear award may spend one light orb (`.sub`) as well as gain one
+(`.add`). Both must still target the orb register and change it by exactly one. -/
+private def lightChange (light : Slot) : Expr → Bool
+  | .bin .add (.read l) (.lit 1) => l == light
+  | .bin .sub (.read l) (.lit 1) => l == light
+  | _ => false
 
 def clearAwardBindings (p : Program) (c : Catalog) (ch : Guide.Section) (a : Guide.ClearAward) :
     R (Cursor × Array PersistentBinding) := do
@@ -50,7 +102,9 @@ def clearAwardBindings (p : Program) (c : Catalog) (ch : Guide.Section) (a : Gui
   for site in c.goals[a.cardId]?.getD #[] do
     let endPC := site.cursor.pc
     unless site.cursor.scene == sc && w.pc < endPC && endPC < exitPC &&
-        (p.fetch site.cursor).map Instr.op == some (.set light (.bin .add (.read light) (.lit 1))) do continue
+        (p.fetch site.cursor).any (fun ins => match ins.op with
+          | .set l v => l == light && lightChange light v
+          | _ => false) do continue
     -- Both arms of every internal test must progress to the increment. Menus,
     -- interruptible narration and any intervening change to either effect end the block.
     let straight := (List.range (endPC-w.pc-1)).all fun i =>
@@ -63,7 +117,7 @@ def clearAwardBindings (p : Program) (c : Catalog) (ch : Guide.Section) (a : Gui
     unless straight do continue
     let start := Observation.mk gate (some .advance) (some (clear,true)) none 0
     let change := Observation.mk w (some .advance) none (some (clear,true)) 0
-    bindings := bindings.push ⟨a.cardId,site,[start,change,site],endPC-gate.pc+1⟩
+    bindings := bindings.push ⟨a.cardId,site,[start,change,site],endPC-gate.pc+1,none⟩
   if bindings.isEmpty then throw s!"{a.cardId}: no mapped light increment in the same uninterrupted clear award"
   return (w,bindings)
 
@@ -77,11 +131,28 @@ def persistentClaims (p : Program) (book : Array Guide.Section) (c : Catalog) : 
         let some o := changes[site.cursor]? | continue
         let some required := o.scope | continue
         let goal := {site with action := some .advance, scope := requireGuard site.scope required}
-        bound := bound.insert site.cursor ((bound[site.cursor]?.getD #[]).push ⟨n.id,site,[goal],1⟩)
+        bound := bound.insert site.cursor ((bound[site.cursor]?.getD #[]).push ⟨n.id,site,[goal],1,none⟩)
     for award in ch.clearAwards.getD #[] do
       let (w,bs) ← clearAwardBindings p c ch award
       unless changes.contains w do throw s!"{award.cardId}: write outside the persistent outcome inventory"
       bound := bound.insert w ((bound[w]?.getD #[]) ++ bs)
+  for ch in book do
+    for n in ch.nodes do
+      for point in n.persistentPoints.getD #[] do
+        let obs ← persistentPointObservation p n point
+        let some o := changes[obs.cursor]?
+          | throw s!"{n.id}: persistent point at {point.scene}:{point.line} is not a story write"
+        let some changed := o.scope
+          | throw s!"{n.id}: persistent point has no register change"
+        let writeGoal := {o with action := some .advance, scope := requireGuard obs.scope changed}
+        for site in c.goals[n.id]?.getD #[] do
+          let cardGoal := {site with action := some .advance}
+          -- The run decides the order. Both statements are checked against the
+          -- actual execution; a cross-scene numeric comparison would be wrong.
+          for goals in [[writeGoal,cardGoal],[cardGoal,writeGoal]] do
+            let binding : PersistentBinding :=
+              { card := n.id, site := site, goals := goals, span := 0, write := some writeGoal }
+            bound := bound.insert o.cursor ((bound[o.cursor]?.getD #[]).push binding)
   return writes.map fun (key,o) => ⟨key,o,bound[o.cursor]?.getD #[]⟩
 
 /-- The bounded suffix check shared by certificates and forward scans: apply
@@ -101,10 +172,72 @@ def checkPersistentSpan (p : Program) (c : Catalog) (b : PersistentBinding)
   if b.span > 0 then goals := observe s .advance goals
   return goals.isEmpty && transition p s .advance == some target
 
+/-- A write-only binding is complete only when every stated goal is visited in
+order in one uninterrupted run. In particular, the write alone cannot stand in
+for the mapped card, and a title entry between the write and that card breaks
+the claim. -/
+private def checkOrderedRun (p : Program) (c : Catalog) (b : PersistentBinding)
+    (goals : List Observation) (cert : Certificate) : Bool := Id.run do
+  let some (start,mem) := withHistory p {names := cert.names} {} cert.history | return false
+  let mut s := start
+  let mut mem := mem
+  let mut pending := goals
+  let mut started := false
+  for a in cert.actions do
+    -- A title entry between the write and its card breaks that arm. Start a new
+    -- arm instead of rejecting the whole run, so an earlier incomplete arm
+    -- cannot hide a later valid pair in the same saved trace.
+    if started && !pending.isEmpty && (a matches .enter _ | .interrupt) then
+      pending := goals
+      started := false
+    if let g :: rest := pending then
+      -- The mapped card keeps its real choice, skip and stage semantics.
+      let matched := if g.cursor == b.site.cursor then
+          (sitesFor c b.card).any fun site => site.site == b.site && site.matches s a mem
+        else g.matches s a
+      if matched then
+        started := true
+        pending := rest
+    let some next := transition p s a | return false
+    mem := recordChoice p mem s a
+    s := next
+  return pending.isEmpty && started && s == cert.target
+
+/-- Cut a stored run at the first step that completes both the write and the
+mapped card site. The returned certificate is replayed independently from the
+title and never relies on a later title entry to justify the pair. -/
+def completionCut (p : Program) (c : Catalog) (b : PersistentBinding)
+    (goals : List Observation) (names : NameMode) (moves : List Action) :
+    Option (Nat × List Action × State) := Id.run do
+  let some (start,mem) := withHistory p {names} {} [] | return none
+  let mut s := start
+  let mut mem := mem
+  let mut pending := goals
+  let mut count := 0
+  let mut started := false
+  for a in moves do
+    if started && !pending.isEmpty && (a matches .enter _ | .interrupt) then
+      pending := goals
+      started := false
+    if let g :: rest := pending then
+      let matched := if g.cursor == b.site.cursor then
+          (sitesFor c b.card).any fun site => site.site == b.site && site.matches s a mem
+        else g.matches s a
+      if matched then
+        started := true
+        pending := rest
+    let some next := transition p s a | return none
+    mem := recordChoice p mem s a
+    s := next
+    count := count + 1
+    if pending.isEmpty then return some (count, moves.take count, s)
+  return none
+
 /-- The certificate ends on the named card. Only the bounded suffix of consecutive
 advances can witness the ordered guard, changing write and light increment. -/
 def checkPersistent (p : Program) (c : Catalog) (b : PersistentBinding) (cert : Certificate) : Bool := Id.run do
   unless validProfile p cert.names do return false
+  if b.write.isSome then return checkOrderedRun p c b b.goals cert
   let .advance :: earlier := cert.actions.reverse ++ cert.history.reverse | return false
   let count := ((earlier.take (b.span-1)).takeWhile (· == .advance)).length
   let some (start,history) := withHistory p {names := cert.names} {} (earlier.drop count).reverse | return false

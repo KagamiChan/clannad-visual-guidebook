@@ -12,6 +12,18 @@
   ],
   "clearAwards": [
     {
+      "scene": "seen6429.ss",
+      "line": 413,
+      "flag": 32,
+      "cardId": "p53_box_7_1"
+    },
+    {
+      "scene": "seen6729.ss",
+      "line": 321,
+      "flag": 32,
+      "cardId": "p53_box_9_0"
+    },
+    {
       "scene": "seen7300.ss",
       "line": 649,
       "flag": 15,
@@ -2968,6 +2980,12 @@
         {
           "scene": "seen6502.ss",
           "line": 1218
+        }
+      ],
+      "persistentPoints": [
+        {
+          "scene": "seen6502.ss",
+          "line": 1213
         }
       ]
     },

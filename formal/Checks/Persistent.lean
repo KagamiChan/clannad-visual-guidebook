@@ -125,6 +125,56 @@ def persistentTest : IO Unit := do
   for claim in maskedClaims do
     unless maskedDb.writes.contains claim.change.cursor && !(persistentEvidence p masked maskedDb claim).isOk do
       throw (IO.userError "out-of-scope register change discharged the mapped obligation")
+  -- A declared first clear may consume one light orb under the same clear guard.
+  let spentFlag := Slot.mk .g 10
+  let spentGuard := Expr.bin .eq (.read spentFlag) (.lit 0)
+  let debit := Expr.bin .sub (.read lights) (.lit 1)
+  let spendCode : Array Instr := #[⟨1,.test spentGuard 4⟩,⟨2,.set spentFlag (.lit 1)⟩,
+    ⟨3,.set ⟨.f,1⟩ (.lit 7)⟩,⟨4,.set lights debit⟩,⟨5,.returnmenu⟩]
+  let spendPoint : Guide.ScriptPoint :=
+    {(default : Guide.ScriptPoint) with scene := "seen0001.ss", line := 4}
+  let spendCard : Guide.Node :=
+    {(default : Guide.Node) with id := "spend", kind := "option", scriptPoints := some #[spendPoint]}
+  let spendAward := Guide.ClearAward.mk "seen0001.ss" 2 10 spendCard.id
+  let spendChapter : Guide.Section :=
+    {(default : Guide.Section) with sectionId := "spend", nodes := #[spendCard], clearAwards := some #[spendAward]}
+  let spendProgram := programFor spendCode
+  let spendCatalog ← IO.ofExcept (catalog spendProgram #[spendChapter] #[])
+  let spendClaims ← IO.ofExcept (persistentClaims spendProgram #[spendChapter] spendCatalog)
+  let some spendClear := spendClaims.find? (·.key == "0001:2/G10") |
+    throw (IO.userError "missing light-orb consumption claim")
+  let spendBound := spendClear.bindings[0]!
+  let spendMoves := [.enter 0,.advance,.advance,.advance,.advance]
+  let spendState ← IO.ofExcept ((replay spendProgram {} spendMoves).elim (.error "illegal consumption clear") pure)
+  let spendCert := Certificate.mk .steamDefault spendMoves.dropLast [.advance] spendState
+  let spendMapping := fun q a =>
+    persistentClaims q #[{spendChapter with clearAwards := some #[a]}] spendCatalog
+  unless checkPersistent spendProgram spendCatalog spendBound spendCert &&
+      !(spendMapping spendProgram {spendAward with flag := 11}).isOk &&
+      !(spendMapping (programFor (spendCode.set! 0 ⟨1,.test (.bin .eq (.read spentFlag) (.lit 1)) 4⟩)) spendAward).isOk &&
+      !(spendMapping (programFor (spendCode.set! 3 ⟨4,.set lights (.bin .add (.read lights) (.lit 2))⟩)) spendAward).isOk &&
+      !(spendMapping (programFor (spendCode.set! 3 ⟨4,.set ⟨.f,0⟩ (.bin .sub (.read lights) (.lit 1))⟩)) spendAward).isOk do
+    throw (IO.userError "light-orb consumption accepted a wrong flag, guard, amount or register")
+  -- A write-only binding keeps the card's original graph site and must still
+  -- require both that site and the write in one run.
+  let writeCursor ← IO.ofExcept (atLine p 1 2)
+  let some changed := (storyWrites p).toList.findSome? fun (key,o) =>
+    if key == "0001:2/G9" then some o.scope else none
+    | throw (IO.userError "missing write-only fixture write")
+  let writeGoal := Observation.mk writeCursor (some .advance) none changed 0
+  let cardSite := (c.goals[card.id]!)[0]!
+  let cardGoal := {cardSite with action := some .advance}
+  let writeBound : PersistentBinding :=
+    { card := card.id, site := cardSite, goals := [writeGoal,cardGoal], span := 0, write := some writeGoal }
+  let fullMoves := moves ++ [.advance,.enter 0,.advance]
+  let fullState ← IO.ofExcept ((replay p {} fullMoves).elim (.error "illegal write-only continuation") pure)
+  let fullCert := Certificate.mk .steamDefault [] fullMoves fullState
+  let shortMoves := [.enter 0,.advance,.advance]
+  let shortState ← IO.ofExcept ((replay p {} shortMoves).elim (.error "illegal write-only prefix") pure)
+  let shortCert := Certificate.mk .steamDefault [] shortMoves shortState
+  unless checkPersistent p c writeBound fullCert &&
+      !checkPersistent p c writeBound shortCert do
+    throw (IO.userError "write-only persistent binding lost the card or rejected a later title entry")
   IO.println "Checked the paired clear and light changes, repeat entry, scope and source mutations."
 
 end Clannad.Verify

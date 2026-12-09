@@ -85,6 +85,9 @@ structure Node where
   unlessChoice : Option ChoiceExclusions := none
   presentation : Option String := none
   scriptPoints : Option (Array ScriptPoint) := none
+  /-- Write-only persistent outcomes. They are read by the persistent checker
+  and never become ordinary guide observations, so the graph timing is kept. -/
+  persistentPoints : Option (Array ScriptPoint) := none
   id : String
   kind : String
   page : Nat
