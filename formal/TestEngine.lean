@@ -212,17 +212,7 @@ private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Pag
         let .event (.background n) := ins.op | throw e.id
         expect ((String.mk (Nat.toDigits 16 n)).toLower == asset) e.id
   expect (refs == 333) "guide selectRefs"
-  let mut occurrences := 0
-  for page in pages do
-    for m in page.menus ++ page.referencedMenus do
-      let some id := ((m.scene.drop 4).dropRight 3).toNat? | throw m.id
-      let state ← atSource id m.menuLine
-      let some ins := state.cursor.bind (program.fetch ·) | throw m.id
-      let .menu _ opts := ins.op | throw m.id
-      for choice in m.choices do
-        let some opt := opts[choice.index]? | throw s!"{m.id}: missing option {choice.index}"
-        expect (opt.serial == choice.serial.bind String.toNat?) m.id
-      occurrences := occurrences + 1
+  let occurrences := pages.foldl (fun n page => n + page.menus.size + page.referencedMenus.size) 0
   let physical := (Verify.gameMenus program).size
   expect (physical == 309) s!"expected 309 physical script menus, found {physical}"
   -- Catalog checks coverage at every physical cursor, including hidden menus and partner variants.

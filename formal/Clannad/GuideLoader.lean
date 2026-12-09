@@ -5,10 +5,8 @@ namespace Clannad
 open Lean Guide
 
 private def decodePage (doc : Json) : Except String Page := do
-  let obj ← (← doc.getObjVal? "nodes").getObj?
-  let nodes ← (obj.fold (fun a k v => a.push (k,v)) #[]).mapM fun (k,v) => return (k, ← fromJson? v)
   let hidden ← fromJson? ((doc.getObjVal? "hiddenMenus").toOption.getD (.arr #[]))
-  return ⟨← doc.getObjValAs? Nat "page", nodes,
+  return ⟨← doc.getObjValAs? Nat "page",
     ← doc.getObjValAs? (Array Menu) "menus", ← doc.getObjValAs? (Array Menu) "referencedMenus", hidden⟩
 
 private def loadFiles (dir : System.FilePath) (decode : Json → Except String α) : IO (Array α) := do

@@ -1,4 +1,5 @@
 import Clannad.GuideHistory
+import Clannad.Verify.SeedSearch
 
 namespace Clannad.Verify
 open Solver

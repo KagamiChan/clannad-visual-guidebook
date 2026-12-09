@@ -41,13 +41,6 @@ def conditionMenuRefs (p : Program) (c : Catalog) (ref : Guide.Ref) : Array Guid
   if (liveOptions p c ref).isOk then #[ref] else
     (c.menuPairs.filter (·.1 == ref.nodeId)).map fun (_,id) => Guide.Ref.mk ref.sectionId id
 
-/-- Find the actual menu state in the legal prefix and record every external input
-between that occurrence and the current branch. Re-entering clears both. -/
-def forkSetup (p : Program) (menu : Cursor) (cert : Certificate) : Option (Path × InputTape) := do
-  let (_,fork) ← PackedReplay.scan p (ForkHistory.record menu) ForkHistory.advance
-    {names := cert.names} {} cert.history
-  return ((← fork.origin).1,fork.tape)
-
 private def recordForkChoice (p : Program) (menu : Cursor) (s : State)
     (history : Choices × ForkHistory) (a : Action) :=
   (recordChoice p history.1 s a,ForkHistory.record menu s history.2 a)
@@ -98,20 +91,6 @@ structure Evidence where
 def Evidence.merge (a b : Evidence) : Evidence :=
   ⟨max a.steps b.steps,a.traces ++ b.traces⟩
 
-private def owned (path : Path × Option Nat) : Path := path.1
-
-private def ownerOf (path : Path × Option Nat) : List Nat := path.2.toList
-
-private def withOwner (evidence : Option Evidence) (owner : List Nat) : Option Evidence :=
-  evidence.map fun e => {e with traces := owner ++ e.traces}
-
-/-- Remove the last chronological action from a newest-first path. -/
-private def beforeLastMove : Moves → Moves
-  | [] => []
-  | (_,0)::rest => beforeLastMove rest
-  | (_,1)::rest => rest
-  | (a,n+2)::rest => (a,n+1)::rest
-
 /-- Check the last advance against the independently replayed prefix. The
 candidate's final transition supplies the target of the one-action certificate. -/
 private def guardHistory (p : Program) (g : Observation) (path : Path) : Option Choices := do
@@ -153,17 +132,6 @@ private def forkWitness (p : Program) (choices : Array Observation) (o : Observa
     path ← path.step p a
     counts := next
   none
-
-def priorWaypoints (p : Program) (menu current : Cursor) (skip : Bool) : R (List Observation) := do
-  let mut coords : List (Nat × Nat) := match menu.scene with
-    | 6424 => if [1426,1516].contains current.scene then [(1418,498),(6421,379)] else [(6421,379)]
-    | 1003 => [(1418,498)]
-    | 4417 => if current.scene == 4419 then [(4415,382)] else []
-    | _ => []
-  if skip then
-    if menu.scene == 6424 then coords := coords ++ [(6424,645)]
-    if menu.scene == 1003 then coords := coords ++ [(1003,65)]
-  coords.mapM fun (sc,line) => do return ⟨← atLine p sc line,none,none,none,0⟩
 
 def uniqueWrite (p : Program) (k : Slot) (site : Cursor) :=
   p.mode != k && (p.sceneTable.sourceIndex.writers[k]?.bind (·.uniqueSetOne)) == some site
@@ -239,8 +207,7 @@ private def defUseEvidence (p : Program) (opts : Array Observation) (chosen g : 
   return none
 
 def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool)
-    (atGuard : Cursor → Array (Path × Option Nat)) (atMenu : Cursor → Array (Path × Option Nat))
-    (searchMore := true) : R Evidence := do
+    (atGuard : Cursor → Array (Path × Option Nat)) : R Evidence := do
   let (opts,guards) ← historyAnchors p c n
   let excluded := excludedOptions c n
   if usesSchoolSave c n then
@@ -297,31 +264,6 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
       if !skipped then
         if let some evidence := defUseEvidence p opts chosen g (atGuard g.cursor) excluded then
           return evidence
-      if !searchMore then continue
-      let attempts := if skipped then #[(({} : Path),none)] else (atMenu menu).push (({} : Path),none)
-      for seed in attempts do
-        let lead ← if seed.1.moves.isEmpty then priorWaypoints p menu g.cursor skipped else pure []
-        let goals := lead ++ (if skipped then [g] else [chosen,g])
-        if let .ok (_,path) := search p goals seed.1 (if lead.isEmpty then 5000 else 500000) then
-          let history := beforeLastMove path.moves
-          if checkChoiceHistory p opts chosen g path.state.names .advance path.state skipped excluded
-              (replayChoiceMoves p path.state.names history skipped) then
-            return ⟨moveCount path.moves,seed.2.toList⟩
-      if !skipped then
-        let some (expr,taken) := g.branch | continue
-        let some (.menu _ options) := (p.fetch menu).map Instr.op | continue
-        let alt := {g with branch := some (expr,!taken)}
-        for j in [:options.size] do
-          if i == j then continue
-          for seed in attempts do
-            let lead ← if seed.1.moves.isEmpty then priorWaypoints p menu g.cursor false else pure []
-            let goals := lead ++ [{chosen with action := some (.choose j)},alt]
-            if let .ok (_,path) := search p goals seed.1 (if lead.isEmpty then 5000 else 500000) then
-              let some (_,fork) := PackedReplay.scanMoves p (ForkHistory.record menu) ForkHistory.advance
-                {names := path.state.names} {} (beforeLastMove path.moves) | continue
-              if let some (origin,_) := fork.origin then
-                if let some evidence := forkWitness p opts chosen i j g origin fork.tape excluded seed.2 then
-                  return evidence
   throw (if skipped then "no current-run witness skipping the referenced menu" else
     "no current-run choice witness with a different guard outcome under the same subsequent inputs")
 
@@ -409,9 +351,7 @@ def eventGuard (e : Expr) (slot : Slot) (o : Observation) (value : Int) (taken :
   return {g with scope := requireGuard g.scope (e,taken)}
 
 private def eventSideEvidence (p : Program) (writer : EventWriter) (value : Int)
-    (g : Observation) (pool : Array (Path × Option Nat)) (searchMore : Bool) : Option Evidence := Id.run do
-  let k := writer.slot
-  let goals := if value == 1 then [writer.site,g] else [g]
+    (g : Observation) (pool : Array (Path × Option Nat)) : Option Evidence := Id.run do
   let accept := fun (path : Path) (owner : Option Nat) => Id.run do
     let moves := expand path.moves
     if writer.check p (value == 1) g ⟨path.state.names,[],moves,path.state⟩ then
@@ -422,33 +362,25 @@ private def eventSideEvidence (p : Program) (writer : EventWriter) (value : Int)
     if g.matches path.state .advance then
       if let some evidence := (path.step p .advance).bind fun next => accept next entry.2 then
         return some evidence
-  if searchMore then
-    let .ok seed := (if value == 0 || k.bank != .g then pure {} else gain p {} k.index) | return none
-    let lead := if k.bank == .g && g.cursor.scene == 2511 then
-      (if k.index == 13 then [(7500,786)] else []) ++ [(2421,1120),(2422,447),(2422,1835),(424,160),(2428,252),(2510,583)] else []
-    let .ok via := lead.mapM (fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0) | return none
-    if let .ok (_,path) := search p (via ++ (if k.bank == .f then goals else [g])) seed then
-      return accept path none
   return none
 
 def eventCondition (p : Program) (c : Catalog) (parent : Guide.Node) (writers : Array EventWriter)
-    (pool : Cursor → Array (Path × Option Nat)) (searchMore := true) : R Evidence := do
+    (pool : Cursor → Array (Path × Option Nat)) : R Evidence := do
   let some sites := c.conditionTests[parent.id]? | throw "missing current script guard"
   for writer in writers do
     let k := writer.slot
     for (o,e) in sites do
-      for searchNow in (if searchMore then [false,true] else [false]) do
-        for positive in [true,false] do
-          let some on := eventGuard e k o 1 positive | continue
-          let some off := eventGuard e k o 0 (!positive) | continue
-          let some a := eventSideEvidence p writer 1 on (pool o.cursor) searchNow | continue
-          let some b := eventSideEvidence p writer 0 off (pool o.cursor) searchNow | continue
-          return a.merge b
+      for positive in [true,false] do
+        let some on := eventGuard e k o 1 positive | continue
+        let some off := eventGuard e k o 0 (!positive) | continue
+        let some a := eventSideEvidence p writer 1 on (pool o.cursor) | continue
+        let some b := eventSideEvidence p writer 0 off (pool o.cursor) | continue
+        return a.merge b
   throw "no verified event writer with opposite outcomes of the mapped predicate"
 
 def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Node)
     (ref : Guide.Ref) (choices : Std.HashMap String (R Evidence))
-    (lookup : Cursor → Array (Path × Option Nat)) (searchMore := true) : R Evidence := do
+    (lookup : Cursor → Array (Path × Option Nat)) : R Evidence := do
   checkRefSection c ref
   let children := (ch.edges.filter (·.fromId == n.id)).filterMap (fun e => c.nodes[e.to]?)
   let parents := c.goals[n.id]?.getD #[]
@@ -470,13 +402,13 @@ def conditionEvidence (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guid
   if explicit then return best
   let writers := eventWriters p c ref
   if !writers.isEmpty || c.nodes[ref.nodeId]?.any (·.kind == "quit") then
-    return ← eventCondition p c n writers lookup searchMore
+    return ← eventCondition p c n writers lookup
   let refs := conditionMenuRefs p c ref
   for child in children do
     if sameTest child then
       for opt in refs do
         let arm := {child with choiceRef := some opt}
-        if let .ok evidence := precedingChoice p c arm false lookup lookup searchMore then
+        if let .ok evidence := precedingChoice p c arm false lookup then
           return evidence
   throw "no verified dependency between the current test and its referenced event"
 

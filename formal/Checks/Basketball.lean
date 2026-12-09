@@ -1,5 +1,6 @@
-import Clannad.SchoolRoutes
-import Clannad.Hidden
+import Checks.SchoolRoutes
+import Checks.Hidden
+import Clannad.Verify.SeedSearch
 
 namespace Clannad.Verify
 open Solver

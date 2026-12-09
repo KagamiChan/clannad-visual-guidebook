@@ -89,7 +89,6 @@ structure Node where
   kind : String
   page : Nat
   dateRole : Option String := none
-  boardId : Option String := none
   includesSkipped : Option Bool := none
   conditionRef : Option Ref := none
   choiceRef : Option Ref := none
@@ -112,14 +111,13 @@ structure Edge where
   id : String
   fromId : String
   to : String
-  source : String
   endingWitness : Option SourcePoint := none
   deriving Repr, Inhabited
 
 instance : FromJson Edge where
   fromJson? j := do
     return ⟨← j.getObjValAs? String "id", ← j.getObjValAs? String "from",
-      ← j.getObjValAs? String "to", ← j.getObjValAs? String "source",
+      ← j.getObjValAs? String "to",
       ← fromJson? ((j.getObjVal? "endingWitness").toOption.getD Json.null)⟩
 
 structure Subgraph where
@@ -146,19 +144,6 @@ structure Section where
   subgraphs : Array Subgraph
   nodes : Array Node
   edges : Array Edge
-  deriving FromJson, Repr, Inhabited
-
-structure Anchor where
-  status : String
-  scriptNoteId : Option String := none
-  role : String
-  scene : Option String := none
-  line : Option Nat := none
-  serial : Option String := none
-  index : Option Nat := none
-  parentId : Option String := none
-  menuId : Option String := none
-  menuRefs : Option (Array String) := none
   deriving FromJson, Repr, Inhabited
 
 structure Outcome where
@@ -202,8 +187,6 @@ structure Menu where
   menuLine : Nat
   role : String
   choices : Array Choice
-  noteId : Option String := none
-  variantNoteId : Option String := none
   variants : Option (Array Variant) := none
   deriving FromJson, Repr, Inhabited
 
@@ -217,7 +200,6 @@ structure HiddenMenu where
 
 structure Page where
   page : Nat
-  nodes : Array (String × Anchor)
   menus : Array Menu
   referencedMenus : Array Menu
   hiddenMenus : Array HiddenMenu := #[]

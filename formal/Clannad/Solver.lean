@@ -219,10 +219,6 @@ private def nextCue (g : Graph) (pos : Cursor) : Option (Cursor × Nat × Nat) :
   guard (n.pos.scene == pos.scene && n.pos.pc ≥ pos.pc)
   return (n.pos,n.pos.pc-pos.pc,id)
 
-def skipCues (g : Graph) (path : Path) : Option (Path × Nat) := do
-  let (pos,count,id) ← nextCue g (← path.state.cursor)
-  return (⟨{path.state with cursor := some pos},push path.moves .advance count⟩,id)
-
 structure FastPath where
   state : FastState
   moves : Moves

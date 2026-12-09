@@ -14,7 +14,6 @@ import Lean.Elab.Command
 #print axioms Clannad.ArmExclusion.excludes_sound
 #print axioms Clannad.ReadFlow.check_sound
 #print axioms Clannad.checkDirect_sound
-#print axioms Clannad.checkPrior_sound
 #print axioms Clannad.Ending.all_presentations
 #print axioms Clannad.Ending.every_presentation_reachable
 #print axioms Clannad.Ending.afterStory_reached
