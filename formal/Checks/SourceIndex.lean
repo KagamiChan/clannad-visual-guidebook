@@ -38,7 +38,7 @@ def sourceIndexTests : IO Unit := do
   let first := Code.branch 1 (.flat #[⟨10,.set flag (.lit 1)⟩,⟨77,.set ignored (.lit 0)⟩]) (.branch 2
     (.narration 2 (10 + (20 <<< 32)) 0) (.flat #[⟨10,.ret⟩]))
   let other := fun value => Code.flat #[⟨99,.set flag (.lit value)⟩,⟨98,.dialog ⟨.f,3⟩⟩,
-    ⟨97,.menu ⟨.f,4⟩ #[]⟩,⟨96,.nameCheck ⟨.f,5⟩ 0 true⟩,⟨95,.skillInput ⟨.f,6⟩⟩]
+    ⟨97,.menu ⟨.f,4⟩ #[]⟩,⟨96,.nameCheck ⟨.f,5⟩ 0 true⟩]
   let make := fun value => {p with sceneTable := [Scene.mk 7 #[] first,Scene.mk 7 #[] (other value)]}
   let repeated := make 1
   let site := Cursor.mk 7 0

@@ -221,8 +221,6 @@ partial def statement (c : Context) (l : Line) : Result Chunk := do
   if low.startsWith "@set_title(" && has s "エピローグ" || low == "@kotomi_epilogue" then return one (.event .epilogue)
   if low.startsWith "mov.play" || has low ".resume_movie" then return one (.event .movie)
   if low.startsWith "@psc_start" then return one (.event .credits)
-  if c.scene == 9070 && low.startsWith "a[0000]=" && has low ".search(" && has s "風子使い" then
-    return one (.skillInput ⟨.a,100⟩)
   if low.startsWith "@アチーブメント(" then
     let some n := (inside s).toNat? | throw s!"bad achievement {s}"
     let .lit base ← expr c.defs "＠アチーブメントベース" | throw "nonconstant achievement base"

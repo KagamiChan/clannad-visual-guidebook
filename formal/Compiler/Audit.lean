@@ -32,6 +32,8 @@ def audit (dir : System.FilePath) (p : Program) : IO Unit := do
   let mut keys := #[]
   let mut narrations := 0
   let mut menus := 0
+  let mut skillCalls := 0
+  let mut skillScenes : Std.HashSet Nat := {}
   for sc in p.scenes do
     let digits := toString sc.id
     let file := "seen" ++ String.mk (List.replicate (4-digits.length) '0') ++ digits ++ ".ss"
@@ -67,6 +69,14 @@ def audit (dir : System.FilePath) (p : Program) : IO Unit := do
           let some entry := target | throw (IO.userError s!"{file}:{line.no}: missing #Z{tag}")
           check (ops.contains (if key == "farcall(seen" then .call id entry.pc
             else if id == sc.id then .go entry.pc else .jump id entry.pc))
+      -- The macro's S[1015] message search only drives presentation. Keep the
+      -- eight-scene call inventory visible without projecting a message value.
+      if has line.src "@風子スキルマスター(" then
+        let some routine := p.scenes.find? (·.id == 9070) | throw (IO.userError "missing seen9070")
+        let some entry := routine.entries.find? (·.number == 1) | throw (IO.userError "missing seen9070 #Z01")
+        check (ops.contains (.call 9070 entry.pc))
+        skillCalls := skillCalls+1
+        skillScenes := skillScenes.insert sc.id
     if sc.id == 9600 then
       for n in [84,85] do
         let t ← checked file (tree #[⟨n,← checked file (atLine rows n)⟩])
@@ -87,7 +97,9 @@ def audit (dir : System.FilePath) (p : Program) : IO Unit := do
       actual := mask.testBit id :: actual
     unless actual.reverse == expected do throw (IO.userError "custom name evaluation")
   unless narrations == 101502 && menus == 309 do throw (IO.userError s!"inventory {narrations}/{menus}")
-  IO.println s!"Source inventory checked {narrations} narration sites and {menus} menus."
+  unless skillCalls == 24 && skillScenes.size == 8 do
+    throw (IO.userError s!"Fuko skill inventory {skillCalls}/{skillScenes.size}")
+  IO.println s!"Source inventory checked {narrations} narration sites, {menus} menus and {skillCalls} Fuko skill calls."
 where
   checkArms (a x b y : Line) : IO Unit := do
     unless a.src.startsWith "if(" && b.src == "else" && (compact x.src).endsWith "=0" &&

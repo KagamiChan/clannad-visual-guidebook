@@ -29,7 +29,6 @@ def opText : Op → String
   | .nar (some n) => s!".nar (some {n})"
   | .syscom b => s!".syscom {b}"
   | .dialog s => s!".dialog {regText s}"
-  | .skillInput s => s!".skillInput {regText s}"
   | .nameCheck s i d => s!".nameCheck {regText s} {i} {d}"
   | .event (.creditArt n) => s!".event (.creditArt {n})"
   | .event (.background n) => s!".event (.background {n})"

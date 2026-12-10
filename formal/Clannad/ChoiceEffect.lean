@@ -13,7 +13,7 @@ def inputAt (p : Program) (tape : InputTape) (counts : VisitCounts) (pos : Curso
   let i ← p.fetch pos
   let fallback := match i.op with
     | .menu .. => some (.choose 0)
-    | .dialog _ | .skillInput _ => some (.answer true)
+    | .dialog _ => some (.answer true)
     | _ => none
   if let some a := fallback then
     let n := counts[pos]?.getD 0

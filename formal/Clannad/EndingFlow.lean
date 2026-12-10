@@ -73,7 +73,7 @@ def successors (marked : Nat → Bool) (c : Cursor) (stk : Control) (sig : Store
   | .call id pc => some [(keep marked ⟨id,pc⟩ next,sig)]
   | .ret => some [(stk,sig)]
   | .returnmenu => some []
-  | .menu r _ | .skillInput r | .nameCheck r .. | .dialog r =>
+  | .menu r _ | .nameCheck r .. | .dialog r =>
     if relevant r then none else advance
   | _ => advance
 

@@ -26,7 +26,7 @@ def returnToTitle (p : Program) (initial : Path) : R Path := do
         let some next := path.step p (if path.state.syscomEnabled then .interrupt else .choose 0)
           | throw "invalid return to title"
         pure (next,1)
-      | .dialog _ | .skillInput _ =>
+      | .dialog _ =>
         let some next := path.step p (.answer true) | throw "invalid return to title"
         pure (next,1)
       | _ =>

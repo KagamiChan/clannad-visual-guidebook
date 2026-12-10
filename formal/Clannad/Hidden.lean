@@ -80,7 +80,7 @@ private partial def walkArmsLoop (p : Program) (stop : ArmStop) (endingMarker : 
               | .menu _ options =>
                 if options.size == 0 then none
                 else some ((List.range options.size).map Action.choose)
-              | .dialog _ | .skillInput _ => some [.answer true,.answer false]
+              | .dialog _ => some [.answer true,.answer false]
               | _ => some [.advance]
             match actions? with
             | none => .error "hidden menu has no options"

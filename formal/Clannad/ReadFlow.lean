@@ -38,7 +38,7 @@ def flow (obs : Observers) (k : Slot) (x y : Int) (c : Cursor) (op : Op) : Flow 
   | .set r e =>
     if different e then return .hazard
     return if r == k then .stop else .go next
-  | .menu r _ | .skillInput r | .nameCheck r .. | .dialog r =>
+  | .menu r _ | .nameCheck r .. | .dialog r =>
     return if r == k then .stop else .go next
   | .test e alt =>
     if different e then return .hazard

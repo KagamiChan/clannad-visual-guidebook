@@ -33,7 +33,7 @@ private def savedArm (p : Program) (root : Path) (moves : Moves) (stop : ArmStop
       let some ins := p.fetch pos | return none
       let arity := match ins.op with
         | .menu _ opts => opts.size
-        | .dialog _ | .skillInput _ => 2
+        | .dialog _ => 2
         | _ => 0
       if a == .interrupt || (a matches .enter _) then return none
       if arity > 0 then

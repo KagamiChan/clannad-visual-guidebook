@@ -69,7 +69,7 @@ private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRu
     let state := Thunk.mk fun _ => path.state.toState
     let input := match n.ins.op with
       | .menu _ options => (List.range options.size).map Action.choose
-      | .dialog _ | .skillInput _ => [.answer true,.answer false]
+      | .dialog _ => [.answer true,.answer false]
       | _ => []
     let mut action := Action.advance
     if !input.isEmpty then
