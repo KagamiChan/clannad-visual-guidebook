@@ -1,4 +1,5 @@
 import Clannad.Hidden
+import Clannad.Locale
 import Clannad.Verify.Persistent
 import Clannad.Verify.Task
 
@@ -426,42 +427,408 @@ def menuExitWitness? (p : Program) (db : Corpus) (menu : Cursor) (index : Nat) :
   firstCallerReturn p cert.target.stack.length caller cert.target.stack.tail
     cert.target 0 (trace.slice hit.stop total)
 
-/-- The page 49 continue option exits the Fuuko prank menu. The manuscript and
-both localized guides say the menu is left; the script's option 4 branch runs
-through automatic narration to the subroutine return. The page and source
-position bind the obligation even if the menu id is renamed or removed, and the
-expected outcome lives here as well as in the menu data so deleting the field
-cannot remove the claim. -/
-private def page49MenuCursor (p : Program) (page : Guide.Page) : Except String Cursor := do
-  let menus := page.menus ++ page.referencedMenus
-  let some menu := menus.find? fun m => m.scene == "seen1006.ss" && m.menuLine == 52
-    | throw "missing page 49 menu at seen1006.ss:52"
-  unless menu.scriptMenuId == "1006:52" do
-    throw s!"page 49 menu at seen1006.ss:52 is named {menu.scriptMenuId}, expected 1006:52"
-  let some choice := menu.choices.find? (·.index == 4)
-    | throw "missing declared menu option 4"
-  let some outcome := choice.outcome
-    | throw "missing declared outcome; expected exit to the caller"
-  unless outcome.kind == "exit" do
-    throw s!"declared outcome {outcome.kind} does not match the expected exit"
-  atLine p (← sceneId menu.scene) menu.menuLine
+/-- Static control-flow scan from one option branch. A `call` continues at the
+instruction after it: this is the return target used by the real VM, so it can
+reveal a loop that re-enters the menu through the call preamble. -/
+private structure LoopScan where
+  retry : Bool := false
+  terminal : Bool := false
+  deriving Inhabited
 
-def menuOutcomeFindings (p : Program) (pages : Array Guide.Page) (db : Corpus) :
-    Array Finding :=
-  match pages.find? (·.page == 49) with
-  | none => #[]
-  | some page =>
-    match page49MenuCursor p page with
-    | .error message => #[finding "menuOutcome" "1006:52/4" "ERROR" message none]
-    | .ok cursor =>
-      match menuExitWitness? p db cursor 4 with
-      | some (site,caller,steps) =>
-        let line := (p.fetch site).map (·.line) |>.getD 0
-        #[finding "menuOutcome" "1006:52/4" "PASS"
-          s!"recorded automatic run exits from seen{site.scene}:{line} to the caller at seen{caller.scene} pc {caller.pc}"
-          (some steps)]
-      | none => #[finding "menuOutcome" "1006:52/4" "EVIDENCE_GAP"
-          "no recorded automatic return to the caller after this option" none]
+private partial def scanLoop (p : Program) (pos : Cursor) (fuel : Nat)
+    (pending : List Nat) (seen : Std.HashSet Nat) (retry terminal : Bool) : LoopScan :=
+  match fuel with
+  | 0 => ⟨retry,terminal⟩
+  | fuel+1 =>
+    match pending with
+    | [] => ⟨retry,terminal⟩
+    | pc :: rest =>
+      if seen.contains pc then scanLoop p pos fuel rest seen retry terminal
+      else
+        let seen := seen.insert pc
+        if pc == pos.pc then scanLoop p pos fuel rest seen true terminal
+        else
+          match p.fetch ⟨pos.scene,pc⟩ with
+          | none => scanLoop p pos fuel rest seen retry terminal
+          | some ins =>
+            match ins.op with
+            | .test _ off => scanLoop p pos fuel ((pc+1)::off::rest) seen retry terminal
+            | .go next => scanLoop p pos fuel (next::rest) seen retry terminal
+            | .call _ _ => scanLoop p pos fuel ((pc+1)::rest) seen retry terminal
+            | .ret | .returnmenu | .jump _ _ | .menu _ _ =>
+              scanLoop p pos fuel rest seen retry true
+            | _ => scanLoop p pos fuel ((pc+1)::rest) seen retry terminal
+
+/-- A structurally located first-decision loop option. The scan is over the VM
+control flow, not a page list or a table of known menu ids. -/
+structure LoopSite where
+  menu : Cursor
+  line : Nat
+  index : Nat
+  entry : Nat
+  boundary : Nat
+  terminalPath : Bool
+  deriving Inhabited, Repr
+
+def directLoopSites (p : Program) : Array LoopSite := Id.run do
+  let mut sites := #[]
+  for m in gameMenus p do
+    let some boundary := menuDispatchEnd? p m.cursor | continue
+    for i in [:m.choices.size] do
+      let some entry := menuOptionEntry? p m.cursor i | continue
+      let scan := scanLoop p m.cursor 50000 [entry] {} false false
+      if scan.retry then
+        sites := sites.push ⟨m.cursor,m.line,i,entry,boundary,scan.terminal⟩
+  return sites
+
+/-- Recorded first boundaries for one physical option, classified once while the
+corpus was indexed. A truncated occurrence contributes no row. -/
+def optionContinuations (db : Corpus) (menu : Cursor) (index : Nat) : Array MenuOutcome :=
+  db.menuOutcomes[(menu,index)]?.getD #[]
+
+private def parseOutcomeKind : String → Option String
+  | "retry" => some "retry"
+  | "conditional-retry" => some "conditional-retry"
+  | "exit" => some "exit"
+  | "advance" => some "advance"
+  | _ => none
+
+private def countShape (rows : Array MenuOutcome) (shape : MenuOutcomeShape) : Nat :=
+  (rows.filter (·.shape == shape)).size
+
+private def judgeOutcome (declared : String) (rows : Array MenuOutcome) :
+    String × String × Option Nat :=
+  match parseOutcomeKind declared with
+  | none => ("ERROR",s!"unknown declared outcome kind {declared}",none)
+  | some kind =>
+    let retries := countShape rows .retry
+    let exits := countShape rows .exit
+    let advances := countShape rows .advance
+    let terminal := exits + advances
+    let steps := rows[0]?.map (·.steps)
+    let witness := if rows.size == 1 then "single replay witness"
+      else s!"{rows.size} replay witnesses (existential coverage, not a universal claim)"
+    let basis := s!"{witness}: {retries} retry, {exits} exit, {advances} advance"
+    if rows.isEmpty then
+      ("EVIDENCE_GAP","no recorded automatic continuation follows this option",none)
+    else if kind == "retry" then
+      if terminal > 0 then
+        ("ERROR",s!"declared retry but {terminal} recorded continuation(s) leave the menu; {basis}",steps)
+      else
+        ("PASS",s!"declared retry; every recorded continuation returns to the same menu; {basis}",steps)
+    else if kind == "conditional-retry" then
+      if retries > 0 && terminal > 0 then
+        ("PASS",s!"declared conditional-retry; both retry and terminal realizations observed; {basis}",steps)
+      else if retries > 0 then
+        ("EVIDENCE_GAP",s!"only retry realizations observed; no terminal witness for the conditional outcome; {basis}",steps)
+      else if terminal > 0 then
+        ("EVIDENCE_GAP",s!"only terminal realizations observed; no retry witness for the conditional outcome; {basis}",steps)
+      else
+        ("EVIDENCE_GAP",s!"no classified continuation for the conditional outcome; {basis}",steps)
+    else if kind == "exit" then
+      if retries > 0 then
+        ("ERROR",s!"declared exit but {retries} recorded continuation(s) return to the menu; {basis}",steps)
+      else if advances > 0 then
+        ("ERROR",s!"declared exit but the continuation executes post-menu instructions (advance); {basis}",steps)
+      else if exits > 0 then
+        ("PASS",s!"declared exit; the continuation returns to the caller without post-menu instructions; {basis}",steps)
+      else
+        ("EVIDENCE_GAP",s!"no classified exit continuation; {basis}",steps)
+    else
+      if retries > 0 then
+        ("ERROR",s!"declared advance but {retries} recorded continuation(s) return to the menu; {basis}",steps)
+      else if exits > 0 && advances == 0 then
+        ("ERROR",s!"declared advance but the continuation only performs the menu's terminal return; {basis}",steps)
+      else if advances > 0 then
+        ("PASS",s!"declared advance; the continuation executes post-menu instructions before returning to the caller; {basis}",steps)
+      else
+        ("EVIDENCE_GAP",s!"no classified advance continuation; {basis}",steps)
+
+private structure ExpectedOutcome where
+  page : Nat
+  menuKey : String
+  scriptMenuId : String
+  serial : String
+  textId : String
+  index : Option Nat := none
+  langs : Std.HashMap String String := {}
+  deriving Inhabited
+
+private def expectedKey (page : Nat) (scriptMenuId serial : String) :=
+  s!"{page}/{scriptMenuId}/{serial}"
+
+private def expectedFromLocale (locale : Array LocaleOutcome) : Std.HashMap String ExpectedOutcome := Id.run do
+  let mut rows : Std.HashMap String ExpectedOutcome := {}
+  for row in locale do
+    let key := expectedKey row.page row.scriptMenuId row.serial
+    let current := rows[key]?.getD
+      ⟨row.page,row.menuKey,row.scriptMenuId,row.serial,row.textId,none,{}⟩
+    rows := rows.insert key {current with langs := current.langs.insert row.lang row.rendered}
+  return rows
+
+private def declarationCursor (p : Program) (menu : Guide.Menu) : Except String Cursor := do
+  let scene ← sceneId menu.scene
+  let pos ← atLine p scene menu.menuLine
+  let some ins := p.fetch pos | throw s!"missing instruction for {menu.id}"
+  let some (.menu _ opts) := some ins.op | throw s!"{menu.id}: expected a menu at {menu.scene}:{menu.menuLine}"
+  unless menu.scriptMenuId == scriptKey scene menu.menuLine do
+    throw s!"{menu.id}: declared menu id {menu.scriptMenuId} does not match {scriptKey scene menu.menuLine}"
+  unless opts.size == menu.choices.size do
+    throw s!"{menu.id}: declared {menu.choices.size} option(s), script has {opts.size}"
+  return pos
+
+private structure DeclaredOption where
+  page : Nat
+  cursor : Cursor
+  menu : Guide.Menu
+  choice : Guide.Choice
+  deriving Inhabited
+
+private def declaredOptions (p : Program) (pages : Array Guide.Page) : Array DeclaredOption := Id.run do
+  let mut rows := #[]
+  for page in pages do
+    for menu in page.menus ++ page.referencedMenus do
+      let .ok cursor := declarationCursor p menu | continue
+      for choice in menu.choices do
+        rows := rows.push ⟨page.page,cursor,menu,choice⟩
+  return rows
+
+private def findDeclared (rows : Array DeclaredOption) (page : Nat)
+    (menuKey scriptMenuId serial : String) : Array DeclaredOption :=
+  rows.filter fun row =>
+    row.page == page && row.choice.serial == some serial &&
+      (row.menu.id == menuKey || row.menu.scriptMenuId == scriptMenuId)
+
+private def anyDeclaredIndex (rows : Array DeclaredOption) (scriptMenuId serial : String) : Option Nat :=
+  (rows.find? fun row =>
+    row.menu.scriptMenuId == scriptMenuId && row.choice.serial == some serial).map (·.choice.index)
+
+private def optionFromDeclared (p : Program) (row : DeclaredOption) : Except String (Cursor × Nat) := do
+  let cursor ← declarationCursor p row.menu
+  let some (.menu _ opts) := (p.fetch cursor).map Instr.op | throw "missing menu"
+  let some opt := opts[row.choice.index]? | throw s!"option {row.choice.index} is out of range"
+  match row.choice.serial.bind String.toNat? with
+  | some serial => unless opt.serial == some serial do
+      throw s!"serial {serial} does not match script option {row.choice.index}"
+  | none => throw "missing option serial"
+  return (cursor,row.choice.index)
+
+private def localeText (row : ExpectedOutcome) (lang : String) : Option String :=
+  row.langs[lang]?
+
+private def localeMissing (allLangs : Std.HashSet String) (row : ExpectedOutcome) : Array String :=
+  allLangs.toList.filter (fun lang => (localeText row lang).isNone) |>.toArray
+
+private def localeBlank (allLangs : Std.HashSet String) (row : ExpectedOutcome) : Array String :=
+  allLangs.toList.filter (fun lang =>
+    match localeText row lang with
+    | some text => text.trim.isEmpty
+    | none => false) |>.toArray
+
+def menuOutcomeFindings (p : Program) (pages : Array Guide.Page) (db : Corpus)
+    (locale : Array LocaleOutcome) : Array Finding := Id.run do
+  let mut rows := #[]
+  let declared := declaredOptions p pages
+  let allLangs := locale.foldl (fun s row => s.insert row.lang) ({} : Std.HashSet String)
+  let scopedPages := pages.map (·.page)
+  let expected := Id.run do
+    let mut map := expectedFromLocale locale
+    for page in pages do
+      for menu in page.menus ++ page.referencedMenus do
+        for choice in menu.choices do
+          let some outcome := choice.outcome | continue
+          let some serial := choice.serial | continue
+          let key := expectedKey page.page menu.scriptMenuId serial
+          if map.contains key then
+            map := map.insert key {(map[key]!) with index := some choice.index}
+          else
+            map := map.insert key ⟨page.page,menu.id,menu.scriptMenuId,serial,
+              outcome.textId.getD "",some choice.index,{}⟩
+    return map
+  let sortKey := fun (r : ExpectedOutcome) =>
+    s!"{r.page}/{r.scriptMenuId}/{r.index.getD 0}/{r.serial}"
+  let entries := expected.toList.toArray.qsort fun a b => sortKey a.2 < sortKey b.2
+  for (_,want) in entries do
+    unless scopedPages.contains want.page do continue
+    let decls := findDeclared declared want.page want.menuKey want.scriptMenuId want.serial
+    let index? := decls[0]?.map (·.choice.index) <|> want.index <|>
+        anyDeclaredIndex declared want.scriptMenuId want.serial
+    let label := match index? with | some index => toString index | none => want.serial
+    let id := s!"p{want.page}/{want.scriptMenuId}/{label}"
+    if decls.isEmpty then
+      rows := rows.push (finding "menuOutcome" id "ERROR"
+        s!"no declaration on outer page {want.page} for {want.scriptMenuId}/{want.serial}" none)
+      continue
+    let decl := decls[0]!
+    let some outcome := decl.choice.outcome | do
+      rows := rows.push (finding "menuOutcome" id "ERROR"
+        s!"missing outcome field for {want.scriptMenuId}/{want.serial}" none)
+      continue
+    let some declaredText := outcome.textId | do
+      rows := rows.push (finding "menuOutcome" id "ERROR" "missing outcome textId" none)
+      continue
+    if declaredText != want.textId then
+      rows := rows.push (finding "menuOutcome" id "ERROR"
+        s!"outcome textId {declaredText} does not match locale binding {want.textId}" none)
+      continue
+    let missing := localeMissing allLangs want
+    unless missing.isEmpty do
+      rows := rows.push (finding "menuOutcome" id "ERROR"
+        s!"locale outcome binding missing in {String.intercalate ", " missing.toList}" none)
+      continue
+    let blank := localeBlank allLangs want
+    unless blank.isEmpty do
+      rows := rows.push (finding "menuOutcome" id "ERROR"
+        s!"locale outcome text is blank in {String.intercalate ", " blank.toList}" none)
+      continue
+    match optionFromDeclared p decl with
+    | .error message =>
+      rows := rows.push (finding "menuOutcome" id "ERROR" message none)
+    | .ok (cursor,index) =>
+      let rowsForOption := optionContinuations db cursor index
+      let (status,message,steps) := judgeOutcome outcome.kind rowsForOption
+      rows := rows.push (finding "menuOutcome" id status message steps)
+  return rows.qsort fun a b => a.id < b.id
+
+/-- Map a physical menu option to the guide nodes that display it. -/
+private def optionNodes (p : Program) (pages : Array Guide.Page) :
+    Std.HashMap (Cursor × Nat) (Array String) := Id.run do
+  let mut map := {}
+  for page in pages do
+    for menu in page.menus ++ page.referencedMenus do
+      let .ok cursor := declarationCursor p menu | continue
+      for choice in menu.choices do
+        match choice.nodeId with
+        | some node =>
+          map := map.insert (cursor,choice.index)
+            ((map[(cursor,choice.index)]?.getD #[]).push node)
+        | none => pure ()
+  return map
+
+private def nodeMenuParents (p : Program) (pages : Array Guide.Page) : Std.HashMap String Cursor := Id.run do
+  let mut map := {}
+  for page in pages do
+    for menu in page.menus ++ page.referencedMenus do
+      let .ok cursor := declarationCursor p menu | continue
+      map := map.insert menu.parentId cursor
+  return map
+
+private def nodeAttachments (book : Array Guide.Section) : Std.HashMap String String := Id.run do
+  let mut map := {}
+  for chapter in book do
+    for node in chapter.nodes do
+      if let some parent := node.attachedTo then
+        map := map.insert node.id parent
+  return map
+
+private def chapterDirectTargets (book : Array Guide.Section) : Std.HashMap String (Array String) := Id.run do
+  let mut map := {}
+  for chapter in book do
+    for edge in chapter.edges do
+      map := map.insert edge.fromId ((map[edge.fromId]?.getD #[]).push edge.to)
+    for node in chapter.nodes do
+      for jump in node.jumps do
+        map := map.insert node.id ((map[node.id]?.getD #[]).push jump.target.nodeId)
+  return map
+
+private def chapterNodesAt (book : Array Guide.Section) : Std.HashMap (Nat × Nat) (Array String) := Id.run do
+  let mut map := {}
+  for chapter in book do
+    for node in chapter.nodes do
+      for point in (node.scriptPoints.getD #[]) do
+        match (sceneId point.scene).toOption with
+        | some scene =>
+          map := map.insert (scene,point.line) ((map[(scene,point.line)]?.getD #[]).push node.id)
+        | none => pure ()
+  return map
+
+/-- A chapter retry expression directly on this option or on a source position
+from its own recorded automatic retry continuation. The target must resolve to
+the same physical menu (including a title badge attached to it). -/
+private def retryEvidence? (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page)
+    (targets : Std.HashMap String (Array String)) (nodesAt : Std.HashMap (Nat × Nat) (Array String))
+    (site : LoopSite) (witness : Option MenuOutcome) : Option String := do
+  let parents := nodeMenuParents p pages
+  let attached := nodeAttachments book
+  let resolves := fun node =>
+    parents[node]? == some site.menu ||
+      (attached[node]?.bind (fun parent => parents[parent]?) == some site.menu)
+  let starts := (optionNodes p pages)[(site.menu,site.index)]?.getD #[]
+  let recent := match witness with
+    | some row => row.recent.flatMap fun (scene,line) => nodesAt[(scene,line)]?.getD #[]
+    | none => #[]
+  for node in starts ++ recent do
+    for target in targets[node]?.getD #[] do
+      if resolves target then
+        return s!"{node} → {target}"
+  none
+
+private def completeOutcomeInventory (p : Program) (pages : Array Guide.Page) (menu : Cursor) : Bool :=
+  pages.any fun page =>
+    (page.menus ++ page.referencedMenus).any fun m =>
+      match declarationCursor p m with
+      | .ok cursor => cursor == menu && m.choices.size > 0 &&
+          m.choices.all (fun c => c.outcome.isSome) &&
+          m.choices.map (·.index) == (Array.range m.choices.size)
+      | .error _ => false
+
+/-- Every candidate first-decision loop must be expressed either by a complete
+outcome inventory on its physical menu or by a chapter retry expression directly
+from the option/the recorded automatic continuation back to that same menu. The
+static candidate scan follows a call's return edge as an approximation and is
+never used as a universal guarantee; a corpus retry witness is required. -/
+def menuLoopFindings (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page)
+    (db : Corpus) : Array Finding := Id.run do
+  let mut scenes : Std.HashSet Nat := {}
+  for page in pages do
+    for menu in page.menus ++ page.referencedMenus do
+      if let some scene := (sceneId menu.scene).toOption then
+        scenes := scenes.insert scene
+    for menu in page.hiddenMenus do
+      if let some scene := (sceneId menu.scene).toOption then
+        scenes := scenes.insert scene
+  let sites := (directLoopSites p).filter fun site => scenes.contains site.menu.scene
+  let targets := chapterDirectTargets book
+  let nodesAt := chapterNodesAt book
+  let mut byMenu : Std.HashMap Cursor (Array LoopSite) := {}
+  for site in sites do
+    byMenu := byMenu.insert site.menu ((byMenu[site.menu]?.getD #[]).push site)
+  let entries := byMenu.toList.toArray.qsort fun a b =>
+    a.1.scene < b.1.scene || (a.1.scene == b.1.scene && a.1.pc < b.1.pc)
+  let mut rows := #[]
+  for (menu,options) in entries do
+    let line := options[0]!.line
+    let id := scriptKey menu.scene line
+    let inventory := completeOutcomeInventory p pages menu
+    let mut details := #[]
+    let mut bad := false
+    let mut gap := false
+    for site in options do
+      let rowsForOption := optionContinuations db site.menu site.index
+      let retryWitness := rowsForOption.find? (·.shape == .retry)
+      let path := if inventory then none else retryEvidence? p book pages targets nodesAt site retryWitness
+      if inventory then
+        details := details.push s!"option {site.index}: complete outcome inventory"
+      else
+        match path with
+        | some evidence =>
+          if retryWitness.isSome then
+            details := details.push s!"option {site.index}: chapter retry edge {evidence}"
+          else
+            gap := true
+            details := details.push s!"option {site.index}: chapter retry edge {evidence} has no recorded retry continuation"
+        | none =>
+          if retryWitness.isSome then
+            bad := true
+            details := details.push s!"option {site.index}: recorded retry has no declared outcome inventory or chapter retry edge"
+          else
+            gap := true
+            details := details.push s!"option {site.index}: candidate has no recorded retry and no declared retry edge"
+    let status := if bad then "ERROR" else if gap then "EVIDENCE_GAP" else "PASS"
+    let message := s!"candidate first-decision loop options {String.intercalate ", " (options.toList.map (toString ·.index))}; " ++
+      String.intercalate "; " details.toList
+    rows := rows.push (finding "menuLoop" id status message none)
+  return rows.qsort fun a b => a.id < b.id
 
 /-- Strategy inventories, physical menu options, and the second light outcome.
 The 6428/6429/6729 checkpoints live with the downstream checks that share them. -/

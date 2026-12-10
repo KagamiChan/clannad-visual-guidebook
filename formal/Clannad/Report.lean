@@ -68,7 +68,7 @@ strategy or light outcome checked on an earlier snapshot keep a `PASS` that the
 final traces no longer support. `--corpus` and live runs share this path. -/
 private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapters : Array Guide.Section)
     (pages : Array Guide.Page) (menus : Array GameMenu) (claims : Array PersistentClaim)
-    (idx : Tags) (d : Discovery) (opts : VerifyOptions) : IO Report := do
+    (idx : Tags) (locale : Array LocaleOutcome) (d : Discovery) (opts : VerifyOptions) : IO Report := do
   let mut jobs := #[]
   if opts.includes .graph then
     jobs := jobs.push (← IO.asTask do
@@ -92,8 +92,8 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
   if opts.includes .menus then
     jobs := jobs.push (← IO.asTask do
       let hidden ← IO.wait arms >>= IO.ofExcept
-      return menuFindings p menus d.db ++ menuOutcomeFindings p pages d.db ++
-        hidden.filter (·.kind != "hiddenOutcome"))
+      return menuFindings p menus d.db ++ menuOutcomeFindings p pages d.db locale ++
+        menuLoopFindings p chapters pages d.db ++ hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
     jobs := jobs.push (← IO.asTask do
       let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => jumpFindings p c book ch d.db d.proved)
@@ -168,7 +168,8 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   let idx := watchLight p (tags p book c)
   let tasks := workItems p book c claims menus opts
   let graph := idx.graph p
-  let check := fun d => checkDomains p graph c book chapters pages menus claims idx d opts
+  let locale ← loadLocaleOutcomes "../data/locales"
+  let check := fun d => checkDomains p graph c book chapters pages menus claims idx locale d opts
   let lights := opts.lights
   let expand := fun (db : Corpus) (cache : Downstream) => do
     unless opts.includes .menus || lights do return (db,cache)
