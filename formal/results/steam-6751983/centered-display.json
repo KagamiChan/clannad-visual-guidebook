@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "model": "sha256:9fcc5ed494dad9c9beebc7eba9a91e3b1f8a31ba3546c55e8aec64815f7678fb",
+  "method": {
+    "tool": "siglus-ssu 0.5.9 -d --x",
+    "serialColumn": "500",
+    "japaneseColumn": "0",
+    "chineseColumn": "2",
+    "messageTextRetained": false
+  },
+  "databases": {
+    "text11.dbs": {
+      "sha256": "81d7d8a1c906d33c704b704c083fa526fb5d90a081d278d877ad476c4eec6b1a",
+      "role": "scene 7600 message text"
+    }
+  },
+  "sourceMacro": "$disp_centering_mojiobj",
+  "argumentForm": "@mes_str",
+  "modelOperation": ".event (.centered serial)",
+  "observations": [
+    {
+      "scene": 7600,
+      "line": 8861,
+      "serial": 11030050,
+      "japanesePresent": true,
+      "chinesePresent": true,
+      "layer": 10,
+      "stage": "@front",
+      "advanceOnly": true
+    },
+    {
+      "scene": 7600,
+      "line": 9656,
+      "serial": 11032270,
+      "japanesePresent": true,
+      "chinesePresent": true,
+      "layer": 10,
+      "stage": "@front",
+      "advanceOnly": true
+    }
+  ],
+  "checkedPath": {
+    "start": "state119",
+    "blocks": "blocks120",
+    "end": "state120",
+    "order": [
+      [8861, 11030050],
+      [9656, 11032270]
+    ],
+    "syscomEnabledDuringDisplays": false,
+    "newChoices": 0,
+    "newInterrupts": 0
+  }
+}

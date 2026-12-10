@@ -6,7 +6,7 @@ open Clannad.Generated
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 set_option Elab.async false
-def blocks120 : List (Block program) := [.scene view7600 (batch! "n13 n9 a1 n3 a2 n18 a1 n16 a2 n32 n32 n30 a2 n1 a1 n22 a1 n1 a1 n21 a1 n32 n32 n32 n32 n32 n32 n32 n7 a1 n20 a3"),.scene view9600 (batch! "a3"),.scene view7600 (batch! "a3 n3 a1 n32 n2 a1 n1 a1 n32 n8 a1 n1 a1 n32 n32 n21 a2"),.scene view9999 (batch! "a16"),.scene view7600 (batch! "a2 n1 a1 n32 n21 a2 n1 a1"),.scene view9600 (batch! "a3"),.scene view7600 (batch! "a12"),.scene view9079 (batch! "a6"),.scene view7600 (batch! "a4")]
+def blocks120 : List (Block program) := [.scene view7600 (batch! "n13 n9 a1 n3 a2 n18 a1 n16 a2 n32 n32 n30 a2 n1 a1 n22 a1 n1 a1 n21 a1 n32 n32 n32 n32 n32 n32 n32 n7 a1 n20 a3"),.scene view9600 (batch! "a3"),.scene view7600 (batch! "a4 n3 a1 n32 n2 a1 n1 a1 n32 n8 a1 n1 a1 n32 n32 n21 a2"),.scene view9999 (batch! "a16"),.scene view7600 (batch! "a2 n1 a1 n32 n21 a2 n1 a1"),.scene view9600 (batch! "a3"),.scene view7600 (batch! "a13"),.scene view9079 (batch! "a6"),.scene view7600 (batch! "a4")]
 theorem chunk120 : Reachable program state119 state120 := script_reachable (bs := blocks120) (by decide +kernel)
 def blocks121 : List (Block program) := [.single (.enter 1),.scene view6800 (batch! "a1")]
 theorem chunk121 : Reachable program state120 state121 := script_reachable (bs := blocks121) (by decide +kernel)

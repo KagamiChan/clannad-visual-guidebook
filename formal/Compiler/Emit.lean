@@ -32,6 +32,7 @@ def opText : Op → String
   | .nameCheck s i d => s!".nameCheck {regText s} {i} {d}"
   | .event (.creditArt n) => s!".event (.creditArt {n})"
   | .event (.background n) => s!".event (.background {n})"
+  | .event (.centered n) => s!".event (.centered {n})"
   | .event cue => ".event ." ++ ((reprStr cue).splitOn ".").getLast!
   | .menu r opts =>
     let rows := opts.map fun opt =>

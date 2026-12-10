@@ -210,6 +210,16 @@ partial def statement (c : Context) (l : Line) : Result Chunk := do
     let (msg,tail) := scanCall s
     let some n := serial? msg | throw s!"bad narration {msg}"
     return one (.nar (some n)) ++ (← again tail)
+  if low.startsWith "$disp_centering_mojiobj(" then
+    -- The first argument must be the supported message form. Keep the display
+    -- as one advance-only presentation observation and lower any trailing
+    -- statement instead of silently dropping it.
+    let (call,tail) := scanCall s
+    let some message := (arguments call).head? | throw s!"bad centered display {call}"
+    unless message.toLower.startsWith "@mes_str(" do
+      throw s!"unsupported centered display argument {message}"
+    let some n := (before (after message "(") ",").trim.toNat? | throw s!"bad centered serial {message}"
+    return one (.event (.centered n)) ++ (← again tail)
   if c.scene == 9999 && has low ".create(" then
     let arg := before (after low ".create(") ","
     let asset := if arg.startsWith "$filename_translate(" then inside arg else arg

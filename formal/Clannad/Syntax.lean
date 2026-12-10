@@ -23,6 +23,8 @@ inductive Expr where
 
 inductive Cue where
   | credits | movie | epilogue | creditArt (asset : Nat) | background (asset : Nat)
+  /-- A centered text object keyed by its message serial. -/
+  | centered (serial : Nat)
   deriving Repr, Inhabited, DecidableEq
 
 structure Choice where

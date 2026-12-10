@@ -32,6 +32,7 @@ def audit (dir : System.FilePath) (p : Program) : IO Unit := do
   let mut keys := #[]
   let mut narrations := 0
   let mut menus := 0
+  let mut centered := 0
   let mut skillCalls := 0
   let mut skillScenes : Std.HashSet Nat := {}
   for sc in p.scenes do
@@ -60,6 +61,14 @@ def audit (dir : System.FilePath) (p : Program) : IO Unit := do
       if s.endsWith "=selmsg(" || s.endsWith "=selbtn(" then
         check (ops.any (· matches .menu ..))
         menus := menus+1
+      if has s "$disp_centering_mojiobj(" then
+        let some message := (arguments line.src).head? | throw (IO.userError s!"{file}:{line.no}: centered display")
+        unless message.toLower.startsWith "@mes_str(" do
+          throw (IO.userError s!"{file}:{line.no}: unsupported centered argument")
+        let some serial := (before (after message "(") ",").trim.toNat?
+          | throw (IO.userError s!"{file}:{line.no}: centered serial")
+        check (ops.contains (.event (.centered serial)))
+        centered := centered+1
       for key in ["farcall(seen","jump(seen"] do
         if has s key then
           let args := (before (after s key) ")").splitOn ","
@@ -96,10 +105,11 @@ def audit (dir : System.FilePath) (p : Program) : IO Unit := do
       let .nameCheck _ id _ := ins.op | throw (IO.userError "name site opcode")
       actual := mask.testBit id :: actual
     unless actual.reverse == expected do throw (IO.userError "custom name evaluation")
-  unless narrations == 101502 && menus == 309 do throw (IO.userError s!"inventory {narrations}/{menus}")
+  unless narrations == 101502 && menus == 309 && centered == 2 do
+    throw (IO.userError s!"inventory {narrations}/{menus}/{centered}")
   unless skillCalls == 24 && skillScenes.size == 8 do
     throw (IO.userError s!"Fuko skill inventory {skillCalls}/{skillScenes.size}")
-  IO.println s!"Source inventory checked {narrations} narration sites, {menus} menus and {skillCalls} Fuko skill calls."
+  IO.println s!"Source inventory checked {narrations} narration sites, {menus} menus, {centered} centered displays and {skillCalls} Fuko skill calls."
 where
   checkArms (a x b y : Line) : IO Unit := do
     unless a.src.startsWith "if(" && b.src == "else" && (compact x.src).endsWith "=0" &&

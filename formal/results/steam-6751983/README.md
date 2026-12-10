@@ -26,6 +26,12 @@ The match uses serial column `500`, Japanese column `0` and Chinese column `2`. 
 
 The call is still automatic: the system menu is disabled, the shared routine runs, the system menu is enabled, and `RETURN` reaches the caller. The previous `skill` decision at `seen9070` instruction 2 (line 153) and its two options are gone. The 310 decision sites are 309 menus plus 1 dialog prompt; the 682 options are 680 menu options plus the dialog's two answers.
 
+## Centered Kappei epilogue displays
+
+`seen7600.ss:8861` and `:9656` call `$disp_centering_mojiobj` with message serials `11030050` and `11032270`. `_system_adv.ss:800` creates a centered string object for each call. The supplied `text11.dbs` has non-empty Japanese and Simplified Chinese entries for both serials, so each line is reader-visible rather than a source-only fallback.
+
+The compiled model now emits each call as one `.event (.centered serial)`. An event is an advance-only presentation observation: it adds no player choice or interrupt. On the checked after-story title return path from `state119` through `blocks120` to `state120`, the two events occur in source order with the system menu disabled. The model hash and the compact record, including the `text11.dbs` digest, are in [centered-display.json](centered-display.json); no message text is retained.
+
 ## Query the results
 
 Run these commands from this directory with Python 3. The query script uses the standard library. Omitting `--title` selects the initial empty store. To supply another store, pass its global registers as a JSON object. Omitted registers have value zero.
@@ -40,10 +46,11 @@ A site is identified by its scene number and its zero-based instruction index wi
 
 ## Files
 
-- The decision list gives the model hash and closure status. This model is `sha256:8703710972e1600b688ac3090e3886ca1e013d83e72c1c4525239c7eeb23f05e`. Each decision records its script line, location, input type, option indices, number of eligible starting title stores and the root of its starting condition in the decision diagram. [reachability.json](reachability.json)
+- The decision list gives the model hash and closure status. This model is `sha256:9fcc5ed494dad9c9beebc7eba9a91e3b1f8a31ba3546c55e8aec64815f7678fb`. Each decision records its script line, location, input type, option indices, number of eligible starting title stores and the root of its starting condition in the decision diagram. [reachability.json](reachability.json)
 - The compressed binary decision diagram stores the exact title set, the starting condition for each decision and 17 groups of first-return transitions. Node IDs 0 and 1 denote false and true. For ID `i >= 2`, `nodes[i-2]` contains the bit index, false child and true child. A register value is encoded by its index in `values`, with bits listed least significant first. Each relation's `written` list identifies registers with explicit outputs. Other registers retain their input values. [reachability.bdd.json.gz](reachability.bdd.json.gz)
 - The query script reads both files and runs on Windows and Linux. [query.py](query.py)
 - The Fuko skill-master check records the 24 source calls, the decoded true/false flags for `A[0100]` and `A[0200]`, and the `text04.dbs`/`text17.dbs` digests without message text. [fuko-skill.json](fuko-skill.json)
+- The centered-display check records the two scene 7600 source lines and serials, the `text11.dbs` digest, and the checked path from `state119` to `state120`. No message text is retained. [centered-display.json](centered-display.json)
 
 ## Reproduce and verify
 

@@ -91,7 +91,7 @@ def ctx55 : Context := ⟨7600,[⟨3421,17⟩,⟨421,32⟩],[⟨0,117,[sig0]⟩,
 def ctx56 : Context := ⟨7600,[⟨422,387⟩],[⟨149,310,[sig1]⟩,⟨310,312,[sig3]⟩]⟩
 def ctx57 : Context := ⟨7600,[⟨423,9⟩],[⟨312,447,[sig3]⟩,⟨447,448,[sig5]⟩]⟩
 def ctx58 : Context := ⟨7600,[⟨424,520⟩],[⟨448,537,[sig5]⟩,⟨537,539,[sig8]⟩]⟩
-def ctx59 : Context := ⟨7600,[],[⟨539,1177,[sig8]⟩,⟨1177,1178,[sig15]⟩,⟨1178,2812,[sig8]⟩,⟨2812,2813,[sig16]⟩,⟨2813,3369,[sig8]⟩]⟩
+def ctx59 : Context := ⟨7600,[],[⟨539,1177,[sig8]⟩,⟨1177,1178,[sig15]⟩,⟨1178,2812,[sig8]⟩,⟨2812,2813,[sig16]⟩,⟨2813,3371,[sig8]⟩]⟩
 def table := [ctx0,ctx1,ctx2,ctx3,ctx4,ctx5,ctx6,ctx7,ctx8,ctx9,ctx10,ctx11,ctx12,ctx13,ctx14,ctx15,ctx16,ctx17,ctx18,ctx19,ctx20,ctx21,ctx22,ctx23,ctx24,ctx25,ctx26,ctx27,ctx28,ctx29,ctx30,ctx31,ctx32,ctx33,ctx34,ctx35,ctx36,ctx37,ctx38,ctx39,ctx40,ctx41,ctx42,ctx43,ctx44,ctx45,ctx46,ctx47,ctx48,ctx49,ctx50,ctx51,ctx52,ctx53,ctx54,ctx55,ctx56,ctx57,ctx58,ctx59]
 theorem pureScenes : clean program marked = true := by decide +kernel
 theorem valid_ctx0 : checkRow program marked table ctx0 = true := by decide +kernel
