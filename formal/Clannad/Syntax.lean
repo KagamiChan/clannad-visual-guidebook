@@ -43,11 +43,10 @@ inductive Op where
   | event (cue : Cue)
   | dialog (dst : Slot)
   | nameCheck (dst : Slot) (predicateId : Nat) (defaultValue : Bool)
-  | skillInput (dst : Slot)
   deriving Repr, Inhabited, DecidableEq
 
 def Op.destination : Op → Option Slot
-  | .set r _ | .menu r _ | .dialog r | .skillInput r | .nameCheck r .. => some r
+  | .set r _ | .menu r _ | .dialog r | .nameCheck r .. => some r
   | _ => none
 
 structure Instr where

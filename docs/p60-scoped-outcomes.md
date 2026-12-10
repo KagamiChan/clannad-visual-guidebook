@@ -55,6 +55,10 @@ the existing generic def-use form fails.
 - `cold-6`: genuine skip run, no referenced-menu choice, opposite scoped guard
 - `cold-62`: out of gunfight scope (`F[838] = 0`) and not a production skip
 
+The `cold-62` recording was replayed on the corrected model after removing its
+two old Fuko skill-prompt answers; its menu choices and genuine dialog inputs are
+unchanged.
+
 `p60ScopedTest` exercises the production `historyFindings` rows plus wrong
 writer, unrelated arm, wrong guard, positive-only, skip-only and out-of-scope
 negatives. `p60OtherArmReportTest` is the report-level alternate-writer negative:

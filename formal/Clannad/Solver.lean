@@ -181,7 +181,7 @@ def slice (g : Graph) (ret : Array Nat) (target : Nat) (after : Nat := 0) : Slic
         if mask &&& key != 0 then
           rep := i
           mask := (mask ^^^ key) ||| reads e
-      | .menu r _ | .nameCheck r .. | .dialog r | .skillInput r =>
+      | .menu r _ | .nameCheck r .. | .dialog r =>
         let key := bit r
         if mask &&& key != 0 then
           rep := i
@@ -437,7 +437,7 @@ def searchSlices (p : Program) (g : Graph) (ret : Array Nat) (goals : Array Obse
     let actions := match n.ins.op with
       | .menu _ choices =>
         if sl.considers[id]! || atGoal || historySites.contains n.pos then (List.range choices.size).map Action.choose else [.choose 0]
-      | .dialog _ | .skillInput _ => if sl.considers[id]! then [.answer false,.answer true] else [.answer false]
+      | .dialog _ => if sl.considers[id]! then [.answer false,.answer true] else [.answer false]
       | _ => [.advance]
     if actions.length > 1 || n.ins.op matches .go _ then
       let key := Key.mk id path.state.stack (path.state.regs.project sl.live[id]!) stage root visits
@@ -501,7 +501,7 @@ def titlePrefixes (p : Program) (starts : Array Path) (budget : Nat) : Array Pat
       | some pos => match (p.fetch pos).map Instr.op with
         | some (.menu _ opts) => .interrupt :: (List.range opts.size).map Action.choose
         | some (.nar _) => [.interrupt,.advance]
-        | some (.dialog _) | some (.skillInput _) => [.answer false,.answer true]
+        | some (.dialog _) => [.answer false,.answer true]
         | _ => [.advance]
     for a in actions do
       if let some next := path.step p a then queue := queue.push (root,next)
@@ -542,7 +542,7 @@ def predecessorSeeds {α : Type} (g : Graph) (ret : Array Nat) (sl : Slice) (goa
   for (pos,points) in pool do
     let i := g.vertex pos
     if pos == goal.cursor || i ≥ g.nodes.size || !sl.considers[i]! then continue
-    unless g.nodes[i]!.ins.op matches .menu .. | .dialog _ | .skillInput _ do continue
+    unless g.nodes[i]!.ins.op matches .menu .. | .dialog _ do continue
     -- Stack and live values distinguish ways this input can affect the guard.
     -- Revisit converged prefixes afterwards, since the checker can inspect history.
     let mut variants : Std.HashSet (List Cursor × List (Nat × Int)) := {}
@@ -574,7 +574,7 @@ def continueFork (p : Program) (start : Path) (fuel := 30000) : Path := Id.run d
     let some ins := p.fetch pos | break
     let action := match ins.op with
       | .menu .. => Action.choose 0
-      | .dialog _ | .skillInput _ => .answer true
+      | .dialog _ => .answer true
       | _ => .advance
     if action matches .choose _ then
       let seen := menus[pos]?.getD []

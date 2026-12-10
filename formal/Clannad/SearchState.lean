@@ -133,7 +133,7 @@ def FastState.execute (s : FastState) (p : Program) (pos : Cursor) (op : Op) (a 
   | .menu slot options,.choose i => guard (i < options.size); return write slot i
   | .syscom on,.advance => return {advance with syscomEnabled := on}
   | .nar _,.advance | .event _,.advance => return advance
-  | .dialog slot,.answer b | .skillInput slot,.answer b => return write slot (truth b)
+  | .dialog slot,.answer b => return write slot (truth b)
   | .nameCheck slot i defaultValue,.advance =>
     match s.names with
     | .steamDefault => return write slot (truth defaultValue)

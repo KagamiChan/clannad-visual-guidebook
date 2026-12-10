@@ -42,7 +42,7 @@ def searchStateTests : IO Unit := do
     #[⟨0,.read saved,1⟩,⟨1,.read mode,2⟩],#[2]⟩
   let actions : List Action := [.advance,.interrupt,.choose 0,.choose 1,.choose 2,.answer false,.answer true,.enter 0]
   let controls : List Op := [.test (.read flag) 18,.test (.read shadow) 19,.go 3,.jump 5 8,.call 2 7,.ret,
-    .syscom false,.syscom true,.nar none,.event .credits,.dialog flag,.skillInput addr,
+    .syscom false,.syscom true,.nar none,.event .credits,.dialog flag,
     .nameCheck saved 1 false,.nameCheck saved 2 true]
   let binary : List Bin := [.add,.sub,.mul,.eq,.ne,.lt,.le,.gt,.ge,.and,.or]
   let expressions := binary.map fun op => Op.set flag (.bin op (.read saved) (.read localA))

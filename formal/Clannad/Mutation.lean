@@ -62,7 +62,7 @@ def mutant := blockClear Generated.program
 
 def allowed : Op → Bool
   | .set r e => r != mode && (r != clearFlag || e == .lit 0)
-  | .menu r _ | .nameCheck r .. | .dialog r | .skillInput r => r != mode && r != clearFlag
+  | .menu r _ | .nameCheck r .. | .dialog r => r != mode && r != clearFlag
   | .call scene _ | .jump scene _ => scene != 6800
   | _ => true
 

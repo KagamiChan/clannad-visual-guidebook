@@ -1,11 +1,11 @@
 {
-  "model": "aff41d147dd69ec1258bd94efc38df8fb3918101d4b05ed6fa4d4313f2660229",
+  "model": "8703710972e1600b688ac3090e3886ca1e013d83e72c1c4525239c7eeb23f05e",
   "status": "closed",
   "depth": null,
   "rounds": 5,
   "title_count": 39176337665,
-  "site_count": 311,
-  "option_count": 684,
+  "site_count": 310,
+  "option_count": 682,
   "decisions": [
     {
       "depth": null,
@@ -4092,19 +4092,6 @@
       "pc": 1166,
       "line": 3293,
       "kind": "menu",
-      "options": [
-        0,
-        1
-      ],
-      "starting_title_count": 39176337665,
-      "guard_root": 31210
-    },
-    {
-      "depth": null,
-      "scene": 9070,
-      "pc": 2,
-      "line": 153,
-      "kind": "skill",
       "options": [
         0,
         1

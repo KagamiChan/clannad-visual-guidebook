@@ -295,7 +295,7 @@ private def optionExclusive (p : Program) (menu : Cursor) (index : Nat)
   for a in suffix do
     if let some pos := ts.cursor then
       match (p.fetch pos).map Instr.op with
-      | some (.menu _ _) | some (.dialog _) | some (.skillInput _) =>
+      | some (.menu _ _) | some (.dialog _) =>
         tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
       | _ => pure ()
     let some t := transition p ts a | return false
@@ -422,7 +422,7 @@ private def otherArmRun (p : Program) (tape : InputTape) (guard : Observation) :
     | some pos =>
       if guard.matches s .advance then .guardHit else
         match (p.fetch pos).map Instr.op with
-        | some (.menu _ _) | some (.dialog _) | some (.skillInput _) =>
+        | some (.menu _ _) | some (.dialog _) =>
           let occurrence := counts[pos]?.getD 0
           match (tape[pos]?.getD #[])[occurrence]? with
           | some a =>
@@ -841,7 +841,7 @@ def menuOptionWriters (p : Program) (c : Catalog) (parent : Guide.Node)
         let straight := (List.range (writer.pc-menu.pc-1)).all fun k =>
           let pc := menu.pc+1+k
           (p.fetch ⟨menu.scene,pc⟩).any fun ins => match ins.op with
-            | .menu _ _ | .dialog _ | .skillInput _ => false
+            | .menu _ _ | .dialog _ => false
             | .jump _ _ | .call _ _ => false
             | .ret | .returnmenu => false
             | _ => true
@@ -1234,7 +1234,7 @@ private def siblingForkPath (p : Program) (cert : Certificate) (moves : Array Ac
   for a in suffix do
     if let some pos := ts.cursor then
       match (p.fetch pos).map Instr.op with
-      | some (.menu _ _) | some (.dialog _) | some (.skillInput _) =>
+      | some (.menu _ _) | some (.dialog _) =>
         tape := tape.insert pos ((tape[pos]?.getD #[]).push a)
       | _ => pure ()
     let some t := transition p ts a | return none

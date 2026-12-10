@@ -48,7 +48,7 @@ private def successors (s : AbstractPc) (op : Op) : List AbstractPc := Id.run do
     if r == ⟨.f,224⟩ then return [{next with f224 := evaluate s e != 0}]
     if r == ⟨.f,1089⟩ then return [{next with selection := none}]
     return [next]
-  | .nameCheck r .. | .skillInput r | .dialog r =>
+  | .nameCheck r .. | .dialog r =>
     if booleanSlot r || r == ⟨.f,1089⟩ then return anyAt next.pc
     return [next]
   | _ => return [next]

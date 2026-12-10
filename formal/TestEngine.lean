@@ -39,6 +39,12 @@ private def runToTitle (start : State) (answer := true) : Test (State × List (C
 private def g (n : Nat) := Slot.mk .g n
 private def f (n : Nat) := Slot.mk .f n
 
+private def opMentionsSkillRegister (op : Op) : Bool :=
+  op.destination == some ⟨.a,100⟩ ||
+  match op with
+  | .set _ e | .test e _ => (Solver.readSlots e).contains ⟨.a,100⟩
+  | _ => false
+
 private def titleTests : Test Unit := do
   let required := [1,2,3,4,5,6,9,12,13,15,30,31]
   let cleared : Store := required.map (fun i => (g i,1))
@@ -133,8 +139,30 @@ private def controlTests : Test Unit := do
   expect (s.cursor == (← atSource 9071 602).cursor) "return pc"
   let jump ← step (← atSource 414 810)
   expect (jump.cursor == some ⟨415,0⟩ && jump.stack.isEmpty) "scene jump"
-  let skill ← atSource 9070 153
-  for b in [false,true] do expect ((← step skill (.answer b)).regs.read ⟨.a,100⟩ == truth b) "skill input"
+  -- The Fuko skill-master macro stores a `$mes_sel` message, then calls
+  -- seen9070 #Z01. Its A[100] search is presentation-only in the exported
+  -- model, so the call must be automatic: no answer action is accepted, the
+  -- system-menu writes still run, and RETURN reaches the caller.
+  expect (program.scenes.all fun sc => sc.code.all fun ins => !opMentionsSkillRegister ins.op)
+    "presentation-only Fuko skill register reached the story model"
+  for (id,line) in [(1002,84),(1009,574),(1430,1810)] do
+    let caller ← atSource id line
+    let some entry := caller.cursor.bind (program.fetch ·) | throw s!"missing skill call at seen{id}:{line}"
+    expect (entry.op matches .call 9070 _) s!"expected skill call at seen{id}:{line}"
+    expect ((transition program caller (.answer true)).isNone) "skill call accepted a player answer"
+    let mut called ← step caller
+    expect (called.cursor == some ⟨9070,1⟩ && called.stack.length == 1) "skill call did not enter #Z01"
+    called ← step called
+    expect (!called.syscomEnabled) "skill entry did not disable the system menu"
+    called ← step called
+    expect (called.syscomEnabled) "skill return did not restore the system menu"
+    called ← step called
+    expect (called.cursor == caller.cursor.map (fun c => ⟨c.scene,c.pc+1⟩) &&
+      called.stack.isEmpty) "skill return did not reach the caller"
+  let skillEntry : State := {cursor := some ⟨9070,1⟩}
+  expect ((transition program skillEntry (.answer true)).isNone &&
+    (transition program skillEntry (.answer false)).isNone) "skill #Z01 still prompts"
+  expect ((transition program skillEntry .advance).isSome) "skill #Z01 is not automatic"
   expect (!checkWitness program ⟨menu,[.choose 2],menu⟩) "rejected witness"
 
 private def nameTests : Test Unit := do

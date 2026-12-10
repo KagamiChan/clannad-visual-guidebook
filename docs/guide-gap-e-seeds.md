@@ -86,7 +86,9 @@ Cold-exploration bonus rows (11):
 
 `Clannad/SeedTraces.lean` is the durable, reviewed source of the supplemental
 tapes. It contains seventeen compact tapes and no synthetic states or hand-edited
-movies:
+movies. The recordings were replayed on the corrected model after removing only
+the old Fuko skill-prompt answers; genuine dialog answers and all other inputs
+remain:
 
 - S4 Fuuko traces at zero-based positions 43 and 45 (248 move groups each).
   These real replays also carry the skipped-menu history needed by the three

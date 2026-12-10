@@ -63,7 +63,7 @@ def checkRow (p : Program) (marked : Nat → Bool) (table : List Context) (row :
     (List.range' band.lo (band.hi-band.lo)).all (checkAt marked table row sc.stream band)
 
 def harmless (marked : Nat → Bool) : Op → Bool
-  | .set r _ | .menu r _ | .nameCheck r .. | .dialog r | .skillInput r => !relevant r
+  | .set r _ | .menu r _ | .nameCheck r .. | .dialog r => !relevant r
   | .jump id _ | .call id _ => !marked id
   | _ => true
 

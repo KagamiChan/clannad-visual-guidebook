@@ -188,12 +188,35 @@ private def macroTest : IO Unit := do
         ⟨"guarded",[],#["IF(G[0]==0){","G[1]=1","}"]⟩ }
   expectError (statement (context guarded) ⟨1,"GUARDED()"⟩)
     "a gameplay write inside macro control flow was silently dropped"
+  -- The Fuko skill-master message is a run-time `$mes_sel` lookup. Two calls
+  -- with the same table identity but different ignored source fallbacks must
+  -- lower to the same automatic call, without inventing an A[100] write.
+  let skillDefs : Defs :=
+    { aliases := ({} : Dict).insert "＠風子スキルマスター文字列" "S[1015]"
+      macros := ({} : Std.HashMap String Macro).insert "@風子スキルマスター"
+        ⟨"@風子スキルマスター",["@STR"],
+          #["＠風子スキルマスター文字列 = @STR","FARCALL(seen9070,01)"]⟩ }
+  let firstSkill ← IO.ofExcept
+    (statement (context skillDefs) ⟨1,"@風子スキルマスター(@mes_str(1, ,風子使い))"⟩)
+  let secondSkill ← IO.ofExcept
+    (statement (context skillDefs) ⟨1,"@風子スキルマスター(@mes_str(1, ,風子マスター))"⟩)
+  let singletonSkillCall (chunk : Chunk) : Bool :=
+    match chunk.toList with
+    | [(_, .transfer true 9070 label)] => label == labelZ 1
+    | _ => false
+  let noSkillWrite (chunk : Chunk) : Bool :=
+    chunk.all fun (_,a) => match a with
+      | .ins (.set s _) => s != ⟨.a,100⟩
+      | _ => true
+  expect (singletonSkillCall firstSkill && singletonSkillCall secondSkill &&
+    noSkillWrite firstSkill && noSkillWrite secondSkill)
+    "Fuko skill lowering depended on ignored message text or invented an A[100] write"
 
 def run : IO Unit := do
   ifLabelsTest
   commentTest
   mesTest
   macroTest
-  IO.println "Checked compiler if/else labels, comment scanning, mixed-case @MES and merged macro bodies."
+  IO.println "Checked compiler if/else labels, comment scanning, mixed-case @MES, merged macro bodies and automatic Fuko skill calls."
 
 end Checks.Compiler

@@ -36,7 +36,6 @@ def opText : Op → String
   | .nameCheck r i b => s!"name {slotId r} {i} {b}"
   | .menu r opts => s!"menu {slotId r} {opts.size}"
   | .dialog r => s!"dialog {slotId r}"
-  | .skillInput r => s!"skill {slotId r}"
 
 def main : IO Unit := do
   for e in program.entries do

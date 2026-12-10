@@ -100,7 +100,7 @@ def execute (p : Program) (s : State) (c : Cursor) (op : Op) (action : Action) :
   | .menu r options, .choose i => guard (i < options.size); return write r i
   | .syscom on, .advance => return { advance with syscomEnabled := on }
   | .nar _, .advance | .event _, .advance => return advance
-  | .dialog r, .answer b | .skillInput r, .answer b => return write r (truth b)
+  | .dialog r, .answer b => return write r (truth b)
   | .nameCheck r i d, .advance =>
     match s.names with
     | .steamDefault => return write r (truth d)
