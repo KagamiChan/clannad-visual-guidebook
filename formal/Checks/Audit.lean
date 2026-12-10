@@ -120,38 +120,160 @@ private def menuRetryThenExitTest : IO Unit := do
   if (menuExitWitness? p db menuCursor 1).isSome then
     throw (IO.userError "a retry followed by a later exit was accepted")
 
-/-- Change or delete the declared outcome of the page 49 continue option. The
-menu data and the scoped saved-corpus replay must both keep the obligation. -/
+private def updateMenuOnPage (pages : Array Guide.Page) (pageNo : Nat)
+    (scriptMenuId : String) (f : Guide.Menu → Array Guide.Menu) : Array Guide.Page :=
+  let update := fun (menus : Array Guide.Menu) =>
+    menus.flatMap fun m => if m.scriptMenuId == scriptMenuId then f m else #[m]
+  pages.map fun page =>
+    if page.page != pageNo then page else
+      {page with menus := update page.menus, referencedMenus := update page.referencedMenus}
+
+private def mutateOutcome (pages : Array Guide.Page) (pageNo : Nat)
+    (scriptMenuId : String) (change : Guide.Outcome → Option Guide.Outcome) : Array Guide.Page :=
+  updateMenuOnPage pages pageNo scriptMenuId fun m =>
+    #[{m with choices := m.choices.map fun c =>
+        if c.index != 4 then c else {c with outcome := c.outcome.bind change}}]
+
+private def renameMenu (pages : Array Guide.Page) (pageNo : Nat) (scriptMenuId : String) :
+    Array Guide.Page :=
+  updateMenuOnPage pages pageNo scriptMenuId fun m =>
+    #[{m with scriptMenuId := scriptMenuId ++ "-renamed"}]
+
+private def removeMenu (pages : Array Guide.Page) (pageNo : Nat) (scriptMenuId : String) :
+    Array Guide.Page :=
+  updateMenuOnPage pages pageNo scriptMenuId fun _ => #[]
+
+/-- Every declared occurrence keeps its own page-scoped obligation. Locale
+bindings survive field deletion, so a page-43 referenced-only edit cannot erase
+its own row just because page 49 still declares the same physical menu. -/
 private def menuOutcomeTest (sections : Array Guide.Section) (pages : Array Guide.Page) :
     IO Unit := do
+  let locale ← loadLocaleOutcomes "../data/locales"
+  let languages ← loadLocaleLanguages "../data/locales"
   let opts : VerifyOptions := {sectionId := some "events/48", only := some .menus}
-  let key := fun (f : Finding) => f.kind == "menuOutcome" && f.id == "1006:52/4"
-  let status := fun (r : Report) => (r.results.find? key).map (·.status)
-  let updateP49 (f : Guide.Menu → Array Guide.Menu) : Array Guide.Page :=
-    pages.map fun page =>
-      if page.page != 49 then page else
-        {page with menus := page.menus.flatMap f, referencedMenus := page.referencedMenus.flatMap f}
-  let mutate (kind : Option String) : Array Guide.Page :=
-    updateP49 fun m =>
-      if m.scriptMenuId != "1006:52" then #[m] else
-        #[{m with choices := m.choices.map fun c =>
-          if c.index != 4 then c else {c with outcome := kind.map fun k => ⟨k⟩}}]
-  let rename : Array Guide.Page :=
-    updateP49 fun m => if m.scriptMenuId != "1006:52" then #[m] else
-      #[{m with scriptMenuId := "1006:52-renamed"}]
-  let remove : Array Guide.Page :=
-    updateP49 fun m => if m.scriptMenuId != "1006:52" then #[m] else #[]
-  let expectDirect (name expected : String) (changed : Array Guide.Page) : IO Unit :=
-    match (menuOutcomeFindings program changed {}).find? key with
+  let keyOf := fun page => fun (f : Finding) =>
+    f.kind == "menuOutcome" && f.id == s!"p{page}/1006:52/4"
+  let has := fun (text part : String) => (text.splitOn part).length > 1
+  let rows := menuOutcomeFindings program pages {} locale languages
+  unless rows.size == 20 do
+    throw (IO.userError s!"expected 20 declared menu outcome occurrences, got {rows.size}")
+  let distinct := (rows.map (fun r => (r.id,()))).foldl (fun s (k,_) => s.insert k) ({} : Std.HashSet String)
+  unless distinct.size == 20 do
+    throw (IO.userError "menu outcome occurrence ids are not distinct")
+  unless rows.any (·.id == "p43/1006:52/4") && rows.any (·.id == "p49/1006:52/4") do
+    throw (IO.userError "the page 43 and page 49 occurrences were not both covered")
+  unless rows.all (fun r => r.status != "ERROR") do
+    throw (IO.userError "the current reviewed locale vocabulary produced a menu outcome error")
+  let expectDirect (name expected : String) (pageNo : Nat) (changed : Array Guide.Page) :
+      IO Unit := do
+    match (menuOutcomeFindings program changed {} locale languages).find? (keyOf pageNo) with
     | some row => unless row.status == expected do
         throw (IO.userError s!"{name}: expected {expected}, got {row.status}")
-    | none => throw (IO.userError s!"{name} erased the page 49 finding")
-  expectDirect "valid declaration without a corpus" "EVIDENCE_GAP" pages
-  expectDirect "changing the page 49 continue outcome to retry" "ERROR"
-    (mutate (some "retry"))
-  expectDirect "deleting the page 49 continue outcome" "ERROR" (mutate none)
-  expectDirect "renaming the page 49 continue menu" "ERROR" rename
-  expectDirect "removing the page 49 continue menu" "ERROR" remove
+    | none => throw (IO.userError s!"{name} erased the page {pageNo} finding")
+  let page49Retry := mutateOutcome pages 49 "1006:52" fun o => some {o with kind := "retry"}
+  let page49Delete := mutateOutcome pages 49 "1006:52" fun _ => none
+  let page49NoText := mutateOutcome pages 49 "1006:52" fun o => some {o with textId := none}
+  let page43Retry := mutateOutcome pages 43 "1006:52" fun o => some {o with kind := "retry"}
+  let page43Delete := mutateOutcome pages 43 "1006:52" fun _ => none
+  expectDirect "valid declaration without a corpus" "EVIDENCE_GAP" 49 pages
+  expectDirect "changing the page 49 continue outcome to retry" "ERROR" 49 page49Retry
+  expectDirect "deleting the page 49 continue outcome" "ERROR" 49 page49Delete
+  expectDirect "deleting the page 49 textId binding" "ERROR" 49 page49NoText
+  expectDirect "renaming the page 49 continue menu" "ERROR" 49 (renameMenu pages 49 "1006:52")
+  expectDirect "removing the page 49 continue menu" "ERROR" 49 (removeMenu pages 49 "1006:52")
+  expectDirect "changing only the page 43 referenced outcome" "ERROR" 43 page43Retry
+  expectDirect "deleting only the page 43 referenced outcome" "ERROR" 43 page43Delete
+  expectDirect "renaming only the page 43 referenced menu" "ERROR" 43
+    (renameMenu pages 43 "1006:52")
+  expectDirect "removing only the page 43 referenced menu" "ERROR" 43
+    (removeMenu pages 43 "1006:52")
+  let blankEn := locale.map fun row =>
+    if row.page == 43 && row.lang == "en" && row.serial == "04013310" then
+      {row with rendered := "   "} else row
+  match (menuOutcomeFindings program pages {} blankEn languages).find? (keyOf 43) with
+  | some row => unless row.status == "ERROR" do
+      throw (IO.userError "a blank English page 43 outcome text was accepted")
+  | none => throw (IO.userError "a blank locale text erased the page 43 finding")
+  let removeEn := locale.filter fun row =>
+    !(row.page == 43 && row.lang == "en" && row.serial == "04013310")
+  match (menuOutcomeFindings program pages {} removeEn languages).find? (keyOf 43) with
+  | some row => unless row.status == "ERROR" do
+      throw (IO.userError "a deleted English page 43 locale key was accepted")
+  | none => throw (IO.userError "a deleted locale key erased the page 43 finding")
+  let noEnglishOutcomeKeys := locale.filter (·.lang != "en")
+  match (menuOutcomeFindings program pages {} noEnglishOutcomeKeys languages).find? (keyOf 43) with
+  | some row => unless row.status == "ERROR" do
+      throw (IO.userError "removing the whole English outcome inventory was accepted")
+  | none => throw (IO.userError "removing the whole English outcome inventory erased the finding")
+  let withRendered := fun (lang text : String) =>
+    locale.map fun row =>
+      if row.page == 43 && row.lang == lang && row.serial == "04013310" then
+        {row with rendered := text} else row
+  let expectLocaleError := fun (name lang text : String) => do
+    match (menuOutcomeFindings program pages {} (withRendered lang text) languages).find? (keyOf 43) with
+    | some row => unless row.status == "ERROR" do
+        throw (IO.userError s!"{name}: expected ERROR, got {row.status}")
+    | none => throw (IO.userError s!"{name} erased the page 43 finding")
+  expectLocaleError "English exit text replaced by legitimate retry text"
+    "en" "Fails; returns to this menu"
+  expectLocaleError "Japanese exit text replaced by legitimate retry text"
+    "ja" "失敗。このメニューに戻る"
+  expectLocaleError "Chinese exit text replaced by legitimate retry text"
+    "zh" "失败，返回本菜单"
+  expectLocaleError "English exit text replaced by unrecognized prose"
+    "en" "Leaves the menu sometimes"
+  let condA := fun lang => match lang with
+    | "en" => "Advances / levels up unless already MAX; returns to this menu at MAX"
+    | "ja" => "MAXでなければ進行／達成。MAXならこのメニューに戻る"
+    | "zh" => "未达MAX则升级/达成；已达MAX则返回本菜单"
+    | _ => ""
+  let condB := fun lang => match lang with
+    | "en" => "Returns to this menu if “take her elsewhere” has already been done twice; otherwise advances / completes"
+    | "ja" => "「風子をどこかへ連れて行く」が二回済みならこのメニューに戻る。それ以外は進行／達成"
+    | "zh" => "“把风子带走”已执行两次则返回本菜单；否则前进/完成"
+    | _ => ""
+  let swapConditional := fun (langs : Array String) =>
+    locale.map fun row =>
+      if row.page == 43 && langs.any (· == row.lang) && has row.textId "1006:52" then
+        if row.serial == "17001020" then {row with rendered := condB row.lang}
+        else if row.serial == "17001030" then {row with rendered := condA row.lang}
+        else row
+      else row
+  let expectConditionalSwap := fun (name : String) (langs : Array String) => do
+    let swapped := menuOutcomeFindings program pages {} (swapConditional langs) languages
+    for id in ["p43/1006:52/0","p43/1006:52/1"] do
+      match swapped.find? (fun f => f.id == id) with
+      | some row => unless row.status == "ERROR" do
+          throw (IO.userError s!"{name}: {id} expected ERROR, got {row.status}")
+      | none => throw (IO.userError s!"{name}: {id} disappeared")
+  expectConditionalSwap "English conditional phrases swapped" #["en"]
+  expectConditionalSwap "all three conditional phrases swapped" #["en","ja","zh"]
+  let swapAfterSceneFailure := locale.map fun row =>
+    if row.page == 50 && row.lang == "en" && has row.textId "1008:21" then
+      if row.serial == "17001030" then {row with rendered := "Fails; returns to this menu"}
+      else if row.serial == "17001040" then
+        {row with rendered := "Returns to this menu after the scene (does not complete)"}
+      else row
+    else row
+  let afterSceneRows := menuOutcomeFindings program pages {} swapAfterSceneFailure languages
+  for id in ["p50/1008:21/1","p50/1008:21/2"] do
+    match afterSceneRows.find? (fun f => f.id == id) with
+    | some row => unless row.status == "ERROR" do
+        throw (IO.userError s!"after-scene/failure swap: {id} expected ERROR, got {row.status}")
+    | none => throw (IO.userError s!"after-scene/failure swap: {id} disappeared")
+  let swapBreadAdvance := locale.map fun row =>
+    if row.page == 50 && row.lang == "en" && has row.textId "1009:54" then
+      if row.serial == "04016300" then {row with rendered := "Advance / level up"}
+      else if row.serial == "17001030" then {row with rendered := "Special prank (bread)"}
+      else row
+    else row
+  let breadRows := menuOutcomeFindings program pages {} swapBreadAdvance languages
+  for id in ["p50/1009:54/1","p50/1009:54/4"] do
+    match breadRows.find? (fun f => f.id == id) with
+    | some row => unless row.status == "ERROR" do
+        throw (IO.userError s!"bread/advance swap: {id} expected ERROR, got {row.status}")
+    | none => throw (IO.userError s!"bread/advance swap: {id} disappeared")
+  let status := fun (r : Report) => (r.results.find? (keyOf 49)).map (·.status)
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
     let expectReportError (name : String) (changed : Array Guide.Page) : IO Unit := do
@@ -164,14 +286,141 @@ private def menuOutcomeTest (sections : Array Guide.Section) (pages : Array Guid
     let saved ← verifyBook sections pages {opts with corpus := some file}
     unless status saved == some "PASS" do
       throw (IO.userError "the saved-corpus replay lost the page 49 continue exit")
-    let retry ← verifyBook sections (mutate (some "retry")) {opts with corpus := some file}
-    match retry.results.find? key with
+    let retry ← verifyBook sections page49Retry {opts with corpus := some file}
+    match retry.results.find? (keyOf 49) with
     | some row => unless row.status == "ERROR" do
         throw (IO.userError "changing the page 49 continue outcome to retry was accepted")
     | none => throw (IO.userError "changing the page 49 continue outcome erased the finding")
-    expectReportError "deleting the page 49 continue outcome" (mutate none)
-    expectReportError "renaming the page 49 continue menu" rename
-    expectReportError "removing the page 49 continue menu" remove
+    expectReportError "deleting the page 49 continue outcome" page49Delete
+    expectReportError "renaming the page 49 continue menu" (renameMenu pages 49 "1006:52")
+    expectReportError "removing the page 49 continue menu" (removeMenu pages 49 "1006:52")
+
+private def auditMenuPages : Array Guide.Page :=
+  let out := fun kind => some ⟨kind,some "audit.outcome"⟩
+  let menu : Guide.Menu :=
+    { id := "1:pmenu:1", scriptMenuId := "0002:1", parentId := "pmenu",
+      scene := "seen0002.ss", menuLine := 1, role := "live-choice",
+      choices := #[
+        ⟨some "opt0",some "1",0,none,false,out "retry"⟩,
+        ⟨some "opt1",some "2",1,none,false,out "exit"⟩] }
+  #[{ page := 1, menus := #[menu], referencedMenus := #[] }]
+
+private def auditMenuProgram : Program :=
+  let caller := Scene.mk 1 #[] (.flat #[⟨1,.call 2 0⟩,⟨2,.returnmenu⟩])
+  let menu := Scene.mk 2 #[] (.flat #[
+    ⟨1,.menu ⟨.f,0⟩ #[⟨2,some 1⟩,⟨3,some 2⟩]⟩,
+    ⟨4,.test (.bin .eq (.read ⟨.f,0⟩) (.lit 0)) 4⟩,
+    ⟨5,.go 0⟩,
+    ⟨6,.ret⟩,
+    ⟨7,.test (.bin .eq (.read ⟨.f,0⟩) (.lit 1)) 6⟩,
+    ⟨8,.ret⟩,
+    ⟨9,.ret⟩])
+  Program.mk [caller,menu] #[⟨1,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+
+private def auditMenuSection (retry : Bool) : Array Guide.Section :=
+  let target := if retry then [⟨"retry",{sectionId := "audit",nodeId := "pmenu"},none,none,some true⟩] else []
+  let node0 : Guide.Node := {(default : Guide.Node) with
+    id := "opt0", kind := "option", page := 1, jumps := target.toArray}
+  let node1 : Guide.Node := {(default : Guide.Node) with
+    id := "opt1", kind := "option", page := 1}
+  let parent : Guide.Node := {(default : Guide.Node) with
+    id := "pmenu", kind := "selection", page := 1}
+  #[{(default : Guide.Section) with sectionId := "audit", nodes := #[parent,node0,node1]}]
+
+private def menuLoopTest : IO Unit := do
+  let p := auditMenuProgram
+  let pages := auditMenuPages.map fun page =>
+    {page with menus := page.menus.map fun m =>
+      {m with choices := m.choices.map fun c => {c with outcome := none}}}
+  let trace : Trace := ⟨.steamDefault,#[(.enter 0,1),(.advance,1),(.choose 0,1),
+    (.advance,1),(.advance,1)]⟩
+  let db ← indexOne p trace
+  let good := menuLoopFindings p (auditMenuSection true) pages db
+  unless good.any (fun f => f.id == "0002:1" && f.status == "PASS") do
+    throw (IO.userError "a recorded first-decision retry with a chapter retry edge was rejected")
+  let noEdge := menuLoopFindings p (auditMenuSection false) pages db
+  unless noEdge.any (fun f => f.id == "0002:1" && f.status == "ERROR") do
+    throw (IO.userError "a recorded retry without a chapter retry edge was accepted")
+  let mistarget : Array Guide.Section :=
+    let bad := auditMenuSection true
+    bad.map fun ch => {ch with nodes := ch.nodes.map fun n =>
+      if n.id != "opt0" then n else
+        {n with jumps := #[⟨"retry",{sectionId := "audit",nodeId := "opt1"},none,none,some true⟩]}}
+  unless (menuLoopFindings p mistarget pages db).any
+      (fun f => f.id == "0002:1" && f.status == "ERROR") do
+    throw (IO.userError "a retry edge pointing at another option covered the loop")
+
+/-- #141: a truncated first occurrence must not hide a complete later trace,
+in either corpus order; a later choice after a retry is not that retry's outcome. -/
+private def auditCrossCallProgram : Program :=
+  let caller := Scene.mk 1 #[] (.flat #[⟨1,.call 2 0⟩,⟨2,.returnmenu⟩])
+  let menu := Scene.mk 2 #[] (.flat #[
+    ⟨1,.menu ⟨.f,0⟩ #[⟨2,some 1⟩,⟨3,some 2⟩]⟩,
+    ⟨4,.test (.bin .eq (.read ⟨.f,0⟩) (.lit 0)) 4⟩,
+    ⟨5,.call 3 0⟩,
+    ⟨6,.go 0⟩,
+    ⟨7,.test (.bin .eq (.read ⟨.f,0⟩) (.lit 1)) 8⟩,
+    ⟨8,.call 4 0⟩,
+    ⟨9,.go 0⟩,
+    ⟨10,.ret⟩,
+    ⟨11,.ret⟩])
+  let retHelper := Scene.mk 3 #[] (.flat #[⟨1,.ret⟩])
+  let dialogHelper := Scene.mk 4 #[] (.flat #[⟨1,.dialog ⟨.f,1⟩⟩,⟨2,.ret⟩])
+  Program.mk [caller,menu,retHelper,dialogHelper] #[⟨1,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+
+/-- A retry through a real call/return stack is found; a call that reaches a
+dialog (another player input) before returning is not treated as an automatic
+loop. -/
+private def menuCrossCallScanTest : IO Unit := do
+  let menu : Cursor := ⟨2,0⟩
+  let sites := directLoopSites auditCrossCallProgram
+  unless sites.any (fun s => s.menu == menu && s.index == 0) do
+    throw (IO.userError "the cross-call retry was not found with a real return stack")
+  if sites.any (fun s => s.menu == menu && s.index == 1) then
+    throw (IO.userError "a dialog-gated path was accepted as an automatic retry")
+  unless sites.all (fun s => s.menu == menu) do
+    throw (IO.userError "the cross-call fixture produced an unrelated loop site")
+
+/-- Inexpensive inventory guard: the actual program must retain exactly the ten
+independently located physical loop cursors. -/
+private def menuActualScanTest : IO Unit := do
+  let sites := directLoopSites program
+  let cursors := sites.foldl (fun found site => found.insert site.menu)
+    ({} : Std.HashSet Cursor)
+  unless cursors.size == 10 do
+    throw (IO.userError s!"expected 10 distinct structural loop cursors, found {cursors.size}")
+
+/-- With a reviewed wording match already established, the VM witness still has
+to agree: a declared retry against an exit realization is a contradiction. -/
+private def menuVMContradictionTest : IO Unit := do
+  let hit : Hit := ⟨0,1,0⟩
+  let exitRow : MenuOutcome := ⟨.exit,1,0,hit,⟨2,0⟩,#[]⟩
+  let (status,message,_) := judgeOutcome "retry" #[exitRow]
+  unless status == "ERROR" && (message.splitOn "declared retry").length > 1 do
+    throw (IO.userError "the VM exit contradiction was not reported")
+
+private def menuTraceOrderTest : IO Unit := do
+  let p := auditMenuProgram
+  let pages := auditMenuPages
+  let enter : (Action × Nat) := (.enter 0,1)
+  let callerAdvance : (Action × Nat) := (.advance,1)
+  let truncated : Trace := ⟨.steamDefault,#[enter,callerAdvance,(.choose 1,1)]⟩
+  let complete : Trace := ⟨.steamDefault,#[enter,callerAdvance,(.choose 1,1),
+    (.advance,1),(.advance,1),(.advance,1)]⟩
+  let retryThenExit : Trace := ⟨.steamDefault,#[enter,callerAdvance,(.choose 0,1),
+    (.advance,1),(.advance,1),(.choose 1,1),(.advance,1),(.advance,1),(.advance,1)]⟩
+  let statusOf := fun (db : Corpus) id =>
+    (menuOutcomeFindings p pages db #[]).find? (fun f => f.id == id) |>.map (·.status)
+  let shortFirst ← Corpus.indexTapes p {} #[truncated,complete,retryThenExit]
+  let fullFirst ← Corpus.indexTapes p {} #[complete,truncated,retryThenExit]
+  let truncatedOnly ← Corpus.indexTapes p {} #[truncated]
+  for (name,db) in [("short-first",shortFirst),("full-first",fullFirst)] do
+    unless statusOf db "p1/0002:1/1" == some "PASS" do
+      throw (IO.userError s!"{name}: a complete trace after a truncated first choice was not used")
+    unless statusOf db "p1/0002:1/0" == some "PASS" do
+      throw (IO.userError s!"{name}: a later exit was accepted as the retry outcome")
+  unless statusOf truncatedOnly "p1/0002:1/1" == some "EVIDENCE_GAP" do
+    throw (IO.userError "a truncated continuation was accepted as a complete outcome")
 
 /-- A persistent write and the mapped card can share one cursor. The write must
 still prove the register change there; two unchanged visits must not pass, while
@@ -344,6 +593,11 @@ def auditTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO 
   menuEvidenceTest
   menuRetryThenExitTest
   menuOutcomeTest sections pages
+  menuLoopTest
+  menuCrossCallScanTest
+  menuActualScanTest
+  menuVMContradictionTest
+  menuTraceOrderTest
   persistentOrderTest
   savedExclusionTest
   completedAwardTest

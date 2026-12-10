@@ -151,6 +151,9 @@ structure Section where
 
 structure Outcome where
   kind : String
+  /-- Locale binding rendered by the guide. It is independent evidence for the
+  obligation and must survive edits to the declaration. -/
+  textId : Option String := none
   deriving FromJson, Repr, Inhabited
 
 structure Choice where

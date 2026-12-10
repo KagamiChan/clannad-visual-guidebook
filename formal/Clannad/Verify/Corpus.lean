@@ -188,6 +188,95 @@ inductive TraceFeature where
   | unmappedWrite (site : Cursor) (slot : Slot) (before after : Int)
   deriving BEq, Hashable, Inhabited
 
+/-- Index in a compiled option-dispatch test. Other tests on the same register
+(after the last option) are not another option. -/
+def eqIndexFor (dst : Slot) : Expr → Option Nat
+  | .bin .eq (.read r) (.lit n) =>
+    if r == dst && n >= 0 then some n.toNat else none
+  | _ => none
+
+def menuShape (p : Program) (pos : Cursor) : Option (Slot × Array Choice) := do
+  let some ins := p.fetch pos | none
+  match ins.op with
+  | .menu dst opts => return (dst,opts)
+  | _ => none
+
+/-- Entry PC of one option branch in the compiled dispatch chain. -/
+def menuOptionEntry? (p : Program) (pos : Cursor) (index : Nat) : Option Nat := do
+  let (dst,opts) ← menuShape p pos
+  let mut pc := pos.pc+1
+  for _ in [:opts.size+2] do
+    let some ins := p.fetch ⟨pos.scene,pc⟩ | none
+    match ins.op with
+    | .test e off =>
+      match eqIndexFor dst e with
+      | some k => if k == index then return pc+1 else pc := off
+      | none => none
+    | _ => none
+  none
+
+/-- First PC after the option-dispatch chain. Executing a PC beyond it is a
+post-menu advance rather than the menu's own terminal return. -/
+def menuDispatchEnd? (p : Program) (pos : Cursor) : Option Nat := do
+  let (dst,opts) ← menuShape p pos
+  let mut pc := pos.pc+1
+  let mut stop := pos.pc+1
+  for _ in [:opts.size+2] do
+    let some ins := p.fetch ⟨pos.scene,pc⟩ | none
+    match ins.op with
+    | .test e off =>
+      match eqIndexFor dst e with
+      | some _ => stop := off; pc := off
+      | none => return stop
+    | _ => return stop
+  return stop
+
+/-- The first semantic boundary after one recorded player choice. Only ordinary
+automatic advances may intervene; a later choice/answer/interrupt is a different
+input and is not this option's outcome. -/
+inductive MenuOutcomeShape where
+  | retry | exit | advance
+  deriving DecidableEq, Repr, Inhabited
+
+structure MenuOutcome where
+  shape : MenuOutcomeShape
+  steps : Nat
+  trace : Nat
+  hit : Hit
+  start : Cursor
+  /-- A bounded tail of source positions from this option's own automatic
+  continuation. It is used only to bind a chapter retry edge to the same
+  physical menu, never as a substitute for the boundary replay. -/
+  recent : Array (Nat × Nat) := #[]
+  deriving Inhabited
+
+private structure PendingOutcome where
+  menu : Cursor
+  index : Nat
+  boundary : Option Nat
+  depth : Nat
+  caller : Option Cursor
+  tail : List Cursor
+  advanced : Bool
+  steps : Nat
+  hit : Hit
+  recent : Array (Nat × Nat) := #[]
+  deriving Inhabited
+
+private def pushRecent (recent : Array (Nat × Nat)) (pos : Nat × Nat) : Array (Nat × Nat) :=
+  let next := recent.push pos
+  if next.size > 16 then next.extract (next.size-16) next.size else next
+
+/-- The menu's shared post-menu script, not raw PC ordering. Reaching the
+dispatch end at a real instruction other than the terminal return is an advance;
+reaching the return itself is the menu's own exit. -/
+private def reachedPostMenu (pend : PendingOutcome) (pos : Cursor)
+    (ins : Option Instr) : Bool :=
+  pend.boundary == some pos.pc && pos.scene == pend.menu.scene &&
+    match ins with
+    | some i => i.op != .ret && i.op != .returnmenu
+    | none => false
+
 structure Corpus where
   features : Array (Std.HashSet TraceFeature) := #[]
   newPoints : Array (Cursor × Checkpoint) := #[]
@@ -202,10 +291,20 @@ structure Corpus where
   discovery and the report all replay this exact trace interval; the trace
   number alone is never evidence. -/
   choiceHits : Std.HashMap (Cursor × Nat) Hit := {}
+  /-- Classified continuations observed while indexing each trace. A truncated
+  first occurrence simply contributes nothing; a later complete occurrence in
+  either file order still contributes its own boundary. -/
+  menuOutcomes : Std.HashMap (Cursor × Nat) (Array MenuOutcome) := {}
   optionCards : Std.HashMap String Hit := {}
   writes : Std.HashMap Cursor Hit := {}
   mappedWrites : Std.HashMap Cursor (String × Hit) := {}
   deriving Inhabited
+
+private def addMenuOutcome (db : Corpus) (pend : PendingOutcome) (shape : MenuOutcomeShape)
+    (steps : Nat) (recent : Array (Nat × Nat)) (trace : Nat) : Corpus :=
+  {db with menuOutcomes := db.menuOutcomes.alter (pend.menu,pend.index) fun
+    | some rows => some (rows.push ⟨shape,steps,trace,pend.hit,pend.menu,recent⟩)
+    | none => some #[⟨shape,steps,trace,pend.hit,pend.menu,recent⟩]}
 
 def Corpus.edgeHits (db : Corpus) (ch src dst : String) : Array Hit :=
   (db.edges[ch]?.bind (·[(src,dst)]?)).getD #[]
@@ -231,6 +330,7 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
   let mut features : Std.HashSet TraceFeature := {}
   let mut previous : Std.HashMap String String := {}
   let mut dirty := false
+  let mut menuPending : Option PendingOutcome := none
   let mut i := 0
   for (a,count) in tape.moves do
     let mut remaining := count
@@ -254,7 +354,17 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
           if room > 0 then
             let n := byPC.freeRoom pos room
             if n > 0 then
-              current := ⟨s.afterNarrations pos n,push current.moves .advance n⟩
+              let after := s.afterNarrations pos n
+              if let some pend := menuPending then
+                let advanced := pend.advanced || reachedPostMenu pend pos (p.fetch pos)
+                let recent := pushRecent pend.recent
+                  (pos.scene,(p.fetch pos).map (·.line) |>.getD 0)
+                if after.cursor == some pend.menu then
+                  db := addMenuOutcome db pend .retry (pend.steps+n) recent trace
+                  menuPending := none
+                else
+                  menuPending := some {pend with advanced, steps := pend.steps+n, recent}
+              current := ⟨after,push current.moves .advance n⟩
               i := i+n
               remaining := remaining-n
               continue
@@ -320,6 +430,37 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
         | some pos => ins.bind fun op => execute p s pos op.op a
         | none => enterTitle p s a
       let some state := next | return .error s!"illegal action at trace {trace} step {i}"
+      if let some pend := menuPending then
+        if a != .advance then
+          -- A later choice/answer/interrupt is a different input. Discard this
+          -- candidate before any boundary test can book it as the outcome.
+          menuPending := none
+        else if state.cursor.isNone then
+          menuPending := none
+        else
+          let advanced := pend.advanced ||
+            (match s.cursor with
+             | some c => reachedPostMenu pend c ins
+             | none => false)
+          let steps := pend.steps+1
+          let recent := pushRecent pend.recent
+            (match s.cursor with
+             | some c => (c.scene,(p.fetch c).map (·.line) |>.getD 0)
+             | none => (0,0))
+          if state.cursor == some pend.menu then
+            db := addMenuOutcome db pend .retry steps recent trace
+            menuPending := none
+          else if ins.any (fun i => i.op == .ret) && state.stack.length < pend.depth then
+            if state.cursor == pend.caller && state.stack == pend.tail then
+              db := addMenuOutcome db pend (if advanced then .advance else .exit) steps recent trace
+            menuPending := none
+          else
+            menuPending := some {pend with advanced, steps, recent}
+      if let .choose n := a then
+        if let some pos := s.cursor then
+          menuPending := some
+            ⟨pos,n,menuDispatchEnd? p pos,s.stack.length,s.stack.head?,s.stack.tail,
+              false,0,⟨i,i+1,trace⟩,#[]⟩
       let t : Path := ⟨state,push current.moves a⟩
       if let some pos := s.cursor then
         let feature := ins.bind fun i => traceFeatureAt i.op (Expr.eval s.regs) a
@@ -381,6 +522,8 @@ def Corpus.mergeTrace (db part : Corpus) : Corpus := Id.run do
     checkpoints := keys
     pool, edges, activities, titles
     choiceHits := keepFirst db.choiceHits part.choiceHits
+    menuOutcomes := part.menuOutcomes.fold (fun m k hs =>
+      m.insert k ((m[k]?.getD #[]) ++ hs)) db.menuOutcomes
     jumps := part.jumps.fold (fun m k hs => m.insert k ((m[k]?.getD #[]) ++ hs)) db.jumps
     optionCards := keepFirst db.optionCards part.optionCards
     writes := keepFirst db.writes part.writes
