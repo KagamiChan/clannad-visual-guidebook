@@ -7,6 +7,7 @@ open Clannad Clannad.Generated
 Run from `formal/` and write the line-oriented model to a file:
 
 ```
+lake build Clannad.Generated.Program Clannad.Presentation Clannad.Replay
 lake env lean --run ExportModel.lean > /tmp/clannad-model.stream
 ```
 

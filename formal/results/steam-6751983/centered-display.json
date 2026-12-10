@@ -40,15 +40,19 @@
     }
   ],
   "checkedPath": {
-    "start": "state119",
-    "blocks": "blocks120",
-    "end": "state120",
+    "namespace": "Clannad.Generated.EndingSegments",
+    "check": "Checks.centeredDisplayRegression",
+    "start": "({} : Clannad.State)",
+    "approach": "displayParts",
+    "epilogueStart": "displayExit.state",
+    "epilogueParts": "epilogueParts",
+    "end": "epilogue.exit.state",
     "order": [
       [8861, 11030050],
       [9656, 11032270]
     ],
     "syscomEnabledDuringDisplays": false,
-    "newChoices": 0,
-    "newInterrupts": 0
+    "epilogueChoices": 0,
+    "epilogueInterrupts": 0
   }
 }
