@@ -107,9 +107,11 @@ def models : List Store := [
   model 0 0 0 0 0, model 1 0 0 0 0, model 0 0 0 1 0, model 1 0 0 1 0, model 0 0 0 0 1,
   model 0 1 0 0 0, model 0 1 0 1 0, model 0 0 1 0 0, model 0 0 1 1 0]
 
-def templates : List (List Instr) := [
+def templateModels : List Store := [
   model 0 0 0 0 0, model 1 0 0 0 0, model 0 0 0 1 0, model 1 0 0 1 0, model 0 0 0 0 1,
-  model 0 1 0 0 0, model 0 0 1 0 0].map (fun m => (render scene444.stream m 0 100).getD [])
+  model 0 1 0 0 0, model 0 0 1 0 0]
+
+def templates : List (List Instr) := templateModels.map (fun m => (render scene444.stream m 0 100).getD [])
 
 set_option maxRecDepth 20000 in
 theorem distinct_templates : templates.length = 7 ∧ templates.Pairwise (· ≠ ·) := by decide +kernel

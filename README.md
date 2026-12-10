@@ -47,7 +47,7 @@ Standalone BDD reachability results, `query.py`, and `tools/symbolic_reachabilit
 To run or resume the local SQLite explorer (`tools/quotient_explorer.py`, Python 3.9+):
 
 ```sh
-(cd formal && lake build Clannad.Generated.Program && lake env lean --run ExportModel.lean > "$HOME/clannad-model.stream")
+(cd formal && lake build Clannad.Generated.Program Clannad.Presentation Clannad.Replay && lake env lean --run ExportModel.lean > "$HOME/clannad-model.stream")
 python3 tools/quotient_explorer.py check --model "$HOME/clannad-model.stream" --depth 12
 python3 tools/quotient_explorer.py explore --model "$HOME/clannad-model.stream" --db "$HOME/clannad-q131.sqlite"
 ```

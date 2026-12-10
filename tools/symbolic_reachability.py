@@ -74,7 +74,7 @@ class DiagramRef:
 class Graph:
     """Control graph with concrete call stacks, interrupt points and live locals."""
 
-    def __init__(self, m, maxdepth):
+    def __init__(self, m, maxdepth, stops=()):
         self.m = m
         self.depth = maxdepth
         self.nodes = []
@@ -89,7 +89,7 @@ class Graph:
             while pc >= 0:
                 op = m.p[pc]
                 code = op[0]
-                if code in (q.SET, q.TEST, q.NAME, q.MENU, q.DIALOG, q.SKILL):
+                if pc in stops or code in (q.SET, q.TEST, q.NAME, q.MENU, q.DIALOG, q.SKILL):
                     break
                 t = (pc, stack, sy)
                 if t in visited:
@@ -135,7 +135,7 @@ class Graph:
         while queue:
             pc, stack, sy, narr, depth = queue.popleft()
             adj = []
-            if pc >= 0:
+            if pc >= 0 and pc not in stops:
                 op = m.p[pc]
                 decide = op[0] in (q.MENU, q.DIALOG, q.SKILL)
                 if not decide or depth != maxdepth:
@@ -211,7 +211,7 @@ class Graph:
             bits = 0
             for j in self.adj[i]:
                 bits |= self.live[j]
-            if pc >= 0:
+            if pc >= 0 and pc not in stops:
                 op = m.p[pc]
                 code = op[0]
                 if code == q.TEST or (

@@ -2,26 +2,41 @@ import Clannad
 import Clannad.Report
 import Clannad.Certificate
 import Clannad.AfterStory
+import Lean.Util.FoldConsts
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
-
-#print axioms Clannad.checkWitness_sound
-#print axioms Clannad.replay_sound
-#print axioms Clannad.replayTrace_sound
-#print axioms Clannad.checkCertificate_sound
-#print axioms Clannad.checkMapped_sound
-#print axioms Clannad.checkFork_sound
-#print axioms Clannad.ArmExclusion.excludes_sound
-#print axioms Clannad.ReadFlow.check_sound
-#print axioms Clannad.checkDirect_sound
-#print axioms Clannad.Ending.all_presentations
-#print axioms Clannad.Ending.every_presentation_reachable
-#print axioms Clannad.Ending.afterStory_reached
-#print axioms Clannad.Mutation.blocked_afterStory
 
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
+  let roots := [
+    ``Clannad.checkWitness_sound,
+    ``Clannad.replay_sound,
+    ``Clannad.replayTrace_sound,
+    ``Clannad.checkCertificate_sound,
+    ``Clannad.checkMapped_sound,
+    ``Clannad.checkFork_sound,
+    ``Clannad.ArmExclusion.excludes_sound,
+    ``Clannad.ReadFlow.check_sound,
+    ``Clannad.checkDirect_sound,
+    ``Clannad.Ending.all_presentations,
+    ``Clannad.Ending.every_presentation_reachable,
+    ``Clannad.Ending.afterStory_reached,
+    ``Clannad.Mutation.blocked_afterStory]
+  let mut seen : NameSet := {}
+  for root in roots do
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let name :: rest := todo | break
+      todo := rest
+      if seen.contains name then continue
+      seen := seen.insert name
+      let some info := env.find? name | continue
+      if let some idx := env.getModuleIdxFor? name then
+        if `Clannad.Generated.Reachability |>.isPrefixOf env.header.moduleNames[idx.toNat]! then
+          throwError "{root} transitively depends on legacy constant {name}"
+      todo := info.getUsedConstantsAsSet.toList ++ todo
+    logInfo m!"{root}: 0 legacy reachability constants; axioms {← collectAxioms root}"
   let allowed := #[``propext, ``Quot.sound, ``Classical.choice]
   let mut audited := 0
   for (name, info) in env.constants.toList do

@@ -1,5 +1,5 @@
 import Clannad.Replay
-import Clannad.Generated.Program
+import Clannad.Presentation
 open Clannad Clannad.Generated
 
 /-! Public exporter for the local quotient explorer.
@@ -7,6 +7,7 @@ open Clannad Clannad.Generated
 Run from `formal/` and write the line-oriented model to a file:
 
 ```
+lake build Clannad.Generated.Program Clannad.Presentation Clannad.Replay
 lake env lean --run ExportModel.lean > /tmp/clannad-model.stream
 ```
 
@@ -39,6 +40,11 @@ def opText : Op → String
   | .dialog r => s!"dialog {slotId r}"
 
 def main (args : List String) : IO Unit := do
+  if args.contains "ending-goals" then
+    IO.println (String.intercalate " " (Ending.flags.map slotId))
+    for model in Ending.templateModels do
+      IO.println (String.intercalate " " (Ending.flags.map fun k => toString (model.read k)))
+    return
   for e in program.entries do
     IO.println s!"entry {e.scene} {exprText e.guard}"
   for v in program.promotions do

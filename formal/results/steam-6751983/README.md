@@ -30,7 +30,7 @@ The call is still automatic: the system menu is disabled, the shared routine run
 
 `seen7600.ss:8861` and `:9656` call `$disp_centering_mojiobj` with message serials `11030050` and `11032270`. `_system_adv.ss:800` creates a centered string object for each call. The supplied `text11.dbs` has non-empty Japanese and Simplified Chinese entries for both serials, so each line is reader-visible rather than a source-only fallback.
 
-The compiled model now emits each call as one `.event (.centered serial)`. An event is an advance-only presentation observation: it adds no player choice or interrupt. On the checked after-story title return path from `state119` through `blocks120` to `state120`, the two events occur in source order with the system menu disabled. The model hash and the compact record, including the `text11.dbs` digest, are in [centered-display.json](centered-display.json); no message text is retained.
+The compiled model emits each call as one advance-only `.event (.centered serial)`. Using the seed-free path in `Clannad.Generated.EndingSegments`, `Checks.centeredDisplayRegression` replays `displayParts` from the fresh default-name title to `displayExit.state`. It then replays `epilogueParts` to the title state `epilogue.exit.state`, observing both displays in source order with the system menu disabled. Every action in this epilogue is an advance. The compact record includes the model hash and the `text11.dbs` digest. [centered-display.json](centered-display.json)
 
 ## Query the results
 
@@ -50,7 +50,7 @@ A site is identified by its scene number and its zero-based instruction index wi
 - The compressed binary decision diagram stores the exact title set, the starting condition for each decision and 17 groups of first-return transitions. Node IDs 0 and 1 denote false and true. For ID `i >= 2`, `nodes[i-2]` contains the bit index, false child and true child. A register value is encoded by its index in `values`, with bits listed least significant first. Each relation's `written` list identifies registers with explicit outputs. Other registers retain their input values. [reachability.bdd.json.gz](reachability.bdd.json.gz)
 - The query script reads both files and runs on Windows and Linux. [query.py](query.py)
 - The Fuko skill-master check records the 24 source calls, the decoded true/false flags for `A[0100]` and `A[0200]`, and the `text04.dbs`/`text17.dbs` digests without message text. [fuko-skill.json](fuko-skill.json)
-- The centered-display check records the two scene 7600 source lines and serials, the `text11.dbs` digest, and the checked path from `state119` to `state120`. No message text is retained. [centered-display.json](centered-display.json)
+- The centered-display check records the two scene 7600 source lines and serials, the `text11.dbs` digest, and both stages of the replay from the fresh title through the Kappei epilogue. No message text is retained. [centered-display.json](centered-display.json)
 
 ## Reproduce and verify
 
@@ -58,7 +58,7 @@ Run the following commands from the repository root using the project's pinned L
 
 ```sh
 mkdir -p formal/.lake/q134
-(cd formal && lake build Clannad.Generated.Program && lake env lean --run ExportModel.lean > .lake/q134/model.stream)
+(cd formal && lake build Clannad.Generated.Program Clannad.Presentation Clannad.Replay && lake env lean --run ExportModel.lean > .lake/q134/model.stream)
 python3 tools/symbolic_reachability.py formal/.lake/q134/model.stream formal/results/steam-6751983/reachability.json
 ```
 
