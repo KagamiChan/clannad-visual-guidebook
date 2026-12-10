@@ -40,7 +40,7 @@ To check model compilation reproducibility against an extracted Steam build `675
 lake exe compile-source <extracted-script-directory> --check
 ```
 
-GitHub Actions runs both the web checks and the Lean verification suite on pull requests and pushes to `master` (`.github/workflows/check.yml`).
+On pull requests and pushes to `master`, `.github/workflows/check.yml` runs the web checks. `.github/workflows/verify-lean.yml` runs for changes under `formal/` or `data/sections/`, to `data/menus.json`, or to the Lean workflow itself. It also supports manual runs.
 
 ## Symbolic reachability & local explorer
 

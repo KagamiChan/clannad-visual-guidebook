@@ -24,7 +24,7 @@ This document defines the active conventions and architectural priorities for th
 
 ## Verification Gates
 
-Run the relevant checks from `.github/workflows/check.yml` before opening or merging a PR:
+Run the relevant checks from `.github/workflows/check.yml` and `.github/workflows/verify-lean.yml` before opening or merging a PR:
 
 - **Web & data** (repo root):
   `pnpm check`, `pnpm build`, `pnpm check:http`, `pnpm check:browser`, `pnpm check:save`, `pnpm check:save:browser`, `pnpm check:chart`

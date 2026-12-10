@@ -678,16 +678,19 @@ private def formations : List (Nat × Nat × Nat × Int × Int × Int) :=
 
 /-- The extra observation sites index the finished production replays for VM
 formation assertions. Only the declarations are supplied to discovery. -/
-def guideRegressionCorpus (sections : Array Guide.Section) (table : Guide.Menus) : IO Corpus :=
+def guideRegressionCorpus (sections : Array Guide.Section) (table : Guide.Menus)
+    (corpus : Option System.FilePath := none) : IO Corpus := do
+  let c ← IO.ofExcept (catalog program sections table)
+  let idx := watchLight program (tags program sections c)
+  let mut sites := idx.sites
+  for (sc,line,_) in formations do
+    sites := sites.insertIfNew (← IO.ofExcept (atLine program sc line)) #[]
+  let read := Corpus.read program (idx.withSites sites)
+  if let some file := corpus then return ← read file
   IO.FS.withTempDir fun dir => do
     let file := dir / "guide-corpus.json"
     discard <| verifyBook sections table {saveCorpus := some file}
-    let c ← IO.ofExcept (catalog program sections table)
-    let idx := watchLight program (tags program sections c)
-    let mut sites := idx.sites
-    for (sc,line,_) in formations do
-      sites := sites.insertIfNew (← IO.ofExcept (atLine program sc line)) #[]
-    Corpus.read program (idx.withSites sites) file
+    read file
 
 private def basketballFormationTest (p : Program) (db : Corpus) : IO Unit := do
   let area ← IO.ofExcept (atLine p 6428 769)

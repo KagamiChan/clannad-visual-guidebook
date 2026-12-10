@@ -13,45 +13,6 @@ permissions:
   contents: read
 
 jobs:
-  verify-lean:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: formal
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: formal
-          auto-config: false
-          use-github-cache: false
-      - name: Restore Lean build
-        id: lean-cache
-        uses: actions/cache/restore@v6.1.0
-        with:
-          path: formal/.lake/build
-          key: lean-build-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml') }}-${{ hashFiles('formal/**/*.lean') }}
-          restore-keys: |
-            lean-build-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.toml') }}-
-      - run: lake build
-      - name: Save Lean build
-        if: steps.lean-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6.1.0
-        with:
-          path: formal/.lake/build
-          key: ${{ steps.lean-cache.outputs.cache-primary-key }}
-      - run: lake env lean Axioms.lean
-      - run: lake exe test-engine
-      - run: lake exe clannad-verify --test
-      - id: strict
-        run: lake exe clannad-verify --strict-gaps --json verification.json
-      - uses: actions/upload-artifact@v7.0.2
-        if: ${{ !cancelled() && (steps.strict.outcome == 'success' || steps.strict.outcome == 'failure') }}
-        with:
-          name: lean-guide-verification
-          path: formal/verification.json
-          if-no-files-found: error
-
   check:
     runs-on: ubuntu-latest
     steps:
