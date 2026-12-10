@@ -1,5 +1,7 @@
-import Clannad.Generated.Reachability
+import Clannad.Generated.Unlock
+import Clannad.Generated.EndingSegments
 import Clannad.Verify.Menus
+import Clannad.Verify.EntrySearch
 
 namespace Clannad.Verify
 open Generated Solver Lean
@@ -16,21 +18,30 @@ private def exploreStats (label : String) (before after : Corpus) : IO Unit := d
   IO.println s!"{label}: {after.traces.size - before.traces.size} new traces, {fresh.size} new covered features."
   (← IO.getStdout).flush
 
-/-- Start with the checked action data already distributed with the reachability
-certificate. Every prefix is replayed and indexed against this book's mappings. -/
-def seedCorpus (p : Program) (idx : Tags) : IO Corpus := do
-  let mut jobs := #[]
-  for (endpoint,chunks) in Positive.seedBlocks.reverse do
-    let trace := jobs.size
-    jobs := jobs.push (← IO.asTask do
-      let result ← IO.lazyPure fun _ => Id.run do
-        let moves := chunks.foldl (fun acc chunk => chunk.foldl (fun ms block =>
-          block.actions.foldl (fun xs a => push xs a) ms) acc) []
-        let path := continueFork p ⟨endpoint,moves⟩
-        return ({} : Corpus).indexTrace p idx (.ofPath path) (some path.state) trace
-      IO.ofExcept result)
-  let mut db : Corpus := {}
-  for job in jobs do db := db.mergeTrace (← IO.wait job >>= IO.ofExcept)
+private def segmentMoves (moves : Moves) (seg : Segment.Certified program) : Moves :=
+  seg.parts.foldl (fun ms part => match part with
+    | .enter i => push ms (.enter i)
+    | .scene _ steps => steps.foldl (fun acc step => match step with
+      | .act a => push acc a
+      | .narration n => push acc .advance n) ms) moves
+
+private def segmentTapes : Array Trace :=
+  let unlock := Generated.Unlock.segments.foldl segmentMoves []
+  let paths := unlock :: (EndingSegments.epilogue :: EndingSegments.endings).map (segmentMoves [])
+  paths.toArray.map fun ms => Trace.mk .steamDefault ms.reverse.toArray
+
+/-- Replay the certified segments from the fresh title, including the composed
+unlock run. Open every legal title entry for subsequent input exploration. -/
+def initialCorpus (idx : Tags) : IO Corpus := do
+  let mut db ← Corpus.indexTapes program idx segmentTapes 0
+  let mut opened : Std.HashSet Nat := {}
+  let titles := db.titles
+  for title in titles do
+    for i in [:program.entries.size] do
+      if opened.contains i then continue
+      if let some start := title.step program (.enter i) then
+        opened := opened.insert i
+        db ← IO.ofExcept (db.add program idx (continueFork program start))
   return db
 
 /-- Prefix state for trying another external input while keeping the decisions
@@ -108,13 +119,16 @@ def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRun)
   return (⟨current.toPath,played,memory,previous⟩,seen,choices)
 
 /-- The source save ends with a consecutive block of school-to-title copies. -/
-private def savedValues (p : Program) (endPos : Cursor) (regs : Store) : Store := Id.run do
-  let mut values := []
+private def saveSlots (p : Program) (endPos : Cursor) : List (Slot × Slot) := Id.run do
+  let mut pairs := []
   for offset in [:endPos.pc+1] do
     let some (.set dst (.read src)) := (p.fetch {endPos with pc := endPos.pc-offset}).map Instr.op | break
     unless dst.bank == .g && src.bank == .f do break
-    values := (dst,regs.read dst) :: values
-  return values
+    pairs := (src,dst) :: pairs
+  return pairs
+
+private def savedValues (p : Program) (endPos : Cursor) (regs : Store) : Store :=
+  (saveSlots p endPos).map fun (_,dst) => (dst,regs.read dst)
 
 /-- Preserve the reachable prefix and saved menu history at each entry. Blank
 title replays are additional candidates. Deduplicate only identical histories and inputs. -/
@@ -295,6 +309,57 @@ private def fromTitle (p : Program) (title : Path) (mem : Choices) (donor : Inpu
   let start ← title.step p (.enter i)
   return {donor with start := ⟨start,{},recordChoice p mem title.state (.enter i),{}⟩}
 
+/-- Reuse external inputs from a run visiting a mapped site. A different
+reachable title can change the guards along the run or enable a repeat award. -/
+def transferPlans (p : Program) (g : Graph) (db : Corpus)
+    (plans : List (List Observation)) (accept : Path → Nat → Bool) : Option Path := Id.run do
+  let mut donors := #[]
+  let mut known : Std.HashSet (Nat × List (Cursor × Array Action)) := {}
+  let mut cache : Std.HashMap Nat (Array InputRun) := {}
+  for site in (plans.flatten.map (·.cursor)).eraseDups do
+    let mut traces : Std.HashSet Nat := {}
+    for point in db.pool[site]?.getD #[] do
+      if traces.contains point.hit.trace then continue
+      traces := traces.insert point.hit.trace
+      let runs := match cache[point.hit.trace]? with
+        | some runs => runs
+        | none => (inputRuns p {} #[db.traces[point.hit.trace]!]).runs
+      cache := cache.insert point.hit.trace runs
+      let mut best := none
+      let mut offset := 0
+      for run in runs do
+        let n := run.start.path.moves.foldl (fun k x => k+x.2) 0
+        if offset < n && n ≤ point.hit.start then
+          best := some run
+          offset := n
+      let some run := best | continue
+      let (.enter j,_) :: _ := run.start.path.moves | continue
+      let key := (j,run.tape.toList)
+      if known.contains key then continue
+      known := known.insert key
+      donors := donors.push run
+  for donor in donors do
+    for title in db.titles do
+      let some initial := fromTitle p title {} donor | continue
+      for plan in plans do
+        let mut run := initial
+        let mut cut := none
+        let mut complete := true
+        for goal in plan do
+          let (stop,_,_) := scanInputs p g {} run {} false false (some goal)
+          let a := goal.action.getD .advance
+          unless goal.matches stop.path.state a do
+            complete := false
+            break
+          let some path := stop.path.step p a | complete := false; break
+          if cut.isNone then cut := some (stop.path.moves.foldl (fun k x => k+x.2) 0)
+          let played := if a matches .choose _ | .answer _ then
+            stop.played.insert goal.cursor ((stop.played[goal.cursor]?.getD #[]).push a)
+            else stop.played
+          run := {run with start := {stop with path,played}}
+        if complete && cut.any (accept run.start.path) then return some run.start.path
+  return none
+
 private def titleBefore (p : Program) (run : InputRun) : Option Path := do
   let (.enter _,1) :: moves := run.start.path.moves | none
   return ⟨← replay p {names := run.start.path.state.names} (expand moves),moves⟩
@@ -303,6 +368,113 @@ private def readsOnlyTitle : Expr → Bool
   | .lit _ => true
   | .read r => r.bank == .g
   | .bin _ a b => readsOnlyTitle a && readsOnlyTitle b
+
+/-- Follow legal instructions until an interrupt or natural title return. -/
+private def firstTitle (p : Program) (start : Path) : Option Path := Id.run do
+  let mut path := start
+  for _ in [:30000] do
+    let some pos := path.state.cursor | return some path
+    if let some title := path.step p .interrupt then return some title
+    let count := p.narrationRoom pos
+    if count > 0 then path := path.afterNarrations pos count
+    else
+      let some ins := p.fetch pos | return none
+      let action := match ins.op with
+        | .menu .. => .choose 0
+        | .dialog .. => .answer true
+        | _ => .advance
+      let some next := path.step p action | return none
+      path := next
+  return none
+
+/-- Only persistent writes can change the inventory returned by a legal
+interrupt. Inspect the new run's suffix; its title prefix was already replayed. -/
+private def returnedTitles (p : Program) (start stop : Path) : Array Path := Id.run do
+  let some suffix := (Trace.ofPath stop).afterPrefix start | return #[]
+  let mut path := start
+  let mut dirty := false
+  let mut titles := #[]
+  for (a,count) in suffix do
+    let mut left := count
+    while left > 0 do
+      let some pos := path.state.cursor | break
+      if dirty then
+        if let some t := path.step p .interrupt then
+          titles := titles.push t
+          dirty := false
+      let n := if a == .advance then min left (p.narrationRoom pos) else 0
+      if n > 0 then
+        path := path.afterNarrations pos n
+        left := left-n
+      else
+        let some next := path.step p a | return titles
+        if let some (.set r _) := (p.fetch pos).map Instr.op then
+          if r.bank == .g && path.state.regs.read r != next.state.regs.read r then dirty := true
+        path := next
+        left := left-1
+  if path.state.cursor.isNone then titles := titles.push path
+  return titles
+
+/-- Replay observed inputs from alternate title inventories. Prefer inventories
+satisfying rare promotion conjuncts while retaining the requested predicate. -/
+def guardedEntry (p : Program) (graph : Graph) (db : Corpus) (entry : Nat)
+    (goal : Expr × Bool) : Option Path := Id.run do
+  unless readsOnlyTitle goal.1 do return none
+  let eligible := fun (t : Path) => (goal.1.eval t.state.regs != 0) == goal.2
+  let opens := fun (t : Path) => (t.step p (.enter entry)).isSome
+  if db.titles.any (fun t => eligible t && opens t) then return none
+  let some rule := p.promotions.find? fun rule =>
+    (p.entries[entry]!).guard.eval (Store.write [] p.mode rule.mode) != 0 | return none
+  let terms := conjuncts rule.guard
+  let score := fun (t : Path) => terms.map (fun e => e.eval t.state.regs != 0)
+  let mut todo := #[]
+  for title in db.titles do
+    if eligible title && !todo.any (fun t => score t == score title) then todo := todo.push title
+  let profiles := (inputRuns p {} segmentTapes).runs
+  let weight := terms.map fun term =>
+    (db.titles.size + 1) / (1 + (todo.filter (fun t => term.eval t.state.regs != 0)).size)
+  let rank := fun (t : Path) => ((score t).zip weight).foldl (fun n (ok,w) => if ok then n+w else n) 0
+  let mut seen : Std.HashSet (List Bool) := {}
+  for k in [:256] do
+    if todo.isEmpty then break
+    if k > 0 then todo := todo.qsort fun a b => rank a > rank b
+    let title := todo[0]!
+    todo := todo.extract 1 todo.size
+    seen := seen.insert (score title)
+    for donor in profiles do
+      let some run := fromTitle p title {} donor | continue
+      let (stop,_,_) := scanInputs p graph {} run {} false
+      for next in returnedTitles p run.start.path stop.path do
+        unless eligible next do continue
+        if opens next then return some next
+        unless seen.contains (score next) || todo.any (fun t => score t == score next) do
+          todo := todo.push next
+  return none
+
+/-- Try the consumer's tests on the school locals immediately before archiving
+them. The original consumer still checks the save, load and full history. -/
+def savedEntry (p : Program) (graph : Graph) (cg : CallGraph) (db : Corpus)
+    (entry : Nat) (goal : Observation) : Option Path := Id.run do
+  let conditions := goal.branch.toList ++ goal.scope.toList
+  let slots := (conditions.flatMap (fun (e,_) => readSlots e)).eraseDups
+  if slots.isEmpty then return none
+  let some start := p.entries[entry]? | return none
+  unless graph.nodes.any (fun n => n.pos.scene == start.scene && schoolTransfer p n.pos false) do return none
+  let titles := db.titles.filter fun t => (t.step p (.enter entry)).isSome
+  for node in graph.nodes do
+    unless schoolTransfer p node.pos true do continue
+    let pairs := saveSlots p node.pos
+    unless slots.all (fun k => (pairs.lookup k).isSome) do continue
+    let ready := fun (t : Path) =>
+      let locals := pairs.map fun (src,dst) => (src,t.state.regs.read dst)
+      conditions.all fun (e,b) => (e.eval locals != 0) == b
+    if titles.any ready then continue
+    let save := {goal with cursor := node.pos, action := some .advance}
+    let accept := fun (path : Path) (_ : Nat) =>
+      (firstTitle p path).any fun t => ready t && (t.step p (.enter entry)).isSome
+    let some path := searchEntry p graph cg [save] titles #[] {} false accept 5000000 | continue
+    return firstTitle p path
+  return none
 
 private def titlePredicates (g : Graph) : Array Expr := Id.run do
   let mut predicates := #[]
@@ -528,7 +700,7 @@ private def forkMenus (p : Program) (idx : Tags) (initial : Corpus) : IO Corpus 
   exploreStats "Fork menus" initial db
   return db
 
-/-- All book-level input discovery starts from the distributed reachable seeds. -/
+/-- Explore input variations on the legally replayed starting corpus. -/
 def inputCorpus (p : Program) (index : Tags) (graph : Graph) (initial : Corpus) : IO Corpus := do
   let profiles := inputRuns p index initial.traces
   let explored ← expandInputs p index graph initial profiles

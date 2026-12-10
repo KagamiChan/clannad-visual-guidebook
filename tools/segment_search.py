@@ -257,8 +257,7 @@ def generate(path, target):
         lines += [f"private def {name}Input : Store := {lean_store(m, required)}",
                   f"private def {name}Parts : List (Part program) := [" + ",\n  ".join(parts) + "]",
                   f"private def {name}Exit : Snapshot := ⟨{{regs := {regs}}},[{writes}]⟩",
-                  f"def {name} : Certified program := ⟨{name}Input,{name}Exit,fun _ a =>",
-                  f"  checked (parts := {name}Parts) a (by decide +kernel)⟩"]
+                  f"def {name} : Certified program := .ofParts {name}Input {name}Exit ({name}Parts) (by decide +kernel)"]
         segments.append(name)
         print(name, len(required), len(simulated.parts), flush=True)
     lines += [f"def inputs : Store := {lean_store(m, fresh.items())}",

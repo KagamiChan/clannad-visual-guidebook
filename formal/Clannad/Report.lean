@@ -1,4 +1,3 @@
-import Clannad.SeedTraces
 import Clannad.Verify.Worklist
 
 namespace Clannad.Verify
@@ -188,32 +187,42 @@ def verifyBook (book : Array Guide.Section) (table : Guide.Menus) (opts : Verify
     let (proved,indexed) ← replayProofsDetailed p tasks db
     check ⟨db,proved,indexedDiags indexed,0⟩
   | none =>
-    let seeded ← seedCorpus p idx
+    let initial ← initialCorpus idx
     let global := opts.only.isNone && opts.sectionId.isNone
-    -- Physical menus can require inputs across several chapters.
-    let exploreInputs := global || (opts.sectionId.isNone && opts.only == some .menus)
-    let explored ← if exploreInputs then inputCorpus p idx graph seeded else pure seeded
+    -- A scoped declaration can depend on external decisions in other chapters.
+    -- Expand those inputs when the certified segments leave its evidence open.
+    let exploreInputs ← if global || (opts.sectionId.isNone && opts.only == some .menus) then pure true else do
+      let (proofs,counts) ← replayProofsDetailed p tasks initial
+      let initialReport ← check ⟨initial,proofs,indexedDiags counts,0⟩
+      pure (initialReport.results.any (·.status == "EVIDENCE_GAP"))
+    let explored ← if exploreInputs then inputCorpus p idx graph initial else pure initial
     let (db,cache) ← expand explored {}
     let beforeDiscover := db.traces.size
     let (initialProofs,initialIndexed) ← replayProofsDetailed p tasks db
     let d ← discover p graph tasks idx db initialProofs (c := c) (book := book)
-    let (db,_cache) ← if d.db.traces.size == beforeDiscover then pure (d.db,cache) else expand d.db cache
-    -- Bundled checked replays are evidence-only seeds for the unscoped full-book
-    -- run. Append them after ordinary discovery so the proven live corpus is
-    -- unchanged. Scoped runs pass an empty batch, and `mergeTrace` on an empty
-    -- batch is a no-op.
-    let supplement := if global then supplementalTraces else #[]
-    let part ← Corpus.indexTapes p idx supplement db.traces.size
-    let db := db.mergeTrace part
+    let (db,cache) ← if d.db.traces.size == beforeDiscover then pure (d.db,cache) else expand d.db cache
     -- Reuse the pre-discover replay when the corpus did not grow. After growth,
     -- re-run the same replay pass on the final snapshot: both the report and a
     -- later `--corpus` replay then pick their Hit from the same final indexes.
     let (proved,indexed) ← if db.traces.size == beforeDiscover then pure (initialProofs,initialIndexed)
       else replayProofsDetailed p tasks db
-    let report ← check {d with db,proved,diags := indexedDiags indexed d.diags}
+    let mut report ← check {d with db,proved,diags := indexedDiags indexed d.diags}
+    let mut final := db
+    let mut cache := cache
+    let cg := Thunk.mk fun _ => callGraph p graph
+    for pass in [EntryPass.title,.checkpoint,.inventory,.transfer] do
+      let missing := Std.HashSet.ofList ((report.results.filter (·.status == "EVIDENCE_GAP")).toList.map fun f => (f.kind,f.id))
+      if missing.isEmpty then break
+      IO.println s!"Entry exploration: {missing.size} open rows, {final.traces.size} checked replays."
+      (← IO.getStdout).flush
+      let refined ← discoverEntries p graph cg.get tasks idx final missing pass
+      if refined.traces.size == final.traces.size then continue
+      (final,cache) ← expand refined cache
+      let (proofs,counts) ← replayProofsDetailed p tasks final
+      report ← check {d with db := final, proved := proofs, diags := indexedDiags counts d.diags}
     if let some file := opts.saveCorpus then
       if let some dir := file.parent then IO.FS.createDirAll dir
-      writeTapes db.traces file
+      writeTapes final.traces file
     return report
 
 def writeReport (file : System.FilePath) (r : Report) : IO Unit := do

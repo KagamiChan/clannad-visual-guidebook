@@ -1,3 +1,4 @@
+import Clannad.Verify.EntrySearch
 import Clannad.Verify.Explore
 import Clannad.Verify.Graph
 import Clannad.Verify.History
@@ -380,6 +381,44 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
   return d
 
 
+inductive EntryPass where
+  | title | checkpoint | inventory | transfer
+  deriving BEq
+
+/-- Search only open report rows. A proposed path must pass the original
+checker before its continuation enters the shared corpus. -/
+def discoverEntries (p : Program) (graph : Graph) (cg : CallGraph) (tasks : Array Task)
+    (idx : Tags) (db : Corpus) (missing : Std.HashSet (String × String)) (pass : EntryPass) :
+    IO Corpus := do
+  let mut result := db
+  for task in tasks do
+    if !missing.contains task.reportKey || task.covered result then continue
+    let plans := task.plans.mergeSort (fun x y => x.length ≥ y.length)
+    if pass == .inventory then
+      for goal in plans.flatten.eraseDups do
+        let some point := result.pool[goal.cursor]?.bind (·[0]?) | continue
+        let some entry := point.path.moves.findSome? (fun (a,_) => match a with
+          | .enter j => some j | _ => none) | continue
+        if let some title := savedEntry p graph cg result entry goal then
+          result ← IO.ofExcept (result.add p idx title)
+        for predicate in goal.branch.toList ++ goal.scope.toList do
+          if let some title := guardedEntry p graph result entry predicate then
+            result ← IO.ofExcept (result.add p idx title)
+    let accept := fun (path : Path) (cut : Nat) =>
+      let actions := expand path.moves
+      task.accepts ⟨path.state.names,actions.take cut,actions.drop cut,path.state⟩
+    let found := if pass == .transfer then transferPlans p graph result plans accept else Id.run do
+      let points := if pass == .title then #[] else result.newPoints.map (·.2.path)
+      let sites := if pass == .inventory then {} else task.historySites
+      let budget := if pass == .inventory then 5000000 else 250000
+      for plan in plans do
+        if let some path := searchEntry p graph cg plan result.titles points sites
+            (task.key.1 == "includesSkipped") accept budget then return some path
+      return none
+    if let some path := found then
+      result ← IO.ofExcept (result.add p idx (continueFork p path))
+  return result
+
 def query (ids : List String) (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections table)
   let some src := ids.head? | throw (IO.userError "missing starting card")
@@ -389,7 +428,7 @@ def query (ids : List String) (sections : Array Guide.Section) (table : Guide.Me
   let idx := base.withSites <| base.sites.map fun _ xs => xs.map fun t =>
     if t.card.id == src && !t.destinations.contains dst then {t with destinations := t.destinations.push dst}
     else t
-  let corpus ← seedCorpus program idx
+  let corpus ← initialCorpus idx
   let key := ("query",String.intercalate " → " ids)
   let sites := (ids.flatMap fun id => (sitesFor c id).toList.flatMap fun s =>
     ((s.prior.getD #[] ++ s.excludedChoices.flatten).map (·.cursor)).toList)
@@ -414,11 +453,12 @@ def query (ids : List String) (sections : Array Guide.Section) (table : Guide.Me
   if let some steps := existing expanded then return ← showResult steps
   let finalSearch ← discover program graph #[task] idx expanded
   if let some hit := finalSearch.proved[key]? then return ← showResult hit.stop
-  let limited := match finalSearch.diags[key]? with
-    | some diag => diag.hitExpandedLimit || diag.hitPoppedLimit || diag.titleFrontierLimited
-    | none => false
-  if limited then throw (IO.userError "no checked witness within the search budget")
-  throw (IO.userError "exhausted the prepared search without a checked witness")
+  let cg := callGraph program graph
+  let mut db := finalSearch.db
+  for pass in [EntryPass.title,.checkpoint,.inventory,.transfer] do
+    db ← discoverEntries program graph cg #[task] idx db (.ofList [key]) pass
+    if let some steps := existing db then return ← showResult steps
+  throw (IO.userError "no checked witness within the search budget")
 
 /-- A mixed round can spend its shared budget on checkpoint roots before any
 title. Such a title must stay eligible: in every plan the title root must be

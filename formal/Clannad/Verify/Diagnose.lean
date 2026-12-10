@@ -172,10 +172,10 @@ def diagnose (kind id : String) (opts : VerifyOptions)
   let graph := idx.graph p
   let db ← match opts.corpus with
     | some file => Corpus.read p idx file
-    | none => seedCorpus p idx
+    | none => initialCorpus idx
   let source := match opts.corpus with
     | some file => file.toString
-    | none => "fresh seed corpus"
+    | none => "certified segment corpus"
   IO.println s!"Diagnose {kind} {id} on {db.traces.size} traces ({source})."
   let (proved,indexed) ← replayProofsDetailed p tasks db
   let rows ← locateRows p graph c book table menus claims idx db proved kind

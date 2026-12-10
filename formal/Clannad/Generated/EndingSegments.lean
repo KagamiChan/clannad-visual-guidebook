@@ -158,8 +158,7 @@ private def ending0Parts : List (Part program) := [.enter 0,
   .scene view6900 (batch! "n32 a1 n32 n2 a3"),
   .scene view426 (batch! "a8 n1 a3 n5 a2 n6 a1 n11 a1 n13 a2 n1 a1 n2 a2 n3 c0 a1 n6 a2 n3 a1 n3 a5 n4 a3")]
 private def ending0Exit : Snapshot := ⟨{cursor := some ⟨444,0⟩, stack := [], syscomEnabled := true, regs := [(⟨.f,1112⟩,1),(⟨.f,1111⟩,6),(⟨.f,1110⟩,26),(⟨.f,1109⟩,4),(⟨.f,1119⟩,6),(⟨.f,841⟩,1),(⟨.f,844⟩,1),(⟨.f,838⟩,1),(⟨.f,17⟩,1),(⟨.f,135⟩,1),(⟨.f,815⟩,1),(⟨.f,634⟩,1),(⟨.f,633⟩,1),(⟨.f,811⟩,1),(⟨.f,810⟩,1),(⟨.f,632⟩,1),(⟨.f,500⟩,1),(⟨.f,303⟩,1),(⟨.f,631⟩,1),(⟨.f,129⟩,1),(⟨.f,809⟩,1),(⟨.f,807⟩,1),(⟨.f,808⟩,1),(⟨.f,800⟩,1),(⟨.f,804⟩,1),(⟨.f,301⟩,1),(⟨.f,630⟩,1),(⟨.f,0⟩,1),(⟨.f,400⟩,1),(⟨.f,416⟩,1),(⟨.g,20⟩,1),(⟨.f,300⟩,1),(⟨.f,803⟩,1),(⟨.g,123⟩,1),(⟨.g,101⟩,1)]},[⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def ending0 : Certified program := ⟨[(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)],ending0Exit,fun _ a =>
-  checked (parts := ending0Parts) a (by decide +kernel)⟩
+def ending0 : Certified program := .ofParts [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)] ending0Exit (ending0Parts) (by decide +kernel)
 private def view3421 : SceneView program := SceneView.ofFind 3421 scene3421 rfl
 private def view7600 : SceneView program := SceneView.ofFind 7600 scene7600 rfl
 private def ending1Parts : List (Part program) := [.enter 0,
@@ -281,8 +280,7 @@ private def ending1Parts : List (Part program) := [.enter 0,
   .scene view425 (batch! "a8 n1 a1 n4 a2 n5 a2 n16 a2 n24 a3 n1 a1 n18 a2 n3 a1"),
   .scene view7600 (batch! "a2 n32 n32 n32 n32 n6 a9 n32 n32 n32 n20 a8 n11 a1 n15 a1 n1 a1 n17 a1 n32 n32 n32 n32 n1 a1 n2 a2 n21 a2 n14 a1 n1 a2 n32 n32 n32 n32 n7 c0 a1 n6 a4")]
 private def ending1Exit : Snapshot := ⟨{cursor := some ⟨444,0⟩, stack := [], syscomEnabled := true, regs := [(⟨.f,314⟩,1),(⟨.f,1111⟩,5),(⟨.f,1110⟩,2),(⟨.f,1109⟩,5),(⟨.f,320⟩,4),(⟨.f,1119⟩,5),(⟨.f,17⟩,1),(⟨.f,135⟩,1),(⟨.g,1601⟩,1),(⟨.f,805⟩,1),(⟨.f,815⟩,1),(⟨.f,634⟩,1),(⟨.f,633⟩,1),(⟨.f,811⟩,1),(⟨.f,810⟩,1),(⟨.f,632⟩,1),(⟨.f,500⟩,1),(⟨.f,303⟩,1),(⟨.f,631⟩,1),(⟨.f,129⟩,1),(⟨.f,809⟩,1),(⟨.f,807⟩,1),(⟨.f,808⟩,1),(⟨.f,800⟩,1),(⟨.f,804⟩,1),(⟨.f,301⟩,1),(⟨.f,630⟩,1),(⟨.f,0⟩,1),(⟨.f,400⟩,1),(⟨.f,416⟩,1),(⟨.g,20⟩,1),(⟨.f,300⟩,1),(⟨.f,803⟩,1),(⟨.g,123⟩,1),(⟨.g,101⟩,1)]},[⟨.g,1601⟩,⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def ending1 : Certified program := ⟨[(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)],ending1Exit,fun _ a =>
-  checked (parts := ending1Parts) a (by decide +kernel)⟩
+def ending1 : Certified program := .ofParts [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)] ending1Exit (ending1Parts) (by decide +kernel)
 private def view3423 : SceneView program := SceneView.ofFind 3423 scene3423 rfl
 private def view3424 : SceneView program := SceneView.ofFind 3424 scene3424 rfl
 private def view3425 : SceneView program := SceneView.ofFind 3425 scene3425 rfl
@@ -404,8 +402,7 @@ private def ending8Parts : List (Part program) := [.enter 0,
   .scene view3425 (batch! "a8 n1 a1 n22 a1 n1 a1 n3 a1 n32 n32 n16 a1 n3 a1 n29 a1 n1 a1 n9 c1 a1 n1 a2 n22 a1 n32 n32 n32 n32 n19 a1 n32 n2 a1 n4 a1 n14 a1 n5 a1 n9 a1 n3 a1 n4 a1 n2 a1 n5 a1 n12 a1 n4 a1 n2 a1 n13 a1 n2 a1 n2 a1 n7 a1 n8 a1 n1 a1 n6 c0 a1 n2 a1 n2 a1 n1 a2 n7 a1 n2 a1 n2 a1 n2 a1 n3 a1 n6 a1 n14 a1 n5 a1 n6 a1 n6 a1 n13 a1 n2 a1 n1 a2 n32 n2 a1 n17 a2"),
   .scene view3426 (batch! "a8 n19 a1 n2 a1 n9 a1 n1 a1 n6 a1 n5 a1 n7 a1 n2 a1 n7 a1 n9 a1 n4 a1 n5 a1 n7 a2 n32 n32 n32 n32 n13 a2 n31 a1 n3 a1 n1 a1 n27 a1 n9 a1 n30 n15 a2 n32 n32 n17 c1 a1 n32 n32 n14 a2")]
 private def ending8Exit : Snapshot := ⟨{cursor := some ⟨444,0⟩, stack := [], syscomEnabled := true, regs := [(⟨.f,307⟩,1),(⟨.f,1089⟩,1),(⟨.f,1112⟩,1),(⟨.f,1111⟩,6),(⟨.f,1110⟩,26),(⟨.f,1109⟩,4),(⟨.f,1119⟩,5),(⟨.f,17⟩,1),(⟨.f,306⟩,1),(⟨.f,815⟩,1),(⟨.f,305⟩,1),(⟨.f,634⟩,1),(⟨.f,633⟩,1),(⟨.f,811⟩,1),(⟨.f,810⟩,1),(⟨.f,632⟩,1),(⟨.f,500⟩,1),(⟨.f,303⟩,1),(⟨.f,631⟩,1),(⟨.f,129⟩,1),(⟨.f,809⟩,1),(⟨.f,807⟩,1),(⟨.f,808⟩,1),(⟨.f,800⟩,1),(⟨.f,804⟩,1),(⟨.f,301⟩,1),(⟨.f,630⟩,1),(⟨.f,0⟩,1),(⟨.f,400⟩,1),(⟨.f,416⟩,1),(⟨.g,20⟩,1),(⟨.f,300⟩,1),(⟨.f,803⟩,1),(⟨.g,123⟩,1),(⟨.g,101⟩,1)]},[⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def ending8 : Certified program := ⟨[(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)],ending8Exit,fun _ a =>
-  checked (parts := ending8Parts) a (by decide +kernel)⟩
+def ending8 : Certified program := .ofParts [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)] ending8Exit (ending8Parts) (by decide +kernel)
 private def ending9Parts : List (Part program) := [.enter 0,
   .scene view414 (batch! "a2"),
   .scene view6900 (batch! "a1 n3 a1 n1 a1 n7 a1 n11 a6"),
@@ -522,8 +519,7 @@ private def ending9Parts : List (Part program) := [.enter 0,
   .scene view424 (batch! "a2"),
   .scene view3425 (batch! "a8 n1 a1 n22 a1 n1 a1 n3 a1 n32 n32 n16 a1 n3 a1 n29 a1 n1 a1 n9 c0 a2 n3 a2 n1 a1 n32 n32 n12 a4")]
 private def ending9Exit : Snapshot := ⟨{cursor := some ⟨444,0⟩, stack := [], syscomEnabled := true, regs := [(⟨.f,314⟩,1),(⟨.f,307⟩,1),(⟨.f,1112⟩,1),(⟨.f,1111⟩,5),(⟨.f,1110⟩,25),(⟨.f,1109⟩,4),(⟨.f,1119⟩,5),(⟨.f,17⟩,1),(⟨.f,306⟩,1),(⟨.f,815⟩,1),(⟨.f,305⟩,1),(⟨.f,634⟩,1),(⟨.f,633⟩,1),(⟨.f,811⟩,1),(⟨.f,810⟩,1),(⟨.f,632⟩,1),(⟨.f,500⟩,1),(⟨.f,303⟩,1),(⟨.f,631⟩,1),(⟨.f,129⟩,1),(⟨.f,809⟩,1),(⟨.f,807⟩,1),(⟨.f,808⟩,1),(⟨.f,800⟩,1),(⟨.f,804⟩,1),(⟨.f,301⟩,1),(⟨.f,630⟩,1),(⟨.f,0⟩,1),(⟨.f,400⟩,1),(⟨.f,416⟩,1),(⟨.g,20⟩,1),(⟨.f,300⟩,1),(⟨.f,803⟩,1),(⟨.g,123⟩,1),(⟨.g,101⟩,1)]},[⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def ending9 : Certified program := ⟨[(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)],ending9Exit,fun _ a =>
-  checked (parts := ending9Parts) a (by decide +kernel)⟩
+def ending9 : Certified program := .ofParts [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)] ending9Exit (ending9Parts) (by decide +kernel)
 private def ending16Parts : List (Part program) := [.enter 0,
   .scene view414 (batch! "a2"),
   .scene view6900 (batch! "a1 n3 a1 n1 a1 n7 a1 n11 a6"),
@@ -643,8 +639,7 @@ private def ending16Parts : List (Part program) := [.enter 0,
   .scene view425 (batch! "a8 n1 a1 n4 a2 n5 a2 n16 a2 n24 a3 n1 a1 n18 a2 n3 a1"),
   .scene view7600 (batch! "a2 n32 n32 n32 n32 n6 a9 n32 n32 n32 n20 a8 n11 a1 n15 a1 n1 a1 n17 a1 n32 n32 n32 n32 n1 a1 n2 a2 n21 a2 n14 a1 n1 a2 n32 n32 n32 n32 n7 c1 a2 n8 a2 n7 a2 n32 n32 n1 a2 n1 a1 n32 n12 a2 n32 n32 n32 n32 n21 a2 n28 a1 n1 a1 n32 n32 n7 a1 n1 a1 n1 a1 n32 n32 n32 n11 a1 n1 a1 n16 a1 n14 a1 n30 a1 n4 a2 n1 a1 n3 a1 n32 n22 a1 n1 a1 n32 n23 a1 n1 a1 n4 a2 n3 a1 n6 a1 n32 n32 a1 n1 a1 n32 n32 n31 a2 n32 n2 a2 n7 a1 n1 a1 n32 n32 n32 n26 a2 n6 a1 n32 n1 a1 n32 n32 n31 a1 n32 n13 a1 n32 a1 n6 a1 n2 a1 n32 n9 a1 n3 a1 n32 n32 n32 n32 n32 n9 a1 n3 a2 n18 a1 n16 a2 n3 a1 n4 a2")]
 private def ending16Exit : Snapshot := ⟨{cursor := some ⟨444,0⟩, stack := [], syscomEnabled := true, regs := [(⟨.f,321⟩,1),(⟨.f,1089⟩,1),(⟨.f,1111⟩,5),(⟨.f,1110⟩,2),(⟨.f,1109⟩,5),(⟨.f,320⟩,4),(⟨.f,1119⟩,5),(⟨.f,17⟩,1),(⟨.f,135⟩,1),(⟨.g,1601⟩,1),(⟨.f,805⟩,1),(⟨.f,815⟩,1),(⟨.f,634⟩,1),(⟨.f,633⟩,1),(⟨.f,811⟩,1),(⟨.f,810⟩,1),(⟨.f,632⟩,1),(⟨.f,500⟩,1),(⟨.f,303⟩,1),(⟨.f,631⟩,1),(⟨.f,129⟩,1),(⟨.f,809⟩,1),(⟨.f,807⟩,1),(⟨.f,808⟩,1),(⟨.f,800⟩,1),(⟨.f,804⟩,1),(⟨.f,301⟩,1),(⟨.f,630⟩,1),(⟨.f,0⟩,1),(⟨.f,400⟩,1),(⟨.f,416⟩,1),(⟨.g,20⟩,1),(⟨.f,300⟩,1),(⟨.f,803⟩,1),(⟨.g,123⟩,1),(⟨.g,101⟩,1)]},[⟨.g,1601⟩,⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def ending16 : Certified program := ⟨[(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)],ending16Exit,fun _ a =>
-  checked (parts := ending16Parts) a (by decide +kernel)⟩
+def ending16 : Certified program := .ofParts [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)] ending16Exit (ending16Parts) (by decide +kernel)
 private def view5421 : SceneView program := SceneView.ofFind 5421 scene5421 rfl
 private def view5422 : SceneView program := SceneView.ofFind 5422 scene5422 rfl
 private def view5423 : SceneView program := SceneView.ofFind 5423 scene5423 rfl
@@ -771,8 +766,7 @@ private def ending2Parts : List (Part program) := [.enter 0,
   .scene view5428 (batch! "a7 n5 a1 n32 n32 a2 n32 n26 a1 n16 a2 n18 a2 n9 a2 n32 n3 a3 n28 a2 n3 a2"),
   .scene view5430 (batch! "a2 n32 n32 n32 n24 a1 n32 n32 n32 n32 n32 n32 n32 n32 n4 a1 n32 a1 n32 n32 n20 a1 n1 a1 n23 a2 n32 n32 n32 n32 n3 a1 n32 n9 a2 n32 n32 n32 n4 a3 n32 n32 a1 n11 c0 a1 n13 a2 n1 a2 n5 a3 n4 a1 n12 a2 n32 n1 a2 n4 a1 n13 a2 n2 a1 n8 a3 n5 a1 n8 a2 n32 n32 n8 a1 n3 a1 n1 a1 n19 a3 n32 n26 a1 n32 n21 a2 n8 a2 n4 a1 n1 a2 n2 a1 n4 a2")]
 private def ending2Exit : Snapshot := ⟨{cursor := some ⟨444,0⟩, stack := [], syscomEnabled := true, regs := [(⟨.f,512⟩,1),(⟨.f,511⟩,1),(⟨.f,1111⟩,1),(⟨.f,1110⟩,28),(⟨.f,1109⟩,4),(⟨.f,1119⟩,5),(⟨.f,17⟩,1),(⟨.f,135⟩,1),(⟨.f,815⟩,1),(⟨.f,506⟩,1),(⟨.f,504⟩,1),(⟨.f,634⟩,1),(⟨.f,635⟩,1),(⟨.f,633⟩,1),(⟨.f,811⟩,1),(⟨.f,810⟩,1),(⟨.f,632⟩,1),(⟨.f,502⟩,1),(⟨.f,501⟩,1),(⟨.f,500⟩,1),(⟨.f,303⟩,1),(⟨.f,631⟩,1),(⟨.f,129⟩,1),(⟨.f,809⟩,1),(⟨.f,807⟩,1),(⟨.f,808⟩,1),(⟨.f,800⟩,1),(⟨.f,804⟩,1),(⟨.f,301⟩,1),(⟨.f,630⟩,1),(⟨.f,0⟩,1),(⟨.f,400⟩,1),(⟨.f,416⟩,1),(⟨.g,20⟩,1),(⟨.f,300⟩,1),(⟨.f,803⟩,1),(⟨.g,123⟩,1),(⟨.g,101⟩,1)]},[⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def ending2 : Certified program := ⟨[(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)],ending2Exit,fun _ a =>
-  checked (parts := ending2Parts) a (by decide +kernel)⟩
+def ending2 : Certified program := .ofParts [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)] ending2Exit (ending2Parts) (by decide +kernel)
 private def ending4Parts : List (Part program) := [.enter 0,
   .scene view414 (batch! "a2"),
   .scene view6900 (batch! "a1 n3 a1 n1 a1 n7 a1 n11 a6"),
@@ -891,8 +885,7 @@ private def ending4Parts : List (Part program) := [.enter 0,
   .scene view5428 (batch! "a7 n5 a1 n32 n32 a2 n32 n26 a1 n16 a2 n18 a2 n9 a2 n32 n3 a3 n28 a2 n3 a2"),
   .scene view5430 (batch! "a2 n32 n32 n32 n24 a1 n32 n32 n32 n32 n32 n32 n32 n32 n4 a1 n32 a1 n32 n32 n20 a1 n1 a1 n23 a2 n32 n32 n32 n32 n3 a1 n32 n9 a2 n32 n32 n32 n4 a3 n32 n32 a1 n11 c1 a2 n32 n1 a2 n6 a3 n4 a1 n12 a1 n1 a1 n31 n1 a1 n32 n9 a1 n20 a2 n6 a2 n8 a1 n2 a2 n5 a1 n9 a1 n4 a1 n28 n32 n8 a1 n3 a1 n1 a1 n19 a1 n5 c0 a1 n1 a2 n27 a3 n32 n26 a1 n32 n21 a2 n8 a2 n4 a1 n9 a1 n32 n32 n32 n12 c0 a1 n29 a2")]
 private def ending4Exit : Snapshot := ⟨{cursor := some ⟨444,0⟩, stack := [], syscomEnabled := true, regs := [(⟨.f,513⟩,1),(⟨.f,1111⟩,1),(⟨.f,1110⟩,28),(⟨.f,1109⟩,4),(⟨.f,1119⟩,5),(⟨.f,17⟩,1),(⟨.f,135⟩,1),(⟨.f,815⟩,1),(⟨.f,506⟩,1),(⟨.f,504⟩,1),(⟨.f,634⟩,1),(⟨.f,635⟩,1),(⟨.f,633⟩,1),(⟨.f,811⟩,1),(⟨.f,810⟩,1),(⟨.f,632⟩,1),(⟨.f,502⟩,1),(⟨.f,501⟩,1),(⟨.f,500⟩,1),(⟨.f,303⟩,1),(⟨.f,631⟩,1),(⟨.f,129⟩,1),(⟨.f,809⟩,1),(⟨.f,807⟩,1),(⟨.f,808⟩,1),(⟨.f,800⟩,1),(⟨.f,804⟩,1),(⟨.f,301⟩,1),(⟨.f,630⟩,1),(⟨.f,0⟩,1),(⟨.f,400⟩,1),(⟨.f,416⟩,1),(⟨.g,20⟩,1),(⟨.f,300⟩,1),(⟨.f,803⟩,1),(⟨.g,123⟩,1),(⟨.g,101⟩,1)]},[⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def ending4 : Certified program := ⟨[(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)],ending4Exit,fun _ a =>
-  checked (parts := ending4Parts) a (by decide +kernel)⟩
+def ending4 : Certified program := .ofParts [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0)] ending4Exit (ending4Parts) (by decide +kernel)
 def displayParts : List (Part program) := [.enter 0,
   .scene view414 (batch! "a2"),
   .scene view6900 (batch! "a1 n3 a1 n1 a1 n7 a1 n11 a6"),
@@ -1025,7 +1018,6 @@ def epilogueParts : List (Part program) := [.scene view7600 (batch! "a3"),
   .scene view9079 (batch! "a8"),
   .scene view7600 (batch! "a4")]
 def epilogueExit : Snapshot := ⟨{cursor := none, stack := [], syscomEnabled := true, regs := [(⟨.g,1007⟩,1),(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,123⟩,3),(⟨.g,114⟩,1),(⟨.g,0⟩,1),(⟨.g,111⟩,1),(⟨.g,12⟩,1),(⟨.g,41⟩,1),(⟨.g,1601⟩,1),(⟨.g,20⟩,1),(⟨.g,101⟩,1)]},[⟨.g,1007⟩,⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,114⟩,⟨.g,0⟩,⟨.g,111⟩,⟨.g,12⟩,⟨.g,41⟩,⟨.g,1601⟩,⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def epilogue : Certified program := ⟨[(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0),(⟨.g,12⟩,0),(⟨.g,111⟩,0),(⟨.g,0⟩,0),(⟨.g,114⟩,0),(⟨.g,1007⟩,0),(⟨.g,1⟩,0),(⟨.g,2⟩,0),(⟨.g,3⟩,0),(⟨.g,4⟩,0),(⟨.g,5⟩,0),(⟨.g,6⟩,0),(⟨.g,9⟩,0),(⟨.g,13⟩,0),(⟨.g,15⟩,0),(⟨.g,30⟩,0),(⟨.g,31⟩,0),(⟨.g,45⟩,0)],epilogueExit,fun _ a =>
-  checked (parts := displayParts ++ epilogueParts) a (by decide +kernel)⟩
+def epilogue : Certified program := .ofParts [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0),(⟨.g,12⟩,0),(⟨.g,111⟩,0),(⟨.g,0⟩,0),(⟨.g,114⟩,0),(⟨.g,1007⟩,0),(⟨.g,1⟩,0),(⟨.g,2⟩,0),(⟨.g,3⟩,0),(⟨.g,4⟩,0),(⟨.g,5⟩,0),(⟨.g,6⟩,0),(⟨.g,9⟩,0),(⟨.g,13⟩,0),(⟨.g,15⟩,0),(⟨.g,30⟩,0),(⟨.g,31⟩,0),(⟨.g,45⟩,0)] epilogueExit (displayParts ++ epilogueParts) (by decide +kernel)
 def endings : List (Certified program) := [ending0,ending1,ending8,ending9,ending16,ending2,ending4]
 end Clannad.Generated.EndingSegments

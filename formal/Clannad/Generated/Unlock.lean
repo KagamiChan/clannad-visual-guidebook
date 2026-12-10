@@ -236,8 +236,7 @@ private def g1Parts : List (Part program) := [.enter 0,
   .scene view9999 (batch! "a15"),
   .scene view6514 (batch! "a28")]
 private def g1Exit : Snapshot := ⟨{regs := [(⟨.g,1007⟩,1),(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,60⟩,1),(⟨.g,59⟩,1),(⟨.g,57⟩,1),(⟨.g,56⟩,1),(⟨.g,51⟩,1),(⟨.g,123⟩,2),(⟨.g,103⟩,1),(⟨.g,1⟩,1),(⟨.g,41⟩,1),(⟨.g,40⟩,1),(⟨.g,20⟩,1),(⟨.g,101⟩,1)]},[⟨.g,1007⟩,⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,63⟩,⟨.g,50⟩,⟨.g,62⟩,⟨.g,61⟩,⟨.g,60⟩,⟨.g,58⟩,⟨.g,59⟩,⟨.g,57⟩,⟨.g,56⟩,⟨.g,55⟩,⟨.g,54⟩,⟨.g,53⟩,⟨.g,52⟩,⟨.g,51⟩,⟨.g,103⟩,⟨.g,1⟩,⟨.g,41⟩,⟨.g,40⟩,⟨.g,20⟩,⟨.g,123⟩,⟨.g,101⟩]⟩
-def g1 : Certified program := ⟨g1Input,g1Exit,fun _ a =>
-  checked (parts := g1Parts) a (by decide +kernel)⟩
+def g1 : Certified program := .ofParts g1Input g1Exit (g1Parts) (by decide +kernel)
 private def view1418 : SceneView program := SceneView.ofFind 1418 scene1418 rfl
 private def view1421 : SceneView program := SceneView.ofFind 1421 scene1421 rfl
 private def view1001 : SceneView program := SceneView.ofFind 1001 scene1001 rfl
@@ -462,8 +461,7 @@ private def g2Parts : List (Part program) := [.enter 0,
   .scene view9999 (batch! "a15"),
   .scene view1518 (batch! "a4")]
 private def g2Exit : Snapshot := ⟨{regs := [(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,41⟩,1),(⟨.g,123⟩,3),(⟨.g,104⟩,1),(⟨.g,2⟩,1),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,41⟩,⟨.g,123⟩,⟨.g,104⟩,⟨.g,2⟩,⟨.g,21⟩]⟩
-def g2 : Certified program := ⟨g2Input,g2Exit,fun _ a =>
-  checked (parts := g2Parts) a (by decide +kernel)⟩
+def g2 : Certified program := .ofParts g2Input g2Exit (g2Parts) (by decide +kernel)
 private def view2416 : SceneView program := SceneView.ofFind 2416 scene2416 rfl
 private def view9071 : SceneView program := SceneView.ofFind 9071 scene9071 rfl
 private def view2417 : SceneView program := SceneView.ofFind 2417 scene2417 rfl
@@ -1117,8 +1115,7 @@ private def g3Parts : List (Part program) := [.enter 0,
   .scene view9079 (batch! "a8"),
   .scene view2514 (batch! "a4")]
 private def g3Exit : Snapshot := ⟨{regs := [(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,123⟩,5),(⟨.g,114⟩,1),(⟨.g,0⟩,1),(⟨.g,107⟩,1),(⟨.g,3⟩,1),(⟨.g,41⟩,1),(⟨.g,1010⟩,40),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,114⟩,⟨.g,0⟩,⟨.g,123⟩,⟨.g,107⟩,⟨.g,3⟩,⟨.g,41⟩,⟨.g,23⟩,⟨.g,1010⟩]⟩
-def g3 : Certified program := ⟨g3Input,g3Exit,fun _ a =>
-  checked (parts := g3Parts) a (by decide +kernel)⟩
+def g3 : Certified program := .ofParts g3Input g3Exit (g3Parts) (by decide +kernel)
 private def view3423 : SceneView program := SceneView.ofFind 3423 scene3423 rfl
 private def view3424 : SceneView program := SceneView.ofFind 3424 scene3424 rfl
 private def view3425 : SceneView program := SceneView.ofFind 3425 scene3425 rfl
@@ -1349,8 +1346,7 @@ private def g4Parts : List (Part program) := [.enter 0,
   .scene view9079 (batch! "a6"),
   .scene view3514 (batch! "a4")]
 private def g4Exit : Snapshot := ⟨{regs := [(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,0⟩,2),(⟨.g,123⟩,6),(⟨.g,106⟩,1),(⟨.g,4⟩,1),(⟨.g,41⟩,1),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,0⟩,⟨.g,123⟩,⟨.g,106⟩,⟨.g,4⟩,⟨.g,41⟩]⟩
-def g4 : Certified program := ⟨g4Input,g4Exit,fun _ a =>
-  checked (parts := g4Parts) a (by decide +kernel)⟩
+def g4 : Certified program := .ofParts g4Input g4Exit (g4Parts) (by decide +kernel)
 private def view4417 : SceneView program := SceneView.ofFind 4417 scene4417 rfl
 private def view4418 : SceneView program := SceneView.ofFind 4418 scene4418 rfl
 private def view4419 : SceneView program := SceneView.ofFind 4419 scene4419 rfl
@@ -1599,8 +1595,7 @@ private def g5Parts : List (Part program) := [.enter 0,
   .scene view9079 (batch! "a6"),
   .scene view4800 (batch! "a4")]
 private def g5Exit : Snapshot := ⟨{regs := [(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,0⟩,3),(⟨.g,123⟩,7),(⟨.g,105⟩,1),(⟨.g,5⟩,1),(⟨.g,41⟩,1),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,0⟩,⟨.g,123⟩,⟨.g,105⟩,⟨.g,5⟩,⟨.g,41⟩]⟩
-def g5 : Certified program := ⟨g5Input,g5Exit,fun _ a =>
-  checked (parts := g5Parts) a (by decide +kernel)⟩
+def g5 : Certified program := .ofParts g5Input g5Exit (g5Parts) (by decide +kernel)
 private def view5421 : SceneView program := SceneView.ofFind 5421 scene5421 rfl
 private def view5422 : SceneView program := SceneView.ofFind 5422 scene5422 rfl
 private def view5423 : SceneView program := SceneView.ofFind 5423 scene5423 rfl
@@ -1732,8 +1727,7 @@ private def g6Parts : List (Part program) := [.enter 0,
   .scene view9999 (batch! "a15"),
   .scene view5430 (batch! "a2 n32 n10 a1 n15 a1 n32 n32 n14 a1 n1 a10")]
 private def g6Exit : Snapshot := ⟨{regs := [(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,123⟩,8),(⟨.g,108⟩,1),(⟨.g,6⟩,1),(⟨.g,41⟩,1),(⟨.g,0⟩,4),(⟨.g,30⟩,1),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,123⟩,⟨.g,108⟩,⟨.g,6⟩,⟨.g,41⟩,⟨.g,0⟩,⟨.g,30⟩]⟩
-def g6 : Certified program := ⟨g6Input,g6Exit,fun _ a =>
-  checked (parts := g6Parts) a (by decide +kernel)⟩
+def g6 : Certified program := .ofParts g6Input g6Exit (g6Parts) (by decide +kernel)
 private def view7400 : SceneView program := SceneView.ofFind 7400 scene7400 rfl
 private def g9Input : Store := [(⟨.g,101⟩,1),(⟨.g,123⟩,8),(⟨.g,20⟩,1),(⟨.g,9⟩,0),(⟨.g,110⟩,0),(⟨.g,0⟩,4),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,12⟩,0),(⟨.g,13⟩,0),(⟨.g,15⟩,0),(⟨.g,30⟩,1),(⟨.g,31⟩,0),(⟨.g,45⟩,0)]
 private def g9Parts : List (Part program) := [.enter 0,
@@ -1848,8 +1842,7 @@ private def g9Parts : List (Part program) := [.enter 0,
   .scene view9079 (batch! "a6"),
   .scene view7400 (batch! "a4")]
 private def g9Exit : Snapshot := ⟨{regs := [(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,0⟩,5),(⟨.g,123⟩,9),(⟨.g,110⟩,1),(⟨.g,9⟩,1),(⟨.g,41⟩,1),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,30⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,0⟩,⟨.g,123⟩,⟨.g,110⟩,⟨.g,9⟩,⟨.g,41⟩]⟩
-def g9 : Certified program := ⟨g9Input,g9Exit,fun _ a =>
-  checked (parts := g9Parts) a (by decide +kernel)⟩
+def g9 : Certified program := .ofParts g9Input g9Exit (g9Parts) (by decide +kernel)
 private def view3421 : SceneView program := SceneView.ofFind 3421 scene3421 rfl
 private def view7600 : SceneView program := SceneView.ofFind 7600 scene7600 rfl
 private def view425 : SceneView program := SceneView.ofFind 425 scene425 rfl
@@ -1981,8 +1974,7 @@ private def g12Parts : List (Part program) := [.enter 0,
   .scene view9079 (batch! "a6"),
   .scene view7600 (batch! "a4")]
 private def g12Exit : Snapshot := ⟨{regs := [(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,0⟩,6),(⟨.g,123⟩,10),(⟨.g,111⟩,1),(⟨.g,12⟩,1),(⟨.g,41⟩,1),(⟨.g,1601⟩,1),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,9⟩,1),(⟨.g,30⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,0⟩,⟨.g,123⟩,⟨.g,111⟩,⟨.g,12⟩,⟨.g,41⟩,⟨.g,1601⟩]⟩
-def g12 : Certified program := ⟨g12Input,g12Exit,fun _ a =>
-  checked (parts := g12Parts) a (by decide +kernel)⟩
+def g12 : Certified program := .ofParts g12Input g12Exit (g12Parts) (by decide +kernel)
 private def g13Input : Store := [(⟨.g,101⟩,1),(⟨.g,123⟩,10),(⟨.g,20⟩,1),(⟨.g,109⟩,0),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,9⟩,1),(⟨.g,12⟩,1),(⟨.g,15⟩,0),(⟨.g,30⟩,1),(⟨.g,31⟩,0),(⟨.g,45⟩,0)]
 private def g13Parts : List (Part program) := [.enter 0,
   .scene view414 (batch! "a2"),
@@ -2066,8 +2058,7 @@ private def g13Parts : List (Part program) := [.enter 0,
   .scene view7500 (batch! "a3 n32 n26 a2 n32 n32 n31 a1 n32 n32 n4 a2 n32 n18 a2 n32 n7 a3 n4 a1 n32 n30 a3 n22 a1 n30 a2 n32 n32 n32 n10 a3 n32 n27 a2 n32 n32 n32 n32 n11 a3 n32 n20 a1 n11 a1 n2 a1 n14 a1 n32 n17 a2 n32 n12 a1 n1 a1 n19 a2 n32 n19 a2 n13 a1 n14 a1 n4 a1 n32 n13 a1 n32 n16 a1 n16 a1 n32 n7 a2 n2 a2 n32 n28 a2 n32 n20 a1 n6 a1 n3 a1 n16 a12"),
   .scene view9999 (batch! "a25")]
 private def g13Exit : Snapshot := ⟨{regs := [(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,41⟩,1),(⟨.g,123⟩,11),(⟨.g,109⟩,1),(⟨.g,13⟩,1),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,9⟩,1),(⟨.g,12⟩,1),(⟨.g,30⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,41⟩,⟨.g,123⟩,⟨.g,109⟩,⟨.g,13⟩]⟩
-def g13 : Certified program := ⟨g13Input,g13Exit,fun _ a =>
-  checked (parts := g13Parts) a (by decide +kernel)⟩
+def g13 : Certified program := .ofParts g13Input g13Exit (g13Parts) (by decide +kernel)
 private def view6445 : SceneView program := SceneView.ofFind 6445 scene6445 rfl
 private def view7300 : SceneView program := SceneView.ofFind 7300 scene7300 rfl
 private def g15Input : Store := [(⟨.g,101⟩,1),(⟨.g,123⟩,11),(⟨.g,20⟩,1),(⟨.g,2⟩,1),(⟨.g,32⟩,0),(⟨.g,0⟩,6),(⟨.g,15⟩,0),(⟨.g,112⟩,0),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,9⟩,1),(⟨.g,12⟩,1),(⟨.g,13⟩,1),(⟨.g,30⟩,1),(⟨.g,31⟩,0),(⟨.g,45⟩,0)]
@@ -2227,8 +2218,7 @@ private def g15Parts : List (Part program) := [.enter 0,
   .scene view9079 (batch! "a6"),
   .scene view7300 (batch! "a4")]
 private def g15Exit : Snapshot := ⟨{regs := [(⟨.g,1006⟩,2),(⟨.g,1005⟩,1),(⟨.g,1004⟩,1),(⟨.g,0⟩,6),(⟨.g,123⟩,12),(⟨.g,112⟩,1),(⟨.g,15⟩,1),(⟨.g,41⟩,1),(⟨.g,32⟩,1),(⟨.g,101⟩,1),(⟨.g,20⟩,1),(⟨.g,2⟩,1),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,9⟩,1),(⟨.g,12⟩,1),(⟨.g,13⟩,1),(⟨.g,30⟩,1)]},[⟨.g,1006⟩,⟨.g,1005⟩,⟨.g,1004⟩,⟨.g,123⟩,⟨.g,112⟩,⟨.g,15⟩,⟨.g,41⟩,⟨.g,0⟩,⟨.g,32⟩]⟩
-def g15 : Certified program := ⟨g15Input,g15Exit,fun _ a =>
-  checked (parts := g15Parts) a (by decide +kernel)⟩
+def g15 : Certified program := .ofParts g15Input g15Exit (g15Parts) (by decide +kernel)
 private def g31Input : Store := [(⟨.g,101⟩,1),(⟨.g,123⟩,12),(⟨.g,20⟩,1),(⟨.g,23⟩,0),(⟨.g,45⟩,0),(⟨.g,1010⟩,40),(⟨.g,22⟩,0),(⟨.g,15⟩,1),(⟨.g,13⟩,1),(⟨.g,31⟩,0),(⟨.g,0⟩,6),(⟨.g,114⟩,1),(⟨.g,1007⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,9⟩,1),(⟨.g,12⟩,1),(⟨.g,30⟩,1)]
 private def g31Parts : List (Part program) := [.enter 0,
   .scene view414 (batch! "a2"),
@@ -2844,8 +2834,7 @@ private def g31Parts : List (Part program) := [.enter 0,
   .scene view9079 (batch! "a6"),
   .scene view2511 (batch! "a1 i")]
 private def g31Exit : Snapshot := ⟨{regs := [(⟨.g,1007⟩,2),(⟨.g,0⟩,7),(⟨.g,31⟩,1),(⟨.g,101⟩,1),(⟨.g,123⟩,12),(⟨.g,20⟩,1),(⟨.g,1010⟩,40),(⟨.g,15⟩,1),(⟨.g,13⟩,1),(⟨.g,114⟩,1),(⟨.g,1⟩,1),(⟨.g,2⟩,1),(⟨.g,3⟩,1),(⟨.g,4⟩,1),(⟨.g,5⟩,1),(⟨.g,6⟩,1),(⟨.g,9⟩,1),(⟨.g,12⟩,1),(⟨.g,30⟩,1)]},[⟨.g,1007⟩,⟨.g,0⟩,⟨.g,31⟩,⟨.g,23⟩]⟩
-def g31 : Certified program := ⟨g31Input,g31Exit,fun _ a =>
-  checked (parts := g31Parts) a (by decide +kernel)⟩
+def g31 : Certified program := .ofParts g31Input g31Exit (g31Parts) (by decide +kernel)
 def inputs : Store := [(⟨.g,101⟩,0),(⟨.g,123⟩,0),(⟨.g,20⟩,0),(⟨.g,2⟩,0),(⟨.g,32⟩,0),(⟨.g,40⟩,0),(⟨.g,103⟩,0),(⟨.g,1007⟩,0),(⟨.g,3⟩,0),(⟨.g,4⟩,0),(⟨.g,5⟩,0),(⟨.g,6⟩,0),(⟨.g,9⟩,0),(⟨.g,12⟩,0),(⟨.g,13⟩,0),(⟨.g,15⟩,0),(⟨.g,30⟩,0),(⟨.g,31⟩,0),(⟨.g,45⟩,0),(⟨.g,104⟩,0),(⟨.g,23⟩,0),(⟨.g,1010⟩,0),(⟨.g,22⟩,0),(⟨.g,107⟩,0),(⟨.g,0⟩,0),(⟨.g,114⟩,0),(⟨.g,106⟩,0),(⟨.g,105⟩,0),(⟨.g,108⟩,0),(⟨.g,110⟩,0),(⟨.g,111⟩,0),(⟨.g,109⟩,0),(⟨.g,112⟩,0)]
 def segments : List (Certified program) := [g1,g2,g3,g4,g5,g6,g9,g12,g13,g15,g31]
 end Clannad.Generated.Unlock
