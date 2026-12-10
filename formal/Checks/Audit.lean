@@ -4,7 +4,7 @@ namespace Clannad.Verify
 open Generated Solver Lean
 
 private def exampleJoin : HiddenJoin :=
-  ⟨(424,249),(424,989),[(2421,1120),(423,306),(424,209)]⟩
+  ⟨(424,249),(424,989)⟩
 
 /-- A local comparison with only one arm compares that arm with itself. -/
 private def localAgreementTest : IO Unit := do
@@ -575,6 +575,33 @@ private def reportRoundTripTest (sections : Array Guide.Section) (table : Guide.
         live.results.any (fun g => g.kind == f.kind && g.id == f.id && g.status == "PASS")) do
       throw (IO.userError "an empty explicit corpus inherited live evidence")
 
+private def scopedHistoryTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
+  let report ← verifyBook sections table {sectionId := some "gunfight", only := some .history}
+  unless report.results.any (·.kind == "choiceRef") && report.results.all (·.status == "PASS") do
+    throw (IO.userError "scoped gunfight history did not prove every declared claim")
+
+/-- Declare a new direct edge in its own two-card section. Reversing the edge
+must lose its witness even though both source mappings remain reachable. -/
+private def addedClaimTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
+  let card := fun id line =>
+    ({id, kind := "option", jumps := #[], routeBadges := #[],
+      scriptPoints := some #[{scene := "seen0414.ss",line}]} : Guide.Node)
+  let sectionId := "maintenance"
+  let src := card "maintenance-start" 28
+  let dst := card "maintenance-next" 697
+  let opts : VerifyOptions := {sectionId := some sectionId, only := some .graph}
+  for reverse in [false,true] do
+    let edge : Guide.Edge := {
+      id := "new-edge", fromId := if reverse then dst.id else src.id
+      to := if reverse then src.id else dst.id}
+    let ch : Guide.Section := {sectionId, route := "", subgraphs := #[], nodes := #[src,dst], edges := #[edge]}
+    let report ← verifyBook (sections.push ch) table opts
+    let some row := report.results.find? (fun f => f.kind == "edge" && f.id == "maintenance/new-edge")
+      | throw (IO.userError "newly declared edge missing from the production report")
+    unless (if reverse then ["ERROR","EVIDENCE_GAP"].contains row.status else
+        row.status == "PASS" && row.steps.any (· > 0)) do
+      throw (IO.userError s!"new edge reverse={reverse}: {row.status} {row.message}")
+
 def auditTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   localAgreementTest
   hiddenArmsTest
@@ -589,6 +616,8 @@ def auditTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit 
   persistentOrderTest
   savedExclusionTest
   completedAwardTest
+  scopedHistoryTest sections table
+  addedClaimTest sections table
   reportRoundTripTest sections table
   IO.println "Checked the audit negatives for local agreement, hidden arms, menu evidence, menu outcomes, report replay and explicit corpus scope."
 

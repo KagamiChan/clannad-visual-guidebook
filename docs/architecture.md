@@ -34,12 +34,13 @@ Independent of guidebook presentation layout:
 - `Syntax.lean`, `Semantics.lean`: VM registers (`F`/`G`/`A`/`address`), instructions, `transition`, `titleUpdate`, and `Reachable`.
 - `ReadFlow.lean`, `ArmExclusion.lean`, `ChoiceEffect.lean`: Interprocedural register-exposure analysis, arm exclusion, and counterfactual fork soundness.
 - `EndingFlow.lean`, `EndingInvariant.lean`, `EndingCard.lean`, `Presentation.lean`, `Endings.lean`, `AfterStory.lean`: Ending classification, presentation coverage, and After Story safety/unlock theorems.
-- `Generated/Program.lean`, `Generated/Reachability/`: Compiled 212-scene program and static reachability shards (target for replacement by seed-free compositional proofs).
+- `Generated/Program.lean` contains the compiled 212-scene program. `Segment.lean` checks scene-local execution. `Unlock.lean` composes the unlock segments from the fresh title, and `Generated/EndingSegments.lean` supplies checked ending paths.
 
 ### 3. Guidebook Verification Engine (`formal/Clannad/Verify/`, `Report.lean`)
 Checks guidebook declarations in `data/` against the Lean VM:
 - `Guide.lean`, `GuideLoader.lean`, `CardReplay.lean`, `SavedChoice.lean`, `GuideHistory.lean`, `Persistent.lean`, `Hidden.lean`: Guide catalog, card/history/persistent/hidden-menu checkers.
-- `Verify/{Corpus,Explore,Worklist,Graph,History,Menus,Persistent,SeedSearch,Diagnose,Task}.lean`: Corpus indexing, witness search, domain finding generation, and `clannad-verify diagnose`.
+- `Verify/{Corpus,Explore,Worklist,Graph,History,Menus,Persistent,EntrySearch,Diagnose,Task}.lean`: Corpus indexing, witness search, domain finding generation, and `clannad-verify diagnose`.
+- `initialCorpus` in `Verify/Explore.lean` replays certified segments. `EntrySearch` searches reachable entries for outstanding declarations. `GuardHistory` in `TrackedHistory.lean` retains the choice observed at a guard across a shared continuation.
 - `Axioms.lean`: Audits all exported theorems against the strict three-axiom allowlist (`propext`, `Classical.choice`, `Quot.sound`).
 - `TestEngine.lean`, `VerifyMain.lean`, `Checks/`: Unit and negative-regression test suites.
 

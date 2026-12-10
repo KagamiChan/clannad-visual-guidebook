@@ -1,4 +1,3 @@
-import Checks.SchoolRoutes
 import Clannad.Verify.Explore
 import Clannad.Verify.Worklist
 
@@ -104,20 +103,9 @@ private def slicedHistoryTest : IO Unit := do
 
 /-- Both calls of seen1004 return through the same instruction. Replay their
 scoped exits in the ordinary chapter graph, then exchange the successors. -/
-private def fukoMasterExitsTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
+private def fukoMasterExitsTest (sections : Array Guide.Section) (table : Guide.Menus) (db : Corpus) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections table)
   let ch := c.chapters["public/apr-24"]!
-  let idx := tags program #[ch] c
-  let graph := idx.graph program
-  let some start := ({} : Path).step program (.enter 0) | throw (IO.userError "missing title entry")
-  let common := [(1417,75),(1418,288)]
-  let callers := [common ++ [(415,1500),(6421,104),(6423,1073),(6423,1113)],
-    common ++ [(7500,626),(421,59),(1002,7),(422,914),(423,756),(424,1422)]]
-  let mut db : Corpus := {}
-  for choices in callers do
-    let tape ← IO.ofExcept (routeTape program (choices.map fun (sc,line) => (sc,line,[.choose 1])))
-    let (stop,_,_) := scanInputs program graph idx {start := {path := start},tape} {} false
-    db ← IO.ofExcept (db.add program idx stop.path)
   let arms := [("apr24_0740","apr24_0750","apr24_0820"),
     ("apr24_0810","apr24_0820","apr24_0750")]
   for (arm,dst,wrong) in arms do
@@ -132,8 +120,8 @@ private def fukoMasterExitsTest (sections : Array Guide.Section) (table : Guide.
         r.id == arm ++ " → " ++ dst && r.status == "ERROR") do
       throw (IO.userError s!"miswired Fuko Master exit {arm} → {wrong} passed")
 
-def worklistHistoryTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
-  fukoMasterExitsTest sections table
+def worklistHistoryTest (sections : Array Guide.Section) (table : Guide.Menus) (db : Corpus) : IO Unit := do
+  fukoMasterExitsTest sections table db
   slicedHistoryTest
   savedProfileTest
   bridgeRunTest

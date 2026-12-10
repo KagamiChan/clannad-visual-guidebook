@@ -1,6 +1,5 @@
 import Checks.Guide
 import Checks.Persistent
-import Checks.SeedSearch
 import Checks.WorklistHistory
 import Checks.Criteria
 import Checks.Audit
@@ -18,20 +17,20 @@ set_option compiler.extract_closed false in
 def main (args : List String) : IO Unit :=
   match args with
   | ["--test"] => withGuide fun sections table => do
-    worklistHistoryTest sections table
     criteriaTests sections table
     auditTests sections table
     conditionRetirementTest
     diagnosticsTest
-    basketballTest sections table
     historyTest sections table
-    referenceTests sections table
-    endingCardTests sections table
-    kappeiSkippedTest sections table
-    testHidden sections table
-    let entered ← unlockAfterStory program
-    savedSchoolTest sections table entered
-    successorTest sections table entered
+    let db ← guideRegressionCorpus sections table
+    worklistHistoryTest sections table db
+    basketballTest sections table db
+    referenceTests sections table db
+    endingCardTests sections table db
+    kappeiSkippedTest sections table db
+    testHidden sections table db
+    savedSchoolTest sections table db
+    successorTest sections table db
   | ["diff",left,right] => diffReports left right
   | ["diagnose",kind,id] => withGuide fun sections table => diagnose kind id {} sections table
   | ["diagnose",kind,id,"--corpus",file] => withGuide fun sections table =>

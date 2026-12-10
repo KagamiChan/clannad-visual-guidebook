@@ -23,7 +23,6 @@ run_cmd do
     ``Clannad.Verify.checkRun_sound,
     ``Clannad.Verify.carryCheck_sound,
     ``Clannad.Verify.TrackedHistory.run_sound,
-    ``Clannad.Verify.TrackedHistory.observe_sound,
     ``Clannad.Verify.guardFrame_sound,
     ``Clannad.Verify.GuardHistory.run_sound,
     ``Clannad.Verify.checkChoiceGuardHistory_sound,

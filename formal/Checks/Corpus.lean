@@ -1,5 +1,5 @@
 import Clannad.Report
-import Clannad.Verify.SeedSearch
+import Clannad.Verify
 
 namespace Clannad.Checks
 open Verify Lean
@@ -119,16 +119,21 @@ def checkTitleFrontier : IO Unit := do
   let found ← discover p (Solver.buildGraph p #[atMenu]) #[task] {} {newPoints := points}
   unless found.proved.contains key do throw (IO.userError "discarded a distinct title history")
 
+private def prologueChoice (p : Program) (c : Catalog) : IO Trace := do
+  let some #[goal] := c.goals["apr14_0030"]? | throw (IO.userError "missing prologue option mapping")
+  let (_,path) ← IO.ofExcept (search p [goal])
+  return Trace.ofPath path
+
 def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (table : Guide.Menus) : IO Unit :=
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
     let oldTape : Trace := ⟨.steamDefault, #[(.enter 0,1)]⟩
-    let tape : Trace := ⟨.steamDefault, #[(.enter 0,1),(.advance,308),(.choose 0,1)]⟩
+    let c ← IO.ofExcept (catalog p book table)
+    let tape ← prologueChoice p c
     let invalid := {tape with names := .custom p.nameProfiles.size}
     if (({} : Corpus).indexTrace p {} invalid).isOk then
       throw (IO.userError "an out-of-range name profile supplied physical menu coverage")
     IO.FS.writeFile file (toJson #[oldTape]).compress
-    let c ← IO.ofExcept (catalog p book table)
     let ch := c.chapters["public/apr-14"]!
     let src := "apr14_0020"
     let dst := "apr14_0030"
@@ -188,7 +193,7 @@ def checkGraphDuplicateEdgeId (p : Program) (book : Array Guide.Section)
       e.fromId == "apr14_0010" && e.to == "apr14_0020"
     | throw (IO.userError "duplicate-edge fixture lost the forward edge")
   let reverse : Guide.Edge := {forward with fromId := forward.to, to := forward.fromId}
-  let tape : Trace := ⟨.steamDefault, #[(.enter 0,1),(.advance,308),(.choose 0,1)]⟩
+  let tape ← prologueChoice p (← IO.ofExcept (catalog p book table))
   let run := fun (modified : Guide.Section) => do
     let modifiedBook := book.map fun ch =>
       if ch.sectionId == "public/apr-14" then modified else ch
@@ -309,3 +314,41 @@ def checkBatchThreeCorrectness : IO Unit := do
   IO.println "Checked Batch 3 gates, jump ids, unique writer identity and CLI path guards."
 
 end Clannad.Checks
+
+namespace Clannad.Verify
+open Solver
+
+def returnToTitle (p : Program) (initial : Path) : R Path := do
+  let mut path := initial
+  let mut steps := 0
+  while path.state.cursor.isSome do
+    let some c := path.state.cursor | break
+    let some ins := p.fetch c | throw "unexpected EOF before title"
+    -- An enabled system menu returns at the first legal interrupt. Without it,
+    -- one jump still crosses the whole narration leaf and is charged its steps.
+    let (next,cost) ← match ins.op with
+      | .nar _ =>
+        if path.state.syscomEnabled then
+          let some next := path.step p .interrupt | throw "invalid return to title"
+          pure (next,1)
+        else
+          let room := p.narrationRoom c
+          if room > 0 then pure (path.afterNarrations c room,room) else
+            let some next := path.step p .advance | throw "invalid return to title"
+            pure (next,1)
+      | .menu .. =>
+        let some next := path.step p (if path.state.syscomEnabled then .interrupt else .choose 0)
+          | throw "invalid return to title"
+        pure (next,1)
+      | .dialog _ =>
+        let some next := path.step p (.answer true) | throw "invalid return to title"
+        pure (next,1)
+      | _ =>
+        let some next := path.step p .advance | throw "invalid return to title"
+        pure (next,1)
+    path := next
+    steps := steps+cost
+    if steps > 100000 then throw "no title return in the selected continuation"
+  return path
+
+end Clannad.Verify

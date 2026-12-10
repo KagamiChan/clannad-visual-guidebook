@@ -32,6 +32,8 @@ lake exe clannad-verify --test
 lake exe clannad-verify --strict-gaps --json verification.json
 ```
 
+The verifier replays certified unlock and ending segments from the fresh title. It searches reachable entries for witnesses to the guide’s mapped declarations and checks each witness against the VM.
+
 To check model compilation reproducibility against an extracted Steam build `6751983` script directory:
 
 ```sh
