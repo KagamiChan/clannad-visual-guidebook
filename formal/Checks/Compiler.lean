@@ -211,11 +211,36 @@ private def macroTest : IO Unit := do
   expect (singletonSkillCall firstSkill && singletonSkillCall secondSkill && skillSearch.isEmpty)
     "Fuko skill lowering depended on ignored message text or projected the presentation search"
 
+private def centeredDisplayTest : IO Unit := do
+  let display (serial : Nat) :=
+    s!"$disp_centering_mojiobj(@mes_str({serial}, ,text),10,@front,0,0,32,0,0,30,255,0,0,0)"
+  let centered (chunk : Chunk) (serial : Nat) : Bool :=
+    match chunk.toList with
+    | (_, .ins (.event (.centered n))) :: _ => n == serial
+    | _ => false
+  for serial in [11030050,11032270] do
+    let chunk ← IO.ofExcept (statement (context {}) ⟨1,display serial⟩)
+    expect (chunk.size == 1 && centered chunk serial)
+      s!"centered display {serial} was not one presentation event"
+    expect (!chunk.any (fun (_,a) => match a with
+      | .ins (.menu ..) | .ins (.dialog _) => true
+      | _ => false)) "centered display introduced a player decision"
+  expectError (statement (context {}) ⟨1,"$disp_centering_mojiobj(\"text\",10)"⟩)
+    "centered display accepted a non-message argument"
+  expectError (statement (context {}) ⟨1,"$disp_centering_mojiobj($other_str(11030050),10)"⟩)
+    "centered display accepted an unsupported nested numeric function"
+  let trailing ← IO.ofExcept (statement (context {}) ⟨1,display 11030050 ++ " G[1]=1"⟩)
+  expect (centered trailing 11030050 && isSet trailing ⟨.g,1⟩ 1)
+    "centered display dropped a supported trailing statement"
+  expectError (statement (context {}) ⟨1,display 11030050 ++ " BOGUS()"⟩)
+    "centered display silently dropped an unsupported trailing statement"
+
 def run : IO Unit := do
   ifLabelsTest
   commentTest
   mesTest
   macroTest
-  IO.println "Checked compiler if/else labels, comment scanning, mixed-case @MES, merged macro bodies and automatic Fuko skill calls."
+  centeredDisplayTest
+  IO.println "Checked compiler if/else labels, comment scanning, mixed-case @MES, merged macro bodies, automatic Fuko skill calls and centered displays."
 
 end Checks.Compiler

@@ -7,6 +7,7 @@ import Checks.Diagnostics
 import Checks.Persistent
 import Checks.StructuralClosure
 import Checks.GraphEvidence
+import Checks.Display
 import Lean.Data.Json.Elab
 
 open Clannad Clannad.Generated
@@ -250,6 +251,7 @@ private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Pag
 
 def main (_args : List String) : IO Unit := do
   guideReloadTest
+  Checks.centeredDisplayRegression
   Checks.Compiler.run
   Checks.GraphEvidence.run
   Clannad.Verify.persistentTest
