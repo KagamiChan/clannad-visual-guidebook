@@ -854,6 +854,29 @@ def menuOptionWriters (p : Program) (c : Catalog) (parent : Guide.Node)
         writers := writers.push result
   return writers
 
+/-- The strict same-run carry shared by the indexed witness and the certificate
+checker. `refObs` must be observed by an action in the prefix before the guard;
+the final guard action never serves as its own historical reference. A title
+boundary or a later write to a register the guard reads invalidates the old
+observation, so only a fresh observation after it can carry. A previous visit
+to the same physical site is a valid reference when it happened at a genuinely
+earlier time. -/
+private def carryPrefix (p : Program) (slots : List Slot) (refObs guardObs : Observation)
+    (names : NameMode) (moves : List Action) (endState : State) : Bool := Id.run do
+  let mut s : State := {names := names}
+  let mut refSeen := false
+  for a in moves do
+    if let some pos := s.cursor then
+      if refSeen && (p.fetch pos).any (fun ins => match ins.op.destination with
+          | some slot => slots.contains slot
+          | none => false) then refSeen := false
+    if refSeen && (a matches .enter _ | .interrupt) then refSeen := false
+    if refObs.matches s a then refSeen := true
+    let some t := transition p s a | return false
+    s := t
+  return refSeen && s == endState && guardObs.matches endState .advance &&
+    (transition p endState .advance).isSome
+
 /-- A referenced historical observation carries the same predicate value to a
 later guard. The run must really visit the referenced branch, the guard must
 match the same polarity, and no read register may be written in between. A bare
@@ -862,21 +885,7 @@ private def carryWitness (p : Program) (slots : List Slot) (refObs guardObs : Ob
     (path : Path) : Option Evidence := Id.run do
   unless validProfile p path.state.names do return none
   let moves := expand path.moves
-  let some endState := replay p {names := path.state.names} moves | return none
-  unless endState == path.state do return none
-  let mut s : State := {names := path.state.names}
-  let mut refSeen := false
-  for a in moves do
-    if refSeen && (a matches .enter _ | .interrupt) then return none
-    if let some pos := s.cursor then
-      if refSeen && (p.fetch pos).any (fun ins => match ins.op.destination with
-          | some slot => slots.contains slot
-          | none => false) then return none
-    if refObs.matches s a then refSeen := true
-    let some t := transition p s a | return none
-    s := t
-  unless refSeen && guardObs.matches endState .advance &&
-      (transition p endState .advance).isSome do return none
+  unless carryPrefix p slots refObs guardObs path.state.names moves path.state do return none
   return some ⟨moves.length+1⟩
 
 private def carryEvidence? (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
@@ -1325,12 +1334,16 @@ def siblingSkipCovered (p : Program) (c : Catalog) (ch : Guide.Section) (n : Gui
   (siblingSkipEvidence? p c ch n lookup).isSome
 
 /-- Certificate form of a historical carry: the referenced branch occurs before
-the guard, no read register is written and no title entry intervenes. -/
+the final guard action in the same run, no read register is written and no title
+entry intervenes. The final guard action itself is not the historical
+reference. -/
 def carryCheck (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
     (cert : Certificate) : Bool := Id.run do
   let some _run := checkRun p cert | return false
   let allMoves := cert.history ++ cert.actions
-  let some guardState := replay p {names := cert.names} allMoves.dropLast | return false
+  unless allMoves.getLast? == some .advance do return false
+  let beforeGuard := allMoves.dropLast
+  let some guardState := replay p {names := cert.names} beforeGuard | return false
   let some tests := c.conditionTests[n.id]? | return false
   let some refSites := c.goals[ref.nodeId]? | return false
   for (g0,e) in tests do
@@ -1341,22 +1354,7 @@ def carryCheck (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
       unless (p.fetch r.cursor).any (fun ins => match ins.op with
           | .test t _ => t == e' | _ => false) do continue
       let g : Observation := {g0 with branch := some (e,taken)}
-      let moves := (cert.history ++ cert.actions).toArray
-      let mut s : State := {names := cert.names}
-      let mut refSeen := false
-      let mut ok := true
-      for idx in [:moves.size] do
-        let a := moves[idx]!
-        if refSeen && (a matches .enter _ | .interrupt) then ok := false; break
-        if let some pos := s.cursor then
-          if refSeen && (p.fetch pos).any (fun ins => match ins.op.destination with
-              | some slot => slots.contains slot
-              | none => false) then ok := false; break
-        if r.matches s a then refSeen := true
-        let some t := transition p s a | ok := false; break
-        s := t
-      if ok && refSeen && g.matches guardState .advance &&
-          (transition p guardState .advance).isSome then return true
+      if carryPrefix p slots r g cert.names beforeGuard guardState then return true
   return false
 
 theorem carryCheck_sound {p : Program} {c : Catalog} {n : Guide.Node} {ref : Guide.Ref}
