@@ -42,7 +42,17 @@ GitHub Actions runs both the web checks and the Lean verification suite on pull 
 
 ## Symbolic reachability & local explorer
 
-Standalone reachability results for the exported Steam build `6751983` model live in [formal/results/steam-6751983/README.md](formal/results/steam-6751983/README.md) (including `query.py` and reproduction steps using `formal/ExportModel.lean`, `tools/symbolic_reachability.py`, and `tools/quotient_explorer.py`).
+Standalone BDD reachability results, `query.py`, and `tools/symbolic_reachability.py` reproduction steps for Steam build `6751983` live in [formal/results/steam-6751983/README.md](formal/results/steam-6751983/README.md).
+
+To run or resume the local SQLite explorer (`tools/quotient_explorer.py`, Python 3.9+):
+
+```sh
+(cd formal && lake build Clannad.Generated.Program && lake env lean --run ExportModel.lean > "$HOME/clannad-model.stream")
+python3 tools/quotient_explorer.py check --model "$HOME/clannad-model.stream" --depth 12
+python3 tools/quotient_explorer.py explore --model "$HOME/clannad-model.stream" --db "$HOME/clannad-q131.sqlite"
+```
+
+Rerun the `explore` command with the same `--db` path to resume; on Linux, set `ulimit -v 31250000` to cap virtual memory at 32 GB.
 
 ## Documentation
 

@@ -25,7 +25,7 @@ Reference record of Steam build `6751983` provenance, bilingual menu alignment, 
 - **April 18–22 successors & skipped menus**:
   - `seen2418.ss:697` arm 1 returns at `:757` before the drama-club test (`:900`); callers at `seen0418.ss:559` and `:586` continue to `seen6418.ss:368` and `seen0418.ss:604`.
   - April 19 Yukine departure third destination is "Go home" (`seen0419.ss:399–407`, `SEEN0419.org:988`).
-  - April 21 lunch (`seen6421.ss:104`, serials `18026430`/`18026440`): cafeteria writes the cold flag (`:238`) and branches via `:196`/`:243`; skipping reaches `:276`; window writes the bread flag (`:379`, serials `18027520`/`18027530`/`18027630`), which diverts April 24 at `seen0424.ss:32–43`.
+  - April 21 lunch (`seen6421.ss:104`, serials `18026430`/`18026440`): cafeteria writes the cold flag (`seen6421.ss:238`) and continues via `seen0421.ss:196,243`; skipping reaches `seen0421.ss:276`; window enters the bread scene (`seen6421.ss:356–357,375`, serials `18027520`/`18027530`/`18027630`) and writes the bread flag (`seen6421.ss:379`), which diverts April 24 at `seen0424.ss:32–43`.
   - April 22 (`seen2422.ss:1395` arm 1) returns at `:1595`; `seen0422.ss:343–345` jumps to TV at `:407` and branches at `:628,905`.
   - Sunohara meeting Yukine on April 22 (`seen0422.ss:301` → `seen5421.ss:675`) skips `seen5422.ss:49` and is read at `seen5423.ss:8` and `seen0424.ss:1101`.
 - **April 23–24 public / Kotomi / Nagisa / forbidden-route boundaries**:
@@ -41,8 +41,8 @@ Reference record of Steam build `6751983` provenance, bilingual menu alignment, 
 - **April 23–29 prank menus & retries**:
   - April 23 guard tests both waiting and throwing the starfish (`seen2422.ss:1256`, `seen1003.ss:63–69`).
   - April 24 callers (`seen6424.ss:85` vs `seen0424.ss:1158`, split by `seen0424.ss:32`) share `seen1004.ss:1493`. April 25 returns at `seen1005.ss:107,1184`.
-  - April 26 (`seen1006.ss:7–52`) requires an April 24 or 25 prank (dating Nagisa bypasses April 25 at `seen6425.ss:668–1424`). Partner and carving retry; option 4 exits at `:620`; nose and relocation retry at level 2 (`:539–586`).
-  - April 28 (`seen1008.ss:21–41`, gated by `seen1428.ss:3217–3225`): relocation and partner always retry (`:183,203`); nose and carving retry at level 2 and otherwise advance (`:130–225,311–318,382`).
+  - April 26 (`seen1006.ss:7–52`) requires an April 24 or 25 prank (dating Nagisa bypasses April 25 at `seen6425.ss:668–1424`). Partner and carving retry; option 4 exits at `seen1006.ss:620`; nose and relocation retry at level 2 (`seen1006.ss:539–586`).
+  - April 28 (`seen1008.ss:21–41`, gated by `seen1428.ss:3217–3225`): relocation and partner always retry (`seen1008.ss:183,203`); nose and carving retry at level 2 and otherwise advance (`seen1008.ss:130–225,311–318,382`).
   - April 29 (`seen1009.ss:54–72`): skipping April 28 shortcuts via `:15–19` to `#SANAEPAN` (`:439`, feeding at `:519`, ending at `:569` without changing mastery count); relocation advances even at level 2; partner always retries (`:173–175,309–339,420–431,584`).
 - **Fuko User & Fuko Master**: Four mastered skills grant **Fuko User** (`seen1009.ss:571–579`). Combined with pinching Fuko's nose on April 27 (`seen1427.ss:484–515`) and massaging it on April 30 (`seen1430.ss:1722,1802–1819`), this awards **Fuko Master** (`G[22]` / `G[117]`).
 - **Fuko route endings**:
@@ -113,6 +113,6 @@ Reference record of Steam build `6751983` provenance, bilingual menu alignment, 
 - **Light thresholds & key branches (`seen6800.ss`, `seen6801.ss`, `seen7100.ss`)**:
   - Akio-route threshold: `G[0] >= 11` (`seen6800.ss:10667`).
   - True Ending threshold: `G[0] == 13` (`seen6801.ss:5055`, `SEEN6801.org:16650`).
-  - Running-of-the-bulls option 1 (`seen6800.ss:6911`, `SEEN6800.org:22443`) jumps at `:6974` to `:7011` (`SEEN6800.org:22696`).
+  - Running-of-the-bulls option 1 (`seen6800.ss:6911`, `SEEN6800.org:22443`) jumps at `seen6800.ss:6974` to `seen6800.ss:7011` (`SEEN6800.org:22696`).
   - May 12 television/cupboard & Nagisa disagreement/outing choices: `seen6800.ss:6476,6560–6564,10724–10728,11028–11043`; `SEEN6800.org:34059,34251`; `seen7100.ss:2729–2732`.
   - Father-visit bad ending: declining to visit or hitting something (`seen6800.ss:11170,11862`; `SEEN6800.org:35661,37974`) both trigger the title return at `seen6800.ss:14591,14725` (`SEEN6800.org:46706`).
