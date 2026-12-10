@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "model": "sha256:8703710972e1600b688ac3090e3886ca1e013d83e72c1c4525239c7eeb23f05e",
+  "method": {
+    "tool": "siglus-ssu 0.5.9 -d --x",
+    "serialColumn": "500",
+    "japaneseColumn": "0",
+    "chineseColumn": "2",
+    "rankSerials": [
+      17001060,
+      17001070
+    ],
+    "noseSerial": 17001080,
+    "serialsChecked": {
+      "bothRegisters": 27,
+      "a100Only": 26
+    }
+  },
+  "databases": {
+    "text04.dbs": {
+      "sha256": "9ea2896a44a0cf13d81aac1b8d5a8e68c72d242da8fa804c470ecb356b6c3eb2",
+      "role": "call messages"
+    },
+    "text17.dbs": {
+      "sha256": "cbdeab8b68601237066bdfcceea14775fbf7e16e6e7bb74819da2e4a6cf0beb9",
+      "role": "rank and nose needles"
+    }
+  },
+  "calls": [
+    {
+      "scene": 1002,
+      "line": 84,
+      "serial": 4000640,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1003,
+      "line": 138,
+      "serial": 4001980,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1003,
+      "line": 307,
+      "serial": 4002610,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1003,
+      "line": 390,
+      "serial": 4002900,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1004,
+      "line": 363,
+      "serial": 4005140,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1004,
+      "line": 550,
+      "serial": 4005800,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1004,
+      "line": 635,
+      "serial": 4006090,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1004,
+      "line": 1047,
+      "serial": 4007500,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1005,
+      "line": 197,
+      "serial": 4009820,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1005,
+      "line": 388,
+      "serial": 4010480,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1005,
+      "line": 473,
+      "serial": 4010770,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1005,
+      "line": 897,
+      "serial": 4012180,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1005,
+      "line": 1145,
+      "serial": 4013070,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1006,
+      "line": 127,
+      "serial": 4013540,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1006,
+      "line": 393,
+      "serial": 4014390,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1006,
+      "line": 504,
+      "serial": 4014730,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1008,
+      "line": 80,
+      "serial": 4015270,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1008,
+      "line": 315,
+      "serial": 4016000,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1009,
+      "line": 122,
+      "serial": 4016530,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1009,
+      "line": 315,
+      "serial": 4017220,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1009,
+      "line": 424,
+      "serial": 4017600,
+      "containsRank": false,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1009,
+      "line": 574,
+      "serial": 4018190,
+      "containsRank": true,
+      "containsNose": false,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1430,
+      "line": 1810,
+      "serial": 4061800,
+      "containsRank": false,
+      "containsNose": true,
+      "source": "text04.dbs"
+    },
+    {
+      "scene": 1430,
+      "line": 1816,
+      "serial": 4061820,
+      "containsRank": true,
+      "containsNose": false,
+      "source": "text04.dbs"
+    }
+  ],
+  "a100": {
+    "trueSites": [
+      {
+        "scene": 1009,
+        "line": 574,
+        "serial": 4018190
+      },
+      {
+        "scene": 1430,
+        "line": 1816,
+        "serial": 4061820
+      }
+    ],
+    "falseCalls": 22
+  },
+  "a200": {
+    "trueSites": [
+      {
+        "scene": 1430,
+        "line": 1810,
+        "serial": 4061800
+      }
+    ],
+    "falseCalls": 23
+  }
+}

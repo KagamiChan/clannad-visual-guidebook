@@ -188,9 +188,10 @@ private def macroTest : IO Unit := do
         ⟨"guarded",[],#["IF(G[0]==0){","G[1]=1","}"]⟩ }
   expectError (statement (context guarded) ⟨1,"GUARDED()"⟩)
     "a gameplay write inside macro control flow was silently dropped"
-  -- The Fuko skill-master message is a run-time `$mes_sel` lookup. Two calls
-  -- with the same table identity but different ignored source fallbacks must
-  -- lower to the same automatic call, without inventing an A[100] write.
+  -- The Fuko skill-master message is a run-time `$mes_sel` lookup keyed by its
+  -- serial. Two calls with the same lookup identity but different ignored
+  -- source fallbacks must lower to the same automatic call, without inventing
+  -- an A[100] write.
   let skillDefs : Defs :=
     { aliases := ({} : Dict).insert "＠風子スキルマスター文字列" "S[1015]"
       macros := ({} : Std.HashMap String Macro).insert "@風子スキルマスター"
