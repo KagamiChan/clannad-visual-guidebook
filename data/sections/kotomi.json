@@ -1,0 +1,2626 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "kotomi",
+  "route": "kotomi",
+  "subtitle": "April 20th~Kotomi",
+  "clearAwards": [
+    {
+      "scene": "seen4800.ss",
+      "line": 360,
+      "flag": 5,
+      "cardId": "kotomi_0880"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "kotomi_0010",
+      "kind": "date",
+      "textId": "node.kotomi_0010.text",
+      "dateRole": "entry",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4420.ss",
+          "line": 485,
+          "scope": {
+            "scene": "seen4420.ss",
+            "line": 485,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0020",
+      "kind": "selection",
+      "textId": "node.kotomi_0020.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.kotomi_0020.comment.summary",
+        "cautionId": "node.kotomi_0020.comment.caution",
+        "eventNoteId": "node.kotomi_0020.comment.eventNote",
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "choiceRef": {
+                  "sectionId": "kotomi",
+                  "nodeId": "kotomi_0030"
+                }
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNoteId": "node.kotomi_0020.comment.optionNote.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotomi_0030",
+      "kind": "option",
+      "textId": "node.kotomi_0030.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0040",
+      "kind": "option",
+      "textId": "node.kotomi_0040.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0050",
+      "kind": "date",
+      "textId": "node.kotomi_0050.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0421.ss",
+          "line": 11,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0060",
+      "kind": "selection",
+      "textId": "node.kotomi_0060.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0070",
+      "kind": "option",
+      "textId": "node.kotomi_0070.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0080",
+      "kind": "option",
+      "textId": "node.kotomi_0080.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0090",
+      "kind": "selection",
+      "textId": "node.kotomi_0090.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0100",
+      "kind": "option",
+      "textId": "node.kotomi_0100.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0110",
+      "kind": "option",
+      "textId": "node.kotomi_0110.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0120",
+      "kind": "option",
+      "textId": "node.kotomi_0120.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0130",
+      "kind": "selection",
+      "textId": "node.kotomi_0130.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0140",
+      "kind": "option",
+      "textId": "node.kotomi_0140.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0150",
+      "kind": "option",
+      "textId": "node.kotomi_0150.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0160",
+      "kind": "selection",
+      "textId": "node.kotomi_0160.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0170",
+      "kind": "condition",
+      "textId": "node.kotomi_0170.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-19",
+        "nodeId": "apr19_0050"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2421.ss",
+          "line": 33,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          }
+        },
+        {
+          "scene": "seen0421.ss",
+          "line": 87,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 87,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen2421.ss",
+            "line": 33,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen0421.ss",
+              "line": 133,
+              "taken": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0180",
+      "kind": "option",
+      "textId": "node.kotomi_0180.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0190",
+      "kind": "option",
+      "textId": "node.kotomi_0190.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0200",
+      "kind": "selection",
+      "textId": "node.kotomi_0200.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-19",
+        "nodeId": "apr19_0060"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2421.ss",
+          "line": 33,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          },
+          "branch": false
+        },
+        {
+          "scene": "seen0421.ss",
+          "line": 87,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 87,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen2421.ss",
+            "line": 33,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen0421.ss",
+              "line": 133,
+              "taken": true
+            }
+          ],
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0210",
+      "kind": "selection",
+      "textId": "node.kotomi_0210.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-19",
+        "nodeId": "apr19_0070"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2421.ss",
+          "line": 33,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          },
+          "branch": true
+        },
+        {
+          "scene": "seen0421.ss",
+          "line": 87,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 87,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen2421.ss",
+            "line": 33,
+            "taken": true
+          },
+          "additionalScope": [
+            {
+              "scene": "seen0421.ss",
+              "line": 133,
+              "taken": true
+            }
+          ],
+          "branch": true
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "kotomi_0220",
+      "kind": "selection",
+      "textId": "node.kotomi_0220.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0230",
+      "kind": "option",
+      "textId": "node.kotomi_0230.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0240",
+      "kind": "option",
+      "textId": "node.kotomi_0240.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0250",
+      "kind": "selection",
+      "textId": "node.kotomi_0250.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.kotomi_0250.comment.summary",
+        "cautionId": "node.kotomi_0250.comment.caution",
+        "eventNoteId": "node.kotomi_0250.comment.eventNote",
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "choiceRef": {
+                  "sectionId": "kotomi",
+                  "nodeId": "kotomi_0270"
+                }
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNoteId": "node.kotomi_0250.comment.optionNote.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotomi_0260",
+      "kind": "option",
+      "textId": "node.kotomi_0260.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0270",
+      "kind": "option",
+      "textId": "node.kotomi_0270.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0280",
+      "kind": "date",
+      "textId": "node.kotomi_0280.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0423.ss",
+          "line": 11,
+          "scope": {
+            "scene": "seen0421.ss",
+            "line": 133,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0290",
+      "kind": "selection",
+      "textId": "node.kotomi_0290.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0300",
+      "kind": "option",
+      "textId": "node.kotomi_0300.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0310",
+      "kind": "option",
+      "textId": "node.kotomi_0310.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0320",
+      "kind": "date",
+      "textId": "node.kotomi_0320.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4425.ss",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0330",
+      "kind": "selection",
+      "textId": "node.kotomi_0330.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0340",
+      "kind": "option",
+      "textId": "node.kotomi_0340.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0350",
+      "kind": "option",
+      "textId": "node.kotomi_0350.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0360",
+      "kind": "date",
+      "textId": "node.kotomi_0360.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4429.ss",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0370",
+      "kind": "selection",
+      "textId": "node.kotomi_0370.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.kotomi_0370.comment.summary",
+        "cautionId": "node.kotomi_0370.comment.caution",
+        "eventNoteId": "node.kotomi_0370.comment.eventNote",
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "choiceRef": {
+                  "sectionId": "kotomi",
+                  "nodeId": "kotomi_0390"
+                }
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNoteId": "node.kotomi_0370.comment.optionNote.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotomi_0380",
+      "kind": "option",
+      "textId": "node.kotomi_0380.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0390",
+      "kind": "option",
+      "textId": "node.kotomi_0390.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0400",
+      "kind": "date",
+      "textId": "node.kotomi_0400.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4430.ss",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0410",
+      "kind": "selection",
+      "textId": "node.kotomi_0410.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0420",
+      "kind": "option",
+      "textId": "node.kotomi_0420.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0430",
+      "kind": "option",
+      "textId": "node.kotomi_0430.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0440",
+      "kind": "date",
+      "textId": "node.kotomi_0440.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4503.ss",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0450",
+      "kind": "selection",
+      "textId": "node.kotomi_0450.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0460",
+      "kind": "option",
+      "textId": "node.kotomi_0460.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0470",
+      "kind": "option",
+      "textId": "node.kotomi_0470.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0480",
+      "kind": "date",
+      "textId": "node.kotomi_0480.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4504.ss",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0490",
+      "kind": "condition",
+      "textId": "node.kotomi_0490.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0410"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4504.ss",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0500",
+      "kind": "selection",
+      "textId": "node.kotomi_0500.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0420"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4504.ss",
+          "line": 40,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0510",
+      "kind": "selection",
+      "textId": "node.kotomi_0510.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0430"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4504.ss",
+          "line": 40,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0520",
+      "kind": "condition",
+      "textId": "node.kotomi_0520.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0450"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4504.ss",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0530",
+      "kind": "selection",
+      "textId": "node.kotomi_0530.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0460"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4504.ss",
+          "line": 43,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0540",
+      "kind": "selection",
+      "textId": "node.kotomi_0540.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0470"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4504.ss",
+          "line": 43,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0550",
+      "kind": "selection",
+      "textId": "node.kotomi_0550.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0560",
+      "kind": "option",
+      "textId": "node.kotomi_0560.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0570",
+      "kind": "option",
+      "textId": "node.kotomi_0570.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0580",
+      "kind": "selection",
+      "textId": "node.kotomi_0580.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0590",
+      "kind": "option",
+      "textId": "node.kotomi_0590.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "exit",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0600",
+      "kind": "option",
+      "textId": "node.kotomi_0600.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "enter",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0610",
+      "kind": "date",
+      "textId": "node.kotomi_0610.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4505.ss",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0620",
+      "kind": "selection",
+      "textId": "node.kotomi_0620.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.kotomi_0620.comment.summary",
+        "cautionId": "node.kotomi_0620.comment.caution",
+        "eventNoteId": "node.kotomi_0620.comment.eventNote",
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "choiceRef": {
+                  "sectionId": "kotomi",
+                  "nodeId": "kotomi_0630"
+                }
+              }
+            ],
+            "events": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "eventNoteId": "node.kotomi_0620.comment.optionNote.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotomi_0630",
+      "kind": "option",
+      "textId": "node.kotomi_0630.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0640",
+      "kind": "option",
+      "textId": "node.kotomi_0640.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0650",
+      "kind": "condition",
+      "textId": "node.kotomi_0650.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "2",
+        "summaryId": "node.kotomi_0650.comment.summary",
+        "cautionId": "node.kotomi_0650.comment.caution",
+        "eventNoteId": "node.kotomi_0650.comment.eventNote",
+        "selectId": "node.kotomi_0650.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "public/apr-15",
+            "nodeId": "apr15_0080",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-15",
+            "nodeId": "apr15_0090",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-19",
+            "nodeId": "apr19_0420",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-19",
+            "nodeId": "apr19_0430",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-19",
+            "nodeId": "apr19_0450",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-19",
+            "nodeId": "apr19_0470",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "kotomi",
+            "nodeId": "kotomi_0020",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "kotomi",
+            "nodeId": "kotomi_0030",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "kotomi",
+            "nodeId": "kotomi_0250",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "kotomi",
+            "nodeId": "kotomi_0270",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "kotomi",
+            "nodeId": "kotomi_0370",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "kotomi",
+            "nodeId": "kotomi_0390",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "kotomi",
+            "nodeId": "kotomi_0620",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "kotomi",
+            "nodeId": "kotomi_0630",
+            "color": "red"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4505.ss",
+          "line": 753,
+          "scope": {
+            "scene": "seen4505.ss",
+            "line": 753,
+            "taken": false,
+            "disjunct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0660",
+      "kind": "selection",
+      "textId": "node.kotomi_0660.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4505.ss",
+          "line": 753,
+          "scope": {
+            "scene": "seen4505.ss",
+            "line": 753,
+            "taken": false,
+            "disjunct": 0
+          },
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0670",
+      "kind": "selection",
+      "textId": "node.kotomi_0670.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4505.ss",
+          "line": 753,
+          "scope": {
+            "scene": "seen4505.ss",
+            "line": 753,
+            "taken": false,
+            "disjunct": 0
+          },
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0680",
+      "kind": "selection",
+      "textId": "node.kotomi_0680.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0690",
+      "kind": "selection",
+      "textId": "node.kotomi_0690.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "exit",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0700",
+      "kind": "selection",
+      "textId": "node.kotomi_0700.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "enter",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0710",
+      "kind": "date",
+      "textId": "node.kotomi_0710.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4508.ss",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0720",
+      "kind": "condition",
+      "textId": "node.kotomi_0720.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0290"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4508.ss",
+          "line": 283
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0730",
+      "kind": "selection",
+      "textId": "node.kotomi_0730.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0300"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4508.ss",
+          "line": 283,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0740",
+      "kind": "selection",
+      "textId": "node.kotomi_0740.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0310"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen4508.ss",
+          "line": 283,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0750",
+      "kind": "selection",
+      "textId": "node.kotomi_0750.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0760",
+      "kind": "option",
+      "textId": "node.kotomi_0760.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0770",
+      "kind": "option",
+      "textId": "node.kotomi_0770.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0780",
+      "kind": "date",
+      "textId": "node.kotomi_0780.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4510.ss",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0790",
+      "kind": "selection",
+      "textId": "node.kotomi_0790.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0800",
+      "kind": "option",
+      "textId": "node.kotomi_0800.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0810",
+      "kind": "option",
+      "textId": "node.kotomi_0810.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0820",
+      "kind": "selection",
+      "textId": "node.kotomi_0820.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0830",
+      "kind": "option",
+      "textId": "node.kotomi_0830.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0840",
+      "kind": "option",
+      "textId": "node.kotomi_0840.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0850",
+      "kind": "selection",
+      "textId": "node.kotomi_0850.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0860",
+      "kind": "option",
+      "textId": "node.kotomi_0860.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0870",
+      "kind": "option",
+      "textId": "node.kotomi_0870.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kotomi"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kotomi_0880",
+      "kind": "option",
+      "textId": "node.kotomi_0880.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4800.ss",
+          "line": 365
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0890",
+      "kind": "quit",
+      "textId": "node.kotomi_0890.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4904.ss",
+          "line": 62
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0900",
+      "kind": "quit",
+      "textId": "node.kotomi_0900.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4904.ss",
+          "line": 176
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0910",
+      "kind": "quit",
+      "textId": "node.kotomi_0910.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4504.ss",
+          "line": 711
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0920",
+      "kind": "quit",
+      "textId": "node.kotomi_0920.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4505.ss",
+          "line": 836
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0930",
+      "kind": "quit",
+      "textId": "node.kotomi_0930.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4510.ss",
+          "line": 268
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0940",
+      "kind": "quit",
+      "textId": "node.kotomi_0940.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4511.ss",
+          "line": 899
+        }
+      ]
+    },
+    {
+      "id": "kotomi_0950",
+      "kind": "quit",
+      "textId": "node.kotomi_0950.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4800.ss",
+          "line": 377
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "kotomi_0010--kotomi_0020",
+      "from": "kotomi_0010",
+      "to": "kotomi_0020",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0020--kotomi_0030",
+      "from": "kotomi_0020",
+      "to": "kotomi_0030",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0020--kotomi_0040",
+      "from": "kotomi_0020",
+      "to": "kotomi_0040",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0050--kotomi_0060",
+      "from": "kotomi_0050",
+      "to": "kotomi_0060",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0060--kotomi_0070",
+      "from": "kotomi_0060",
+      "to": "kotomi_0070",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0060--kotomi_0080",
+      "from": "kotomi_0060",
+      "to": "kotomi_0080",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0080--kotomi_0090",
+      "from": "kotomi_0080",
+      "to": "kotomi_0090",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0070--kotomi_0170",
+      "from": "kotomi_0070",
+      "to": "kotomi_0170",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0090--kotomi_0110",
+      "from": "kotomi_0090",
+      "to": "kotomi_0110",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0090--kotomi_0100",
+      "from": "kotomi_0090",
+      "to": "kotomi_0100",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0090--kotomi_0120",
+      "from": "kotomi_0090",
+      "to": "kotomi_0120",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0100--kotomi_0130",
+      "from": "kotomi_0100",
+      "to": "kotomi_0130",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0110--kotomi_0250",
+      "from": "kotomi_0110",
+      "to": "kotomi_0250",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0120--kotomi_0250",
+      "from": "kotomi_0120",
+      "to": "kotomi_0250",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0130--kotomi_0140",
+      "from": "kotomi_0130",
+      "to": "kotomi_0140",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0130--kotomi_0150",
+      "from": "kotomi_0130",
+      "to": "kotomi_0150",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0140--kotomi_0160",
+      "from": "kotomi_0140",
+      "to": "kotomi_0160",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0150--kotomi_0160",
+      "from": "kotomi_0150",
+      "to": "kotomi_0160",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0160--kotomi_0180",
+      "from": "kotomi_0160",
+      "to": "kotomi_0180",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0160--kotomi_0190",
+      "from": "kotomi_0160",
+      "to": "kotomi_0190",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0170--kotomi_0200",
+      "from": "kotomi_0170",
+      "to": "kotomi_0200",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0170--kotomi_0210",
+      "from": "kotomi_0170",
+      "to": "kotomi_0210",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0180--kotomi_0250",
+      "from": "kotomi_0180",
+      "to": "kotomi_0250",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0190--kotomi_0250",
+      "from": "kotomi_0190",
+      "to": "kotomi_0250",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0200--kotomi_0220",
+      "from": "kotomi_0200",
+      "to": "kotomi_0220",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0210--kotomi_0250",
+      "from": "kotomi_0210",
+      "to": "kotomi_0250",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0220--kotomi_0230",
+      "from": "kotomi_0220",
+      "to": "kotomi_0230",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0220--kotomi_0240",
+      "from": "kotomi_0220",
+      "to": "kotomi_0240",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0230--kotomi_0250",
+      "from": "kotomi_0230",
+      "to": "kotomi_0250",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0240--kotomi_0250",
+      "from": "kotomi_0240",
+      "to": "kotomi_0250",
+      "source": "wire_network"
+    },
+    {
+      "id": "kotomi_0250--kotomi_0260",
+      "from": "kotomi_0250",
+      "to": "kotomi_0260",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0250--kotomi_0270",
+      "from": "kotomi_0250",
+      "to": "kotomi_0270",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0280--kotomi_0290",
+      "from": "kotomi_0280",
+      "to": "kotomi_0290",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0290--kotomi_0300",
+      "from": "kotomi_0290",
+      "to": "kotomi_0300",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0290--kotomi_0310",
+      "from": "kotomi_0290",
+      "to": "kotomi_0310",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0320--kotomi_0330",
+      "from": "kotomi_0320",
+      "to": "kotomi_0330",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0330--kotomi_0340",
+      "from": "kotomi_0330",
+      "to": "kotomi_0340",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0330--kotomi_0350",
+      "from": "kotomi_0330",
+      "to": "kotomi_0350",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0360--kotomi_0370",
+      "from": "kotomi_0360",
+      "to": "kotomi_0370",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0370--kotomi_0380",
+      "from": "kotomi_0370",
+      "to": "kotomi_0380",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0370--kotomi_0390",
+      "from": "kotomi_0370",
+      "to": "kotomi_0390",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0400--kotomi_0410",
+      "from": "kotomi_0400",
+      "to": "kotomi_0410",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0410--kotomi_0430",
+      "from": "kotomi_0410",
+      "to": "kotomi_0430",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0410--kotomi_0420",
+      "from": "kotomi_0410",
+      "to": "kotomi_0420",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0440--kotomi_0450",
+      "from": "kotomi_0440",
+      "to": "kotomi_0450",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0450--kotomi_0470",
+      "from": "kotomi_0450",
+      "to": "kotomi_0470",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0450--kotomi_0460",
+      "from": "kotomi_0450",
+      "to": "kotomi_0460",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0540--kotomi_0550",
+      "from": "kotomi_0540",
+      "to": "kotomi_0550",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0550--kotomi_0560",
+      "from": "kotomi_0550",
+      "to": "kotomi_0560",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0550--kotomi_0570",
+      "from": "kotomi_0550",
+      "to": "kotomi_0570",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0560--kotomi_0580",
+      "from": "kotomi_0560",
+      "to": "kotomi_0580",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0580--kotomi_0590",
+      "from": "kotomi_0580",
+      "to": "kotomi_0590",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0580--kotomi_0600",
+      "from": "kotomi_0580",
+      "to": "kotomi_0600",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0610--kotomi_0620",
+      "from": "kotomi_0610",
+      "to": "kotomi_0620",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0620--kotomi_0640",
+      "from": "kotomi_0620",
+      "to": "kotomi_0640",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0620--kotomi_0630",
+      "from": "kotomi_0620",
+      "to": "kotomi_0630",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0650--kotomi_0660",
+      "from": "kotomi_0650",
+      "to": "kotomi_0660",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0650--kotomi_0670",
+      "from": "kotomi_0650",
+      "to": "kotomi_0670",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0660--kotomi_0680",
+      "from": "kotomi_0660",
+      "to": "kotomi_0680",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0680--kotomi_0690",
+      "from": "kotomi_0680",
+      "to": "kotomi_0690",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0680--kotomi_0700",
+      "from": "kotomi_0680",
+      "to": "kotomi_0700",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0710--kotomi_0720",
+      "from": "kotomi_0710",
+      "to": "kotomi_0720",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0720--kotomi_0730",
+      "from": "kotomi_0720",
+      "to": "kotomi_0730",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0720--kotomi_0740",
+      "from": "kotomi_0720",
+      "to": "kotomi_0740",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0730--kotomi_0750",
+      "from": "kotomi_0730",
+      "to": "kotomi_0750",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0750--kotomi_0760",
+      "from": "kotomi_0750",
+      "to": "kotomi_0760",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0750--kotomi_0770",
+      "from": "kotomi_0750",
+      "to": "kotomi_0770",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0780--kotomi_0790",
+      "from": "kotomi_0780",
+      "to": "kotomi_0790",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0790--kotomi_0810",
+      "from": "kotomi_0790",
+      "to": "kotomi_0810",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0790--kotomi_0800",
+      "from": "kotomi_0790",
+      "to": "kotomi_0800",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0810--kotomi_0820",
+      "from": "kotomi_0810",
+      "to": "kotomi_0820",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0820--kotomi_0840",
+      "from": "kotomi_0820",
+      "to": "kotomi_0840",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0820--kotomi_0830",
+      "from": "kotomi_0820",
+      "to": "kotomi_0830",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0840--kotomi_0850",
+      "from": "kotomi_0840",
+      "to": "kotomi_0850",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0850--kotomi_0870",
+      "from": "kotomi_0850",
+      "to": "kotomi_0870",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0850--kotomi_0860",
+      "from": "kotomi_0850",
+      "to": "kotomi_0860",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0870--kotomi_0880",
+      "from": "kotomi_0870",
+      "to": "kotomi_0880",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0880--kotomi_0950",
+      "from": "kotomi_0880",
+      "to": "kotomi_0950",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0640--kotomi_0680",
+      "from": "kotomi_0640",
+      "to": "kotomi_0680",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0630--kotomi_0650",
+      "from": "kotomi_0630",
+      "to": "kotomi_0650",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0030--kotomi_0050",
+      "from": "kotomi_0030",
+      "to": "kotomi_0050",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0040--kotomi_0050",
+      "from": "kotomi_0040",
+      "to": "kotomi_0050",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0260--kotomi_0280",
+      "from": "kotomi_0260",
+      "to": "kotomi_0280",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0270--kotomi_0280",
+      "from": "kotomi_0270",
+      "to": "kotomi_0280",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0300--kotomi_0320",
+      "from": "kotomi_0300",
+      "to": "kotomi_0320",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0310--kotomi_0320",
+      "from": "kotomi_0310",
+      "to": "kotomi_0320",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0340--kotomi_0360",
+      "from": "kotomi_0340",
+      "to": "kotomi_0360",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0350--kotomi_0360",
+      "from": "kotomi_0350",
+      "to": "kotomi_0360",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0380--kotomi_0400",
+      "from": "kotomi_0380",
+      "to": "kotomi_0400",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0390--kotomi_0400",
+      "from": "kotomi_0390",
+      "to": "kotomi_0400",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0430--kotomi_0440",
+      "from": "kotomi_0430",
+      "to": "kotomi_0440",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0470--kotomi_0480",
+      "from": "kotomi_0470",
+      "to": "kotomi_0480",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0570--kotomi_0610",
+      "from": "kotomi_0570",
+      "to": "kotomi_0610",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0600--kotomi_0610",
+      "from": "kotomi_0600",
+      "to": "kotomi_0610",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0670--kotomi_0710",
+      "from": "kotomi_0670",
+      "to": "kotomi_0710",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0700--kotomi_0710",
+      "from": "kotomi_0700",
+      "to": "kotomi_0710",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0740--kotomi_0780",
+      "from": "kotomi_0740",
+      "to": "kotomi_0780",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0760--kotomi_0780",
+      "from": "kotomi_0760",
+      "to": "kotomi_0780",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0770--kotomi_0780",
+      "from": "kotomi_0770",
+      "to": "kotomi_0780",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0420--kotomi_0440",
+      "from": "kotomi_0420",
+      "to": "kotomi_0440",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0440--kotomi_0480",
+      "from": "kotomi_0440",
+      "to": "kotomi_0480",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0460--kotomi_0480",
+      "from": "kotomi_0460",
+      "to": "kotomi_0480",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0500--kotomi_0890",
+      "from": "kotomi_0500",
+      "to": "kotomi_0890",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen4904.ss",
+        "line": 62,
+        "serial": "03115160"
+      }
+    },
+    {
+      "id": "kotomi_0530--kotomi_0900",
+      "from": "kotomi_0530",
+      "to": "kotomi_0900",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen4904.ss",
+        "line": 176,
+        "serial": "03115560"
+      }
+    },
+    {
+      "id": "kotomi_0590--kotomi_0910",
+      "from": "kotomi_0590",
+      "to": "kotomi_0910",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen4504.ss",
+        "line": 708,
+        "serial": "03068720"
+      }
+    },
+    {
+      "id": "kotomi_0690--kotomi_0920",
+      "from": "kotomi_0690",
+      "to": "kotomi_0920",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen4505.ss",
+        "line": 824,
+        "serial": "03077450"
+      }
+    },
+    {
+      "id": "kotomi_0800--kotomi_0930",
+      "from": "kotomi_0800",
+      "to": "kotomi_0930",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen4510.ss",
+        "line": 260,
+        "serial": "03099020"
+      }
+    },
+    {
+      "id": "kotomi_0830--kotomi_0940",
+      "from": "kotomi_0830",
+      "to": "kotomi_0940",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen4511.ss",
+        "line": 893,
+        "serial": "03102730"
+      }
+    },
+    {
+      "id": "kotomi_0860--kotomi_0940",
+      "from": "kotomi_0860",
+      "to": "kotomi_0940",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen4511.ss",
+        "line": 893,
+        "serial": "03102730"
+      }
+    },
+    {
+      "id": "kotomi_0480--kotomi_0490",
+      "from": "kotomi_0480",
+      "to": "kotomi_0490",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0490--kotomi_0500",
+      "from": "kotomi_0490",
+      "to": "kotomi_0500",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0490--kotomi_0510",
+      "from": "kotomi_0490",
+      "to": "kotomi_0510",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0510--kotomi_0520",
+      "from": "kotomi_0510",
+      "to": "kotomi_0520",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0520--kotomi_0530",
+      "from": "kotomi_0520",
+      "to": "kotomi_0530",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0520--kotomi_0540",
+      "from": "kotomi_0520",
+      "to": "kotomi_0540",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

@@ -18,6 +18,8 @@ Overview of the active components in `clannad-visual-guidebook`. For coding conv
 
 - `data/` is the single runtime source of truth consumed by `web/` (provenance files under `data/provenance/` are documentation-only and never imported at runtime).
 - `web/` includes an in-browser Siglus `.sav` parser (`docs/save-reading.md`) that updates verified orb counts and event marks locally without uploading files.
+- The common route has 13 daily sections under `public/apr-14` through `public/apr-26`. Each of the 11 personal routes occupies one section named for the route. The section ID determines the JSON path, locale path, and guide URL.
+- Node IDs use a section prefix and a four-digit number in increments of ten. Each edge ID joins its source and target IDs with `--`. A hidden node remains part of the verified graph. The chart connects its visible predecessors to its visible successors.
 - Legacy 2008 page numbers are retained only as historical display/provenance metadata—not as a design constraint to extend.
 
 ## Formal Verification Layers (`formal/`)

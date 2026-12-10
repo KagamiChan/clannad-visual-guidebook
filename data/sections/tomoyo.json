@@ -1,0 +1,2739 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "tomoyo",
+  "route": "tomoyo",
+  "subtitle": "April 25th~May 11th",
+  "clearAwards": [
+    {
+      "scene": "seen2511.ss",
+      "line": 1772,
+      "flag": 31,
+      "cardId": "tomoyo_0930"
+    },
+    {
+      "scene": "seen2514.ss",
+      "line": 2667,
+      "flag": 3,
+      "cardId": "tomoyo_0940"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "tomoyo_0010",
+      "kind": "date",
+      "textId": "node.tomoyo_0010.text",
+      "dateRole": "entry",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2425.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0020",
+      "kind": "selection",
+      "textId": "node.tomoyo_0020.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0030",
+      "kind": "option",
+      "textId": "node.tomoyo_0030.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0040",
+      "kind": "option",
+      "textId": "node.tomoyo_0040.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0050",
+      "kind": "date",
+      "textId": "node.tomoyo_0050.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2426.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0060",
+      "kind": "selection",
+      "textId": "node.tomoyo_0060.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.tomoyo_0060.comment.summary",
+        "cautionId": "node.tomoyo_0060.comment.caution",
+        "eventNoteId": "node.tomoyo_0060.comment.eventNote",
+        "events": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "choiceRef": {
+                  "sectionId": "tomoyo",
+                  "nodeId": "tomoyo_0080"
+                }
+              }
+            ],
+            "events": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNoteId": "node.tomoyo_0060.comment.optionNote.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tomoyo_0070",
+      "kind": "option",
+      "textId": "node.tomoyo_0070.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0080",
+      "kind": "option",
+      "textId": "node.tomoyo_0080.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0090",
+      "kind": "date",
+      "textId": "node.tomoyo_0090.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2502.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0100",
+      "kind": "selection",
+      "textId": "node.tomoyo_0100.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0110",
+      "kind": "option",
+      "textId": "node.tomoyo_0110.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0120",
+      "kind": "option",
+      "textId": "node.tomoyo_0120.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0130",
+      "kind": "selection",
+      "textId": "node.tomoyo_0130.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0140",
+      "kind": "option",
+      "textId": "node.tomoyo_0140.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0150",
+      "kind": "option",
+      "textId": "node.tomoyo_0150.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0160",
+      "kind": "date",
+      "textId": "node.tomoyo_0160.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2503.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0170",
+      "kind": "selection",
+      "textId": "node.tomoyo_0170.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0180",
+      "kind": "option",
+      "textId": "node.tomoyo_0180.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0190",
+      "kind": "option",
+      "textId": "node.tomoyo_0190.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0200",
+      "kind": "selection",
+      "textId": "node.tomoyo_0200.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0210",
+      "kind": "option",
+      "textId": "node.tomoyo_0210.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0220",
+      "kind": "option",
+      "textId": "node.tomoyo_0220.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0230",
+      "kind": "selection",
+      "textId": "node.tomoyo_0230.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0240",
+      "kind": "option",
+      "textId": "node.tomoyo_0240.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0250",
+      "kind": "option",
+      "textId": "node.tomoyo_0250.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0260",
+      "kind": "date",
+      "textId": "node.tomoyo_0260.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2503.ss",
+          "line": 1086
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0270",
+      "kind": "condition",
+      "textId": "node.tomoyo_0270.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0170"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2503.ss",
+          "line": 1086,
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0280",
+      "kind": "selection",
+      "textId": "node.tomoyo_0280.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0180"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2503.ss",
+          "line": 1086,
+          "stage": 1,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0290",
+      "kind": "selection",
+      "textId": "node.tomoyo_0290.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0190"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2503.ss",
+          "line": 1086,
+          "stage": 1,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0300",
+      "kind": "selection",
+      "textId": "node.tomoyo_0300.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0310",
+      "kind": "option",
+      "textId": "node.tomoyo_0310.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0320",
+      "kind": "option",
+      "textId": "node.tomoyo_0320.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0330",
+      "kind": "date",
+      "textId": "node.tomoyo_0330.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2505.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0340",
+      "kind": "selection",
+      "textId": "node.tomoyo_0340.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0350",
+      "kind": "option",
+      "textId": "node.tomoyo_0350.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "tomoyo"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0360",
+      "kind": "option",
+      "textId": "node.tomoyo_0360.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "tomoyo"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0370",
+      "kind": "date",
+      "textId": "node.tomoyo_0370.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2506.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0380",
+      "kind": "selection",
+      "textId": "node.tomoyo_0380.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.tomoyo_0380.comment.summary",
+        "cautionId": "node.tomoyo_0380.comment.caution",
+        "eventNoteId": "node.tomoyo_0380.comment.eventNote",
+        "events": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "choiceRef": {
+                  "sectionId": "tomoyo",
+                  "nodeId": "tomoyo_0400"
+                }
+              }
+            ],
+            "events": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNoteId": "node.tomoyo_0380.comment.optionNote.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tomoyo_0390",
+      "kind": "option",
+      "textId": "node.tomoyo_0390.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0400",
+      "kind": "option",
+      "textId": "node.tomoyo_0400.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0410",
+      "kind": "condition",
+      "textId": "node.tomoyo_0410.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0340"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2506.ss",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0420",
+      "kind": "selection",
+      "textId": "node.tomoyo_0420.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0350"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2506.ss",
+          "line": 558,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0430",
+      "kind": "selection",
+      "textId": "node.tomoyo_0430.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0360"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2506.ss",
+          "line": 558,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0440",
+      "kind": "selection",
+      "textId": "node.tomoyo_0440.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0450",
+      "kind": "option",
+      "textId": "node.tomoyo_0450.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "tomoyo"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0460",
+      "kind": "option",
+      "textId": "node.tomoyo_0460.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "tomoyo"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0470",
+      "kind": "quit",
+      "textId": "node.tomoyo_0470.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2508.ss",
+          "line": 350
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0480",
+      "kind": "date",
+      "textId": "node.tomoyo_0480.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0490",
+      "kind": "selection",
+      "textId": "node.tomoyo_0490.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.tomoyo_0490.comment.summary",
+        "cautionId": "node.tomoyo_0490.comment.caution",
+        "eventNoteId": "node.tomoyo_0490.comment.eventNote",
+        "selectId": "node.tomoyo_0490.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "tomoyo",
+            "nodeId": "tomoyo_0500",
+            "color": "red"
+          }
+        ],
+        "events": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": [
+          {
+            "choices": [
+              {
+                "style": "-",
+                "choiceRef": {
+                  "sectionId": "tomoyo",
+                  "nodeId": "tomoyo_0500"
+                }
+              }
+            ],
+            "events": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "eventNoteId": "node.tomoyo_0490.comment.optionNote.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tomoyo_0500",
+      "kind": "option",
+      "textId": "node.tomoyo_0500.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0510",
+      "kind": "option",
+      "textId": "node.tomoyo_0510.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0520",
+      "kind": "option",
+      "textId": "node.tomoyo_0520.text",
+      "jumps": [],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "2",
+        "summaryId": "node.tomoyo_0520.comment.summary",
+        "cautionId": "node.tomoyo_0520.comment.caution",
+        "eventNoteId": "node.tomoyo_0520.comment.eventNote",
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 747
+        }
+      ],
+      "progressRequirement": {
+        "kind": "event",
+        "key": "64HIT"
+      },
+      "persistentPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1081
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0840",
+      "kind": "condition",
+      "textId": "node.tomoyo_0840.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1445
+        }
+      ],
+      "conditionRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0860"
+      }
+    },
+    {
+      "id": "tomoyo_0850",
+      "kind": "selection",
+      "textId": "node.tomoyo_0850.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1445,
+          "branch": true
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0870"
+      }
+    },
+    {
+      "id": "tomoyo_0860",
+      "kind": "selection",
+      "textId": "node.tomoyo_0860.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1445,
+          "branch": false
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0880"
+      },
+      "includesSkipped": true
+    },
+    {
+      "id": "tomoyo_0870",
+      "kind": "selection",
+      "textId": "node.tomoyo_0870.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "3",
+        "summaryId": "node.tomoyo_0870.comment.summary",
+        "cautionId": "node.tomoyo_0870.comment.caution",
+        "eventNoteId": "node.tomoyo_0870.comment.eventNote",
+        "selectId": "node.tomoyo_0870.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "public/apr-18",
+            "nodeId": "apr18_0860",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-18",
+            "nodeId": "apr18_0870",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "tomoyo",
+            "nodeId": "tomoyo_0880",
+            "color": "red"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      }
+    },
+    {
+      "id": "tomoyo_0880",
+      "kind": "option",
+      "textId": "node.tomoyo_0880.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0890",
+      "kind": "option",
+      "textId": "node.tomoyo_0890.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "tomoyo_0900",
+      "kind": "condition",
+      "textId": "node.tomoyo_0900.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "misae",
+        "nodeId": "misae_0140"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1647
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0910",
+      "kind": "selection",
+      "textId": "node.tomoyo_0910.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1647,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0920",
+      "kind": "selection",
+      "textId": "node.tomoyo_0920.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1647,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0930",
+      "kind": "option",
+      "textId": "node.tomoyo_0930.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1773
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0940",
+      "kind": "option",
+      "textId": "node.tomoyo_0940.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2514.ss",
+          "line": 2672
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0950",
+      "kind": "quit",
+      "textId": "node.tomoyo_0950.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2514.ss",
+          "line": 2684
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0530",
+      "kind": "condition",
+      "textId": "node.tomoyo_0530.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0380"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 782
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0540",
+      "kind": "selection",
+      "textId": "node.tomoyo_0540.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0390"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 782,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0550",
+      "kind": "selection",
+      "textId": "node.tomoyo_0550.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0400"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 782,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0560",
+      "kind": "option",
+      "textId": "node.tomoyo_0560.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 822
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0570",
+      "kind": "condition",
+      "textId": "node.tomoyo_0570.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0330"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 833
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0580",
+      "kind": "selection",
+      "textId": "node.tomoyo_0580.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0340"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 833,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "tomoyo_0590",
+      "kind": "selection",
+      "textId": "node.tomoyo_0590.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0350"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 833,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0600",
+      "kind": "option",
+      "textId": "node.tomoyo_0600.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 879
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0610",
+      "kind": "condition",
+      "textId": "node.tomoyo_0610.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0540"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 890
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0620",
+      "kind": "selection",
+      "textId": "node.tomoyo_0620.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0550"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 890,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0630",
+      "kind": "selection",
+      "textId": "node.tomoyo_0630.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0560"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 890,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "tomoyo_0640",
+      "kind": "option",
+      "textId": "node.tomoyo_0640.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 925
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0650",
+      "kind": "condition",
+      "textId": "node.tomoyo_0650.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0550"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 936
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0660",
+      "kind": "selection",
+      "textId": "node.tomoyo_0660.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0560"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 936,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0670",
+      "kind": "selection",
+      "textId": "node.tomoyo_0670.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0570"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 936,
+          "branch": false
+        },
+        {
+          "scene": "seen2511.ss",
+          "line": 936,
+          "stage": 1,
+          "scope": {
+            "scene": "seen2511.ss",
+            "line": 936,
+            "taken": true
+          }
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "tomoyo_0680",
+      "kind": "condition",
+      "textId": "node.tomoyo_0680.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-19",
+        "nodeId": "apr19_0230"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 936,
+          "stage": 2
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0560"
+      }
+    },
+    {
+      "id": "tomoyo_0690",
+      "kind": "selection",
+      "textId": "node.tomoyo_0690.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-19",
+        "nodeId": "apr19_0240"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 936,
+          "stage": 2,
+          "branch": false
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0560"
+      }
+    },
+    {
+      "id": "tomoyo_0700",
+      "kind": "selection",
+      "textId": "node.tomoyo_0700.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-19",
+        "nodeId": "apr19_0250"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 936,
+          "stage": 2,
+          "branch": false
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0560"
+      },
+      "includesSkipped": true
+    },
+    {
+      "id": "tomoyo_0710",
+      "kind": "selection",
+      "textId": "node.tomoyo_0710.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-19",
+        "nodeId": "apr19_0260"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 936,
+          "stage": 2,
+          "branch": true
+        }
+      ],
+      "unlessChoice": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0560"
+      }
+    },
+    {
+      "id": "tomoyo_0720",
+      "kind": "option",
+      "textId": "node.tomoyo_0720.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 972
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0730",
+      "kind": "condition",
+      "textId": "node.tomoyo_0730.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0260"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 983
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0740",
+      "kind": "selection",
+      "textId": "node.tomoyo_0740.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0270"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 983,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0750",
+      "kind": "selection",
+      "textId": "node.tomoyo_0750.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0280"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 983,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0760",
+      "kind": "option",
+      "textId": "node.tomoyo_0760.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1016
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0770",
+      "kind": "condition",
+      "textId": "node.tomoyo_0770.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0060"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026,
+          "conjunct": 0
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0780",
+      "kind": "selection",
+      "textId": "node.tomoyo_0780.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0070"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026,
+          "conjunct": 0,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0790",
+      "kind": "selection",
+      "textId": "node.tomoyo_0790.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "tomoyo",
+        "nodeId": "tomoyo_0080"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026,
+          "conjunct": 0,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0800",
+      "kind": "condition",
+      "textId": "node.tomoyo_0800.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "nagisa",
+        "nodeId": "nagisa_1710"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026,
+          "stage": 1,
+          "conjunct": 1,
+          "ifConjuncts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0810",
+      "kind": "selection",
+      "textId": "node.tomoyo_0810.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026,
+          "stage": 1,
+          "conjunct": 1,
+          "ifConjuncts": [
+            0
+          ],
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0820",
+      "kind": "selection",
+      "textId": "node.tomoyo_0820.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1026,
+          "stage": 1,
+          "conjunct": 1,
+          "ifConjuncts": [
+            0
+          ],
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0830",
+      "kind": "option",
+      "textId": "node.tomoyo_0830.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2511.ss",
+          "line": 1059
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "tomoyo_0010--tomoyo_0020",
+      "from": "tomoyo_0010",
+      "to": "tomoyo_0020",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0020--tomoyo_0040",
+      "from": "tomoyo_0020",
+      "to": "tomoyo_0040",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0020--tomoyo_0030",
+      "from": "tomoyo_0020",
+      "to": "tomoyo_0030",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0050--tomoyo_0060",
+      "from": "tomoyo_0050",
+      "to": "tomoyo_0060",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0060--tomoyo_0070",
+      "from": "tomoyo_0060",
+      "to": "tomoyo_0070",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0060--tomoyo_0080",
+      "from": "tomoyo_0060",
+      "to": "tomoyo_0080",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0090--tomoyo_0100",
+      "from": "tomoyo_0090",
+      "to": "tomoyo_0100",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0100--tomoyo_0110",
+      "from": "tomoyo_0100",
+      "to": "tomoyo_0110",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0100--tomoyo_0120",
+      "from": "tomoyo_0100",
+      "to": "tomoyo_0120",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0110--tomoyo_0130",
+      "from": "tomoyo_0110",
+      "to": "tomoyo_0130",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0130--tomoyo_0140",
+      "from": "tomoyo_0130",
+      "to": "tomoyo_0140",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0130--tomoyo_0150",
+      "from": "tomoyo_0130",
+      "to": "tomoyo_0150",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0160--tomoyo_0170",
+      "from": "tomoyo_0160",
+      "to": "tomoyo_0170",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0170--tomoyo_0180",
+      "from": "tomoyo_0170",
+      "to": "tomoyo_0180",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0170--tomoyo_0190",
+      "from": "tomoyo_0170",
+      "to": "tomoyo_0190",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0180--tomoyo_0200",
+      "from": "tomoyo_0180",
+      "to": "tomoyo_0200",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0190--tomoyo_0230",
+      "from": "tomoyo_0190",
+      "to": "tomoyo_0230",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0200--tomoyo_0210",
+      "from": "tomoyo_0200",
+      "to": "tomoyo_0210",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0200--tomoyo_0220",
+      "from": "tomoyo_0200",
+      "to": "tomoyo_0220",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0210--tomoyo_0230",
+      "from": "tomoyo_0210",
+      "to": "tomoyo_0230",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0220--tomoyo_0230",
+      "from": "tomoyo_0220",
+      "to": "tomoyo_0230",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0230--tomoyo_0240",
+      "from": "tomoyo_0230",
+      "to": "tomoyo_0240",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0230--tomoyo_0250",
+      "from": "tomoyo_0230",
+      "to": "tomoyo_0250",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0260--tomoyo_0270",
+      "from": "tomoyo_0260",
+      "to": "tomoyo_0270",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0270--tomoyo_0280",
+      "from": "tomoyo_0270",
+      "to": "tomoyo_0280",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0270--tomoyo_0290",
+      "from": "tomoyo_0270",
+      "to": "tomoyo_0290",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0280--tomoyo_0300",
+      "from": "tomoyo_0280",
+      "to": "tomoyo_0300",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0300--tomoyo_0310",
+      "from": "tomoyo_0300",
+      "to": "tomoyo_0310",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0300--tomoyo_0320",
+      "from": "tomoyo_0300",
+      "to": "tomoyo_0320",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0330--tomoyo_0340",
+      "from": "tomoyo_0330",
+      "to": "tomoyo_0340",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0340--tomoyo_0360",
+      "from": "tomoyo_0340",
+      "to": "tomoyo_0360",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0340--tomoyo_0350",
+      "from": "tomoyo_0340",
+      "to": "tomoyo_0350",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0370--tomoyo_0380",
+      "from": "tomoyo_0370",
+      "to": "tomoyo_0380",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0380--tomoyo_0400",
+      "from": "tomoyo_0380",
+      "to": "tomoyo_0400",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0380--tomoyo_0390",
+      "from": "tomoyo_0380",
+      "to": "tomoyo_0390",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0400--tomoyo_0410",
+      "from": "tomoyo_0400",
+      "to": "tomoyo_0410",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0390--tomoyo_0410",
+      "from": "tomoyo_0390",
+      "to": "tomoyo_0410",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0410--tomoyo_0430",
+      "from": "tomoyo_0410",
+      "to": "tomoyo_0430",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0410--tomoyo_0420",
+      "from": "tomoyo_0410",
+      "to": "tomoyo_0420",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0430--tomoyo_0440",
+      "from": "tomoyo_0430",
+      "to": "tomoyo_0440",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0420--tomoyo_0470",
+      "from": "tomoyo_0420",
+      "to": "tomoyo_0470",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0440--tomoyo_0460",
+      "from": "tomoyo_0440",
+      "to": "tomoyo_0460",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0440--tomoyo_0450",
+      "from": "tomoyo_0440",
+      "to": "tomoyo_0450",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0450--tomoyo_0470",
+      "from": "tomoyo_0450",
+      "to": "tomoyo_0470",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0480--tomoyo_0490",
+      "from": "tomoyo_0480",
+      "to": "tomoyo_0490",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0490--tomoyo_0500",
+      "from": "tomoyo_0490",
+      "to": "tomoyo_0500",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0490--tomoyo_0510",
+      "from": "tomoyo_0490",
+      "to": "tomoyo_0510",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0500--tomoyo_0520",
+      "from": "tomoyo_0500",
+      "to": "tomoyo_0520",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0510--tomoyo_0840",
+      "from": "tomoyo_0510",
+      "to": "tomoyo_0840",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0840--tomoyo_0850",
+      "from": "tomoyo_0840",
+      "to": "tomoyo_0850",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0840--tomoyo_0860",
+      "from": "tomoyo_0840",
+      "to": "tomoyo_0860",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0840--tomoyo_0940",
+      "from": "tomoyo_0840",
+      "to": "tomoyo_0940",
+      "source": "restored"
+    },
+    {
+      "id": "tomoyo_0850--tomoyo_0870",
+      "from": "tomoyo_0850",
+      "to": "tomoyo_0870",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0860--tomoyo_0940",
+      "from": "tomoyo_0860",
+      "to": "tomoyo_0940",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0870--tomoyo_0880",
+      "from": "tomoyo_0870",
+      "to": "tomoyo_0880",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0870--tomoyo_0890",
+      "from": "tomoyo_0870",
+      "to": "tomoyo_0890",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0880--tomoyo_0900",
+      "from": "tomoyo_0880",
+      "to": "tomoyo_0900",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0890--tomoyo_0940",
+      "from": "tomoyo_0890",
+      "to": "tomoyo_0940",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0900--tomoyo_0910",
+      "from": "tomoyo_0900",
+      "to": "tomoyo_0910",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0900--tomoyo_0920",
+      "from": "tomoyo_0900",
+      "to": "tomoyo_0920",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0910--tomoyo_0930",
+      "from": "tomoyo_0910",
+      "to": "tomoyo_0930",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0920--tomoyo_0940",
+      "from": "tomoyo_0920",
+      "to": "tomoyo_0940",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0930--tomoyo_0940",
+      "from": "tomoyo_0930",
+      "to": "tomoyo_0940",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0940--tomoyo_0950",
+      "from": "tomoyo_0940",
+      "to": "tomoyo_0950",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0040--tomoyo_0050",
+      "from": "tomoyo_0040",
+      "to": "tomoyo_0050",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0030--tomoyo_0050",
+      "from": "tomoyo_0030",
+      "to": "tomoyo_0050",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0070--tomoyo_0090",
+      "from": "tomoyo_0070",
+      "to": "tomoyo_0090",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0080--tomoyo_0090",
+      "from": "tomoyo_0080",
+      "to": "tomoyo_0090",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0120--tomoyo_0160",
+      "from": "tomoyo_0120",
+      "to": "tomoyo_0160",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0140--tomoyo_0160",
+      "from": "tomoyo_0140",
+      "to": "tomoyo_0160",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0150--tomoyo_0160",
+      "from": "tomoyo_0150",
+      "to": "tomoyo_0160",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0240--tomoyo_0260",
+      "from": "tomoyo_0240",
+      "to": "tomoyo_0260",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0250--tomoyo_0260",
+      "from": "tomoyo_0250",
+      "to": "tomoyo_0260",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0290--tomoyo_0330",
+      "from": "tomoyo_0290",
+      "to": "tomoyo_0330",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0310--tomoyo_0330",
+      "from": "tomoyo_0310",
+      "to": "tomoyo_0330",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0320--tomoyo_0330",
+      "from": "tomoyo_0320",
+      "to": "tomoyo_0330",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0360--tomoyo_0370",
+      "from": "tomoyo_0360",
+      "to": "tomoyo_0370",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0350--tomoyo_0370",
+      "from": "tomoyo_0350",
+      "to": "tomoyo_0370",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0460--tomoyo_0480",
+      "from": "tomoyo_0460",
+      "to": "tomoyo_0480",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0520--tomoyo_0530",
+      "from": "tomoyo_0520",
+      "to": "tomoyo_0530",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0530--tomoyo_0550",
+      "from": "tomoyo_0530",
+      "to": "tomoyo_0550",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0530--tomoyo_0540",
+      "from": "tomoyo_0530",
+      "to": "tomoyo_0540",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0550--tomoyo_0560",
+      "from": "tomoyo_0550",
+      "to": "tomoyo_0560",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0540--tomoyo_0570",
+      "from": "tomoyo_0540",
+      "to": "tomoyo_0570",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0560--tomoyo_0570",
+      "from": "tomoyo_0560",
+      "to": "tomoyo_0570",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0570--tomoyo_0590",
+      "from": "tomoyo_0570",
+      "to": "tomoyo_0590",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0570--tomoyo_0580",
+      "from": "tomoyo_0570",
+      "to": "tomoyo_0580",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0590--tomoyo_0600",
+      "from": "tomoyo_0590",
+      "to": "tomoyo_0600",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0580--tomoyo_0610",
+      "from": "tomoyo_0580",
+      "to": "tomoyo_0610",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0600--tomoyo_0610",
+      "from": "tomoyo_0600",
+      "to": "tomoyo_0610",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0610--tomoyo_0620",
+      "from": "tomoyo_0610",
+      "to": "tomoyo_0620",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0610--tomoyo_0630",
+      "from": "tomoyo_0610",
+      "to": "tomoyo_0630",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0620--tomoyo_0640",
+      "from": "tomoyo_0620",
+      "to": "tomoyo_0640",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0630--tomoyo_0650",
+      "from": "tomoyo_0630",
+      "to": "tomoyo_0650",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0640--tomoyo_0650",
+      "from": "tomoyo_0640",
+      "to": "tomoyo_0650",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0650--tomoyo_0670",
+      "from": "tomoyo_0650",
+      "to": "tomoyo_0670",
+      "source": "wire_network"
+    },
+    {
+      "id": "tomoyo_0650--tomoyo_0660",
+      "from": "tomoyo_0650",
+      "to": "tomoyo_0660",
+      "source": "wire_network"
+    },
+    {
+      "id": "tomoyo_0660--tomoyo_0720",
+      "from": "tomoyo_0660",
+      "to": "tomoyo_0720",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0670--tomoyo_0680",
+      "from": "tomoyo_0670",
+      "to": "tomoyo_0680",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0680--tomoyo_0690",
+      "from": "tomoyo_0680",
+      "to": "tomoyo_0690",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0680--tomoyo_0710",
+      "from": "tomoyo_0680",
+      "to": "tomoyo_0710",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0680--tomoyo_0700",
+      "from": "tomoyo_0680",
+      "to": "tomoyo_0700",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0710--tomoyo_0720",
+      "from": "tomoyo_0710",
+      "to": "tomoyo_0720",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0690--tomoyo_0730",
+      "from": "tomoyo_0690",
+      "to": "tomoyo_0730",
+      "source": "wire_network"
+    },
+    {
+      "id": "tomoyo_0700--tomoyo_0730",
+      "from": "tomoyo_0700",
+      "to": "tomoyo_0730",
+      "source": "wire_network"
+    },
+    {
+      "id": "tomoyo_0720--tomoyo_0730",
+      "from": "tomoyo_0720",
+      "to": "tomoyo_0730",
+      "source": "wire_network"
+    },
+    {
+      "id": "tomoyo_0730--tomoyo_0740",
+      "from": "tomoyo_0730",
+      "to": "tomoyo_0740",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0730--tomoyo_0750",
+      "from": "tomoyo_0730",
+      "to": "tomoyo_0750",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0740--tomoyo_0760",
+      "from": "tomoyo_0740",
+      "to": "tomoyo_0760",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0750--tomoyo_0770",
+      "from": "tomoyo_0750",
+      "to": "tomoyo_0770",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0760--tomoyo_0770",
+      "from": "tomoyo_0760",
+      "to": "tomoyo_0770",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0770--tomoyo_0790",
+      "from": "tomoyo_0770",
+      "to": "tomoyo_0790",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0770--tomoyo_0780",
+      "from": "tomoyo_0770",
+      "to": "tomoyo_0780",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0790--tomoyo_0800",
+      "from": "tomoyo_0790",
+      "to": "tomoyo_0800",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0800--tomoyo_0810",
+      "from": "tomoyo_0800",
+      "to": "tomoyo_0810",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0800--tomoyo_0820",
+      "from": "tomoyo_0800",
+      "to": "tomoyo_0820",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0810--tomoyo_0830",
+      "from": "tomoyo_0810",
+      "to": "tomoyo_0830",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0780--tomoyo_0840",
+      "from": "tomoyo_0780",
+      "to": "tomoyo_0840",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0820--tomoyo_0840",
+      "from": "tomoyo_0820",
+      "to": "tomoyo_0840",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0830--tomoyo_0840",
+      "from": "tomoyo_0830",
+      "to": "tomoyo_0840",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [
+    {
+      "boardId": "group_tomoyo_0530",
+      "labelId": "subgraph.group_tomoyo_0530.label",
+      "members": [
+        "tomoyo_0530",
+        "tomoyo_0540",
+        "tomoyo_0550",
+        "tomoyo_0560",
+        "tomoyo_0570",
+        "tomoyo_0580",
+        "tomoyo_0590",
+        "tomoyo_0600",
+        "tomoyo_0610",
+        "tomoyo_0620",
+        "tomoyo_0630",
+        "tomoyo_0640",
+        "tomoyo_0650",
+        "tomoyo_0660",
+        "tomoyo_0670",
+        "tomoyo_0680",
+        "tomoyo_0690",
+        "tomoyo_0700",
+        "tomoyo_0710",
+        "tomoyo_0720",
+        "tomoyo_0730",
+        "tomoyo_0740",
+        "tomoyo_0750",
+        "tomoyo_0760",
+        "tomoyo_0770",
+        "tomoyo_0780",
+        "tomoyo_0790",
+        "tomoyo_0800",
+        "tomoyo_0810",
+        "tomoyo_0820",
+        "tomoyo_0830"
+      ],
+      "entries": [
+        "tomoyo_0530"
+      ],
+      "inlined": true
+    }
+  ],
+  "externalJumps": []
+}

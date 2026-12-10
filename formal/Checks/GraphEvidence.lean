@@ -71,8 +71,8 @@ private def lightTests : R Unit := do
       (.flat #[⟨413,.set ⟨.g,32⟩ (.lit 1)⟩,⟨414,.set ⟨.g,0⟩ (.lit 0)⟩,
                ⟨543,.set ⟨.f,29⟩ (.lit 1)⟩,⟨600,.returnmenu⟩])))
   let p := Program.mk [sc] #[⟨0,6429,.lit 1⟩] ⟨.g,0⟩ #[] #[]
-  let arm := node "p53_box_6_3" "condition"
-  let dst := node "p53_box_7_1" "option"
+  let arm := node "nagisa_1310" "condition"
+  let dst := node "nagisa_1330" "option"
   let ch := {chapter "light" #[arm,dst] #[edge arm.id dst.id] with lightOutcomes := some #[⟨6429,arm.id,dst.id⟩]}
   let c : Catalog := {
     nodes := (∅ : Std.HashMap String Guide.Node).insert arm.id arm |>.insert dst.id dst

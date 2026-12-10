@@ -1,3 +1,5 @@
+import { computeLayout } from '../web/src/layout.ts'
+import type { Section } from '../web/src/types.ts'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
@@ -28,7 +30,7 @@ function collect(run: (check: Check) => void): string[] {
 function validManual(): ManualFields {
   return {
     header: { dateId: 'manual.header.date' },
-    contents: [{ id: 'p0_box_0_0', labelId: 'manual.contents.label', jumps: [] }],
+    contents: [{ id: 'manual_0010', labelId: 'manual.contents.label', jumps: [] }],
     legendText: [{ id: 'legend', textId: 'manual.legend.text' }],
     legendComments: [
       { id: 'comment', textId: 'manual.comment.text', comment: { number: '0' } },
@@ -42,7 +44,7 @@ function validRoutes(): RouteFields[] {
     {
       id: 'public',
       labelId: 'route.public.label',
-      sections: [{ sectionId: 'public/1' }],
+      sections: [{ sectionId: 'public/apr-14' }],
     },
   ]
 }
@@ -87,7 +89,7 @@ const routeCases: Array<[string, (routes: RouteFields[]) => void]> = [
     'section titleId still present',
     (routes) => {
       ;(routes[0]!.sections as Array<Record<string, unknown>>)[0]!.titleId =
-        'section.public/1.title'
+        'section.public/apr-14.title'
     },
   ],
 ]
@@ -100,15 +102,15 @@ for (const [name, mutate] of routeCases)
   })
 
 const index = new Map([
-  ['p21_box_18_1', { text: '抱住她' }],
+  ['apr24_0800', { text: '抱住她' }],
   // The branch's own node-index entry deliberately lags behind.
-  ['p23_box_12_0', { text: '紧紧抱住她' }],
+  ['apr26_0030', { text: '紧紧抱住她' }],
 ])
 
 test('linked card resolves the canonical target, not its own stale entry', () => {
   assert.equal(
     resolveChoiceRefText(index, {
-      choiceRef: { sectionId: 'public/21', nodeId: 'p21_box_18_1' },
+      choiceRef: { sectionId: 'public/apr-24', nodeId: 'apr24_0800' },
     }),
     '抱住她',
   )
@@ -117,7 +119,7 @@ test('linked card resolves the canonical target, not its own stale entry', () =>
 test('missing choiceRef target never falls back to a stale branch copy', () => {
   assert.equal(
     resolveChoiceRefText(index, {
-      choiceRef: { sectionId: 'public/21', nodeId: 'missing' },
+      choiceRef: { sectionId: 'public/apr-24', nodeId: 'missing' },
     }),
     undefined,
   )
@@ -129,16 +131,16 @@ test('ordinary nodes keep their section-local text', () => {
 
 test('linked choice-path chips and select refs resolve the canonical node label', () => {
   assert.equal(
-    resolveNodeLabel(index, { sectionId: 'public/21', nodeId: 'p21_box_18_1' }),
+    resolveNodeLabel(index, { sectionId: 'public/apr-24', nodeId: 'apr24_0800' }),
     '抱住她',
   )
-  assert.equal(resolveNodeLabel(index, { sectionId: 'public/21', nodeId: 'missing' }), undefined)
+  assert.equal(resolveNodeLabel(index, { sectionId: 'public/apr-24', nodeId: 'missing' }), undefined)
   assert.equal(resolveNodeLabel(index, undefined), undefined)
 })
 
 test('comment templates resolve placeholders, emphasis tags and route refs', () => {
   const refs = [
-    { kind: 'node' as const, sectionId: 'public/21', nodeId: 'p21_box_18_1', color: 'red' as const },
+    { kind: 'node' as const, sectionId: 'public/apr-24', nodeId: 'apr24_0800', color: 'red' as const },
     { kind: 'route' as const, routeId: 'nagisa', effect: 'enter' as const, color: 'blue' as const },
   ]
   const segments = parseSelectTemplate(
@@ -152,7 +154,7 @@ test('comment templates resolve placeholders, emphasis tags and route refs', () 
       kind: 'ref',
       color: 'red',
       text: '抱住她',
-      ref: { kind: 'node', sectionId: 'public/21', nodeId: 'p21_box_18_1' },
+      ref: { kind: 'node', sectionId: 'public/apr-24', nodeId: 'apr24_0800' },
     },
     { kind: 'text', text: '; ' },
     { kind: 'emphasis', color: 'blue', text: 'or' },
@@ -248,16 +250,16 @@ test('search keeps the caution copy and resolved reference text', () => {
   for (const { lang, query } of expectations) {
     const docs = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json').docs
     const hit = searchDocs(docs, query).find(
-      (doc) => doc.sectionId === 'public/7' && doc.nodeId === 'p7_box_5_0',
+      (doc) => doc.sectionId === 'public/apr-18' && doc.nodeId === 'apr18_0080',
     )
-    assert.ok(hit, `${lang} "${query}" should find public/7/p7_box_5_0`)
+    assert.ok(hit, `${lang} "${query}" should find public/apr-18/apr18_0080`)
   }
 })
 
 test('April 25 Fuko Master search results retain the caller section', () => {
   for (const lang of ['en', 'ja', 'zh']) {
     const { docs } = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json')
-    for (const [id, section] of [['p49_box_9_1', 'public/23'], ['p49_box_9_1_kappei_37', 'kappei/37']]) {
+    for (const [id, section] of [['apr25_0180', 'public/apr-25'], ['kappei_0090', 'kappei']]) {
       assert.deepEqual(docs.filter((doc) => doc.nodeId === id).map((doc) => doc.sectionId), [section])
     }
   }
@@ -270,42 +272,42 @@ test('search restores successor labels and keeps the index envelope', () => {
   )
   assert.equal(index.schemaVersion, 2)
   assert.equal(index.lang, 'en')
-  const branch = index.docs.find((doc) => doc.nodeId === 'p62_box_4_0')
-  assert.ok(branch, 'after-story/62/p62_box_4_0 search doc exists')
+  const branch = index.docs.find((doc) => doc.nodeId === 'after_story_0040')
+  assert.ok(branch, 'after-story/after_story_0040 search doc exists')
   for (const text of ['calm down', '自己冷静下来', '不暴露就没关系']) {
-    assert.ok(branch.haystack.includes(text), `p62_box_4_0 keeps ${text}`)
+    assert.ok(branch.haystack.includes(text), `after_story_0040 keeps ${text}`)
   }
-  const p7 = index.docs.find((doc) => doc.nodeId === 'p7_box_5_0')
-  assert.ok(p7?.haystack.includes('dodge'), 'public/7/p7_box_5_0 keeps its successor option')
-  assert.ok(p7?.haystack.includes('躲开'), 'public/7/p7_box_5_0 keeps the Chinese successor')
+  const p7 = index.docs.find((doc) => doc.nodeId === 'apr18_0080')
+  assert.ok(p7?.haystack.includes('dodge'), 'public/apr-18/apr18_0080 keeps its successor option')
+  assert.ok(p7?.haystack.includes('躲开'), 'public/apr-18/apr18_0080 keeps the Chinese successor')
 })
 
 test('search resolves current option labels without resurrecting corrected copies', () => {
   const docs = readLocale<{ docs: SearchDoc[] }>('zh', 'search.json').docs
-  const parent = docs.find((doc) => doc.nodeId === 'p64_box_15_0')
-  assert.ok(parent, 'after-story/62/p64_box_15_0 search doc exists')
+  const parent = docs.find((doc) => doc.nodeId === 'after_story_0670')
+  assert.ok(parent, 'after-story/after_story_0670 search doc exists')
   assert.ok(parent.haystack.includes('据实回答'), 'current option label is searchable')
   assert.ok(!parent.haystack.includes('老实回答'), 'corrected old option wording stays out')
   assert.ok(
-    !searchDocs(docs, '老实回答').some((doc) => doc.nodeId === 'p64_box_15_0'),
+    !searchDocs(docs, '老实回答').some((doc) => doc.nodeId === 'after_story_0670'),
     'corrected old option wording is not reintroduced as a search term',
   )
 })
 
 test('menu labels resolve canonical nodes except for a retained occurrence override', () => {
   const index = new Map([
-    ['p17_box_16_1', { text: '帮忙' }],
-    ['p21_box_2_0', { text: '看窗外' }],
+    ['apr22_0860', { text: '帮忙' }],
+    ['apr24_0030', { text: '看窗外' }],
   ])
   assert.equal(
-    resolveChoiceLabel({}, index, { nodeId: 'p17_box_16_1', textId: 'menu.override' }),
+    resolveChoiceLabel({}, index, { nodeId: 'apr22_0860', textId: 'menu.override' }),
     '帮忙',
   )
   assert.equal(
     resolveChoiceLabel(
       { 'menu.override': '帮他' },
       index,
-      { nodeId: 'p17_box_16_1', textId: 'menu.override' },
+      { nodeId: 'apr22_0860', textId: 'menu.override' },
     ),
     '帮他',
   )
@@ -339,11 +341,11 @@ test('numbered ending full names resolve through the search index', () => {
 test('route-qualified ending names match the lowercase search haystack', () => {
   const docs = readLocale<{ docs: SearchDoc[] }>('en', 'search.json').docs
   const cases = [
-    { query: 'Kyou common bad ending', sectionId: 'fujibayashi/34', nodeId: 'p36_box_12_0' },
-    { query: 'Kyou common bad ending 2', sectionId: 'fujibayashi/34', nodeId: 'p34_box_9_1' },
-    { query: 'Kyou common bad ending 3', sectionId: 'fujibayashi/34', nodeId: 'p34_box_3_1' },
-    { query: 'Yukine common bad ending 2', sectionId: 'yukine/31', nodeId: 'p31_box_13_1' },
-    { query: 'Kappei common bad ending 2', sectionId: 'kappei/37', nodeId: 'p37_box_13_1' },
+    { query: 'Kyou common bad ending', sectionId: 'fujibayashi', nodeId: 'fujibayashi_0670' },
+    { query: 'Kyou common bad ending 2', sectionId: 'fujibayashi', nodeId: 'fujibayashi_0140' },
+    { query: 'Kyou common bad ending 3', sectionId: 'fujibayashi', nodeId: 'fujibayashi_0060' },
+    { query: 'Yukine common bad ending 2', sectionId: 'yukine', nodeId: 'yukine_0610' },
+    { query: 'Kappei common bad ending 2', sectionId: 'kappei', nodeId: 'kappei_0260' },
   ]
   for (const entry of cases) {
     const results = searchDocs(docs, entry.query)
@@ -352,4 +354,22 @@ test('route-qualified ending names match the lowercase search haystack', () => {
       `${entry.query} should find ${entry.sectionId}/${entry.nodeId}`,
     )
   }
+})
+
+test('layout contracts a hidden chain and preserves visible branches', () => {
+  const ids = ['start', 'hidden1', 'hidden2', 'left', 'right']
+  const section: Section = {
+    sectionId: 'test', route: 'test', title: '', subtitle: '', subgraphs: [],
+    nodes: ids.map((id) => ({
+      id, kind: 'option', text: id, jumps: [], routeBadges: [],
+      visibility: id.startsWith('hidden') ? 'hidden' : undefined,
+    })),
+    edges: [['start', 'hidden1'], ['hidden1', 'hidden2'], ['hidden2', 'left'],
+      ['hidden1', 'right'], ['start', 'right']].map(([from, to]) => ({
+      id: from + '--' + to, from, to, source: 'direct',
+    })),
+  }
+  const layout = computeLayout(section)
+  assert.deepEqual(Object.keys(layout.nodes).sort(), ['left', 'right', 'start'])
+  assert.deepEqual(layout.edges.map((edge) => edge.id).sort(), ['start--left', 'start--right'])
 })

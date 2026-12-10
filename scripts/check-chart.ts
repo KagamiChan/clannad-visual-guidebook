@@ -9,6 +9,7 @@
 // canonical source/menu order, text containment and minimap interaction
 // (mouse click, touch tap, drag and keyboard panning). Exits non-zero with a
 // bounded list of failures.
+import { contractHiddenNodes } from '../web/src/layout.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -32,28 +33,23 @@ const externalUrl = process.argv.find(
   (argument) => argument.startsWith('http://') || argument.startsWith('https://'),
 )
 const namedSections = [
-  'public/7',
-  'public/10',
-  'public/13',
-  'public/18',
-  'public/21',
-  'fuuko/43',
-  'tomoyo/27',
-  'fujibayashi/34',
-  'nagisa/51',
-  'after-story/62',
+  'public/apr-18',
+  'public/apr-19',
+  'public/apr-21',
+  'public/apr-23',
+  'public/apr-24',
+  'fuuko',
+  'tomoyo',
+  'fujibayashi',
+  'nagisa',
+  'after-story',
 ]
 function allSections(): string[] {
   const root = path.join(ROOT, 'data/sections')
-  const out: string[] = []
-  for (const route of fs.readdirSync(root)) {
-    const dir = path.join(root, route)
-    if (!fs.statSync(dir).isDirectory()) continue
-    for (const file of fs.readdirSync(dir)) {
-      if (file.endsWith('.json')) out.push(route + '/' + file.replace(/\.json$/, ''))
-    }
-  }
-  return out.sort()
+  return fs.readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => file.replaceAll('\\', '/').slice(0, -5))
+    .sort()
 }
 const sections = quick ? namedSections : allSections()
 
@@ -144,9 +140,9 @@ try {
         await page.evaluate(() => document.fonts?.ready)
         await page.waitForTimeout(100)
 
-        const sectionEdges = JSON.parse(
+        const sectionEdges = contractHiddenNodes(JSON.parse(
           fs.readFileSync(path.join(ROOT, 'data/sections', section + '.json'), 'utf8'),
-        ).edges
+        )).edges
         const check = (await page.evaluate(({ menuOrders, sectionEdges }) => {
           const canvas = document.querySelector('.canvas')
           if (!canvas) return { error: 'no canvas' }

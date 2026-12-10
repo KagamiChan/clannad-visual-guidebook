@@ -1,0 +1,923 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "kappei",
+  "route": "kappei",
+  "subtitle": "April 25th~Kappei",
+  "clearAwards": [
+    {
+      "scene": "seen7600.ss",
+      "line": 9690,
+      "flag": 12,
+      "cardId": "kappei_0240"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "kappei_0010",
+      "kind": "date",
+      "textId": "node.kappei_0010.text",
+      "dateRole": "entry",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 11,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kappei_0020",
+      "kind": "condition",
+      "textId": "node.kappei_0020.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_0900"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 206,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kappei_0030",
+      "kind": "selection",
+      "textId": "node.kappei_0030.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_0910"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 206,
+          "branch": false,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "kappei_0040",
+      "kind": "selection",
+      "textId": "node.kappei_0040.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_0920"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 206,
+          "branch": true,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kappei_0050",
+      "kind": "selection",
+      "textId": "node.kappei_0050.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kappei_0060",
+      "kind": "option",
+      "textId": "node.kappei_0060.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kappei_0070",
+      "kind": "option",
+      "textId": "node.kappei_0070.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kappei_0080",
+      "kind": "option",
+      "textId": "node.kappei_0080.text",
+      "jumps": [],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 227,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kappei_0170",
+      "kind": "date",
+      "textId": "node.kappei_0170.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 326,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kappei_0180",
+      "kind": "selection",
+      "textId": "node.kappei_0180.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kappei_0190",
+      "kind": "option",
+      "textId": "node.kappei_0190.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kappei"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kappei_0200",
+      "kind": "option",
+      "textId": "node.kappei_0200.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kappei"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "kappei_0210",
+      "kind": "condition",
+      "textId": "node.kappei_0210.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0210"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 7563
+        }
+      ]
+    },
+    {
+      "id": "kappei_0220",
+      "kind": "selection",
+      "textId": "node.kappei_0220.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0220"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 7563,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "kappei_0230",
+      "kind": "selection",
+      "textId": "node.kappei_0230.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0230"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 7563,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "kappei_0240",
+      "kind": "option",
+      "textId": "node.kappei_0240.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 9695
+        }
+      ]
+    },
+    {
+      "id": "kappei_0250",
+      "kind": "quit",
+      "textId": "node.kappei_0250.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "presentation": "bg010-kappei"
+    },
+    {
+      "id": "kappei_0260",
+      "kind": "quit",
+      "textId": "node.kappei_0260.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "presentation": "bg010y"
+    },
+    {
+      "id": "kappei_0270",
+      "kind": "quit",
+      "textId": "node.kappei_0270.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7600.ss",
+          "line": 9707
+        }
+      ]
+    },
+    {
+      "id": "kappei_0090",
+      "kind": "condition",
+      "textId": "node.kappei_0090.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-24",
+        "nodeId": "apr24_0660"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1005.ss",
+          "line": 85
+        }
+      ],
+      "scriptScopes": [
+        [
+          {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": false
+          },
+          {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        ]
+      ]
+    },
+    {
+      "id": "kappei_0100",
+      "kind": "selection",
+      "textId": "node.kappei_0100.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-24",
+        "nodeId": "apr24_0670"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1005.ss",
+          "line": 85,
+          "branch": false
+        }
+      ],
+      "scriptScopes": [
+        [
+          {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": false
+          },
+          {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        ]
+      ]
+    },
+    {
+      "id": "kappei_0110",
+      "kind": "selection",
+      "textId": "node.kappei_0110.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-24",
+        "nodeId": "apr24_0680"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen1005.ss",
+          "line": 85,
+          "branch": true
+        }
+      ],
+      "includesSkipped": true,
+      "scriptScopes": [
+        [
+          {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": false
+          },
+          {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        ]
+      ]
+    },
+    {
+      "id": "kappei_0120",
+      "kind": "selection",
+      "textId": "node.kappei_0120.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptScopes": [
+        [
+          {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": false
+          },
+          {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        ]
+      ]
+    },
+    {
+      "id": "kappei_0130",
+      "kind": "option",
+      "textId": "node.kappei_0130.text",
+      "jumps": [
+        {
+          "kind": "retry",
+          "target": {
+            "sectionId": "kappei",
+            "nodeId": "kappei_0120"
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [
+        "node.kappei_0130.aside.0"
+      ],
+      "scriptScopes": [
+        [
+          {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": false
+          },
+          {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        ]
+      ]
+    },
+    {
+      "id": "kappei_0140",
+      "kind": "option",
+      "textId": "node.kappei_0140.text",
+      "jumps": [
+        {
+          "kind": "retry",
+          "target": {
+            "sectionId": "kappei",
+            "nodeId": "kappei_0120"
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [
+        "node.kappei_0140.aside.0"
+      ],
+      "scriptScopes": [
+        [
+          {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": false
+          },
+          {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        ]
+      ]
+    },
+    {
+      "id": "kappei_0150",
+      "kind": "option",
+      "textId": "node.kappei_0150.text",
+      "jumps": [
+        {
+          "kind": "retry",
+          "target": {
+            "sectionId": "kappei",
+            "nodeId": "kappei_0120"
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [
+        "node.kappei_0150.aside.0"
+      ],
+      "scriptScopes": [
+        [
+          {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": false
+          },
+          {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        ]
+      ]
+    },
+    {
+      "id": "kappei_0160",
+      "kind": "option",
+      "textId": "node.kappei_0160.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [
+        "node.kappei_0160.aside.0"
+      ],
+      "scriptScopes": [
+        [
+          {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": false
+          },
+          {
+            "scene": "seen0425.ss",
+            "line": 252,
+            "taken": true
+          }
+        ]
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "kappei_0010--kappei_0020",
+      "from": "kappei_0010",
+      "to": "kappei_0020",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0020--kappei_0040",
+      "from": "kappei_0020",
+      "to": "kappei_0040",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0020--kappei_0030",
+      "from": "kappei_0020",
+      "to": "kappei_0030",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0040--kappei_0050",
+      "from": "kappei_0040",
+      "to": "kappei_0050",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0050--kappei_0060",
+      "from": "kappei_0050",
+      "to": "kappei_0060",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0050--kappei_0070",
+      "from": "kappei_0050",
+      "to": "kappei_0070",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0060--kappei_0080",
+      "from": "kappei_0060",
+      "to": "kappei_0080",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0170--kappei_0180",
+      "from": "kappei_0170",
+      "to": "kappei_0180",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0180--kappei_0200",
+      "from": "kappei_0180",
+      "to": "kappei_0200",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0180--kappei_0190",
+      "from": "kappei_0180",
+      "to": "kappei_0190",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0200--kappei_0210",
+      "from": "kappei_0200",
+      "to": "kappei_0210",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0190--kappei_0260",
+      "from": "kappei_0190",
+      "to": "kappei_0260",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 20,
+        "asset": "374f1a55"
+      }
+    },
+    {
+      "id": "kappei_0210--kappei_0220",
+      "from": "kappei_0210",
+      "to": "kappei_0220",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0210--kappei_0230",
+      "from": "kappei_0210",
+      "to": "kappei_0230",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0220--kappei_0240",
+      "from": "kappei_0220",
+      "to": "kappei_0240",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0230--kappei_0250",
+      "from": "kappei_0230",
+      "to": "kappei_0250",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 83,
+        "serial": "90780"
+      }
+    },
+    {
+      "id": "kappei_0240--kappei_0270",
+      "from": "kappei_0240",
+      "to": "kappei_0270",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0030--kappei_0170",
+      "from": "kappei_0030",
+      "to": "kappei_0170",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0070--kappei_0170",
+      "from": "kappei_0070",
+      "to": "kappei_0170",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0080--kappei_0090",
+      "from": "kappei_0080",
+      "to": "kappei_0090",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0090--kappei_0110",
+      "from": "kappei_0090",
+      "to": "kappei_0110",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0090--kappei_0100",
+      "from": "kappei_0090",
+      "to": "kappei_0100",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0100--kappei_0120",
+      "from": "kappei_0100",
+      "to": "kappei_0120",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0120--kappei_0130",
+      "from": "kappei_0120",
+      "to": "kappei_0130",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0120--kappei_0140",
+      "from": "kappei_0120",
+      "to": "kappei_0140",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0120--kappei_0150",
+      "from": "kappei_0120",
+      "to": "kappei_0150",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0120--kappei_0160",
+      "from": "kappei_0120",
+      "to": "kappei_0160",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0130--kappei_0120",
+      "from": "kappei_0130",
+      "to": "kappei_0120",
+      "source": "retry"
+    },
+    {
+      "id": "kappei_0140--kappei_0120",
+      "from": "kappei_0140",
+      "to": "kappei_0120",
+      "source": "retry"
+    },
+    {
+      "id": "kappei_0150--kappei_0120",
+      "from": "kappei_0150",
+      "to": "kappei_0120",
+      "source": "retry"
+    },
+    {
+      "id": "kappei_0110--kappei_0170",
+      "from": "kappei_0110",
+      "to": "kappei_0170",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0130--kappei_0170",
+      "from": "kappei_0130",
+      "to": "kappei_0170",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0140--kappei_0170",
+      "from": "kappei_0140",
+      "to": "kappei_0170",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0150--kappei_0170",
+      "from": "kappei_0150",
+      "to": "kappei_0170",
+      "source": "direct"
+    },
+    {
+      "id": "kappei_0160--kappei_0170",
+      "from": "kappei_0160",
+      "to": "kappei_0170",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [
+    {
+      "boardId": "group_kappei_0090",
+      "labelId": "subgraph.group_kappei_0090.label",
+      "members": [
+        "kappei_0090",
+        "kappei_0100",
+        "kappei_0110",
+        "kappei_0120",
+        "kappei_0130",
+        "kappei_0140",
+        "kappei_0150",
+        "kappei_0160"
+      ],
+      "entries": [
+        "kappei_0090"
+      ],
+      "inlined": true
+    }
+  ],
+  "externalJumps": []
+}

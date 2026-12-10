@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Automatic layout regression checks over the canonical 34-section tree.
+// Automatic layout regression checks over the canonical guide sections.
 //
 //   node scripts/check-geometry.ts
 //
@@ -15,7 +15,7 @@
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
-import { computeLayout, isDrawnEdge, measureCardHeight } from '../web/src/layout.ts'
+import { computeLayout, contractHiddenNodes, isDrawnEdge, measureCardHeight } from '../web/src/layout.ts'
 import type { CardContent, LayoutResult, PlacedNode } from '../web/src/layout.ts'
 import type { GraphNode, NeutralSection, Pt, Section } from '../web/src/types.ts'
 import { showAdditionalSkipBadge } from '../web/src/types.ts'
@@ -36,15 +36,10 @@ interface MenuOrder {
 
 function sectionIds(): string[] {
   const root = path.join(ROOT, 'data/sections')
-  const out: string[] = []
-  for (const route of fs.readdirSync(root)) {
-    const dir = path.join(root, route)
-    if (!fs.statSync(dir).isDirectory()) continue
-    for (const file of fs.readdirSync(dir)) {
-      if (file.endsWith('.json')) out.push(route + '/' + file.replace(/\.json$/, ''))
-    }
-  }
-  return out.sort()
+  return fs.readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => file.replaceAll('\\', '/').slice(0, -5))
+    .sort()
 }
 
 // Live menus: the canonical card array is emitted in Steam choice order. The
@@ -491,7 +486,7 @@ for (const sectionId of ids) {
       continue
     }
     timings.push(performance.now() - started)
-    verify(label, lang, section, layout, contentOf)
+    verify(label, lang, contractHiddenNodes(section), layout, contentOf)
   }
 }
 

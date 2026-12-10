@@ -43,7 +43,7 @@ private def withdrawnStoryWrites : List (Nat × Nat × Nat) := [
 /-- Source-side inventory. G0 is the orb count. The low persistent story
 flags record route and event progress. G117 and G118 are not guide outcomes:
 their user events keep complete formal witnesses through G22
-(`1430:1818` → `p50_box_22_0`) and G23 (`2511:1081` → `p30_return`).
+(`1430:1818` → `fuuko_0850`) and G23 (`2511:1081`).
 Save-copy and system-register writes have separate semantics. -/
 def storyWrites (p : Program) : Array (String × Observation) := Id.run do
   let mut out := #[]

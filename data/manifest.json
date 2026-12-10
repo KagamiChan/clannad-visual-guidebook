@@ -53,43 +53,43 @@
       "labelId": "route.public.label",
       "sections": [
         {
-          "sectionId": "public/1"
+          "sectionId": "public/apr-14"
         },
         {
-          "sectionId": "public/2"
+          "sectionId": "public/apr-15"
         },
         {
-          "sectionId": "public/3"
+          "sectionId": "public/apr-16"
         },
         {
-          "sectionId": "public/5"
+          "sectionId": "public/apr-17"
         },
         {
-          "sectionId": "public/7"
+          "sectionId": "public/apr-18"
         },
         {
-          "sectionId": "public/10"
+          "sectionId": "public/apr-19"
         },
         {
-          "sectionId": "public/12"
+          "sectionId": "public/apr-20"
         },
         {
-          "sectionId": "public/13"
+          "sectionId": "public/apr-21"
         },
         {
-          "sectionId": "public/15"
+          "sectionId": "public/apr-22"
         },
         {
-          "sectionId": "public/18"
+          "sectionId": "public/apr-23"
         },
         {
-          "sectionId": "public/21"
+          "sectionId": "public/apr-24"
         },
         {
-          "sectionId": "public/23"
+          "sectionId": "public/apr-25"
         },
         {
-          "sectionId": "public/23b"
+          "sectionId": "public/apr-26"
         }
       ]
     },
@@ -98,7 +98,7 @@
       "labelId": "route.misae.label",
       "sections": [
         {
-          "sectionId": "misae/26"
+          "sectionId": "misae"
         }
       ]
     },
@@ -107,7 +107,7 @@
       "labelId": "route.tomoyo.label",
       "sections": [
         {
-          "sectionId": "tomoyo/27"
+          "sectionId": "tomoyo"
         }
       ]
     },
@@ -116,7 +116,7 @@
       "labelId": "route.yukine.label",
       "sections": [
         {
-          "sectionId": "yukine/31"
+          "sectionId": "yukine"
         }
       ]
     },
@@ -125,7 +125,7 @@
       "labelId": "route.fujibayashi.label",
       "sections": [
         {
-          "sectionId": "fujibayashi/34"
+          "sectionId": "fujibayashi"
         }
       ]
     },
@@ -134,7 +134,7 @@
       "labelId": "route.kappei.label",
       "sections": [
         {
-          "sectionId": "kappei/37"
+          "sectionId": "kappei"
         }
       ]
     },
@@ -143,7 +143,7 @@
       "labelId": "route.sunohara.label",
       "sections": [
         {
-          "sectionId": "sunohara/38"
+          "sectionId": "sunohara"
         }
       ]
     },
@@ -152,7 +152,7 @@
       "labelId": "route.kotomi.label",
       "sections": [
         {
-          "sectionId": "kotomi/40"
+          "sectionId": "kotomi"
         }
       ]
     },
@@ -161,10 +161,7 @@
       "labelId": "route.fuuko.label",
       "sections": [
         {
-          "sectionId": "fuuko/43"
-        },
-        {
-          "sectionId": "fuuko/46"
+          "sectionId": "fuuko"
         }
       ]
     },
@@ -173,7 +170,7 @@
       "labelId": "route.nagisa.label",
       "sections": [
         {
-          "sectionId": "nagisa/51"
+          "sectionId": "nagisa"
         }
       ]
     },
@@ -182,7 +179,7 @@
       "labelId": "route.gunfight.label",
       "sections": [
         {
-          "sectionId": "gunfight/59"
+          "sectionId": "gunfight"
         }
       ]
     },
@@ -191,10 +188,7 @@
       "labelId": "route.after-story.label",
       "sections": [
         {
-          "sectionId": "after-story/62"
-        },
-        {
-          "sectionId": "after-story/68"
+          "sectionId": "after-story"
         }
       ]
     }
@@ -225,7 +219,6 @@
       "fuuko": "Title/Title_Mark_Fuuko.png",
       "nagisa": "Title/Title_Mark_Nagisa.png",
       "gunfight": "Title/Title_Mark_Gunfight.png",
-      "events": "Title/Title_Mark_Public.png",
       "after-story": "Title/Title_Mark_Nagisa.png"
     },
     "creditLogos": [
@@ -436,9 +429,9 @@
   },
   "counts": {
     "routes": 12,
-    "sections": 26,
+    "sections": 24,
     "nodes": 1860,
-    "edges": 2410,
+    "edges": 2413,
     "menus": 400,
     "choices": 609
   }

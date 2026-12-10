@@ -94,8 +94,8 @@ def requireGuard (scope : Option (Expr × Bool)) (required : Expr × Bool) : Opt
     some (.bin .and (test e b) (test required.1 required.2),true)
 
 def usesSchoolSave (c : Catalog) (n : Guide.Node) : Bool :=
-  (c.sectionsByNode[n.id]?).any (·.startsWith "after-story/") &&
-    n.choiceRef.any (fun r => !r.sectionId.startsWith "after-story/")
+  c.sectionsByNode[n.id]? == some "after-story" &&
+    n.choiceRef.any (fun r => r.sectionId != "after-story")
 
 /-- Historical records cite physical options. A skipped logical menu requires
 absence at every live site, including variants omitted by those citations. -/

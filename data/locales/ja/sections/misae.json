@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "lang": "ja",
+  "sectionId": "misae",
+  "values": {
+    "node.misae_0010.text": "4月21日",
+    "node.misae_0020.text": "美佐枝を好きな理由（一）",
+    "node.misae_0020.comment.title": "美佐枝を好きな理由（一）～（三）",
+    "node.misae_0020.comment.summary": "再び美佐枝の部屋を訪れた朋也は、自分の気持ちと向き合おうと決める。",
+    "node.misae_0020.comment.caution": "",
+    "node.misae_0020.comment.eventNote": "",
+    "node.misae_0030.text": "叱ってくれるところ",
+    "node.misae_0040.text": "優しいところ",
+    "node.misae_0050.text": "戦闘力が高いところ",
+    "node.misae_0060.text": "美佐枝を好きな理由（2）",
+    "node.misae_0070.text": "心配してくれるところ",
+    "node.misae_0080.text": "優しいところ",
+    "node.misae_0090.text": "戦闘力が高いところ",
+    "node.misae_0100.text": "美佐枝を好きな理由（3）",
+    "node.misae_0110.text": "布団がいい匂いするところ",
+    "node.misae_0120.text": "優しいところ",
+    "node.misae_0130.text": "戦闘力が高いところ",
+    "node.misae_0140.text": "美佐枝 Good Ending",
+    "node.misae_0150.text": "共通ルート Bad Ending",
+    "node.misae_0020.comment.select": "ここでは三つの分岐が続き、異なる選択肢は全部で五つある。{0}、{1}、{2}、{3}、{4}。図の表し方とは異なり、<blue>美佐枝を好きな理由（一）</blue>と{5}で<red>戦闘力が高いところ</red>または<red>優しいところ</red>を選んでも、すぐにバッドエンドにはならず、以降の分岐が表示される。次の分岐では、直前に選んだ項目が{6}、{7}に順に入れ替わる。三つの分岐を進むには、順番に{8}、{9}、{10}を選ぶと美佐枝グッドエンドに到達する。それ以外は三つの分岐が終わった時点でバッドエンドになる。"
+  }
+}

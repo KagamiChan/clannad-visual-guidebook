@@ -477,12 +477,12 @@ private def savedExclusionTest : IO Unit := do
   let guard : Observation := ⟨⟨6800,3⟩,none,
     some (.bin .eq (.read f833) (.lit 1),true),none,0⟩
   let n : Guide.Node := {(default : Guide.Node) with id := "after", kind := "selection", choiceRef := some ⟨"school","opt0"⟩, unlessChoice := some ⟨#[⟨"school","excl"⟩]⟩, scriptPoints := some #[{scene := "seen6800.ss", line := 22, branch := true}]}
-  let ch : Guide.Section := {(default : Guide.Section) with sectionId := "after-story/audit", nodes := #[n]}
+  let ch : Guide.Section := {(default : Guide.Section) with sectionId := "after-story", nodes := #[n]}
   let c : Catalog := {
-    chapters := ({} : Std.HashMap String Guide.Section).insert "after-story/audit" ch
+    chapters := ({} : Std.HashMap String Guide.Section).insert "after-story" ch
     nodes := ({} : Std.HashMap String Guide.Node).insert "after" n
     sectionsByNode := ({} : Std.HashMap String String)
-      |>.insert "opt0" "school" |>.insert "excl" "school" |>.insert "after" "after-story/audit"
+      |>.insert "opt0" "school" |>.insert "excl" "school" |>.insert "after" "after-story"
     goals := ({} : Std.HashMap String (Array Observation))
       |>.insert "opt0" #[opt0] |>.insert "excl" #[excl] |>.insert "after" #[guard] }
   let run := fun (storyChoice : Nat) => do
@@ -555,7 +555,7 @@ rows, including the downstream hidden outcomes. This is the report path, so a
 stale expansion cache cannot keep a PASS that the saved corpus does not. -/
 private def reportRoundTripTest (sections : Array Guide.Section) (table : Guide.Menus) :
     IO Unit := do
-  let opts : VerifyOptions := {sectionId := some "nagisa/51", only := some .persistent}
+  let opts : VerifyOptions := {sectionId := some "nagisa", only := some .persistent}
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
     let live ← verifyBook sections table {opts with saveCorpus := some file}

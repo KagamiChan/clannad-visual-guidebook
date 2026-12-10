@@ -129,11 +129,11 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (table : Guid
       throw (IO.userError "an out-of-range name profile supplied physical menu coverage")
     IO.FS.writeFile file (toJson #[oldTape]).compress
     let c ← IO.ofExcept (catalog p book table)
-    let ch := c.chapters["public/1"]!
-    let src := "p1_box_7_0"
-    let dst := "p1_box_8_0"
+    let ch := c.chapters["public/apr-14"]!
+    let src := "apr14_0020"
+    let dst := "apr14_0030"
     let idx := tags p book c
-    let derived := c.nodes["p13_box_12_1"]!.conditionRef.get!
+    let derived := c.nodes["apr21_0420"]!.conditionRef.get!
     let opts := (conditionMenuRefs p c derived).flatMap fun r => (liveOptions p c r).toOption.getD #[]
     let pos : Cursor := ⟨2421,12⟩
     unless opts.any (·.1 == pos) && idx.historySites.contains pos do
@@ -170,9 +170,9 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (table : Guid
     unless replayed.any isMissing do
       throw (IO.userError "independent --corpus replay lost the nonzero missingSuccessor trace")
     -- Independent verification reads the file through verifyBook, not the live corpus.
-    let removedBook := book.map fun chapter => if chapter.sectionId == "public/1" then removed else chapter
+    let removedBook := book.map fun chapter => if chapter.sectionId == "public/apr-14" then removed else chapter
     let report ← verifyBook removedBook table
-      {corpus := some file, sectionId := some "public/1", only := some .graph}
+      {corpus := some file, sectionId := some "public/apr-14", only := some .graph}
     unless report.results.any isMissing do
       throw (IO.userError "verifyBook --corpus replay did not reproduce the missingSuccessor finding")
 
@@ -182,26 +182,26 @@ an explicit error before consulting the proof cache. Distinct IDs keep the real
 forward witness and leave the unwitnessed reverse direction as a gap. -/
 def checkGraphDuplicateEdgeId (p : Program) (book : Array Guide.Section)
     (table : Guide.Menus) : IO Unit := do
-  let some chapter := book.find? (·.sectionId == "public/1")
-    | throw (IO.userError "duplicate-edge fixture lost public/1")
+  let some chapter := book.find? (·.sectionId == "public/apr-14")
+    | throw (IO.userError "duplicate-edge fixture lost public/apr-14")
   let some forward := chapter.edges.find? fun e =>
-      e.fromId == "p1_box_6_0" && e.to == "p1_box_7_0"
+      e.fromId == "apr14_0010" && e.to == "apr14_0020"
     | throw (IO.userError "duplicate-edge fixture lost the forward edge")
   let reverse : Guide.Edge := {forward with fromId := forward.to, to := forward.fromId}
   let tape : Trace := ⟨.steamDefault, #[(.enter 0,1),(.advance,308),(.choose 0,1)]⟩
   let run := fun (modified : Guide.Section) => do
     let modifiedBook := book.map fun ch =>
-      if ch.sectionId == "public/1" then modified else ch
+      if ch.sectionId == "public/apr-14" then modified else ch
     let c ← IO.ofExcept (catalog p modifiedBook table)
     let idx := tags p modifiedBook c
     let db ← IO.ofExcept (({} : Corpus).indexTrace p idx tape)
-    let ch := c.chapters["public/1"]!
+    let ch := c.chapters["public/apr-14"]!
     let tasks := graphTasks p c ch (chapterHistorySites c ch) true {only := some .graph}
     let proved ← replayProofs p tasks db
     return (tasks,graphFindings p c ch db proved)
   let duplicateChapter := {chapter with edges := chapter.edges.push reverse}
   let (duplicateTasks,duplicateRows) ← run duplicateChapter
-  let key := ("edge","public/1/" ++ forward.id)
+  let key := ("edge","public/apr-14/" ++ forward.id)
   unless !duplicateTasks.any (fun task => task.key == key) do
     throw (IO.userError "graphTasks kept a duplicate edge ID in the proof cache")
   let duplicateRows := duplicateRows.filter fun row => row.kind == "edge" && row.id == key.2
@@ -214,7 +214,7 @@ def checkGraphDuplicateEdgeId (p : Program) (book : Array Guide.Section)
   unless distinctTasks.any (fun task => task.key == key) do
     throw (IO.userError "a distinct edge ID was excluded from graphTasks")
   let forwardRow := distinctRows.find? fun row => row.kind == "edge" && row.id == key.2
-  let reverseKey := "public/1/" ++ reverse.id ++ "-reverse"
+  let reverseKey := "public/apr-14/" ++ reverse.id ++ "-reverse"
   let reverseRow := distinctRows.find? fun row => row.kind == "edge" && row.id == reverseKey
   unless forwardRow.any (fun row => row.status == "PASS" && row.steps == some 310) do
     throw (IO.userError "the witnessed forward edge did not pass with distinct IDs")

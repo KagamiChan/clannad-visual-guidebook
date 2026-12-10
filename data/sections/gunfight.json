@@ -1,0 +1,2439 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "gunfight",
+  "route": "gunfight",
+  "subtitle": "April 25th~April 29th",
+  "nodes": [
+    {
+      "id": "gunfight_0010",
+      "kind": "date",
+      "textId": "node.gunfight_0010.text",
+      "dateRole": "entry",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0020",
+      "kind": "condition",
+      "textId": "node.gunfight_0020.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0110"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0030",
+      "kind": "selection",
+      "textId": "node.gunfight_0030.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0120"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "branch": true,
+          "predicate": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0040",
+      "kind": "selection",
+      "textId": "node.gunfight_0040.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0130"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "branch": false,
+          "predicate": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "gunfight_0050",
+      "kind": "condition",
+      "textId": "node.gunfight_0050.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-22",
+        "nodeId": "apr22_0120"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0060",
+      "kind": "selection",
+      "textId": "node.gunfight_0060.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-22",
+        "nodeId": "apr22_0130"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          },
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "gunfight_0070",
+      "kind": "selection",
+      "textId": "node.gunfight_0070.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-22",
+        "nodeId": "apr22_0140"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 480,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0424.ss",
+            "line": 1338,
+            "taken": true,
+            "conjunct": 0
+          },
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0080",
+      "kind": "selection",
+      "textId": "node.gunfight_0080.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0090",
+      "kind": "option",
+      "textId": "node.gunfight_0090.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0100",
+      "kind": "option",
+      "textId": "node.gunfight_0100.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0110",
+      "kind": "selection",
+      "textId": "node.gunfight_0110.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0120",
+      "kind": "option",
+      "textId": "node.gunfight_0120.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0130",
+      "kind": "option",
+      "textId": "node.gunfight_0130.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0140",
+      "kind": "selection",
+      "textId": "node.gunfight_0140.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0150",
+      "kind": "option",
+      "textId": "node.gunfight_0150.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0160",
+      "kind": "option",
+      "textId": "node.gunfight_0160.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0170",
+      "kind": "option",
+      "textId": "node.gunfight_0170.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0180",
+      "kind": "selection",
+      "textId": "node.gunfight_0180.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "titleId": "node.gunfight_0180.comment.title",
+        "summaryId": "node.gunfight_0180.comment.summary",
+        "cautionId": "node.gunfight_0180.comment.caution",
+        "eventNoteId": "node.gunfight_0180.comment.eventNote",
+        "selectId": "node.gunfight_0180.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "gunfight",
+            "nodeId": "gunfight_0190",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "gunfight",
+            "nodeId": "gunfight_0200",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "gunfight",
+            "nodeId": "gunfight_0210",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "gunfight",
+            "nodeId": "gunfight_0190",
+            "color": "red"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      }
+    },
+    {
+      "id": "gunfight_0190",
+      "kind": "option",
+      "textId": "node.gunfight_0190.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0200",
+      "kind": "option",
+      "textId": "node.gunfight_0200.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0210",
+      "kind": "option",
+      "textId": "node.gunfight_0210.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0220",
+      "kind": "condition",
+      "textId": "node.gunfight_0220.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0140"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 1969
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0230",
+      "kind": "selection",
+      "textId": "node.gunfight_0230.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0150"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 1969,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0240",
+      "kind": "selection",
+      "textId": "node.gunfight_0240.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0160"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 1969,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0250",
+      "kind": "selection",
+      "textId": "node.gunfight_0250.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0170"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 1969,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0260",
+      "kind": "option",
+      "textId": "node.gunfight_0260.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 2161
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0270",
+      "kind": "option",
+      "textId": "node.gunfight_0270.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0425.ss",
+          "line": 2218,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0280",
+      "kind": "option",
+      "textId": "node.gunfight_0280.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0290",
+      "kind": "date",
+      "textId": "node.gunfight_0290.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0300",
+      "kind": "selection",
+      "textId": "node.gunfight_0300.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0310",
+      "kind": "option",
+      "textId": "node.gunfight_0310.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0320",
+      "kind": "option",
+      "textId": "node.gunfight_0320.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0330",
+      "kind": "condition",
+      "textId": "node.gunfight_0330.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_1100"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 490
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0340",
+      "kind": "selection",
+      "textId": "node.gunfight_0340.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_1110"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 490,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0350",
+      "kind": "selection",
+      "textId": "node.gunfight_0350.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_1120"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 490,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "gunfight_0360",
+      "kind": "condition",
+      "textId": "node.gunfight_0360.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0080"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "scope": {
+            "scene": "seen0426.ss",
+            "line": 515,
+            "taken": true,
+            "conjunct": 2
+          }
+        },
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "scope": {
+            "scene": "seen0426.ss",
+            "line": 515,
+            "conjunct": 2,
+            "taken": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0370",
+      "kind": "selection",
+      "textId": "node.gunfight_0370.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0090"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "branch": false,
+          "scope": {
+            "scene": "seen0426.ss",
+            "line": 515,
+            "taken": true,
+            "conjunct": 2
+          },
+          "predicate": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0380",
+      "kind": "selection",
+      "textId": "node.gunfight_0380.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "branch": false,
+          "conjunct": 2
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0390",
+      "kind": "selection",
+      "textId": "node.gunfight_0390.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0100"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "branch": true,
+          "scope": {
+            "scene": "seen0426.ss",
+            "line": 515,
+            "taken": true,
+            "conjunct": 2
+          },
+          "predicate": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0400",
+      "kind": "condition",
+      "textId": "node.gunfight_0400.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0270"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          },
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "conjunct": 1
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0410",
+      "kind": "selection",
+      "textId": "node.gunfight_0410.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          },
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "conjunct": 1,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0420",
+      "kind": "selection",
+      "textId": "node.gunfight_0420.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 515,
+          "stage": 1,
+          "scope": {
+            "scene": "seen0425.ss",
+            "line": 2194,
+            "taken": true,
+            "conjunct": 0
+          },
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "conjunct": 1,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0470",
+      "kind": "quit",
+      "textId": "node.gunfight_0470.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "presentation": "bg010"
+    },
+    {
+      "id": "gunfight_0450",
+      "kind": "quit",
+      "textId": "node.gunfight_0450.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "presentation": "bg010-kyou"
+    },
+    {
+      "id": "gunfight_0430",
+      "kind": "condition",
+      "textId": "node.gunfight_0430.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-24",
+        "nodeId": "apr24_0400"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0444.ss",
+          "line": 77
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0440",
+      "kind": "selection",
+      "textId": "node.gunfight_0440.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-24",
+        "nodeId": "apr24_0400"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0444.ss",
+          "line": 77,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0460",
+      "kind": "selection",
+      "textId": "node.gunfight_0460.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0444.ss",
+          "line": 77,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0480",
+      "kind": "date",
+      "textId": "node.gunfight_0480.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0426.ss",
+          "line": 862
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0490",
+      "kind": "option",
+      "textId": "node.gunfight_0490.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0500",
+      "kind": "date",
+      "textId": "node.gunfight_0500.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0510",
+      "kind": "condition",
+      "textId": "node.gunfight_0510.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0330"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 590
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0520",
+      "kind": "selection",
+      "textId": "node.gunfight_0520.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0340"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 590,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "gunfight_0530",
+      "kind": "selection",
+      "textId": "node.gunfight_0530.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0350"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 590,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0540",
+      "kind": "selection",
+      "textId": "node.gunfight_0540.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0550",
+      "kind": "option",
+      "textId": "node.gunfight_0550.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0560",
+      "kind": "option",
+      "textId": "node.gunfight_0560.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0570",
+      "kind": "selection",
+      "textId": "node.gunfight_0570.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0580",
+      "kind": "option",
+      "textId": "node.gunfight_0580.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0590",
+      "kind": "option",
+      "textId": "node.gunfight_0590.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0600",
+      "kind": "condition",
+      "textId": "node.gunfight_0600.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0210"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 991
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0610",
+      "kind": "selection",
+      "textId": "node.gunfight_0610.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0220"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 991,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0620",
+      "kind": "selection",
+      "textId": "node.gunfight_0620.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0230"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0428.ss",
+          "line": 991,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "gunfight_0630",
+      "kind": "selection",
+      "textId": "node.gunfight_0630.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0640",
+      "kind": "option",
+      "textId": "node.gunfight_0640.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0650",
+      "kind": "option",
+      "textId": "node.gunfight_0650.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "gunfight_0660",
+      "kind": "date",
+      "textId": "node.gunfight_0660.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0670",
+      "kind": "condition",
+      "textId": "node.gunfight_0670.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0570"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 674
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0680",
+      "kind": "selection",
+      "textId": "node.gunfight_0680.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0580"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 674,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0690",
+      "kind": "selection",
+      "textId": "node.gunfight_0690.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0590"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 674,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "gunfight_0700",
+      "kind": "condition",
+      "textId": "node.gunfight_0700.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0630"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0710",
+      "kind": "condition",
+      "textId": "node.gunfight_0710.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0630"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0720",
+      "kind": "selection",
+      "textId": "node.gunfight_0720.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0640"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "branch": false,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0730",
+      "kind": "selection",
+      "textId": "node.gunfight_0730.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0650"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "branch": true,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": true
+          }
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "gunfight_0740",
+      "kind": "selection",
+      "textId": "node.gunfight_0740.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0640"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "branch": false,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0750",
+      "kind": "selection",
+      "textId": "node.gunfight_0750.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "gunfight",
+        "nodeId": "gunfight_0650"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 924,
+          "branch": true,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 674,
+            "taken": false
+          }
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "gunfight_0760",
+      "kind": "quit",
+      "textId": "node.gunfight_0760.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen9999.ss",
+          "line": 1002
+        },
+        {
+          "scene": "seen9999.ss",
+          "line": 1012
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0770",
+      "kind": "quit",
+      "textId": "node.gunfight_0770.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 4835,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 4501,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0780",
+      "kind": "quit",
+      "textId": "node.gunfight_0780.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 4835,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 4507,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0830",
+      "kind": "quit",
+      "textId": "node.gunfight_0830.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2066,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 2050,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0810",
+      "kind": "quit",
+      "textId": "node.gunfight_0810.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2066,
+          "scope": {
+            "scene": "seen0429.ss",
+            "line": 2050,
+            "taken": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0790",
+      "kind": "condition",
+      "textId": "node.gunfight_0790.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2050
+        }
+      ],
+      "conditionRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0110"
+      }
+    },
+    {
+      "id": "gunfight_0800",
+      "kind": "selection",
+      "textId": "node.gunfight_0800.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0120"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2050,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "gunfight_0820",
+      "kind": "selection",
+      "textId": "node.gunfight_0820.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0130"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen0429.ss",
+          "line": 2050,
+          "branch": true
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "gunfight_0010--gunfight_0020",
+      "from": "gunfight_0010",
+      "to": "gunfight_0020",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0020--gunfight_0040",
+      "from": "gunfight_0020",
+      "to": "gunfight_0040",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0020--gunfight_0030",
+      "from": "gunfight_0020",
+      "to": "gunfight_0030",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0030--gunfight_0050",
+      "from": "gunfight_0030",
+      "to": "gunfight_0050",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0040--gunfight_0110",
+      "from": "gunfight_0040",
+      "to": "gunfight_0110",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0050--gunfight_0060",
+      "from": "gunfight_0050",
+      "to": "gunfight_0060",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0050--gunfight_0070",
+      "from": "gunfight_0050",
+      "to": "gunfight_0070",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0060--gunfight_0080",
+      "from": "gunfight_0060",
+      "to": "gunfight_0080",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0070--gunfight_0110",
+      "from": "gunfight_0070",
+      "to": "gunfight_0110",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0080--gunfight_0090",
+      "from": "gunfight_0080",
+      "to": "gunfight_0090",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0080--gunfight_0100",
+      "from": "gunfight_0080",
+      "to": "gunfight_0100",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0090--gunfight_0260",
+      "from": "gunfight_0090",
+      "to": "gunfight_0260",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0100--gunfight_0110",
+      "from": "gunfight_0100",
+      "to": "gunfight_0110",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0110--gunfight_0130",
+      "from": "gunfight_0110",
+      "to": "gunfight_0130",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0110--gunfight_0120",
+      "from": "gunfight_0110",
+      "to": "gunfight_0120",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0120--gunfight_0260",
+      "from": "gunfight_0120",
+      "to": "gunfight_0260",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0130--gunfight_0140",
+      "from": "gunfight_0130",
+      "to": "gunfight_0140",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0140--gunfight_0170",
+      "from": "gunfight_0140",
+      "to": "gunfight_0170",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0140--gunfight_0150",
+      "from": "gunfight_0140",
+      "to": "gunfight_0150",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0140--gunfight_0160",
+      "from": "gunfight_0140",
+      "to": "gunfight_0160",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0150--gunfight_0180",
+      "from": "gunfight_0150",
+      "to": "gunfight_0180",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0170--gunfight_0180",
+      "from": "gunfight_0170",
+      "to": "gunfight_0180",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0160--gunfight_0180",
+      "from": "gunfight_0160",
+      "to": "gunfight_0180",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0180--gunfight_0190",
+      "from": "gunfight_0180",
+      "to": "gunfight_0190",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0180--gunfight_0200",
+      "from": "gunfight_0180",
+      "to": "gunfight_0200",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0180--gunfight_0210",
+      "from": "gunfight_0180",
+      "to": "gunfight_0210",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0200--gunfight_0220",
+      "from": "gunfight_0200",
+      "to": "gunfight_0220",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0190--gunfight_0220",
+      "from": "gunfight_0190",
+      "to": "gunfight_0220",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0210--gunfight_0220",
+      "from": "gunfight_0210",
+      "to": "gunfight_0220",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0220--gunfight_0250",
+      "from": "gunfight_0220",
+      "to": "gunfight_0250",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0220--gunfight_0230",
+      "from": "gunfight_0220",
+      "to": "gunfight_0230",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0220--gunfight_0240",
+      "from": "gunfight_0220",
+      "to": "gunfight_0240",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0230--gunfight_0260",
+      "from": "gunfight_0230",
+      "to": "gunfight_0260",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0250--gunfight_0260",
+      "from": "gunfight_0250",
+      "to": "gunfight_0260",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0240--gunfight_0270",
+      "from": "gunfight_0240",
+      "to": "gunfight_0270",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0260--gunfight_0280",
+      "from": "gunfight_0260",
+      "to": "gunfight_0280",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0270--gunfight_0280",
+      "from": "gunfight_0270",
+      "to": "gunfight_0280",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0290--gunfight_0300",
+      "from": "gunfight_0290",
+      "to": "gunfight_0300",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0300--gunfight_0310",
+      "from": "gunfight_0300",
+      "to": "gunfight_0310",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0300--gunfight_0320",
+      "from": "gunfight_0300",
+      "to": "gunfight_0320",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0310--gunfight_0330",
+      "from": "gunfight_0310",
+      "to": "gunfight_0330",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0320--gunfight_0330",
+      "from": "gunfight_0320",
+      "to": "gunfight_0330",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0330--gunfight_0350",
+      "from": "gunfight_0330",
+      "to": "gunfight_0350",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0330--gunfight_0340",
+      "from": "gunfight_0330",
+      "to": "gunfight_0340",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0350--gunfight_0360",
+      "from": "gunfight_0350",
+      "to": "gunfight_0360",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0340--gunfight_0430",
+      "from": "gunfight_0340",
+      "to": "gunfight_0430",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0360--gunfight_0390",
+      "from": "gunfight_0360",
+      "to": "gunfight_0390",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0360--gunfight_0370",
+      "from": "gunfight_0360",
+      "to": "gunfight_0370",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0390--gunfight_0400",
+      "from": "gunfight_0390",
+      "to": "gunfight_0400",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0370--gunfight_0430",
+      "from": "gunfight_0370",
+      "to": "gunfight_0430",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0400--gunfight_0410",
+      "from": "gunfight_0400",
+      "to": "gunfight_0410",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0400--gunfight_0420",
+      "from": "gunfight_0400",
+      "to": "gunfight_0420",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0420--gunfight_0430",
+      "from": "gunfight_0420",
+      "to": "gunfight_0430",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0430--gunfight_0440",
+      "from": "gunfight_0430",
+      "to": "gunfight_0440",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0430--gunfight_0460",
+      "from": "gunfight_0430",
+      "to": "gunfight_0460",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0440--gunfight_0450",
+      "from": "gunfight_0440",
+      "to": "gunfight_0450",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 78,
+        "serial": "90740"
+      }
+    },
+    {
+      "id": "gunfight_0460--gunfight_0470",
+      "from": "gunfight_0460",
+      "to": "gunfight_0470",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 14,
+        "asset": "c9e0e1de"
+      }
+    },
+    {
+      "id": "gunfight_0480--gunfight_0490",
+      "from": "gunfight_0480",
+      "to": "gunfight_0490",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0500--gunfight_0510",
+      "from": "gunfight_0500",
+      "to": "gunfight_0510",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0510--gunfight_0530",
+      "from": "gunfight_0510",
+      "to": "gunfight_0530",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0510--gunfight_0520",
+      "from": "gunfight_0510",
+      "to": "gunfight_0520",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0530--gunfight_0540",
+      "from": "gunfight_0530",
+      "to": "gunfight_0540",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0520--gunfight_0600",
+      "from": "gunfight_0520",
+      "to": "gunfight_0600",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0540--gunfight_0550",
+      "from": "gunfight_0540",
+      "to": "gunfight_0550",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0540--gunfight_0560",
+      "from": "gunfight_0540",
+      "to": "gunfight_0560",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0550--gunfight_0570",
+      "from": "gunfight_0550",
+      "to": "gunfight_0570",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0560--gunfight_0600",
+      "from": "gunfight_0560",
+      "to": "gunfight_0600",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0570--gunfight_0580",
+      "from": "gunfight_0570",
+      "to": "gunfight_0580",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0570--gunfight_0590",
+      "from": "gunfight_0570",
+      "to": "gunfight_0590",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0580--gunfight_0600",
+      "from": "gunfight_0580",
+      "to": "gunfight_0600",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0590--gunfight_0600",
+      "from": "gunfight_0590",
+      "to": "gunfight_0600",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0600--gunfight_0610",
+      "from": "gunfight_0600",
+      "to": "gunfight_0610",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0600--gunfight_0620",
+      "from": "gunfight_0600",
+      "to": "gunfight_0620",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0610--gunfight_0630",
+      "from": "gunfight_0610",
+      "to": "gunfight_0630",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0630--gunfight_0640",
+      "from": "gunfight_0630",
+      "to": "gunfight_0640",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0630--gunfight_0650",
+      "from": "gunfight_0630",
+      "to": "gunfight_0650",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0660--gunfight_0670",
+      "from": "gunfight_0660",
+      "to": "gunfight_0670",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0670--gunfight_0680",
+      "from": "gunfight_0670",
+      "to": "gunfight_0680",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0670--gunfight_0690",
+      "from": "gunfight_0670",
+      "to": "gunfight_0690",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0680--gunfight_0700",
+      "from": "gunfight_0680",
+      "to": "gunfight_0700",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0690--gunfight_0710",
+      "from": "gunfight_0690",
+      "to": "gunfight_0710",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0700--gunfight_0720",
+      "from": "gunfight_0700",
+      "to": "gunfight_0720",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0700--gunfight_0730",
+      "from": "gunfight_0700",
+      "to": "gunfight_0730",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0710--gunfight_0740",
+      "from": "gunfight_0710",
+      "to": "gunfight_0740",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0710--gunfight_0750",
+      "from": "gunfight_0710",
+      "to": "gunfight_0750",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0720--gunfight_0760",
+      "from": "gunfight_0720",
+      "to": "gunfight_0760",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 5128,
+        "serial": "90370"
+      }
+    },
+    {
+      "id": "gunfight_0730--gunfight_0770",
+      "from": "gunfight_0730",
+      "to": "gunfight_0770",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 4504,
+        "serial": "88070"
+      }
+    },
+    {
+      "id": "gunfight_0740--gunfight_0780",
+      "from": "gunfight_0740",
+      "to": "gunfight_0780",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 4510,
+        "serial": "88090"
+      }
+    },
+    {
+      "id": "gunfight_0750--gunfight_0790",
+      "from": "gunfight_0750",
+      "to": "gunfight_0790",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0280--gunfight_0290",
+      "from": "gunfight_0280",
+      "to": "gunfight_0290",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0410--gunfight_0480",
+      "from": "gunfight_0410",
+      "to": "gunfight_0480",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0490--gunfight_0500",
+      "from": "gunfight_0490",
+      "to": "gunfight_0500",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0620--gunfight_0660",
+      "from": "gunfight_0620",
+      "to": "gunfight_0660",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0640--gunfight_0660",
+      "from": "gunfight_0640",
+      "to": "gunfight_0660",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0650--gunfight_0660",
+      "from": "gunfight_0650",
+      "to": "gunfight_0660",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0790--gunfight_0800",
+      "from": "gunfight_0790",
+      "to": "gunfight_0800",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0790--gunfight_0820",
+      "from": "gunfight_0790",
+      "to": "gunfight_0820",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0800--gunfight_0810",
+      "from": "gunfight_0800",
+      "to": "gunfight_0810",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 2054,
+        "serial": "79730"
+      }
+    },
+    {
+      "id": "gunfight_0820--gunfight_0830",
+      "from": "gunfight_0820",
+      "to": "gunfight_0830",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0429.ss",
+        "line": 2051,
+        "serial": "79710"
+      }
+    },
+    {
+      "id": "gunfight_0360--gunfight_0380",
+      "from": "gunfight_0360",
+      "to": "gunfight_0380",
+      "source": "direct"
+    },
+    {
+      "id": "gunfight_0380--gunfight_0430",
+      "from": "gunfight_0380",
+      "to": "gunfight_0430",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": [],
+  "scope": {
+    "scene": "seen0425.ss",
+    "line": 27,
+    "taken": false
+  }
+}

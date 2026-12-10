@@ -73,8 +73,8 @@ refused to help. Its own CD test then returns before the first menu. -/
 def yoshinoRepeat (p : Program) (c : Catalog) (title : Path) : R Path := do
   let mut start ← playEntry p title 0 (schoolInputs ++
     [(420,115,[.choose 0]),(7100,56,[.choose 1]),(7100,270,[.choose 1])])
-  let refused := c.nodes["p64_box_14_1"]!
-  let helped := c.nodes["p64_box_14_0"]!
+  let refused := c.nodes["after_story_0660"]!
+  let helped := c.nodes["after_story_0650"]!
   let guardPC ← atLine p 6800 10748
   let inner ← atLine p 7100 1623
   let menu ← atLine p 7100 1658

@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "misae",
+  "route": "misae",
+  "subtitle": "April 21st",
+  "nodes": [
+    {
+      "id": "misae_0010",
+      "kind": "date",
+      "textId": "node.misae_0010.text",
+      "dateRole": "entry",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7500.ss",
+          "line": 801
+        }
+      ]
+    },
+    {
+      "id": "misae_0020",
+      "kind": "selection",
+      "textId": "node.misae_0020.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "titleId": "node.misae_0020.comment.title",
+        "summaryId": "node.misae_0020.comment.summary",
+        "cautionId": "node.misae_0020.comment.caution",
+        "eventNoteId": "node.misae_0020.comment.eventNote",
+        "selectId": "node.misae_0020.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0030",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0050",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0040",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0070",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0110",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0060",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0070",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0110",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0030",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0070",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "misae",
+            "nodeId": "misae_0110",
+            "color": "red"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      }
+    },
+    {
+      "id": "misae_0030",
+      "kind": "option",
+      "textId": "node.misae_0030.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0040",
+      "kind": "option",
+      "textId": "node.misae_0040.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0050",
+      "kind": "option",
+      "textId": "node.misae_0050.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "exit",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0060",
+      "kind": "selection",
+      "textId": "node.misae_0060.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0070",
+      "kind": "option",
+      "textId": "node.misae_0070.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0080",
+      "kind": "option",
+      "textId": "node.misae_0080.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0090",
+      "kind": "option",
+      "textId": "node.misae_0090.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "exit",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0100",
+      "kind": "selection",
+      "textId": "node.misae_0100.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0110",
+      "kind": "option",
+      "textId": "node.misae_0110.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0120",
+      "kind": "option",
+      "textId": "node.misae_0120.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0130",
+      "kind": "option",
+      "textId": "node.misae_0130.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "exit",
+          "key": "misae"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "misae_0140",
+      "kind": "quit",
+      "textId": "node.misae_0140.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7500.ss",
+          "line": 7985
+        }
+      ]
+    },
+    {
+      "id": "misae_0150",
+      "kind": "quit",
+      "textId": "node.misae_0150.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7500.ss",
+          "line": 4351
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "misae_0010--misae_0020",
+      "from": "misae_0010",
+      "to": "misae_0020",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0020--misae_0050",
+      "from": "misae_0020",
+      "to": "misae_0050",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0020--misae_0030",
+      "from": "misae_0020",
+      "to": "misae_0030",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0020--misae_0040",
+      "from": "misae_0020",
+      "to": "misae_0040",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0030--misae_0060",
+      "from": "misae_0030",
+      "to": "misae_0060",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0050--misae_0150",
+      "from": "misae_0050",
+      "to": "misae_0150",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0040--misae_0150",
+      "from": "misae_0040",
+      "to": "misae_0150",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0060--misae_0070",
+      "from": "misae_0060",
+      "to": "misae_0070",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0060--misae_0090",
+      "from": "misae_0060",
+      "to": "misae_0090",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0060--misae_0080",
+      "from": "misae_0060",
+      "to": "misae_0080",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0070--misae_0100",
+      "from": "misae_0070",
+      "to": "misae_0100",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0090--misae_0150",
+      "from": "misae_0090",
+      "to": "misae_0150",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0080--misae_0150",
+      "from": "misae_0080",
+      "to": "misae_0150",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0100--misae_0110",
+      "from": "misae_0100",
+      "to": "misae_0110",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0100--misae_0130",
+      "from": "misae_0100",
+      "to": "misae_0130",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0100--misae_0120",
+      "from": "misae_0100",
+      "to": "misae_0120",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0110--misae_0140",
+      "from": "misae_0110",
+      "to": "misae_0140",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0130--misae_0150",
+      "from": "misae_0130",
+      "to": "misae_0150",
+      "source": "direct"
+    },
+    {
+      "id": "misae_0120--misae_0150",
+      "from": "misae_0120",
+      "to": "misae_0150",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

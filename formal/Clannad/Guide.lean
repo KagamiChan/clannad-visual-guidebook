@@ -83,7 +83,12 @@ instance : FromJson ChoiceExclusions where
       return ⟨refs⟩
     return ⟨#[← fromJson? j]⟩
 
+inductive Visibility where
+  | visible | hidden
+  deriving FromJson, Repr, Inhabited, DecidableEq
+
 structure Node where
+  visibility : Option Visibility := none
   scriptScopes : Option (Array (Array ScriptGuard)) := none
   unlessChoice : Option ChoiceExclusions := none
   presentation : Option String := none

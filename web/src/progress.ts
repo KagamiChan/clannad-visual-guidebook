@@ -4,7 +4,11 @@
 // seen6729.ss:322 decrement it when an orb is spent, so the guide control is a
 // current count rather than a lifetime total. seen6800.ss:10667 tests light < 11
 // for the P64 branch and seen6801.ss:5055 tests light == 13 for P67.
-import { countOrbs } from './save'
+import { countOrbs, ORB_PROGRESS_PREFIX } from './save'
+
+export function visitedCount(progress: readonly string[], eventMarks: readonly string[]): number {
+  return progress.filter((key) => !eventMarks.includes(key) && !key.startsWith(ORB_PROGRESS_PREFIX)).length
+}
 
 export type ProgressRequirement =
   | { kind: 'orbs'; minimum: number }

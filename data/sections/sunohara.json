@@ -1,0 +1,2026 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "sunohara",
+  "route": "sunohara",
+  "subtitle": "April 24th~Mei",
+  "clearAwards": [
+    {
+      "scene": "seen7400.ss",
+      "line": 15129,
+      "flag": 9,
+      "cardId": "sunohara_0550"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sunohara_0010",
+      "kind": "date",
+      "textId": "node.sunohara_0010.text",
+      "dateRole": "entry",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0020",
+      "kind": "option",
+      "textId": "node.sunohara_0020.text",
+      "jumps": [],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.sunohara_0020.comment.summary",
+        "cautionId": "node.sunohara_0020.comment.caution",
+        "eventNoteId": "node.sunohara_0020.comment.eventNote",
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 13,
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0480",
+      "kind": "date",
+      "textId": "node.sunohara_0480.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 3937
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0490",
+      "kind": "condition",
+      "textId": "node.sunohara_0490.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0210"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 10303
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0500",
+      "kind": "selection",
+      "textId": "node.sunohara_0500.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0220"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 10303,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0510",
+      "kind": "selection",
+      "textId": "node.sunohara_0510.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0230"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 10303,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "sunohara_0520",
+      "kind": "selection",
+      "textId": "node.sunohara_0520.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0530",
+      "kind": "option",
+      "textId": "node.sunohara_0530.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0540",
+      "kind": "option",
+      "textId": "node.sunohara_0540.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0550",
+      "kind": "option",
+      "textId": "node.sunohara_0550.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 15134
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0560",
+      "kind": "quit",
+      "textId": "node.sunohara_0560.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 15136
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0570",
+      "kind": "quit",
+      "textId": "node.sunohara_0570.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 15128,
+          "branch": false
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0030",
+      "kind": "selection",
+      "textId": "node.sunohara_0030.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0040",
+      "kind": "option",
+      "textId": "node.sunohara_0040.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0050",
+      "kind": "option",
+      "textId": "node.sunohara_0050.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0060",
+      "kind": "selection",
+      "textId": "node.sunohara_0060.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0070",
+      "kind": "condition",
+      "textId": "node.sunohara_0070.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0260"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0080",
+      "kind": "option",
+      "textId": "node.sunohara_0080.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0090",
+      "kind": "option",
+      "textId": "node.sunohara_0090.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0100",
+      "kind": "selection",
+      "textId": "node.sunohara_0100.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0270"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "branch": true,
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0110",
+      "kind": "selection",
+      "textId": "node.sunohara_0110.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-15",
+        "nodeId": "apr15_0280"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "branch": false,
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "sunohara_0120",
+      "kind": "condition",
+      "textId": "node.sunohara_0120.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_0240"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 358
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0130",
+      "kind": "quit",
+      "textId": "node.sunohara_0130.text",
+      "jumps": [],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 352
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0140",
+      "kind": "selection",
+      "textId": "node.sunohara_0140.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_0250"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 358,
+          "branch": false
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "sunohara_0150",
+      "kind": "selection",
+      "textId": "node.sunohara_0150.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_0260"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 358,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0160",
+      "kind": "option",
+      "textId": "node.sunohara_0160.text",
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "line": 62,
+          "clickLine": 62,
+          "target": {
+            "sectionId": "sunohara",
+            "nodeId": "sunohara_0030"
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.sunohara_0160.comment.summary",
+        "cautionId": "node.sunohara_0160.comment.caution",
+        "eventNoteId": "node.sunohara_0160.comment.eventNote",
+        "selectId": "node.sunohara_0160.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "sunohara",
+            "nodeId": "sunohara_0030",
+            "color": "blue"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 363
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0170",
+      "kind": "quit",
+      "textId": "node.sunohara_0170.text",
+      "jumps": [],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 654
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0180",
+      "kind": "condition",
+      "textId": "node.sunohara_0180.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "2",
+        "summaryId": "node.sunohara_0180.comment.summary",
+        "cautionId": "node.sunohara_0180.comment.caution",
+        "eventNoteId": "node.sunohara_0180.comment.eventNote",
+        "selectId": "node.sunohara_0180.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "public/apr-21",
+            "nodeId": "apr21_0050",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-21",
+            "nodeId": "apr21_0070",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-21",
+            "nodeId": "apr21_0060",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "sunohara",
+            "nodeId": "sunohara_0240",
+            "color": "blue"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      },
+      "conditionRef": {
+        "sectionId": "public/apr-21",
+        "nodeId": "apr21_0050"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 673,
+          "conjunct": 0
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0190",
+      "kind": "selection",
+      "textId": "node.sunohara_0190.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-21",
+        "nodeId": "apr21_0060"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 673,
+          "branch": true,
+          "conjunct": 0
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0200",
+      "kind": "selection",
+      "textId": "node.sunohara_0200.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 673,
+          "branch": false,
+          "conjunct": 0
+        }
+      ],
+      "unlessChoice": [
+        {
+          "sectionId": "public/apr-21",
+          "nodeId": "apr21_0060"
+        },
+        {
+          "sectionId": "public/apr-21",
+          "nodeId": "apr21_0070"
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0210",
+      "kind": "condition",
+      "textId": "node.sunohara_0210.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "3",
+        "summaryId": "node.sunohara_0210.comment.summary",
+        "cautionId": "node.sunohara_0210.comment.caution",
+        "eventNoteId": "node.sunohara_0210.comment.eventNote",
+        "selectId": "node.sunohara_0210.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "public/apr-23",
+            "nodeId": "apr23_0820",
+            "color": "blue"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      },
+      "conditionRef": {
+        "sectionId": "public/apr-23",
+        "nodeId": "apr23_0820"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 673,
+          "conjunct": 1,
+          "ifConjuncts": [
+            0
+          ],
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0220",
+      "kind": "selection",
+      "textId": "node.sunohara_0220.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 673,
+          "branch": true,
+          "conjunct": 1,
+          "ifConjuncts": [
+            0
+          ],
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0230",
+      "kind": "selection",
+      "textId": "node.sunohara_0230.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 673,
+          "branch": false,
+          "conjunct": 1,
+          "ifConjuncts": [
+            0
+          ],
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0240",
+      "kind": "selection",
+      "textId": "node.sunohara_0240.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0250",
+      "kind": "option",
+      "textId": "node.sunohara_0250.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0260",
+      "kind": "option",
+      "textId": "node.sunohara_0260.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0270",
+      "kind": "quit",
+      "textId": "node.sunohara_0270.text",
+      "jumps": [],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1058
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0280",
+      "kind": "condition",
+      "textId": "node.sunohara_0280.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0110"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1068,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0290",
+      "kind": "condition",
+      "textId": "node.sunohara_0290.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0110"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 1068,
+            "taken": true
+          },
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0300",
+      "kind": "selection",
+      "textId": "node.sunohara_0300.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0120"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1068,
+          "branch": true,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0310",
+      "kind": "selection",
+      "textId": "node.sunohara_0310.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0130"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1068,
+          "branch": false,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "sunohara_0320",
+      "kind": "selection",
+      "textId": "node.sunohara_0320.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "branch": true,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 1068,
+            "taken": true
+          },
+          "stage": 1
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0120"
+      }
+    },
+    {
+      "id": "sunohara_0330",
+      "kind": "selection",
+      "textId": "node.sunohara_0330.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "branch": false,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 1068,
+            "taken": true
+          },
+          "stage": 1
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0130"
+      },
+      "includesSkipped": true
+    },
+    {
+      "id": "sunohara_0340",
+      "kind": "selection",
+      "textId": "node.sunohara_0340.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0350",
+      "kind": "option",
+      "textId": "node.sunohara_0350.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0360",
+      "kind": "option",
+      "textId": "node.sunohara_0360.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0370",
+      "kind": "quit",
+      "textId": "node.sunohara_0370.text",
+      "jumps": [],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1391
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0380",
+      "kind": "condition",
+      "textId": "node.sunohara_0380.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0330"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1401,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        },
+        {
+          "scene": "seen7400.ss",
+          "line": 1401,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen7400.ss",
+              "line": 1068,
+              "taken": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0390",
+      "kind": "condition",
+      "textId": "node.sunohara_0390.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0330"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen7400.ss",
+              "line": 1068,
+              "taken": false
+            }
+          ],
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 1401,
+            "taken": true
+          },
+          "stage": 2
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0400",
+      "kind": "selection",
+      "textId": "node.sunohara_0400.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0340"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1401,
+          "branch": false,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        },
+        {
+          "scene": "seen7400.ss",
+          "line": 1401,
+          "branch": false,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen7400.ss",
+              "line": 1068,
+              "taken": true
+            }
+          ]
+        }
+      ],
+      "includesSkipped": true
+    },
+    {
+      "id": "sunohara_0410",
+      "kind": "selection",
+      "textId": "node.sunohara_0410.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0350"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1401,
+          "branch": true,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": true
+          }
+        },
+        {
+          "scene": "seen7400.ss",
+          "line": 1401,
+          "branch": true,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen7400.ss",
+              "line": 1068,
+              "taken": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0420",
+      "kind": "selection",
+      "textId": "node.sunohara_0420.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "branch": true,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen7400.ss",
+              "line": 1068,
+              "taken": false
+            }
+          ],
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 1401,
+            "taken": true
+          },
+          "stage": 2
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0350"
+      }
+    },
+    {
+      "id": "sunohara_0430",
+      "kind": "selection",
+      "textId": "node.sunohara_0430.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "untrigger",
+          "key": "not-triggered"
+        }
+      ],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 661,
+          "branch": false,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 670,
+            "taken": false
+          },
+          "additionalScope": [
+            {
+              "scene": "seen7400.ss",
+              "line": 1068,
+              "taken": false
+            }
+          ],
+          "predicate": {
+            "scene": "seen7400.ss",
+            "line": 1401,
+            "taken": true
+          },
+          "stage": 2
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "public/apr-18",
+        "nodeId": "apr18_0340"
+      },
+      "includesSkipped": true
+    },
+    {
+      "id": "sunohara_0440",
+      "kind": "selection",
+      "textId": "node.sunohara_0440.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0450",
+      "kind": "option",
+      "textId": "node.sunohara_0450.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0460",
+      "kind": "option",
+      "textId": "node.sunohara_0460.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0470",
+      "kind": "quit",
+      "textId": "node.sunohara_0470.text",
+      "jumps": [],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1701
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0580",
+      "kind": "selection",
+      "textId": "node.sunohara_0580.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0590",
+      "kind": "option",
+      "textId": "node.sunohara_0590.text",
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "sunohara",
+            "nodeId": "sunohara_0030"
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0600",
+      "kind": "option",
+      "textId": "node.sunohara_0600.text",
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "sunohara",
+            "nodeId": "sunohara_0030"
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "sunohara_0610",
+      "kind": "option",
+      "textId": "node.sunohara_0610.text",
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "line": 212,
+          "clickLine": 212,
+          "target": {
+            "sectionId": "sunohara",
+            "nodeId": "sunohara_0030"
+          },
+          "internal": true
+        }
+      ],
+      "clicks": {
+        "box": 1,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 1817
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "sunohara_0010--sunohara_0020",
+      "from": "sunohara_0010",
+      "to": "sunohara_0020",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0480--sunohara_0490",
+      "from": "sunohara_0480",
+      "to": "sunohara_0490",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0490--sunohara_0500",
+      "from": "sunohara_0490",
+      "to": "sunohara_0500",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0490--sunohara_0510",
+      "from": "sunohara_0490",
+      "to": "sunohara_0510",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0500--sunohara_0520",
+      "from": "sunohara_0500",
+      "to": "sunohara_0520",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0510--sunohara_0550",
+      "from": "sunohara_0510",
+      "to": "sunohara_0550",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0510--sunohara_0570",
+      "from": "sunohara_0510",
+      "to": "sunohara_0570",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0520--sunohara_0540",
+      "from": "sunohara_0520",
+      "to": "sunohara_0540",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0520--sunohara_0530",
+      "from": "sunohara_0520",
+      "to": "sunohara_0530",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0540--sunohara_0550",
+      "from": "sunohara_0540",
+      "to": "sunohara_0550",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0540--sunohara_0570",
+      "from": "sunohara_0540",
+      "to": "sunohara_0570",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0530--sunohara_0550",
+      "from": "sunohara_0530",
+      "to": "sunohara_0550",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0530--sunohara_0570",
+      "from": "sunohara_0530",
+      "to": "sunohara_0570",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0550--sunohara_0560",
+      "from": "sunohara_0550",
+      "to": "sunohara_0560",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0020--sunohara_0030",
+      "from": "sunohara_0020",
+      "to": "sunohara_0030",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0030--sunohara_0050",
+      "from": "sunohara_0030",
+      "to": "sunohara_0050",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0030--sunohara_0040",
+      "from": "sunohara_0030",
+      "to": "sunohara_0040",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0040--sunohara_0060",
+      "from": "sunohara_0040",
+      "to": "sunohara_0060",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0050--sunohara_0070",
+      "from": "sunohara_0050",
+      "to": "sunohara_0070",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0060--sunohara_0080",
+      "from": "sunohara_0060",
+      "to": "sunohara_0080",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0060--sunohara_0090",
+      "from": "sunohara_0060",
+      "to": "sunohara_0090",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0070--sunohara_0100",
+      "from": "sunohara_0070",
+      "to": "sunohara_0100",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0070--sunohara_0110",
+      "from": "sunohara_0070",
+      "to": "sunohara_0110",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0090--sunohara_0120",
+      "from": "sunohara_0090",
+      "to": "sunohara_0120",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0080--sunohara_0130",
+      "from": "sunohara_0080",
+      "to": "sunohara_0130",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0100--sunohara_0180",
+      "from": "sunohara_0100",
+      "to": "sunohara_0180",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0110--sunohara_0290",
+      "from": "sunohara_0110",
+      "to": "sunohara_0290",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0120--sunohara_0150",
+      "from": "sunohara_0120",
+      "to": "sunohara_0150",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0120--sunohara_0140",
+      "from": "sunohara_0120",
+      "to": "sunohara_0140",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0150--sunohara_0160",
+      "from": "sunohara_0150",
+      "to": "sunohara_0160",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0140--sunohara_0170",
+      "from": "sunohara_0140",
+      "to": "sunohara_0170",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0180--sunohara_0200",
+      "from": "sunohara_0180",
+      "to": "sunohara_0200",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0180--sunohara_0190",
+      "from": "sunohara_0180",
+      "to": "sunohara_0190",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0190--sunohara_0210",
+      "from": "sunohara_0190",
+      "to": "sunohara_0210",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0200--sunohara_0240",
+      "from": "sunohara_0200",
+      "to": "sunohara_0240",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0210--sunohara_0230",
+      "from": "sunohara_0210",
+      "to": "sunohara_0230",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0210--sunohara_0220",
+      "from": "sunohara_0210",
+      "to": "sunohara_0220",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0220--sunohara_0280",
+      "from": "sunohara_0220",
+      "to": "sunohara_0280",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0230--sunohara_0240",
+      "from": "sunohara_0230",
+      "to": "sunohara_0240",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0240--sunohara_0260",
+      "from": "sunohara_0240",
+      "to": "sunohara_0260",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0240--sunohara_0250",
+      "from": "sunohara_0240",
+      "to": "sunohara_0250",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0260--sunohara_0280",
+      "from": "sunohara_0260",
+      "to": "sunohara_0280",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0250--sunohara_0270",
+      "from": "sunohara_0250",
+      "to": "sunohara_0270",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0280--sunohara_0310",
+      "from": "sunohara_0280",
+      "to": "sunohara_0310",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0280--sunohara_0300",
+      "from": "sunohara_0280",
+      "to": "sunohara_0300",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0290--sunohara_0330",
+      "from": "sunohara_0290",
+      "to": "sunohara_0330",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0290--sunohara_0320",
+      "from": "sunohara_0290",
+      "to": "sunohara_0320",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0310--sunohara_0380",
+      "from": "sunohara_0310",
+      "to": "sunohara_0380",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0300--sunohara_0340",
+      "from": "sunohara_0300",
+      "to": "sunohara_0340",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0320--sunohara_0340",
+      "from": "sunohara_0320",
+      "to": "sunohara_0340",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0330--sunohara_0390",
+      "from": "sunohara_0330",
+      "to": "sunohara_0390",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0340--sunohara_0360",
+      "from": "sunohara_0340",
+      "to": "sunohara_0360",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0340--sunohara_0350",
+      "from": "sunohara_0340",
+      "to": "sunohara_0350",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0360--sunohara_0380",
+      "from": "sunohara_0360",
+      "to": "sunohara_0380",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0350--sunohara_0370",
+      "from": "sunohara_0350",
+      "to": "sunohara_0370",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0380--sunohara_0400",
+      "from": "sunohara_0380",
+      "to": "sunohara_0400",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0380--sunohara_0410",
+      "from": "sunohara_0380",
+      "to": "sunohara_0410",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0390--sunohara_0430",
+      "from": "sunohara_0390",
+      "to": "sunohara_0430",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0390--sunohara_0420",
+      "from": "sunohara_0390",
+      "to": "sunohara_0420",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0400--sunohara_0610",
+      "from": "sunohara_0400",
+      "to": "sunohara_0610",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0410--sunohara_0440",
+      "from": "sunohara_0410",
+      "to": "sunohara_0440",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0420--sunohara_0440",
+      "from": "sunohara_0420",
+      "to": "sunohara_0440",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0430--sunohara_0580",
+      "from": "sunohara_0430",
+      "to": "sunohara_0580",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0440--sunohara_0450",
+      "from": "sunohara_0440",
+      "to": "sunohara_0450",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0440--sunohara_0460",
+      "from": "sunohara_0440",
+      "to": "sunohara_0460",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0450--sunohara_0470",
+      "from": "sunohara_0450",
+      "to": "sunohara_0470",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0460--sunohara_0580",
+      "from": "sunohara_0460",
+      "to": "sunohara_0580",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0580--sunohara_0600",
+      "from": "sunohara_0580",
+      "to": "sunohara_0600",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0580--sunohara_0590",
+      "from": "sunohara_0580",
+      "to": "sunohara_0590",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0130--sunohara_0480",
+      "from": "sunohara_0130",
+      "to": "sunohara_0480",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0170--sunohara_0480",
+      "from": "sunohara_0170",
+      "to": "sunohara_0480",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0270--sunohara_0480",
+      "from": "sunohara_0270",
+      "to": "sunohara_0480",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0370--sunohara_0480",
+      "from": "sunohara_0370",
+      "to": "sunohara_0480",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0470--sunohara_0480",
+      "from": "sunohara_0470",
+      "to": "sunohara_0480",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [
+    {
+      "boardId": "group_sunohara_0030",
+      "labelId": "subgraph.group_sunohara_0030.label",
+      "members": [
+        "sunohara_0030",
+        "sunohara_0040",
+        "sunohara_0050",
+        "sunohara_0060",
+        "sunohara_0070",
+        "sunohara_0080",
+        "sunohara_0090",
+        "sunohara_0100",
+        "sunohara_0110",
+        "sunohara_0120",
+        "sunohara_0130",
+        "sunohara_0140",
+        "sunohara_0150",
+        "sunohara_0160",
+        "sunohara_0170",
+        "sunohara_0180",
+        "sunohara_0190",
+        "sunohara_0200",
+        "sunohara_0210",
+        "sunohara_0220",
+        "sunohara_0230",
+        "sunohara_0240",
+        "sunohara_0250",
+        "sunohara_0260",
+        "sunohara_0270",
+        "sunohara_0280",
+        "sunohara_0290",
+        "sunohara_0300",
+        "sunohara_0310",
+        "sunohara_0320",
+        "sunohara_0330",
+        "sunohara_0340",
+        "sunohara_0350",
+        "sunohara_0360",
+        "sunohara_0370",
+        "sunohara_0380",
+        "sunohara_0390",
+        "sunohara_0400",
+        "sunohara_0410",
+        "sunohara_0420",
+        "sunohara_0430",
+        "sunohara_0440",
+        "sunohara_0450",
+        "sunohara_0460",
+        "sunohara_0470",
+        "sunohara_0580",
+        "sunohara_0590",
+        "sunohara_0600",
+        "sunohara_0610"
+      ],
+      "entries": [
+        "sunohara_0030"
+      ],
+      "inlined": true
+    }
+  ],
+  "externalJumps": []
+}
