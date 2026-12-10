@@ -35,23 +35,23 @@ def seedCorpus (p : Program) (idx : Tags) : IO Corpus := do
 
 /-- Prefix state for trying another external input while keeping the decisions
     already recorded at subsequent menus. Full traces still go through Corpus.add. -/
-private structure InputPrefix where
+structure InputPrefix where
   path : Path
   played : InputTape := {}
   memory : Choices := {}
   previous : Std.HashMap String String := {}
   deriving Inhabited
 
-private structure InputRun where
+structure InputRun where
   start : InputPrefix
   tape : InputTape
   saved : Option Store := none
   loaded : Bool := false
   deriving Inhabited
 
-private abbrev InputCoverage := Std.HashSet TraceFeature
+abbrev InputCoverage := Std.HashSet TraceFeature
 
-private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRun)
+def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRun)
     (coverage : InputCoverage) (forks : Bool) (firstUnrecorded := false) (stopBefore : Option Observation := none) :
     InputPrefix × InputCoverage × Array InputRun := Id.run do
   let mut current := FastPath.ofPath run.start.path
@@ -94,7 +94,6 @@ private def scanInputs (p : Program) (graph : Graph) (idx : Tags) (run : InputRu
       for tag in cards do
         unless tag.card.matches state.get action memory do continue
         mapped := true
-        if tag.badge then continue
         let src := previous[tag.sectionId]?.getD ""
         seen := seen.insert (.successor src tag.card.id)
         previous := previous.insert tag.sectionId tag.card.id
@@ -119,7 +118,7 @@ private def savedValues (p : Program) (endPos : Cursor) (regs : Store) : Store :
 
 /-- Preserve the reachable prefix and saved menu history at each entry. Blank
 title replays are additional candidates. Deduplicate only identical histories and inputs. -/
-private structure Profiles where
+structure Profiles where
   runs : Array InputRun := #[]
   seen : Std.HashSet (NameMode × Moves × List (Cursor × Action) × Option Store × Bool) := {}
   deriving Inhabited
@@ -175,44 +174,6 @@ def inputRuns (p : Program) (idx : Tags) (traces : Array Trace)
               runs := runs.push ⟨start,tape,saved,loaded⟩
           starts := #[]
   return ⟨runs,unique⟩
-
-set_option compiler.extract_closed false in
-/-- The same cafeteria and combo inputs reach both outcomes of the real
-Koumura clear test. Extract both entries again from their checked histories. -/
-def inventoryProfileTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
-  let p := program
-  let catalog ← IO.ofExcept (catalog p sections table)
-  let ch := (sections.find? (·.sectionId == "events/30")).get!
-  let idx := tags p #[ch] catalog
-  let seed ← seedCorpus p idx
-  let some clear := seed.titles.find? (fun path => path.state.regs.read ⟨.g,15⟩ == 1)
-    | throw (IO.userError "no reachable G15 title in the seed corpus")
-  let lunch ← IO.ofExcept (atLine p 2426 155)
-  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
-  -- Both partial runs end immediately after the same new-game entry. Their
-  -- empty input tapes coincide. Their reachable title prefixes must survive.
-  let mut sample : Corpus := {}
-  for title in [({} : Path),clear] do
-    let some start := title.step p (.enter 0) | throw (IO.userError "new game unavailable")
-    sample ← IO.ofExcept (sample.add p idx start)
-  let entries := (inputRuns p idx sample.traces).runs.filter (·.tape.isEmpty)
-  unless entries.size == 2 do throw (IO.userError "profile extraction lost a reachable title inventory")
-  let src := "p30_box_19_0"
-  let dests := #["p30_box_20_1","p30_box_20_0"]
-  for run in (inputRuns p idx seed.traces).runs do
-    if !run.tape.contains lunch then continue
-    let tape := run.tape.insert lunch #[.choose 1]
-    let mut steps := #[0,0]
-    for entry in entries do
-      let k := if entry.start.path.state.regs.read ⟨.g,15⟩ == 1 then 1 else 0
-      let (stop,_,_) := scanInputs p graph idx {entry with tape} {} false
-      let db ← IO.ofExcept (({} : Corpus).add p idx stop.path)
-      let .ok (cert,_) := edgeFromTrace p catalog ch db src dests[k]! | break
-      steps := steps.set! k (cert.history.length+cert.actions.length)
-    if steps.all (· > 0) then
-      for k in [:2] do IO.println s!"64-hit G15={k}: {src} → {dests[k]!}, {steps[k]!} checked steps"
-      return
-  throw (IO.userError "no checked opposite 64-hit outcomes for the same tape")
 
 /-- Equal title inventories can restore different choices from the school save. -/
 def savedProfileTest : IO Unit := do

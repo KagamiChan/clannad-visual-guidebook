@@ -20,7 +20,6 @@ const kinds = [
   'option',
   'condition',
   'block',
-  'title_badge',
   'quit',
 ]
 

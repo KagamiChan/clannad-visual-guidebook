@@ -693,8 +693,7 @@
           "line": 252,
           "serial": "00052170"
         }
-      ],
-      "visibility": "hidden"
+      ]
     },
     "0424:989": {
       "scene": "seen0424.ss",
@@ -998,7 +997,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "events/24"
+      "sectionId": "public/12"
     },
     "0555:37": {
       "scene": "seen0555.ss",
@@ -6113,9 +6112,6 @@
         "p25_box_15_0",
         "p25_box_15_1",
         "p25_box_15_2"
-      ],
-      "alternateScriptMenuIds": [
-        "0424:249"
       ]
     },
     {
@@ -8542,6 +8538,36 @@
       "choiceNodes": [
         "p68_box_19_0",
         "p68_box_19_1"
+      ]
+    },
+    {
+      "scriptMenuId": "0424:249",
+      "parentId": "p25_box_14_1_public_21",
+      "role": "live-choice",
+      "choiceNodes": [
+        "p25_box_15_0_public_21",
+        "p25_box_15_1_public_21",
+        "p25_box_15_2_public_21"
+      ]
+    },
+    {
+      "scriptMenuId": "1005:125",
+      "parentId": "p49_box_11_0_kappei_37",
+      "role": "live-choice",
+      "choiceNodes": [
+        "p49_box_12_0_kappei_37",
+        "p49_box_13_0_kappei_37",
+        "p49_box_14_0_kappei_37",
+        "p49_box_15_0_kappei_37"
+      ]
+    },
+    {
+      "scriptMenuId": "1004:275",
+      "parentId": "p49_box_9_1_kappei_37",
+      "role": "historical-choice",
+      "choiceNodes": [
+        "p49_box_10_0_kappei_37",
+        "p49_box_10_1_kappei_37"
       ]
     }
   ],

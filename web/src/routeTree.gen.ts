@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as GuideRouteIndexRouteImport } from './routes/guide/$route/index'
 import { Route as GuideRoutePageRouteImport } from './routes/guide/$route/$page'
-import { Route as GuideRoutePageStageRouteImport } from './routes/guide/$route/$page_.$stage'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,25 +34,18 @@ const GuideRoutePageRoute = GuideRoutePageRouteImport.update({
   path: '/guide/$route/$page',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GuideRoutePageStageRoute = GuideRoutePageStageRouteImport.update({
-  id: '/guide/$route/$page_/$stage',
-  path: '/guide/$route/$page/$stage',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
   '/guide/$route/': typeof GuideRouteIndexRoute
-  '/guide/$route/$page/$stage': typeof GuideRoutePageStageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
   '/guide/$route': typeof GuideRouteIndexRoute
-  '/guide/$route/$page/$stage': typeof GuideRoutePageStageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,30 +53,13 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/guide/$route/$page': typeof GuideRoutePageRoute
   '/guide/$route/': typeof GuideRouteIndexRoute
-  '/guide/$route/$page_/$stage': typeof GuideRoutePageStageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/about'
-    | '/guide/$route/$page'
-    | '/guide/$route/'
-    | '/guide/$route/$page/$stage'
+  fullPaths: '/' | '/about' | '/guide/$route/$page' | '/guide/$route/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/about'
-    | '/guide/$route/$page'
-    | '/guide/$route'
-    | '/guide/$route/$page/$stage'
-  id:
-    | '__root__'
-    | '/'
-    | '/about'
-    | '/guide/$route/$page'
-    | '/guide/$route/'
-    | '/guide/$route/$page_/$stage'
+  to: '/' | '/about' | '/guide/$route/$page' | '/guide/$route'
+  id: '__root__' | '/' | '/about' | '/guide/$route/$page' | '/guide/$route/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -92,7 +67,6 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   GuideRoutePageRoute: typeof GuideRoutePageRoute
   GuideRouteIndexRoute: typeof GuideRouteIndexRoute
-  GuideRoutePageStageRoute: typeof GuideRoutePageStageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -125,13 +99,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuideRoutePageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/guide/$route/$page_/$stage': {
-      id: '/guide/$route/$page_/$stage'
-      path: '/guide/$route/$page/$stage'
-      fullPath: '/guide/$route/$page/$stage'
-      preLoaderRoute: typeof GuideRoutePageStageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -140,7 +107,6 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   GuideRoutePageRoute: GuideRoutePageRoute,
   GuideRouteIndexRoute: GuideRouteIndexRoute,
-  GuideRoutePageStageRoute: GuideRoutePageStageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

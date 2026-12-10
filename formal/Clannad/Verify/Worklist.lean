@@ -1,7 +1,6 @@
 import Clannad.Verify.Explore
 import Clannad.Verify.Graph
 import Clannad.Verify.History
-import Clannad.Verify.Jumps
 import Clannad.Verify.Menus
 import Clannad.Verify.Persistent
 import Clannad.Verify.Task
@@ -22,7 +21,7 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
     let localHistory := !ch.nodes.any (usesSchoolSave c)
     work := work ++ graphTasks p c ch histories localHistory scope
     for n in ch.nodes do
-      work := work ++ jumpTasks p c book ch n histories localHistory scope
+      work := work ++ jumpTasks p c ch n histories localHistory scope
       work := work ++ historyTasks p c ch n scope
   return work
 
@@ -518,7 +517,7 @@ private def conditionWitnessRetirementTest : IO Unit := do
   let p := Program.mk [first,onlyA,onlyB,writer 10 a,writer 20 b,dest,inverse,empty]
     #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩,⟨3,3,.lit 1⟩,⟨4,4,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let node := fun id kind (point : Guide.ScriptPoint) =>
-    ({id,kind,page := 1,scriptPoints := some #[point],jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,scriptPoints := some #[point],jumps := #[],routeBadges := #[]} : Guide.Node)
   let writerNode := fun id scene => node id "option" {scene := scene,line := 1}
   let parent := {node "conjunct" "condition" {scene := "seen30.ss",line := 1,conjunct := some 0,stage := some 1}
     with
@@ -527,7 +526,7 @@ private def conditionWitnessRetirementTest : IO Unit := do
       {scene := "seen31.ss",line := 1,stage := some 1}],
     conditionRef := some ⟨"test","A"⟩}
   let ch : Guide.Section := {
-    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    sectionId := "test",route := ""
     subgraphs := #[],nodes := #[writerNode "A" "seen10.ss",writerNode "B" "seen20.ss",parent],edges := #[]}
   let c ← IO.ofExcept (catalog p #[ch] {})
   let pending := (workItems p #[ch] c #[] #[] {only := some .history}).filter
@@ -567,7 +566,7 @@ private def conditionChoiceRetirementTest : IO Unit := do
   let guard : Expr := .bin .eq (.read slot) (.lit 0)
   let ref := fun (id : String) => (⟨"test",id⟩ : Guide.Ref)
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let parent : Guide.Node := {(bare "parent" "condition") with conditionRef := some (ref "menuA")}
   let child := bare "child" "option"
   let nodes : Std.HashMap String Guide.Node :=
@@ -587,7 +586,7 @@ private def conditionChoiceRetirementTest : IO Unit := do
       |>.insert "parent" #[siteAt guardSite]
       |>.insert "child" #[⟨guardSite,none,some (guard,true),none,0⟩]
   let ch : Guide.Section := {
-    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    sectionId := "test",route := ""
     subgraphs := #[],nodes := #[parent,child],
     edges := #[⟨"e1","parent","child",none⟩]}
   let c : Catalog := {
@@ -623,7 +622,7 @@ private def conditionExplicitChoiceTest : IO Unit := do
   let p : Program := ⟨[Scene.mk 40 #[] code],#[⟨1,40,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
   let ref := fun (id : String) => (⟨"test",id⟩ : Guide.Ref)
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let parent : Guide.Node := {(bare "parent" "condition") with conditionRef := some (ref "menuA")}
   let option : String → String → Guide.Node := fun id opt =>
     {(bare id "option") with choiceRef := some (ref opt)}
@@ -650,7 +649,7 @@ private def conditionExplicitChoiceTest : IO Unit := do
       |>.insert "parent" #[siteAt guardSite]
       |>.insert "c1" #[branch guardSite] |>.insert "c2" #[branch guardSite]
   let ch : Guide.Section := {
-    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    sectionId := "test",route := ""
     subgraphs := #[],nodes := #[parent,c1,c2],
     edges := #[⟨"e1","parent","c1",none⟩,⟨"e2","parent","c2",none⟩]}
   let c : Catalog := {

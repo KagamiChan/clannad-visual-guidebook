@@ -1,5 +1,4 @@
 import Clannad.Verify.Menus
-import Clannad.Verify.Jumps
 
 namespace Checks.GraphEvidence
 open Clannad Verify Solver
@@ -17,10 +16,9 @@ private def edgeTests : R Unit := do
   let p := Program.mk [sc] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let card := fun id kind line =>
     {node id kind with scriptPoints := some #[{scene := "seen1.ss",line}]}
-  let badge := {card "label" "title_badge" 2 with attachedTo := some "dst", anchors := #["label"]}
   let w : Guide.SourcePoint := {scene := "seen1.ss",line := 3,serial := some "30"}
   let e := edge "src" "dst" (some w)
-  let ch := chapter "test" #[card "src" "option" 1,badge,card "dst" "option" 4] #[e]
+  let ch := chapter "test" #[card "src" "option" 1,card "dst" "option" 4] #[e]
   let c ← catalog p #[ch] {}
   let idx := sectionIndex c ch
   let cert : Certificate := ⟨.steamDefault,[.enter 0],List.replicate 4 .advance,{cursor := pos 4}⟩
@@ -28,8 +26,7 @@ private def edgeTests : R Unit := do
   let changed := {c with goals := c.goals.erase "dst"}
   unless (missingCards c ch).isEmpty && missingCards c blocked == #["unmapped"] &&
       missingCards changed ch == #["dst"] && ((sectionIndex changed ch)[pos 3]?).isNone &&
-      idx[pos 1]?.isNone && ((sectionIndex c ch (some ("label","dst")))[pos 1]?).isSome &&
-      ((sectionIndex c ch (some ("label","wrong")))[pos 1]?).isNone do throw "section cache"
+      idx[pos 1]?.isNone do throw "section cache"
   let wrongCue := {e with endingWitness := some {w with line := 4,serial := some "30"}}
   unless checkedEndingEdge p c ch e idx cert &&
       !checkedEndingEdge p c blocked e idx cert &&
@@ -41,20 +38,6 @@ private def edgeTests : R Unit := do
   unless checkedTraceEnding p c ch e idx db ⟨1,5,0⟩ &&
       !checkedTraceEnding p c ch e idx db ⟨2,5,0⟩ &&
       !(validateEnding p c e past).isOk do throw "cue outside the interval"
-  let detail := {c with
-    nodes := c.nodes.insert "detail" (node "detail" "option")
-    goals := c.goals.insert "detail" #[⟨pos 2,none,none,none,0⟩]}
-  unless checksActivity p detail ch "src" "label" "detail" "dst" cert &&
-      !checksActivity p detail ch "src" "detail" "label" "dst" cert do throw "activity order"
-  let jump : Guide.Jump := {kind := "gotolink",target := ⟨"test","label"⟩,toAnchor := some "label"}
-  for (anchor,miss) in [("label",false),("wrong",true)] do
-    let src := {card "src" "option" 1 with jumps := #[{jump with toAnchor := some anchor}]}
-    let undeclared := {ch with nodes := ch.nodes.set! 0 src,edges := #[]}
-    let catalog ← catalog p #[undeclared] {}
-    let corpus ← ({} : Corpus).indexTrace p (tags p #[undeclared] catalog) db.traces[0]!
-    let rows := missingObserved p catalog #[undeclared] corpus
-    unless rows.any (fun r => r.id == "src → dst" && r.steps == some 5) == miss do
-      throw "reverse audit of a named badge"
 
 private def commonEndingTests : R Unit := do
   let sc := Generated.scene444
@@ -90,7 +73,7 @@ private def lightTests : R Unit := do
   let p := Program.mk [sc] #[⟨0,6429,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let arm := node "p53_box_6_3" "condition"
   let dst := node "p53_box_7_1" "option"
-  let ch := chapter "nagisa/51" #[arm,dst] #[edge arm.id dst.id]
+  let ch := {chapter "light" #[arm,dst] #[edge arm.id dst.id] with lightOutcomes := some #[⟨6429,arm.id,dst.id⟩]}
   let c : Catalog := {
     nodes := (∅ : Std.HashMap String Guide.Node).insert arm.id arm |>.insert dst.id dst
     goals := (∅ : Std.HashMap String (Array Observation)).insert dst.id #[{cursor := ⟨6429,6⟩}]}

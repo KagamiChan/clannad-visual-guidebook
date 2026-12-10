@@ -25,7 +25,6 @@ structure CardSources where
 
 structure SectionCards where
   standard : CardIndex := {}
-  attachments : Std.HashMap (String × String) CardIndex := {}
   missing : Array String := #[]
   observations : List Observation := []
   deriving Inhabited
@@ -128,31 +127,13 @@ def mappedSite (c : Catalog) (n : Guide.Node) (o : Observation) : CardSite :=
 
 private def prepareCards (c : Catalog) (ch : Guide.Section) : SectionCards := Id.run do
   let mut result : SectionCards := {}
-  let mut allSites : Std.HashMap Cursor (Array (CardSite × Option (String × String))) := {}
-  let mut badges : Std.HashMap (String × String) (Array Cursor) := {}
   let mut observations := #[]
   for n in ch.nodes do
-    let badge := n.kind == "title_badge"
-    let goals := c.goals[n.id]?.getD #[]
-    if !badge && !c.goals.contains n.id then result := {result with missing := result.missing.push n.id}
-    let attachment := if badge then n.attachedTo.map (n.id,·) else none
-    if let some key := attachment then
-      badges := badges.insert key ((badges[key]?.getD #[]) ++ goals.map (·.cursor))
-    for o in goals do
-      let site := mappedSite c n o
+    unless c.goals.contains n.id do result := {result with missing := result.missing.push n.id}
+    for o in c.goals[n.id]?.getD #[] do
       observations := observations.push o
-      if !badge || attachment.isSome then
-        allSites := allSites.insert o.cursor ((allSites[o.cursor]?.getD #[]).push (site,attachment))
-      unless badge do
-        let row := (result.standard[o.cursor]?.getD #[]).push site
-        result := {result with standard := result.standard.insert o.cursor row}
-  -- Share ordinary rows. Restore only rows bearing the attached badge.
-  for (key,pcs) in badges do
-    let mut idx := result.standard
-    for pos in pcs do
-      let row := (allSites[pos]?.getD #[]).filter fun (_,attached) => attached.all (· == key)
-      idx := idx.insert pos (row.map Prod.fst)
-    result := {result with attachments := result.attachments.insert key idx}
+      let row := (result.standard[o.cursor]?.getD #[]).push (mappedSite c n o)
+      result := {result with standard := result.standard.insert o.cursor row}
   return {result with observations := observations.toList.eraseDups}
 
 def sameView {α β : Type} [DecidableEq β] (view : α → β) (a b : α) : Bool :=
@@ -301,15 +282,16 @@ def catalog (p : Program) (book : Array Guide.Section) (table : Guide.Menus) : R
   -- Physical menus can appear in more than one chapter. Apply the route
   -- requirement to every observation, including dates and historical tests.
   for chapter in book do
-    let some guard := chapter.scope | continue
-    let context ← sourceGuard p guard
     for n in chapter.nodes do
-      let qualify := fun (o : Observation) => {o with scope := requireGuard o.scope context}
+      if chapter.scope.isNone && n.scriptScopes.isNone then continue
+      let scopes ← (n.scriptScopes.getD #[#[]]).mapM fun arm =>
+        (chapter.scope.toList.toArray ++ arm).mapM (sourceGuard p)
+      let qualify := fun (o : Observation) => scopes.map fun guards =>
+        {o with scope := guards.foldl requireGuard o.scope}
       if let some tests := c.conditionTests[n.id]? then
-        c := {c with conditionTests := c.conditionTests.insert n.id (tests.map fun (o,e) => (qualify o,e))}
+        c := {c with conditionTests := c.conditionTests.insert n.id (tests.flatMap fun (o,e) => (qualify o).map (·,e))}
       if let some sites := c.goals[n.id]? then
-        let qualifiedSites := sites.map qualify
-        c := {c with goals := c.goals.insert n.id qualifiedSites}
+        c := {c with goals := c.goals.insert n.id (sites.flatMap qualify)}
   return cacheCards c book
 
 def objectives (c : Catalog) (ids : List String) : R (List (List Observation)) := do
@@ -375,12 +357,8 @@ def checkEndpoints (p : Program) (c : Catalog) (src dst : String) (cert : Certif
     return first.any fun x => final.any fun y => x.site.order < y.site.order
   return !final.isEmpty
 
-/-- A badge labels its attached entry. Only a query for the attachment itself
-uses the badge as an endpoint. Gameplay successors go through the entry. -/
-def sectionIndex (c : Catalog) (ch : Guide.Section) (attachment : Option (String × String) := none) :
-    CardIndex :=
-  let data := cardsFor c ch
-  (attachment.bind (data.attachments[·]?)).getD data.standard
+def sectionIndex (c : Catalog) (ch : Guide.Section) : CardIndex :=
+  (cardsFor c ch).standard
 
 def missingCards (c : Catalog) (chapter : Guide.Section) : Array String :=
   (cardsFor c chapter).missing

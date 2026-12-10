@@ -36,8 +36,6 @@ def appendLastError (message : String) (lastError : Option String) : String :=
 structure Tag where
   sectionId : String
   card : CardSite
-  opens : List (String × String) := []
-  badge : Bool := false
   destinations : Array String := #[]
   deriving Inhabited
 
@@ -72,17 +70,6 @@ def Tags.freeRoom (idx : Tags) (pos : Cursor) (room : Nat) : Nat := Id.run do
 def Tags.record (idx : Tags) (p : Program) (mem : Choices) (s : State) (a : Action) :=
   if (a matches .choose _) && !s.cursor.any idx.historySites.contains then mem else recordChoice p mem s a
 
-def returnKey (page : Nat) (anchor : String) : Option String := do
-  let pre := s!"p{page}_ret"
-  guard (anchor.startsWith pre && anchor.length > pre.length)
-  return anchor.drop pre.length
-
-def entranceMatches (main badge : Guide.Node) (out : Guide.Jump) (anchor : String) : Bool :=
-  main.anchors.contains anchor && badge.kind == "title_badge" && out.toPage == some badge.page &&
-    (returnKey main.page anchor).any fun key =>
-      let name := s!"p{badge.page}_{key}"
-      out.toAnchor == some name && badge.anchors.contains name
-
 def tags (p : Program) (book : Array Guide.Section) (c : Catalog) : Tags := Id.run do
   let mut index : CardTags := {}
   let mut historySites : Std.HashSet Cursor := {}
@@ -98,19 +85,10 @@ def tags (p : Program) (book : Array Guide.Section) (c : Catalog) : Tags := Id.r
         for (site,_) in options do historySites := historySites.insert site
   for ch in book do
     for n in ch.nodes do
-      let opens := n.jumps.toList.filterMap fun j => do
-        let badge ← c.nodes[j.target.nodeId]?
-        guard (c.sectionsByNode[badge.id]? == some j.target.sectionId &&
-          n.anchors.any (entranceMatches n badge j))
-        return (j.target.sectionId,badge.id)
-      let jumps := (n.jumps.filter fun j => j.kind != "retry" &&
-        (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isNone).map (·.target.nodeId)
-      let edges := if n.kind == "title_badge" then
-        (ch.edges.filter (·.fromId == n.id)).map (·.to) else #[]
-      let dests := ((jumps ++ edges).toList.eraseDups).toArray
+      let dests := (n.jumps.filter (·.kind == .transition)).map (·.target.nodeId)
       for o in c.goals[n.id]?.getD #[] do
         index := index.insert o.cursor ((index[o.cursor]?.getD #[]).push
-          ⟨ch.sectionId,mappedSite c n o,opens,n.kind == "title_badge",dests⟩)
+          ⟨ch.sectionId,mappedSite c n o,dests⟩)
   return ({historySites} : Tags).withSites index
 
 structure Hit where
@@ -281,7 +259,6 @@ structure Corpus where
   features : Array (Std.HashSet TraceFeature) := #[]
   newPoints : Array (Cursor × Checkpoint) := #[]
   traces : Array Trace := #[]
-  activities : Std.HashMap String (Array (String × Hit)) := {}
   edges : Std.HashMap String (Std.HashMap (String × String) (Array Hit)) := {}
   checkpoints : Std.HashSet (State × List (Option (Cursor × Nat))) := {}
   pool : Std.HashMap Cursor (Array Checkpoint) := {}
@@ -321,9 +298,7 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
     (expected : Option State := none) (trace := db.traces.size) : R Corpus := Id.run do
   unless validProfile p tape.names do return .error s!"invalid name profile in trace {trace}"
   let mut db : Corpus := {db with traces := db.traces.push tape}
-  let mut pending : List (String × String × String) := []
   let mut departures : Std.HashMap String (List (String × Nat × Nat)) := {}
-  let mut mainCards : Std.HashSet String := {}
   let mut last : Std.HashMap String (Array String × Nat) := {}
   let mut current : Path := {state := {names := tape.names}}
   let mut mem : Choices := {}
@@ -338,7 +313,6 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
       let s := current.state
       if a matches .enter _ then
         last := {}
-        pending := []
         previous := {}
         departures := {}
         unless db.titles.any (·.state == s) do db := {db with titles := db.titles.push current}
@@ -370,11 +344,9 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
               continue
         let cards := byPC.sites[pos]?.getD #[]
         for tag in byPC.ordered[pos]?.getD #[] do
-          unless tag.badge || !tag.card.matches s a mem do
+          if tag.card.matches s a mem then
             features := features.insert (.successor (previous[tag.sectionId]?.getD "") tag.card.id)
             previous := previous.insert tag.sectionId tag.card.id
-        -- End the previous detail instance only on a real entrance. Another
-        -- main-card observation before the badge cancels the pending expansion.
         if !cards.isEmpty then
           let hits := cards.filter (fun t => t.card.matches s a mem)
           for t in hits do
@@ -388,12 +360,6 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
               if start < i || level < t.card.site.order || t.sectionId != (hits.find? (·.card.id == src)).get!.sectionId then
                 db := {db with jumps := db.jumps.alter (src,t.card.id) (fun hs =>
                   some ((hs.getD #[]).push ⟨start,i+1,trace⟩))}
-          pending := pending.filter fun (main,_,_) => !hits.any (fun t => !t.badge && t.sectionId == main)
-          for t in hits do
-            for (sid,badge) in t.opens do pending := (t.sectionId,sid,badge)::pending
-          for (_,sid,id) in pending do
-            if hits.any (fun t => t.badge && t.card.id == id) then last := last.erase sid
-          pending := pending.filter fun (_,_,id) => !hits.any (fun t => t.badge && t.card.id == id)
         let isMenu := a matches .choose _
         if isMenu || (a matches .answer _) || byPC.sites.contains pos then
           let visit : Hit := ⟨i,i+1,trace⟩
@@ -410,17 +376,13 @@ def Corpus.indexTrace (db : Corpus) (p : Program) (byPC : Tags) (tape : Trace)
         for level in (cards.toList.map (·.card.site.order)).eraseDups.mergeSort (· ≤ ·) do
           let mut groups : Std.HashMap String (Array String) := {}
           for t in cards do
-            if !t.badge && t.card.site.order == level && t.card.matches s a mem then
-              if !t.opens.isEmpty then mainCards := mainCards.insert t.card.id
+            if t.card.site.order == level && t.card.matches s a mem then
               let ids := groups[t.sectionId]?.getD #[]
               unless ids.contains t.card.id do groups := groups.insert t.sectionId (ids.push t.card.id)
           for (ch,ids) in groups do
             if let some (sources,startIndex) := last[ch]? then
               if let #[src] := sources then
                 if let #[dst] := ids then
-                  if mainCards.contains src then
-                    let activities := db.activities[src]?.getD #[]
-                    db := {db with activities := db.activities.insert src (activities.push (dst,⟨startIndex,i+1,trace⟩))}
                   let edges := db.edges[ch]?.getD {}
                   let hits := (edges[(src,dst)]?.getD #[]).push ⟨startIndex,i+1,trace⟩
                   db := {db with edges := db.edges.insert ch (edges.insert (src,dst) hits)}
@@ -504,7 +466,6 @@ def Corpus.mergeTrace (db part : Corpus) : Corpus := Id.run do
   for (ch,entries) in part.edges do
     let merged := entries.fold (fun m k hs => m.insert k ((m[k]?.getD #[]) ++ hs)) (edges[ch]?.getD {})
     edges := edges.insert ch merged
-  let activities := part.activities.fold (fun m k hs => m.insert k ((m[k]?.getD #[]) ++ hs)) db.activities
   let mut pool := db.pool
   let mut keys := db.checkpoints
   let mut points := db.newPoints
@@ -520,7 +481,7 @@ def Corpus.mergeTrace (db part : Corpus) : Corpus := Id.run do
     traces := db.traces ++ part.traces
     newPoints := points
     checkpoints := keys
-    pool, edges, activities, titles
+    pool, edges, titles
     choiceHits := keepFirst db.choiceHits part.choiceHits
     menuOutcomes := part.menuOutcomes.fold (fun m k hs =>
       m.insert k ((m[k]?.getD #[]) ++ hs)) db.menuOutcomes
@@ -581,8 +542,8 @@ def VerifyOptions.sectionMatches (opts : VerifyOptions) (sectionId : String) : B
   opts.sectionId.all (· == sectionId)
 
 /-- The Nagisa light outcomes share one restricted section scope. -/
-def VerifyOptions.lights (opts : VerifyOptions) : Bool :=
-  opts.includes .persistent && opts.sectionMatches "nagisa/51"
+def VerifyOptions.lights (opts : VerifyOptions) (book : Array Guide.Section) : Bool :=
+  opts.includes .persistent && (opts.sectionId.isNone || book.any fun ch => opts.sectionMatches ch.sectionId && !(ch.lightOutcomes.getD #[]).isEmpty)
 
 def VerifyOptions.checkCorpusModes (opts : VerifyOptions) : Except String Unit := do
   if opts.corpus.isSome && opts.saveCorpus.isSome then

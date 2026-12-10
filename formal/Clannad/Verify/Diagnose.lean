@@ -22,7 +22,7 @@ private def locateRows (p : Program) (graph : Graph) (c : Catalog) (book : Array
     return presentationFindings c book edges false
   | "jump" | "comment.choiceRef" =>
     let mut rows := #[]
-    for ch in book do rows := rows ++ jumpFindings p c book ch db proved
+    for ch in book do rows := rows ++ jumpFindings p c ch db proved ++ commentFindings p c ch db
     return rows
   | "menuOption" => return menuFindings p menus db
   | "hiddenOutcome" | "hiddenMenu" | "partner" =>
@@ -128,11 +128,8 @@ private def printDirect (p : Program) (c : Catalog) (book : Array Guide.Section)
     match ch.edges.find? (·.id == eid) with
     | none => IO.println s!"  no declared edge {eid} in {ch.sectionId}"
     | some e =>
-      let isBadge := c.nodes[e.fromId]?.any (·.kind == "title_badge")
-      let hits := if isBadge then db.jumps[(e.fromId,e.to)]?.getD #[]
-        else db.edgeHits ch.sectionId e.fromId e.to
-      let index := if isBadge then "jump" else "chapter-edge"
-      IO.println s!"  declared {ch.sectionId}/{e.id}: {e.fromId} -> {e.to}, {hits.size} {index} hit(s)"
+      let hits := db.edgeHits ch.sectionId e.fromId e.to
+      IO.println s!"  declared {ch.sectionId}/{e.id}: {e.fromId} -> {e.to}, {hits.size} chapter-edge hit(s)"
       printHits p db hits
   | "missingSuccessor" =>
     let parts := id.splitOn " → "
@@ -157,11 +154,9 @@ private def printDirect (p : Program) (c : Catalog) (book : Array Guide.Section)
           if jumpKey n index == id then
             found := true
             let dst := j.target.nodeId
-            let hits := if j.kind == "retry" then db.edgeHits ch.sectionId n.id dst
-              else if (j.toAnchor.bind (returnKey (j.toPage.getD 0))).isSome then
-                (db.activities[dst]?.getD #[]).map (·.2)
+            let hits := if j.kind != .transition then db.edgeHits ch.sectionId n.id dst
               else db.jumps[(n.id,dst)]?.getD #[]
-            IO.println s!"  jump {id}: {n.id} ({n.kind}) -> {dst}, retry {j.kind == "retry"}, {hits.size} hit(s)"
+            IO.println s!"  jump {id}: {n.id} ({n.kind}) -> {dst}, retry {j.kind != .transition}, {hits.size} hit(s)"
             printHits p db hits
     unless found do IO.println s!"  no jump key {id} in the guide"
   | _ => pure ()

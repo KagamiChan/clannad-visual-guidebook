@@ -39,14 +39,14 @@ private def d2Program (school archive extra : Nat) : Program :=
 private def d2Chapter : Guide.Section :=
   let ref : Guide.Ref := ⟨"test","school"⟩
   let schoolNode : Guide.Node := {
-    id := "school", kind := "quit", page := 1,
+    id := "school", kind := "quit",
     scriptPoints := some #[{scene := "seen1.ss", line := 1}],
-    jumps := #[], anchors := #[], routeBadges := #[]}
+    jumps := #[], routeBadges := #[]}
   let guardNode : Guide.Node := {
-    id := "guard", kind := "condition", page := 1,
+    id := "guard", kind := "condition",
     scriptPoints := some #[{scene := "seen6800.ss", line := 20}],
-    jumps := #[], anchors := #[], routeBadges := #[], conditionRef := some ref}
-  {sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    jumps := #[], routeBadges := #[], conditionRef := some ref}
+  {sectionId := "test", route := "",
     subgraphs := #[], nodes := #[schoolNode,guardNode], edges := #[]}
 
 private def d2PairTest (school archive : Nat) : IO Unit := do
@@ -130,11 +130,11 @@ private def completionTest : IO Unit := do
       ⟨3,.ret⟩, ⟨4,.returnmenu⟩])
     Program.mk [scene] #[⟨1,6803,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let node : Guide.Node := {
-    id := "ending", kind := "quit", page := 1,
+    id := "ending", kind := "quit",
     scriptPoints := some #[{scene := "seen6803.ss", line := 1}, {scene := "seen6803.ss", line := 4}],
-    jumps := #[], anchors := #[], routeBadges := #[]}
+    jumps := #[], routeBadges := #[]}
   let chapter : Guide.Section := {
-    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    sectionId := "test", route := "",
     subgraphs := #[], nodes := #[node], edges := #[]}
   let check := fun (incomplete : Bool) => do
     let p := build incomplete
@@ -152,15 +152,15 @@ private def completionTest : IO Unit := do
 read-register write and no title entry in between. -/
 private def carryTest : IO Unit := do
   let refNode : Guide.Node := {
-    id := "ref", kind := "selection", page := 1,
+    id := "ref", kind := "selection",
     scriptPoints := some #[{scene := "seen425.ss", line := 1, branch := true}],
-    jumps := #[], anchors := #[], routeBadges := #[]}
+    jumps := #[], routeBadges := #[]}
   let guardNode : Guide.Node := {
-    id := "guard", kind := "condition", page := 1,
+    id := "guard", kind := "condition",
     scriptPoints := some #[{scene := "seen426.ss", line := 1}],
-    jumps := #[], anchors := #[], routeBadges := #[], conditionRef := some ⟨"test","ref"⟩}
+    jumps := #[], routeBadges := #[], conditionRef := some ⟨"test","ref"⟩}
   let chapter : Guide.Section := {
-    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    sectionId := "test", route := "",
     subgraphs := #[], nodes := #[refNode,guardNode], edges := #[]}
   let build (writeBetween inverted : Bool) : Program :=
     let cond : Expr := .bin .eq (.read (f 844)) (.lit (if inverted then 1 else 0))
@@ -206,15 +206,15 @@ final guard advance cannot serve as its own reference, while an earlier visit to
 the same physical test can. Direct certificates and indexed evidence agree. -/
 private def carryStrictTest : IO Unit := do
   let refNode : Guide.Node := {
-    id := "ref", kind := "selection", page := 1,
+    id := "ref", kind := "selection",
     scriptPoints := some #[{scene := "seen426.ss", line := 1, branch := true}],
-    jumps := #[], anchors := #[], routeBadges := #[]}
+    jumps := #[], routeBadges := #[]}
   let guardNode : Guide.Node := {
-    id := "guard", kind := "condition", page := 1,
+    id := "guard", kind := "condition",
     scriptPoints := some #[{scene := "seen426.ss", line := 1}],
-    jumps := #[], anchors := #[], routeBadges := #[], conditionRef := some ⟨"test","ref"⟩}
+    jumps := #[], routeBadges := #[], conditionRef := some ⟨"test","ref"⟩}
   let chapter : Guide.Section := {
-    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    sectionId := "test", route := "",
     subgraphs := #[], nodes := #[refNode,guardNode], edges := #[]}
   let build (revisit writeBetween : Bool) : Program :=
     let cond : Expr := .bin .eq (.read (f 844)) (.lit 0)
@@ -294,7 +294,7 @@ private def siblingSwapTest : IO Unit := do
     ⟨3,.ret⟩, ⟨4,.test e 5⟩, ⟨5,.ret⟩, ⟨6,.ret⟩])
   let p : Program := Program.mk [scene] #[⟨1,40,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let guardPoint : Guide.ScriptGuard := {scene := "seen40.ss", line := 2, taken := true}
   let parentPoint : Guide.ScriptPoint :=
     {scene := "seen40.ss", line := 2, predicate := some guardPoint}
@@ -307,7 +307,7 @@ private def siblingSwapTest : IO Unit := do
   let swapped0 : Guide.Node := {child0 with choiceRef := some ⟨"test","opt1"⟩}
   let swapped1 : Guide.Node := {child1 with choiceRef := some ⟨"test","opt0"⟩}
   let mkSection : Guide.Node → Guide.Node → Guide.Section := fun first second =>
-    { sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    { sectionId := "test", route := "",
       subgraphs := #[], nodes := #[parent,first,second],
       edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩] }
   let site : Cursor → Observation := fun c => ⟨c,none,none,none,0⟩
@@ -397,7 +397,7 @@ private def siblingSkipTest : IO Unit := do
   let p : Program := Program.mk [first,bypass,other,choiceEntry]
     #[⟨1,40,.lit 1⟩,⟨1,41,.lit 1⟩,⟨1,42,.lit 1⟩,⟨1,43,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let guardPoint : Guide.ScriptGuard := {scene := "seen40.ss", line := 2, taken := true}
   let parentPoint : Guide.ScriptPoint := {scene := "seen40.ss", line := 2, predicate := some guardPoint}
   let childPoint : Guide.ScriptPoint := {scene := "seen40.ss", line := 2}
@@ -409,7 +409,7 @@ private def siblingSkipTest : IO Unit := do
   let excludedChild0 : Guide.Node :=
     {child0 with unlessChoice := some ⟨#[⟨"test","other1"⟩,⟨"test","other2"⟩]⟩}
   let mkSection : Guide.Node → Guide.Section := fun c0 =>
-    {sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+    {sectionId := "test", route := "",
       subgraphs := #[], nodes := #[parent,c0,child1,other1,other2],
       edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
   let site : Cursor → Observation := fun c => ⟨c,none,none,none,0⟩
@@ -487,10 +487,10 @@ private def writeOnlyCompletionTest : IO Unit := do
   let chapter (complete : Bool) : Guide.Section :=
     let points := if complete then #[{scene := "seen6803.ss", line := 3}] else #[]
     let node : Guide.Node :=
-      { id := "ending", kind := "quit", page := 1, scriptPoints := some points,
+      { id := "ending", kind := "quit", scriptPoints := some points,
         persistentPoints := some #[{scene := "seen6803.ss", line := 1}],
-        jumps := #[], anchors := #[], routeBadges := #[] }
-    { sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[],
+        jumps := #[], routeBadges := #[] }
+    { sectionId := "test", route := "",
       subgraphs := #[], nodes := #[node], edges := #[] }
   let check := fun (complete : Bool) => do
     let p := build complete
@@ -524,7 +524,7 @@ private def siblingReportFixture (mode : Nat) :
     ⟨4,.test e 5⟩, ⟨5,.ret⟩, ⟨6,.ret⟩])
   let p := Program.mk [scene] #[⟨1,40,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let point := fun line => ({scene := "seen40.ss",line} : Guide.ScriptPoint)
   let offGuard : Guide.ScriptGuard := {scene := "seen40.ss",line := 4,taken := true}
   let wrongPoint : Guide.ScriptPoint := {point 2 with predicate := some offGuard}
@@ -554,7 +554,7 @@ private def siblingReportFixture (mode : Nat) :
       |>.insert "child0" #[⟨testSite,none,some (e,true),none,0⟩]
       |>.insert "child1" #[⟨testSite,none,some (e,false),none,0⟩]
   let ch : Guide.Section := {
-    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    sectionId := "test", route := ""
     subgraphs := #[], nodes := #[parent,child0,child1],
     edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
   let c : Catalog := {
@@ -618,7 +618,7 @@ private def siblingDefUseFixture : IO (Program × Catalog × Guide.Section × Co
   let bypass := Scene.mk 41 #[] (.flat #[⟨1,.jump 40 3⟩])
   let p := Program.mk [scene,bypass] #[⟨1,40,.lit 1⟩,⟨2,41,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let guardPoint : Guide.ScriptPoint := {scene := "seen40.ss",line := 4}
   let parent : Guide.Node := {bare "parent" "condition" with conditionRef := some ⟨"test","menu"⟩, scriptPoints := some #[guardPoint]}
   let child0 : Guide.Node := {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, scriptPoints := some #[guardPoint]}
@@ -641,7 +641,7 @@ private def siblingDefUseFixture : IO (Program × Catalog × Guide.Section × Co
       |>.insert "child0" #[⟨guard,none,some (e,true),none,0⟩]
       |>.insert "child1" #[⟨guard,none,some (e,false),none,0⟩]
   let ch : Guide.Section := {
-    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    sectionId := "test", route := ""
     subgraphs := #[], nodes := #[parent,child0,child1],
     edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
   let c : Catalog := {
@@ -696,7 +696,7 @@ private def siblingVariantFixture (validB : Bool) :
       ⟨4,.returnmenu⟩, ⟨5,.returnmenu⟩])
   let p := Program.mk [sceneA,sceneB] #[⟨1,50,.lit 1⟩,⟨2,51,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let guardPoint : Guide.ScriptPoint := {scene := "seen51.ss",line := 3}
   let parent : Guide.Node := {bare "parent" "condition" with conditionRef := some ⟨"test","menuB"⟩, scriptPoints := some #[guardPoint]}
   let child0 : Guide.Node := {bare "child0" "selection" with choiceRef := some ⟨"test","opt0"⟩, scriptPoints := some #[guardPoint]}
@@ -722,7 +722,7 @@ private def siblingVariantFixture (validB : Bool) :
       |>.insert "child0" #[⟨guard,none,some (e,true),none,0⟩]
       |>.insert "child1" #[⟨guard,none,some (e,false),none,0⟩]
   let ch : Guide.Section := {
-    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    sectionId := "test", route := ""
     subgraphs := #[], nodes := #[parent,child0,child1],
     edges := #[⟨"e0","parent","child0",none⟩,⟨"e1","parent","child1",none⟩]}
   let c : Catalog := {

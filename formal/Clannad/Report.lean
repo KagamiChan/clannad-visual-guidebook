@@ -76,7 +76,7 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
       return edges ++ presentationFindings c chapters edges opts.sectionId.isSome)
   if opts.includes .history then
     jobs := jobs.push (← IO.asTask (historyFindings p c chapters d.db d.proved))
-  let lights := opts.lights
+  let lights := opts.lights book
   let arms ← IO.asTask do
     unless opts.includes .menus || lights do return #[]
     let (_,_,rows) ← downstream p graph c book table idx d.db false (opts.includes .menus)
@@ -92,11 +92,11 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
     jobs := jobs.push (← IO.asTask do
       let hidden ← IO.wait arms >>= IO.ofExcept
       return menuFindings p menus d.db ++ menuOutcomeFindings p table d.db locale languages ++
-        menuLoopFindings p chapters table d.db opts.sectionId.isSome ++
+        menuLoopFindings p book table d.db opts.sectionId.isSome ++
         hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
     jobs := jobs.push (← IO.asTask do
-      let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => jumpFindings p c book ch d.db d.proved)
+      let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => jumpFindings p c ch d.db d.proved ++ commentFindings p c ch d.db)
       collectRows workers)
   let rows ← collectRows jobs
   let strategyMenus := strategyHiddenKeys table
@@ -177,7 +177,7 @@ def verifyBook (book : Array Guide.Section) (table : Guide.Menus) (opts : Verify
     refs.contains row.scriptMenuId || table.bindings.any (·.scriptMenuId == row.scriptMenuId)
   let languages ← loadLocaleLanguages "../data/locales"
   let check := fun d => checkDomains p graph c book chapters table menus claims idx locale languages d opts
-  let lights := opts.lights
+  let lights := opts.lights book
   let expand := fun (db : Corpus) (cache : Downstream) => do
     unless opts.includes .menus || lights do return (db,cache)
     let (next,cache,_) ← downstream p graph c book table idx db true (opts.includes .menus) lights cache
@@ -190,7 +190,9 @@ def verifyBook (book : Array Guide.Section) (table : Guide.Menus) (opts : Verify
   | none =>
     let seeded ← seedCorpus p idx
     let global := opts.only.isNone && opts.sectionId.isNone
-    let explored ← if global then inputCorpus p idx graph seeded else pure seeded
+    -- Physical menus can require inputs across several chapters.
+    let exploreInputs := global || (opts.sectionId.isNone && opts.only == some .menus)
+    let explored ← if exploreInputs then inputCorpus p idx graph seeded else pure seeded
     let (db,cache) ← expand explored {}
     let beforeDiscover := db.traces.size
     let (initialProofs,initialIndexed) ← replayProofsDetailed p tasks db

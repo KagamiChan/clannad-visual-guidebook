@@ -254,6 +254,15 @@ test('search keeps the caution copy and resolved reference text', () => {
   }
 })
 
+test('April 25 Fuko Master search results retain the caller section', () => {
+  for (const lang of ['en', 'ja', 'zh']) {
+    const { docs } = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json')
+    for (const [id, section] of [['p49_box_9_1', 'public/23'], ['p49_box_9_1_kappei_37', 'kappei/37']]) {
+      assert.deepEqual(docs.filter((doc) => doc.nodeId === id).map((doc) => doc.sectionId), [section])
+    }
+  }
+})
+
 test('search restores successor labels and keeps the index envelope', () => {
   const index = readLocale<{ schemaVersion: number; lang: string; docs: SearchDoc[] }>(
     'en',

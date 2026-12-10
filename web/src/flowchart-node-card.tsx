@@ -9,14 +9,12 @@ import {
   Check,
   Circle,
   CornerDownRight,
-  CornerUpLeft,
   Diamond,
   Flag,
   GitBranch,
   MessageSquareText,
   Minus,
   Plus,
-  Sparkles,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
@@ -38,7 +36,6 @@ export type FlowchartNodeCardData = {
   layer?: number
   order?: number
   component?: number
-  label?: boolean
   met?: boolean
 }
 
@@ -47,7 +44,6 @@ export type FlowchartNodeCardProps = {
   kind: string
   lang: Lang
   conditionBranch?: boolean
-  eventReturn?: boolean
   dateExit?: boolean
   includesSkipped?: boolean
   visited?: boolean
@@ -77,10 +73,8 @@ const nodeCardVariants = cva(
         selection: 'border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb]',
         condition: 'border-[1.5px] border-dashed border-[#cfa85e] bg-[#fffbf0]',
         condition_branch: 'rounded-[11px] border-[#dfd2b0] bg-[#fcf9f0] text-[#4f432b] shadow-[0_1px_3px_rgba(68,54,28,0.06)]',
-        event_return: 'rounded-[11px] border-[#1f4f42] border-l-4 border-l-[#7cc9a6] bg-[linear-gradient(135deg,#255447_0%,#1c4237_100%)] text-[#f7fdf9] shadow-[0_3px_10px_rgba(27,66,55,0.20)]',
         date: 'rounded-[14px] border-[#1a3a30] bg-[linear-gradient(135deg,#234b3f_0%,#1a3b31_100%)] px-3.5 py-[9px] text-[#fffdf4] shadow-[0_3px_10px_rgba(27,59,49,0.22)]',
         quit: 'rounded-[11px] border-[#4e1c22] border-l-4 border-l-[#e0a64b] bg-[linear-gradient(135deg,#6d2c33_0%,#541f25_100%)] text-[#fffaf5] shadow-[0_3px_10px_rgba(86,32,39,0.22)]',
-        title_badge: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
         block: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
         jump: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
       },
@@ -122,10 +116,8 @@ type NodeCardKind =
   | 'selection'
   | 'condition'
   | 'condition_branch'
-  | 'event_return'
   | 'date'
   | 'quit'
-  | 'title_badge'
   | 'block'
   | 'jump'
 
@@ -134,10 +126,8 @@ const KNOWN_KINDS = new Set<string>([
   'selection',
   'condition',
   'condition_branch',
-  'event_return',
   'date',
   'quit',
-  'title_badge',
   'block',
   'jump',
 ])
@@ -146,10 +136,8 @@ const KIND_ICON_COLOR: Record<string, string> = {
   selection: 'text-[#2f7787]',
   condition: 'text-[#b87c1e]',
   condition_branch: 'text-[#b88c38]',
-  event_return: 'text-[#8ee0ba]',
   date: 'text-[#e8ba62] mt-0',
   quit: 'text-[#f0bc68]',
-  title_badge: 'text-[#7b629b]',
 }
 
 function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?: boolean }) {
@@ -166,8 +154,6 @@ function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?:
       return <Diamond {...props} />
     case 'condition_branch':
       return <CornerDownRight {...props} />
-    case 'event_return':
-      return <CornerUpLeft {...props} />
     case 'date':
       return <Calendar {...props} />
     case 'quit':
@@ -181,8 +167,6 @@ function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?:
       ) : (
         <Flag {...props} />
       )
-    case 'title_badge':
-      return <Sparkles {...props} />
     default:
       return null
   }
@@ -198,7 +182,6 @@ export function FlowchartNodeCard({
   kind,
   lang,
   conditionBranch = false,
-  eventReturn = false,
   dateExit = false,
   includesSkipped = false,
   visited = false,
@@ -219,13 +202,12 @@ export function FlowchartNodeCard({
   data,
 }: FlowchartNodeCardProps) {
   const hasActions = Boolean(commentNumber) || Boolean(sourceLink) || (!dateExit && jumps.length > 0)
-  const isDarkSurface = kind === 'date' || kind === 'quit' || eventReturn
+  const isDarkSurface = kind === 'date' || kind === 'quit'
   const isPositiveEnding =
-    !eventReturn &&
     kind === 'quit' &&
     !/\bbad\b/i.test(title) &&
     /\b(good|true|ending)\b/i.test(title)
-  const effectiveKind = eventReturn ? 'event_return' : conditionBranch ? 'condition_branch' : kind
+  const effectiveKind = conditionBranch ? 'condition_branch' : kind
   const cardKind: NodeCardKind = KNOWN_KINDS.has(effectiveKind)
     ? (effectiveKind as NodeCardKind)
     : 'option'
@@ -236,7 +218,6 @@ export function FlowchartNodeCard({
       data-layer={data?.layer}
       data-order={data?.order}
       data-component={data?.component}
-      data-label={data?.label ? 'true' : undefined}
       data-met={data?.met ? 'true' : undefined}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}

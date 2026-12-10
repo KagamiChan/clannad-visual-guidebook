@@ -8,11 +8,13 @@ structure Ref where
   nodeId : String
   deriving FromJson, Repr, Inhabited
 
+inductive JumpKind where
+  | transition | retry | menuReturn
+  deriving FromJson, Repr, Inhabited, DecidableEq
+
 structure Jump where
-  kind : String
+  kind : JumpKind
   target : Ref
-  toAnchor : Option String := none
-  toPage : Option Nat := none
   internal : Option Bool := none
   deriving FromJson, Repr, Inhabited
 
@@ -82,6 +84,7 @@ instance : FromJson ChoiceExclusions where
     return ⟨#[← fromJson? j]⟩
 
 structure Node where
+  scriptScopes : Option (Array (Array ScriptGuard)) := none
   unlessChoice : Option ChoiceExclusions := none
   presentation : Option String := none
   scriptPoints : Option (Array ScriptPoint) := none
@@ -90,15 +93,12 @@ structure Node where
   persistentPoints : Option (Array ScriptPoint) := none
   id : String
   kind : String
-  page : Nat
   dateRole : Option String := none
   includesSkipped : Option Bool := none
   conditionRef : Option Ref := none
   choiceRef : Option Ref := none
-  attachedTo : Option String := none
   terminal : Option Bool := none
   jumps : Array Jump
-  anchors : Array String
   routeBadges : Array Badge
   comment : Option Comment := none
   deriving FromJson, Repr, Inhabited
@@ -137,13 +137,18 @@ structure ClearAward where
   cardId : String
   deriving FromJson, Repr, Inhabited
 
+structure LightOutcome where
+  scene : Nat
+  armId : String
+  cardId : String
+  deriving FromJson, Repr, Inhabited
+
 structure Section where
+  lightOutcomes : Option (Array LightOutcome) := none
   clearAwards : Option (Array ClearAward) := none
   scope : Option ScriptGuard := none
   sectionId : String
   route : String
-  sourcePages : Array Nat
-  dateMilestones : Array String
   subgraphs : Array Subgraph
   nodes : Array Node
   edges : Array Edge

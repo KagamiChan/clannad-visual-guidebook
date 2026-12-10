@@ -35,10 +35,10 @@ const namedSections = [
   'public/7',
   'public/10',
   'public/13',
+  'public/18',
   'public/21',
-  'events/25',
-  'events/48',
-  'events/56',
+  'fuuko/43',
+  'tomoyo/27',
   'fujibayashi/34',
   'nagisa/51',
   'after-story/62',
@@ -159,7 +159,6 @@ try {
             layer: Number(element.getAttribute('data-layer')),
             order: Number(element.getAttribute('data-order')),
             component: Number(element.getAttribute('data-component')),
-            label: element.getAttribute('data-label') === 'true',
             scrollHeight: element.scrollHeight,
             clientHeight: element.clientHeight,
             scrollWidth: element.scrollWidth,
@@ -297,7 +296,6 @@ try {
           }
           const bySiblingGroup = new Map<string, typeof cards>()
           for (const card of cards) {
-            if (card.label) continue
             layerKeys.add(card.component + ':' + card.layer)
             const pars = ([...(parentsByNode.get(card.id) ?? [])] as string[]).sort().join(',')
             if (!pars) continue

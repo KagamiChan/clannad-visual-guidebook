@@ -3,23 +3,17 @@
   "sectionId": "public/5",
   "route": "public",
   "subtitle": "April 17th",
-  "sourcePages": [
-    5,
-    6
-  ],
   "nodes": [
     {
       "id": "p5_box_0_0",
       "kind": "date",
       "textId": "node.p5_box_0_0.text",
       "dateRole": "entry",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -33,13 +27,11 @@
       "id": "p5_box_1_0",
       "kind": "condition",
       "textId": "node.p5_box_1_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "conditionRef": {
@@ -57,13 +49,11 @@
       "id": "p5_box_2_0",
       "kind": "selection",
       "textId": "node.p5_box_2_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -78,13 +68,11 @@
       "id": "p5_box_2_1",
       "kind": "selection",
       "textId": "node.p5_box_2_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [
         {
           "side": "right",
@@ -105,13 +93,11 @@
       "id": "p5_box_3_0",
       "kind": "selection",
       "textId": "node.p5_box_3_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -119,13 +105,11 @@
       "id": "p5_box_4_0",
       "kind": "option",
       "textId": "node.p5_box_4_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -133,13 +117,11 @@
       "id": "p5_box_4_1",
       "kind": "option",
       "textId": "node.p5_box_4_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -147,13 +129,11 @@
       "id": "p5_box_5_0",
       "kind": "selection",
       "textId": "node.p5_box_5_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -161,13 +141,11 @@
       "id": "p5_box_6_0",
       "kind": "selection",
       "textId": "node.p5_box_6_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -175,13 +153,11 @@
       "id": "p5_box_6_1",
       "kind": "selection",
       "textId": "node.p5_box_6_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -189,13 +165,11 @@
       "id": "p5_box_7_0",
       "kind": "selection",
       "textId": "node.p5_box_7_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "comment": {
@@ -253,13 +227,11 @@
       "id": "p5_box_8_0",
       "kind": "option",
       "textId": "node.p5_box_8_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [
         {
           "side": "left",
@@ -273,13 +245,11 @@
       "id": "p5_box_8_1",
       "kind": "option",
       "textId": "node.p5_box_8_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [
         {
           "side": "right",
@@ -293,13 +263,11 @@
       "id": "p5_box_9_0",
       "kind": "condition",
       "textId": "node.p5_box_9_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "comment": {
@@ -357,13 +325,11 @@
       "id": "p5_box_10_0",
       "kind": "selection",
       "textId": "node.p5_box_10_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -378,13 +344,11 @@
       "id": "p5_box_10_1",
       "kind": "selection",
       "textId": "node.p5_box_10_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -399,13 +363,11 @@
       "id": "p5_box_11_0",
       "kind": "selection",
       "textId": "node.p5_box_11_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -413,13 +375,11 @@
       "id": "p5_box_12_0",
       "kind": "option",
       "textId": "node.p5_box_12_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [
         {
           "side": "left",
@@ -433,13 +393,11 @@
       "id": "p5_box_12_1",
       "kind": "option",
       "textId": "node.p5_box_12_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [
         {
           "side": "right",
@@ -453,13 +411,11 @@
       "id": "p5_box_13_0",
       "kind": "condition",
       "textId": "node.p5_box_13_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "conditionRef": {
@@ -477,13 +433,11 @@
       "id": "p5_box_14_0",
       "kind": "selection",
       "textId": "node.p5_box_14_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -498,13 +452,11 @@
       "id": "p5_box_14_1",
       "kind": "selection",
       "textId": "node.p5_box_14_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -519,13 +471,11 @@
       "id": "p5_box_15_0",
       "kind": "selection",
       "textId": "node.p5_box_15_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -533,13 +483,11 @@
       "id": "p5_box_16_0",
       "kind": "option",
       "textId": "node.p5_box_16_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [
         {
           "side": "left",
@@ -553,13 +501,11 @@
       "id": "p5_box_16_1",
       "kind": "option",
       "textId": "node.p5_box_16_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [
         {
           "side": "right",
@@ -573,13 +519,11 @@
       "id": "p5_box_17_0",
       "kind": "selection",
       "textId": "node.p5_box_17_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -587,13 +531,11 @@
       "id": "p5_box_18_0",
       "kind": "selection",
       "textId": "node.p5_box_18_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -601,13 +543,11 @@
       "id": "p5_box_18_1",
       "kind": "selection",
       "textId": "node.p5_box_18_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 5,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -615,13 +555,11 @@
       "id": "p6_box_0_0",
       "kind": "condition",
       "textId": "node.p6_box_0_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": [],
       "conditionRef": {
@@ -652,13 +590,11 @@
       "id": "p6_box_1_0",
       "kind": "selection",
       "textId": "node.p6_box_1_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -688,13 +624,11 @@
       "id": "p6_box_1_1",
       "kind": "selection",
       "textId": "node.p6_box_1_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "right",
@@ -730,13 +664,11 @@
       "id": "p6_box_2_0",
       "kind": "selection",
       "textId": "node.p6_box_2_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -744,13 +676,11 @@
       "id": "p6_box_3_0",
       "kind": "option",
       "textId": "node.p6_box_3_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -758,13 +688,11 @@
       "id": "p6_box_3_1",
       "kind": "option",
       "textId": "node.p6_box_3_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -772,13 +700,11 @@
       "id": "p6_box_3_2",
       "kind": "option",
       "textId": "node.p6_box_3_2.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -786,13 +712,11 @@
       "id": "p6_box_4_1",
       "kind": "selection",
       "textId": "node.p6_box_4_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": [],
       "comment": {
@@ -840,13 +764,11 @@
       "id": "p6_box_5_0",
       "kind": "option",
       "textId": "node.p6_box_5_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "left",
@@ -860,13 +782,11 @@
       "id": "p6_box_5_1",
       "kind": "option",
       "textId": "node.p6_box_5_1.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "right",
@@ -880,13 +800,11 @@
       "id": "p6_box_6_0",
       "kind": "option",
       "textId": "node.p6_box_6_0.text",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -901,17 +819,14 @@
       "kind": "date",
       "textId": "node.p6_box_7_0.text",
       "dateRole": "exit",
-      "anchors": [],
       "jumps": [
         {
-          "kind": "gotopage",
-          "toPage": 7,
+          "kind": "transition",
           "line": 76,
           "clickLine": 76,
           "target": {
             "sectionId": "public/7",
-            "nodeId": "p7_box_0_0",
-            "page": 7
+            "nodeId": "p7_box_0_0"
           },
           "internal": false
         }
@@ -920,7 +835,6 @@
         "box": 1,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
@@ -935,13 +849,11 @@
       "kind": "selection",
       "textId": "node.p6_box_8_1.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": [],
       "comment": {
@@ -1038,13 +950,11 @@
       "kind": "option",
       "textId": "node.p6_box_9_0.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "left",
@@ -1059,13 +969,11 @@
       "kind": "option",
       "textId": "node.p6_box_9_1.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "right",
@@ -1080,13 +988,11 @@
       "kind": "selection",
       "textId": "node.p6_box_10_0.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1095,13 +1001,11 @@
       "kind": "option",
       "textId": "node.p6_box_11_0.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "left",
@@ -1116,13 +1020,11 @@
       "kind": "option",
       "textId": "node.p6_box_11_1.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "right",
@@ -1137,13 +1039,11 @@
       "kind": "selection",
       "textId": "node.p6_box_12_0.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1152,13 +1052,11 @@
       "kind": "option",
       "textId": "node.p6_box_13_1.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "right",
@@ -1173,13 +1071,11 @@
       "kind": "option",
       "textId": "node.p6_box_13_0.text",
       "boardId": "p6_board_0",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [
         {
           "side": "left",
@@ -1194,13 +1090,11 @@
       "kind": "selection",
       "textId": "node.p6_box_14_1.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": [],
       "comment": {
@@ -1291,13 +1185,11 @@
       "kind": "option",
       "textId": "node.p6_box_15_0.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1306,13 +1198,11 @@
       "kind": "option",
       "textId": "node.p6_box_15_1.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1321,13 +1211,11 @@
       "kind": "selection",
       "textId": "node.p6_box_16_0.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1336,13 +1224,11 @@
       "kind": "option",
       "textId": "node.p6_box_17_0.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1351,13 +1237,11 @@
       "kind": "option",
       "textId": "node.p6_box_17_1.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1366,13 +1250,11 @@
       "kind": "selection",
       "textId": "node.p6_box_18_0.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1381,13 +1263,11 @@
       "kind": "option",
       "textId": "node.p6_box_19_1.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     },
@@ -1396,13 +1276,11 @@
       "kind": "option",
       "textId": "node.p6_box_19_0.text",
       "boardId": "p6_board_1",
-      "anchors": [],
       "jumps": [],
       "clicks": {
         "box": 0,
         "line": 0
       },
-      "page": 6,
       "routeBadges": [],
       "asideNoteIds": []
     }
@@ -1868,10 +1746,7 @@
   "subgraphs": [
     {
       "boardId": "p6_board_0",
-      "y1": 910,
-      "y2": 1450,
       "labelId": "subgraph.p6_board_0.label",
-      "anchor": "p6_A",
       "members": [
         "p6_box_8_1",
         "p6_box_9_0",
@@ -1890,10 +1765,7 @@
     },
     {
       "boardId": "p6_board_1",
-      "y1": 1510,
-      "y2": 2050,
       "labelId": "subgraph.p6_board_1.label",
-      "anchor": "p6_B",
       "members": [
         "p6_box_14_1",
         "p6_box_15_0",
@@ -1914,19 +1786,13 @@
   "externalJumps": [
     {
       "from": "p6_box_7_0",
-      "kind": "gotopage",
-      "toPage": 7,
+      "kind": "transition",
       "line": 76,
       "clickLine": 76,
       "target": {
         "sectionId": "public/7",
-        "nodeId": "p7_box_0_0",
-        "page": 7
+        "nodeId": "p7_box_0_0"
       }
     }
-  ],
-  "dateMilestones": [
-    "p5_box_0_0",
-    "p6_box_7_0"
   ]
 }

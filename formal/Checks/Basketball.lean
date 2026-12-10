@@ -73,6 +73,10 @@ def basketballPaths (p : Program) : R (Array Path) := do
   for (i,controls) in routes.enum do
     let path ← (playEntry p {} 0 (schoolInputs ++ controls)).mapError (fun why => s!"basketball route {i}: {why}")
     paths := paths.push path
+  -- Each room can be the last unsuccessful visit before the day resumes.
+  for (areas,lastMenu) in [([1,1,0,0],774),([0,0,1,1],2899),([0,0,1,1],774)] do
+    let controls := rooms areas ++ [choices 6428 lastMenu [1,0]]
+    paths := paths.push (← playEntry p {} 0 (schoolInputs ++ controls))
   let (repeatPath,n) ← basketballVisit p paths[0]! (← atLine p 6428 769) (← atLine p 6428 2899) 4
   unless n == 2 && checkWitness p ⟨{},expand repeatPath.moves,repeatPath.state⟩ do
     throw "third visit to the old building reopened a room"

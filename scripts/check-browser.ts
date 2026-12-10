@@ -39,7 +39,7 @@ try {
   await page.goto(url)
   await page.locator('.node').first().waitFor()
   assert.match(page.url(), /\/guide\/public\/apr-14$/)
-  assert.equal(await page.locator('.nav button[aria-expanded]').count(), 4, 'Route groups')
+  assert.equal(await page.locator('.nav button[aria-expanded]').count(), 3, 'Route groups')
   assert.equal(await page.locator('.nav > a:not(.about-link)').count(), 9, 'Single-section routes')
   assert.equal(
     await page.locator('.nav button[aria-expanded="true"]').count(),
@@ -204,7 +204,7 @@ try {
   const multiStepCases: Array<[string, string, string[], string]> = [
     ['/guide/public/apr-15?node=p2_box_7_0', '庭院中孤单的少女', ['前往中庭', '继续听下去'], '64HIT'],
     ['/guide/public/apr-15?node=p2_box_11_0', '校门前的骚动，平息骚动的神秘女生', ['看热闹', '兴趣十足'], '业余棒球'],
-    ['/guide/events/basketball/1?node=p56_box_9_0', '考虑邀请智代', ['能行的', '最后疯狂一次'], '智代参与毕业典礼'],
+    ['/guide/nagisa?node=p56_box_9_0', '考虑邀请智代', ['能行的', '最后疯狂一次'], '智代参与毕业典礼'],
   ]
   for (const [path, heading, labels, note] of multiStepCases) {
     await page.goto(url + path)
@@ -354,65 +354,15 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('node'), 'p4_box_6_0')
   await page.locator('.drawer .close').click()
 
-  // A node with both a comment and a jump exposes both actions.
-  await page.goto(url + '/guide/public/apr-20?node=p12_box_22_0')
-  await page.locator('.node').first().waitFor()
-  const both = page.locator('[data-node="p12_box_22_0"]')
-  assert.equal(await both.locator('.node-actions .comment').count(), 1)
-  assert.equal(await both.locator('.node-actions .node-jump').count(), 1)
-  await both.locator('.node-actions .comment').click()
-  await page.getByRole('heading', { name: '心跳☆高中' }).waitFor()
-  await page.locator('.drawer .close').click()
-  await both.locator('.node-actions .node-jump').click()
-  await page.locator('h1').filter({ hasText: '心跳☆高中' }).waitFor()
-  assert.match(new URL(page.url()).pathname, /\/guide\/events\/heartbeat-high$/)
-
-  // Browser back/forward returns to the previous canonical chapter URL.
-  const beforeBack = page.url()
-  await page.goBack()
-  await page.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
-  assert.match(page.url(), /\/guide\/public\/apr-20/)
-  await page.goForward()
-  await page.locator('h1').filter({ hasText: '心跳☆高中' }).waitFor()
-  assert.equal(page.url(), beforeBack)
-
-  // A return card opens its details as the primary action; the jump is explicit.
-  await page.goto(url + '/guide/events/basketball/1')
-  const oldBuilding = page.locator('[data-node="p56_box_1_1"]')
-  assert.match(await oldBuilding.innerText(), /空教室和资料室都找过/)
-  await oldBuilding.locator('.node-main').click()
-  await page.getByLabel('已走过这个节点').waitFor()
-  assert.equal(new URL(page.url()).searchParams.get('node'), 'p56_box_1_1')
-  await page.locator('.drawer .close').click()
-  await oldBuilding.locator('.node-jump').getByText('寻找范围的确定（一）').click()
-  await page.waitForURL(/\/guide\/events\/basketball\/1\?node=p56_box_0_1$/)
-  await page.locator('[data-node="p56_box_0_1"].focused').waitFor()
-  await page.locator('.drawer .close').click()
-  const returnCard = page.locator('[data-node="p57_box_4_0"]')
-  await returnCard.waitFor()
-  assert.equal(await returnCard.locator('.node-actions .node-jump').count(), 1)
-  await returnCard.locator('.node-main').click()
-  await page.getByLabel('已走过这个节点').waitFor()
-  assert.equal(new URL(page.url()).searchParams.get('node'), 'p57_box_4_0')
-  await page.getByLabel('已走过这个节点').check()
-  assert.ok(((await returnCard.getAttribute('class')) ?? '').includes('visited'))
-  await page.locator('.drawer .close').click()
-  await returnCard.locator('.node-actions .node-jump').click()
-  await page.waitForFunction(
-    () =>
-      new URL(location.href).pathname === '/guide/nagisa' &&
-      new URL(location.href).searchParams.get('node') === 'p52_box_1_0',
-  )
-
-  // Event stages render one stage, and /all keeps every stage visible.
-  await page.goto(url + '/guide/events/basketball/2')
-  await page.locator('.stage-tabs').waitFor()
-  assert.ok((await page.locator('[data-node="p58_box_10_0"]').count()) > 0)
-  assert.equal(await page.locator('[data-node="p56_box_0_1"]').count(), 0, 'Stage 2 hides earlier cards')
-  await page.goto(url + '/guide/events/basketball/all')
-  await page.locator('.stage-gallery').waitFor()
-  assert.equal(await page.locator('.stage-block').count(), 2)
-  await page.locator('.stage-block .node').first().waitFor()
+  // The toolbar opens each basketball block inside Nagisa's chart.
+  await page.goto(url + '/guide/nagisa')
+  const blocks = page.locator('select').filter({ has: page.locator('option[value="p56_box_0_1"]') })
+  for (const entry of ['p56_box_0_1', 'p58_box_10_1']) {
+    await blocks.selectOption(entry)
+    await page.locator(`[data-node="${entry}"].focused`).waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('node'), entry)
+    await page.locator('.drawer .close').click()
+  }
 
   // Language switching preserves the route and progress, and loads localized
   // search/menus on demand.
@@ -465,7 +415,7 @@ try {
   await setLang('zh-CN')
 
   // P49 live menu, retry and exit outcomes.
-  await page.goto(url + '/guide/events/fuko-master?node=p49_box_18_0')
+  await page.goto(url + '/guide/fuuko/main?node=p49_box_18_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.drawer .menu-choice').first().waitFor()
   assert.equal(await page.locator('.drawer .menu-choice').count(), 5)
@@ -475,14 +425,14 @@ try {
   assert.doesNotMatch(await p49Choices.nth(2).innerText(), /前进\/达成/)
   assert.match(await p49Choices.nth(2).innerText(), /重试：返回本菜单/)
   assert.match(await p49Choices.nth(4).innerText(), /离开菜单/)
-  await page.goto(url + '/guide/events/fuko-master?node=p49_box_21_0')
+  await page.goto(url + '/guide/fuuko/main?node=p49_box_21_0')
   await page.locator('.node').first().waitFor()
   await page.locator('.drawer .retry-parent').waitFor()
   await page.locator('.drawer .retry-parent').click()
   await page.waitForFunction(() => new URL(location.href).searchParams.get('node') === 'p49_box_18_0')
 
   // P50 titles, prerequisites and referenced conditional menus.
-  await page.goto(url + '/guide/events/fuko-master?node=p50_box_20_1')
+  await page.goto(url + '/guide/fuuko/main?node=p50_box_20_1')
   await page.locator('.node').first().waitFor()
   const p50Text = await page.locator('.drawer').innerText()
   assert.match(p50Text, /风子使/)

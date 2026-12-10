@@ -184,10 +184,10 @@ try {
     await gotoSection(page, worker.baseUrl, 'after-story/main', lang, 13)
     await assertNodeMet(page, 'p64_box_3_0', true, lang.met)
     await assertNodeMet(page, 'p67_box_1_0', true, lang.met)
-    await gotoSection(page, worker.baseUrl, 'events/fuko-master', lang, 13, 'p50_box_22_0')
+    await gotoSection(page, worker.baseUrl, 'fuuko/main', lang, 13, 'p50_box_22_0')
     await assertNodeMet(page, 'p50_box_22_0', true, lang.met)
-    await gotoSection(page, worker.baseUrl, 'events/64hit', lang, 13)
-    await assertNodeMet(page, 'p30_box_0_0', true, lang.met)
+    await gotoSection(page, worker.baseUrl, 'tomoyo', lang, 13)
+    await assertNodeMet(page, 'p29_box_12_0', true, lang.met)
   }
 
   // File picker: invalid .sav reads bytes; a wrong extension is rejected first.
@@ -274,10 +274,10 @@ try {
   await assertNodeMet(page, 'p67_box_1_0', true, LANGS[1].met)
 
   // Imported events use the same chart outcomes as manual checks.
-  await gotoSection(page, worker.baseUrl, 'events/fuko-master', LANGS[1], 13, 'p50_box_22_0')
+  await gotoSection(page, worker.baseUrl, 'fuuko/main', LANGS[1], 13, 'p50_box_22_0')
   await assertNodeMet(page, 'p50_box_22_0', true, LANGS[1].met)
-  await gotoSection(page, worker.baseUrl, 'events/64hit', LANGS[1], 13)
-  await assertNodeMet(page, 'p30_box_0_0', true, LANGS[1].met)
+  await gotoSection(page, worker.baseUrl, 'tomoyo', LANGS[1], 13)
+  await assertNodeMet(page, 'p29_box_12_0', true, LANGS[1].met)
 
   // A real copied global.sav sets the exact current count and keeps events.
   const samples = process.env.CLANNAD_SAVE_SAMPLES

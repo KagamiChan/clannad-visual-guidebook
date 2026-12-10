@@ -128,12 +128,16 @@ def strategyGate (results : Array Finding) (empty : Bool) (lastError : Option St
 branch with the actual durable flag write, inventory debit and subsequent meeting. -/
 def lightOutcome (p : Program) (c : Catalog) (book : Array Guide.Section) (path : Path)
     (sc : Nat) (spent : Bool) (met := spent) : R Nat := do
-  let (flagLine,orbLine,meetingLine,arm,id) := if sc == 6429 then
-    (413,414,543,"p53_box_6_3","p53_box_7_1") else (321,322,463,"p53_box_8_0","p53_box_9_0")
+  let (flagLine,orbLine,meetingLine) := if sc == 6429 then
+    (413,414,543) else (321,322,463)
   let flag ← atLine p sc flagLine
   let orb ← atLine p sc orbLine
   let meeting ← atLine p sc meetingLine
-  let some chapter := book.find? (·.sectionId == "nagisa/51") | throw "missing Nagisa chapter"
+  let #[(chapter,binding)] := book.flatMap (fun ch =>
+    ((ch.lightOutcomes.getD #[]).filter (·.scene == sc)).map (ch,·))
+    | throw s!"expected one light outcome binding for scene {sc}"
+  let arm := binding.armId
+  let id := binding.cardId
   unless chapter.edges.any (fun e => e.fromId == arm && e.to == id) do
     throw s!"missing declared light outcome {arm} → {id}"
   let some card := c.nodes[id]? | throw s!"missing light event {id}"
@@ -694,14 +698,6 @@ private def nodeMenuParents (p : Program) (table : Guide.Menus) : Std.HashMap St
     map := map.insert menu.parentId cursor
   return map
 
-private def nodeAttachments (book : Array Guide.Section) : Std.HashMap String String := Id.run do
-  let mut map := {}
-  for chapter in book do
-    for node in chapter.nodes do
-      if let some parent := node.attachedTo then
-        map := map.insert node.id parent
-  return map
-
 private def chapterDirectTargets (book : Array Guide.Section) : Std.HashMap String (Array String) := Id.run do
   let mut map := {}
   for chapter in book do
@@ -725,22 +721,18 @@ private def chapterNodesAt (book : Array Guide.Section) : Std.HashMap (Nat × Na
 
 /-- A chapter retry expression directly on this option or on a source position
 from its own recorded automatic retry continuation. The target must resolve to
-the same physical menu (including a title badge attached to it). -/
-private def retryEvidence? (p : Program) (book : Array Guide.Section) (table : Guide.Menus)
+the same physical menu. -/
+private def retryEvidence? (p : Program) (table : Guide.Menus)
     (targets : Std.HashMap String (Array String)) (nodesAt : Std.HashMap (Nat × Nat) (Array String))
     (site : LoopSite) (witness : Option MenuOutcome) : Option String := do
   let parents := nodeMenuParents p table
-  let attached := nodeAttachments book
-  let resolves := fun node =>
-    parents[node]? == some site.menu ||
-      (attached[node]?.bind (fun parent => parents[parent]?) == some site.menu)
   let starts := (optionNodes p table)[(site.menu,site.index)]?.getD #[]
   let recent := match witness with
     | some row => row.recent.flatMap fun (scene,line) => nodesAt[(scene,line)]?.getD #[]
     | none => #[]
   for node in starts ++ recent do
     for target in targets[node]?.getD #[] do
-      if resolves target then
+      if parents[target]? == some site.menu then
         return s!"{node} → {target}"
   none
 
@@ -789,7 +781,7 @@ def menuLoopFindings (p : Program) (book : Array Guide.Section) (table : Guide.M
     for site in options do
       let rowsForOption := optionContinuations db site.menu site.index
       let retryWitness := rowsForOption.find? (·.shape == .retry)
-      let path := if inventory then none else retryEvidence? p book table targets nodesAt site retryWitness
+      let path := if inventory then none else retryEvidence? p table targets nodesAt site retryWitness
       if inventory then
         details := details.push s!"option {site.index}: complete outcome inventory (option rows carry the outcome evidence)"
       else
@@ -819,7 +811,7 @@ def menuTasks (p : Program) (c : Catalog) (book : Array Guide.Section)
     (menus : Array GameMenu) (scope : VerifyOptions) : Array Task := Id.run do
   let mut work := #[]
   for (empty,o) in strategyInventories p do
-    unless (scope.includes .menus && menus.any (·.cursor == o.cursor)) || scope.lights do break
+    unless (scope.includes .menus && menus.any (·.cursor == o.cursor)) || (scope.lights book) do break
     work := work.push {
       key := ("strategyInventory",toString empty)
       plans := [[o]]
@@ -838,7 +830,7 @@ def menuTasks (p : Program) (c : Catalog) (book : Array Guide.Section)
         accepts := fun cert => checkCertificate p [o] cert
         extend := true
         titleStateOnly := true }
-  if scope.lights then
+  if (scope.lights book) then
     if let .ok goals := spendSequence p then
       work := work.push {
         key := ("hiddenOutcome","6729/light/true/meeting/true")

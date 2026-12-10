@@ -17,7 +17,7 @@ private def awardEndingTest : IO Unit := do
   let later := Scene.mk 2 #[] (.flat #[⟨1,.test (.read flag) 1⟩,⟨2,.returnmenu⟩])
   let p := Program.mk [chapter,later] #[⟨0,1,.lit 1⟩,⟨1,2,.lit 1⟩] ⟨.g,1007⟩ #[] #[]
   let node := fun id kind sc line =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[],
+    ({id,kind,jumps := #[],routeBadges := #[],
       scriptPoints := some #[{scene := sc,line}]} : Guide.Node)
   let lamp := node "light" "option" "seen1.ss" 4
   let ending := node "ending" "quit" "seen1.ss" 6

@@ -12,7 +12,7 @@ import type { Manifest, NeutralComment, NeutralNode, NeutralSection } from '../w
 import { checkManualRequiredFields, checkRouteRequiredFields } from './validate-fields.ts'
 
 interface ValidateJump {
-  target?: { sectionId: string; nodeId: string; page?: number }
+  target?: { sectionId: string; nodeId: string }
   title?: unknown
   internal?: boolean
 }
@@ -44,8 +44,7 @@ interface MenuChoice {
 }
 
 type ValidateManifest = Manifest & {
-  dateMilestones?: Record<string, string[]>
-  steam?: { choices?: number }
+  steam?: { choices: number; menus: number; choiceOccurrences: number; choiceNodeIds: number }
 }
 
 const ROOT = process.cwd()
@@ -69,7 +68,6 @@ const CANONICAL = {
   fuuko: ['fuuko/43', 'fuuko/46'],
   nagisa: ['nagisa/51'],
   gunfight: ['gunfight/59'],
-  events: ['events/24', 'events/25', 'events/30', 'events/32', 'events/33', 'events/39', 'events/47', 'events/48', 'events/56'],
   'after-story': ['after-story/62', 'after-story/68'],
 }
 const CANONICAL_IDS = Object.values(CANONICAL).flat()
@@ -103,8 +101,6 @@ const EXPECTED_DATES: Record<string, string[]> = {
   'fuuko/46': ['风子'],
   'nagisa/51': ['4月26日', '4月27日', '4月28日', '4月29日', '4月30日', '5月1日', '5月2日', '5月5日', '5月6日', '5月10日', '5月11日'],
   'gunfight/59': ['4月25日', '4月26日', '4月27日', '4月28日', '4月29日'],
-  'events/24': [], 'events/25': [], 'events/30': [], 'events/32': [], 'events/33': [],
-  'events/39': [], 'events/47': [], 'events/48': [], 'events/56': [],
   'after-story/62': ['渚·后日', '5月5日', '5月6日', '5月9日', '5月12日', '5月13日', '5月16日', '同栖篇', '诞生篇', '汐'],
   'after-story/68': [],
 }
@@ -147,8 +143,8 @@ for (const relative of fs.readdirSync(sectionDir, { recursive: true })) {
 // ---------------------------------------------------------------------------
 check(manifest.schemaVersion === 2, 'manifest.schemaVersion must be 2')
 check(Array.isArray(manifest.routes), 'manifest.routes missing')
-check(manifest.routes?.length === 13, `expected 13 routes, got ${manifest.routes?.length}`)
-check(sections.size === 35, `expected 35 section files, got ${sections.size}`)
+check(manifest.routes?.length === 12, `expected 12 routes, got ${manifest.routes?.length}`)
+check(sections.size === 26, `expected 26 section files, got ${sections.size}`)
 for (const [route, ids] of Object.entries(CANONICAL)) {
   const entry = manifest.routes?.find((item) => item.id === route)
   check(!!entry, 'missing route ' + route)
@@ -203,7 +199,6 @@ for (const [sectionId, section] of sections) {
     `section ${sectionId} still carries titleId; keep section.<id>.title only in core.json`,
   )
   check(typeof section.subtitle === 'string', 'subtitle missing ' + sectionId)
-  check(Array.isArray(section.sourcePages) && section.sourcePages.length > 0, 'sourcePages ' + sectionId)
   check(Array.isArray(section.nodes), 'nodes missing ' + sectionId)
   check(Array.isArray(section.edges), 'edges missing ' + sectionId)
   check(Array.isArray(section.subgraphs), 'subgraphs missing ' + sectionId)
@@ -220,7 +215,6 @@ for (const [sectionId, section] of sections) {
     const rawNode = node as NeutralNode & { text?: unknown; asideNotes?: unknown; label?: unknown }
     check(rawNode.text === undefined, `raw text leaked in node ${node.id}`)
     check(rawNode.asideNotes === undefined, `raw asideNotes leaked in node ${node.id}`)
-    check(Array.isArray(node.anchors), `anchors missing on ${node.id}`)
     check(Array.isArray(node.jumps), `jumps missing on ${node.id}`)
     check(Array.isArray(node.asideNoteIds), `asideNoteIds missing on ${node.id}`)
     check(Array.isArray(node.routeBadges), `routeBadges missing on ${node.id}`)
@@ -327,10 +321,10 @@ for (const [sectionId, section] of sections) {
       if (!targetSection) continue
       const target = targetSection.nodes.find((item) => item.id === jump.target.nodeId)
       check(!!target, `jump to unknown node ${jump.target.nodeId} in ${jump.target.sectionId}`)
-      if (target) check(target.page === jump.target.page, `jump page mismatch ${node.id} -> ${jump.target.nodeId}`)
       check(
-        jump.internal === (jump.target.sectionId === sectionId),
-        `jump internal flag wrong ${node.id}`,
+        (jump.target.sectionId === sectionId ? ['retry', 'menuReturn'].includes(jump.kind) : jump.kind === 'transition') &&
+          jump.internal === (jump.target.sectionId === sectionId),
+        `jump kind or scope wrong ${node.id}`,
       )
     }
     const conditionRef = node.conditionRef
@@ -461,7 +455,7 @@ for (const [sectionId, section] of sections) {
   for (const id of children.keys()) visit(id)
 
   // Inlined block groups: reachability.
-  const boardByNode = new Map<string, string>()
+  const boards = new Map(section.subgraphs.map((board) => [board.boardId, board]))
   for (const board of section.subgraphs || []) {
     const inlinedBoard = board as typeof board & { entries?: string[]; inlined?: boolean }
     check(typeof board.labelId === 'string', `subgraph labelId ${sectionId} ${board.boardId}`)
@@ -474,8 +468,7 @@ for (const [sectionId, section] of sections) {
     for (const member of board.members) {
       const node = local.get(member)
       check(!!node, `subgraph member missing ${member}`)
-      if (node) check(node.boardId === board.boardId, `boardId mismatch ${member} vs ${board.boardId}`)
-      boardByNode.set(member, board.boardId)
+
     }
     for (const entry of inlinedBoard.entries || []) {
       check(board.members.includes(entry), `subgraph entry not a member ${board.boardId}/${entry}`)
@@ -500,7 +493,7 @@ for (const [sectionId, section] of sections) {
     )
   }
   for (const node of section.nodes || []) {
-    if (node.boardId) check(boardByNode.has(node.id), `node ${node.id} has unknown boardId ${node.boardId}`)
+    if (node.boardId) check(boards.get(node.boardId)?.members.includes(node.id), `node ${node.id} has unknown boardId ${node.boardId}`)
   }
 }
 
@@ -508,7 +501,7 @@ for (const [sectionId, section] of sections) {
 // been indexed, so a token may point forward to a section loaded later.
 // Branch labels are occasionally modelled as `option` nodes in the canonical
 // graph; commentary blue text may point at those labels as well as selections.
-const blueRefKinds = new Set(['selection', 'condition', 'title_badge', 'option'])
+const blueRefKinds = new Set(['selection', 'condition', 'option'])
 for (const [sectionId, section] of sections) {
   for (const node of section.nodes || []) {
     for (const [index, ref] of (node.comment?.selectRefs ?? []).entries()) {
@@ -542,7 +535,7 @@ for (const [sectionId, section] of sections) {
         } else {
           check(
             blueRefKinds.has(target.node.kind),
-            `blue comment ref must target selection/condition/title_badge/option, got ${target.node.kind} ${ref.nodeId}`,
+            `blue comment ref must target selection/condition/option, got ${target.node.kind} ${ref.nodeId}`,
           )
         }
       } else if (ref.kind === 'route') {
@@ -560,9 +553,9 @@ for (const [sectionId, section] of sections) {
   }
 }
 
-check(totalNodes === 1883, `expected 1883 nodes, got ${totalNodes}`)
-check(totalEdges === 2358, `expected 2358 edges, got ${totalEdges}`)
-check(manifest.counts?.sections === 35, 'manifest.counts.sections')
+check(totalNodes === 1860, `expected 1860 nodes, got ${totalNodes}`)
+check(totalEdges === 2410, `expected 2410 edges, got ${totalEdges}`)
+check(manifest.counts?.sections === 26, 'manifest.counts.sections')
 check(manifest.counts?.nodes === totalNodes, 'manifest.counts.nodes')
 check(manifest.counts?.edges === totalEdges, 'manifest.counts.edges')
 check(manifest.counts?.blocks === undefined || manifest.counts.blocks === 0, 'manifest.counts.blocks')
@@ -595,17 +588,8 @@ try {
 }
 for (const [sectionId, section] of sections) {
   const dates = section.nodes.filter((node) => node.kind === 'date')
-  const milestones = manifest.dateMilestones?.[sectionId]
-  check(Array.isArray(milestones), 'dateMilestones missing for ' + sectionId)
-  if (!Array.isArray(milestones)) continue
-  check(
-    JSON.stringify([...dates.map((n) => n.id)].sort()) === JSON.stringify([...milestones].sort()),
-    `dateMilestones set mismatch for ${sectionId}`,
-  )
-  const texts = milestones.map((id) => {
-    const textId = nodeIndex.get(id)?.node.textId
-    return textId ? zhValues[sectionId]?.[textId] : undefined
-  })
+  const milestones = dates.map((node) => node.id)
+  const texts = dates.map((node) => zhValues[sectionId]?.[node.textId])
   check(
     JSON.stringify(texts) === JSON.stringify(EXPECTED_DATES[sectionId]),
     `date sequence for ${sectionId}: expected ${JSON.stringify(EXPECTED_DATES[sectionId])}, got ${JSON.stringify(texts)}`,
@@ -768,16 +752,19 @@ for (const menu of menus) {
     }
   }
 }
-check(menuCount === 397, `expected 397 guide menus, got ${menuCount}`)
-check(choiceOccurrences === 854, `expected 854 choice occurrences, got ${choiceOccurrences}`)
-check(serials.size === 606, `expected 606 unique Steam choice serials, got ${serials.size}`)
-check(choiceNodeIds.size === 836, `expected 836 Steam choice nodes, got ${choiceNodeIds.size}`)
+check(menuCount === 400, `expected 400 guide menus, got ${menuCount}`)
+check(choiceOccurrences === 863, `expected 863 choice occurrences, got ${choiceOccurrences}`)
+check(serials.size === 609, `expected 609 unique Steam choice serials, got ${serials.size}`)
+check(choiceNodeIds.size === 845, `expected 845 Steam choice nodes, got ${choiceNodeIds.size}`)
 check(manifest.build?.buildId === '6751983', 'manifest.build.buildId must be 6751983')
 check(
   (manifest.build?.coverage?.choices as { total?: number } | undefined)?.total === 606,
   'manifest build coverage choices',
 )
-check(manifest.steam?.choices === 606, 'manifest.steam.choices')
+check(manifest.steam?.menus === menuCount, 'manifest.steam.menus')
+check(manifest.steam?.choices === serials.size, 'manifest.steam.choices')
+check(manifest.steam?.choiceOccurrences === choiceOccurrences, 'manifest.steam.choiceOccurrences')
+check(manifest.steam?.choiceNodeIds === choiceNodeIds.size, 'manifest.steam.choiceNodeIds')
 
 // ---------------------------------------------------------------------------
 // Locale key parity
