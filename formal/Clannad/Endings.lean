@@ -1,10 +1,10 @@
 import Clannad.Generated.EndingCertificate
-import Clannad.Generated.Reachability
+import Clannad.Generated.EndingSegments
 import Clannad.Presentation
 import Clannad.Unlock
 
 namespace Clannad.Ending
-open Clannad.Generated Clannad.Generated.Positive
+open Clannad.Generated
 
 theorem all_presentations (reachable : Reachable program {names} s) (atStart : s.cursor = some ⟨444,0⟩)
     (played : Presentation program s xs) : xs ∈ templates := by
@@ -13,30 +13,29 @@ theorem all_presentations (reachable : Reachable program {names} s) (atStart : s
 
 set_option maxRecDepth 20000
 
-def witnesses : List State := [ending0State,ending1State,ending2State,ending3State,ending4State,ending5State,ending6State]
+open Segment EndingSegments
 
-private theorem legal_witnesses : ∀ s ∈ witnesses, Reachable program ({} : State) s := by
-  unfold witnesses
-  refine List.forall_mem_cons.mpr ⟨ending0, ?_⟩
-  refine List.forall_mem_cons.mpr ⟨ending1, ?_⟩
-  refine List.forall_mem_cons.mpr ⟨ending2, ?_⟩
-  refine List.forall_mem_cons.mpr ⟨ending3, ?_⟩
-  refine List.forall_mem_cons.mpr ⟨ending4, ?_⟩
-  refine List.forall_mem_cons.mpr ⟨ending5, ?_⟩
-  refine List.forall_mem_cons.mpr ⟨ending6, ?_⟩
-  simp
+private theorem checked_inputs :
+    endings.all (fun seg => seg.input.all fun kv => Store.read [] kv.1 == kv.2) = true := by decide +kernel
 
-private theorem checked_starts : witnesses.all (fun s => s.cursor == some ⟨444,0⟩) = true := by decide +kernel
+private theorem checked_starts :
+    endings.all (fun seg => seg.exit.state.cursor == some ⟨444,0⟩) = true := by decide +kernel
+
 private theorem checked_renderings :
-    witnesses.map (fun s => render scene444.stream s.regs 0 100) = templates.map some := by decide +kernel
+    endings.map (fun seg => render scene444.stream seg.exit.state.regs 0 100) = templates.map some := by decide +kernel
 
 theorem every_presentation_reachable (mem : xs ∈ templates) :
     ∃ s, Reachable program ({} : State) s ∧ s.cursor = some ⟨444,0⟩ ∧ Presentation program s xs := by
   have m := List.mem_map_of_mem (f := some) mem
   rw [← checked_renderings] at m
-  obtain ⟨s,hs,rendered⟩ := List.mem_map.mp m
-  have start := eq_of_beq (List.all_eq_true.mp checked_starts s hs)
-  exact ⟨s,legal_witnesses s hs,start,render_at_entry start rendered⟩
+  obtain ⟨seg,hs,rendered⟩ := List.mem_map.mp m
+  obtain ⟨s,reach,ctrl,frame⟩ := seg.sound [] (accepts_of_all (List.all_eq_true.mp checked_inputs _ hs))
+    {} (title_start [] seg.input)
+  have start := (congrArg State.cursor ctrl).trans (eq_of_beq (List.all_eq_true.mp checked_starts _ hs))
+  refine ⟨s,reach,start,render_sound (p := program) (fun _ => rfl) start ?_ rendered⟩
+  intro k hk
+  have localFlag : localSlot k = true := List.all_eq_true.mp (show flags.all localSlot = true by decide) k hk
+  simp [frame k,covered,localFlag]
 
 theorem afterStory_reached : ∃ s, Reachable program ({} : State) s ∧ s.cursor = some ⟨6800,1⟩ :=
   Unlock.fresh

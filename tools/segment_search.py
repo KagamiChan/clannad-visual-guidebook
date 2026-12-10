@@ -16,8 +16,8 @@ def reads(expr):
     return sum(1 << k for k in {k for t, k in expr if t == q.READ})
 
 
-def decisions(model, graph, flag, initial):
-    """Slice the acyclic forward CFG to this write before exploring choices."""
+def search(model, graph, goal, initial):
+    """Slice the acyclic forward CFG to the goal before exploring choices."""
     live = [0] * len(graph.nodes)
     representative = [-1] * len(graph.nodes)
     success = -2
@@ -26,7 +26,7 @@ def decisions(model, graph, flag, initial):
         if pc < 0:
             continue
         op = model.p[pc]
-        if op == (q.SET, flag, ((q.LIT, 1),)):
+        if goal(i):
             representative[i] = success
             continue
         edges = graph.adj[i]
@@ -57,7 +57,7 @@ def decisions(model, graph, flag, initial):
             return False
         pc = graph.nodes[i][0]
         op = model.p[pc]
-        if op == (q.SET, flag, ((q.LIT, 1),)):
+        if goal(i):
             return True
         key = i, tuple((k, v) for k, v in sorted(regs.items()) if live[i] >> k & 1)
         if key in failed:
@@ -89,6 +89,10 @@ def decisions(model, graph, flag, initial):
     return route if visit(graph.entries[0], initial) else None
 
 
+def decisions(model, graph, flag, initial):
+    write = (q.SET, flag, ((q.LIT, 1),))
+    return search(model, graph, lambda i: model.p[graph.nodes[i][0]] == write, initial)
+
 
 def lean_slot(model, slot):
     label = model.slot_labels[slot]
@@ -111,6 +115,7 @@ class Execution:
         self.pc = model.scene_start[model.entries[0][0]]
         self.stack = []
         self.enabled = True
+        self.last_disable = None
         assert self.eval(model.entries[0][1])
 
     def eval(self, expr):
@@ -136,12 +141,14 @@ class Execution:
         else:
             words.append(word)
 
-    def play(self, route, flag):
+    def play(self, route, flag=None, stop=None):
         m = self.model
         choices = iter(route)
         attained = False
         for _ in range(100000):
             pc = self.pc
+            if pc == stop:
+                return
             op = m.p[pc]
             code = op[0]
             if attained and self.enabled and code in (q.NAR, q.MENU):
@@ -159,6 +166,8 @@ class Execution:
                 self.write(op[1], int(op[3]))
             elif code == q.SYS:
                 self.enabled = op[1]
+                if not self.enabled:
+                    self.last_disable = pc
             elif code == q.NAR and self.rooms[pc]:
                 word = f"n{self.rooms[pc]}"
             self.record(word)
@@ -209,6 +218,17 @@ def synthesize(model, rooms):
             raise ValueError("no path to the remaining promotion writes")
 
 
+def scene_parts(trace, views, lines, enter):
+    parts = [".enter 0"] if enter else []
+    for scene, words in trace:
+        if scene not in views:
+            lines.append(f"private def view{scene} : SceneView program := SceneView.ofFind {scene} scene{scene} rfl")
+            views.add(scene)
+        batch = " ".join(words)
+        parts.append(f'.scene view{scene} (batch! "{batch}")')
+    return parts
+
+
 def generate(path, target):
     m = q.load_model(path)
     rooms = [int(t[2]) if t[1] == "nar" else 0 for row in path.read_text().splitlines()
@@ -231,13 +251,7 @@ def generate(path, target):
         simulated = Execution(m, rooms, {k: v for k, v in reversed(required) if v})
         simulated.play(route, flag)
         assert simulated.parts == run.parts
-        parts = [".enter 0"]
-        for scene, words in simulated.parts:
-            if scene not in views:
-                lines.append(f"private def view{scene} : SceneView program := SceneView.ofFind {scene} scene{scene} rfl")
-                views.add(scene)
-            batch = " ".join(words)
-            parts.append(f'.scene view{scene} (batch! "{batch}")')
+        parts = scene_parts(simulated.parts, views, lines, enter=True)
         regs = lean_store(m, reversed(simulated.regs.items()))
         writes = ",".join(lean_slot(m, k) for k in reversed(simulated.writes))
         lines += [f"private def {name}Input : Store := {lean_store(m, required)}",
@@ -253,12 +267,16 @@ def generate(path, target):
     target.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
-if __name__ == "__main__":
-    sys.setrecursionlimit(30000)
-    formal = Path(__file__).resolve().parents[1] / "formal"
-    subprocess.run(["lake", "build", "Clannad.Generated.Program", "Clannad.Replay"], cwd=formal, check=True)
+def export_model(formal):
+    subprocess.run(["lake", "build", "Clannad.Presentation", "Clannad.Replay"], cwd=formal, check=True)
     stream = formal / ".lake/segment-model.stream"
     with stream.open("wb") as output:
         subprocess.run(["lake", "env", "lean", "--run", "ExportModel.lean", "narration-room"],
                        cwd=formal, stdout=output, check=True)
-    generate(stream, formal / "Clannad/Generated/Unlock.lean")
+    return stream
+
+
+if __name__ == "__main__":
+    sys.setrecursionlimit(30000)
+    formal = Path(__file__).resolve().parents[1] / "formal"
+    generate(export_model(formal), formal / "Clannad/Generated/Unlock.lean")

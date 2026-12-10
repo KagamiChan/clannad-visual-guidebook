@@ -1,22 +1,28 @@
-import Clannad.Generated.Reachability.Part24
-import Clannad.BatchReplay
+import Clannad.Generated.EndingSegments
 
 namespace Checks
 
 open Clannad
 open Clannad.Generated
-open Clannad.Generated.Positive
+open Clannad.Generated.EndingSegments
 
-/-- The checked after-story return path reaches the two centered Kappei
+private def actions : Segment.Part program → List Action
+  | .enter i => [.enter i]
+  | .scene _ steps => steps.flatMap BatchAction.actions
+
+/-- The checked path from the fresh title reaches the two centered Kappei
 epilogue displays in source order. Each display is one advance-only event, so
 the path adds no choice or interrupt around them. -/
 def centeredDisplayRegression : IO Unit := do
-  let actions := blocks120.flatMap Block.actions
-  let mut s := state119
+  let some start := replay program {} (displayParts.flatMap actions)
+    | throw (IO.userError "illegal path from the fresh title to the Kappei epilogue")
+  unless start == displayExit.state do
+    throw (IO.userError "centered-display entry state differs from the synthesized state")
+  let mut s := start
   let mut offset := 0
   let mut displays : List (Nat × Nat) := []
   let mut decisions := 0
-  for a in actions do
+  for a in epilogueParts.flatMap actions do
     if let some ins := s.cursor.bind program.fetch then
       match ins.op with
       | .event (.centered serial) =>
@@ -39,8 +45,8 @@ def centeredDisplayRegression : IO Unit := do
     throw (IO.userError s!"centered display observations differ: {repr displays}")
   unless decisions == 0 do
     throw (IO.userError s!"centered-display path added {decisions} player decisions or interrupts")
-  unless s == state120 do
-    throw (IO.userError "centered-display path no longer ends at state120")
+  unless s == epilogue.exit.state do
+    throw (IO.userError "centered-display path ended in an unexpected title state")
   IO.println s!"Checked centered displays {displays} in order with disabled syscom, advance-only events and the same end state."
 
 end Checks
