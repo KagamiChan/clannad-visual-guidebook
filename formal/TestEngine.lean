@@ -8,6 +8,7 @@ import Checks.Persistent
 import Checks.StructuralClosure
 import Checks.GraphEvidence
 import Checks.Display
+import Checks.Segment
 import Lean.Data.Json.Elab
 
 open Clannad Clannad.Generated

@@ -1,6 +1,7 @@
 import Clannad.Generated.EndingCertificate
 import Clannad.Generated.Reachability
 import Clannad.Presentation
+import Clannad.Unlock
 
 namespace Clannad.Ending
 open Clannad.Generated Clannad.Generated.Positive
@@ -38,6 +39,6 @@ theorem every_presentation_reachable (mem : xs ∈ templates) :
   exact ⟨s,legal_witnesses s hs,start,render_at_entry start rendered⟩
 
 theorem afterStory_reached : ∃ s, Reachable program ({} : State) s ∧ s.cursor = some ⟨6800,1⟩ :=
-  ⟨afterStoryState, afterStory, rfl⟩
+  Unlock.fresh
 
 end Clannad.Ending
