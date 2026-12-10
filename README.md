@@ -47,8 +47,9 @@ Standalone reachability results for the exported Steam build `6751983` model liv
 ## Documentation
 
 - [Contributor & agent guidelines](AGENTS.md)
+- [Repository architecture](docs/architecture.md)
 - [Reading CLANNAD Steam saves](docs/save-reading.md)
 - [Steam script audit](docs/steam-script-audit.md)
-- [Historical 2008 manuscript proofreading report](docs/proofreading-report.md)
 - [Provenance data notes](data/provenance/README.md)
+- [Historical 2008 manuscript proofreading report](docs/archive/proofreading-report.md)
 - [Original 2008 guidebook](guidebook/index.html)
