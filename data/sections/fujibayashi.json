@@ -1,0 +1,1909 @@
+{
+  "schemaVersion": 2,
+  "sectionId": "fujibayashi",
+  "route": "fujibayashi",
+  "subtitle": "April 25th~May 7th",
+  "clearAwards": [
+    {
+      "scene": "seen3514.ss",
+      "line": 4253,
+      "flag": 4,
+      "cardId": "fujibayashi_0660"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fujibayashi_0010",
+      "kind": "date",
+      "textId": "node.fujibayashi_0010.text",
+      "dateRole": "entry",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3425.ss",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0020",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0020.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0030",
+      "kind": "option",
+      "textId": "node.fujibayashi_0030.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kyou"
+        },
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "ryou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0040",
+      "kind": "option",
+      "textId": "node.fujibayashi_0040.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kyou"
+        },
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "ryou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0050",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0050.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0060",
+      "kind": "quit",
+      "textId": "node.fujibayashi_0060.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "presentation": "bg010y-kyou"
+    },
+    {
+      "id": "fujibayashi_0070",
+      "kind": "option",
+      "textId": "node.fujibayashi_0070.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0080",
+      "kind": "option",
+      "textId": "node.fujibayashi_0080.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0090",
+      "kind": "option",
+      "textId": "node.fujibayashi_0090.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0100",
+      "kind": "date",
+      "textId": "node.fujibayashi_0100.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3426.ss",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0110",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0110.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0120",
+      "kind": "option",
+      "textId": "node.fujibayashi_0120.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kyou"
+        },
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "ryou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0130",
+      "kind": "option",
+      "textId": "node.fujibayashi_0130.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kyou"
+        },
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "ryou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0140",
+      "kind": "quit",
+      "textId": "node.fujibayashi_0140.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "presentation": "bg010-kyou"
+    },
+    {
+      "id": "fujibayashi_0150",
+      "kind": "date",
+      "textId": "node.fujibayashi_0150.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3428.ss",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0160",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0160.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0170",
+      "kind": "option",
+      "textId": "node.fujibayashi_0170.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0180",
+      "kind": "option",
+      "textId": "node.fujibayashi_0180.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0190",
+      "kind": "option",
+      "textId": "node.fujibayashi_0190.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0200",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0200.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0210",
+      "kind": "option",
+      "textId": "node.fujibayashi_0210.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kyou"
+        },
+        {
+          "side": "left",
+          "effect": "exit",
+          "key": "ryou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0220",
+      "kind": "option",
+      "textId": "node.fujibayashi_0220.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "enter",
+          "key": "ryou"
+        },
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kyou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0230",
+      "kind": "date",
+      "textId": "node.fujibayashi_0230.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3501.ss",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0240",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0240.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0250",
+      "kind": "option",
+      "textId": "node.fujibayashi_0250.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0260",
+      "kind": "option",
+      "textId": "node.fujibayashi_0260.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0270",
+      "kind": "date",
+      "textId": "node.fujibayashi_0270.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3503.ss",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0280",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0280.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0290",
+      "kind": "option",
+      "textId": "node.fujibayashi_0290.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kyou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0300",
+      "kind": "option",
+      "textId": "node.fujibayashi_0300.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kyou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0310",
+      "kind": "date",
+      "textId": "node.fujibayashi_0310.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3504.ss",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0320",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0320.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0330",
+      "kind": "option",
+      "textId": "node.fujibayashi_0330.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "enter",
+          "key": "ryou"
+        },
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kyou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0340",
+      "kind": "option",
+      "textId": "node.fujibayashi_0340.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kyou"
+        },
+        {
+          "side": "left",
+          "effect": "exit",
+          "key": "ryou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0350",
+      "kind": "date",
+      "textId": "node.fujibayashi_0350.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0360",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0360.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0370",
+      "kind": "option",
+      "textId": "node.fujibayashi_0370.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0380",
+      "kind": "option",
+      "textId": "node.fujibayashi_0380.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0390",
+      "kind": "option",
+      "textId": "node.fujibayashi_0390.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0400",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0400.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0410",
+      "kind": "option",
+      "textId": "node.fujibayashi_0410.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kyou"
+        },
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "ryou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0420",
+      "kind": "option",
+      "textId": "node.fujibayashi_0420.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kyou"
+        },
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "ryou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0430",
+      "kind": "condition",
+      "textId": "node.fujibayashi_0430.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0200"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 0,
+          "ifConjuncts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0440",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0440.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0210"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 0,
+          "ifConjuncts": [
+            0
+          ],
+          "branch": false,
+          "conjunct": 2
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0450",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0450.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0220"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 0,
+          "ifConjuncts": [
+            0
+          ],
+          "branch": true,
+          "conjunct": 2
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0460",
+      "kind": "condition",
+      "textId": "node.fujibayashi_0460.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0320"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 1,
+          "ifConjuncts": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0470",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0470.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0330"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 1,
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "branch": true,
+          "conjunct": 1
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0480",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0480.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0340"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1064,
+          "stage": 1,
+          "ifConjuncts": [
+            0,
+            2
+          ],
+          "branch": false,
+          "conjunct": 1
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0490",
+      "kind": "quit",
+      "textId": "node.fujibayashi_0490.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3505.ss",
+          "line": 1472
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0500",
+      "kind": "date",
+      "textId": "node.fujibayashi_0500.text",
+      "dateRole": "milestone",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3507.ss",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0510",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0510.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "comment": {
+        "number": "1",
+        "summaryId": "node.fujibayashi_0510.comment.summary",
+        "cautionId": "node.fujibayashi_0510.comment.caution",
+        "eventNoteId": "node.fujibayashi_0510.comment.eventNote",
+        "selectId": "node.fujibayashi_0510.comment.select",
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "fujibayashi",
+            "nodeId": "fujibayashi_0520",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "fujibayashi",
+            "nodeId": "fujibayashi_0530",
+            "color": "red"
+          }
+        ],
+        "events": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "optionGroups": []
+      }
+    },
+    {
+      "id": "fujibayashi_0520",
+      "kind": "option",
+      "textId": "node.fujibayashi_0520.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "left",
+          "effect": "enter",
+          "key": "kyou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0530",
+      "kind": "option",
+      "textId": "node.fujibayashi_0530.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [
+        {
+          "side": "right",
+          "effect": "exit",
+          "key": "kyou"
+        }
+      ],
+      "asideNoteIds": []
+    },
+    {
+      "id": "fujibayashi_0540",
+      "kind": "condition",
+      "textId": "node.fujibayashi_0540.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0200"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 0,
+          "ifConjuncts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0550",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0550.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0210"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 0,
+          "ifConjuncts": [
+            4
+          ],
+          "branch": true,
+          "conjunct": 3
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0560",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0560.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0220"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 0,
+          "ifConjuncts": [
+            4
+          ],
+          "branch": false,
+          "conjunct": 3
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0570",
+      "kind": "condition",
+      "textId": "node.fujibayashi_0570.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 1,
+          "ifConjuncts": [
+            4,
+            3
+          ]
+        }
+      ],
+      "conditionRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0280"
+      }
+    },
+    {
+      "id": "fujibayashi_0580",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0580.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 1,
+          "ifConjuncts": [
+            4,
+            3
+          ],
+          "branch": true,
+          "conjunct": 0
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0290"
+      }
+    },
+    {
+      "id": "fujibayashi_0590",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0590.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 1,
+          "ifConjuncts": [
+            4,
+            3
+          ],
+          "branch": false,
+          "conjunct": 0
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0300"
+      }
+    },
+    {
+      "id": "fujibayashi_0600",
+      "kind": "condition",
+      "textId": "node.fujibayashi_0600.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0320"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 2,
+          "ifConjuncts": [
+            4,
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0610",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0610.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0330"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 2,
+          "ifConjuncts": [
+            4,
+            3,
+            0
+          ],
+          "branch": false,
+          "conjunct": 2
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0620",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0620.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0340"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 2,
+          "ifConjuncts": [
+            4,
+            3,
+            0
+          ],
+          "branch": true,
+          "conjunct": 2
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0630",
+      "kind": "condition",
+      "textId": "node.fujibayashi_0630.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "conditionRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0400"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 3,
+          "ifConjuncts": [
+            4,
+            3,
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0640",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0640.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0410"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 3,
+          "ifConjuncts": [
+            4,
+            3,
+            0,
+            2
+          ],
+          "branch": true,
+          "conjunct": 1
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0650",
+      "kind": "selection",
+      "textId": "node.fujibayashi_0650.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "choiceRef": {
+        "sectionId": "fujibayashi",
+        "nodeId": "fujibayashi_0420"
+      },
+      "scriptPoints": [
+        {
+          "scene": "seen3513.ss",
+          "line": 1259,
+          "stage": 3,
+          "ifConjuncts": [
+            4,
+            3,
+            0,
+            2
+          ],
+          "branch": false,
+          "conjunct": 1
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0660",
+      "kind": "option",
+      "textId": "node.fujibayashi_0660.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3514.ss",
+          "line": 4258
+        }
+      ]
+    },
+    {
+      "id": "fujibayashi_0670",
+      "kind": "quit",
+      "textId": "node.fujibayashi_0670.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "presentation": "bg010"
+    },
+    {
+      "id": "fujibayashi_0680",
+      "kind": "quit",
+      "textId": "node.fujibayashi_0680.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen3514.ss",
+          "line": 4270
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "fujibayashi_0010--fujibayashi_0020",
+      "from": "fujibayashi_0010",
+      "to": "fujibayashi_0020",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0020--fujibayashi_0040",
+      "from": "fujibayashi_0020",
+      "to": "fujibayashi_0040",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0020--fujibayashi_0030",
+      "from": "fujibayashi_0020",
+      "to": "fujibayashi_0030",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0040--fujibayashi_0050",
+      "from": "fujibayashi_0040",
+      "to": "fujibayashi_0050",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0030--fujibayashi_0060",
+      "from": "fujibayashi_0030",
+      "to": "fujibayashi_0060",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 20,
+        "asset": "374f1a55"
+      }
+    },
+    {
+      "id": "fujibayashi_0050--fujibayashi_0080",
+      "from": "fujibayashi_0050",
+      "to": "fujibayashi_0080",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0050--fujibayashi_0070",
+      "from": "fujibayashi_0050",
+      "to": "fujibayashi_0070",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0050--fujibayashi_0090",
+      "from": "fujibayashi_0050",
+      "to": "fujibayashi_0090",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0100--fujibayashi_0110",
+      "from": "fujibayashi_0100",
+      "to": "fujibayashi_0110",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0110--fujibayashi_0120",
+      "from": "fujibayashi_0110",
+      "to": "fujibayashi_0120",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0110--fujibayashi_0130",
+      "from": "fujibayashi_0110",
+      "to": "fujibayashi_0130",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0130--fujibayashi_0140",
+      "from": "fujibayashi_0130",
+      "to": "fujibayashi_0140",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 78,
+        "serial": "90740"
+      }
+    },
+    {
+      "id": "fujibayashi_0150--fujibayashi_0160",
+      "from": "fujibayashi_0150",
+      "to": "fujibayashi_0160",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0160--fujibayashi_0180",
+      "from": "fujibayashi_0160",
+      "to": "fujibayashi_0180",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0160--fujibayashi_0170",
+      "from": "fujibayashi_0160",
+      "to": "fujibayashi_0170",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0160--fujibayashi_0190",
+      "from": "fujibayashi_0160",
+      "to": "fujibayashi_0190",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0170--fujibayashi_0200",
+      "from": "fujibayashi_0170",
+      "to": "fujibayashi_0200",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0180--fujibayashi_0200",
+      "from": "fujibayashi_0180",
+      "to": "fujibayashi_0200",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0190--fujibayashi_0200",
+      "from": "fujibayashi_0190",
+      "to": "fujibayashi_0200",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0200--fujibayashi_0210",
+      "from": "fujibayashi_0200",
+      "to": "fujibayashi_0210",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0200--fujibayashi_0220",
+      "from": "fujibayashi_0200",
+      "to": "fujibayashi_0220",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0230--fujibayashi_0240",
+      "from": "fujibayashi_0230",
+      "to": "fujibayashi_0240",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0240--fujibayashi_0250",
+      "from": "fujibayashi_0240",
+      "to": "fujibayashi_0250",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0240--fujibayashi_0260",
+      "from": "fujibayashi_0240",
+      "to": "fujibayashi_0260",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0270--fujibayashi_0280",
+      "from": "fujibayashi_0270",
+      "to": "fujibayashi_0280",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0280--fujibayashi_0290",
+      "from": "fujibayashi_0280",
+      "to": "fujibayashi_0290",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0280--fujibayashi_0300",
+      "from": "fujibayashi_0280",
+      "to": "fujibayashi_0300",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0310--fujibayashi_0320",
+      "from": "fujibayashi_0310",
+      "to": "fujibayashi_0320",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0320--fujibayashi_0340",
+      "from": "fujibayashi_0320",
+      "to": "fujibayashi_0340",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0320--fujibayashi_0330",
+      "from": "fujibayashi_0320",
+      "to": "fujibayashi_0330",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0350--fujibayashi_0360",
+      "from": "fujibayashi_0350",
+      "to": "fujibayashi_0360",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0360--fujibayashi_0380",
+      "from": "fujibayashi_0360",
+      "to": "fujibayashi_0380",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0360--fujibayashi_0370",
+      "from": "fujibayashi_0360",
+      "to": "fujibayashi_0370",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0360--fujibayashi_0390",
+      "from": "fujibayashi_0360",
+      "to": "fujibayashi_0390",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0370--fujibayashi_0400",
+      "from": "fujibayashi_0370",
+      "to": "fujibayashi_0400",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0380--fujibayashi_0400",
+      "from": "fujibayashi_0380",
+      "to": "fujibayashi_0400",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0390--fujibayashi_0400",
+      "from": "fujibayashi_0390",
+      "to": "fujibayashi_0400",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0400--fujibayashi_0410",
+      "from": "fujibayashi_0400",
+      "to": "fujibayashi_0410",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0400--fujibayashi_0420",
+      "from": "fujibayashi_0400",
+      "to": "fujibayashi_0420",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0410--fujibayashi_0430",
+      "from": "fujibayashi_0410",
+      "to": "fujibayashi_0430",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0430--fujibayashi_0450",
+      "from": "fujibayashi_0430",
+      "to": "fujibayashi_0450",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0430--fujibayashi_0440",
+      "from": "fujibayashi_0430",
+      "to": "fujibayashi_0440",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0450--fujibayashi_0460",
+      "from": "fujibayashi_0450",
+      "to": "fujibayashi_0460",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0460--fujibayashi_0470",
+      "from": "fujibayashi_0460",
+      "to": "fujibayashi_0470",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0460--fujibayashi_0480",
+      "from": "fujibayashi_0460",
+      "to": "fujibayashi_0480",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0470--fujibayashi_0490",
+      "from": "fujibayashi_0470",
+      "to": "fujibayashi_0490",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0500--fujibayashi_0510",
+      "from": "fujibayashi_0500",
+      "to": "fujibayashi_0510",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0510--fujibayashi_0520",
+      "from": "fujibayashi_0510",
+      "to": "fujibayashi_0520",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0510--fujibayashi_0530",
+      "from": "fujibayashi_0510",
+      "to": "fujibayashi_0530",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0520--fujibayashi_0540",
+      "from": "fujibayashi_0520",
+      "to": "fujibayashi_0540",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0530--fujibayashi_0670",
+      "from": "fujibayashi_0530",
+      "to": "fujibayashi_0670",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 14,
+        "asset": "c9e0e1de"
+      }
+    },
+    {
+      "id": "fujibayashi_0540--fujibayashi_0550",
+      "from": "fujibayashi_0540",
+      "to": "fujibayashi_0550",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0540--fujibayashi_0560",
+      "from": "fujibayashi_0540",
+      "to": "fujibayashi_0560",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0550--fujibayashi_0570",
+      "from": "fujibayashi_0550",
+      "to": "fujibayashi_0570",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0560--fujibayashi_0670",
+      "from": "fujibayashi_0560",
+      "to": "fujibayashi_0670",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 14,
+        "asset": "c9e0e1de"
+      }
+    },
+    {
+      "id": "fujibayashi_0570--fujibayashi_0580",
+      "from": "fujibayashi_0570",
+      "to": "fujibayashi_0580",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0570--fujibayashi_0590",
+      "from": "fujibayashi_0570",
+      "to": "fujibayashi_0590",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0580--fujibayashi_0600",
+      "from": "fujibayashi_0580",
+      "to": "fujibayashi_0600",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0590--fujibayashi_0670",
+      "from": "fujibayashi_0590",
+      "to": "fujibayashi_0670",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 14,
+        "asset": "c9e0e1de"
+      }
+    },
+    {
+      "id": "fujibayashi_0600--fujibayashi_0620",
+      "from": "fujibayashi_0600",
+      "to": "fujibayashi_0620",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0600--fujibayashi_0610",
+      "from": "fujibayashi_0600",
+      "to": "fujibayashi_0610",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0620--fujibayashi_0630",
+      "from": "fujibayashi_0620",
+      "to": "fujibayashi_0630",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0610--fujibayashi_0670",
+      "from": "fujibayashi_0610",
+      "to": "fujibayashi_0670",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 14,
+        "asset": "c9e0e1de"
+      }
+    },
+    {
+      "id": "fujibayashi_0630--fujibayashi_0640",
+      "from": "fujibayashi_0630",
+      "to": "fujibayashi_0640",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0630--fujibayashi_0650",
+      "from": "fujibayashi_0630",
+      "to": "fujibayashi_0650",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0640--fujibayashi_0660",
+      "from": "fujibayashi_0640",
+      "to": "fujibayashi_0660",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0650--fujibayashi_0670",
+      "from": "fujibayashi_0650",
+      "to": "fujibayashi_0670",
+      "source": "direct",
+      "endingWitness": {
+        "scene": "seen0444.ss",
+        "line": 14,
+        "asset": "c9e0e1de"
+      }
+    },
+    {
+      "id": "fujibayashi_0660--fujibayashi_0680",
+      "from": "fujibayashi_0660",
+      "to": "fujibayashi_0680",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0070--fujibayashi_0100",
+      "from": "fujibayashi_0070",
+      "to": "fujibayashi_0100",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0080--fujibayashi_0100",
+      "from": "fujibayashi_0080",
+      "to": "fujibayashi_0100",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0090--fujibayashi_0100",
+      "from": "fujibayashi_0090",
+      "to": "fujibayashi_0100",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0120--fujibayashi_0150",
+      "from": "fujibayashi_0120",
+      "to": "fujibayashi_0150",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0210--fujibayashi_0230",
+      "from": "fujibayashi_0210",
+      "to": "fujibayashi_0230",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0220--fujibayashi_0230",
+      "from": "fujibayashi_0220",
+      "to": "fujibayashi_0230",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0250--fujibayashi_0270",
+      "from": "fujibayashi_0250",
+      "to": "fujibayashi_0270",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0260--fujibayashi_0270",
+      "from": "fujibayashi_0260",
+      "to": "fujibayashi_0270",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0290--fujibayashi_0310",
+      "from": "fujibayashi_0290",
+      "to": "fujibayashi_0310",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0300--fujibayashi_0310",
+      "from": "fujibayashi_0300",
+      "to": "fujibayashi_0310",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0340--fujibayashi_0350",
+      "from": "fujibayashi_0340",
+      "to": "fujibayashi_0350",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0330--fujibayashi_0350",
+      "from": "fujibayashi_0330",
+      "to": "fujibayashi_0350",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0420--fujibayashi_0500",
+      "from": "fujibayashi_0420",
+      "to": "fujibayashi_0500",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0440--fujibayashi_0500",
+      "from": "fujibayashi_0440",
+      "to": "fujibayashi_0500",
+      "source": "direct"
+    },
+    {
+      "id": "fujibayashi_0480--fujibayashi_0500",
+      "from": "fujibayashi_0480",
+      "to": "fujibayashi_0500",
+      "source": "direct"
+    }
+  ],
+  "subgraphs": [],
+  "externalJumps": []
+}

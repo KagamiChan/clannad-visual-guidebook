@@ -149,10 +149,10 @@ let worker: LocalWorker | undefined
 let browser: Browser | undefined
 try {
   worker = await startLocalWorker()
-  const ssr = await fetch(worker.baseUrl + '/guide/after-story/main', {
+  const ssr = await fetch(worker.baseUrl + '/guide/after-story', {
     headers: { Cookie: 'clannad:lang=en' },
   }).then((response) => response.text())
-  assert.ok(ssr.includes('data-node="p64_box_3_0"'), 'SSR chart has the P64 condition')
+  assert.ok(ssr.includes('data-node="after_story_0460"'), 'SSR chart has the P64 condition')
   assert.ok(!ssr.includes('data-met="true"'), 'SSR starts without browser progress')
 
   browser = await chromium.launch()
@@ -173,7 +173,7 @@ try {
 
   await page.goto(worker.baseUrl + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
-  const manual = ['p23_box_10_0', ...FULL_ORBS, 'Master', '64HIT', 'FakeGF']
+  const manual = ['apr26_0010', ...FULL_ORBS, 'Master', '64HIT', 'FakeGF']
   await seedProgress(page, manual)
 
   // Manual progress reaches the chart in all three languages after hydration.
@@ -181,17 +181,17 @@ try {
     await context.addCookies([{ name: 'clannad:lang', value: lang.code, url: worker.baseUrl }])
     await page.reload()
     await page.locator('.node').first().waitFor()
-    await gotoSection(page, worker.baseUrl, 'after-story/main', lang, 13)
-    await assertNodeMet(page, 'p64_box_3_0', true, lang.met)
-    await assertNodeMet(page, 'p67_box_1_0', true, lang.met)
-    await gotoSection(page, worker.baseUrl, 'fuuko/main', lang, 13, 'p50_box_22_0')
-    await assertNodeMet(page, 'p50_box_22_0', true, lang.met)
+    await gotoSection(page, worker.baseUrl, 'after-story', lang, 13)
+    await assertNodeMet(page, 'after_story_0460', true, lang.met)
+    await assertNodeMet(page, 'after_story_1620', true, lang.met)
+    await gotoSection(page, worker.baseUrl, 'fuuko', lang, 13, 'fuuko_0850')
+    await assertNodeMet(page, 'fuuko_0850', true, lang.met)
     await gotoSection(page, worker.baseUrl, 'tomoyo', lang, 13)
-    await assertNodeMet(page, 'p29_box_12_0', true, lang.met)
+    await assertNodeMet(page, 'tomoyo_0520', true, lang.met)
   }
 
   // File picker: invalid .sav reads bytes; a wrong extension is rejected first.
-  const fileTestManual = ['p23_box_10_0', ...FULL_ORBS, 'FakeGF']
+  const fileTestManual = ['apr26_0010', ...FULL_ORBS, 'FakeGF']
   await context.addCookies([{ name: 'clannad:lang', value: 'en', url: worker.baseUrl }])
   await page.goto(worker.baseUrl + '/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
@@ -250,34 +250,34 @@ try {
   await waitOrbValue(page, 4)
   const afterLower = await readProgress(page)
   assert.equal(countOrbs(afterLower), 4, 'lower verified count replaces the total')
-  assert.ok(isSubset(['p23_box_10_0', 'FakeGF', 'Master', '64HIT'], afterLower))
+  assert.ok(isSubset(['apr26_0010', 'FakeGF', 'Master', '64HIT'], afterLower))
   assert.equal(countOrbs(afterLower), lowerReport.import.orbs)
   await closeDrawer(page)
 
-  await gotoSection(page, worker.baseUrl, 'after-story/main', LANGS[1], 4)
-  await assertNodeMet(page, 'p64_box_3_0', false, LANGS[1].met)
-  await assertNodeMet(page, 'p67_box_1_0', false, LANGS[1].met)
+  await gotoSection(page, worker.baseUrl, 'after-story', LANGS[1], 4)
+  await assertNodeMet(page, 'after_story_0460', false, LANGS[1].met)
+  await assertNodeMet(page, 'after_story_1620', false, LANGS[1].met)
 
   // The two verified orb thresholds change the chart independently.
   await openProgress(page)
   await page.getByLabel(LANGS[1].orbLabel, { exact: true }).fill('11')
   await waitOrbValue(page, 11)
   await closeDrawer(page)
-  await assertNodeMet(page, 'p64_box_3_0', true, LANGS[1].met)
-  await assertNodeMet(page, 'p67_box_1_0', false, LANGS[1].met)
+  await assertNodeMet(page, 'after_story_0460', true, LANGS[1].met)
+  await assertNodeMet(page, 'after_story_1620', false, LANGS[1].met)
 
   await openProgress(page)
   await page.getByLabel(LANGS[1].orbLabel, { exact: true }).fill('13')
   await waitOrbValue(page, 13)
   await closeDrawer(page)
-  await assertNodeMet(page, 'p64_box_3_0', true, LANGS[1].met)
-  await assertNodeMet(page, 'p67_box_1_0', true, LANGS[1].met)
+  await assertNodeMet(page, 'after_story_0460', true, LANGS[1].met)
+  await assertNodeMet(page, 'after_story_1620', true, LANGS[1].met)
 
   // Imported events use the same chart outcomes as manual checks.
-  await gotoSection(page, worker.baseUrl, 'fuuko/main', LANGS[1], 13, 'p50_box_22_0')
-  await assertNodeMet(page, 'p50_box_22_0', true, LANGS[1].met)
+  await gotoSection(page, worker.baseUrl, 'fuuko', LANGS[1], 13, 'fuuko_0850')
+  await assertNodeMet(page, 'fuuko_0850', true, LANGS[1].met)
   await gotoSection(page, worker.baseUrl, 'tomoyo', LANGS[1], 13)
-  await assertNodeMet(page, 'p29_box_12_0', true, LANGS[1].met)
+  await assertNodeMet(page, 'tomoyo_0520', true, LANGS[1].met)
 
   // A real copied global.sav sets the exact current count and keeps events.
   const samples = process.env.CLANNAD_SAVE_SAMPLES
@@ -316,14 +316,14 @@ try {
       'global import keeps visited and manual event marks',
     )
     await closeDrawer(page)
-    await gotoSection(page, worker.baseUrl, 'after-story/main', LANGS[1], currentOrbs)
-    await assertNodeMet(page, 'p64_box_3_0', currentOrbs >= 11, LANGS[1].met)
-    await assertNodeMet(page, 'p67_box_1_0', currentOrbs === 13, LANGS[1].met)
+    await gotoSection(page, worker.baseUrl, 'after-story', LANGS[1], currentOrbs)
+    await assertNodeMet(page, 'after_story_0460', currentOrbs >= 11, LANGS[1].met)
+    await assertNodeMet(page, 'after_story_1620', currentOrbs === 13, LANGS[1].met)
   }
 
   assert.deepEqual(errors, [])
   assert.ok(
-    (await readProgress(page)).includes('p23_box_10_0') ||
+    (await readProgress(page)).includes('apr26_0010') ||
       (await readProgress(page)).includes('FakeGF'),
     'visited/event progress survives imports',
   )

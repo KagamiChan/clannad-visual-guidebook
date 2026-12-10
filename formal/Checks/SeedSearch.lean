@@ -26,7 +26,7 @@ set_option compiler.extract_closed false in
 def historyTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
   let c ← IO.ofExcept (catalog p sections table)
-  let opts ← IO.ofExcept (objectives c ["p1_box_8_0","p1_box_12_1"])
+  let opts ← IO.ofExcept (objectives c ["apr14_0030","apr14_0100"])
   let first := opts.head!
   let start ← IO.ofExcept (gain p {} 20)
   let (cert,_) ← IO.ofExcept (search p first start)
@@ -42,28 +42,28 @@ def historyTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit
   unless checkCertificate p [first[0]!,alternative] spanning .acrossRuns &&
       !checkCertificate p [first[0]!,alternative] spanning .sameRun do
     throw (IO.userError "mutually exclusive choices spliced by a title return")
-  let chapter ← IO.ofExcept <| (sections.find? (·.sectionId == "public/1")).elim (.error "missing section") pure
+  let chapter ← IO.ofExcept <| (sections.find? (·.sectionId == "public/apr-14")).elim (.error "missing section") pure
   let cards := sectionCards c chapter
   if checkDirect p cards first[0]! first[1]! cert then
     throw (IO.userError "intervening condition accepted as a direct successor")
-  for (src,dst) in [("p1_box_6_0","p1_box_7_0"),("p1_box_7_0","p1_box_8_0"),
-      ("p1_box_9_0","p1_box_10_1")] do
+  for (src,dst) in [("apr14_0010","apr14_0020"),("apr14_0020","apr14_0030"),
+      ("apr14_0050","apr14_0070")] do
     discard <| IO.ofExcept (directEdge p c chapter src dst)
-  for (src,dst) in [("p1_box_6_0","p1_box_8_0"),("p1_box_8_0","p1_box_10_1")] do
+  for (src,dst) in [("apr14_0010","apr14_0030"),("apr14_0030","apr14_0070")] do
     if (directEdge p c chapter src dst).isOk then throw (IO.userError s!"skipped parent between {src} and {dst}")
   let unbound := {chapter with nodes := chapter.nodes.map fun n =>
-    if ["p1_box_9_0","p1_box_10_1"].contains n.id then {n with scriptPoints := none} else n}
+    if ["apr14_0050","apr14_0070"].contains n.id then {n with scriptPoints := none} else n}
   let incomplete ← IO.ofExcept (catalog p (sections.map fun ch =>
     if ch.sectionId == chapter.sectionId then unbound else ch) table)
-  if (directEdge p incomplete unbound "p1_box_8_0" "p1_box_13_0").isOk then
+  if (directEdge p incomplete unbound "apr14_0030" "apr14_0110").isOk then
     throw (IO.userError "unbound intermediate cards permitted a fictitious direct edge")
   let removed := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
-    !(e.fromId == "p1_box_7_0" && e.to == "p1_box_8_0")}
+    !(e.fromId == "apr14_0020" && e.to == "apr14_0030")}
   unless missingMenuEdges c sections == #[] &&
-      missingMenuEdges c removed == #[("p1_box_7_0","p1_box_8_0")] do
+      missingMenuEdges c removed == #[("apr14_0020","apr14_0030")] do
     throw (IO.userError "missing menu successor was not detected")
   let deleted := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
-    !(e.fromId == "p1_box_7_0" && e.to == "p1_box_8_1")}
+    !(e.fromId == "apr14_0020" && e.to == "apr14_0040")}
   let truncated := {table with bindings := table.bindings.map fun m =>
     if m.scriptMenuId == "0414:697" then {m with choices := m.choices.filter (·.index != 1)} else m}
   if (catalog p deleted truncated).isOk then

@@ -57,52 +57,50 @@ const check = (condition: unknown, message: string): void => {
 }
 
 const CANONICAL = {
-  public: ['public/1', 'public/2', 'public/3', 'public/5', 'public/7', 'public/10', 'public/12', 'public/13', 'public/15', 'public/18', 'public/21', 'public/23', 'public/23b'],
-  misae: ['misae/26'],
-  tomoyo: ['tomoyo/27'],
-  yukine: ['yukine/31'],
-  fujibayashi: ['fujibayashi/34'],
-  kappei: ['kappei/37'],
-  sunohara: ['sunohara/38'],
-  kotomi: ['kotomi/40'],
-  fuuko: ['fuuko/43', 'fuuko/46'],
-  nagisa: ['nagisa/51'],
-  gunfight: ['gunfight/59'],
-  'after-story': ['after-story/62', 'after-story/68'],
+  public: ['public/apr-14', 'public/apr-15', 'public/apr-16', 'public/apr-17', 'public/apr-18', 'public/apr-19', 'public/apr-20', 'public/apr-21', 'public/apr-22', 'public/apr-23', 'public/apr-24', 'public/apr-25', 'public/apr-26'],
+  misae: ['misae'],
+  tomoyo: ['tomoyo'],
+  yukine: ['yukine'],
+  fujibayashi: ['fujibayashi'],
+  kappei: ['kappei'],
+  sunohara: ['sunohara'],
+  kotomi: ['kotomi'],
+  fuuko: ['fuuko'],
+  nagisa: ['nagisa'],
+  gunfight: ['gunfight'],
+  'after-story': ['after-story'],
 }
 const CANONICAL_IDS = Object.values(CANONICAL).flat()
 const CANONICAL_SET = new Set(CANONICAL_IDS)
 
-const TERMINAL_ROUTE_EXITS = ['p14_box_14_1', 'p14_box_16_0', 'p22_box_4_0', 'p22_box_9_0', 'p22_box_14_0']
-const EXPLICIT_DATE_EDGE = ['p54_box_12_0', 'p54_box_13_0']
+const TERMINAL_ROUTE_EXITS = ['apr21_0600', 'apr21_0650', 'apr24_0410', 'apr24_0480', 'apr24_0550']
+const EXPLICIT_DATE_EDGE = ['nagisa_1850', 'nagisa_1860']
 
 const EXPECTED_DATES: Record<string, string[]> = {
-  'public/1': ['4月14日', '4月15日'],
-  'public/2': ['4月15日', '4月16日'],
-  'public/3': ['4月16日', '4月17日'],
-  'public/5': ['4月17日', '4月18日'],
-  'public/7': ['4月18日', '4月19日'],
-  'public/10': ['4月19日', '4月20日'],
-  'public/12': ['4月20日', '4月21日'],
-  'public/13': ['4月21日', '4月22日'],
-  'public/15': ['4月22日', '4月23日'],
-  'public/18': ['4月23日', '4月24日'],
-  'public/21': ['4月24日', '4月25日'],
-  'public/23': ['4月25日', '4月26日'],
-  'public/23b': ['4月26日'],
-  'misae/26': ['4月21日'],
-  'tomoyo/27': ['4月25日', '4月26日', '5月2日', '5月3日', '5月4日', '5月5日', '5月6日', '5月11日'],
-  'yukine/31': ['4月24日', '有纪宁'],
-  'fujibayashi/34': ['4月25日', '4月26日', '4月28日', '5月1日', '5月3日', '5月4日', '5月5日', '5月7日'],
-  'kappei/37': ['4月25日', '胜平'],
-  'sunohara/38': ['4月24日', '芽衣'],
-  'kotomi/40': ['4月20日', '4月21日', '4月23日', '4月25日', '4月29日', '4月30日', '5月3日', '5月4日', '5月5日', '5月8日', '琴美'],
-  'fuuko/43': ['4月26日', '4月27日', '4月28日', '4月29日', '4月30日', '5月2日', '5月3日', '5月11日', '风子'],
-  'fuuko/46': ['风子'],
-  'nagisa/51': ['4月26日', '4月27日', '4月28日', '4月29日', '4月30日', '5月1日', '5月2日', '5月5日', '5月6日', '5月10日', '5月11日'],
-  'gunfight/59': ['4月25日', '4月26日', '4月27日', '4月28日', '4月29日'],
-  'after-story/62': ['渚·后日', '5月5日', '5月6日', '5月9日', '5月12日', '5月13日', '5月16日', '同栖篇', '诞生篇', '汐'],
-  'after-story/68': [],
+  'public/apr-14': ['4月14日', '4月15日'],
+  'public/apr-15': ['4月15日', '4月16日'],
+  'public/apr-16': ['4月16日', '4月17日'],
+  'public/apr-17': ['4月17日', '4月18日'],
+  'public/apr-18': ['4月18日', '4月19日'],
+  'public/apr-19': ['4月19日', '4月20日'],
+  'public/apr-20': ['4月20日', '4月21日'],
+  'public/apr-21': ['4月21日', '4月22日'],
+  'public/apr-22': ['4月22日', '4月23日'],
+  'public/apr-23': ['4月23日', '4月24日'],
+  'public/apr-24': ['4月24日', '4月25日'],
+  'public/apr-25': ['4月25日', '4月26日'],
+  'public/apr-26': ['4月26日'],
+  'misae': ['4月21日'],
+  'tomoyo': ['4月25日', '4月26日', '5月2日', '5月3日', '5月4日', '5月5日', '5月6日', '5月11日'],
+  'yukine': ['4月24日', '有纪宁'],
+  'fujibayashi': ['4月25日', '4月26日', '4月28日', '5月1日', '5月3日', '5月4日', '5月5日', '5月7日'],
+  'kappei': ['4月25日', '胜平'],
+  'sunohara': ['4月24日', '芽衣'],
+  'kotomi': ['4月20日', '4月21日', '4月23日', '4月25日', '4月29日', '4月30日', '5月3日', '5月4日', '5月5日', '5月8日', '琴美'],
+  'fuuko': ['4月26日', '4月27日', '4月28日', '4月29日', '4月30日', '5月2日', '5月3日', '5月11日', '风子', '风子'],
+  'nagisa': ['4月26日', '4月27日', '4月28日', '4月29日', '4月30日', '5月1日', '5月2日', '5月5日', '5月6日', '5月10日', '5月11日'],
+  'gunfight': ['4月25日', '4月26日', '4月27日', '4月28日', '4月29日'],
+  'after-story': ['渚·后日', '5月5日', '5月6日', '5月9日', '5月12日', '5月13日', '5月16日', '同栖篇', '诞生篇', '汐'],
 }
 
 // ---------------------------------------------------------------------------
@@ -144,7 +142,7 @@ for (const relative of fs.readdirSync(sectionDir, { recursive: true })) {
 check(manifest.schemaVersion === 2, 'manifest.schemaVersion must be 2')
 check(Array.isArray(manifest.routes), 'manifest.routes missing')
 check(manifest.routes?.length === 12, `expected 12 routes, got ${manifest.routes?.length}`)
-check(sections.size === 26, `expected 26 section files, got ${sections.size}`)
+check(sections.size === 24, `expected 24 section files, got ${sections.size}`)
 for (const [route, ids] of Object.entries(CANONICAL)) {
   const entry = manifest.routes?.find((item) => item.id === route)
   check(!!entry, 'missing route ' + route)
@@ -206,6 +204,10 @@ for (const [sectionId, section] of sections) {
   const local = new Map<string, NeutralNode>()
   for (const node of section.nodes || []) {
     totalNodes++
+    check(node.visibility === undefined || node.visibility === 'visible' || node.visibility === 'hidden',
+      `invalid visibility on ${node.id}`)
+    const prefix = sectionId.replace('public/apr-', 'apr').replaceAll('-', '_')
+    check(new RegExp(`^${prefix}_[0-9]{4}$`).test(node.id), `invalid node id ${node.id}`)
     check(!local.has(node.id), `duplicate node ${node.id} in ${sectionId}`)
     check(!nodeIndex.has(node.id), `node ${node.id} appears in more than one section`)
     local.set(node.id, node)
@@ -289,6 +291,7 @@ for (const [sectionId, section] of sections) {
   let edges = 0
   for (const edge of section.edges || []) {
     edges++
+    check(edge.id === edge.from + '--' + edge.to, `invalid edge id ${edge.id}`)
     check(local.has(edge.from), `dangling edge from ${edge.from} in ${sectionId}`)
     check(local.has(edge.to), `dangling edge to ${edge.to} in ${sectionId}`)
     check(typeof edge.source === 'string', `edge source missing ${edge.id}`)
@@ -554,8 +557,8 @@ for (const [sectionId, section] of sections) {
 }
 
 check(totalNodes === 1860, `expected 1860 nodes, got ${totalNodes}`)
-check(totalEdges === 2410, `expected 2410 edges, got ${totalEdges}`)
-check(manifest.counts?.sections === 26, 'manifest.counts.sections')
+check(totalEdges === 2413, `expected 2413 edges, got ${totalEdges}`)
+check(manifest.counts?.sections === 24, 'manifest.counts.sections')
 check(manifest.counts?.nodes === totalNodes, 'manifest.counts.nodes')
 check(manifest.counts?.edges === totalEdges, 'manifest.counts.edges')
 check(manifest.counts?.blocks === undefined || manifest.counts.blocks === 0, 'manifest.counts.blocks')
@@ -625,7 +628,7 @@ for (const [sectionId, section] of sections) {
     check(seen.has(to), `no structural path from date ${from} to ${to} in ${sectionId}`)
   }
 }
-const nagisa = sections.get('nagisa/51')
+const nagisa = sections.get('nagisa')
 check(
   !!nagisa?.edges.find((edge) => edge.from === EXPLICIT_DATE_EDGE[0] && edge.to === EXPLICIT_DATE_EDGE[1]),
   'explicit nagisa date edge (5月6日 → 5月10日) missing',

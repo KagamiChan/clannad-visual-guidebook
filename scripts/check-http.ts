@@ -41,31 +41,30 @@ try {
     '/ did not redirect to the semantic prologue: ' + root.response.url,
   )
   expect(root.text.includes('class="app '), 'prologue HTML has no app tree')
-  expect(root.text.includes('data-node="p1_'), 'prologue HTML has no guide cards')
+  expect(root.text.includes('data-node="apr14_'), 'prologue HTML has no guide cards')
   expect(root.text.includes('href="/about"'), 'prologue HTML has no about link')
   expect(root.text.includes('href="/guide/public/apr-20"'), 'prologue HTML has no canonical chapter link')
   expect(!root.text.includes('<div id="root">'), 'prologue HTML is still the old empty SPA shell')
 
-  const legacyChapter = await get(baseUrl, '/guide/public/12')
-  expect(
-    legacyChapter.response.url.endsWith('/guide/public/apr-20'),
-    'numeric chapter URL did not redirect to its canonical path: ' + legacyChapter.response.url,
-  )
+  const common = await get(baseUrl, '/guide/public')
+  expect(common.response.url.endsWith('/guide/public/apr-14'), 'common route should open April 14')
+  const numeric = await get(baseUrl, '/guide/public/42')
+  expect(numeric.response.status === 404, 'numeric chapter should return 404')
 
   const chapter = await get(baseUrl, '/guide/public/apr-20')
   expect(chapter.response.ok, 'chapter returned HTTP ' + chapter.response.status)
   expect(chapter.text.includes('<html lang="zh-CN">'), 'chapter is not marked zh-CN')
   expect(chapter.text.includes('4月20日'), 'chapter title missing from SSR HTML')
-  expect(chapter.text.includes('p12_box_'), 'chapter cards missing from SSR HTML')
+  expect(chapter.text.includes('apr20_'), 'chapter cards missing from SSR HTML')
   expect(chapter.text.includes('class="chart-shell '), 'chart missing from SSR HTML')
 
-  const node = await get(baseUrl, '/guide/public/apr-20?node=p12_box_22_0')
+  const node = await get(baseUrl, '/guide/public/apr-20?node=apr20_0360')
   expect(node.text.includes('心跳☆高中'), 'requested node heading missing from SSR drawer')
   expect(node.text.includes('class="drawer '), 'requested node drawer missing from SSR HTML')
 
   const basketball = await get(baseUrl, '/guide/nagisa')
   expect(basketball.response.ok, 'Nagisa route failed to render')
-  for (const entry of ['p56_box_0_1', 'p58_box_10_1']) {
+  for (const entry of ['nagisa_0300', 'nagisa_1420']) {
     expect(basketball.text.includes(`data-node="${entry}"`), 'missing inline basketball entry ' + entry)
   }
 
@@ -97,7 +96,7 @@ try {
   )
 
   console.log(
-    'Raw Worker HTTP passed: root and numeric redirects, SSR prologue/chapter/node/about content, inlined basketball entries, cookie-localized English and Japanese HTML, 404, and client asset serving.',
+    'Raw Worker HTTP passed: root and common-route redirects, SSR prologue/chapter/node/about content, inlined basketball entries, cookie-localized English and Japanese HTML, 404, and client asset serving.',
   )
 } finally {
   worker?.stop()

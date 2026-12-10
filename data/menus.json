@@ -761,7 +761,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "gunfight/59"
+      "sectionId": "gunfight"
     },
     "0425:1758": {
       "scene": "seen0425.ss",
@@ -779,7 +779,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "gunfight/59"
+      "sectionId": "gunfight"
     },
     "0425:219": {
       "scene": "seen0425.ss",
@@ -997,7 +997,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "public/12"
+      "sectionId": "public/apr-20"
     },
     "0555:37": {
       "scene": "seen0555.ss",
@@ -2543,7 +2543,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "public/7"
+      "sectionId": "public/apr-18"
     },
     "4418:576": {
       "scene": "seen4418.ss",
@@ -2561,7 +2561,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "public/7"
+      "sectionId": "public/apr-18"
     },
     "4418:855": {
       "scene": "seen4418.ss",
@@ -4490,7 +4490,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1334": {
       "scene": "seen7500.ss",
@@ -4513,7 +4513,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1365": {
       "scene": "seen7500.ss",
@@ -4536,7 +4536,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1374": {
       "scene": "seen7500.ss",
@@ -4559,7 +4559,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1410": {
       "scene": "seen7500.ss",
@@ -4582,7 +4582,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1445": {
       "scene": "seen7500.ss",
@@ -4605,7 +4605,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1478": {
       "scene": "seen7500.ss",
@@ -4628,7 +4628,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1487": {
       "scene": "seen7500.ss",
@@ -4651,7 +4651,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1521": {
       "scene": "seen7500.ss",
@@ -4674,7 +4674,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:1552": {
       "scene": "seen7500.ss",
@@ -4697,7 +4697,7 @@
         }
       ],
       "visibility": "hidden",
-      "sectionId": "misae/26"
+      "sectionId": "misae"
     },
     "7500:626": {
       "scene": "seen7500.ss",
@@ -4759,52 +4759,52 @@
   "bindings": [
     {
       "scriptMenuId": "0414:697",
-      "parentId": "p1_box_7_0",
+      "parentId": "apr14_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p1_box_8_0",
-        "p1_box_8_1"
+        "apr14_0030",
+        "apr14_0040"
       ]
     },
     {
       "scriptMenuId": "0414:722",
-      "parentId": "p1_box_11_0",
+      "parentId": "apr14_0080",
       "role": "live-choice",
       "choiceNodes": [
-        "p1_box_12_0",
-        "p1_box_12_1"
+        "apr14_0090",
+        "apr14_0100"
       ]
     },
     {
       "scriptMenuId": "2415:42",
-      "parentId": "p2_box_11_0",
+      "parentId": "apr15_0170",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_12_1",
-        "p2_box_12_0"
+        "apr15_0180",
+        "apr15_0190"
       ]
     },
     {
       "scriptMenuId": "3415:135",
-      "parentId": "p2_box_1_0",
+      "parentId": "apr15_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_2_0",
-        "p2_box_2_1"
+        "apr15_0030",
+        "apr15_0040"
       ]
     },
     {
       "scriptMenuId": "2415:159",
-      "parentId": "p2_box_13_0",
+      "parentId": "apr15_0200",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_14_0",
-        "p2_box_14_1"
+        "apr15_0210",
+        "apr15_0220"
       ]
     },
     {
       "scriptMenuId": "4415:243",
-      "parentId": "p2_box_5_0",
+      "parentId": "apr15_0080",
       "role": "live-choice",
       "dateWrites": [
         {
@@ -4817,85 +4817,85 @@
         }
       ],
       "choiceNodes": [
-        "p2_box_6_0",
-        "p2_box_6_1"
+        "apr15_0090",
+        "apr15_0100"
       ]
     },
     {
       "scriptMenuId": "0415:445",
-      "parentId": "p2_box_3_0",
+      "parentId": "apr15_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_4_0",
-        "p2_box_4_1"
+        "apr15_0060",
+        "apr15_0070"
       ]
     },
     {
       "scriptMenuId": "0415:924",
-      "parentId": "p2_box_3_0",
+      "parentId": "apr15_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_4_0",
-        "p2_box_4_1"
+        "apr15_0060",
+        "apr15_0070"
       ]
     },
     {
       "scriptMenuId": "0415:1341",
-      "parentId": "p2_box_7_0",
+      "parentId": "apr15_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_8_0",
-        "p2_box_8_1"
+        "apr15_0120",
+        "apr15_0130"
       ]
     },
     {
       "scriptMenuId": "0415:1500",
-      "parentId": "p2_box_9_0",
+      "parentId": "apr15_0140",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_10_1",
-        "p2_box_10_0"
+        "apr15_0150",
+        "apr15_0160"
       ]
     },
     {
       "scriptMenuId": "0415:1796",
-      "parentId": "p2_box_17_0",
+      "parentId": "apr15_0260",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_18_0",
-        "p2_box_18_1"
+        "apr15_0270",
+        "apr15_0280"
       ]
     },
     {
       "scriptMenuId": "0415:2196",
-      "parentId": "p2_box_19_0",
+      "parentId": "apr15_0290",
       "role": "live-choice",
       "choiceNodes": [
-        "p2_box_20_0",
-        "p2_box_20_1"
+        "apr15_0300",
+        "apr15_0310"
       ]
     },
     {
       "scriptMenuId": "3416:47",
-      "parentId": "p3_box_3_0",
+      "parentId": "apr16_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p3_box_4_1",
-        "p3_box_4_0"
+        "apr16_0060",
+        "apr16_0070"
       ]
     },
     {
       "scriptMenuId": "0416:49",
-      "parentId": "p3_box_9_0",
+      "parentId": "apr16_0140",
       "role": "live-choice",
       "choiceNodes": [
-        "p3_box_10_0",
-        "p3_box_10_1"
+        "apr16_0150",
+        "apr16_0160"
       ]
     },
     {
       "scriptMenuId": "4415:243",
-      "parentId": "p3_box_19_0",
+      "parentId": "apr16_0290",
       "role": "live-choice",
       "dateWrites": [
         {
@@ -4908,121 +4908,121 @@
         }
       ],
       "choiceNodes": [
-        "p3_box_20_0",
-        "p3_box_20_1"
+        "apr16_0300",
+        "apr16_0310"
       ]
     },
     {
       "scriptMenuId": "0416:318",
-      "parentId": "p3_box_13_0",
+      "parentId": "apr16_0200",
       "role": "live-choice",
       "choiceNodes": [
-        "p3_box_14_0",
-        "p3_box_14_1"
+        "apr16_0210",
+        "apr16_0220"
       ]
     },
     {
       "scriptMenuId": "0416:462",
-      "parentId": "p3_box_17_0",
+      "parentId": "apr16_0260",
       "role": "live-choice",
       "choiceNodes": [
-        "p3_box_18_0",
-        "p3_box_18_1"
+        "apr16_0270",
+        "apr16_0280"
       ]
     },
     {
       "scriptMenuId": "3416:504",
-      "parentId": "p3_box_5_0",
+      "parentId": "apr16_0080",
       "role": "live-choice",
       "choiceNodes": [
-        "p3_box_6_0",
-        "p3_box_6_1"
+        "apr16_0090",
+        "apr16_0100"
       ]
     },
     {
       "scriptMenuId": "0416:588",
-      "parentId": "p4_box_4_0",
+      "parentId": "apr16_0380",
       "role": "live-choice",
       "choiceNodes": [
-        "p4_box_5_0",
-        "p4_box_5_1"
+        "apr16_0390",
+        "apr16_0400"
       ]
     },
     {
       "scriptMenuId": "0416:1170",
-      "parentId": "p4_box_6_0",
+      "parentId": "apr16_0410",
       "role": "live-choice",
       "choiceNodes": [
-        "p4_box_7_1",
-        "p4_box_7_0"
+        "apr16_0420",
+        "apr16_0430"
       ]
     },
     {
       "scriptMenuId": "6416:1586",
-      "parentId": "p4_box_8_0",
+      "parentId": "apr16_0440",
       "role": "live-choice",
       "choiceNodes": [
-        "p4_box_9_1",
-        "p4_box_9_0"
+        "apr16_0450",
+        "apr16_0460"
       ]
     },
     {
       "scriptMenuId": "2417:76",
-      "parentId": "p5_box_3_0",
+      "parentId": "apr17_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p5_box_4_0",
-        "p5_box_4_1"
+        "apr17_0060",
+        "apr17_0070"
       ]
     },
     {
       "scriptMenuId": "4417:96",
-      "parentId": "p5_box_15_0",
+      "parentId": "apr17_0230",
       "role": "live-choice",
       "choiceNodes": [
-        "p5_box_16_0",
-        "p5_box_16_1"
+        "apr17_0240",
+        "apr17_0250"
       ]
     },
     {
       "scriptMenuId": "4417:378",
-      "parentId": "p5_box_17_0",
+      "parentId": "apr17_0260",
       "role": "live-choice",
       "choiceNodes": [
-        "p5_box_18_0",
-        "p5_box_18_1"
+        "apr17_0270",
+        "apr17_0280"
       ]
     },
     {
       "scriptMenuId": "0417:446",
-      "parentId": "p5_box_5_0",
+      "parentId": "apr17_0080",
       "role": "live-choice",
       "choiceNodes": [
-        "p5_box_6_0",
-        "p5_box_6_1"
+        "apr17_0090",
+        "apr17_0100"
       ]
     },
     {
       "scriptMenuId": "0417:925",
-      "parentId": "p5_box_7_0",
+      "parentId": "apr17_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p5_box_8_0",
-        "p5_box_8_1"
+        "apr17_0120",
+        "apr17_0130"
       ]
     },
     {
       "scriptMenuId": "0417:1209",
-      "parentId": "p5_box_11_0",
+      "parentId": "apr17_0170",
       "role": "live-choice",
       "choiceNodes": [
-        "p5_box_12_0",
-        "p5_box_12_1"
+        "apr17_0180",
+        "apr17_0190"
       ]
     },
     {
       "scriptMenuId": "1417:75",
-      "parentId": "p6_box_12_0",
+      "parentId": "apr17_0420",
       "role": "live-choice",
       "scope": {
         "scene": "seen0417.ss",
@@ -5030,13 +5030,13 @@
         "taken": true
       },
       "choiceNodes": [
-        "p6_box_13_1",
-        "p6_box_13_0"
+        "apr17_0430",
+        "apr17_0440"
       ]
     },
     {
       "scriptMenuId": "1417:75",
-      "parentId": "p6_box_18_0",
+      "parentId": "apr17_0510",
       "role": "live-choice",
       "scope": {
         "scene": "seen0417.ss",
@@ -5044,196 +5044,196 @@
         "taken": true
       },
       "choiceNodes": [
-        "p6_box_19_1",
-        "p6_box_19_0"
+        "apr17_0520",
+        "apr17_0530"
       ]
     },
     {
       "scriptMenuId": "6417:682",
-      "parentId": "p6_box_2_0",
+      "parentId": "apr17_0320",
       "role": "live-choice",
       "choiceNodes": [
-        "p6_box_3_0",
-        "p6_box_3_1",
-        "p6_box_3_2"
+        "apr17_0330",
+        "apr17_0340",
+        "apr17_0350"
       ]
     },
     {
       "scriptMenuId": "0417:1821",
-      "parentId": "p6_box_8_1",
+      "parentId": "apr17_0360",
       "role": "live-choice",
       "choiceNodes": [
-        "p6_box_9_0",
-        "p6_box_9_1"
+        "apr17_0370",
+        "apr17_0380"
       ]
     },
     {
       "scriptMenuId": "0417:1835",
-      "parentId": "p6_box_10_0",
+      "parentId": "apr17_0390",
       "role": "live-choice",
       "choiceNodes": [
-        "p6_box_11_0",
-        "p6_box_11_1"
+        "apr17_0400",
+        "apr17_0410"
       ]
     },
     {
       "scriptMenuId": "0417:1899",
-      "parentId": "p6_box_14_1",
+      "parentId": "apr17_0450",
       "role": "live-choice",
       "choiceNodes": [
-        "p6_box_15_0",
-        "p6_box_15_1"
+        "apr17_0460",
+        "apr17_0470"
       ]
     },
     {
       "scriptMenuId": "0417:1923",
-      "parentId": "p6_box_16_0",
+      "parentId": "apr17_0480",
       "role": "live-choice",
       "choiceNodes": [
-        "p6_box_17_0",
-        "p6_box_17_1"
+        "apr17_0490",
+        "apr17_0500"
       ]
     },
     {
       "scriptMenuId": "0417:1996",
-      "parentId": "p6_box_4_1",
+      "parentId": "apr17_0540",
       "role": "live-choice",
       "choiceNodes": [
-        "p6_box_5_0",
-        "p6_box_5_1"
+        "apr17_0550",
+        "apr17_0560"
       ]
     },
     {
       "scriptMenuId": "1418:57",
-      "parentId": "p7_box_13_0",
+      "parentId": "apr18_0230",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_14_0",
-        "p7_box_14_1"
+        "apr18_0240",
+        "apr18_0250"
       ]
     },
     {
       "scriptMenuId": "2418:153",
-      "parentId": "p7_box_3_0",
+      "parentId": "apr18_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_4_0",
-        "p7_box_4_1"
+        "apr18_0060",
+        "apr18_0070"
       ]
     },
     {
       "scriptMenuId": "1418:288",
-      "parentId": "p7_box_19_1",
+      "parentId": "apr18_0330",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_20_1",
-        "p7_box_20_0"
+        "apr18_0340",
+        "apr18_0350"
       ]
     },
     {
       "scriptMenuId": "3418:363",
-      "parentId": "p7_box_9_0",
+      "parentId": "apr18_0140",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_10_0",
-        "p7_box_10_1"
+        "apr18_0160",
+        "apr18_0170"
       ]
     },
     {
       "scriptMenuId": "0418:371",
-      "parentId": "p7_box_17_0",
+      "parentId": "apr18_0290",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_18_0",
-        "p7_box_18_2"
+        "apr18_0300",
+        "apr18_0320"
       ]
     },
     {
       "scriptMenuId": "0418:389",
-      "parentId": "p7_box_17_0",
+      "parentId": "apr18_0290",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_18_1",
-        "p7_box_18_2"
+        "apr18_0310",
+        "apr18_0320"
       ]
     },
     {
       "scriptMenuId": "0418:406",
-      "parentId": "p7_box_17_0",
+      "parentId": "apr18_0290",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_18_0",
-        "p7_box_18_1",
-        "p7_box_18_2"
+        "apr18_0300",
+        "apr18_0310",
+        "apr18_0320"
       ]
     },
     {
       "scriptMenuId": "2418:512",
-      "parentId": "p7_box_5_0",
+      "parentId": "apr18_0080",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_6_0",
-        "p7_box_6_1"
+        "apr18_0090",
+        "apr18_0100"
       ]
     },
     {
       "scriptMenuId": "3418:769",
-      "parentId": "p7_box_9_1",
+      "parentId": "apr18_0150",
       "role": "live-choice",
       "choiceNodes": [
-        "p7_box_10_2",
-        "p7_box_10_3"
+        "apr18_0180",
+        "apr18_0190"
       ]
     },
     {
       "scriptMenuId": "6418:368",
-      "parentId": "p8_box_6_0",
+      "parentId": "apr18_0730",
       "role": "live-choice",
       "choiceNodes": [
-        "p8_box_7_0",
-        "p8_box_7_1",
-        "p8_box_7_2"
+        "apr18_0740",
+        "apr18_0750",
+        "apr18_0760"
       ]
     },
     {
       "scriptMenuId": "0418:636",
-      "parentId": "p8_box_12_0",
+      "parentId": "apr18_0860",
       "role": "live-choice",
       "choiceNodes": [
-        "p8_box_13_0",
-        "p8_box_13_1"
+        "apr18_0870",
+        "apr18_0880"
       ]
     },
     {
       "scriptMenuId": "6418:671",
-      "parentId": "p8_box_10_0",
+      "parentId": "apr18_0800",
       "role": "live-choice",
       "choiceNodes": [
-        "p8_box_11_0",
-        "p8_box_11_1"
+        "apr18_0820",
+        "apr18_0830"
       ]
     },
     {
       "scriptMenuId": "2418:697",
-      "parentId": "p8_box_2_0",
+      "parentId": "apr18_0670",
       "role": "live-choice",
       "choiceNodes": [
-        "p8_box_3_0",
-        "p8_box_3_1"
+        "apr18_0680",
+        "apr18_0690"
       ]
     },
     {
       "scriptMenuId": "4418:52",
-      "parentId": "p9_box_0_1",
+      "parentId": "apr18_0360",
       "role": "live-choice",
       "choiceNodes": [
-        "p9_box_1_0",
-        "p9_box_1_1"
+        "apr18_0370",
+        "apr18_0380"
       ]
     },
     {
       "scriptMenuId": "5418:320",
-      "parentId": "p9_box_14_0",
+      "parentId": "apr18_0580",
       "role": "live-choice",
       "dateWrites": [
         {
@@ -5242,113 +5242,113 @@
         }
       ],
       "choiceNodes": [
-        "p9_box_15_1",
-        "p9_box_15_0"
+        "apr18_0590",
+        "apr18_0600"
       ]
     },
     {
       "scriptMenuId": "4418:418",
-      "parentId": "p9_box_2_0",
+      "parentId": "apr18_0390",
       "role": "live-choice",
       "choiceNodes": [
-        "p9_box_3_1",
-        "p9_box_3_0"
+        "apr18_0400",
+        "apr18_0410"
       ]
     },
     {
       "scriptMenuId": "0418:456",
-      "parentId": "p9_box_12_1",
+      "parentId": "apr18_0550",
       "role": "live-choice",
       "choiceNodes": [
-        "p9_box_13_0",
-        "p9_box_13_1"
+        "apr18_0560",
+        "apr18_0570"
       ]
     },
     {
       "scriptMenuId": "4418:503",
-      "parentId": "p9_box_4_0",
+      "parentId": "apr18_0420",
       "role": "live-choice",
       "choiceNodes": [
-        "p9_box_5_0",
-        "p9_box_5_1",
-        "p9_box_5_2"
+        "apr18_0430",
+        "apr18_0440",
+        "apr18_0450"
       ]
     },
     {
       "scriptMenuId": "5418:527",
-      "parentId": "p9_box_16_0",
+      "parentId": "apr18_0610",
       "role": "live-choice",
       "choiceNodes": [
-        "p9_box_17_0",
-        "p9_box_17_1"
+        "apr18_0620",
+        "apr18_0630"
       ]
     },
     {
       "scriptMenuId": "4418:855",
-      "parentId": "p9_box_6_0",
+      "parentId": "apr18_0460",
       "role": "live-choice",
       "choiceNodes": [
-        "p9_box_7_0",
-        "p9_box_7_1"
+        "apr18_0470",
+        "apr18_0480"
       ]
     },
     {
       "scriptMenuId": "4418:1027",
-      "parentId": "p9_box_10_0",
+      "parentId": "apr18_0520",
       "role": "live-choice",
       "choiceNodes": [
-        "p9_box_11_1",
-        "p9_box_11_0"
+        "apr18_0530",
+        "apr18_0540"
       ]
     },
     {
       "scriptMenuId": "4419:72",
-      "parentId": "p10_box_13_0",
+      "parentId": "apr19_0420",
       "role": "live-choice",
       "choiceNodes": [
-        "p10_box_14_0",
-        "p10_box_14_1"
+        "apr19_0430",
+        "apr19_0440"
       ]
     },
     {
       "scriptMenuId": "2419:133",
-      "parentId": "p10_box_3_0",
+      "parentId": "apr19_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p10_box_4_0",
-        "p10_box_4_1"
+        "apr19_0060",
+        "apr19_0070"
       ]
     },
     {
       "scriptMenuId": "0419:340",
-      "parentId": "p10_box_7_1",
+      "parentId": "apr19_0120",
       "role": "live-choice",
       "choiceNodes": [
-        "p10_box_8_2",
-        "p10_box_8_3"
+        "apr19_0150",
+        "apr19_0160"
       ]
     },
     {
       "scriptMenuId": "6419:456",
-      "parentId": "p10_box_7_0",
+      "parentId": "apr19_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p10_box_8_1",
-        "p10_box_8_0"
+        "apr19_0130",
+        "apr19_0140"
       ]
     },
     {
       "scriptMenuId": "4419:635",
-      "parentId": "p10_box_15_0",
+      "parentId": "apr19_0450",
       "role": "live-choice",
       "choiceNodes": [
-        "p10_box_16_1",
-        "p10_box_16_0"
+        "apr19_0460",
+        "apr19_0470"
       ]
     },
     {
       "scriptMenuId": "5418:320",
-      "parentId": "p11_box_8_0",
+      "parentId": "apr19_0300",
       "role": "live-choice",
       "dateWrites": [
         {
@@ -5357,141 +5357,141 @@
         }
       ],
       "choiceNodes": [
-        "p11_box_9_1",
-        "p11_box_9_0"
+        "apr19_0310",
+        "apr19_0320"
       ]
     },
     {
       "scriptMenuId": "0419:369",
-      "parentId": "p11_box_4_0",
+      "parentId": "apr19_0230",
       "role": "live-choice",
       "choiceNodes": [
-        "p11_box_5_1",
-        "p11_box_5_0",
-        "p11_box_5_2"
+        "apr19_0240",
+        "apr19_0250",
+        "apr19_0260"
       ]
     },
     {
       "scriptMenuId": "0419:403",
-      "parentId": "p11_box_10_0",
+      "parentId": "apr19_0330",
       "role": "live-choice",
       "choiceNodes": [
-        "p11_box_11_1",
-        "p11_box_11_0",
-        "p11_box_11_2"
+        "apr19_0340",
+        "apr19_0350",
+        "apr19_0360"
       ]
     },
     {
       "scriptMenuId": "6420:52",
-      "parentId": "p12_box_3_0",
+      "parentId": "apr20_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p12_box_4_1",
-        "p12_box_4_0"
+        "apr20_0060",
+        "apr20_0070"
       ]
     },
     {
       "scriptMenuId": "7100:56",
-      "parentId": "p12_box_10_0",
+      "parentId": "apr20_0180",
       "role": "live-choice",
       "choiceNodes": [
-        "p12_box_11_1",
-        "p12_box_11_0"
+        "apr20_0190",
+        "apr20_0200"
       ]
     },
     {
       "scriptMenuId": "0420:115",
-      "parentId": "p12_box_7_0",
+      "parentId": "apr20_0120",
       "role": "live-choice",
       "choiceNodes": [
-        "p12_box_9_0",
-        "p12_box_9_1"
+        "apr20_0160",
+        "apr20_0170"
       ]
     },
     {
       "scriptMenuId": "7100:270",
-      "parentId": "p12_box_12_0",
+      "parentId": "apr20_0210",
       "role": "live-choice",
       "choiceNodes": [
-        "p12_box_13_0",
-        "p12_box_13_1"
+        "apr20_0220",
+        "apr20_0230"
       ]
     },
     {
       "scriptMenuId": "0420:279",
-      "parentId": "p12_box_20_0",
+      "parentId": "apr20_0330",
       "role": "live-choice",
       "choiceNodes": [
-        "p12_box_21_1",
-        "p12_box_21_0"
+        "apr20_0340",
+        "apr20_0350"
       ]
     },
     {
       "scriptMenuId": "4420:427",
-      "parentId": "p12_box_6_0",
+      "parentId": "apr20_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p12_box_7_1",
-        "p12_box_7_2"
+        "apr20_0130",
+        "apr20_0140"
       ]
     },
     {
       "scriptMenuId": "7500:626",
-      "parentId": "p12_box_18_0",
+      "parentId": "apr20_0270",
       "role": "live-choice",
       "choiceNodes": [
-        "p12_box_19_0",
-        "p12_box_19_1"
+        "apr20_0290",
+        "apr20_0300"
       ]
     },
     {
       "scriptMenuId": "6421:104",
-      "parentId": "p13_box_3_0",
+      "parentId": "apr21_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p13_box_4_0",
-        "p13_box_4_1"
+        "apr21_0060",
+        "apr21_0070"
       ]
     },
     {
       "scriptMenuId": "2421:346",
-      "parentId": "p13_box_14_0",
+      "parentId": "apr21_0470",
       "role": "live-choice",
       "choiceNodes": [
-        "p13_box_15_0",
-        "p13_box_15_1"
+        "apr21_0480",
+        "apr21_0490"
       ]
     },
     {
       "scriptMenuId": "6421:645",
-      "parentId": "p13_box_10_0",
+      "parentId": "apr21_0380",
       "role": "live-choice",
       "choiceNodes": [
-        "p13_box_11_1",
-        "p13_box_11_0"
+        "apr21_0390",
+        "apr21_0400"
       ]
     },
     {
       "scriptMenuId": "2421:744",
-      "parentId": "p13_box_16_0",
+      "parentId": "apr21_0500",
       "role": "live-choice",
       "choiceNodes": [
-        "p13_box_17_0",
-        "p13_box_17_1"
+        "apr21_0510",
+        "apr21_0520"
       ]
     },
     {
       "scriptMenuId": "6421:892",
-      "parentId": "p13_box_12_0",
+      "parentId": "apr21_0410",
       "role": "live-choice",
       "choiceNodes": [
-        "p13_box_13_0",
-        "p13_box_13_1"
+        "apr21_0430",
+        "apr21_0440"
       ]
     },
     {
       "scriptMenuId": "3421:31",
-      "parentId": "p14_box_2_0",
+      "parentId": "apr21_0110",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -5499,14 +5499,14 @@
         "taken": false
       },
       "choiceNodes": [
-        "p14_box_3_0",
-        "p14_box_3_1",
-        "p14_box_3_2"
+        "apr21_0120",
+        "apr21_0130",
+        "apr21_0140"
       ]
     },
     {
       "scriptMenuId": "2421:39",
-      "parentId": "p14_box_8_0",
+      "parentId": "apr21_0240",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -5514,13 +5514,13 @@
         "taken": false
       },
       "choiceNodes": [
-        "p14_box_9_0",
-        "p14_box_9_1"
+        "apr21_0250",
+        "apr21_0260"
       ]
     },
     {
       "scriptMenuId": "0421:59",
-      "parentId": "p14_box_0_1",
+      "parentId": "apr21_0080",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -5528,13 +5528,13 @@
         "taken": false
       },
       "choiceNodes": [
-        "p14_box_1_1",
-        "p14_box_1_0"
+        "apr21_0090",
+        "apr21_0100"
       ]
     },
     {
       "scriptMenuId": "7600:86",
-      "parentId": "p14_box_4_0",
+      "parentId": "apr21_0150",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -5542,13 +5542,13 @@
         "taken": false
       },
       "choiceNodes": [
-        "p14_box_5_0",
-        "p14_box_5_1"
+        "apr21_0160",
+        "apr21_0170"
       ]
     },
     {
       "scriptMenuId": "7600:235",
-      "parentId": "p14_box_6_0",
+      "parentId": "apr21_0180",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -5556,49 +5556,49 @@
         "taken": false
       },
       "choiceNodes": [
-        "p14_box_7_0",
-        "p14_box_7_1"
+        "apr21_0200",
+        "apr21_0210"
       ]
     },
     {
       "scriptMenuId": "0421:508",
-      "parentId": "p14_box_14_0",
+      "parentId": "apr21_0590",
       "role": "live-choice",
       "choiceNodes": [
-        "p14_box_15_1",
-        "p14_box_15_0"
+        "apr21_0610",
+        "apr21_0640"
       ]
     },
     {
       "scriptMenuId": "0421:530",
-      "parentId": "p14_box_14_0",
+      "parentId": "apr21_0590",
       "role": "live-choice",
       "choiceNodes": [
-        "p14_box_15_1",
-        "p14_box_15_0"
+        "apr21_0610",
+        "apr21_0640"
       ]
     },
     {
       "scriptMenuId": "2422:57",
-      "parentId": "p15_box_5_0",
+      "parentId": "apr22_0080",
       "role": "live-choice",
       "choiceNodes": [
-        "p15_box_6_1",
-        "p15_box_6_0"
+        "apr22_0100",
+        "apr22_0110"
       ]
     },
     {
       "scriptMenuId": "2422:265",
-      "parentId": "p15_box_7_0",
+      "parentId": "apr22_0120",
       "role": "live-choice",
       "choiceNodes": [
-        "p15_box_8_1",
-        "p15_box_8_0"
+        "apr22_0130",
+        "apr22_0140"
       ]
     },
     {
       "scriptMenuId": "3422:733",
-      "parentId": "p15_box_12_0",
+      "parentId": "apr22_0600",
       "role": "live-choice",
       "scope": {
         "scene": "seen0422.ss",
@@ -5613,31 +5613,31 @@
         }
       ],
       "choiceNodes": [
-        "p15_box_13_1",
-        "p15_box_13_0"
+        "apr22_0610",
+        "apr22_0620"
       ]
     },
     {
       "scriptMenuId": "2422:1395",
-      "parentId": "p15_box_16_0",
+      "parentId": "apr22_0660",
       "role": "live-choice",
       "choiceNodes": [
-        "p15_box_17_0",
-        "p15_box_17_1"
+        "apr22_0670",
+        "apr22_0680"
       ]
     },
     {
       "scriptMenuId": "6422:124",
-      "parentId": "p16_box_2_0",
+      "parentId": "apr22_0180",
       "role": "live-choice",
       "choiceNodes": [
-        "p16_box_3_0",
-        "p16_box_3_1"
+        "apr22_0190",
+        "apr22_0200"
       ]
     },
     {
       "scriptMenuId": "3422:733",
-      "parentId": "p16_box_14_0",
+      "parentId": "apr22_0370",
       "role": "live-choice",
       "scope": {
         "scene": "seen0422.ss",
@@ -5645,296 +5645,296 @@
         "taken": true
       },
       "choiceNodes": [
-        "p16_box_15_0",
-        "p16_box_15_1"
+        "apr22_0380",
+        "apr22_0390"
       ]
     },
     {
       "scriptMenuId": "6422:1104",
-      "parentId": "p16_box_4_0",
+      "parentId": "apr22_0210",
       "role": "live-choice",
       "choiceNodes": [
-        "p16_box_5_0",
-        "p16_box_5_1",
-        "p16_box_5_2"
+        "apr22_0220",
+        "apr22_0230",
+        "apr22_0240"
       ]
     },
     {
       "scriptMenuId": "6422:1204",
-      "parentId": "p16_box_8_0",
+      "parentId": "apr22_0280",
       "role": "live-choice",
       "choiceNodes": [
-        "p16_box_9_0",
-        "p16_box_9_1"
+        "apr22_0290",
+        "apr22_0300"
       ]
     },
     {
       "scriptMenuId": "6422:1280",
-      "parentId": "p16_box_10_0",
+      "parentId": "apr22_0310",
       "role": "live-choice",
       "choiceNodes": [
-        "p16_box_11_0",
-        "p16_box_11_1"
+        "apr22_0320",
+        "apr22_0330"
       ]
     },
     {
       "scriptMenuId": "5422:49",
-      "parentId": "p17_box_4_0",
+      "parentId": "apr22_0500",
       "role": "live-choice",
       "choiceNodes": [
-        "p17_box_5_0",
-        "p17_box_5_1"
+        "apr22_0510",
+        "apr22_0520"
       ]
     },
     {
       "scriptMenuId": "1422:197",
-      "parentId": "p17_box_11_0",
+      "parentId": "apr22_0790",
       "role": "live-choice",
       "choiceNodes": [
-        "p17_box_12_0",
-        "p17_box_12_1"
+        "apr22_0800",
+        "apr22_0810"
       ]
     },
     {
       "scriptMenuId": "5422:406",
-      "parentId": "p17_box_6_0",
+      "parentId": "apr22_0530",
       "role": "live-choice",
       "choiceNodes": [
-        "p17_box_7_1",
-        "p17_box_7_2",
-        "p17_box_7_0"
+        "apr22_0540",
+        "apr22_0550",
+        "apr22_0560"
       ]
     },
     {
       "scriptMenuId": "0422:714",
-      "parentId": "p17_box_15_0",
+      "parentId": "apr22_0850",
       "role": "live-choice",
       "choiceNodes": [
-        "p17_box_16_1",
-        "p17_box_16_0"
+        "apr22_0860",
+        "apr22_0870"
       ]
     },
     {
       "scriptMenuId": "5422:816",
-      "parentId": "p17_box_6_0",
+      "parentId": "apr22_0530",
       "role": "live-choice",
       "choiceNodes": [
-        "p17_box_7_1",
-        "p17_box_7_2"
+        "apr22_0540",
+        "apr22_0550"
       ]
     },
     {
       "scriptMenuId": "0422:914",
-      "parentId": "p17_box_15_0",
+      "parentId": "apr22_0850",
       "role": "live-choice",
       "choiceNodes": [
-        "p17_box_16_1",
-        "p17_box_16_0"
+        "apr22_0860",
+        "apr22_0870"
       ]
     },
     {
       "scriptMenuId": "1423:258",
-      "parentId": "p18_box_7_0",
+      "parentId": "apr23_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p18_box_8_0",
-        "p18_box_8_1",
-        "p18_box_8_2"
+        "apr23_0120",
+        "apr23_0130",
+        "apr23_0140"
       ]
     },
     {
       "scriptMenuId": "3423:290",
-      "parentId": "p18_box_14_0",
+      "parentId": "apr23_0240",
       "role": "live-choice",
       "choiceNodes": [
-        "p18_box_15_1",
-        "p18_box_15_0"
+        "apr23_0250",
+        "apr23_0260"
       ]
     },
     {
       "scriptMenuId": "6423:386",
-      "parentId": "p18_box_3_0",
+      "parentId": "apr23_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p18_box_4_0",
-        "p18_box_4_1"
+        "apr23_0060",
+        "apr23_0070"
       ]
     },
     {
       "scriptMenuId": "6423:924",
-      "parentId": "p18_box_11_0",
+      "parentId": "apr23_0180",
       "role": "live-choice",
       "choiceNodes": [
-        "p18_box_12_1",
-        "p18_box_12_0"
+        "apr23_0190",
+        "apr23_0200"
       ]
     },
     {
       "scriptMenuId": "5423:438",
-      "parentId": "p19_box_11_0",
+      "parentId": "apr23_0630",
       "role": "live-choice",
       "choiceNodes": [
-        "p19_box_12_0",
-        "p19_box_12_1"
+        "apr23_0640",
+        "apr23_0650"
       ]
     },
     {
       "scriptMenuId": "0423:621",
-      "parentId": "p19_box_4_0",
+      "parentId": "apr23_0530",
       "role": "live-choice",
       "choiceNodes": [
-        "p19_box_5_0",
-        "p19_box_5_1"
+        "apr23_0540",
+        "apr23_0550"
       ]
     },
     {
       "scriptMenuId": "0423:756",
-      "parentId": "p19_box_16_0",
+      "parentId": "apr23_0900",
       "role": "live-choice",
       "choiceNodes": [
-        "p19_box_17_1",
-        "p19_box_17_0"
+        "apr23_0910",
+        "apr23_0920"
       ]
     },
     {
       "scriptMenuId": "0423:795",
-      "parentId": "p19_box_18_0",
+      "parentId": "apr23_0930",
       "role": "live-choice",
       "choiceNodes": [
-        "p19_box_19_0",
-        "p19_box_19_1"
+        "apr23_0940",
+        "apr23_0950"
       ]
     },
     {
       "scriptMenuId": "6423:1073",
-      "parentId": "p19_box_16_0",
+      "parentId": "apr23_0900",
       "role": "live-choice",
       "choiceNodes": [
-        "p19_box_17_1",
-        "p19_box_17_0"
+        "apr23_0910",
+        "apr23_0920"
       ]
     },
     {
       "scriptMenuId": "6423:1113",
-      "parentId": "p19_box_18_0",
+      "parentId": "apr23_0930",
       "role": "live-choice",
       "choiceNodes": [
-        "p19_box_19_0",
-        "p19_box_19_1"
+        "apr23_0940",
+        "apr23_0950"
       ]
     },
     {
       "scriptMenuId": "0423:1344",
-      "parentId": "p20_box_2_0",
+      "parentId": "apr23_1100",
       "role": "live-choice",
       "choiceNodes": [
-        "p20_box_3_0",
-        "p20_box_3_1"
+        "apr23_1110",
+        "apr23_1120"
       ]
     },
     {
       "scriptMenuId": "2423:1927",
-      "parentId": "p20_box_6_0",
+      "parentId": "apr23_1160",
       "role": "live-choice",
       "choiceNodes": [
-        "p20_box_7_1",
-        "p20_box_7_0",
-        "p20_box_7_2"
+        "apr23_1170",
+        "apr23_1180",
+        "apr23_1190"
       ]
     },
     {
       "scriptMenuId": "6424:77",
-      "parentId": "p21_box_22_0",
+      "parentId": "apr24_0200",
       "role": "live-choice",
       "choiceNodes": [
-        "p21_box_23_0",
-        "p21_box_23_1"
+        "apr24_0210",
+        "apr24_0220"
       ]
     },
     {
       "scriptMenuId": "6424:651",
-      "parentId": "p21_box_17_0",
+      "parentId": "apr24_0780",
       "role": "live-choice",
       "choiceNodes": [
-        "p21_box_18_0",
-        "p21_box_18_1"
+        "apr24_0790",
+        "apr24_0800"
       ]
     },
     {
       "scriptMenuId": "2424:752",
-      "parentId": "p21_box_7_0",
+      "parentId": "apr24_0130",
       "role": "live-choice",
       "choiceNodes": [
-        "p21_box_8_0",
-        "p21_box_8_1"
+        "apr24_0140",
+        "apr24_0150"
       ]
     },
     {
       "scriptMenuId": "0424:1422",
-      "parentId": "p21_box_11_0",
+      "parentId": "apr24_0820",
       "role": "live-choice",
       "choiceNodes": [
-        "p21_box_12_1",
-        "p21_box_12_0"
+        "apr24_0830",
+        "apr24_0840"
       ]
     },
     {
       "scriptMenuId": "0424:989",
-      "parentId": "p22_box_7_0",
+      "parentId": "apr24_0450",
       "role": "live-choice",
       "choiceNodes": [
-        "p22_box_8_1",
-        "p22_box_8_0"
+        "apr24_0460",
+        "apr24_0470"
       ]
     },
     {
       "scriptMenuId": "0424:1150",
-      "parentId": "p22_box_17_0",
+      "parentId": "apr24_0590",
       "role": "live-choice",
       "choiceNodes": [
-        "p22_box_18_0",
-        "p22_box_18_1"
+        "apr24_0600",
+        "apr24_0610"
       ]
     },
     {
       "scriptMenuId": "3424:1483",
-      "parentId": "p22_box_2_0",
+      "parentId": "apr24_0380",
       "role": "live-choice",
       "choiceNodes": [
-        "p22_box_3_0",
-        "p22_box_3_1"
+        "apr24_0390",
+        "apr24_0400"
       ]
     },
     {
       "scriptMenuId": "6444:392",
-      "parentId": "p23_box_15_2",
+      "parentId": "apr26_0130",
       "role": "live-choice",
       "choiceNodes": [
-        "p23_box_16_2",
-        "p23_box_16_3"
+        "apr26_0170",
+        "apr26_0180"
       ]
     },
     {
       "scriptMenuId": "6426:542",
-      "parentId": "p23_box_15_0",
+      "parentId": "apr26_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p23_box_16_1",
-        "p23_box_16_0"
+        "apr26_0150",
+        "apr26_0160"
       ]
     },
     {
       "scriptMenuId": "6425:1102",
-      "parentId": "p23_box_5_0",
+      "parentId": "apr25_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p23_box_6_0",
-        "p23_box_6_1"
+        "apr25_0120",
+        "apr25_0130"
       ]
     },
     {
       "scriptMenuId": "0425:219",
-      "parentId": "p23_box_5_1",
+      "parentId": "apr25_0140",
       "role": "live-choice",
       "scope": {
         "scene": "seen0425.ss",
@@ -5942,747 +5942,747 @@
         "taken": false
       },
       "choiceNodes": [
-        "p23_box_6_2",
-        "p23_box_6_3"
+        "apr25_0150",
+        "apr25_0160"
       ]
     },
     {
       "scriptMenuId": "0423:756",
-      "parentId": "p23_box_1_1",
+      "parentId": "apr25_0050",
       "role": "historical-reference",
       "choiceNodes": [
-        "p23_box_2_2",
-        "p23_box_2_3"
+        "apr25_0060",
+        "apr25_0070"
       ]
     },
     {
       "scriptMenuId": "0555:20",
-      "parentId": "p24_box_0_1",
+      "parentId": "apr20_0370",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_1_1",
-        "p24_box_1_0"
+        "apr20_0380",
+        "apr20_0390"
       ]
     },
     {
       "scriptMenuId": "0555:37",
-      "parentId": "p24_box_2_0",
+      "parentId": "apr20_0400",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_3_1",
-        "p24_box_3_0"
+        "apr20_0420",
+        "apr20_0430"
       ]
     },
     {
       "scriptMenuId": "0555:53",
-      "parentId": "p24_box_4_0",
+      "parentId": "apr20_0440",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_5_0",
-        "p24_box_5_1"
+        "apr20_0460",
+        "apr20_0470"
       ]
     },
     {
       "scriptMenuId": "0555:83",
-      "parentId": "p24_box_6_0",
+      "parentId": "apr20_0480",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_7_0",
-        "p24_box_7_1"
+        "apr20_0500",
+        "apr20_0510"
       ]
     },
     {
       "scriptMenuId": "0555:104",
-      "parentId": "p24_box_8_0",
+      "parentId": "apr20_0520",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_9_0",
-        "p24_box_9_1"
+        "apr20_0540",
+        "apr20_0550"
       ]
     },
     {
       "scriptMenuId": "0555:123",
-      "parentId": "p24_box_10_0",
+      "parentId": "apr20_0560",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_11_1",
-        "p24_box_11_0"
+        "apr20_0580",
+        "apr20_0590"
       ]
     },
     {
       "scriptMenuId": "0555:151",
-      "parentId": "p24_box_12_0",
+      "parentId": "apr20_0600",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_13_0",
-        "p24_box_13_1"
+        "apr20_0620",
+        "apr20_0630"
       ]
     },
     {
       "scriptMenuId": "0555:160",
-      "parentId": "p24_box_14_0",
+      "parentId": "apr20_0640",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_15_1",
-        "p24_box_15_0",
-        "p24_box_15_2"
+        "apr20_0650",
+        "apr20_0660",
+        "apr20_0670"
       ]
     },
     {
       "scriptMenuId": "0555:201",
-      "parentId": "p24_box_16_0",
+      "parentId": "apr20_0680",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_18_1",
-        "p24_box_18_0"
+        "apr20_0720",
+        "apr20_0730"
       ]
     },
     {
       "scriptMenuId": "0555:225",
-      "parentId": "p24_box_19_0",
+      "parentId": "apr20_0740",
       "role": "live-choice",
       "choiceNodes": [
-        "p24_box_20_1",
-        "p24_box_20_0"
+        "apr20_0760",
+        "apr20_0770"
       ]
     },
     {
       "scriptMenuId": "0422:141",
-      "parentId": "p25_box_0_1",
+      "parentId": "apr22_0400",
       "role": "live-choice",
       "choiceNodes": [
-        "p25_box_1_1",
-        "p25_box_1_2",
-        "p25_box_1_0"
+        "apr22_0410",
+        "apr22_0420",
+        "apr22_0430"
       ]
     },
     {
       "scriptMenuId": "0422:141",
-      "parentId": "p25_box_6_0",
+      "parentId": "apr23_0350",
       "role": "historical-reference",
       "choiceNodes": [
-        "p25_box_7_1",
-        "p25_box_7_2",
-        "p25_box_7_0"
+        "apr23_0360",
+        "apr23_0370",
+        "apr23_0380"
       ]
     },
     {
       "scriptMenuId": "0423:262",
-      "parentId": "p25_box_11_0",
+      "parentId": "apr24_0270",
       "role": "historical-reference",
       "choiceNodes": [
-        "p25_box_12_1",
-        "p25_box_12_2",
-        "p25_box_12_0"
+        "apr24_0280",
+        "apr24_0290",
+        "apr24_0300"
       ]
     },
     {
       "scriptMenuId": "0423:262",
-      "parentId": "p25_box_4_0",
+      "parentId": "apr23_0310",
       "role": "live-choice",
       "choiceNodes": [
-        "p25_box_5_1",
-        "p25_box_5_2",
-        "p25_box_5_0"
+        "apr23_0320",
+        "apr23_0330",
+        "apr23_0340"
       ]
     },
     {
       "scriptMenuId": "2421:346",
-      "parentId": "p25_box_2_1",
+      "parentId": "apr23_0280",
       "role": "historical-reference",
       "choiceNodes": [
-        "p25_box_3_0",
-        "p25_box_3_1"
+        "apr23_0290",
+        "apr23_0300"
       ]
     },
     {
       "scriptMenuId": "2421:346",
-      "parentId": "p25_box_9_1",
+      "parentId": "apr24_0240",
       "role": "historical-reference",
       "choiceNodes": [
-        "p25_box_10_0",
-        "p25_box_10_1"
+        "apr24_0250",
+        "apr24_0260"
       ]
     },
     {
       "scriptMenuId": "0423:353",
-      "parentId": "p25_box_14_1",
+      "parentId": "apr23_0390",
       "role": "live-choice",
       "choiceNodes": [
-        "p25_box_15_0",
-        "p25_box_15_1",
-        "p25_box_15_2"
+        "apr23_0400",
+        "apr23_0410",
+        "apr23_0420"
       ]
     },
     {
       "scriptMenuId": "0423:508",
-      "parentId": "p25_box_16_1",
+      "parentId": "apr23_0430",
       "role": "live-choice",
       "choiceNodes": [
-        "p25_box_17_2",
-        "p25_box_17_1",
-        "p25_box_17_0"
+        "apr23_0440",
+        "apr23_0450",
+        "apr23_0460"
       ]
     },
     {
       "scriptMenuId": "7500:1243",
-      "parentId": "p26_box_1_0",
+      "parentId": "misae_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p26_box_2_0",
-        "p26_box_2_2",
-        "p26_box_2_1"
+        "misae_0030",
+        "misae_0040",
+        "misae_0050"
       ]
     },
     {
       "scriptMenuId": "7500:1252",
-      "parentId": "p26_box_4_0",
+      "parentId": "misae_0060",
       "role": "live-choice",
       "choiceNodes": [
-        "p26_box_5_0",
-        "p26_box_5_2",
-        "p26_box_5_1"
+        "misae_0070",
+        "misae_0080",
+        "misae_0090"
       ]
     },
     {
       "scriptMenuId": "7500:1261",
-      "parentId": "p26_box_7_0",
+      "parentId": "misae_0100",
       "role": "live-choice",
       "choiceNodes": [
-        "p26_box_8_0",
-        "p26_box_8_2",
-        "p26_box_8_1"
+        "misae_0110",
+        "misae_0120",
+        "misae_0130"
       ]
     },
     {
       "scriptMenuId": "2502:122",
-      "parentId": "p27_box_9_0",
+      "parentId": "tomoyo_0100",
       "role": "live-choice",
       "choiceNodes": [
-        "p27_box_10_0",
-        "p27_box_10_1"
+        "tomoyo_0110",
+        "tomoyo_0120"
       ]
     },
     {
       "scriptMenuId": "2502:144",
-      "parentId": "p27_box_11_0",
+      "parentId": "tomoyo_0130",
       "role": "live-choice",
       "choiceNodes": [
-        "p27_box_12_0",
-        "p27_box_12_1"
+        "tomoyo_0140",
+        "tomoyo_0150"
       ]
     },
     {
       "scriptMenuId": "2426:155",
-      "parentId": "p27_box_5_0",
+      "parentId": "tomoyo_0060",
       "role": "live-choice",
       "choiceNodes": [
-        "p27_box_6_0",
-        "p27_box_6_1"
+        "tomoyo_0070",
+        "tomoyo_0080"
       ]
     },
     {
       "scriptMenuId": "2425:163",
-      "parentId": "p27_box_1_0",
+      "parentId": "tomoyo_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p27_box_2_1",
-        "p27_box_2_0"
+        "tomoyo_0030",
+        "tomoyo_0040"
       ]
     },
     {
       "scriptMenuId": "2505:47",
-      "parentId": "p28_box_15_0",
+      "parentId": "tomoyo_0340",
       "role": "live-choice",
       "choiceNodes": [
-        "p28_box_16_1",
-        "p28_box_16_0"
+        "tomoyo_0350",
+        "tomoyo_0360"
       ]
     },
     {
       "scriptMenuId": "2504:99",
-      "parentId": "p28_box_11_0",
+      "parentId": "tomoyo_0300",
       "role": "live-choice",
       "choiceNodes": [
-        "p28_box_12_0",
-        "p28_box_12_1"
+        "tomoyo_0310",
+        "tomoyo_0320"
       ]
     },
     {
       "scriptMenuId": "2503:120",
-      "parentId": "p28_box_1_0",
+      "parentId": "tomoyo_0170",
       "role": "live-choice",
       "choiceNodes": [
-        "p28_box_2_0",
-        "p28_box_2_1"
+        "tomoyo_0180",
+        "tomoyo_0190"
       ]
     },
     {
       "scriptMenuId": "2503:120",
-      "parentId": "p28_box_9_0",
+      "parentId": "tomoyo_0270",
       "role": "historical-reference",
       "choiceNodes": [
-        "p28_box_10_0",
-        "p28_box_10_1"
+        "tomoyo_0280",
+        "tomoyo_0290"
       ]
     },
     {
       "scriptMenuId": "2503:300",
-      "parentId": "p28_box_3_0",
+      "parentId": "tomoyo_0200",
       "role": "live-choice",
       "choiceNodes": [
-        "p28_box_4_0",
-        "p28_box_4_1"
+        "tomoyo_0210",
+        "tomoyo_0220"
       ]
     },
     {
       "scriptMenuId": "2503:583",
-      "parentId": "p28_box_5_0",
+      "parentId": "tomoyo_0230",
       "role": "live-choice",
       "choiceNodes": [
-        "p28_box_6_0",
-        "p28_box_6_1"
+        "tomoyo_0240",
+        "tomoyo_0250"
       ]
     },
     {
       "scriptMenuId": "2505:47",
-      "parentId": "p29_box_3_0",
+      "parentId": "tomoyo_0410",
       "role": "historical-reference",
       "choiceNodes": [
-        "p29_box_4_1",
-        "p29_box_4_0"
+        "tomoyo_0420",
+        "tomoyo_0430"
       ]
     },
     {
       "scriptMenuId": "2506:432",
-      "parentId": "p29_box_1_0",
+      "parentId": "tomoyo_0380",
       "role": "live-choice",
       "choiceNodes": [
-        "p29_box_2_1",
-        "p29_box_2_0"
+        "tomoyo_0390",
+        "tomoyo_0400"
       ]
     },
     {
       "scriptMenuId": "0418:636",
-      "parentId": "p29_box_13_0",
+      "parentId": "tomoyo_0840",
       "role": "historical-reference",
       "choiceNodes": [
-        "p29_box_14_0",
-        "p29_box_14_1"
+        "tomoyo_0850",
+        "tomoyo_0860"
       ]
     },
     {
       "scriptMenuId": "2511:742",
-      "parentId": "p29_box_10_0",
+      "parentId": "tomoyo_0490",
       "role": "live-choice",
       "choiceNodes": [
-        "p29_box_11_0",
-        "p29_box_11_1"
+        "tomoyo_0500",
+        "tomoyo_0510"
       ]
     },
     {
       "scriptMenuId": "2506:1310",
-      "parentId": "p29_box_5_0",
+      "parentId": "tomoyo_0440",
       "role": "live-choice",
       "choiceNodes": [
-        "p29_box_6_1",
-        "p29_box_6_0"
+        "tomoyo_0450",
+        "tomoyo_0460"
       ]
     },
     {
       "scriptMenuId": "2511:1478",
-      "parentId": "p29_box_15_0",
+      "parentId": "tomoyo_0870",
       "role": "live-choice",
       "choiceNodes": [
-        "p29_box_16_0",
-        "p29_box_16_1"
+        "tomoyo_0880",
+        "tomoyo_0890"
       ]
     },
     {
       "scriptMenuId": "2426:155",
-      "parentId": "p30_box_17_0",
+      "parentId": "tomoyo_0770",
       "role": "historical-reference",
       "choiceNodes": [
-        "p30_box_18_1",
-        "p30_box_18_0"
+        "tomoyo_0780",
+        "tomoyo_0790"
       ]
     },
     {
       "scriptMenuId": "1418:288",
-      "parentId": "p30_box_3_0",
+      "parentId": "tomoyo_0570",
       "role": "historical-reference",
       "choiceNodes": [
-        "p30_box_4_1",
-        "p30_box_4_0"
+        "tomoyo_0580",
+        "tomoyo_0590"
       ]
     },
     {
       "scriptMenuId": "0419:369",
-      "parentId": "p30_box_11_0",
+      "parentId": "tomoyo_0680",
       "role": "historical-reference",
       "choiceNodes": [
-        "p30_box_12_1",
-        "p30_box_12_2",
-        "p30_box_12_0"
+        "tomoyo_0690",
+        "tomoyo_0700",
+        "tomoyo_0710"
       ]
     },
     {
       "scriptMenuId": "2506:432",
-      "parentId": "p30_box_0_1",
+      "parentId": "tomoyo_0530",
       "role": "historical-reference",
       "choiceNodes": [
-        "p30_box_1_1",
-        "p30_box_1_0"
+        "tomoyo_0540",
+        "tomoyo_0550"
       ]
     },
     {
       "scriptMenuId": "0418:456",
-      "parentId": "p30_box_9_0",
+      "parentId": "tomoyo_0650",
       "role": "historical-reference",
       "choiceNodes": [
-        "p30_box_10_0",
-        "p30_box_10_1"
+        "tomoyo_0660",
+        "tomoyo_0670"
       ]
     },
     {
       "scriptMenuId": "0415:1796",
-      "parentId": "p30_box_14_0",
+      "parentId": "tomoyo_0730",
       "role": "historical-reference",
       "choiceNodes": [
-        "p30_box_15_0",
-        "p30_box_15_1"
+        "tomoyo_0740",
+        "tomoyo_0750"
       ]
     },
     {
       "scriptMenuId": "0417:1996",
-      "parentId": "p30_box_6_0",
+      "parentId": "tomoyo_0610",
       "role": "historical-reference",
       "choiceNodes": [
-        "p30_box_7_0",
-        "p30_box_7_1"
+        "tomoyo_0620",
+        "tomoyo_0630"
       ]
     },
     {
       "scriptMenuId": "5424:176",
-      "parentId": "p31_box_1_0",
+      "parentId": "yukine_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p31_box_2_0",
-        "p31_box_2_1"
+        "yukine_0030",
+        "yukine_0040"
       ]
     },
     {
       "scriptMenuId": "5430:2441",
-      "parentId": "p31_box_6_0",
+      "parentId": "yukine_0500",
       "role": "live-choice",
       "choiceNodes": [
-        "p31_box_7_1",
-        "p31_box_7_0"
+        "yukine_0510",
+        "yukine_0520"
       ]
     },
     {
       "scriptMenuId": "5430:3352",
-      "parentId": "p31_box_8_0",
+      "parentId": "yukine_0530",
       "role": "live-choice",
       "choiceNodes": [
-        "p31_box_9_0",
-        "p31_box_9_1"
+        "yukine_0540",
+        "yukine_0550"
       ]
     },
     {
       "scriptMenuId": "5430:4096",
-      "parentId": "p31_box_10_0",
+      "parentId": "yukine_0560",
       "role": "live-choice",
       "choiceNodes": [
-        "p31_box_11_1",
-        "p31_box_11_0"
+        "yukine_0570",
+        "yukine_0580"
       ]
     },
     {
       "scriptMenuId": "2422:265",
-      "parentId": "p32_box_5_0",
+      "parentId": "apr23_0740",
       "role": "historical-reference",
       "choiceNodes": [
-        "p32_box_6_0",
-        "p32_box_6_1"
+        "apr23_0750",
+        "apr23_0760"
       ]
     },
     {
       "scriptMenuId": "1418:288",
-      "parentId": "p32_box_0_1",
+      "parentId": "apr23_0670",
       "role": "historical-reference",
       "choiceNodes": [
-        "p32_box_1_1",
-        "p32_box_1_0"
+        "apr23_0680",
+        "apr23_0690"
       ]
     },
     {
       "scriptMenuId": "0418:636",
-      "parentId": "p32_box_10_0",
+      "parentId": "apr23_0810",
       "role": "historical-reference",
       "choiceNodes": [
-        "p32_box_11_0",
-        "p32_box_11_1"
+        "apr23_0830",
+        "apr23_0840"
       ]
     },
     {
       "scriptMenuId": "2418:697",
-      "parentId": "p32_box_3_0",
+      "parentId": "apr23_0710",
       "role": "historical-reference",
       "choiceNodes": [
-        "p32_box_4_0",
-        "p32_box_4_1"
+        "apr23_0720",
+        "apr23_0730"
       ]
     },
     {
       "scriptMenuId": "0415:1796",
-      "parentId": "p32_box_8_0",
+      "parentId": "apr23_0780",
       "role": "historical-reference",
       "choiceNodes": [
-        "p32_box_9_1",
-        "p32_box_9_0"
+        "apr23_0790",
+        "apr23_0800"
       ]
     },
     {
       "scriptMenuId": "1418:288",
-      "parentId": "p33_box_8_2",
+      "parentId": "yukine_0210",
       "role": "historical-reference",
       "choiceNodes": [
-        "p33_box_9_0",
-        "p33_box_9_1"
+        "yukine_0220",
+        "yukine_0230"
       ]
     },
     {
       "scriptMenuId": "3423:290",
-      "parentId": "p33_box_23_0",
+      "parentId": "yukine_0430",
       "role": "historical-reference",
       "choiceNodes": [
-        "p33_box_25_0",
-        "p33_box_25_1"
+        "yukine_0450",
+        "yukine_0460"
       ]
     },
     {
       "scriptMenuId": "5424:344",
-      "parentId": "p33_box_0_1",
+      "parentId": "yukine_0060",
       "role": "live-choice",
       "choiceNodes": [
-        "p33_box_1_0",
-        "p33_box_1_1"
+        "yukine_0070",
+        "yukine_0080"
       ]
     },
     {
       "scriptMenuId": "5424:581",
-      "parentId": "p33_box_4_0",
+      "parentId": "yukine_0130",
       "role": "live-choice",
       "choiceNodes": [
-        "p33_box_5_0",
-        "p33_box_5_1"
+        "yukine_0140",
+        "yukine_0150"
       ]
     },
     {
       "scriptMenuId": "2418:697",
-      "parentId": "p33_box_12_0",
+      "parentId": "yukine_0270",
       "role": "historical-reference",
       "choiceNodes": [
-        "p33_box_13_1",
-        "p33_box_13_0"
+        "yukine_0280",
+        "yukine_0290"
       ]
     },
     {
       "scriptMenuId": "5424:1283",
-      "parentId": "p33_box_10_0",
+      "parentId": "yukine_0240",
       "role": "live-choice",
       "choiceNodes": [
-        "p33_box_11_1",
-        "p33_box_11_0"
+        "yukine_0250",
+        "yukine_0260"
       ]
     },
     {
       "scriptMenuId": "5424:1369",
-      "parentId": "p33_box_14_0",
+      "parentId": "yukine_0300",
       "role": "live-choice",
       "choiceNodes": [
-        "p33_box_15_1",
-        "p33_box_15_0"
+        "yukine_0310",
+        "yukine_0320"
       ]
     },
     {
       "scriptMenuId": "5424:1718",
-      "parentId": "p33_box_19_0",
+      "parentId": "yukine_0370",
       "role": "live-choice",
       "choiceNodes": [
-        "p33_box_20_0",
-        "p33_box_20_1"
+        "yukine_0380",
+        "yukine_0390"
       ]
     },
     {
       "scriptMenuId": "0415:1796",
-      "parentId": "p33_box_2_0",
+      "parentId": "yukine_0090",
       "role": "historical-reference",
       "choiceNodes": [
-        "p33_box_3_0",
-        "p33_box_3_1"
+        "yukine_0110",
+        "yukine_0120"
       ]
     },
     {
       "scriptMenuId": "3428:78",
-      "parentId": "p34_box_11_0",
+      "parentId": "fujibayashi_0160",
       "role": "live-choice",
       "choiceNodes": [
-        "p34_box_12_0",
-        "p34_box_12_1",
-        "p34_box_12_2"
+        "fujibayashi_0170",
+        "fujibayashi_0180",
+        "fujibayashi_0190"
       ]
     },
     {
       "scriptMenuId": "3501:455",
-      "parentId": "p34_box_17_0",
+      "parentId": "fujibayashi_0240",
       "role": "live-choice",
       "choiceNodes": [
-        "p34_box_18_0",
-        "p34_box_18_1"
+        "fujibayashi_0250",
+        "fujibayashi_0260"
       ]
     },
     {
       "scriptMenuId": "3425:484",
-      "parentId": "p34_box_1_0",
+      "parentId": "fujibayashi_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p34_box_2_1",
-        "p34_box_2_0"
+        "fujibayashi_0030",
+        "fujibayashi_0040"
       ]
     },
     {
       "scriptMenuId": "3428:726",
-      "parentId": "p34_box_13_0",
+      "parentId": "fujibayashi_0200",
       "role": "live-choice",
       "choiceNodes": [
-        "p34_box_14_0",
-        "p34_box_14_1"
+        "fujibayashi_0210",
+        "fujibayashi_0220"
       ]
     },
     {
       "scriptMenuId": "3426:1167",
-      "parentId": "p34_box_7_0",
+      "parentId": "fujibayashi_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p34_box_8_0",
-        "p34_box_8_1"
+        "fujibayashi_0120",
+        "fujibayashi_0130"
       ]
     },
     {
       "scriptMenuId": "3425:1534",
-      "parentId": "p34_box_3_0",
+      "parentId": "fujibayashi_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p34_box_4_0",
-        "p34_box_4_1",
-        "p34_box_4_2"
+        "fujibayashi_0070",
+        "fujibayashi_0080",
+        "fujibayashi_0090"
       ]
     },
     {
       "scriptMenuId": "3504:117",
-      "parentId": "p35_box_15_0",
+      "parentId": "fujibayashi_0460",
       "role": "historical-reference",
       "choiceNodes": [
-        "p35_box_16_0",
-        "p35_box_16_1"
+        "fujibayashi_0470",
+        "fujibayashi_0480"
       ]
     },
     {
       "scriptMenuId": "3504:117",
-      "parentId": "p35_box_5_0",
+      "parentId": "fujibayashi_0320",
       "role": "live-choice",
       "choiceNodes": [
-        "p35_box_6_1",
-        "p35_box_6_0"
+        "fujibayashi_0330",
+        "fujibayashi_0340"
       ]
     },
     {
       "scriptMenuId": "3505:661",
-      "parentId": "p35_box_9_0",
+      "parentId": "fujibayashi_0360",
       "role": "live-choice",
       "choiceNodes": [
-        "p35_box_10_0",
-        "p35_box_10_1",
-        "p35_box_10_2"
+        "fujibayashi_0370",
+        "fujibayashi_0380",
+        "fujibayashi_0390"
       ]
     },
     {
       "scriptMenuId": "3428:726",
-      "parentId": "p35_box_13_0",
+      "parentId": "fujibayashi_0430",
       "role": "historical-reference",
       "choiceNodes": [
-        "p35_box_14_1",
-        "p35_box_14_0"
+        "fujibayashi_0440",
+        "fujibayashi_0450"
       ]
     },
     {
       "scriptMenuId": "3505:826",
-      "parentId": "p35_box_11_0",
+      "parentId": "fujibayashi_0400",
       "role": "live-choice",
       "choiceNodes": [
-        "p35_box_12_0",
-        "p35_box_12_1"
+        "fujibayashi_0410",
+        "fujibayashi_0420"
       ]
     },
     {
       "scriptMenuId": "3503:1195",
-      "parentId": "p35_box_1_0",
+      "parentId": "fujibayashi_0280",
       "role": "live-choice",
       "choiceNodes": [
-        "p35_box_2_0",
-        "p35_box_2_1"
+        "fujibayashi_0290",
+        "fujibayashi_0300"
       ]
     },
     {
       "scriptMenuId": "3504:117",
-      "parentId": "p36_box_7_0",
+      "parentId": "fujibayashi_0600",
       "role": "historical-reference",
       "choiceNodes": [
-        "p36_box_8_1",
-        "p36_box_8_0"
+        "fujibayashi_0610",
+        "fujibayashi_0620"
       ]
     },
     {
       "scriptMenuId": "3507:607",
-      "parentId": "p36_box_1_0",
+      "parentId": "fujibayashi_0510",
       "role": "live-choice",
       "choiceNodes": [
-        "p36_box_2_0",
-        "p36_box_2_1"
+        "fujibayashi_0520",
+        "fujibayashi_0530"
       ]
     },
     {
       "scriptMenuId": "3428:726",
-      "parentId": "p36_box_3_0",
+      "parentId": "fujibayashi_0540",
       "role": "historical-reference",
       "choiceNodes": [
-        "p36_box_4_0",
-        "p36_box_4_1"
+        "fujibayashi_0550",
+        "fujibayashi_0560"
       ]
     },
     {
       "scriptMenuId": "3505:826",
-      "parentId": "p36_box_9_0",
+      "parentId": "fujibayashi_0630",
       "role": "historical-reference",
       "choiceNodes": [
-        "p36_box_10_0",
-        "p36_box_10_1"
+        "fujibayashi_0640",
+        "fujibayashi_0650"
       ]
     },
     {
       "scriptMenuId": "3503:1195",
-      "parentId": "p36_box_5_0",
+      "parentId": "fujibayashi_0570",
       "role": "historical-reference",
       "choiceNodes": [
-        "p36_box_6_0",
-        "p36_box_6_1"
+        "fujibayashi_0580",
+        "fujibayashi_0590"
       ]
     },
     {
       "scriptMenuId": "0425:219",
-      "parentId": "p37_box_3_0",
+      "parentId": "kappei_0050",
       "role": "live-choice",
       "scope": {
         "scene": "seen0425.ss",
@@ -6690,157 +6690,157 @@
         "taken": true
       },
       "choiceNodes": [
-        "p37_box_4_0",
-        "p37_box_4_1"
+        "kappei_0060",
+        "kappei_0070"
       ]
     },
     {
       "scriptMenuId": "7100:270",
-      "parentId": "p37_box_10_0",
+      "parentId": "kappei_0210",
       "role": "historical-reference",
       "choiceNodes": [
-        "p37_box_11_0",
-        "p37_box_11_1"
+        "kappei_0220",
+        "kappei_0230"
       ]
     },
     {
       "scriptMenuId": "0423:756",
-      "parentId": "p37_box_1_0",
+      "parentId": "kappei_0020",
       "role": "historical-reference",
       "choiceNodes": [
-        "p37_box_2_1",
-        "p37_box_2_0"
+        "kappei_0030",
+        "kappei_0040"
       ]
     },
     {
       "scriptMenuId": "7600:3293",
-      "parentId": "p37_box_8_0",
+      "parentId": "kappei_0180",
       "role": "live-choice",
       "choiceNodes": [
-        "p37_box_9_1",
-        "p37_box_9_0"
+        "kappei_0190",
+        "kappei_0200"
       ]
     },
     {
       "scriptMenuId": "7100:270",
-      "parentId": "p38_box_4_0",
+      "parentId": "sunohara_0490",
       "role": "historical-reference",
       "choiceNodes": [
-        "p38_box_5_0",
-        "p38_box_5_1"
+        "sunohara_0500",
+        "sunohara_0510"
       ]
     },
     {
       "scriptMenuId": "7400:10606",
-      "parentId": "p38_box_6_0",
+      "parentId": "sunohara_0520",
       "role": "live-choice",
       "choiceNodes": [
-        "p38_box_7_1",
-        "p38_box_7_0"
+        "sunohara_0530",
+        "sunohara_0540"
       ]
     },
     {
       "scriptMenuId": "6421:104",
-      "parentId": "p39_box_6_2",
+      "parentId": "sunohara_0180",
       "role": "historical-reference",
       "choiceNodes": [
-        "p39_box_7_0",
-        "p13_box_4_1"
+        "sunohara_0190",
+        "apr21_0070"
       ]
     },
     {
       "scriptMenuId": "7400:183",
-      "parentId": "p39_box_0_1",
+      "parentId": "sunohara_0030",
       "role": "live-choice",
       "choiceNodes": [
-        "p39_box_1_0",
-        "p39_box_1_1"
+        "sunohara_0040",
+        "sunohara_0050"
       ]
     },
     {
       "scriptMenuId": "7400:192",
-      "parentId": "p39_box_2_0",
+      "parentId": "sunohara_0060",
       "role": "live-choice",
       "choiceNodes": [
-        "p39_box_3_1",
-        "p39_box_3_0"
+        "sunohara_0080",
+        "sunohara_0090"
       ]
     },
     {
       "scriptMenuId": "1418:288",
-      "parentId": "p39_box_18_0",
+      "parentId": "sunohara_0380",
       "role": "historical-reference",
       "choiceNodes": [
-        "p39_box_19_0",
-        "p39_box_19_1"
+        "sunohara_0400",
+        "sunohara_0410"
       ]
     },
     {
       "scriptMenuId": "3423:290",
-      "parentId": "p39_box_4_0",
+      "parentId": "sunohara_0120",
       "role": "historical-reference",
       "choiceNodes": [
-        "p39_box_5_1",
-        "p39_box_5_0"
+        "sunohara_0140",
+        "sunohara_0150"
       ]
     },
     {
       "scriptMenuId": "7400:682",
-      "parentId": "p39_box_10_0",
+      "parentId": "sunohara_0240",
       "role": "live-choice",
       "choiceNodes": [
-        "p39_box_11_1",
-        "p39_box_11_0"
+        "sunohara_0250",
+        "sunohara_0260"
       ]
     },
     {
       "scriptMenuId": "0417:925",
-      "parentId": "p39_box_13_0",
+      "parentId": "sunohara_0280",
       "role": "historical-reference",
       "choiceNodes": [
-        "p39_box_14_1",
-        "p39_box_14_0"
+        "sunohara_0300",
+        "sunohara_0310"
       ]
     },
     {
       "scriptMenuId": "7400:1072",
-      "parentId": "p39_box_15_0",
+      "parentId": "sunohara_0340",
       "role": "live-choice",
       "choiceNodes": [
-        "p39_box_16_1",
-        "p39_box_16_0"
+        "sunohara_0350",
+        "sunohara_0360"
       ]
     },
     {
       "scriptMenuId": "7400:1405",
-      "parentId": "p39_box_20_0",
+      "parentId": "sunohara_0440",
       "role": "live-choice",
       "choiceNodes": [
-        "p39_box_21_0",
-        "p39_box_21_1"
+        "sunohara_0450",
+        "sunohara_0460"
       ]
     },
     {
       "scriptMenuId": "7400:1712",
-      "parentId": "p39_box_23_0",
+      "parentId": "sunohara_0580",
       "role": "live-choice",
       "choiceNodes": [
-        "p39_box_24_0",
-        "p39_box_24_1"
+        "sunohara_0590",
+        "sunohara_0600"
       ]
     },
     {
       "scriptMenuId": "0415:1796",
-      "parentId": "p39_box_2_1",
+      "parentId": "sunohara_0070",
       "role": "historical-reference",
       "choiceNodes": [
-        "p39_box_3_2",
-        "p39_box_3_3"
+        "sunohara_0100",
+        "sunohara_0110"
       ]
     },
     {
       "scriptMenuId": "3421:31",
-      "parentId": "p40_box_7_0",
+      "parentId": "kotomi_0090",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -6848,14 +6848,14 @@
         "taken": true
       },
       "choiceNodes": [
-        "p40_box_8_0",
-        "p40_box_8_1",
-        "p40_box_8_2"
+        "kotomi_0100",
+        "kotomi_0110",
+        "kotomi_0120"
       ]
     },
     {
       "scriptMenuId": "2421:39",
-      "parentId": "p40_box_13_0",
+      "parentId": "kotomi_0220",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -6863,13 +6863,13 @@
         "taken": true
       },
       "choiceNodes": [
-        "p40_box_14_0",
-        "p40_box_14_1"
+        "kotomi_0230",
+        "kotomi_0240"
       ]
     },
     {
       "scriptMenuId": "0421:59",
-      "parentId": "p40_box_5_0",
+      "parentId": "kotomi_0060",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -6877,13 +6877,13 @@
         "taken": true
       },
       "choiceNodes": [
-        "p40_box_6_1",
-        "p40_box_6_0"
+        "kotomi_0070",
+        "kotomi_0080"
       ]
     },
     {
       "scriptMenuId": "7600:86",
-      "parentId": "p40_box_9_0",
+      "parentId": "kotomi_0130",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -6891,22 +6891,22 @@
         "taken": true
       },
       "choiceNodes": [
-        "p40_box_10_0",
-        "p40_box_10_1"
+        "kotomi_0140",
+        "kotomi_0150"
       ]
     },
     {
       "scriptMenuId": "2419:133",
-      "parentId": "p40_box_11_1",
+      "parentId": "kotomi_0170",
       "role": "historical-reference",
       "choiceNodes": [
-        "p40_box_12_2",
-        "p40_box_12_3"
+        "kotomi_0200",
+        "kotomi_0210"
       ]
     },
     {
       "scriptMenuId": "7600:235",
-      "parentId": "p40_box_11_0",
+      "parentId": "kotomi_0160",
       "role": "live-choice",
       "scope": {
         "scene": "seen0421.ss",
@@ -6914,806 +6914,806 @@
         "taken": true
       },
       "choiceNodes": [
-        "p40_box_12_0",
-        "p40_box_12_1"
+        "kotomi_0180",
+        "kotomi_0190"
       ]
     },
     {
       "scriptMenuId": "4423:481",
-      "parentId": "p40_box_19_0",
+      "parentId": "kotomi_0290",
       "role": "live-choice",
       "choiceNodes": [
-        "p40_box_20_0",
-        "p40_box_20_1"
+        "kotomi_0300",
+        "kotomi_0310"
       ]
     },
     {
       "scriptMenuId": "4420:571",
-      "parentId": "p40_box_1_0",
+      "parentId": "kotomi_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p40_box_2_0",
-        "p40_box_2_1"
+        "kotomi_0030",
+        "kotomi_0040"
       ]
     },
     {
       "scriptMenuId": "4421:1400",
-      "parentId": "p40_box_15_0",
+      "parentId": "kotomi_0250",
       "role": "live-choice",
       "choiceNodes": [
-        "p40_box_16_0",
-        "p40_box_16_1"
+        "kotomi_0260",
+        "kotomi_0270"
       ]
     },
     {
       "scriptMenuId": "4429:65",
-      "parentId": "p41_box_5_0",
+      "parentId": "kotomi_0370",
       "role": "live-choice",
       "choiceNodes": [
-        "p41_box_6_0",
-        "p41_box_6_1"
+        "kotomi_0380",
+        "kotomi_0390"
       ]
     },
     {
       "scriptMenuId": "4503:239",
-      "parentId": "p41_box_13_0",
+      "parentId": "kotomi_0450",
       "role": "live-choice",
       "choiceNodes": [
-        "p41_box_14_1",
-        "p41_box_14_0"
+        "kotomi_0460",
+        "kotomi_0470"
       ]
     },
     {
       "scriptMenuId": "4504:418",
-      "parentId": "p41_box_17_0",
+      "parentId": "kotomi_0550",
       "role": "live-choice",
       "choiceNodes": [
-        "p41_box_18_0",
-        "p41_box_18_1"
+        "kotomi_0560",
+        "kotomi_0570"
       ]
     },
     {
       "scriptMenuId": "4504:526",
-      "parentId": "p41_box_19_0",
+      "parentId": "kotomi_0580",
       "role": "live-choice",
       "choiceNodes": [
-        "p41_box_20_0",
-        "p41_box_20_1"
+        "kotomi_0590",
+        "kotomi_0600"
       ]
     },
     {
       "scriptMenuId": "4430:1020",
-      "parentId": "p41_box_9_0",
+      "parentId": "kotomi_0410",
       "role": "live-choice",
       "choiceNodes": [
-        "p41_box_10_1",
-        "p41_box_10_0"
+        "kotomi_0420",
+        "kotomi_0430"
       ]
     },
     {
       "scriptMenuId": "4425:1109",
-      "parentId": "p41_box_1_0",
+      "parentId": "kotomi_0330",
       "role": "live-choice",
       "choiceNodes": [
-        "p41_box_2_0",
-        "p41_box_2_1"
+        "kotomi_0340",
+        "kotomi_0350"
       ]
     },
     {
       "scriptMenuId": "4430:1020",
-      "parentId": "p41_box_16_1",
+      "parentId": "kotomi_0490",
       "role": "historical-reference",
       "choiceNodes": [
-        "p41_box_16_2",
-        "p41_box_16_3"
+        "kotomi_0500",
+        "kotomi_0510"
       ]
     },
     {
       "scriptMenuId": "4503:239",
-      "parentId": "p41_box_16_4",
+      "parentId": "kotomi_0520",
       "role": "historical-reference",
       "choiceNodes": [
-        "p41_box_16_5",
-        "p41_box_16_6"
+        "kotomi_0530",
+        "kotomi_0540"
       ]
     },
     {
       "scriptMenuId": "4505:184",
-      "parentId": "p42_box_1_0",
+      "parentId": "kotomi_0620",
       "role": "live-choice",
       "choiceNodes": [
-        "p42_box_2_1",
-        "p42_box_2_0"
+        "kotomi_0630",
+        "kotomi_0640"
       ]
     },
     {
       "scriptMenuId": "4510:215",
-      "parentId": "p42_box_16_0",
+      "parentId": "kotomi_0790",
       "role": "live-choice",
       "choiceNodes": [
-        "p42_box_17_1",
-        "p42_box_17_0"
+        "kotomi_0800",
+        "kotomi_0810"
       ]
     },
     {
       "scriptMenuId": "4508:286",
-      "parentId": "p42_box_12_0",
+      "parentId": "kotomi_0750",
       "role": "live-choice",
       "choiceNodes": [
-        "p42_box_13_0",
-        "p42_box_13_1"
+        "kotomi_0760",
+        "kotomi_0770"
       ]
     },
     {
       "scriptMenuId": "4511:474",
-      "parentId": "p42_box_18_0",
+      "parentId": "kotomi_0820",
       "role": "live-choice",
       "choiceNodes": [
-        "p42_box_19_1",
-        "p42_box_19_0"
+        "kotomi_0830",
+        "kotomi_0840"
       ]
     },
     {
       "scriptMenuId": "4423:481",
-      "parentId": "p42_box_10_0",
+      "parentId": "kotomi_0720",
       "role": "historical-reference",
       "choiceNodes": [
-        "p42_box_11_0",
-        "p42_box_11_1"
+        "kotomi_0730",
+        "kotomi_0740"
       ]
     },
     {
       "scriptMenuId": "4505:771",
-      "parentId": "p42_box_5_0",
+      "parentId": "kotomi_0680",
       "role": "live-choice",
       "choiceNodes": [
-        "p42_box_6_0",
-        "p42_box_6_1"
+        "kotomi_0690",
+        "kotomi_0700"
       ]
     },
     {
       "scriptMenuId": "4511:852",
-      "parentId": "p42_box_20_0",
+      "parentId": "kotomi_0850",
       "role": "live-choice",
       "choiceNodes": [
-        "p42_box_21_1",
-        "p42_box_21_0"
+        "kotomi_0860",
+        "kotomi_0870"
       ]
     },
     {
       "scriptMenuId": "1426:196",
-      "parentId": "p43_box_1_0",
+      "parentId": "fuuko_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p43_box_2_0",
-        "p43_box_2_1"
+        "fuuko_0030",
+        "fuuko_0040"
       ]
     },
     {
       "scriptMenuId": "1427:365",
-      "parentId": "p43_box_12_0",
+      "parentId": "fuuko_0230",
       "role": "live-choice",
       "choiceNodes": [
-        "p43_box_13_0",
-        "p43_box_13_1"
+        "fuuko_0240",
+        "fuuko_0250"
       ]
     },
     {
       "scriptMenuId": "1427:484",
-      "parentId": "p43_box_14_0",
+      "parentId": "fuuko_0260",
       "role": "live-choice",
       "choiceNodes": [
-        "p43_box_15_0",
-        "p43_box_15_1"
+        "fuuko_0270",
+        "fuuko_0280"
       ]
     },
     {
       "scriptMenuId": "6424:651",
-      "parentId": "p43_box_3_0",
+      "parentId": "fuuko_0050",
       "role": "historical-reference",
       "choiceNodes": [
-        "p43_box_4_0",
-        "p43_box_4_1"
+        "fuuko_0060",
+        "fuuko_0070"
       ]
     },
     {
       "scriptMenuId": "1427:717",
-      "parentId": "p43_box_16_0",
+      "parentId": "fuuko_0290",
       "role": "live-choice",
       "choiceNodes": [
-        "p43_box_17_0",
-        "p43_box_17_1"
+        "fuuko_0300",
+        "fuuko_0310"
       ]
     },
     {
       "scriptMenuId": "1426:1248",
-      "parentId": "p43_box_7_0",
+      "parentId": "fuuko_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p43_box_8_1",
-        "p43_box_8_0"
+        "fuuko_0120",
+        "fuuko_0130"
       ]
     },
     {
       "scriptMenuId": "1426:1434",
-      "parentId": "p43_box_5_0",
+      "parentId": "fuuko_0080",
       "role": "live-choice",
       "choiceNodes": [
-        "p43_box_6_0",
-        "p43_box_6_1"
+        "fuuko_0090",
+        "fuuko_0100"
       ]
     },
     {
       "scriptMenuId": "1430:153",
-      "parentId": "p44_box_13_0",
+      "parentId": "fuuko_0740",
       "role": "live-choice",
       "choiceNodes": [
-        "p44_box_14_0",
-        "p44_box_14_1",
-        "p44_box_14_2"
+        "fuuko_0750",
+        "fuuko_0760",
+        "fuuko_0770"
       ]
     },
     {
       "scriptMenuId": "1429:195",
-      "parentId": "p44_box_8_0",
+      "parentId": "fuuko_0560",
       "role": "live-choice",
       "choiceNodes": [
-        "p44_box_9_0",
-        "p44_box_9_1"
+        "fuuko_0570",
+        "fuuko_0580"
       ]
     },
     {
       "scriptMenuId": "1430:1722",
-      "parentId": "p44_box_15_0",
+      "parentId": "fuuko_0780",
       "role": "live-choice",
       "choiceNodes": [
-        "p44_box_16_0",
-        "p44_box_16_1"
+        "fuuko_0790",
+        "fuuko_0800"
       ]
     },
     {
       "scriptMenuId": "1428:2095",
-      "parentId": "p44_box_1_0",
+      "parentId": "fuuko_0330",
       "role": "live-choice",
       "choiceNodes": [
-        "p44_box_2_0",
-        "p44_box_2_1",
-        "p44_box_2_2"
+        "fuuko_0340",
+        "fuuko_0350",
+        "fuuko_0360"
       ]
     },
     {
       "scriptMenuId": "1428:3033",
-      "parentId": "p44_box_3_0",
+      "parentId": "fuuko_0370",
       "role": "live-choice",
       "choiceNodes": [
-        "p44_box_4_0",
-        "p44_box_4_1"
+        "fuuko_0380",
+        "fuuko_0390"
       ]
     },
     {
       "scriptMenuId": "1511:99",
-      "parentId": "p45_box_10_0",
+      "parentId": "fuuko_1370",
       "role": "live-choice",
       "choiceNodes": [
-        "p45_box_11_1",
-        "p45_box_11_0"
+        "fuuko_1380",
+        "fuuko_1390"
       ]
     },
     {
       "scriptMenuId": "1502:715",
-      "parentId": "p45_box_1_0",
+      "parentId": "fuuko_0870",
       "role": "live-choice",
       "choiceNodes": [
-        "p45_box_2_0",
-        "p45_box_2_1"
+        "fuuko_0880",
+        "fuuko_0890"
       ]
     },
     {
       "scriptMenuId": "1502:715",
-      "parentId": "p45_box_5_0",
+      "parentId": "fuuko_0910",
       "role": "historical-reference",
       "choiceNodes": [
-        "p45_box_6_0",
-        "p45_box_6_1"
+        "fuuko_0920",
+        "fuuko_0930"
       ]
     },
     {
       "scriptMenuId": "6424:77",
-      "parentId": "p46_box_12_0",
+      "parentId": "fuuko_1630",
       "role": "historical-reference",
       "choiceNodes": [
-        "p46_box_13_1",
-        "p46_box_13_0"
+        "fuuko_1640",
+        "fuuko_1650"
       ]
     },
     {
       "scriptMenuId": "1511:99",
-      "parentId": "p46_box_6_0",
+      "parentId": "fuuko_1510",
       "role": "historical-reference",
       "choiceNodes": [
-        "p46_box_7_1",
-        "p46_box_7_0"
+        "fuuko_1530",
+        "fuuko_1540"
       ]
     },
     {
       "scriptMenuId": "6424:651",
-      "parentId": "p46_box_1_0",
+      "parentId": "fuuko_1420",
       "role": "historical-reference",
       "choiceNodes": [
-        "p46_box_2_0",
-        "p46_box_2_1"
+        "fuuko_1430",
+        "fuuko_1440"
       ]
     },
     {
       "scriptMenuId": "1516:860",
-      "parentId": "p46_box_3_0",
+      "parentId": "fuuko_1450",
       "role": "live-choice",
       "choiceNodes": [
-        "p46_box_4_0",
-        "p46_box_4_1"
+        "fuuko_1470",
+        "fuuko_1480"
       ]
     },
     {
       "scriptMenuId": "1516:860",
-      "parentId": "p46_box_8_0",
+      "parentId": "fuuko_1570",
       "role": "historical-reference",
       "choiceNodes": [
-        "p46_box_9_1",
-        "p46_box_9_0"
+        "fuuko_1580",
+        "fuuko_1590"
       ]
     },
     {
       "scriptMenuId": "1516:1033",
-      "parentId": "p46_box_3_1",
+      "parentId": "fuuko_1460",
       "role": "live-choice",
       "choiceNodes": [
-        "p46_box_4_3",
-        "p46_box_4_2"
+        "fuuko_1490",
+        "fuuko_1500"
       ]
     },
     {
       "scriptMenuId": "6425:1102",
-      "parentId": "p46_box_14_0",
+      "parentId": "fuuko_1660",
       "role": "historical-reference",
       "choiceNodes": [
-        "p46_box_15_1",
-        "p46_box_15_0"
+        "fuuko_1670",
+        "fuuko_1680"
       ]
     },
     {
       "scriptMenuId": "6423:1113",
-      "parentId": "p46_box_10_0",
+      "parentId": "fuuko_1600",
       "role": "historical-reference",
       "choiceNodes": [
-        "p46_box_11_1",
-        "p46_box_11_0"
+        "fuuko_1610",
+        "fuuko_1620"
       ]
     },
     {
       "scriptMenuId": "1503:1063",
-      "parentId": "p47_box_0_1",
+      "parentId": "fuuko_0950",
       "role": "live-choice",
       "choiceNodes": [
-        "p47_box_1_1",
-        "p47_box_1_0",
-        "p47_box_1_2"
+        "fuuko_0960",
+        "fuuko_0970",
+        "fuuko_0980"
       ]
     },
     {
       "scriptMenuId": "1503:1124",
-      "parentId": "p47_box_2_0",
+      "parentId": "fuuko_0990",
       "role": "live-choice",
       "choiceNodes": [
-        "p47_box_3_2",
-        "p47_box_3_0",
-        "p47_box_3_1"
+        "fuuko_1000",
+        "fuuko_1010",
+        "fuuko_1020"
       ]
     },
     {
       "scriptMenuId": "1503:1205",
-      "parentId": "p47_box_4_1",
+      "parentId": "fuuko_1030",
       "role": "live-choice",
       "round": {
         "resetLine": 1196,
         "count": 0
       },
       "choiceNodes": [
-        "p47_box_5_0",
-        "p47_box_5_1",
-        "p47_box_5_2"
+        "fuuko_1040",
+        "fuuko_1050",
+        "fuuko_1060"
       ]
     },
     {
       "scriptMenuId": "1503:1205",
-      "parentId": "p47_box_6_1",
+      "parentId": "fuuko_1070",
       "role": "live-choice",
       "round": {
         "resetLine": 1196,
         "count": 1
       },
       "choiceNodes": [
-        "p47_box_7_0",
-        "p47_box_7_1",
-        "p47_box_7_2"
+        "fuuko_1080",
+        "fuuko_1090",
+        "fuuko_1100"
       ]
     },
     {
       "scriptMenuId": "1503:1205",
-      "parentId": "p47_box_8_1",
+      "parentId": "fuuko_1110",
       "role": "live-choice",
       "round": {
         "resetLine": 1196,
         "count": 2
       },
       "choiceNodes": [
-        "p47_box_9_0",
-        "p47_box_9_1",
-        "p47_box_9_2"
+        "fuuko_1120",
+        "fuuko_1130",
+        "fuuko_1140"
       ]
     },
     {
       "scriptMenuId": "1503:1251",
-      "parentId": "p47_box_10_1",
+      "parentId": "fuuko_1150",
       "role": "live-choice",
       "choiceNodes": [
-        "p47_box_11_1",
-        "p47_box_11_0"
+        "fuuko_1160",
+        "fuuko_1170"
       ]
     },
     {
       "scriptMenuId": "1503:1315",
-      "parentId": "p47_box_12_2",
+      "parentId": "fuuko_1190",
       "role": "live-choice",
       "round": {
         "resetLine": 1306,
         "count": 0
       },
       "choiceNodes": [
-        "p47_box_13_0",
-        "p47_box_13_2",
-        "p47_box_13_1"
+        "fuuko_1200",
+        "fuuko_1210",
+        "fuuko_1220"
       ]
     },
     {
       "scriptMenuId": "1503:1315",
-      "parentId": "p47_box_14_2",
+      "parentId": "fuuko_1230",
       "role": "live-choice",
       "round": {
         "resetLine": 1306,
         "count": 1
       },
       "choiceNodes": [
-        "p47_box_15_0",
-        "p47_box_15_2",
-        "p47_box_15_1"
+        "fuuko_1240",
+        "fuuko_1250",
+        "fuuko_1260"
       ]
     },
     {
       "scriptMenuId": "1503:1315",
-      "parentId": "p47_box_16_2",
+      "parentId": "fuuko_1270",
       "role": "live-choice",
       "round": {
         "resetLine": 1306,
         "count": 2
       },
       "choiceNodes": [
-        "p47_box_17_0",
-        "p47_box_17_2",
-        "p47_box_17_1"
+        "fuuko_1280",
+        "fuuko_1290",
+        "fuuko_1300"
       ]
     },
     {
       "scriptMenuId": "1503:1404",
-      "parentId": "p47_box_18_2",
+      "parentId": "fuuko_1310",
       "role": "live-choice",
       "choiceNodes": [
-        "p47_box_19_0",
-        "p47_box_19_1"
+        "fuuko_1320",
+        "fuuko_1330"
       ]
     },
     {
       "scriptMenuId": "1002:7",
-      "parentId": "p48_box_3_1",
+      "parentId": "apr22_0730",
       "role": "live-choice",
       "choiceNodes": [
-        "p48_box_4_0",
-        "p48_box_4_1"
+        "apr22_0740",
+        "apr22_0750"
       ]
     },
     {
       "scriptMenuId": "1002:7",
-      "parentId": "p48_box_8_1",
+      "parentId": "apr23_0970",
       "role": "historical-choice",
       "choiceNodes": [
-        "p48_box_9_0",
-        "p48_box_9_1"
+        "apr23_0980",
+        "apr23_0990"
       ]
     },
     {
       "scriptMenuId": "1001:8",
-      "parentId": "p48_box_0_1",
+      "parentId": "apr21_0310",
       "role": "live-choice",
       "choiceNodes": [
-        "p48_box_1_0",
-        "p48_box_1_1"
+        "apr21_0320",
+        "apr21_0330"
       ]
     },
     {
       "scriptMenuId": "1002:18",
-      "parentId": "p48_box_5_0",
+      "parentId": "apr22_0760",
       "role": "live-choice",
       "choiceNodes": [
-        "p48_box_6_0",
-        "p48_box_7_0"
+        "apr22_0770",
+        "apr22_0780"
       ]
     },
     {
       "scriptMenuId": "1003:69",
-      "parentId": "p48_box_10_0",
+      "parentId": "apr23_1000",
       "role": "live-choice",
       "choiceNodes": [
-        "p48_box_11_0",
-        "p48_box_11_1"
+        "apr23_1010",
+        "apr23_1020"
       ]
     },
     {
       "scriptMenuId": "1003:84",
-      "parentId": "p48_box_12_0",
+      "parentId": "apr23_1030",
       "role": "live-choice",
       "choiceNodes": [
-        "p48_box_13_0",
-        "p48_box_14_0",
-        "p48_box_15_0"
+        "apr23_1040",
+        "apr23_1050",
+        "apr23_1060"
       ]
     },
     {
       "scriptMenuId": "1006:52",
-      "parentId": "p49_box_18_0",
+      "parentId": "fuuko_0190",
       "role": "live-choice",
       "noteId": "menu.1006:52.note",
       "choiceNodes": [
-        "p49_box_19_0",
-        "p49_box_20_0",
-        "p49_box_21_0",
-        "p49_box_22_0",
+        "fuuko_0200",
+        "fuuko_0210",
+        "fuuko_0410",
+        "fuuko_0420",
         null
       ]
     },
     {
       "scriptMenuId": "1003:69",
-      "parentId": "p49_box_0_1",
+      "parentId": "apr24_0630",
       "role": "historical-choice",
       "choiceNodes": [
-        "p49_box_1_0",
-        "p49_box_1_1"
+        "apr24_0640",
+        "apr24_0650"
       ]
     },
     {
       "scriptMenuId": "1005:125",
-      "parentId": "p49_box_11_0",
+      "parentId": "apr25_0210",
       "role": "live-choice",
       "choiceNodes": [
-        "p49_box_12_0",
-        "p49_box_13_0",
-        "p49_box_14_0",
-        "p49_box_15_0"
+        "apr25_0220",
+        "apr25_0230",
+        "apr25_0240",
+        "apr25_0250"
       ]
     },
     {
       "scriptMenuId": "1004:275",
-      "parentId": "p49_box_16_1",
+      "parentId": "fuuko_0160",
       "role": "historical-choice",
       "choiceNodes": [
-        "p49_box_17_0",
-        "p49_box_17_1"
+        "fuuko_0170",
+        "fuuko_0180"
       ]
     },
     {
       "scriptMenuId": "1004:275",
-      "parentId": "p49_box_2_0",
+      "parentId": "apr24_0660",
       "role": "live-choice",
       "choiceNodes": [
-        "p49_box_3_0",
-        "p49_box_3_1"
+        "apr24_0670",
+        "apr24_0680"
       ]
     },
     {
       "scriptMenuId": "1004:275",
-      "parentId": "p49_box_9_1",
+      "parentId": "apr25_0180",
       "role": "historical-choice",
       "choiceNodes": [
-        "p49_box_10_0",
-        "p49_box_10_1"
+        "apr25_0190",
+        "apr25_0200"
       ]
     },
     {
       "scriptMenuId": "1004:292",
-      "parentId": "p49_box_4_0",
+      "parentId": "apr24_0690",
       "role": "live-choice",
       "choiceNodes": [
-        "p49_box_5_0",
-        "p49_box_6_0",
-        "p49_box_7_0",
-        "p49_box_8_0"
+        "apr24_0700",
+        "apr24_0710",
+        "apr24_0720",
+        "apr24_0730"
       ]
     },
     {
       "scriptMenuId": "1009:9",
-      "parentId": "p50_box_10_1",
+      "parentId": "fuuko_0600",
       "role": "live-choice",
       "choiceNodes": [
-        "p50_box_11_0",
-        "p50_box_11_1"
+        "fuuko_0610",
+        "fuuko_0620"
       ]
     },
     {
       "scriptMenuId": "1008:21",
-      "parentId": "p50_box_4_0",
+      "parentId": "fuuko_0490",
       "role": "live-choice",
       "noteId": "menu.1008:21.note",
       "choiceNodes": [
-        "p50_box_5_0",
-        "p50_box_6_0",
-        "p50_box_7_0",
-        "p50_box_8_0",
-        "p50_box_9_0"
+        "fuuko_0500",
+        "fuuko_0510",
+        "fuuko_0520",
+        "fuuko_0530",
+        "fuuko_0540"
       ]
     },
     {
       "scriptMenuId": "1009:54",
-      "parentId": "p50_box_14_0",
+      "parentId": "fuuko_0660",
       "role": "live-choice",
       "noteId": "menu.1009:54.note",
       "choiceNodes": [
-        "p50_box_15_0",
-        "p50_box_16_0",
-        "p50_box_17_0",
-        "p50_box_18_0",
-        "p50_box_19_0"
+        "fuuko_0680",
+        "fuuko_0690",
+        "fuuko_0700",
+        "fuuko_0710",
+        "fuuko_0720"
       ]
     },
     {
       "scriptMenuId": "1004:275",
-      "parentId": "p50_box_0_1",
+      "parentId": "fuuko_0430",
       "role": "historical-choice",
       "choiceNodes": [
-        "p50_box_1_0",
-        "p50_box_1_1"
+        "fuuko_0440",
+        "fuuko_0450"
       ]
     },
     {
       "scriptMenuId": "1428:3219",
-      "parentId": "p50_box_12_0",
+      "parentId": "fuuko_0630",
       "role": "historical-choice",
       "choiceNodes": [
-        "p50_box_13_0",
-        "p50_box_13_1"
+        "fuuko_0640",
+        "fuuko_0650"
       ]
     },
     {
       "scriptMenuId": "1428:3219",
-      "parentId": "p50_box_2_0",
+      "parentId": "fuuko_0460",
       "role": "live-choice",
       "choiceNodes": [
-        "p50_box_3_0",
-        "p50_box_3_1"
+        "fuuko_0470",
+        "fuuko_0480"
       ]
     },
     {
       "scriptMenuId": "6727:114",
-      "parentId": "p51_box_13_0",
+      "parentId": "nagisa_0180",
       "role": "live-choice",
       "choiceNodes": [
-        "p51_box_14_0",
-        "p51_box_14_1"
+        "nagisa_0200",
+        "nagisa_0210"
       ]
     },
     {
       "scriptMenuId": "6427:121",
-      "parentId": "p51_box_13_1",
+      "parentId": "nagisa_0190",
       "role": "live-choice",
       "choiceNodes": [
-        "p51_box_14_3",
-        "p51_box_14_2"
+        "nagisa_0220",
+        "nagisa_0230"
       ]
     },
     {
       "scriptMenuId": "6427:691",
-      "parentId": "p51_box_15_0",
+      "parentId": "nagisa_0240",
       "role": "live-choice",
       "choiceNodes": [
-        "p51_box_16_0",
-        "p51_box_16_1"
+        "nagisa_0250",
+        "nagisa_0260"
       ]
     },
     {
       "scriptMenuId": "6426:1191",
-      "parentId": "p51_box_1_0",
+      "parentId": "nagisa_0020",
       "role": "live-choice",
       "choiceNodes": [
-        "p51_box_2_0",
-        "p51_box_2_1"
+        "nagisa_0030",
+        "nagisa_0040"
       ]
     },
     {
       "scriptMenuId": "6426:1216",
-      "parentId": "p51_box_3_0",
+      "parentId": "nagisa_0050",
       "role": "live-choice",
       "choiceNodes": [
-        "p51_box_4_0",
-        "p51_box_4_1"
+        "nagisa_0060",
+        "nagisa_0070"
       ]
     },
     {
       "scriptMenuId": "0423:1344",
-      "parentId": "p51_box_5_0",
+      "parentId": "nagisa_0080",
       "role": "historical-choice",
       "choiceNodes": [
-        "p51_box_6_0",
-        "p51_box_6_1"
+        "nagisa_0090",
+        "nagisa_0100"
       ]
     },
     {
       "scriptMenuId": "6426:1929",
-      "parentId": "p51_box_11_0",
+      "parentId": "nagisa_0150",
       "role": "historical-choice",
       "choiceNodes": [
-        "p51_box_12_0",
-        "p51_box_12_1"
+        "nagisa_0160",
+        "nagisa_0170"
       ]
     },
     {
       "scriptMenuId": "6426:1929",
-      "parentId": "p51_box_7_0",
+      "parentId": "nagisa_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p51_box_8_0",
-        "p51_box_8_1"
+        "nagisa_0120",
+        "nagisa_0130"
       ]
     },
     {
       "scriptMenuId": "6727:114",
-      "parentId": "p52_box_8_0",
+      "parentId": "nagisa_1040",
       "role": "historical-choice",
       "choiceNodes": [
-        "p52_box_9_1",
-        "p52_box_9_0"
+        "nagisa_1050",
+        "nagisa_1060"
       ]
     },
     {
       "scriptMenuId": "6728:510",
-      "parentId": "p52_box_10_0",
+      "parentId": "nagisa_1070",
       "role": "live-choice",
       "choiceNodes": [
-        "p52_box_11_0",
-        "p52_box_11_1"
+        "nagisa_1080",
+        "nagisa_1090"
       ]
     },
     {
       "scriptMenuId": "6428:578",
-      "parentId": "p52_box_6_0",
+      "parentId": "nagisa_1010",
       "role": "live-choice",
       "choiceNodes": [
-        "p52_box_7_0",
-        "p52_box_7_1"
+        "nagisa_1020",
+        "nagisa_1030"
       ]
     },
     {
       "scriptMenuId": "6426:1929",
-      "parentId": "p52_box_2_0",
+      "parentId": "nagisa_0950",
       "role": "historical-choice",
       "choiceNodes": [
-        "p52_box_3_0",
-        "p52_box_3_1"
+        "nagisa_0960",
+        "nagisa_0970"
       ]
     },
     {
       "scriptMenuId": "6428:4457",
-      "parentId": "p52_box_13_0",
+      "parentId": "nagisa_1130",
       "role": "live-choice",
       "choiceNodes": [
-        "p52_box_14_1",
-        "p52_box_14_0"
+        "nagisa_1140",
+        "nagisa_1150"
       ],
       "alternateScriptMenuIds": [
         "6428:4542"
@@ -7721,922 +7721,916 @@
     },
     {
       "scriptMenuId": "6727:114",
-      "parentId": "p53_box_5_0",
+      "parentId": "nagisa_1260",
       "role": "historical-choice",
       "choiceNodes": [
-        "p53_box_6_0",
-        "p53_box_6_1"
+        "nagisa_1280",
+        "nagisa_1290"
       ]
     },
     {
       "scriptMenuId": "6428:578",
-      "parentId": "p53_box_3_0",
+      "parentId": "nagisa_1200",
       "role": "historical-choice",
       "choiceNodes": [
-        "p53_box_4_1",
-        "p53_box_4_0"
+        "nagisa_1220",
+        "nagisa_1230"
       ]
     },
     {
       "scriptMenuId": "6729:1254",
-      "parentId": "p53_box_10_0",
+      "parentId": "nagisa_1370",
       "role": "live-choice",
       "choiceNodes": [
-        "p53_box_11_0",
-        "p53_box_11_1"
+        "nagisa_1380",
+        "nagisa_1390"
       ]
     },
     {
       "scriptMenuId": "6426:1929",
-      "parentId": "p53_box_1_0",
+      "parentId": "nagisa_1170",
       "role": "historical-choice",
       "choiceNodes": [
-        "p53_box_2_0",
-        "p53_box_2_1"
+        "nagisa_1180",
+        "nagisa_1190"
       ]
     },
     {
       "scriptMenuId": "6430:4376",
-      "parentId": "p53_box_17_0",
+      "parentId": "nagisa_1630",
       "role": "live-choice",
       "variantNoteId": "menu.6430:4376.variantNote",
       "choiceNodes": [
-        "p53_box_18_1",
-        "p53_box_18_0"
+        "nagisa_1640",
+        "nagisa_1650"
       ]
     },
     {
       "scriptMenuId": "6428:4457",
-      "parentId": "p53_box_3_1",
+      "parentId": "nagisa_1210",
       "role": "historical-choice",
       "choiceNodes": [
-        "p53_box_4_2",
-        "p53_box_4_3"
+        "nagisa_1240",
+        "nagisa_1250"
       ]
     },
     {
       "scriptMenuId": "6510:91",
-      "parentId": "p54_box_14_0",
+      "parentId": "nagisa_1870",
       "role": "live-choice",
       "choiceNodes": [
-        "p54_box_15_0",
-        "p54_box_15_1",
-        "p54_box_15_2"
+        "nagisa_1880",
+        "nagisa_1890",
+        "nagisa_1900"
       ]
     },
     {
       "scriptMenuId": "6502:725",
-      "parentId": "p54_box_5_0",
+      "parentId": "nagisa_1780",
       "role": "live-choice",
       "choiceNodes": [
-        "p54_box_6_0",
-        "p54_box_6_1"
+        "nagisa_1790",
+        "nagisa_1800"
       ]
     },
     {
       "scriptMenuId": "6501:957",
-      "parentId": "p54_box_1_0",
+      "parentId": "nagisa_1730",
       "role": "live-choice",
       "choiceNodes": [
-        "p54_box_2_0",
-        "p54_box_2_1",
-        "p54_box_2_2"
+        "nagisa_1740",
+        "nagisa_1750",
+        "nagisa_1760"
       ]
     },
     {
       "scriptMenuId": "6511:136",
-      "parentId": "p55_box_1_0",
+      "parentId": "nagisa_1920",
       "role": "live-choice",
       "choiceNodes": [
-        "p55_box_2_0",
-        "p55_box_2_1"
+        "nagisa_1930",
+        "nagisa_1940"
       ]
     },
     {
       "scriptMenuId": "6511:837",
-      "parentId": "p55_box_3_0",
+      "parentId": "nagisa_1950",
       "role": "live-choice",
       "choiceNodes": [
-        "p55_box_4_0",
-        "p55_box_4_1"
+        "nagisa_1960",
+        "nagisa_1970"
       ]
     },
     {
       "scriptMenuId": "6428:769",
-      "parentId": "p56_box_0_1",
+      "parentId": "nagisa_0300",
       "role": "live-choice",
       "choiceNodes": [
-        "p56_box_1_0",
-        "p56_box_1_1"
+        "nagisa_0310",
+        "nagisa_0320"
       ]
     },
     {
       "scriptMenuId": "6428:774",
-      "parentId": "p56_box_2_0",
+      "parentId": "nagisa_0330",
       "role": "live-choice",
       "choiceNodes": [
-        "p56_box_3_0",
-        "p56_box_3_1"
+        "nagisa_0350",
+        "nagisa_0360"
       ]
     },
     {
       "scriptMenuId": "0417:925",
-      "parentId": "p56_box_7_0",
+      "parentId": "nagisa_0420",
       "role": "historical-choice",
       "choiceNodes": [
-        "p56_box_8_0",
-        "p56_box_8_1"
+        "nagisa_0430",
+        "nagisa_0440"
       ]
     },
     {
       "scriptMenuId": "6428:1006",
-      "parentId": "p56_box_9_0",
+      "parentId": "nagisa_0450",
       "role": "live-choice",
       "choiceNodes": [
-        "p56_box_10_0",
-        "p56_box_10_1"
+        "nagisa_0460",
+        "nagisa_0470"
       ]
     },
     {
       "scriptMenuId": "6428:1499",
-      "parentId": "p56_box_11_0",
+      "parentId": "nagisa_0480",
       "role": "live-choice",
       "choiceNodes": [
-        "p56_box_12_1",
-        "p56_box_12_0",
-        "p56_box_12_2"
+        "nagisa_0490",
+        "nagisa_0500",
+        "nagisa_0510"
       ]
     },
     {
       "scriptMenuId": "6428:2899",
-      "parentId": "p56_box_2_1",
+      "parentId": "nagisa_0340",
       "role": "live-choice",
       "choiceNodes": [
-        "p56_box_3_2",
-        "p56_box_3_3"
+        "nagisa_0370",
+        "nagisa_0380"
       ]
     },
     {
       "scriptMenuId": "3415:135",
-      "parentId": "p57_box_4_1",
+      "parentId": "nagisa_0610",
       "role": "historical-choice",
       "choiceNodes": [
-        "p57_box_5_1",
-        "p57_box_5_0"
+        "nagisa_0620",
+        "nagisa_0630"
       ]
     },
     {
       "scriptMenuId": "1418:288",
-      "parentId": "p57_box_12_0",
+      "parentId": "nagisa_0720",
       "role": "historical-choice",
       "choiceNodes": [
-        "p57_box_13_1",
-        "p57_box_13_0"
+        "nagisa_0730",
+        "nagisa_0740"
       ]
     },
     {
       "scriptMenuId": "6428:1927",
-      "parentId": "p57_box_2_0",
+      "parentId": "nagisa_0570",
       "role": "live-choice",
       "choiceNodes": [
-        "p57_box_3_0",
-        "p57_box_3_1"
+        "nagisa_0580",
+        "nagisa_0590"
       ]
     },
     {
       "scriptMenuId": "6428:2713",
-      "parentId": "p57_box_6_0",
+      "parentId": "nagisa_0640",
       "role": "live-choice",
       "choiceNodes": [
-        "p57_box_7_0",
-        "p57_box_7_1"
+        "nagisa_0650",
+        "nagisa_0660"
       ]
     },
     {
       "scriptMenuId": "6428:3416",
-      "parentId": "p57_box_14_0",
+      "parentId": "nagisa_0750",
       "role": "live-choice",
       "choiceNodes": [
-        "p57_box_15_0",
-        "p57_box_15_1"
+        "nagisa_0760",
+        "nagisa_0770"
       ]
     },
     {
       "scriptMenuId": "7100:270",
-      "parentId": "p58_box_12_0",
+      "parentId": "nagisa_1450",
       "role": "historical-choice",
       "choiceNodes": [
-        "p58_box_13_0",
-        "p58_box_13_1"
+        "nagisa_1460",
+        "nagisa_1470"
       ]
     },
     {
       "scriptMenuId": "6428:578",
-      "parentId": "p58_box_19_0",
+      "parentId": "nagisa_1550",
       "role": "historical-choice",
       "choiceNodes": [
-        "p58_box_20_1",
-        "p58_box_20_0"
+        "nagisa_1560",
+        "nagisa_1570"
       ]
     },
     {
       "scriptMenuId": "6426:1216",
-      "parentId": "p58_box_14_0",
+      "parentId": "nagisa_1480",
       "role": "historical-choice",
       "choiceNodes": [
-        "p58_box_15_0",
-        "p58_box_15_1"
+        "nagisa_1490",
+        "nagisa_1500"
       ]
     },
     {
       "scriptMenuId": "6426:1929",
-      "parentId": "p58_box_17_0",
+      "parentId": "nagisa_1520",
       "role": "historical-choice",
       "choiceNodes": [
-        "p58_box_18_0",
-        "p58_box_18_1"
+        "nagisa_1530",
+        "nagisa_1540"
       ]
     },
     {
       "scriptMenuId": "0415:2196",
-      "parentId": "p58_box_4_1",
+      "parentId": "nagisa_0870",
       "role": "historical-choice",
       "choiceNodes": [
-        "p58_box_5_0",
-        "p58_box_5_1"
+        "nagisa_0880",
+        "nagisa_0890"
       ]
     },
     {
       "scriptMenuId": "6428:3670",
-      "parentId": "p58_box_2_0",
+      "parentId": "nagisa_0830",
       "role": "live-choice",
       "choiceNodes": [
-        "p58_box_3_0",
-        "p58_box_3_1"
+        "nagisa_0840",
+        "nagisa_0850"
       ]
     },
     {
       "scriptMenuId": "6428:3798",
-      "parentId": "p58_box_6_0",
+      "parentId": "nagisa_0900",
       "role": "live-choice",
       "choiceNodes": [
-        "p58_box_7_0",
-        "p58_box_7_1"
+        "nagisa_0910",
+        "nagisa_0920"
       ]
     },
     {
       "scriptMenuId": "2422:265",
-      "parentId": "p59_box_3_0",
+      "parentId": "gunfight_0050",
       "role": "historical-choice",
       "choiceNodes": [
-        "p59_box_4_0",
-        "p59_box_4_1"
+        "gunfight_0060",
+        "gunfight_0070"
       ]
     },
     {
       "scriptMenuId": "0425:558",
-      "parentId": "p59_box_5_0",
+      "parentId": "gunfight_0080",
       "role": "live-choice",
       "choiceNodes": [
-        "p59_box_6_0",
-        "p59_box_6_1"
+        "gunfight_0090",
+        "gunfight_0100"
       ]
     },
     {
       "scriptMenuId": "0417:925",
-      "parentId": "p59_box_1_0",
+      "parentId": "gunfight_0020",
       "role": "historical-choice",
       "choiceNodes": [
-        "p59_box_2_0",
-        "p59_box_2_1"
+        "gunfight_0030",
+        "gunfight_0040"
       ]
     },
     {
       "scriptMenuId": "0425:984",
-      "parentId": "p59_box_7_0",
+      "parentId": "gunfight_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p59_box_8_0",
-        "p59_box_8_1"
+        "gunfight_0120",
+        "gunfight_0130"
       ]
     },
     {
       "scriptMenuId": "0425:1336",
-      "parentId": "p59_box_13_0",
+      "parentId": "gunfight_0220",
       "role": "historical-choice",
       "choiceNodes": [
-        "p59_box_14_0",
-        "p59_box_14_2",
-        "p59_box_14_1"
+        "gunfight_0230",
+        "gunfight_0240",
+        "gunfight_0250"
       ]
     },
     {
       "scriptMenuId": "0425:1336",
-      "parentId": "p59_box_9_0",
+      "parentId": "gunfight_0140",
       "role": "live-choice",
       "choiceNodes": [
-        "p59_box_10_0",
-        "p59_box_10_2",
-        "p59_box_10_1"
+        "gunfight_0150",
+        "gunfight_0160",
+        "gunfight_0170"
       ]
     },
     {
       "scriptMenuId": "0425:1554",
-      "parentId": "p59_box_11_0",
+      "parentId": "gunfight_0180",
       "role": "live-choice",
       "choiceNodes": [
-        "p59_box_12_1",
-        "p59_box_12_0",
-        "p59_box_12_2"
+        "gunfight_0190",
+        "gunfight_0200",
+        "gunfight_0210"
       ]
     },
     {
       "scriptMenuId": "0426:271",
-      "parentId": "p60_box_1_0",
+      "parentId": "gunfight_0300",
       "role": "live-choice",
       "choiceNodes": [
-        "p60_box_2_0",
-        "p60_box_2_1"
+        "gunfight_0310",
+        "gunfight_0320"
       ]
     },
     {
       "scriptMenuId": "0425:558",
-      "parentId": "p60_box_5_0",
+      "parentId": "gunfight_0360",
       "role": "historical-choice",
       "choiceNodes": [
-        "p60_box_6_1",
-        "p60_box_6_0"
+        "gunfight_0370",
+        "gunfight_0390"
       ]
     },
     {
       "scriptMenuId": "0423:1344",
-      "parentId": "p60_box_3_0",
+      "parentId": "gunfight_0330",
       "role": "historical-choice",
       "choiceNodes": [
-        "p60_box_4_1",
-        "p60_box_4_0"
+        "gunfight_0340",
+        "gunfight_0350"
       ]
     },
     {
       "scriptMenuId": "7100:270",
-      "parentId": "p61_box_7_0",
+      "parentId": "gunfight_0600",
       "role": "historical-choice",
       "choiceNodes": [
-        "p61_box_8_0",
-        "p61_box_8_1"
+        "gunfight_0610",
+        "gunfight_0620"
       ]
     },
     {
       "scriptMenuId": "1418:288",
-      "parentId": "p61_box_1_0",
+      "parentId": "gunfight_0510",
       "role": "historical-choice",
       "choiceNodes": [
-        "p61_box_2_1",
-        "p61_box_2_0"
+        "gunfight_0520",
+        "gunfight_0530"
       ]
     },
     {
       "scriptMenuId": "0428:604",
-      "parentId": "p61_box_3_0",
+      "parentId": "gunfight_0540",
       "role": "live-choice",
       "choiceNodes": [
-        "p61_box_4_0",
-        "p61_box_4_1"
+        "gunfight_0550",
+        "gunfight_0560"
       ]
     },
     {
       "scriptMenuId": "0428:867",
-      "parentId": "p61_box_13_0",
+      "parentId": "gunfight_0670",
       "role": "historical-choice",
       "choiceNodes": [
-        "p61_box_14_0",
-        "p61_box_14_1"
+        "gunfight_0680",
+        "gunfight_0690"
       ]
     },
     {
       "scriptMenuId": "0428:867",
-      "parentId": "p61_box_5_0",
+      "parentId": "gunfight_0570",
       "role": "live-choice",
       "choiceNodes": [
-        "p61_box_6_0",
-        "p61_box_6_1"
+        "gunfight_0580",
+        "gunfight_0590"
       ]
     },
     {
       "scriptMenuId": "0428:1261",
-      "parentId": "p61_box_15_0",
+      "parentId": "gunfight_0700",
       "role": "historical-choice",
       "choiceNodes": [
-        "p61_box_16_0",
-        "p61_box_16_1"
+        "gunfight_0720",
+        "gunfight_0730"
       ]
     },
     {
       "scriptMenuId": "0428:1261",
-      "parentId": "p61_box_15_1",
+      "parentId": "gunfight_0710",
       "role": "historical-choice",
       "choiceNodes": [
-        "p61_box_16_2",
-        "p61_box_16_3"
+        "gunfight_0740",
+        "gunfight_0750"
       ]
     },
     {
       "scriptMenuId": "0428:1261",
-      "parentId": "p61_box_9_0",
+      "parentId": "gunfight_0630",
       "role": "live-choice",
       "choiceNodes": [
-        "p61_box_10_0",
-        "p61_box_10_1"
+        "gunfight_0640",
+        "gunfight_0650"
       ]
     },
     {
       "scriptMenuId": "6800:3443",
-      "parentId": "p62_box_4_0",
+      "parentId": "after_story_0040",
       "role": "live-choice",
       "choiceNodes": [
-        "p62_box_5_0",
-        "p62_box_5_1"
+        "after_story_0050",
+        "after_story_0060"
       ]
     },
     {
       "scriptMenuId": "6800:4303",
-      "parentId": "p62_box_8_0",
+      "parentId": "after_story_0080",
       "role": "live-choice",
       "choiceNodes": [
-        "p62_box_9_1",
-        "p62_box_9_0"
+        "after_story_0090",
+        "after_story_0100"
       ]
     },
     {
       "scriptMenuId": "6800:4392",
-      "parentId": "p62_box_10_0",
+      "parentId": "after_story_0110",
       "role": "live-choice",
       "choiceNodes": [
-        "p62_box_11_0",
-        "p62_box_11_1"
+        "after_story_0120",
+        "after_story_0130"
       ]
     },
     {
       "scriptMenuId": "6800:5482",
-      "parentId": "p62_box_14_0",
+      "parentId": "after_story_0150",
       "role": "live-choice",
       "choiceNodes": [
-        "p62_box_15_0",
-        "p62_box_15_1"
+        "after_story_0160",
+        "after_story_0170"
       ]
     },
     {
       "scriptMenuId": "6800:6020",
-      "parentId": "p62_box_16_0",
+      "parentId": "after_story_0180",
       "role": "live-choice",
       "choiceNodes": [
-        "p62_box_17_0",
-        "p62_box_17_1"
+        "after_story_0190",
+        "after_story_0200"
       ]
     },
     {
       "scriptMenuId": "6800:6560",
-      "parentId": "p63_box_1_0",
+      "parentId": "after_story_0220",
       "role": "live-choice",
       "choiceNodes": [
-        "p63_box_2_0",
-        "p63_box_2_1"
+        "after_story_0230",
+        "after_story_0240"
       ]
     },
     {
       "scriptMenuId": "6800:6897",
-      "parentId": "p63_box_5_0",
+      "parentId": "after_story_0260",
       "role": "live-choice",
       "choiceNodes": [
-        "p63_box_6_0",
-        "p63_box_6_1",
-        "p63_box_6_2"
+        "after_story_0270",
+        "after_story_0280",
+        "after_story_0290"
       ]
     },
     {
       "scriptMenuId": "6800:6911",
-      "parentId": "p63_box_9_1",
+      "parentId": "after_story_0300",
       "role": "live-choice",
       "choiceNodes": [
-        "p63_box_10_0",
-        "p63_box_10_1",
-        "p63_box_10_2"
+        "after_story_0310",
+        "after_story_0320",
+        "after_story_0330"
       ]
     },
     {
       "scriptMenuId": "6800:7011",
-      "parentId": "p63_box_11_1",
+      "parentId": "after_story_0340",
       "role": "live-choice",
       "choiceNodes": [
-        "p63_box_12_0",
-        "p63_box_12_1",
-        "p63_box_12_2"
+        "after_story_0350",
+        "after_story_0360",
+        "after_story_0370"
       ]
     },
     {
       "scriptMenuId": "6800:7835",
-      "parentId": "p63_box_14_0",
+      "parentId": "after_story_0390",
       "role": "live-choice",
       "choiceNodes": [
-        "p63_box_15_0",
-        "p63_box_15_1"
+        "after_story_0400",
+        "after_story_0410"
       ]
     },
     {
       "scriptMenuId": "7100:270",
-      "parentId": "p64_box_13_0",
+      "parentId": "after_story_0640",
       "role": "historical-choice",
       "choiceNodes": [
-        "p64_box_14_0",
-        "p64_box_14_1"
+        "after_story_0650",
+        "after_story_0660"
       ]
     },
     {
       "scriptMenuId": "6502:725",
-      "parentId": "p64_box_8_2",
+      "parentId": "after_story_0550",
       "role": "historical-choice",
       "choiceNodes": [
-        "p64_box_9_1",
-        "p64_box_9_2"
+        "after_story_0570",
+        "after_story_0580"
       ]
     },
     {
       "scriptMenuId": "7200:838",
-      "parentId": "p64_box_5_0",
+      "parentId": "after_story_0490",
       "role": "live-choice",
       "choiceNodes": [
-        "p64_box_6_0",
-        "p64_box_6_1"
+        "after_story_0500",
+        "after_story_0510"
       ]
     },
     {
       "scriptMenuId": "7000:1070",
-      "parentId": "p64_box_10_1",
+      "parentId": "after_story_0600",
       "role": "live-choice",
       "choiceNodes": [
-        "p64_box_11_0",
-        "p64_box_11_1"
+        "after_story_0610",
+        "after_story_0620"
       ]
     },
     {
       "scriptMenuId": "7200:1074",
-      "parentId": "p64_box_7_0",
+      "parentId": "after_story_0520",
       "role": "live-choice",
       "choiceNodes": [
-        "p64_box_8_1",
-        "p64_box_8_0"
+        "after_story_0530",
+        "after_story_0540"
       ]
     },
     {
       "scriptMenuId": "7100:1658",
-      "parentId": "p64_box_15_0",
+      "parentId": "after_story_0670",
       "role": "live-choice",
       "choiceNodes": [
-        "p64_box_16_0",
-        "p64_box_16_1"
+        "after_story_0680",
+        "after_story_0690"
       ]
     },
     {
       "scriptMenuId": "7100:1706",
-      "parentId": "p64_box_17_0",
+      "parentId": "after_story_0700",
       "role": "live-choice",
       "choiceNodes": [
-        "p64_box_18_1",
-        "p64_box_18_0"
+        "after_story_0710",
+        "after_story_0720"
       ]
     },
     {
       "scriptMenuId": "7100:2387",
-      "parentId": "p64_box_19_0",
+      "parentId": "after_story_0730",
       "role": "live-choice",
       "choiceNodes": [
-        "p64_box_20_1",
-        "p64_box_20_0"
+        "after_story_0740",
+        "after_story_0750"
       ]
     },
     {
       "scriptMenuId": "7100:2729",
-      "parentId": "p64_box_21_0",
+      "parentId": "after_story_0760",
       "role": "live-choice",
       "choiceNodes": [
-        "p64_box_22_0",
-        "p64_box_22_1"
+        "after_story_0770",
+        "after_story_0780"
       ]
     },
     {
       "scriptMenuId": "6800:10357",
-      "parentId": "p64_box_1_0",
+      "parentId": "after_story_0430",
       "role": "live-choice",
       "choiceNodes": [
-        "p64_box_2_1",
-        "p64_box_2_0"
+        "after_story_0440",
+        "after_story_0450"
       ]
     },
     {
       "scriptMenuId": "7100:2387",
-      "parentId": "p65_box_10_0",
+      "parentId": "after_story_0940",
       "role": "historical-choice",
       "choiceNodes": [
-        "p65_box_11_1",
-        "p65_box_11_0"
+        "after_story_0950",
+        "after_story_0960"
       ]
     },
     {
       "scriptMenuId": "6800:3443",
-      "parentId": "p65_box_15_0",
+      "parentId": "after_story_1020",
       "role": "historical-choice",
       "choiceNodes": [
-        "p65_box_16_1",
-        "p65_box_16_0"
+        "after_story_1030",
+        "after_story_1040"
       ]
     },
     {
       "scriptMenuId": "6800:4392",
-      "parentId": "p65_box_17_0",
+      "parentId": "after_story_1050",
       "role": "historical-choice",
       "choiceNodes": [
-        "p65_box_18_0",
-        "p65_box_18_1"
+        "after_story_1060",
+        "after_story_1070"
       ]
     },
     {
       "scriptMenuId": "6800:6560",
-      "parentId": "p65_box_19_0",
+      "parentId": "after_story_1080",
       "role": "historical-choice",
       "choiceNodes": [
-        "p65_box_20_1",
-        "p65_box_20_0"
+        "after_story_1090",
+        "after_story_1100"
       ]
     },
     {
       "scriptMenuId": "6800:11028",
-      "parentId": "p65_box_0_0",
+      "parentId": "after_story_0790",
       "role": "live-choice",
       "choiceNodes": [
-        "p65_box_1_1",
-        "p65_box_1_0"
+        "after_story_0800",
+        "after_story_0810"
       ]
     },
     {
       "scriptMenuId": "6800:11780",
-      "parentId": "p65_box_2_0",
+      "parentId": "after_story_0820",
       "role": "live-choice",
       "choiceNodes": [
-        "p65_box_3_0",
-        "p65_box_3_1"
+        "after_story_0830",
+        "after_story_0840"
       ]
     },
     {
       "scriptMenuId": "6800:12615",
-      "parentId": "p65_box_4_0",
+      "parentId": "after_story_0850",
       "role": "live-choice",
       "choiceNodes": [
-        "p65_box_5_0",
-        "p65_box_5_1"
+        "after_story_0860",
+        "after_story_0870"
       ]
     },
     {
       "scriptMenuId": "6800:12666",
-      "parentId": "p65_box_6_0",
+      "parentId": "after_story_0880",
       "role": "live-choice",
       "choiceNodes": [
-        "p65_box_7_0",
-        "p65_box_7_1"
+        "after_story_0890",
+        "after_story_0900"
       ]
     },
     {
       "scriptMenuId": "6800:12704",
-      "parentId": "p65_box_8_0",
+      "parentId": "after_story_0910",
       "role": "live-choice",
       "choiceNodes": [
-        "p65_box_9_0",
-        "p65_box_9_1"
+        "after_story_0920",
+        "after_story_0930"
       ]
     },
     {
       "scriptMenuId": "6800:13430",
-      "parentId": "p65_box_13_0",
+      "parentId": "after_story_0980",
       "role": "live-choice",
       "choiceNodes": [
-        "p65_box_14_0",
-        "p65_box_14_1",
-        "p65_box_14_2"
+        "after_story_0990",
+        "after_story_1000",
+        "after_story_1010"
       ]
     },
     {
       "scriptMenuId": "6800:13847",
-      "parentId": "p65_box_21_0",
+      "parentId": "after_story_1110",
       "role": "live-choice",
       "choiceNodes": [
-        "p65_box_22_0",
-        "p65_box_22_1"
+        "after_story_1120",
+        "after_story_1130"
       ]
     },
     {
       "scriptMenuId": "6800:11780",
-      "parentId": "p66_box_0_0",
+      "parentId": "after_story_1140",
       "role": "historical-choice",
       "choiceNodes": [
-        "p66_box_1_0",
-        "p66_box_1_1"
+        "after_story_1150",
+        "after_story_1160"
       ]
     },
     {
       "scriptMenuId": "6800:16396",
-      "parentId": "p66_box_2_1",
+      "parentId": "after_story_1190",
       "role": "live-choice",
       "choiceNodes": [
-        "p66_box_3_1",
-        "p66_box_3_0"
+        "after_story_1200",
+        "after_story_1210"
       ]
     },
     {
       "scriptMenuId": "6800:16757",
-      "parentId": "p66_box_4_0",
+      "parentId": "after_story_1220",
       "role": "live-choice",
       "choiceNodes": [
-        "p66_box_5_0",
-        "p66_box_5_1"
+        "after_story_1230",
+        "after_story_1240"
       ]
     },
     {
       "scriptMenuId": "6800:20209",
-      "parentId": "p66_box_7_0",
+      "parentId": "after_story_1580",
       "role": "live-choice",
       "choiceNodes": [
-        "p66_box_8_0",
-        "p66_box_8_1"
+        "after_story_1590",
+        "after_story_1600"
       ]
     },
     {
       "scriptMenuId": "6803:48",
-      "parentId": "p67_box_5_0",
+      "parentId": "after_story_1680",
       "role": "live-choice",
       "choiceNodes": [
-        "p67_box_6_0",
-        "p67_box_6_1"
+        "after_story_1690",
+        "after_story_1700"
       ]
     },
     {
       "scriptMenuId": "6802:4468",
-      "parentId": "p67_box_14_0",
+      "parentId": "after_story_1800",
       "role": "live-choice",
       "choiceNodes": [
-        "p67_box_15_0",
-        "p67_box_15_1"
+        "after_story_1810",
+        "after_story_1820"
       ]
     },
     {
       "scriptMenuId": "6422:124",
-      "parentId": "p68_box_0_0",
+      "parentId": "after_story_1260",
       "role": "historical-choice",
       "choiceNodes": [
-        "p68_box_1_0",
-        "p68_box_1_1"
+        "after_story_1270",
+        "after_story_1280"
       ]
     },
     {
       "scriptMenuId": "6422:1280",
-      "parentId": "p68_box_5_0",
+      "parentId": "after_story_1330",
       "role": "historical-choice",
       "choiceNodes": [
-        "p68_box_6_0",
-        "p68_box_6_1"
+        "after_story_1340",
+        "after_story_1350"
       ]
     },
     {
       "scriptMenuId": "0423:1344",
-      "parentId": "p68_box_8_0",
+      "parentId": "after_story_1370",
       "role": "historical-choice",
       "choiceNodes": [
-        "p68_box_9_0",
-        "p68_box_9_1"
+        "after_story_1380",
+        "after_story_1390"
       ]
     },
     {
       "scriptMenuId": "6426:1929",
-      "parentId": "p68_box_10_0",
+      "parentId": "after_story_1400",
       "role": "historical-choice",
       "choiceNodes": [
-        "p68_box_11_0",
-        "p68_box_11_1"
+        "after_story_1410",
+        "after_story_1420"
       ]
     },
     {
       "scriptMenuId": "6426:1929",
-      "parentId": "p68_box_13_0",
+      "parentId": "after_story_1440",
       "role": "historical-choice",
       "choiceNodes": [
-        "p68_box_14_0",
-        "p68_box_14_1"
+        "after_story_1450",
+        "after_story_1460"
       ]
     },
     {
       "scriptMenuId": "7100:2729",
-      "parentId": "p68_box_18_0",
+      "parentId": "after_story_1510",
       "role": "historical-choice",
       "choiceNodes": [
-        "p68_box_19_0",
-        "p68_box_19_1"
+        "after_story_1520",
+        "after_story_1530"
       ]
     },
     {
       "scriptMenuId": "0424:249",
-      "parentId": "p25_box_14_1_public_21",
+      "parentId": "apr24_0310",
       "role": "live-choice",
       "choiceNodes": [
-        "p25_box_15_0_public_21",
-        "p25_box_15_1_public_21",
-        "p25_box_15_2_public_21"
+        "apr24_0320",
+        "apr24_0330",
+        "apr24_0340"
       ]
     },
     {
       "scriptMenuId": "1005:125",
-      "parentId": "p49_box_11_0_kappei_37",
+      "parentId": "kappei_0120",
       "role": "live-choice",
       "choiceNodes": [
-        "p49_box_12_0_kappei_37",
-        "p49_box_13_0_kappei_37",
-        "p49_box_14_0_kappei_37",
-        "p49_box_15_0_kappei_37"
+        "kappei_0130",
+        "kappei_0140",
+        "kappei_0150",
+        "kappei_0160"
       ]
     },
     {
       "scriptMenuId": "1004:275",
-      "parentId": "p49_box_9_1_kappei_37",
+      "parentId": "kappei_0090",
       "role": "historical-choice",
       "choiceNodes": [
-        "p49_box_10_0_kappei_37",
-        "p49_box_10_1_kappei_37"
+        "kappei_0100",
+        "kappei_0110"
       ]
     }
   ],
   "nodes": {
-    "p12_box_7_0": {
-      "scriptNoteId": "node.p12_box_7_0.scriptNote"
+    "apr20_0120": {
+      "scriptNoteId": "node.apr20_0120.scriptNote"
     },
-    "p18_box_14_0": {
-      "scriptNoteId": "node.p18_box_14_0.scriptNote"
+    "apr23_0240": {
+      "scriptNoteId": "node.apr23_0240.scriptNote"
     },
-    "p19_box_2_0": {
-      "scriptNoteId": "node.p19_box_2_0.scriptNote"
+    "apr23_0500": {
+      "scriptNoteId": "node.apr23_0500.scriptNote"
     },
-    "p19_box_7_0": {
-      "scriptNoteId": "node.p19_box_7_0.scriptNote"
+    "apr23_0570": {
+      "scriptNoteId": "node.apr23_0570.scriptNote"
     },
-    "p25_box_10_0": {
-      "scriptNoteId": "node.p25_box_10_0.scriptNote"
+    "apr24_0250": {
+      "scriptNoteId": "node.apr24_0250.scriptNote"
     },
-    "p25_box_10_1": {
-      "scriptNoteId": "node.p25_box_10_1.scriptNote"
+    "apr24_0260": {
+      "scriptNoteId": "node.apr24_0260.scriptNote"
     },
-    "p29_box_14_0": {
-      "scriptNoteId": "node.p29_box_14_0.scriptNote"
+    "tomoyo_0850": {
+      "scriptNoteId": "node.tomoyo_0850.scriptNote"
     },
-    "p29_box_14_1": {
-      "scriptNoteId": "node.p29_box_14_1.scriptNote"
+    "tomoyo_0860": {
+      "scriptNoteId": "node.tomoyo_0860.scriptNote"
     },
-    "p39_box_6_2": {
-      "scriptNoteId": "node.p39_box_6_2.scriptNote"
+    "sunohara_0180": {
+      "scriptNoteId": "node.sunohara_0180.scriptNote"
     },
-    "p42_box_2_1": {
-      "scriptNoteId": "node.p42_box_2_1.scriptNote"
+    "kotomi_0630": {
+      "scriptNoteId": "node.kotomi_0630.scriptNote"
     },
-    "p42_box_3_0": {
-      "scriptNoteId": "node.p42_box_3_0.scriptNote"
+    "kotomi_0650": {
+      "scriptNoteId": "node.kotomi_0650.scriptNote"
     },
-    "p43_box_10_0": {
+    "fuuko_0090": {
       "menuRefs": [
         "1006:52"
       ],
-      "scriptNoteId": "node.p43_box_10_0.scriptNote"
+      "scriptNoteId": "node.fuuko_0090.scriptNote"
     },
-    "p43_box_6_0": {
+    "fuuko_0100": {
       "menuRefs": [
         "1006:52"
       ],
-      "scriptNoteId": "node.p43_box_6_0.scriptNote"
+      "scriptNoteId": "node.fuuko_0100.scriptNote"
     },
-    "p43_box_6_1": {
+    "fuuko_0120": {
       "menuRefs": [
         "1006:52"
       ],
-      "scriptNoteId": "node.p43_box_6_1.scriptNote"
+      "scriptNoteId": "node.fuuko_0120.scriptNote"
     },
-    "p43_box_8_1": {
-      "menuRefs": [
-        "1006:52"
-      ],
-      "scriptNoteId": "node.p43_box_8_1.scriptNote"
+    "fuuko_1600": {
+      "scriptNoteId": "node.fuuko_1600.scriptNote"
     },
-    "p46_box_10_0": {
-      "scriptNoteId": "node.p46_box_10_0.scriptNote"
+    "fuuko_1690": {
+      "scriptNoteId": "node.fuuko_1690.scriptNote"
     },
-    "p46_box_16_0": {
-      "scriptNoteId": "node.p46_box_16_0.scriptNote"
-    },
-    "p46_box_16_3": {
-      "scriptNoteId": "node.p46_box_16_3.scriptNote"
+    "fuuko_1710": {
+      "scriptNoteId": "node.fuuko_1710.scriptNote"
     }
   }
 }

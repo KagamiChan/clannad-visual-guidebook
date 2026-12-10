@@ -762,7 +762,7 @@ private def siblingVariantReportTest : IO Unit := do
 private def realSiblingPolarityTest (sections : Array Guide.Section)
     (table : Guide.Menus) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections table)
-  for (id,taken) in [("p40_box_12_3",true),("p40_box_12_2",false)] do
+  for (id,taken) in [("kotomi_0210",true),("kotomi_0200",false)] do
     let ch := c.chapters[c.sectionsByNode[id]!]!
     let some (_,actual,_,_) := siblingDebug program c ch c.nodes[id]!
       | throw (IO.userError s!"{id}: missing sibling fixture")

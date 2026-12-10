@@ -27,16 +27,16 @@ assert.throws(
   'unsupported input',
 )
 
-const existing = ['p23_box_10_0', '光玉 5', '光玉 13', 'Master', 'FakeGF']
+const existing = ['apr26_0010', '光玉 5', '光玉 13', 'Master', 'FakeGF']
 assert.equal(countOrbs(existing), 2, 'orb keys represent the current count')
 assert.deepEqual(
   applySaveImport(existing, { inspectOnly: false, orbs: 2, events: ['64HIT'] }),
-  ['p23_box_10_0', 'Master', 'FakeGF', '光玉 1', '光玉 2', '64HIT'],
+  ['apr26_0010', 'Master', 'FakeGF', '光玉 1', '光玉 2', '64HIT'],
   'a confirmed count is normalized to the same total and events are added',
 )
 assert.deepEqual(
   applySaveImport(existing, { inspectOnly: false, orbs: 3, events: [] }),
-  ['p23_box_10_0', 'Master', 'FakeGF', '光玉 1', '光玉 2', '光玉 3'],
+  ['apr26_0010', 'Master', 'FakeGF', '光玉 1', '光玉 2', '光玉 3'],
   'a confirmed count replaces the current total',
 )
 const fullOrbs = Array.from({ length: 13 }, (_, index) => '光玉 ' + (index + 1))
@@ -52,7 +52,7 @@ assert.deepEqual(
 )
 assert.deepEqual(
   setOrbCount(existing, 13),
-  ['p23_box_10_0', 'Master', 'FakeGF', ...fullOrbs],
+  ['apr26_0010', 'Master', 'FakeGF', ...fullOrbs],
   'manual adjustment keeps visited and event keys',
 )
 assert.equal(isSaveFileName('global.sav'), true)
@@ -110,7 +110,7 @@ assert.deepEqual(
   'inspection-only saves leave progress untouched',
 )
 
-const rewardNodes = ['tomoyo/27', 'fuuko/43'].flatMap((section) => {
+const rewardNodes = ['tomoyo', 'fuuko'].flatMap((section) => {
   const data: NeutralSection = JSON.parse(fs.readFileSync(`data/sections/${section}.json`, 'utf8'))
   return data.nodes
 })

@@ -11,7 +11,7 @@ Koumura clear test. Extract both entries again from their checked histories. -/
 def inventoryProfileTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
   let catalog ← IO.ofExcept (catalog p sections table)
-  let ch := (sections.find? (·.sectionId == "tomoyo/27")).get!
+  let ch := (sections.find? (·.sectionId == "tomoyo")).get!
   let idx := tags p #[ch] catalog
   let seed ← seedCorpus p idx
   let some clear := seed.titles.find? (fun path => path.state.regs.read ⟨.g,15⟩ == 1)
@@ -26,8 +26,8 @@ def inventoryProfileTest (sections : Array Guide.Section) (table : Guide.Menus) 
     sample ← IO.ofExcept (sample.add p idx start)
   let entries := (inputRuns p idx sample.traces).runs.filter (·.tape.isEmpty)
   unless entries.size == 2 do throw (IO.userError "profile extraction lost a reachable title inventory")
-  let src := "p30_box_19_0"
-  let dests := #["p30_box_20_1","p30_box_20_0"]
+  let src := "tomoyo_0800"
+  let dests := #["tomoyo_0820","tomoyo_0810"]
   for run in (inputRuns p idx seed.traces).runs do
     if !run.tape.contains lunch then continue
     let tape := run.tape.insert lunch #[.choose 1]
@@ -100,7 +100,7 @@ private def slicedHistoryTest : IO Unit := do
 scoped exits in the ordinary chapter graph, then exchange the successors. -/
 private def fukoMasterExitsTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let c ← IO.ofExcept (catalog program sections table)
-  let ch := c.chapters["public/21"]!
+  let ch := c.chapters["public/apr-24"]!
   let idx := tags program #[ch] c
   let graph := idx.graph program
   let some start := ({} : Path).step program (.enter 0) | throw (IO.userError "missing title entry")
@@ -112,8 +112,8 @@ private def fukoMasterExitsTest (sections : Array Guide.Section) (table : Guide.
     let tape ← IO.ofExcept (routeTape program (choices.map fun (sc,line) => (sc,line,[.choose 1])))
     let (stop,_,_) := scanInputs program graph idx {start := {path := start},tape} {} false
     db ← IO.ofExcept (db.add program idx stop.path)
-  let arms := [("fuko_master_apr24_nagisa","p21_box_14_0","p21_box_11_0"),
-    ("fuko_master_apr24_common","p21_box_11_0","p21_box_14_0")]
+  let arms := [("apr24_0740","apr24_0750","apr24_0820"),
+    ("apr24_0810","apr24_0820","apr24_0750")]
   for (arm,dst,wrong) in arms do
     let some e := ch.edges.find? (fun edge => edge.fromId == arm && edge.to == dst)
       | throw (IO.userError s!"missing Fuko Master exit {arm} → {dst}")

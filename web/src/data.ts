@@ -93,11 +93,11 @@ export type ManualData = {
   credits: { id: string; text: string } | null
 }
 
-const sectionLoaders = import.meta.glob<NeutralSection>('../../data/sections/*/*.json', {
+const sectionLoaders = import.meta.glob<NeutralSection>('../../data/sections/**/*.json', {
   import: 'default',
 })
 const sectionLocaleLoaders = import.meta.glob<LocaleChunk>(
-  '../../data/locales/*/sections/*/*.json',
+  '../../data/locales/*/sections/**/*.json',
   { import: 'default' },
 )
 const menuLoaders = import.meta.glob<MenuTable>('../../data/menus.json', {

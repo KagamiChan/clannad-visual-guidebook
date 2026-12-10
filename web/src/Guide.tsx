@@ -48,7 +48,7 @@ import {
   parseSaveBuffer,
   setOrbCount,
 } from './save'
-import { metNodeIds } from './progress'
+import { metNodeIds, visitedCount } from './progress'
 import { progressAtom, ZOOM_MAX, ZOOM_MIN, zoomAtom } from './state'
 
 type NodeIndex = Record<string, { sectionId: string; text: string }>
@@ -728,7 +728,7 @@ export function Guide({
           {progress ? (
             <ProgressPanel
               lang={lang}
-              visitedCount={value.filter((k) => k.startsWith('p')).length}
+              visitedCount={visitedCount(value, nodeIndex)}
               orbCount={orbCount}
               onOrbCountChange={(next) => replace((old) => setOrbCount(old, next))}
               marks={marks}

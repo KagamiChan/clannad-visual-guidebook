@@ -22,6 +22,7 @@ export type CommentSelectSegment =
       ref: { kind: 'node'; sectionId: string; nodeId: string } | { kind: 'route'; routeId: string }
     }
 export type GraphNode = {
+  visibility?: 'visible' | 'hidden'
   id: string
   kind: string
   text: string

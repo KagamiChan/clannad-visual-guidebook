@@ -1210,7 +1210,33 @@ function routeComponent(
  * Public entry point
  * ------------------------------------------------------------------ */
 
-export function computeLayout(section: Section, options: LayoutOptions = {}): LayoutResult {
+export function contractHiddenNodes(section: Section): Section {
+  const hidden = new Set(section.nodes.filter((node) => node.visibility === 'hidden').map((node) => node.id))
+  if (!hidden.size) return section
+  const successors = new Map<string, string[]>()
+  for (const edge of section.edges.filter(isDrawnEdge)) {
+    const children = successors.get(edge.from) ?? []
+    children.push(edge.to)
+    successors.set(edge.from, children)
+  }
+  const nodes = section.nodes.filter((node) => !hidden.has(node.id))
+  const edges: Section['edges'] = []
+  for (const { id: from } of nodes) {
+    const pending = [...(successors.get(from) ?? [])]
+    const seen = new Set([from])
+    for (let i = 0; i < pending.length; i++) {
+      const to = pending[i]
+      if (seen.has(to)) continue
+      seen.add(to)
+      if (hidden.has(to)) pending.push(...(successors.get(to) ?? []))
+      else edges.push({ id: from + '--' + to, from, to, source: 'direct' })
+    }
+  }
+  return { ...section, nodes, edges }
+}
+
+export function computeLayout(input: Section, options: LayoutOptions = {}): LayoutResult {
+  const section = contractHiddenNodes(input)
   const cardWidth = options.cardWidth ?? CARD_W
   const componentGap = options.componentGap ?? COMPONENT_GAP
   const contentOf = options.contentOf ?? defaultCardContent
