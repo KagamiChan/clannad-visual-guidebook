@@ -1,0 +1,45 @@
+# Repository Architecture
+
+Overview of the active components in `clannad-visual-guidebook`. For coding conventions and editorial/proof policies, see [../AGENTS.md](../AGENTS.md).
+
+## Top-Level Layout
+
+| Path | Role |
+| --- | --- |
+| `web/` | Interactive React/Vite/Cloudflare Workers web application (ZH / EN / JA) and browser save importer. |
+| `data/` | Canonical guidebook graph data (`sections/`, `menus/`, locale strings, `manifest.json`) and read-only provenance records (`data/provenance/`). |
+| `formal/` | Lean 4.16.0 compiler, game VM semantics, kernel proofs, and guidebook verifier. |
+| `scripts/` | Data validation, Steam wording alignment, browser/HTTP/chart/save checks. |
+| `tools/` | Offline Python exploration scripts (`quotient_explorer.py`, `symbolic_reachability.py`). |
+| `guidebook/` | Read-only archive of the original 2008 static HTML guidebook. |
+| `docs/` | Durable reference documentation (`architecture.md`, `save-reading.md`, `steam-script-audit.md`) and read-only historical archive (`docs/archive/`). |
+
+## Web & Data Layer
+
+- `data/` is the single runtime source of truth consumed by `web/` (provenance files under `data/provenance/` are documentation-only and never imported at runtime).
+- `web/` includes an in-browser Siglus `.sav` parser (`docs/save-reading.md`) that updates verified orb counts and event marks locally without uploading files.
+- Legacy 2008 page numbers are retained only as historical display/provenance metadata—not as a design constraint to extend.
+
+## Formal Verification Layers (`formal/`)
+
+The Lean 4 codebase is organized into four layers:
+
+### 1. Script Compiler (`formal/Compiler/`, `formal/Compile.lean`)
+Compiles extracted Siglus script sources (`SceneZH.pck` from Steam build `6751983`) into `formal/Clannad/Generated/Program.lean`. Running `lake exe compile-source <extracted-dir> --check` verifies byte-for-byte reproducibility across all 212 scenes.
+
+### 2. Core Game VM & Kernel Theorems (`formal/Clannad/`)
+Independent of guidebook presentation layout:
+- `Syntax.lean`, `Semantics.lean`: VM registers (`F`/`G`/`A`/`address`), instructions, `transition`, `titleUpdate`, and `Reachable`.
+- `ReadFlow.lean`, `ArmExclusion.lean`, `ChoiceEffect.lean`: Interprocedural register-exposure analysis, arm exclusion, and counterfactual fork soundness.
+- `EndingFlow.lean`, `EndingInvariant.lean`, `EndingCard.lean`, `Presentation.lean`, `Endings.lean`, `AfterStory.lean`: Ending classification, presentation coverage, and After Story safety/unlock theorems.
+- `Generated/Program.lean`, `Generated/Reachability/`: Compiled 212-scene program and static reachability shards (target for replacement by seed-free compositional proofs).
+
+### 3. Guidebook Verification Engine (`formal/Clannad/Verify/`, `Report.lean`)
+Checks guidebook declarations in `data/` against the Lean VM:
+- `Guide.lean`, `GuideLoader.lean`, `CardReplay.lean`, `SavedChoice.lean`, `GuideHistory.lean`, `Persistent.lean`, `Hidden.lean`: Guide catalog, card/history/persistent/hidden-menu checkers.
+- `Verify/{Corpus,Explore,Worklist,Graph,History,Jumps,Menus,Persistent,SeedSearch,Diagnose,Task}.lean`: Corpus indexing, witness search, domain finding generation, and `clannad-verify diagnose`.
+- `Axioms.lean`: Audits all exported theorems against the strict three-axiom allowlist (`propext`, `Classical.choice`, `Quot.sound`).
+- `TestEngine.lean`, `VerifyMain.lean`, `Checks/`: Unit and negative-regression test suites.
+
+### 4. Offline Symbolic Reachability (`formal/ExportModel.lean`, `tools/`, `formal/results/steam-6751983/`)
+Exports the default-name Lean program for external BDD fixpoint analysis (`tools/symbolic_reachability.py`) and explicit SQLite exploration (`tools/quotient_explorer.py`). Results and standalone query tooling live in [../formal/results/steam-6751983/README.md](../formal/results/steam-6751983/README.md). External reachability artifacts are advisory/analytical and do not enter Lean's trusted computing base.

@@ -1,4 +1,6 @@
-# CLANNAD guidebook proofreading report
+# CLANNAD guidebook proofreading report (Historical Archive)
+
+> **Historical archive**: Read-only record of the 2008 manuscript proofreading pass (baseline `41fddaf`). Commands and paths mentioned below (such as `yarn dev`, `scripts/audit/prepare-bundles.mjs`, and `generated/validation-report.json`) belong to that historical snapshot and are not active repository workflows. For current Steam script evidence, see [../steam-script-audit.md](../steam-script-audit.md).
 
 The audit covered the original directory, the legend and prologue, and every subsequent story page (P00–P68). The comparison baseline was commit `41fddaf`. Table A records changes to the conversion or interface. Table B retains the evidence for every manuscript conflict identified during the audit, including guidebook-specific icon conventions that independent game walkthroughs cannot settle.
 
