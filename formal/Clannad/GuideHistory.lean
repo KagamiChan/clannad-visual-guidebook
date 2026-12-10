@@ -98,15 +98,20 @@ def conditionMenuRefs (p : Program) (c : Catalog) (ref : Guide.Ref) : Array Guid
 
 private def readChoiceHistory (p : Program) (names : NameMode) (moves : List Action)
     (opts : Array Observation) (excluded : Array (Array Observation)) (skipped : Bool)
-    (menu : Cursor) : Option (State × TrackedHistory × ForkHistory) := do
-  let (s,h) ← TrackedHistory.run p {names} (TrackedHistory.project opts excluded {}) moves
-  if skipped then return (s,h,{})
+    (g : Observation) (a : Action) (target : State) (menu : Cursor) : Option (GuardHistory × ForkHistory) := do
+  let (s,[before]) ← GuardHistory.run p g {names} [GuardHistory.project opts excluded {} none] moves | none
+  -- This certificate designates its last action as the guard. An older guard
+  -- retained in the prefix cannot satisfy that separate endpoint obligation.
+  guard (g.matches s a)
+  let (t,[h]) ← GuardHistory.run p g s [before] [a] | none
+  guard (t == target)
+  if skipped then return (h,{})
   let (_,fork) ← PackedReplay.scan p (ForkHistory.record menu) ForkHistory.advance {names} {} moves
-  return (s,h,fork)
+  return (h,fork)
 
-private def checkChoiceHistory (p : Program) (chosen current : Observation)
-    (names : NameMode) (a : Action) (target : State) (skipped : Bool)
-    (readHistory : Cursor → Option (State × TrackedHistory × ForkHistory))
+private def checkChoiceHistory (p : Program) (choices : Array Observation) (chosen current : Observation)
+    (names : NameMode) (moves : List Action) (a : Action) (target : State) (skipped : Bool)
+    (excluded : Array (Array Observation))
     (onlyOther : Array (Cursor × Nat) := #[]) : Bool := Id.run do
   let some (.choose index) := chosen.action | return false
   let menu := chosen.cursor
@@ -114,10 +119,10 @@ private def checkChoiceHistory (p : Program) (chosen current : Observation)
   let named := onlyOther.find? fun (namedMenu,_) => namedMenu == menu
   if !onlyOther.isEmpty && named.isNone then return false
   unless current.branch.isSome && validProfile p names && Epoch.sameRun.permits [a] do return false
-  let some (s,mem,fork) := readHistory menu | return false
-  let some visit := mem.observe p current s a target | return false
-  unless visit.supports chosen skipped do return false
-  if skipped then return true
+  let some (h,fork) := readChoiceHistory p names moves choices excluded skipped current a target menu
+    | return false
+  let some visit := checkChoiceGuardHistory h chosen skipped | return false
+  if skipped then return visit.latest.isNone
   let some (prior,_) := visit.latest | return false
   let some (origin,arm) := fork.origin | return false
   unless arm == index && origin.state == prior do return false
@@ -132,8 +137,8 @@ def choiceProof (p : Program) (choices : Array Observation) (chosen current : Ob
     (cert : Certificate) (skipped : Bool) (excluded : Array (Array Observation) := #[])
     (onlyOther : Array (Cursor × Nat) := #[]) : Bool :=
   match cert.actions with
-  | [a] => checkChoiceHistory p chosen current cert.names a cert.target skipped
-      (readChoiceHistory p cert.names cert.history choices excluded skipped) onlyOther
+  | [a] => checkChoiceHistory p choices chosen current cert.names cert.history a cert.target
+      skipped excluded onlyOther
   | _ => false
 
 private def moveCount (moves : Moves) := moves.foldl (fun n run => n+run.2) 0
@@ -330,10 +335,11 @@ private def chosenWrite (p : Program) (opts : Array Observation) (chosen g : Obs
     (excluded : Array (Array Observation)) : Option (State × InputTape) := do
   guard (validProfile p path.state.names)
   let target ← transition p path.state .advance
-  let (s,mem,fork) ← readChoiceHistory p path.state.names (expand path.moves) opts excluded false chosen.cursor
-  guard (g.matches s .advance && transition p s .advance == some target)
-  let (prior,actual) ← mem.prior.visit
-  guard (chosen.matches prior (.choose actual) && actual == arm && mem.allowed)
+  let (h,fork) ← readChoiceHistory p path.state.names (expand path.moves) opts excluded false
+    g .advance target chosen.cursor
+  let visit ← checkChoiceGuardHistory h chosen false
+  let (prior,actual) ← visit.latest
+  guard (actual == arm)
   let (origin,lastArm) ← fork.origin
   guard (lastArm == arm && origin.state == prior)
   let history := expand origin.moves
@@ -560,8 +566,8 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
       for path in atGuard g.cursor do
         unless g.matches path.state .advance do continue
         let some next := path.step p .advance | continue
-        if checkChoiceHistory p chosen g path.state.names .advance next.state skipped
-            (readChoiceHistory p path.state.names (expand path.moves) opts excluded skipped) onlyOther then
+        if checkChoiceHistory p opts chosen g path.state.names (expand path.moves) .advance next.state
+            skipped excluded onlyOther then
           return ⟨moveCount path.moves+1⟩
       -- A reachable opposite arm can supply a continuation missing on the
       -- tested path. Both interventions must still pass the same fork checker.

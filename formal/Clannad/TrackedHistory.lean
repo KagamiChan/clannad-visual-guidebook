@@ -124,15 +124,102 @@ theorem guardFrame_sound {p g s a t update}
     simp only [GuardHistory.project,TrackedHistory.step_project (p := p),TrackedHistory.allowed_project]
     split <;> simp_all [TrackedHistory.project,VisitQuery.project] <;> split <;> rfl
 
+/-- Replay a continuation once from a common VM state, updating each incoming
+history with the same guard event at every step. -/
+def GuardHistory.run (p : Program) (g : Observation) (s : State) (hs : List GuardHistory) :
+    List Action → Option (State × List GuardHistory)
+  | [] => some (s,hs)
+  | a :: rest => do
+    let (t,update) ← guardFrame p g s a
+    run p g t (hs.map update) rest
+
+/-- Reference replay with the complete menu log and its snapshot at the last
+matching guard. Each incoming prefix supplies its own pair of logs. -/
+def GuardHistory.fullRun (p : Program) (g : Observation) (s : State)
+    (logs : List (Choices × Option Choices)) : List Action → Option (State × List (Choices × Option Choices))
+  | [] => some (s,logs)
+  | a :: rest => do
+    let t ← transition p s a
+    let logs := logs.map fun (m,lastGuard) =>
+      (recordChoice p m s a, if g.matches s a then some m else
+        if s.cursor.isNone || t.cursor.isNone then none else lastGuard)
+    fullRun p g t logs rest
+
+/-- The retained guard at the end of an arbitrary shared continuation agrees
+with full replay for every incoming prefix, in order, including illegal runs. -/
+theorem GuardHistory.run_sound (p g opts excluded s logs acts) :
+    let projectLog := fun (m,lastGuard) => project opts excluded m lastGuard
+    run p g s (logs.map projectLog) acts =
+      (fullRun p g s logs acts).map (fun (t,ls) => (t,ls.map projectLog)) := by
+  induction acts generalizing s logs with
+  | nil => rfl
+  | cons a rest ih =>
+    cases frame : guardFrame p g s a with
+    | none =>
+      cases st : transition p s a <;> simp_all [run,fullRun,guardFrame]
+    | some pair =>
+      obtain ⟨t,update⟩ := pair
+      have step := (guardFrame_sound frame opts excluded {} none).1
+      simp only [run,frame,fullRun,step,Option.bind_some]
+      simpa [List.map_map,Function.comp_def, fun m last => (guardFrame_sound frame opts excluded m last).2] using
+        ih t (logs.map fun (m,last) => (recordChoice p m s a, if g.matches s a then some m else
+          if s.cursor.isNone || t.cursor.isNone then none else last))
+
+private def guardStep (p : Program) (g : Observation) (s : State)
+    (hs : List GuardHistory) (a : Action) :=
+  (guardFrame p g s a).map fun (t,update) => (t,hs.map update)
+
+private def packedGuardRun (p : Program) (g : Observation) :=
+  PackedReplay.run p false (fun pos _ room => PackedReplay.before pos g.cursor room)
+    (guardStep p g) (fun s hs => some (s,hs)) (guardStep p g)
+
+/-- Packed narration may skip only the span strictly before the watched guard. -/
+@[csimp] theorem GuardHistory.run_eq_packed : GuardHistory.run = packedGuardRun := by
+  funext p g s hs acts
+  apply Eq.symm
+  apply PackedReplay.run_eq (run p g) (fun _ _ => rfl)
+  · intro u records a
+    cases frame : guardFrame p g u a <;> simp [run,guardStep,frame]
+  · intro u records a b tail
+    cases frame : guardFrame p g u a <;> simp [run,guardStep,frame]
+  · intro u records pos i bound tail _
+    have ne : (⟨pos.scene,pos.pc+i⟩ : Cursor) ≠ g.cursor := PackedReplay.before_ne bound
+    have move := PackedReplay.advance p u (Nat.lt_of_lt_of_le bound PackedReplay.before_le)
+    simp only [run,guardFrame,move,Option.bind_some]
+    simp [Observation.matches,State.afterNarrations,ne,TrackedHistory.step]
+
 def TrackedHistory.observe (p : Program) (g : Observation) (s : State) (a : Action)
     (target : State) (h : TrackedHistory) : Option GuardVisit := do
-  let (t,update) ← guardFrame p g s a
-  if t == target then (update ⟨h,none⟩).observed else none
+  let (t,[record]) ← GuardHistory.run p g s [⟨h,none⟩] [a] | none
+  if t == target then record.observed else none
 
 def GuardVisit.supports (v : GuardVisit) (chosen : Observation) (skip : Bool) : Bool :=
   match v.latest with
   | none => skip
   | some (s,i) => !skip && chosen.matches s (.choose i)
+
+/-- Read the visit captured at the guard under the declaration's skip policy.
+A missing guard cannot establish a skipped menu. -/
+def checkChoiceGuardHistory (h : GuardHistory) (chosen : Observation) (includesSkipped : Bool) :
+    Option GuardVisit :=
+  h.observed.filter fun visit =>
+    visit.supports chosen false || (includesSkipped && visit.supports chosen true)
+
+/-- The verdict on a retained observation is the declaration's predicate on
+the full menu log from that guard, including exclusions and skip ownership. -/
+theorem checkChoiceGuardHistory_sound (opts excluded m last chosen includesSkipped) :
+    (checkChoiceGuardHistory (GuardHistory.project opts excluded m last) chosen includesSkipped).isSome =
+      last.any fun log => allowsHistory excluded log && !opts.isEmpty &&
+        match lastVisit opts log.current with
+        | none => includesSkipped
+        | some (s,i) => chosen.matches s (.choose i) := by
+  cases last with
+  | none => rfl
+  | some log =>
+    cases allow : allowsHistory excluded log <;> cases empty : opts.isEmpty <;>
+      cases visit : lastVisit opts log.current <;>
+      simp [checkChoiceGuardHistory,GuardHistory.project,GuardVisit.supports,allow,empty,visit,
+        Option.filter] <;> split <;> simp_all
 
 theorem TrackedHistory.observe_sound {p g s a target opts excluded m v}
     (hit : observe p g s a target (project opts excluded m) = some v) :
@@ -140,20 +227,20 @@ theorem TrackedHistory.observe_sound {p g s a target opts excluded m v}
     allowsHistory excluded m = true ∧ opts.isEmpty = false ∧
     v.latest = lastVisit opts m.current := by
   cases st : transition p s a with
-  | none => simp [observe,guardFrame,st] at hit
+  | none => simp [observe,GuardHistory.run,guardFrame,st] at hit
   | some t =>
     by_cases targetEq : t = target
     · subst t
       by_cases matched : g.matches s a = true
-      · simp only [observe,guardFrame,st,Option.bind_some,beq_self_eq_true,guard,
-          pure,bind,Option.bind,matched,if_true,allowed_project] at hit
+      · simp only [observe,GuardHistory.run,guardFrame,st,Option.bind_some,beq_self_eq_true,guard,
+          pure,bind,Option.bind,List.map_cons,List.map_nil,matched,if_true,allowed_project] at hit
         split at hit
         next ok =>
           cases hit
           simpa [project,VisitQuery.project,matched] using ok
         next => contradiction
-      · simp [observe,guardFrame,st,matched,ite_self] at hit
-    · simp [observe,guardFrame,st,targetEq,guard] at hit
+      · simp [observe,GuardHistory.run,guardFrame,st,matched,ite_self] at hit
+    · simp [observe,GuardHistory.run,guardFrame,st,targetEq,guard] at hit
 
 private def runPacked (p : Program) :=
   PackedReplay.track p (fun _ _ room => room) TrackedHistory.step

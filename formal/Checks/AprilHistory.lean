@@ -45,43 +45,40 @@ def aprilHistoryTest (p : Program) (c : Catalog) : IO Unit := do
       physical opts == physical others && excluded == excludedOptions c owner &&
       !plain.includesSkipped.getD false && owner.includesSkipped == some true do
     throw (IO.userError "April declarations do not share the expected history projection")
-  let initial := TrackedHistory.project opts excluded {}
+  let initial := GuardHistory.project opts excluded {} none
   let json ← IO.ofExcept (Json.parse (← IO.FS.readFile "Checks/fixtures/april-history.json"))
   let fixture ← IO.ofExcept (fromJson? (α := AprilRoute) json)
-  let some (origin,mem) := TrackedHistory.run p {names := fixture.names} initial (actionsOf fixture.beforeMenu)
+  let some (origin,[mem]) := GuardHistory.run p g {names := fixture.names} [initial] (actionsOf fixture.beforeMenu)
     | throw (IO.userError "April title prefix failed")
   unless origin.cursor == some menu do throw (IO.userError "April title prefix missed the live menu")
   let throughMerge : Nat → Option (State × GuardHistory) := fun (i : Nat) => do
-    let post ← transition p origin (.choose i)
+    let (post,[selected]) ← GuardHistory.run p g origin [mem] [.choose i] | none
     let (n,_) ← untilReturn p post 10000
-    let (s,h) ← TrackedHistory.run p post (TrackedHistory.step origin mem (.choose i))
-      (List.replicate (n+1) Action.advance ++ actionsOf fixture.afterReturn)
-    let mut vm := s
-    let mut record : GuardHistory := ⟨h,none⟩
-    -- The intervening menu overwrites the VM's choice register. Only the
-    -- declaration's guard observation identifies the earlier April 23 arm.
-    for action in List.replicate 213 Action.advance ++ [.choose 0] do
-      let (t,update) ← guardFrame p g vm action
-      record := update record
-      vm := t
-    return (vm,record)
+    let (atGuard,[h]) ← GuardHistory.run p g post [selected]
+      (List.replicate (n+1) Action.advance ++ actionsOf fixture.afterReturn) | none
+    guard (g.matches atGuard .advance)
+    let (merged,[record]) ← GuardHistory.run p g atGuard [h]
+      (List.replicate 213 Action.advance ++ [.choose 0]) | none
+    return (merged,record)
   let some (left,h0) := throughMerge 0 | throw (IO.userError "April arm 0 missed the guard or merge")
   let some (right,h2) := throughMerge 2 | throw (IO.userError "April arm 2 missed the guard or merge")
   unless left.cursor == some ⟨424,488⟩ && left == right do
     throw (IO.userError s!"April full states did not coincide at 424:488 ({repr left.cursor}, {repr right.cursor})")
-  let some (_,resume) := guardFrame p g left .advance | throw (IO.userError "April shared continuation failed")
-  let some v0 := (resume h0).observed | throw (IO.userError "April arm 0 lost its guard observation")
-  let some v2 := (resume h2).observed | throw (IO.userError "April arm 2 lost its guard observation")
-  let accepts := fun (node : Guide.Node) (o : Observation) (v : GuardVisit) =>
-    v.supports o false || (node.includesSkipped.getD false && v.supports o true)
-  unless accepts plain a v0 && accepts owner b v2 && !accepts plain a v2 && !accepts owner b v0 do
+  let some (_,[leftRecord,rightRecord]) := GuardHistory.run p g left [h0,h2] [.advance]
+    | throw (IO.userError "April shared continuation failed")
+  let plainSkip := plain.includesSkipped.getD false
+  let ownerSkip := owner.includesSkipped.getD false
+  unless (checkChoiceGuardHistory leftRecord a plainSkip).any (·.latest.isSome) &&
+      (checkChoiceGuardHistory rightRecord b ownerSkip).any (·.latest.isSome) &&
+      (checkChoiceGuardHistory rightRecord a plainSkip).isNone &&
+      (checkChoiceGuardHistory leftRecord b ownerSkip).isNone do
     throw (IO.userError "April merged histories misclassified a selected arm")
   let (cert,_) ← IO.ofExcept (search p [g])
-  let actions := cert.history ++ cert.actions
-  let some (s,h) := TrackedHistory.run p {names := cert.names} initial actions.dropLast
-    | throw (IO.userError "April skip prefix failed")
-  let some v := h.observe p g s .advance cert.target | throw (IO.userError "April skip missed the guard")
-  unless v.latest.isNone && accepts owner b v && !accepts plain a v do
-    throw (IO.userError "April skip did not belong to apr24_0120 alone")
+  let some (t,[skipped]) := GuardHistory.run p g {names := cert.names} [initial] (cert.history ++ cert.actions)
+    | throw (IO.userError "April skip replay failed")
+  unless t == cert.target && (checkChoiceGuardHistory skipped a plainSkip).isNone do
+    throw (IO.userError "April skip reached the wrong target or was accepted by apr24_0110")
+  let some ⟨none⟩ := checkChoiceGuardHistory skipped b ownerSkip
+    | throw (IO.userError "apr24_0120 did not establish a skipped visit")
 
 end Clannad.Verify
