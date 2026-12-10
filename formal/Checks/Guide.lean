@@ -1,6 +1,7 @@
 import Clannad.Verify.Worklist
 import Checks.Basketball
 import Checks.Successors
+import Checks.AprilHistory
 import Checks.Hidden
 import Checks.SeedSearch
 
@@ -399,11 +400,12 @@ private def p60ScopedTest (sections : Array Guide.Section) (table : Guide.Menus)
     return (← historyFindings p c #[chapter] db {}).toList
   let row := fun (rows : List Finding) (id kind : String) =>
     rows.find? fun f => f.kind == kind && f.id == id
-  let two ← rowsOf #[positive,skip]
-  for (kind,id) in [("choiceRef","gunfight_0440"),("conditionRef","gunfight_0430")] do
-    unless (row two id kind).any (fun f => f.status == "PASS") do
-      throw (IO.userError s!"p60 scoped row {kind} {id} did not pass on the two-trace witness")
-  for ts in [#[positive], #[skip], #[out], #[positive,out]] do
+  for ts in [#[positive,skip], #[out,positive,skip]] do
+    let rows ← rowsOf ts
+    for (kind,id) in [("choiceRef","gunfight_0440"),("conditionRef","gunfight_0430")] do
+      unless (row rows id kind).any (fun f => f.status == "PASS") do
+        throw (IO.userError s!"p60 scoped row {kind} {id} rejected a complete in-scope witness")
+  for ts in [#[positive], #[skip], #[out], #[positive,out], #[skip,out]] do
     let rows ← rowsOf ts
     for (kind,id) in [("choiceRef","gunfight_0440"),("conditionRef","gunfight_0430")] do
       unless (row rows id kind).any (fun f => f.status != "PASS") do
@@ -608,6 +610,7 @@ def referenceTests (sections : Array Guide.Section) (table : Guide.Menus) : IO U
   let p := program
   let c ← IO.ofExcept (catalog p sections table)
   skipOwnerTest p c
+  aprilHistoryTest p c
   p60ScopedTest sections table
   p60ScopeCutTest
   p60OtherArmReportTest

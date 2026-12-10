@@ -1,3 +1,4 @@
+import Clannad.TrackedHistory
 import Clannad.Persistent
 import Clannad.SavedChoice
 import Clannad.ArmExclusion
@@ -95,16 +96,17 @@ def conditionMenuRefs (p : Program) (c : Catalog) (ref : Guide.Ref) : Array Guid
   if (liveOptions p c ref).isOk then #[ref] else
     (c.menuPairs.filter (·.1 == ref.nodeId)).map fun (_,id) => Guide.Ref.mk ref.sectionId id
 
-private def recordForkChoice (p : Program) (menu : Cursor) (s : State)
-    (history : Choices × ForkHistory) (a : Action) :=
-  (recordChoice p history.1 s a,ForkHistory.record menu s history.2 a)
+private def readChoiceHistory (p : Program) (names : NameMode) (moves : List Action)
+    (opts : Array Observation) (excluded : Array (Array Observation)) (skipped : Bool)
+    (menu : Cursor) : Option (State × TrackedHistory × ForkHistory) := do
+  let (s,h) ← TrackedHistory.run p {names} (TrackedHistory.project opts excluded {}) moves
+  if skipped then return (s,h,{})
+  let (_,fork) ← PackedReplay.scan p (ForkHistory.record menu) ForkHistory.advance {names} {} moves
+  return (s,h,fork)
 
-private def advanceForkChoice (history : Choices × ForkHistory) (n : Nat) :=
-  (history.1,history.2.advance n)
-
-private def checkChoiceHistory (p : Program) (choices : Array Observation) (chosen current : Observation)
-    (names : NameMode) (a : Action) (target : State) (skipped : Bool) (excluded : Array (Array Observation))
-    (readHistory : Cursor → Option (State × Choices × ForkHistory))
+private def checkChoiceHistory (p : Program) (chosen current : Observation)
+    (names : NameMode) (a : Action) (target : State) (skipped : Bool)
+    (readHistory : Cursor → Option (State × TrackedHistory × ForkHistory))
     (onlyOther : Array (Cursor × Nat) := #[]) : Bool := Id.run do
   let some (.choose index) := chosen.action | return false
   let menu := chosen.cursor
@@ -113,11 +115,12 @@ private def checkChoiceHistory (p : Program) (choices : Array Observation) (chos
   if !onlyOther.isEmpty && named.isNone then return false
   unless current.branch.isSome && validProfile p names && Epoch.sameRun.permits [a] do return false
   let some (s,mem,fork) := readHistory menu | return false
-  unless current.matches s a && transition p s a == some target && allowsHistory excluded mem do return false
-  if skipped then return !choices.isEmpty && (lastVisit choices mem.current).isNone
-  let some (prior,i) := lastVisit choices mem.current | return false
+  let some visit := mem.observe p current s a target | return false
+  unless visit.supports chosen skipped do return false
+  if skipped then return true
+  let some (prior,_) := visit.latest | return false
   let some (origin,arm) := fork.origin | return false
-  unless chosen.matches prior (.choose i) && arm == index && origin.state == prior do return false
+  unless arm == index && origin.state == prior do return false
   let some (.menu _ opts) := (p.fetch menu).map Instr.op | return false
   let alternatives := match named with
     | some (_,other) => [other]
@@ -129,19 +132,9 @@ def choiceProof (p : Program) (choices : Array Observation) (chosen current : Ob
     (cert : Certificate) (skipped : Bool) (excluded : Array (Array Observation) := #[])
     (onlyOther : Array (Cursor × Nat) := #[]) : Bool :=
   match cert.actions with
-  | [a] => checkChoiceHistory p choices chosen current cert.names a cert.target skipped excluded
-      (fun menu =>
-        if skipped then
-          (withHistory p {names := cert.names} {} cert.history).map fun (s,m) => (s,m,{})
-        else
-          PackedReplay.scan p (recordForkChoice p menu) advanceForkChoice {names := cert.names} ({},{}) cert.history)
-      onlyOther
+  | [a] => checkChoiceHistory p chosen current cert.names a cert.target skipped
+      (readChoiceHistory p cert.names cert.history choices excluded skipped) onlyOther
   | _ => false
-
-private def replayChoiceMoves (p : Program) (names : NameMode) (moves : Moves) (skipped : Bool)
-    (menu : Cursor) : Option (State × Choices × ForkHistory) :=
-  if skipped then (withHistoryMoves p {names} {} moves).map fun (s,m) => (s,m,{})
-  else PackedReplay.scanMoves p (recordForkChoice p menu) advanceForkChoice {names} ({},{}) moves
 
 private def moveCount (moves : Moves) := moves.foldl (fun n run => n+run.2) 0
 
@@ -337,10 +330,10 @@ private def chosenWrite (p : Program) (opts : Array Observation) (chosen g : Obs
     (excluded : Array (Array Observation)) : Option (State × InputTape) := do
   guard (validProfile p path.state.names)
   let target ← transition p path.state .advance
-  let (s,mem,fork) ← replayChoiceMoves p path.state.names path.moves false chosen.cursor
+  let (s,mem,fork) ← readChoiceHistory p path.state.names (expand path.moves) opts excluded false chosen.cursor
   guard (g.matches s .advance && transition p s .advance == some target)
-  let (prior,actual) ← lastVisit opts mem.current
-  guard (chosen.matches prior (.choose actual) && actual == arm && allowsHistory excluded mem)
+  let (prior,actual) ← mem.prior.visit
+  guard (chosen.matches prior (.choose actual) && actual == arm && mem.allowed)
   let (origin,lastArm) ← fork.origin
   guard (lastArm == arm && origin.state == prior)
   let history := expand origin.moves
@@ -567,8 +560,8 @@ def precedingChoice (p : Program) (c : Catalog) (n : Guide.Node) (skipped : Bool
       for path in atGuard g.cursor do
         unless g.matches path.state .advance do continue
         let some next := path.step p .advance | continue
-        if checkChoiceHistory p opts chosen g path.state.names .advance next.state skipped excluded
-            (replayChoiceMoves p path.state.names path.moves skipped) onlyOther then
+        if checkChoiceHistory p chosen g path.state.names .advance next.state skipped
+            (readChoiceHistory p path.state.names (expand path.moves) opts excluded skipped) onlyOther then
           return ⟨moveCount path.moves+1⟩
       -- A reachable opposite arm can supply a continuation missing on the
       -- tested path. Both interventions must still pass the same fork checker.
@@ -854,28 +847,55 @@ def menuOptionWriters (p : Program) (c : Catalog) (parent : Guide.Node)
         writers := writers.push result
   return writers
 
-/-- The strict same-run carry shared by the indexed witness and the certificate
-checker. `refObs` must be observed by an action in the prefix before the guard;
-the final guard action never serves as its own historical reference. A title
-boundary or a later write to a register the guard reads invalidates the old
-observation, so only a fresh observation after it can carry. A previous visit
-to the same physical site is a valid reference when it happened at a genuinely
-earlier time. -/
-private def carryPrefix (p : Program) (slots : List Slot) (refObs guardObs : Observation)
-    (names : NameMode) (moves : List Action) (endState : State) : Bool := Id.run do
-  let mut s : State := {names := names}
-  let mut refSeen := false
-  for a in moves do
-    if let some pos := s.cursor then
-      if refSeen && (p.fetch pos).any (fun ins => match ins.op.destination with
-          | some slot => slots.contains slot
-          | none => false) then refSeen := false
-    if refSeen && (a matches .enter _ | .interrupt) then refSeen := false
-    if refObs.matches s a then refSeen := true
-    let some t := transition p s a | return false
-    s := t
-  return refSeen && s == endState && guardObs.matches endState .advance &&
-    (transition p endState .advance).isSome
+/-- An intervening step stays within a play and leaves every read slot untouched. -/
+def carryClean (p : Program) (slots : List Slot) (s : State) (a : Action) (t : State) : Bool :=
+  s.cursor.isSome && t.cursor.isSome && !(a matches .enter _ | .interrupt) &&
+    !(s.cursor.bind p.fetch).any (fun ins => ins.op.destination.any slots.contains)
+
+/-- Exact action sequence between the earlier test and the later observation. -/
+inductive CleanSteps (p : Program) (slots : List Slot) : State → List Action → State → Prop where
+  | nil : CleanSteps p slots s [] s
+  | cons : transition p s a = some t → carryClean p slots s a t = true →
+      CleanSteps p slots t rest u → CleanSteps p slots s (a :: rest) u
+
+/-- The reference is an executed advance in the prefix preceding the guard. -/
+inductive Carried (p : Program) (slots : List Slot) (r : Observation) :
+    State → List Action → State → Prop where
+  | hit : r.matches s .advance = true → transition p s .advance = some t →
+      CleanSteps p slots t rest u → Carried p slots r s (.advance :: rest) u
+  | later : transition p s a = some t → Carried p slots r t rest u →
+      Carried p slots r s (a :: rest) u
+
+private def carryScan (p : Program) (slots : List Slot) (r : Observation) (endState : State)
+    (s : State) (seen : Bool) : List Action → Bool
+  | [] => seen && s == endState
+  | a :: rest => match transition p s a with
+    | none => false
+    | some t => carryScan p slots r endState t
+        ((a == .advance && r.matches s a) || (seen && carryClean p slots s a t)) rest
+
+private theorem carryScan_sound {p slots r u s seen acts}
+    (ok : carryScan p slots r u s seen acts = true) :
+    Carried p slots r s acts u ∨ (seen = true ∧ CleanSteps p slots s acts u) := by
+  induction acts generalizing s seen with
+  | nil =>
+    obtain ⟨hs,rfl⟩ := (by simpa [carryScan] using ok : seen = true ∧ s = u)
+    exact .inr ⟨hs,.nil⟩
+  | cons a rest ih =>
+    cases step : transition p s a with
+    | none => simp [carryScan,step] at ok
+    | some t =>
+      rcases ih (by simpa only [carryScan,step] using ok) with carried | ⟨active,clean⟩
+      · exact .inl (.later step carried)
+      · simp only [Bool.or_eq_true,Bool.and_eq_true,beq_iff_eq] at active
+        rcases active with ⟨rfl,hit⟩ | ⟨old,safe⟩
+        · exact .inl (.hit hit step clean)
+        · exact .inr ⟨old,.cons step safe clean⟩
+
+private def carryPrefix (p : Program) (slots : List Slot) (r g : Observation)
+    (names : NameMode) (moves : List Action) (endState : State) : Bool :=
+  carryScan p slots r endState {names} false moves &&
+    g.matches endState .advance && (transition p endState .advance).isSome
 
 /-- A referenced historical observation carries the same predicate value to a
 later guard. The run must really visit the referenced branch, the guard must
@@ -1338,35 +1358,38 @@ the final guard action in the same run, no read register is written and no title
 entry intervenes. The final guard action itself is not the historical
 reference. -/
 def carryCheck (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
-    (cert : Certificate) : Bool := Id.run do
-  let some _run := checkRun p cert | return false
-  let allMoves := cert.history ++ cert.actions
-  unless allMoves.getLast? == some .advance do return false
-  let beforeGuard := allMoves.dropLast
-  let some guardState := replay p {names := cert.names} beforeGuard | return false
-  let some tests := c.conditionTests[n.id]? | return false
-  let some refSites := c.goals[ref.nodeId]? | return false
-  for (g0,e) in tests do
-    let slots := readSlots e
-    for r in refSites do
-      let some (e',taken) := r.branch | continue
-      unless e' == e do continue
-      unless (p.fetch r.cursor).any (fun ins => match ins.op with
-          | .test t _ => t == e' | _ => false) do continue
-      let g : Observation := {g0 with branch := some (e,taken)}
-      if carryPrefix p slots r g cert.names beforeGuard guardState then return true
-  return false
+    (cert : Certificate) : Bool :=
+  let moves := cert.history ++ cert.actions
+  (checkRun p cert).isSome && moves.getLast? == some .advance &&
+    (replay p {names := cert.names} moves.dropLast).any fun u =>
+      (c.conditionTests[n.id]?.getD #[]).toList.any fun (g,e) =>
+        (c.goals[ref.nodeId]?.getD #[]).toList.any fun r =>
+          [false,true].any fun taken =>
+            r.branch == some (e,taken) && testAt p r == some e &&
+            carryPrefix p (readSlots e) r {g with branch := some (e,taken)}
+              cert.names moves.dropLast u
+
+private theorem anyOption {x : Option α} {f : α → Bool} :
+    x.any f = true ↔ ∃ a, x = some a ∧ f a = true := by
+  cases x <;> simp
 
 theorem carryCheck_sound {p : Program} {c : Catalog} {n : Guide.Node} {ref : Guide.Ref}
     {cert : Certificate} (h : carryCheck p c n ref cert = true) :
     ∃ run, checkRun p cert = some run ∧ validProfile p cert.names = true ∧
-      Reachable p {names := cert.names} run.start ∧ Reachable p run.start cert.target := by
-  unfold carryCheck at h
-  cases hc : checkRun p cert with
-  | none => simp [hc,Id.run] at h
-  | some run =>
-    obtain ⟨profile,toStart,toFinish,target⟩ := checkRun_sound hc
-    exact ⟨run,rfl,profile,toStart,target ▸ toFinish⟩
+      Reachable p {names := cert.names} run.start ∧ Reachable p run.start cert.target ∧
+      (cert.history ++ cert.actions).getLast? = some .advance ∧
+      ∃ u g e r taken, (g,e) ∈ (c.conditionTests[n.id]?.getD #[]).toList ∧
+        r ∈ (c.goals[ref.nodeId]?.getD #[]).toList ∧ r.branch = some (e,taken) ∧
+        testAt p r = some e ∧
+        Carried p (readSlots e) r {names := cert.names} (cert.history ++ cert.actions).dropLast u ∧
+        ({g with branch := some (e,taken)} : Observation).matches u .advance = true ∧
+        (transition p u .advance).isSome := by
+  simp only [carryCheck,Bool.and_eq_true,Option.isSome_iff_exists,beq_iff_eq,
+    anyOption,List.any_eq_true,carryPrefix] at h
+  obtain ⟨⟨⟨run,hr⟩,last⟩,u,_,⟨g,e⟩,hg,r,href,taken,_,⟨branch,op⟩,⟨scan,hit⟩,next⟩ := h
+  obtain ⟨profile,toStart,toFinish,target⟩ := checkRun_sound hr
+  exact ⟨run,hr,profile,toStart,target ▸ toFinish,last,u,g,e,r,taken,hg,href,branch,op,
+    (carryScan_sound scan).resolve_right (by simp),hit,Option.isSome_iff_exists.mpr next⟩
 
 def carryCovered (p : Program) (c : Catalog) (n : Guide.Node) (ref : Guide.Ref)
     (lookup : Cursor → Array Path) : Bool :=

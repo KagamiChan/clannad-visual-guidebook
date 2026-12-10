@@ -278,6 +278,8 @@ private def carryStrictTest : IO Unit := do
     unless direct == indexed do
       throw (IO.userError s!"strict carry {label}: direct and indexed checks disagree")
   check "coincident first visit" (build false false) (movesFor false false) false
+  check "reference from the previous play" (build false false)
+    [.enter 0,.advance,.advance,.enter 0,.advance] false
   check "earlier same-site observation" (build true false) (movesFor true false) true
   check "intervening write" (build true true) (movesFor true true) false
   check "fresh observation after write" buildFresh freshMoves true
