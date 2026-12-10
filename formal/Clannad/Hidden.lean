@@ -142,13 +142,10 @@ def bookArmsAt (p : Program) (root : Path) (arms : ArmReplay := fun start stop m
 structure HiddenJoin where
   position : Nat × Nat
   nextMenu : Nat × Nat
-  via : List (Nat × Nat)
 
 def localJoins : List HiddenJoin := [
-  ⟨(424,249),(424,989),[(2421,1120),(423,306),(424,209)]⟩,
-  ⟨(425,1663),(426,271),[]⟩, ⟨(425,1758),(426,271),[]⟩,
-  ⟨(4418,532),(4418,855),[(4415,382),(4417,907)]⟩,
-  ⟨(4418,576),(4418,855),[(4415,382),(4417,907)]⟩]
+  ⟨(424,249),(424,989)⟩, ⟨(425,1663),(426,271)⟩, ⟨(425,1758),(426,271)⟩,
+  ⟨(4418,532),(4418,855)⟩, ⟨(4418,576),(4418,855)⟩]
 
 def localAgreement (p : Program) (graph : Graph) (c : Catalog) (j : HiddenJoin) (arms : Array Arm) : R Unit := do
   -- Comparing a single arm with itself proves nothing; the local claim is that

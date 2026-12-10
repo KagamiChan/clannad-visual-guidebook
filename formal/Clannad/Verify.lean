@@ -318,8 +318,7 @@ deriving instance DecidableEq for Code, SceneEntry, Scene
 
 private def baseGraph := buildGraph program #[]
 
-/-- Checked search shared by the production light-arm lookup and the seed/search
-test helpers. It reuses the plain-program graph when the goals are already in it. -/
+/-- Checked search reuses the plain-program graph when it contains every goal. -/
 def search (p : Program) (goals : List Observation) (start : Path := {}) (budget := 500000) :
     R (Certificate × Path) := do
   let shared := sameView id p.sceneList program.sceneList && goals.all fun o =>

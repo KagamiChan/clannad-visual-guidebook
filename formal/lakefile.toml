@@ -33,7 +33,3 @@ root = "VerifyMain"
 [[lean_exe]]
 name = "ending-certificate"
 root = "EndingCertificate"
-
-[[lean_exe]]
-name = "reachability-certificate"
-root = "ReachabilityCertificate"

@@ -1,6 +1,5 @@
 import Checks.Guide
 import Checks.Persistent
-import Checks.SeedSearch
 import Checks.WorklistHistory
 import Checks.Criteria
 import Checks.Audit
@@ -14,24 +13,28 @@ private def withGuide (run : Array Guide.Section → Guide.Menus → IO Unit) : 
   let (sections, table) ← loadGuide "../data"
   run sections table
 
-set_option compiler.extract_closed false in
-def main (args : List String) : IO Unit :=
-  match args with
-  | ["--test"] => withGuide fun sections table => do
-    worklistHistoryTest sections table
+private def runTests (corpus : Option System.FilePath) : IO Unit :=
+  withGuide fun sections table => do
     criteriaTests sections table
     auditTests sections table
     conditionRetirementTest
     diagnosticsTest
-    basketballTest sections table
     historyTest sections table
-    referenceTests sections table
-    endingCardTests sections table
-    kappeiSkippedTest sections table
-    testHidden sections table
-    let entered ← unlockAfterStory program
-    savedSchoolTest sections table entered
-    successorTest sections table entered
+    let db ← guideRegressionCorpus sections table corpus
+    worklistHistoryTest sections table db
+    basketballTest sections table db
+    referenceTests sections table db
+    endingCardTests sections table db
+    kappeiSkippedTest sections table db
+    testHidden sections table db
+    savedSchoolTest sections table db
+    successorTest sections table db
+
+set_option compiler.extract_closed false in
+def main (args : List String) : IO Unit :=
+  match args with
+  | ["--test"] => runTests none
+  | ["--test","--corpus",file] => runTests (some (System.FilePath.mk file))
   | ["diff",left,right] => diffReports left right
   | ["diagnose",kind,id] => withGuide fun sections table => diagnose kind id {} sections table
   | ["diagnose",kind,id,"--corpus",file] => withGuide fun sections table =>

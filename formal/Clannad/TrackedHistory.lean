@@ -188,11 +188,6 @@ private def packedGuardRun (p : Program) (g : Observation) :=
     simp only [run,guardFrame,move,Option.bind_some]
     simp [Observation.matches,State.afterNarrations,ne,TrackedHistory.step]
 
-def TrackedHistory.observe (p : Program) (g : Observation) (s : State) (a : Action)
-    (target : State) (h : TrackedHistory) : Option GuardVisit := do
-  let (t,[record]) ← GuardHistory.run p g s [⟨h,none⟩] [a] | none
-  if t == target then record.observed else none
-
 def GuardVisit.supports (v : GuardVisit) (chosen : Observation) (skip : Bool) : Bool :=
   match v.latest with
   | none => skip
@@ -220,27 +215,6 @@ theorem checkChoiceGuardHistory_sound (opts excluded m last chosen includesSkipp
       cases visit : lastVisit opts log.current <;>
       simp [checkChoiceGuardHistory,GuardHistory.project,GuardVisit.supports,allow,empty,visit,
         Option.filter] <;> split <;> simp_all
-
-theorem TrackedHistory.observe_sound {p g s a target opts excluded m v}
-    (hit : observe p g s a target (project opts excluded m) = some v) :
-    g.matches s a = true ∧ transition p s a = some target ∧
-    allowsHistory excluded m = true ∧ opts.isEmpty = false ∧
-    v.latest = lastVisit opts m.current := by
-  cases st : transition p s a with
-  | none => simp [observe,GuardHistory.run,guardFrame,st] at hit
-  | some t =>
-    by_cases targetEq : t = target
-    · subst t
-      by_cases matched : g.matches s a = true
-      · simp only [observe,GuardHistory.run,guardFrame,st,Option.bind_some,beq_self_eq_true,guard,
-          pure,bind,Option.bind,List.map_cons,List.map_nil,matched,if_true,allowed_project] at hit
-        split at hit
-        next ok =>
-          cases hit
-          simpa [project,VisitQuery.project,matched] using ok
-        next => contradiction
-      · simp [observe,GuardHistory.run,guardFrame,st,matched,ite_self] at hit
-    · simp [observe,GuardHistory.run,guardFrame,st,targetEq,guard] at hit
 
 private def runPacked (p : Program) :=
   PackedReplay.track p (fun _ _ room => room) TrackedHistory.step

@@ -2,7 +2,6 @@ import Clannad
 import Clannad.Report
 import Clannad.Certificate
 import Clannad.AfterStory
-import Lean.Util.FoldConsts
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
@@ -23,7 +22,6 @@ run_cmd do
     ``Clannad.Verify.checkRun_sound,
     ``Clannad.Verify.carryCheck_sound,
     ``Clannad.Verify.TrackedHistory.run_sound,
-    ``Clannad.Verify.TrackedHistory.observe_sound,
     ``Clannad.Verify.guardFrame_sound,
     ``Clannad.Verify.GuardHistory.run_sound,
     ``Clannad.Verify.checkChoiceGuardHistory_sound,
@@ -34,20 +32,9 @@ run_cmd do
     ``Clannad.Ending.every_presentation_reachable,
     ``Clannad.Ending.afterStory_reached,
     ``Clannad.Mutation.blocked_afterStory]
-  let mut seen : NameSet := {}
   for root in roots do
-    let mut todo := [root]
-    while !todo.isEmpty do
-      let name :: rest := todo | break
-      todo := rest
-      if seen.contains name then continue
-      seen := seen.insert name
-      let some info := env.find? name | continue
-      if let some idx := env.getModuleIdxFor? name then
-        if `Clannad.Generated.Reachability |>.isPrefixOf env.header.moduleNames[idx.toNat]! then
-          throwError "{root} transitively depends on legacy constant {name}"
-      todo := info.getUsedConstantsAsSet.toList ++ todo
-    logInfo m!"{root}: 0 legacy reachability constants; axioms {← collectAxioms root}"
+    let some _ := env.find? root | throwError "missing audited root {root}"
+    logInfo m!"{root}: axioms {← collectAxioms root}"
   let allowed := #[``propext, ``Quot.sound, ``Classical.choice]
   let mut audited := 0
   for (name, info) in env.constants.toList do

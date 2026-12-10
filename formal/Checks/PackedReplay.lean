@@ -1,7 +1,7 @@
 import Clannad.CardReplay
 import Clannad.ChoiceEffect
 import Clannad.Hidden
-import Checks.SchoolRoutes
+import Clannad.GuideHistory
 
 namespace Checks
 open Clannad Clannad.Solver Clannad.Verify
@@ -126,9 +126,9 @@ def historyReplayTests : IO Unit := do
   let longRoute := fun n => {p with sceneTable := [Scene.mk 6514 #[] (.branch n (.narration n 0 0)
     (.flat #[⟨1,.returnmenu⟩]))]}
   let root : Path := {state := {cursor := some (pc 0)}}
-  let title ← IO.ofExcept (toNaturalTitle (longRoute 99998) root {})
+  let title := continueFork (longRoute 99998) root 99999
   expect (title.state.cursor.isNone && title.moves == [(.advance,99999)] &&
-    !(toNaturalTitle (longRoute 99999) root {}).isOk) "title return at the route fuel boundary"
+    (continueFork (longRoute 99999) root 99999).state.cursor.isSome) "title return at the route fuel boundary"
   IO.println "Passed single-pass choice, saved counterpart, hidden trace and route fuel cases."
 
 end Checks

@@ -32,13 +32,15 @@ lake exe clannad-verify --test
 lake exe clannad-verify --strict-gaps --json verification.json
 ```
 
+The verifier replays certified unlock and ending segments from the fresh title. It searches reachable entries for witnesses to the guide’s mapped declarations and checks each witness against the VM.
+
 To check model compilation reproducibility against an extracted Steam build `6751983` script directory:
 
 ```sh
 lake exe compile-source <extracted-script-directory> --check
 ```
 
-GitHub Actions runs both the web checks and the Lean verification suite on pull requests and pushes to `master` (`.github/workflows/check.yml`).
+On pull requests and pushes to `master`, `.github/workflows/check.yml` runs the web checks. `.github/workflows/verify-lean.yml` runs when `formal/**`, `data/sections/**`, `data/menus.json`, `data/locales/*/menus.json`, or the Lean workflow itself changes. It also supports manual runs.
 
 ## Symbolic reachability & local explorer
 
