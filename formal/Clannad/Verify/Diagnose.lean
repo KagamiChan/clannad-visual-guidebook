@@ -31,11 +31,6 @@ private def locateRows (p : Program) (graph : Graph) (c : Catalog) (book : Array
     return rows
   | _ => return #[]
 
-private def isStrategyHidden (table : Guide.Menus) (id : String) : Bool :=
-  table.hidden.any fun m =>
-    (sceneId m.scene).toOption == some 6428 &&
-      m.choices.any fun opt => s!"{m.scriptMenuId}/{opt.index}" == id
-
 /-- Windows may decode the argv arrow as replacement characters. Compare the
 exact report-row id, or the same id with only its separator replaced. Other
 spaces and the surrounding ids are untouched. -/
@@ -47,19 +42,8 @@ private def rowIdMatches (requested actual : String) : Bool :=
 
 private def reportTasks (tasks : Array Task) (table : Guide.Menus)
     (kind id : String) : Array Task := Id.run do
-  let add := fun (selected : Array Task) (task : Task) =>
-    if selected.any (·.key == task.key) then selected else selected.push task
-  let mut selected : Array Task := #[]
-  for task in tasks do
-    if task.reportKey == (kind,id) || task.key == (kind,id) then selected := add selected task
-  if kind == "hiddenOutcome" && id.startsWith "6429/light/" then
-    let empty := id.endsWith "/empty"
-    for task in tasks do
-      if task.key == ("strategyInventory",toString empty) then selected := add selected task
-  else if kind == "hiddenMenu" && isStrategyHidden table id then
-    for task in tasks do
-      if task.key.1 == "strategyInventory" then selected := add selected task
-  return selected
+  let keys := (kind,id) :: supportingTaskKeys (strategyHiddenKeys table) kind id
+  return tasks.filter fun task => keys.contains task.reportKey || keys.contains task.key
 
 private def printPlan (task : Task) : IO Unit := do
   IO.println s!"  task {task.key.1}/{task.key.2} -> report {task.reportKey.1}/{task.reportKey.2}, {task.plans.length} plan(s)"

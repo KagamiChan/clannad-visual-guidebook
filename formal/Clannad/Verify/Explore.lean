@@ -309,21 +309,21 @@ private def fromTitle (p : Program) (title : Path) (mem : Choices) (donor : Inpu
   let start ← title.step p (.enter i)
   return {donor with start := ⟨start,{},recordChoice p mem title.state (.enter i),{}⟩}
 
-/-- Reuse external inputs from a run visiting a mapped site. A different
-reachable title can change the guards along the run or enable a repeat award. -/
-def transferPlans (p : Program) (g : Graph) (db : Corpus)
-    (plans : List (List Observation)) (accept : Path → Nat → Bool) : Option Path := Id.run do
+/-- Retain the observed entry that actually reached each requested checkpoint.
+A trace may contain several entries with different input tapes. -/
+private def planInputs [BEq α] [Hashable α] (p : Program) (idx : Tags) (db : Corpus)
+    (sites : List Cursor) (keyOf : Nat → InputRun → α) : Array InputRun := Id.run do
   let mut donors := #[]
-  let mut known : Std.HashSet (Nat × List (Cursor × Array Action)) := {}
+  let mut known : Std.HashSet α := {}
   let mut cache : Std.HashMap Nat (Array InputRun) := {}
-  for site in (plans.flatten.map (·.cursor)).eraseDups do
+  for site in sites.eraseDups do
     let mut traces : Std.HashSet Nat := {}
     for point in db.pool[site]?.getD #[] do
       if traces.contains point.hit.trace then continue
       traces := traces.insert point.hit.trace
       let runs := match cache[point.hit.trace]? with
         | some runs => runs
-        | none => (inputRuns p {} #[db.traces[point.hit.trace]!]).runs
+        | none => (inputRuns p idx #[db.traces[point.hit.trace]!]).runs
       cache := cache.insert point.hit.trace runs
       let mut best := none
       let mut offset := 0
@@ -334,10 +334,32 @@ def transferPlans (p : Program) (g : Graph) (db : Corpus)
           offset := n
       let some run := best | continue
       let (.enter j,_) :: _ := run.start.path.moves | continue
-      let key := (j,run.tape.toList)
+      let key := keyOf j run
       if known.contains key then continue
       known := known.insert key
       donors := donors.push run
+  return donors
+
+/-- Fork the observed inputs that reached outstanding declarations. Only the
+original donors are expanded, each with its own reachable title history. -/
+def neighboringInputs (p : Program) (idx : Tags) (g : Graph) (db : Corpus)
+    (sites : List Cursor) : IO Corpus := do
+  let runs := planInputs p idx db sites fun _ run =>
+    (run.start.path.state.names,run.start.path.moves,run.tape.toList)
+  let runs := runs.qsort (fun a b => a.start.path.moves.length < b.start.path.moves.length)
+  let mut coverage := db.features.foldl (fun fs tape => tape.fold (·.insert ·) fs) ({} : InputCoverage)
+  let mut result := db
+  for run in runs do
+    let (next,added,_,_) ← expandEntry p idx g (fun _ => false) (run,run.start) coverage result
+    coverage := next
+    result := added
+  return result
+
+/-- Reuse external inputs from a run visiting a mapped site. A different
+reachable title can change the guards along the run or enable a repeat award. -/
+def transferPlans (p : Program) (g : Graph) (db : Corpus)
+    (plans : List (List Observation)) (accept : Path → Nat → Bool) : Option Path := Id.run do
+  let donors := planInputs p {} db (plans.flatten.map (·.cursor)) fun entry run => (entry,run.tape.toList)
   for donor in donors do
     for title in db.titles do
       let some initial := fromTitle p title {} donor | continue
@@ -415,10 +437,13 @@ private def returnedTitles (p : Program) (start stop : Path) : Array Path := Id.
   if path.state.cursor.isNone then titles := titles.push path
   return titles
 
+def certifiedInputRuns (p : Program) : Array InputRun :=
+  (inputRuns p {} segmentTapes).runs
+
 /-- Replay observed inputs from alternate title inventories. Prefer inventories
 satisfying rare promotion conjuncts while retaining the requested predicate. -/
 def guardedEntry (p : Program) (graph : Graph) (db : Corpus) (entry : Nat)
-    (goal : Expr × Bool) : Option Path := Id.run do
+    (goal : Expr × Bool) (profiles : Thunk (Array InputRun)) : Option Path := Id.run do
   unless readsOnlyTitle goal.1 do return none
   let eligible := fun (t : Path) => (goal.1.eval t.state.regs != 0) == goal.2
   let opens := fun (t : Path) => (t.step p (.enter entry)).isSome
@@ -430,7 +455,6 @@ def guardedEntry (p : Program) (graph : Graph) (db : Corpus) (entry : Nat)
   let mut todo := #[]
   for title in db.titles do
     if eligible title && !todo.any (fun t => score t == score title) then todo := todo.push title
-  let profiles := (inputRuns p {} segmentTapes).runs
   let weight := terms.map fun term =>
     (db.titles.size + 1) / (1 + (todo.filter (fun t => term.eval t.state.regs != 0)).size)
   let rank := fun (t : Path) => ((score t).zip weight).foldl (fun n (ok,w) => if ok then n+w else n) 0
@@ -441,7 +465,7 @@ def guardedEntry (p : Program) (graph : Graph) (db : Corpus) (entry : Nat)
     let title := todo[0]!
     todo := todo.extract 1 todo.size
     seen := seen.insert (score title)
-    for donor in profiles do
+    for donor in profiles.get do
       let some run := fromTitle p title {} donor | continue
       let (stop,_,_) := scanInputs p graph {} run {} false
       for next in returnedTitles p run.start.path stop.path do

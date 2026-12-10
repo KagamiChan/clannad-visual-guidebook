@@ -566,8 +566,9 @@ private def reportRoundTripTest (sections : Array Guide.Section) (table : Guide.
     let rows := fun (r : Report) => r.results.toList.map fun f => (f.kind,f.id,f.status)
     unless rows live == rows read do
       throw (IO.userError "live and raw-cache reports disagree on the final corpus")
-    unless live.results.any (fun f => f.kind == "hiddenOutcome") do
-      throw (IO.userError "the live round-trip did not exercise a hidden outcome")
+    let hidden := live.results.filter (·.kind == "hiddenOutcome")
+    if hidden.isEmpty || hidden.any (·.status != "PASS") then
+      throw (IO.userError "scoped discovery did not prove the hidden outcomes")
     writeTapes #[] file
     let empty ← verifyBook sections table {opts with corpus := some file}
     unless empty.results.any (fun f => f.status == "EVIDENCE_GAP" &&

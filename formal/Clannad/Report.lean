@@ -22,25 +22,27 @@ private def scopedMenus (p : Program) (table : Guide.Menus) (localOnly : Bool) :
   for menu in table.hidden do keys := keys.insert menu.scriptMenuId
   return physical.filter fun m => keys.contains (scriptKey m.cursor.scene m.line)
 
-private def strategyHiddenKeys (table : Guide.Menus) : Std.HashSet String := Id.run do
+def strategyHiddenKeys (table : Guide.Menus) : Std.HashSet String := Id.run do
   let mut keys : Std.HashSet String := {}
   for m in table.hidden do
     if (sceneId m.scene).toOption == some 6428 then
       for opt in m.choices do keys := keys.insert s!"{m.scriptMenuId}/{opt.index}"
   return keys
 
+/-- A strategy inventory task supplies evidence for several downstream rows. -/
+def supportingTaskKeys (strategyMenus : Std.HashSet String) (kind id : String) : List (String × String) :=
+  if kind == "hiddenOutcome" && id.startsWith "6429/light/" then
+    [("strategyInventory",toString (id.endsWith "/empty"))]
+  else if kind == "hiddenMenu" && strategyMenus.contains id then
+    [("strategyInventory","true"),("strategyInventory","false")]
+  else []
+
 private def reportDiag (d : Discovery) (strategyMenus : Std.HashSet String)
     (kind id : String) : Option SearchDiag :=
   let own := d.diags[(kind,id)]?
-  if kind == "hiddenOutcome" && id.startsWith "6429/light/" then
-    let empty := id.endsWith "/empty"
-    let group := d.diags[("strategyInventory",toString empty)]?
-    some ((own.getD {}).merge (group.getD {}))
-  else if kind == "hiddenMenu" && strategyMenus.contains id then
-    let group := (d.diags[("strategyInventory","true")]?.getD {}).merge
-      (d.diags[("strategyInventory","false")]?.getD {})
-    some ((own.getD {}).merge group)
-  else own
+  match supportingTaskKeys strategyMenus kind id with
+  | [] => own
+  | keys => some (keys.foldl (fun diag k => diag.merge (d.diags[k]?.getD {})) (own.getD {}))
 
 def diagNote (diag : SearchDiag) : Option String :=
   if diag.missingGoal then
@@ -189,12 +191,7 @@ def verifyBook (book : Array Guide.Section) (table : Guide.Menus) (opts : Verify
   | none =>
     let initial ← initialCorpus idx
     let global := opts.only.isNone && opts.sectionId.isNone
-    -- A scoped declaration can depend on external decisions in other chapters.
-    -- Expand those inputs when the certified segments leave its evidence open.
-    let exploreInputs ← if global || (opts.sectionId.isNone && opts.only == some .menus) then pure true else do
-      let (proofs,counts) ← replayProofsDetailed p tasks initial
-      let initialReport ← check ⟨initial,proofs,indexedDiags counts,0⟩
-      pure (initialReport.results.any (·.status == "EVIDENCE_GAP"))
+    let exploreInputs := global || (opts.sectionId.isNone && opts.only == some .menus)
     let explored ← if exploreInputs then inputCorpus p idx graph initial else pure initial
     let (db,cache) ← expand explored {}
     let beforeDiscover := db.traces.size
@@ -210,10 +207,18 @@ def verifyBook (book : Array Guide.Section) (table : Guide.Menus) (opts : Verify
     let mut final := db
     let mut cache := cache
     let cg := Thunk.mk fun _ => callGraph p graph
-    for pass in [EntryPass.title,.checkpoint,.inventory,.transfer] do
-      let missing := Std.HashSet.ofList ((report.results.filter (·.status == "EVIDENCE_GAP")).toList.map fun f => (f.kind,f.id))
-      if missing.isEmpty then break
-      IO.println s!"Entry exploration: {missing.size} open rows, {final.traces.size} checked replays."
+    let strategyMenus := strategyHiddenKeys table
+    let passes := [EntryPass.title,.checkpoint,.inventory]
+    -- Only a scoped report still missing evidence reaches the input fallback.
+    -- Its donors come from the outstanding declarations' own checkpoints.
+    let passes := if exploreInputs then passes ++ [.finish]
+      else passes ++ [.transfer,.neighbors,.checkpoint,.inventory,.finish]
+    for pass in passes do
+      let gaps := report.results.filter (·.status == "EVIDENCE_GAP")
+      if gaps.isEmpty then break
+      let missing := Std.HashSet.ofList (gaps.toList.flatMap fun f =>
+        (f.kind,f.id) :: supportingTaskKeys strategyMenus f.kind f.id)
+      IO.println s!"Entry exploration: {gaps.size} open rows, {final.traces.size} checked replays."
       (← IO.getStdout).flush
       let refined ← discoverEntries p graph cg.get tasks idx final missing pass
       if refined.traces.size == final.traces.size then continue
