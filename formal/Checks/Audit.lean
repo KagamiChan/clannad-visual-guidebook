@@ -559,18 +559,21 @@ private def reportRoundTripTest (sections : Array Guide.Section) (table : Guide.
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
     let live ← verifyBook sections table {opts with saveCorpus := some file}
-    -- The saved scoped corpus must be the seed-only corpus: no bundled full-book
-    -- tape may leak into a section or domain run.
     let json ← IO.ofExcept (Json.parse (← IO.FS.readFile file))
     let saved ← IO.ofExcept (fromJson? (α := Array Trace) json)
-    if saved.any supplementalTraces.contains then
-      throw (IO.userError "a scoped cold corpus contains a supplemental full-book tape")
+    if saved.isEmpty then throw (IO.userError "scoped discovery saved no traces")
     let read ← verifyBook sections table {opts with corpus := some file}
     let rows := fun (r : Report) => r.results.toList.map fun f => (f.kind,f.id,f.status)
     unless rows live == rows read do
       throw (IO.userError "live and raw-cache reports disagree on the final corpus")
-    unless live.results.any (fun f => f.kind == "hiddenOutcome") do
-      throw (IO.userError "the live round-trip did not exercise a hidden outcome")
+    let hidden := live.results.filter (·.kind == "hiddenOutcome")
+    if hidden.isEmpty || hidden.any (·.status != "PASS") then
+      throw (IO.userError "scoped discovery did not prove the hidden outcomes")
+    writeTapes #[] file
+    let empty ← verifyBook sections table {opts with corpus := some file}
+    unless empty.results.any (fun f => f.status == "EVIDENCE_GAP" &&
+        live.results.any (fun g => g.kind == f.kind && g.id == f.id && g.status == "PASS")) do
+      throw (IO.userError "an empty explicit corpus inherited live evidence")
 
 def auditTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   localAgreementTest
@@ -587,6 +590,6 @@ def auditTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit 
   savedExclusionTest
   completedAwardTest
   reportRoundTripTest sections table
-  IO.println "Checked the audit negatives for local agreement, hidden arms, menu evidence, menu outcomes, report replay and scoped seed-only inputs."
+  IO.println "Checked the audit negatives for local agreement, hidden arms, menu evidence, menu outcomes, report replay and explicit corpus scope."
 
 end Clannad.Verify

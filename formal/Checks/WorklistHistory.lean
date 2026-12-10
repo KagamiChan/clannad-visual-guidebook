@@ -13,9 +13,9 @@ def inventoryProfileTest (sections : Array Guide.Section) (table : Guide.Menus) 
   let catalog ← IO.ofExcept (catalog p sections table)
   let ch := (sections.find? (·.sectionId == "tomoyo")).get!
   let idx := tags p #[ch] catalog
-  let seed ← seedCorpus p idx
-  let some clear := seed.titles.find? (fun path => path.state.regs.read ⟨.g,15⟩ == 1)
-    | throw (IO.userError "no reachable G15 title in the seed corpus")
+  let initial ← initialCorpus idx
+  let some clear := initial.titles.find? (fun path => path.state.regs.read ⟨.g,15⟩ == 1)
+    | throw (IO.userError "no reachable G15 title in the certified segments")
   let lunch ← IO.ofExcept (atLine p 2426 155)
   let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
   -- Both partial runs end immediately after the same new-game entry. Their
@@ -28,7 +28,7 @@ def inventoryProfileTest (sections : Array Guide.Section) (table : Guide.Menus) 
   unless entries.size == 2 do throw (IO.userError "profile extraction lost a reachable title inventory")
   let src := "tomoyo_0800"
   let dests := #["tomoyo_0820","tomoyo_0810"]
-  for run in (inputRuns p idx seed.traces).runs do
+  for run in (inputRuns p idx initial.traces).runs do
     if !run.tape.contains lunch then continue
     let tape := run.tape.insert lunch #[.choose 1]
     let mut steps := #[0,0]
@@ -77,6 +77,12 @@ private def slicedHistoryTest : IO Unit := do
   let relevant := Std.HashSet.ofList [Cursor.mk 1 0]
   unless findPrepared p graph ret #[goal] slices #[start] 100 accept relevant matches .found .. do
     throw (IO.userError "slice merged a relevant choice before its guard")
+
+  let contexts := callGraph p graph
+  unless (searchEntry p graph contexts [goal] #[{}] #[] relevant false accept).isSome do
+    throw (IO.userError "context search lost the earlier choice at a merged state")
+  if (searchEntry p graph contexts [goal] #[{}] #[] relevant true accept).isSome then
+    throw (IO.userError "context search crossed an excluded menu")
 
   let flag : Slot := ⟨.g,1⟩
   let first := Scene.mk 1 #[] (.flat #[⟨1,.set flag (.lit 1)⟩,⟨2,.nar none⟩,

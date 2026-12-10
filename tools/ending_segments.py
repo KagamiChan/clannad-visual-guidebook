@@ -111,8 +111,7 @@ def generate(path, goals, target):
             continue
         parts_name = "displayParts ++ epilogueParts" if name == "epilogue" else f"{name}Parts"
         inputs = lean_store(m, run.required.items())
-        lines += [f"def {name} : Certified program := ⟨{inputs},{name}Exit,fun _ a =>",
-                  f"  checked (parts := {parts_name}) a (by decide +kernel)⟩"]
+        lines += [f"def {name} : Certified program := .ofParts {inputs} {name}Exit ({parts_name}) (by decide +kernel)"]
         if isinstance(mask, int):
             endings.append(name)
     lines += ["def endings : List (Certified program) := [" + ",".join(endings) + "]",
