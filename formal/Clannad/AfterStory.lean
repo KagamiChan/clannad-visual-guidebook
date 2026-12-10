@@ -135,10 +135,8 @@ private theorem safe_step (h : Safe s) (step : Step mutant s t) : Safe t := by
         (Program.checkExplicit_sound audited (fun _ _ => rfl) ins)
         (by simpa [transition, cur, ins] using ok)
 
-private theorem safe_reachable (reach : Reachable mutant s t) (h : Safe s) : Safe t := by
-  induction reach with
-  | refl => exact h
-  | cons step _ ih => exact ih (safe_step h step)
+private theorem safe_reachable (reach : Reachable mutant s t) (h : Safe s) : Safe t :=
+  reach.invariant (fun _ _ step safe => safe_step safe step) h
 
 /-- No play history, including a legal early title return or a custom name,
 can enter After Story after suppressing the original Nagisa clear write. -/

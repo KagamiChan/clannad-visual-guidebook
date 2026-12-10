@@ -151,10 +151,8 @@ theorem stays {p : Program} (purity : clean p marked = true)
 theorem reachable_holds {p : Program} (purity : clean p marked = true)
     (closed : ∀ row ∈ table, checkRow p marked table row = true)
     (starts : ∀ e ∈ p.entries, admits table (keep marked ⟨e.scene,0⟩ [],[]) = true)
-    (reach : Reachable p s t) (h : holds table marked s) : holds table marked t := by
-  induction reach with
-  | refl => exact h
-  | cons step _ ih => exact ih (stays purity closed starts h step)
+    (reach : Reachable p s t) (h : holds table marked s) : holds table marked t :=
+  reach.invariant (fun _ _ step held => stays purity closed starts held step) h
 
 theorem ending_seven {p : Program} (purity : clean p marked = true)
     (closed : ∀ row ∈ table, checkRow p marked table row = true)
