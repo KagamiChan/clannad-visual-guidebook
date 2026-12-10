@@ -101,6 +101,78 @@ private def menuEvidenceTest : IO Unit := do
     unless live.toList.map key == readRows.toList.map key do
       throw (IO.userError "live and raw-cache menu rows disagree")
 
+/-- A retry that later chooses the exit is not the original option's exit. -/
+private def menuRetryThenExitTest : IO Unit := do
+  let caller := Scene.mk 1 #[] (.flat #[⟨1,.call 2 0⟩,⟨2,.returnmenu⟩])
+  let menu := Scene.mk 2 #[] (.flat #[
+    ⟨1,.menu ⟨.f,0⟩ #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,
+    ⟨2,.test (.bin .eq (.read ⟨.f,0⟩) (.lit 0)) 3⟩,
+    ⟨3,.ret⟩,
+    ⟨4,.go 0⟩])
+  let p := Program.mk [caller,menu] #[⟨1,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+  let trace : Trace := ⟨.steamDefault,#[
+    (.enter 0,1),(.advance,1),(.choose 1,1),(.advance,1),(.advance,1),
+    (.choose 0,1),(.advance,1),(.advance,1)]⟩
+  let db ← indexOne p trace
+  let menuCursor : Cursor := ⟨2,0⟩
+  unless (menuExitWitness? p db menuCursor 0).isSome do
+    throw (IO.userError "the direct menu exit was rejected")
+  if (menuExitWitness? p db menuCursor 1).isSome then
+    throw (IO.userError "a retry followed by a later exit was accepted")
+
+/-- Change or delete the declared outcome of the page 49 continue option. The
+menu data and the scoped saved-corpus replay must both keep the obligation. -/
+private def menuOutcomeTest (sections : Array Guide.Section) (pages : Array Guide.Page) :
+    IO Unit := do
+  let opts : VerifyOptions := {sectionId := some "events/48", only := some .menus}
+  let key := fun (f : Finding) => f.kind == "menuOutcome" && f.id == "1006:52/4"
+  let status := fun (r : Report) => (r.results.find? key).map (·.status)
+  let updateP49 (f : Guide.Menu → Array Guide.Menu) : Array Guide.Page :=
+    pages.map fun page =>
+      if page.page != 49 then page else
+        {page with menus := page.menus.flatMap f, referencedMenus := page.referencedMenus.flatMap f}
+  let mutate (kind : Option String) : Array Guide.Page :=
+    updateP49 fun m =>
+      if m.scriptMenuId != "1006:52" then #[m] else
+        #[{m with choices := m.choices.map fun c =>
+          if c.index != 4 then c else {c with outcome := kind.map fun k => ⟨k⟩}}]
+  let rename : Array Guide.Page :=
+    updateP49 fun m => if m.scriptMenuId != "1006:52" then #[m] else
+      #[{m with scriptMenuId := "1006:52-renamed"}]
+  let remove : Array Guide.Page :=
+    updateP49 fun m => if m.scriptMenuId != "1006:52" then #[m] else #[]
+  let expectDirect (name expected : String) (changed : Array Guide.Page) : IO Unit :=
+    match (menuOutcomeFindings program changed {}).find? key with
+    | some row => unless row.status == expected do
+        throw (IO.userError s!"{name}: expected {expected}, got {row.status}")
+    | none => throw (IO.userError s!"{name} erased the page 49 finding")
+  expectDirect "valid declaration without a corpus" "EVIDENCE_GAP" pages
+  expectDirect "changing the page 49 continue outcome to retry" "ERROR"
+    (mutate (some "retry"))
+  expectDirect "deleting the page 49 continue outcome" "ERROR" (mutate none)
+  expectDirect "renaming the page 49 continue menu" "ERROR" rename
+  expectDirect "removing the page 49 continue menu" "ERROR" remove
+  IO.FS.withTempDir fun dir => do
+    let file := dir / "corpus.json"
+    let expectReportError (name : String) (changed : Array Guide.Page) : IO Unit := do
+      let report ← verifyBook sections changed {opts with corpus := some file}
+      unless report.count "ERROR" > 0 do
+        throw (IO.userError s!"{name} was accepted")
+    let live ← verifyBook sections pages {opts with saveCorpus := some file}
+    unless status live == some "PASS" do
+      throw (IO.userError "the page 49 continue option has no recorded exit witness")
+    let saved ← verifyBook sections pages {opts with corpus := some file}
+    unless status saved == some "PASS" do
+      throw (IO.userError "the saved-corpus replay lost the page 49 continue exit")
+    let retry ← verifyBook sections (mutate (some "retry")) {opts with corpus := some file}
+    match retry.results.find? key with
+    | some row => unless row.status == "ERROR" do
+        throw (IO.userError "changing the page 49 continue outcome to retry was accepted")
+    | none => throw (IO.userError "changing the page 49 continue outcome erased the finding")
+    expectReportError "deleting the page 49 continue outcome" (mutate none)
+    expectReportError "renaming the page 49 continue menu" rename
+    expectReportError "removing the page 49 continue menu" remove
+
 /-- A persistent write and the mapped card can share one cursor. The write must
 still prove the register change there; two unchanged visits must not pass, while
 one genuine change proves both facts in a single execution. -/
@@ -270,10 +342,12 @@ def auditTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO 
   localAgreementTest
   hiddenArmsTest
   menuEvidenceTest
+  menuRetryThenExitTest
+  menuOutcomeTest sections pages
   persistentOrderTest
   savedExclusionTest
   completedAwardTest
   reportRoundTripTest sections pages
-  IO.println "Checked the audit negatives for local agreement, hidden arms, menu evidence, report replay and scoped seed-only inputs."
+  IO.println "Checked the audit negatives for local agreement, hidden arms, menu evidence, menu outcomes, report replay and scoped seed-only inputs."
 
 end Clannad.Verify
