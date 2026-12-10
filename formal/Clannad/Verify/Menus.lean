@@ -427,37 +427,42 @@ def menuExitWitness? (p : Program) (db : Corpus) (menu : Cursor) (index : Nat) :
   firstCallerReturn p cert.target.stack.length caller cert.target.stack.tail
     cert.target 0 (trace.slice hit.stop total)
 
-/-- Static control-flow scan from one option branch. A `call` continues at the
-instruction after it: this is the return target used by the real VM, so it can
-reveal a loop that re-enters the menu through the call preamble. -/
-private structure LoopScan where
-  retry : Bool := false
-  terminal : Bool := false
-  deriving Inhabited
-
-private partial def scanLoop (p : Program) (pos : Cursor) (fuel : Nat)
-    (pending : List Nat) (seen : Std.HashSet Nat) (retry terminal : Bool) : LoopScan :=
-  match fuel with
-  | 0 => ⟨retry,terminal⟩
-  | fuel+1 =>
-    match pending with
-    | [] => ⟨retry,terminal⟩
-    | pc :: rest =>
-      if seen.contains pc then scanLoop p pos fuel rest seen retry terminal
-      else
-        let seen := seen.insert pc
-        if pc == pos.pc then scanLoop p pos fuel rest seen true terminal
-        else
-          match p.fetch ⟨pos.scene,pc⟩ with
-          | none => scanLoop p pos fuel rest seen retry terminal
-          | some ins =>
-            match ins.op with
-            | .test _ off => scanLoop p pos fuel ((pc+1)::off::rest) seen retry terminal
-            | .go next => scanLoop p pos fuel (next::rest) seen retry terminal
-            | .call _ _ => scanLoop p pos fuel ((pc+1)::rest) seen retry terminal
-            | .ret | .returnmenu | .jump _ _ | .menu _ _ =>
-              scanLoop p pos fuel rest seen retry true
-            | _ => scanLoop p pos fuel ((pc+1)::rest) seen retry terminal
+/-- Exact control-flow scan from one option branch. Calls carry a concrete return
+stack; jumps follow their target; `ret` restores the saved continuation; menus,
+dialogs and title returns stop the automatic path. The depth/fuel caps are
+candidate-discovery limits, not an exclusion proof; the corpus continuation
+remains the existential evidence. -/
+private def scanLoop (p : Program) (pos : Cursor) (start : Nat) : Bool := Id.run do
+  let mut fuel := 50000
+  let mut pending : List (Nat × Nat × List (Nat × Nat)) := [(pos.scene,start,[])]
+  let mut seen : Std.HashSet (Nat × Nat × List (Nat × Nat)) := {}
+  while !pending.isEmpty && fuel > 0 do
+    fuel := fuel-1
+    let (scene,pc,stack) := pending.head!
+    pending := pending.tail!
+    let key := (scene,pc,stack)
+    unless seen.contains key do
+      seen := seen.insert key
+      if scene == pos.scene && pc == pos.pc then
+        return true
+      if let some ins := p.fetch ⟨scene,pc⟩ then
+        match ins.op with
+        | .test _ off =>
+          pending := (scene,pc+1,stack)::(scene,off,stack)::pending
+        | .go next =>
+          pending := (scene,next,stack)::pending
+        | .jump id next =>
+          pending := (id,next,stack)::pending
+        | .call id next =>
+          if stack.length < 30 then
+            pending := (id,next,(scene,pc+1)::stack)::pending
+        | .ret =>
+          match stack with
+          | [] => pure ()
+          | dest :: rest => pending := (dest.1,dest.2,rest)::pending
+        | .menu _ _ | .dialog _ | .returnmenu => pure ()
+        | _ => pending := (scene,pc+1,stack)::pending
+  return false
 
 /-- A structurally located first-decision loop option. The scan is over the VM
 control flow, not a page list or a table of known menu ids. -/
@@ -467,7 +472,6 @@ structure LoopSite where
   index : Nat
   entry : Nat
   boundary : Nat
-  terminalPath : Bool
   deriving Inhabited, Repr
 
 def directLoopSites (p : Program) : Array LoopSite := Id.run do
@@ -476,9 +480,8 @@ def directLoopSites (p : Program) : Array LoopSite := Id.run do
     let some boundary := menuDispatchEnd? p m.cursor | continue
     for i in [:m.choices.size] do
       let some entry := menuOptionEntry? p m.cursor i | continue
-      let scan := scanLoop p m.cursor 50000 [entry] {} false false
-      if scan.retry then
-        sites := sites.push ⟨m.cursor,m.line,i,entry,boundary,scan.terminal⟩
+      if scanLoop p m.cursor entry then
+        sites := sites.push ⟨m.cursor,m.line,i,entry,boundary⟩
   return sites
 
 /-- Recorded first boundaries for one physical option, classified once while the
@@ -775,19 +778,23 @@ private def completeOutcomeInventory (p : Program) (pages : Array Guide.Page) (m
 /-- Every candidate first-decision loop must be expressed either by a complete
 outcome inventory on its physical menu or by a chapter retry expression directly
 from the option/the recorded automatic continuation back to that same menu. The
-static candidate scan follows a call's return edge as an approximation and is
-never used as a universal guarantee; a corpus retry witness is required. -/
+scan is exact over the VM call stack; it is still candidate discovery and never a
+universal guarantee, so a corpus retry witness is required. Full unscoped runs
+enumerate every VM loop; scoped runs filter by the explicit page scope. -/
 def menuLoopFindings (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page)
-    (db : Corpus) : Array Finding := Id.run do
-  let mut scenes : Std.HashSet Nat := {}
-  for page in pages do
-    for menu in page.menus ++ page.referencedMenus do
-      if let some scene := (sceneId menu.scene).toOption then
-        scenes := scenes.insert scene
-    for menu in page.hiddenMenus do
-      if let some scene := (sceneId menu.scene).toOption then
-        scenes := scenes.insert scene
-  let sites := (directLoopSites p).filter fun site => scenes.contains site.menu.scene
+    (db : Corpus) (scope : Option (Array Nat) := none) : Array Finding := Id.run do
+  let sites := match scope with
+    | none => directLoopSites p
+    | some _ => Id.run do
+      let mut scenes : Std.HashSet Nat := {}
+      for page in pages do
+        for menu in page.menus ++ page.referencedMenus do
+          if let some scene := (sceneId menu.scene).toOption then
+            scenes := scenes.insert scene
+        for menu in page.hiddenMenus do
+          if let some scene := (sceneId menu.scene).toOption then
+            scenes := scenes.insert scene
+      return (directLoopSites p).filter fun site => scenes.contains site.menu.scene
   let targets := chapterDirectTargets book
   let nodesAt := chapterNodesAt book
   let mut byMenu : Std.HashMap Cursor (Array LoopSite) := {}
@@ -808,12 +815,12 @@ def menuLoopFindings (p : Program) (book : Array Guide.Section) (pages : Array G
       let retryWitness := rowsForOption.find? (·.shape == .retry)
       let path := if inventory then none else retryEvidence? p book pages targets nodesAt site retryWitness
       if inventory then
-        details := details.push s!"option {site.index}: complete outcome inventory"
+        details := details.push s!"option {site.index}: complete outcome inventory (page-scoped rows carry the outcome evidence)"
       else
         match path with
         | some evidence =>
           if retryWitness.isSome then
-            details := details.push s!"option {site.index}: chapter retry edge {evidence}"
+            details := details.push s!"option {site.index}: chapter retry edge {evidence} after a recorded retry continuation"
           else
             gap := true
             details := details.push s!"option {site.index}: chapter retry edge {evidence} has no recorded retry continuation"

@@ -275,6 +275,35 @@ private def menuLoopTest : IO Unit := do
 
 /-- #141: a truncated first occurrence must not hide a complete later trace,
 in either corpus order; a later choice after a retry is not that retry's outcome. -/
+private def auditCrossCallProgram : Program :=
+  let caller := Scene.mk 1 #[] (.flat #[⟨1,.call 2 0⟩,⟨2,.returnmenu⟩])
+  let menu := Scene.mk 2 #[] (.flat #[
+    ⟨1,.menu ⟨.f,0⟩ #[⟨2,some 1⟩,⟨3,some 2⟩]⟩,
+    ⟨4,.test (.bin .eq (.read ⟨.f,0⟩) (.lit 0)) 4⟩,
+    ⟨5,.call 3 0⟩,
+    ⟨6,.go 0⟩,
+    ⟨7,.test (.bin .eq (.read ⟨.f,0⟩) (.lit 1)) 8⟩,
+    ⟨8,.call 4 0⟩,
+    ⟨9,.go 0⟩,
+    ⟨10,.ret⟩,
+    ⟨11,.ret⟩])
+  let retHelper := Scene.mk 3 #[] (.flat #[⟨1,.ret⟩])
+  let dialogHelper := Scene.mk 4 #[] (.flat #[⟨1,.dialog ⟨.f,1⟩⟩,⟨2,.ret⟩])
+  Program.mk [caller,menu,retHelper,dialogHelper] #[⟨1,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
+
+/-- A retry through a real call/return stack is found; a call that reaches a
+dialog (another player input) before returning is not treated as an automatic
+loop. -/
+private def menuCrossCallScanTest : IO Unit := do
+  let menu : Cursor := ⟨2,0⟩
+  let sites := directLoopSites auditCrossCallProgram
+  unless sites.any (fun s => s.menu == menu && s.index == 0) do
+    throw (IO.userError "the cross-call retry was not found with a real return stack")
+  if sites.any (fun s => s.menu == menu && s.index == 1) then
+    throw (IO.userError "a dialog-gated path was accepted as an automatic retry")
+  unless sites.all (fun s => s.menu == menu) do
+    throw (IO.userError "the cross-call fixture produced an unrelated loop site")
+
 private def menuTraceOrderTest : IO Unit := do
   let p := auditMenuProgram
   let pages := auditMenuPages
@@ -470,6 +499,7 @@ def auditTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO 
   menuRetryThenExitTest
   menuOutcomeTest sections pages
   menuLoopTest
+  menuCrossCallScanTest
   menuTraceOrderTest
   persistentOrderTest
   savedExclusionTest

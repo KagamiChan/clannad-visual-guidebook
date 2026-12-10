@@ -92,8 +92,10 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
   if opts.includes .menus then
     jobs := jobs.push (← IO.asTask do
       let hidden ← IO.wait arms >>= IO.ofExcept
+      let loopScope := if opts.sectionId.isSome then some (pages.map (·.page)) else none
       return menuFindings p menus d.db ++ menuOutcomeFindings p pages d.db locale ++
-        menuLoopFindings p chapters pages d.db ++ hidden.filter (·.kind != "hiddenOutcome"))
+        menuLoopFindings p chapters pages d.db loopScope ++
+        hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
     jobs := jobs.push (← IO.asTask do
       let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => jumpFindings p c book ch d.db d.proved)
