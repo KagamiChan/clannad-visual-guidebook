@@ -31,11 +31,6 @@ import Clannad.Generated.Reachability.Part28
 import Clannad.Generated.Reachability.Part29
 import Clannad.Generated.Reachability.Part30
 import Clannad.Generated.Reachability.Part31
-import Clannad.Generated.Reachability.Part32
-import Clannad.Generated.Reachability.Part33
-import Clannad.Generated.Reachability.Part34
-import Clannad.Generated.Reachability.Part35
-import Clannad.Generated.Reachability.Part36
 namespace Clannad.Generated.Positive
 open Clannad.Generated
 set_option maxRecDepth 100000
@@ -50,26 +45,26 @@ def afterStorySpentState := state132
 theorem afterStorySpent : Reachable program ({} : State) afterStorySpentState := afterStoryTitle.trans (chunk122.trans (chunk123.trans (chunk124.trans (chunk125.trans (chunk126.trans (chunk127.trans (chunk128.trans (chunk129.trans (chunk130.trans (chunk131.trans (chunk132)))))))))))
 def ending0State := state138
 theorem ending0 : Reachable program ({} : State) ending0State := chunk133.trans (chunk134.trans (chunk135.trans (chunk136.trans (chunk137.trans (chunk138)))))
-def ending1State := state145
-theorem ending1 : Reachable program ({} : State) ending1State := chunk139.trans (chunk140.trans (chunk141.trans (chunk142.trans (chunk143.trans (chunk144.trans (chunk145))))))
-def ending2State := state152
-theorem ending2 : Reachable program ({} : State) ending2State := chunk146.trans (chunk147.trans (chunk148.trans (chunk149.trans (chunk150.trans (chunk151.trans (chunk152))))))
-def ending3State := state159
-theorem ending3 : Reachable program ({} : State) ending3State := chunk153.trans (chunk154.trans (chunk155.trans (chunk156.trans (chunk157.trans (chunk158.trans (chunk159))))))
-def ending4State := state167
-theorem ending4 : Reachable program ({} : State) ending4State := chunk160.trans (chunk161.trans (chunk162.trans (chunk163.trans (chunk164.trans (chunk165.trans (chunk166.trans (chunk167)))))))
-def ending5State := state175
-theorem ending5 : Reachable program ({} : State) ending5State := chunk168.trans (chunk169.trans (chunk170.trans (chunk171.trans (chunk172.trans (chunk173.trans (chunk174.trans (chunk175)))))))
-def ending6State := state184
-theorem ending6 : Reachable program ({} : State) ending6State := chunk176.trans (chunk177.trans (chunk178.trans (chunk179.trans (chunk180.trans (chunk181.trans (chunk182.trans (chunk183.trans (chunk184))))))))
+def ending1State := state142
+theorem ending1 : Reachable program ({} : State) ending1State := chunk133.trans (chunk134.trans (chunk135.trans (chunk139.trans (chunk140.trans (chunk141.trans (chunk142))))))
+def ending2State := state145
+theorem ending2 : Reachable program ({} : State) ending2State := chunk133.trans (chunk134.trans (chunk135.trans (chunk136.trans (chunk143.trans (chunk144.trans (chunk145))))))
+def ending3State := state146
+theorem ending3 : Reachable program ({} : State) ending3State := chunk133.trans (chunk134.trans (chunk135.trans (chunk136.trans (chunk143.trans (chunk144.trans (chunk146))))))
+def ending4State := state148
+theorem ending4 : Reachable program ({} : State) ending4State := chunk133.trans (chunk134.trans (chunk135.trans (chunk139.trans (chunk140.trans (chunk141.trans (chunk147.trans (chunk148)))))))
+def ending5State := state154
+theorem ending5 : Reachable program ({} : State) ending5State := chunk133.trans (chunk134.trans (chunk149.trans (chunk150.trans (chunk151.trans (chunk152.trans (chunk153.trans (chunk154)))))))
+def ending6State := state156
+theorem ending6 : Reachable program ({} : State) ending6State := chunk133.trans (chunk134.trans (chunk149.trans (chunk150.trans (chunk151.trans (chunk152.trans (chunk153.trans (chunk155.trans (chunk156))))))))
 def seedBlocks : List (State × List (List (Block program))) := [
   (afterStoryState,afterStoryTitleBlocks ++ [blocks121]),
   (afterStorySpentState,afterStoryTitleBlocks ++ [blocks122,blocks123,blocks124,blocks125,blocks126,blocks127,blocks128,blocks129,blocks130,blocks131,blocks132]),
   (ending0State,[blocks133,blocks134,blocks135,blocks136,blocks137,blocks138]),
-  (ending1State,[blocks139,blocks140,blocks141,blocks142,blocks143,blocks144,blocks145]),
-  (ending2State,[blocks146,blocks147,blocks148,blocks149,blocks150,blocks151,blocks152]),
-  (ending3State,[blocks153,blocks154,blocks155,blocks156,blocks157,blocks158,blocks159]),
-  (ending4State,[blocks160,blocks161,blocks162,blocks163,blocks164,blocks165,blocks166,blocks167]),
-  (ending5State,[blocks168,blocks169,blocks170,blocks171,blocks172,blocks173,blocks174,blocks175]),
-  (ending6State,[blocks176,blocks177,blocks178,blocks179,blocks180,blocks181,blocks182,blocks183,blocks184])]
+  (ending1State,[blocks133,blocks134,blocks135,blocks139,blocks140,blocks141,blocks142]),
+  (ending2State,[blocks133,blocks134,blocks135,blocks136,blocks143,blocks144,blocks145]),
+  (ending3State,[blocks133,blocks134,blocks135,blocks136,blocks143,blocks144,blocks146]),
+  (ending4State,[blocks133,blocks134,blocks135,blocks139,blocks140,blocks141,blocks147,blocks148]),
+  (ending5State,[blocks133,blocks134,blocks149,blocks150,blocks151,blocks152,blocks153,blocks154]),
+  (ending6State,[blocks133,blocks134,blocks149,blocks150,blocks151,blocks152,blocks153,blocks155,blocks156])]
 end Clannad.Generated.Positive

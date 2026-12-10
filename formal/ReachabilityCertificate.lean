@@ -29,8 +29,17 @@ private def words (bs : List BatchAction) : String := Id.run do
   if advances > 0 then parts := parts.push s!"a{advances}"
   return String.intercalate " " parts.toList
 
+/-- A chunk is redundant when an earlier chunk starts and ends in the same states
+and takes the same actions. -/
+private structure ChunkKey where
+  start : State
+  actions : String
+  stop : State
+  deriving BEq
+
 structure Writer where
   seenScenes : Std.HashSet Nat := {}
+  seenChunks : Array (ChunkKey × Nat) := #[]
   views : Array String := #[]
   states : Array String := #[]
   chunks : Array String := #[]
@@ -49,6 +58,7 @@ private def emitRun (w : Writer) (name : String) (start : State) (proofStart : S
   let mut facts := #[]
   let mut blocks := #[]
   while i < actions.size do
+    let chunkStart := s
     let mut chunks := #[]
     let stop := min actions.size (i+1024)
     while i < stop do
@@ -82,17 +92,22 @@ private def emitRun (w : Writer) (name : String) (start : State) (proofStart : S
           bs := bs.push (.act a)
           i := i+1
       chunks := chunks.push s!".scene view{sid} (batch! \"{words bs.toList}\")"
-    let k := out.chunks.size
-    let last := s!"state{k}"
-    let cmds := s!"blocks{k}"
-    let script := s!"def {cmds} : List (Block program) := [{",".intercalate chunks.toList}]"
-    let fact := s!"theorem chunk{k} : Reachable program {previous} {last} := script_reachable (bs := {cmds}) (by decide +kernel)"
-    out := {out with
-      states := out.states.push s!"def {last} : State := {stateText s}"
-      chunks := out.chunks.push (script ++ "\n" ++ fact)}
+    let body := ",".intercalate chunks.toList
+    let key : ChunkKey := {start := chunkStart, actions := body, stop := s}
+    let k ← match out.seenChunks.find? (fun (k', _) => k' == key) with
+      | some (_, k) => pure k
+      | none => do
+        let k := out.chunks.size
+        let script := s!"def blocks{k} : List (Block program) := [{body}]"
+        let fact := s!"theorem chunk{k} : Reachable program {previous} state{k} := script_reachable (bs := blocks{k}) (by decide +kernel)"
+        out := {out with
+          states := out.states.push s!"def state{k} : State := {stateText s}"
+          chunks := out.chunks.push (script ++ "\n" ++ fact)
+          seenChunks := out.seenChunks.push (key, k)}
+        pure k
     facts := facts.push s!"chunk{k}"
-    blocks := blocks.push cmds
-    previous := last
+    blocks := blocks.push s!"blocks{k}"
+    previous := s!"state{k}"
   unless s == path.state do throw "trace reconstruction disagrees with solver"
   -- Compose chronologically, without reducing intermediate states.
   let proof := facts.toList.foldr (fun f t => if t == "" then f else s!"{f}.trans ({t})") ""
@@ -126,11 +141,24 @@ private def writeModules (w : Writer) (check : Bool) : IO Unit := do
   write (dir / "States.lean") (wrap #["import Clannad.Semantics"] w.states)
   let shared := #["import Clannad.Generated.Reachability.Views", "import Clannad.Generated.Reachability.States"]
   let mut imports := #[]
+  let mut parts := #[]
   let chunksPerPart := 5
   for start in [0:w.chunks.size:chunksPerPart] do
-    let name := s!"Part{imports.size}"
+    let name := s!"Part{parts.size}"
     write (dir / (name ++ ".lean")) (wrap shared (w.chunks.extract start (start + chunksPerPart)))
+    parts := parts.push name
     imports := imports.push s!"import Clannad.Generated.Reachability.{name}"
+  let stale := (← dir.readDir).filterMap fun entry => do
+    let file := entry.fileName
+    guard (file.startsWith "Part" && file.endsWith ".lean")
+    let name := file.dropRight 5
+    guard (name.drop 4).toNat?.isSome
+    guard !parts.contains name
+    return entry.path
+  if check then
+    unless stale.isEmpty do throw (IO.userError s!"stale {stale[0]!}")
+  else
+    for path in stale do IO.FS.removeFile path
   write "Clannad/Generated/Reachability.lean" (wrap imports (w.endpoints ++
     #["def seedBlocks : List (State × List (List (Block program))) := [", ",\n".intercalate w.seeds.toList ++ "]"]))
 
