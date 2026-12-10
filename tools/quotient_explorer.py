@@ -17,7 +17,6 @@ import argparse
 import hashlib
 import json
 import os
-import resource
 import sqlite3
 import sys
 import tempfile
@@ -450,6 +449,8 @@ class Store:
 
 
 def peak_mb():
+    import resource
+
     value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return value / (1024 * 1024 if sys.platform == "darwin" else 1024)
 

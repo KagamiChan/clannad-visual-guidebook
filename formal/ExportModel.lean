@@ -1,3 +1,4 @@
+import Clannad.Replay
 import Clannad.Generated.Program
 open Clannad Clannad.Generated
 
@@ -37,12 +38,16 @@ def opText : Op → String
   | .menu r opts => s!"menu {slotId r} {opts.size}"
   | .dialog r => s!"dialog {slotId r}"
 
-def main : IO Unit := do
+def main (args : List String) : IO Unit := do
   for e in program.entries do
     IO.println s!"entry {e.scene} {exprText e.guard}"
   for v in program.promotions do
     IO.println s!"promotion {slotId program.mode} {v.mode} {exprText v.guard}"
   for s in program.sceneList do
     IO.println s!"scene {s.id}"
-    for i in s.code do
-      IO.println s!"{i.line} {opText i.op}"
+    let code := s.code
+    for h : pc in [:code.size] do
+      let i := code[pc]
+      let room := if args.contains "narration-room" && (i.op matches .nar _) then
+        s!" {s.stream.narrations pc}" else ""
+      IO.println s!"{i.line} {opText i.op}{room}"
