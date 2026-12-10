@@ -8,6 +8,7 @@
 // docs/steam-script-audit.md. Exits non-zero when a label, chart card, node
 // index entry, search entry or linked quotation differs from the game text,
 // or when a source comparison is missing.
+import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -26,21 +27,6 @@ interface MenuChoice {
   serial: string
   index: number
   textId?: string
-}
-
-interface MenuVariant {
-  choices: MenuChoice[]
-}
-
-interface Menu {
-  scene: string
-  menuLine: number
-  choices: MenuChoice[]
-  variants?: MenuVariant[] | null
-}
-
-interface MenuPage {
-  menus: Menu[]
 }
 
 interface LocaleSection {
@@ -169,46 +155,43 @@ const nodeIndexes = Object.fromEntries(
     readJson<Record<string, NodeIndexEntry>>(`data/locales/${lang}/node-index.json`),
   ]),
 ) as Record<Language, Record<string, NodeIndexEntry>>
-const menuDir = 'data/menus/pages'
-for (const file of fs.readdirSync(menuDir).filter((name) => /^\d+\.json$/.test(name))) {
-  const { menus } = readJson<MenuPage>(path.join(menuDir, file))
-  const catalog = Object.fromEntries(languages.map((lang) => [
-    lang,
-    readJson<LocaleSection>(`data/locales/${lang}/menus/pages/${file}`).values,
-  ])) as Record<Language, Record<string, string>>
+const menus = boundMenus(readJson<MenuTable>('data/menus.json'))
+const catalog = Object.fromEntries(languages.map((lang) => [
+  lang,
+  readJson<LocaleSection>(`data/locales/${lang}/menus.json`).values,
+])) as Record<Language, Record<string, string>>
 
-  for (const menu of menus) {
-    const scene = menu.scene.match(/^seen(\d+)\.ss$/i)?.[1]
-    if (!scene) continue
-    const choices = [...menu.choices, ...(menu.variants ?? []).flatMap((variant) => variant.choices)]
-    for (const choice of choices) {
-      const message = messages.get(choice.serial)
-      const expected: Record<Language, string | undefined> = {
-        ja: message?.ja,
-        zh: message?.zh,
-        en: englishChoice(scene, menu.menuLine, choice),
+for (const menu of menus) {
+  const scene = menu.scene.match(/^seen(\d+)\.ss$/i)?.[1]
+  if (!scene) continue
+  const choices: MenuChoice[] = [...menu.choices, ...(menu.variants ?? []).flatMap((variant) => variant.choices)]
+  for (const choice of choices) {
+    const message = messages.get(choice.serial)
+    const expected: Record<Language, string | undefined> = {
+      ja: message?.ja,
+      zh: message?.zh,
+      en: englishChoice(scene, menu.menuLine, choice),
+    }
+    for (const lang of languages) {
+      const id = `${lang} ${choice.textId ?? choice.nodeId ?? choice.serial}`
+      if (!normalize(expected[lang])) {
+        gaps.push(id)
+        continue
       }
-      for (const lang of languages) {
-        const id = `${lang} ${choice.textId ?? choice.nodeId ?? choice.serial}`
-        if (!normalize(expected[lang])) {
-          gaps.push(id)
-          continue
-        }
-        checked[lang]++
-        // An occurrence-specific label wins only where its locale key exists;
-        // otherwise the ordinary graph choice reads the canonical node index.
-        const label =
-          choice.textId && catalog[lang][choice.textId] !== undefined
-            ? catalog[lang][choice.textId]
-            : choice.nodeId
-              ? nodeIndexes[lang][choice.nodeId]?.text
-              : catalog[lang][choice.textId ?? '']
-        if (normalize(label) !== normalize(expected[lang])) differences.push(id)
-        if (choice.nodeId) {
-          const labels = choicesByNode[lang].get(choice.nodeId) ?? new Set<string>()
-          labels.add(normalize(expected[lang])!)
-          choicesByNode[lang].set(choice.nodeId, labels)
-        }
+      checked[lang]++
+      // An occurrence-specific label wins only where its locale key exists;
+      // otherwise the ordinary graph choice reads the canonical node index.
+      const label =
+        choice.textId && catalog[lang][choice.textId] !== undefined
+          ? catalog[lang][choice.textId]
+          : choice.nodeId
+            ? nodeIndexes[lang][choice.nodeId]?.text
+            : catalog[lang][choice.textId ?? '']
+      if (normalize(label) !== normalize(expected[lang])) differences.push(id)
+      if (choice.nodeId) {
+        const labels = choicesByNode[lang].get(choice.nodeId) ?? new Set<string>()
+        labels.add(normalize(expected[lang])!)
+        choicesByNode[lang].set(choice.nodeId, labels)
       }
     }
   }

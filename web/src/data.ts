@@ -1,3 +1,4 @@
+import { boundMenus, type BoundMenu, type MenuTable } from './menu-table'
 import type {
   CommentSelectRef,
   GraphNode,
@@ -42,9 +43,7 @@ export type SteamMenuVariant = {
   }[]
 }
 export type SteamMenu = {
-  id: string
-  scriptMenuId?: string | null
-  page: number
+  scriptMenuId: string
   parentId: string
   scene?: string | null
   menuLine?: number | null
@@ -54,62 +53,12 @@ export type SteamMenu = {
   variantNote?: string | null
   choices: SteamChoice[]
 }
-export type SteamNode = {
-  status?: string
-  role?: string | null
-  page?: number
-  scene?: string | null
-  line?: number | null
-  serial?: string | null
-  index?: number | null
-  parentId?: string | null
-  menuId?: string | null
-  scriptNote?: string | null
-  menuRefs?: string[] | null
-}
-export type SteamPage = {
-  page: number
-  nodes: Record<string, SteamNode>
+export type SteamMenus = {
+  nodes: Record<string, { scriptNote?: string | null; menuRefs?: string[] }>
   menus: SteamMenu[]
-  referencedMenus?: SteamMenu[] | null
 }
 
 type LocaleChunk = { values: Record<string, string> }
-type NeutralMenu = {
-  id: string
-  scriptMenuId?: string | null
-  page: number
-  parentId: string
-  scene?: string | null
-  menuLine?: number | null
-  role: string
-  noteId?: string | null
-  variantNoteId?: string | null
-  variants?: {
-    id: string
-    partnerId: string
-    active: boolean
-    choices: { serial?: string | null; index: number; line?: number | null; textId: string }[]
-  }[]
-  choices: {
-    nodeId?: string | null
-    serial?: string | null
-    index: number
-    extra?: boolean
-    textId?: string
-    outcome?: { kind: SteamOutcome['kind']; textId: string } | null
-  }[]
-}
-type NeutralMenuPage = {
-  schemaVersion: number
-  page: number
-  nodes: Record<
-    string,
-    Omit<SteamNode, 'scriptNote'> & { scriptNoteId?: string | null }
-  >
-  menus: NeutralMenu[]
-  referencedMenus: NeutralMenu[]
-}
 type NeutralManual = {
   header?: {
     route: string
@@ -151,11 +100,11 @@ const sectionLocaleLoaders = import.meta.glob<LocaleChunk>(
   '../../data/locales/*/sections/*/*.json',
   { import: 'default' },
 )
-const menuPageLoaders = import.meta.glob<NeutralMenuPage>('../../data/menus/pages/*.json', {
+const menuLoaders = import.meta.glob<MenuTable>('../../data/menus.json', {
   import: 'default',
 })
 const menuLocaleLoaders = import.meta.glob<LocaleChunk>(
-  '../../data/locales/*/menus/pages/*.json',
+  '../../data/locales/*/menus.json',
   { import: 'default' },
 )
 const manualLoader = import.meta.glob<NeutralManual>('../../data/manual.json', {
@@ -173,7 +122,7 @@ const searchLoaders = import.meta.glob<{ docs: SearchDoc[] }>('../../data/locale
 })
 
 const sectionCache = new Map<string, Promise<Section | undefined>>()
-const menuPageCache = new Map<string, Promise<SteamPage | undefined>>()
+const menusCache = new Map<string, Promise<SteamMenus>>()
 const manualCache = new Map<LangKey, Promise<ManualData>>()
 const nodeIndexCache = new Map<LangKey, Promise<Map<string, { sectionId: string; text: string }>>>()
 const searchCache = new Map<LangKey, Promise<SearchDoc[]>>()
@@ -341,14 +290,12 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
 }
 
 function localizeMenu(
-  menu: NeutralMenu,
+  menu: BoundMenu,
   values: Record<string, string>,
   nodeIndex: ReadonlyMap<string, { text: string }> | undefined,
 ): SteamMenu {
   return {
-    id: menu.id,
     scriptMenuId: menu.scriptMenuId,
-    page: menu.page,
     parentId: menu.parentId,
     scene: menu.scene,
     menuLine: menu.menuLine,
@@ -384,15 +331,14 @@ function localizeMenu(
   }
 }
 
-function localizeMenuPage(
-  page: NeutralMenuPage,
+function localizeMenus(
+  table: MenuTable,
   values: Record<string, string>,
   nodeIndex: ReadonlyMap<string, { text: string }> | undefined,
-): SteamPage {
+): SteamMenus {
   return {
-    page: page.page,
     nodes: Object.fromEntries(
-      Object.entries(page.nodes).map(([id, node]) => [
+      Object.entries(table.nodes).map(([id, node]) => [
         id,
         {
           ...node,
@@ -400,24 +346,27 @@ function localizeMenuPage(
         },
       ]),
     ),
-    menus: page.menus.map((menu) => localizeMenu(menu, values, nodeIndex)),
-    referencedMenus: (page.referencedMenus ?? []).map((menu) =>
-      localizeMenu(menu, values, nodeIndex),
-    ),
+    menus: boundMenus(table).map(menu => localizeMenu(menu, values, nodeIndex)),
   }
 }
 
-export function loadSteamPage(page: number, lang: Lang): Promise<SteamPage | undefined> {
-  const cacheKey = LANG_KEY[lang] + ':' + page
-  const loader = menuPageLoaders['../../data/menus/pages/' + page + '.json']
-  const localeLoader =
-    menuLocaleLoaders['../../data/locales/' + LANG_KEY[lang] + '/menus/pages/' + page + '.json']
-  if (!loader || !localeLoader) return Promise.resolve(undefined)
-  return cachedLoad(menuPageCache, cacheKey, () =>
-    Promise.all([loader(), localeLoader(), loadNodeIndex(lang)]).then(([neutral, locale, nodeIndex]) =>
-      localizeMenuPage(neutral, locale.values, nodeIndex),
-    ),
-  )
+export async function loadSteamMenus(nodeId: string, lang: Lang): Promise<SteamMenus> {
+  const key = LANG_KEY[lang]
+  const table = await cachedLoad(menusCache, key, async () => {
+    const [table, locale, nodeIndex] = await Promise.all([
+      menuLoaders['../../data/menus.json'](),
+      menuLocaleLoaders['../../data/locales/' + key + '/menus.json'](),
+      loadNodeIndex(lang),
+    ])
+    return localizeMenus(table, locale.values, nodeIndex)
+  })
+  const node = table.nodes[nodeId]
+  return {
+    nodes: node ? { [nodeId]: node } : {},
+    menus: table.menus.filter(menu => menu.parentId === nodeId
+      || menu.choices.some(choice => choice.nodeId === nodeId)
+      || (menu.role === 'live-choice' && node?.menuRefs?.includes(menu.scriptMenuId))),
+  }
 }
 
 export function loadManual(lang: Lang): Promise<ManualData> {

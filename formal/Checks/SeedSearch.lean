@@ -23,9 +23,9 @@ def missingMenuEdges (c : Catalog) (book : Array Guide.Section) : Array (String 
   c.menuPairs.filter (!edges.contains ·)
 
 set_option compiler.extract_closed false in
-def historyTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+def historyTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p sections pages)
+  let c ← IO.ofExcept (catalog p sections table)
   let opts ← IO.ofExcept (objectives c ["p1_box_8_0","p1_box_12_1"])
   let first := opts.head!
   let start ← IO.ofExcept (gain p {} 20)
@@ -54,7 +54,7 @@ def historyTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO
   let unbound := {chapter with nodes := chapter.nodes.map fun n =>
     if ["p1_box_9_0","p1_box_10_1"].contains n.id then {n with scriptPoints := none} else n}
   let incomplete ← IO.ofExcept (catalog p (sections.map fun ch =>
-    if ch.sectionId == chapter.sectionId then unbound else ch) pages)
+    if ch.sectionId == chapter.sectionId then unbound else ch) table)
   if (directEdge p incomplete unbound "p1_box_8_0" "p1_box_13_0").isOk then
     throw (IO.userError "unbound intermediate cards permitted a fictitious direct edge")
   let removed := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
@@ -64,8 +64,8 @@ def historyTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO
     throw (IO.userError "missing menu successor was not detected")
   let deleted := sections.map fun ch => {ch with edges := ch.edges.filter fun e =>
     !(e.fromId == "p1_box_7_0" && e.to == "p1_box_8_1")}
-  let truncated := pages.map fun page => {page with menus := page.menus.map fun m =>
-    if m.id == "1:p1_box_7_0:0414:697" then {m with choices := m.choices.filter (·.index != 1)} else m}
+  let truncated := {table with bindings := table.bindings.map fun m =>
+    if m.scriptMenuId == "0414:697" then {m with choices := m.choices.filter (·.index != 1)} else m}
   if (catalog p deleted truncated).isOk then
     throw (IO.userError "removing both the game option mapping and its guide edge passed")
   IO.println s!"Rap path: {cert.history.length} setup steps, {cert.actions.length} in one run."

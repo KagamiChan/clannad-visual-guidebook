@@ -26,7 +26,7 @@ private def awardEndingTest : IO Unit := do
     sectionId := "test", nodes := #[lamp,ending,question]
     clearAwards := some #[⟨"seen1.ss",3,15,lamp.id⟩], edges := #[⟨"light-ending",lamp.id,ending.id,none⟩]}
   let proof := fun (book : Guide.Section) (history : List Action) => do
-    let c ← catalog p #[book] #[]
+    let c ← catalog p #[book] {}
     let idx := tags p #[book] c
     let mut db : Corpus := {}
     for moves in [[.enter 1,.advance],history ++ [.enter 1,.advance]] do
@@ -64,7 +64,7 @@ def persistentTest : IO Unit := do
   let card : Guide.Node := {(default : Guide.Node) with id := "light", kind := "option", scriptPoints := some #[point]}
   let award := Guide.ClearAward.mk "seen0001.ss" 2 9 card.id
   let ch : Guide.Section := {(default : Guide.Section) with sectionId := "fixture", nodes := #[card], clearAwards := some #[award]}
-  let c ← IO.ofExcept (catalog p #[ch] #[])
+  let c ← IO.ofExcept (catalog p #[ch] {})
   let mapping := fun q a => persistentClaims q #[{ch with clearAwards := some #[a]}] c
   let claims ← IO.ofExcept (mapping p award)
   let some clear := claims.find? (·.key == "0001:2/G9") | throw (IO.userError "missing flag in outcome inventory")
@@ -111,7 +111,7 @@ def persistentTest : IO Unit := do
     ⟨3,.go 4⟩,⟨3,.set ⟨.f,1⟩ (.lit 7)⟩,⟨4,.set lights increment⟩,⟨5,.returnmenu⟩]
   let alternateCard := {card with scriptPoints := some #[point,{point with line := 5}]}
   let alternateChapter := {ch with nodes := #[alternateCard]}
-  let alternate ← IO.ofExcept (catalog shorter #[alternateChapter] #[])
+  let alternate ← IO.ofExcept (catalog shorter #[alternateChapter] {})
   let alternatives ← IO.ofExcept (persistentClaims shorter #[alternateChapter] alternate)
   let shorterAward := (alternatives.find? (·.key == clear.key)).get!.bindings[0]!
   let endMoves := moves ++ [.advance]
@@ -139,7 +139,7 @@ def persistentTest : IO Unit := do
   let spendChapter : Guide.Section :=
     {(default : Guide.Section) with sectionId := "spend", nodes := #[spendCard], clearAwards := some #[spendAward]}
   let spendProgram := programFor spendCode
-  let spendCatalog ← IO.ofExcept (catalog spendProgram #[spendChapter] #[])
+  let spendCatalog ← IO.ofExcept (catalog spendProgram #[spendChapter] {})
   let spendClaims ← IO.ofExcept (persistentClaims spendProgram #[spendChapter] spendCatalog)
   let some spendClear := spendClaims.find? (·.key == "0001:2/G10") |
     throw (IO.userError "missing light-orb consumption claim")

@@ -13,6 +13,7 @@
 //   - cards keep a symmetric 16px canvas inset on both sides
 //
 // Exits non-zero with a bounded list of failures.
+import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 import { computeLayout, isDrawnEdge, measureCardHeight } from '../web/src/layout.ts'
@@ -50,22 +51,13 @@ function sectionIds(): string[] {
 // Live menus: the canonical card array is emitted in Steam choice order. The
 // verifier independently checks the rendered x positions against that order.
 const menuOrders: MenuOrder[] = []
-for (const file of fs.readdirSync(path.join(ROOT, 'data/menus/pages'))) {
-  if (!file.endsWith('.json')) continue
-  const page = readJson<{
-    menus?: Array<{
-      role?: string
-      parentId: string
-      choices?: Array<{ nodeId?: string | null; index?: number; serial?: unknown }>
-    }>
-  }>('data/menus/pages/' + file)
-  for (const menu of page.menus ?? []) {
-    if (menu.role !== 'live-choice') continue
-    const choices = (menu.choices ?? [])
-      .filter((choice) => choice.nodeId && typeof choice.index === 'number')
-      .map((choice) => ({ nodeId: choice.nodeId as string, index: choice.index as number }))
-    if (choices.length >= 2) menuOrders.push({ parentId: menu.parentId, choices })
-  }
+const menuTable: MenuTable = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/menus.json'), 'utf8'))
+for (const menu of boundMenus(menuTable)) {
+  if (menu.role !== 'live-choice') continue
+  const choices = (menu.choices ?? [])
+    .filter((choice) => choice.nodeId && typeof choice.index === 'number')
+    .map((choice) => ({ nodeId: choice.nodeId as string, index: choice.index as number }))
+  if (choices.length >= 2) menuOrders.push({ parentId: menu.parentId, choices })
 }
 
 let menuChecks = 0

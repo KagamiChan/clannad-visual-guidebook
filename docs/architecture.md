@@ -7,7 +7,7 @@ Overview of the active components in `clannad-visual-guidebook`. For coding conv
 | Path | Role |
 | --- | --- |
 | `web/` | Interactive React/Vite/Cloudflare Workers web application (ZH / EN / JA) and browser save importer. |
-| `data/` | Canonical guidebook graph data (`sections/`, `menus/`, locale strings, `manifest.json`) and read-only provenance records (`data/provenance/`). |
+| `data/` | Canonical guidebook graph data (`sections/`, `menus.json`, locale strings, `manifest.json`) and read-only provenance records (`data/provenance/`). |
 | `formal/` | Lean 4.16.0 compiler, game VM semantics, kernel proofs, and guidebook verifier. |
 | `scripts/` | Data validation, Steam wording alignment, browser/HTTP/chart/save checks. |
 | `tools/` | Offline Python exploration scripts (`quotient_explorer.py`, `symbolic_reachability.py`). |

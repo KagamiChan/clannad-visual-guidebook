@@ -6,7 +6,7 @@ open Generated Solver Lean
 /-- Resolve the actual report row for a kind/id, using the same domain checker
 that produced it. Rows without a search task are still real report rows. -/
 private def locateRows (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.Section)
-    (pages : Array Guide.Page) (menus : Array GameMenu) (claims : Array PersistentClaim)
+    (table : Guide.Menus) (menus : Array GameMenu) (claims : Array PersistentClaim)
     (idx : Tags) (db : Corpus) (proved : Proved) (kind : String) : IO (Array Finding) := do
   match kind with
   | "persistentOutcome" => return persistentFindings p c claims db proved
@@ -27,12 +27,12 @@ private def locateRows (p : Program) (graph : Graph) (c : Catalog) (book : Array
   | "menuOption" => return menuFindings p menus db
   | "hiddenOutcome" | "hiddenMenu" | "partner" =>
     let needMenus := kind == "hiddenMenu" || kind == "partner"
-    let (_,_,rows) ← downstream p graph c book pages idx db false needMenus (kind == "hiddenOutcome")
+    let (_,_,rows) ← downstream p graph c book table idx db false needMenus (kind == "hiddenOutcome")
     return rows
   | _ => return #[]
 
-private def isStrategyHidden (pages : Array Guide.Page) (id : String) : Bool :=
-  pages.any fun page => page.hiddenMenus.any fun m =>
+private def isStrategyHidden (table : Guide.Menus) (id : String) : Bool :=
+  table.hidden.any fun m =>
     (sceneId m.scene).toOption == some 6428 &&
       m.choices.any fun opt => s!"{m.scriptMenuId}/{opt.index}" == id
 
@@ -45,7 +45,7 @@ private def rowIdMatches (requested actual : String) : Bool :=
     requested == actual.replace " → " (" " ++ bad ++ bad ++ " ") ||
     requested == actual.replace " → " (" " ++ bad ++ " ")
 
-private def reportTasks (tasks : Array Task) (pages : Array Guide.Page)
+private def reportTasks (tasks : Array Task) (table : Guide.Menus)
     (kind id : String) : Array Task := Id.run do
   let add := fun (selected : Array Task) (task : Task) =>
     if selected.any (·.key == task.key) then selected else selected.push task
@@ -56,7 +56,7 @@ private def reportTasks (tasks : Array Task) (pages : Array Guide.Page)
     let empty := id.endsWith "/empty"
     for task in tasks do
       if task.key == ("strategyInventory",toString empty) then selected := add selected task
-  else if kind == "hiddenMenu" && isStrategyHidden pages id then
+  else if kind == "hiddenMenu" && isStrategyHidden table id then
     for task in tasks do
       if task.key.1 == "strategyInventory" then selected := add selected task
   return selected
@@ -167,9 +167,9 @@ private def printDirect (p : Program) (c : Catalog) (book : Array Guide.Section)
   | _ => pure ()
 
 def diagnose (kind id : String) (opts : VerifyOptions)
-    (book : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+    (book : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p book pages)
+  let c ← IO.ofExcept (catalog p book table)
   let claims ← IO.ofExcept (persistentClaims p book c)
   let menus := gameMenus p
   let idx := watchLight p (tags p book c)
@@ -183,7 +183,7 @@ def diagnose (kind id : String) (opts : VerifyOptions)
     | none => "fresh seed corpus"
   IO.println s!"Diagnose {kind} {id} on {db.traces.size} traces ({source})."
   let (proved,indexed) ← replayProofsDetailed p tasks db
-  let rows ← locateRows p graph c book pages menus claims idx db proved kind
+  let rows ← locateRows p graph c book table menus claims idx db proved kind
   let matched := rows.filter fun f => f.kind == kind && rowIdMatches id f.id
   if matched.isEmpty then
     IO.println s!"No {kind} {id} report row on this corpus."
@@ -193,7 +193,7 @@ def diagnose (kind id : String) (opts : VerifyOptions)
     let steps := row.steps.map (fun n => s!", {n} steps") |>.getD ""
     IO.println s!"[{row.status}] {row.kind} {row.id}: {row.message}{steps}"
   printDirect p c book claims db kind resolvedId
-  let selected := reportTasks tasks pages kind resolvedId
+  let selected := reportTasks tasks table kind resolvedId
   if selected.isEmpty then
     IO.println "No search task for this report row (direct domain evidence only)."
     return

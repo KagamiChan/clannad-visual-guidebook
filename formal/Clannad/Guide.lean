@@ -186,7 +186,6 @@ structure Menu where
   dateWrites : Option (Array SourceLine) := none
   scope : Option ScriptGuard := none
   round : Option Round := none
-  id : String
   scriptMenuId : String
   parentId : String
   scene : String
@@ -197,6 +196,7 @@ structure Menu where
   deriving FromJson, Repr, Inhabited
 
 structure HiddenMenu where
+  sectionId : Option String := none
   parentId : Option String := none
   scriptMenuId : String
   scene : String
@@ -204,11 +204,10 @@ structure HiddenMenu where
   choices : Array Choice
   deriving FromJson, Repr, Inhabited
 
-structure Page where
-  page : Nat
-  menus : Array Menu
-  referencedMenus : Array Menu
-  hiddenMenus : Array HiddenMenu := #[]
-  deriving Repr, Inhabited
+structure Menus where
+  bindings : Array Menu := #[]
+  hidden : Array HiddenMenu := #[]
+  refs : Std.HashMap String (Array String) := {}
+  deriving Inhabited
 
 end Clannad.Guide

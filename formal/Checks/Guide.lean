@@ -110,7 +110,7 @@ private def conditionEvidenceSearched (p : Program) (c : Catalog) (ch : Guide.Se
       | .error _ => pure ()
   conditionEvidence p c ch n ref choices fun pos => lookup pos ++ (pool[pos]?.getD #[])
 
-def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (byPC : Tags)
+def hiddenCoverage (p : Program) (c : Catalog) (table : Guide.Menus) (byPC : Tags)
     (initial : Corpus) (book : Array Guide.Section) : R (Corpus × Array Finding) := do
   let mut db := initial
   let mut records := #[]
@@ -149,19 +149,18 @@ def hiddenCoverage (p : Program) (c : Catalog) (menuPages : Array Guide.Page) (b
   let (_,other) ← search p route seed
   db ← db.add p byPC other
   records := records.push (outcomeFinding p c book other 6729 true)
-  for page in menuPages do
-    for m in page.hiddenMenus do
-      let pos ← atLine p (← sceneId m.scene) m.menuLine
-      for opt in m.choices do
-        unless seen.contains (pos,opt.index) do throw s!"{m.scriptMenuId}/{opt.index}: unexplored branch"
-        records := records.push (finding "hiddenMenu" s!"{m.scriptMenuId}/{opt.index}" "PASS"
-          "replayed from a shared legal menu state to the downstream outcome" none)
+  for m in table.hidden do
+    let pos ← atLine p (← sceneId m.scene) m.menuLine
+    for opt in m.choices do
+      unless seen.contains (pos,opt.index) do throw s!"{m.scriptMenuId}/{opt.index}: unexplored branch"
+      records := records.push (finding "hiddenMenu" s!"{m.scriptMenuId}/{opt.index}" "PASS"
+        "replayed from a shared legal menu state to the downstream outcome" none)
   return (db,records)
 
 set_option compiler.extract_closed false in
-def testHidden (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
-  let c ← IO.ofExcept (catalog program sections pages)
-  let (db,items) ← IO.ofExcept (hiddenCoverage program c pages (watchLight program (tags program sections c)) {} sections)
+def testHidden (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections table)
+  let (db,items) ← IO.ofExcept (hiddenCoverage program c table (watchLight program (tags program sections c)) {} sections)
   for item in items do
     unless item.status == "PASS" do throw (IO.userError s!"{item.id}: {item.message}")
   for (sc,trace,id) in [(6429,db.traces.size-2,"p53_box_7_1"),(6729,db.traces.size-1,"p53_box_9_0")] do
@@ -275,7 +274,7 @@ private def mappedEventTest : IO Unit := do
   let ch : Guide.Section := {
     sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
     subgraphs := #[],nodes := #[wa,wb,parent,explicit,equal,inverted], edges := #[]}
-  let c ← IO.ofExcept (catalog p #[ch] #[])
+  let c ← IO.ofExcept (catalog p #[ch] {})
   let mut db : Corpus := {}
   let mut correlated : Corpus := {}
   for i in [0,3,1,2] do
@@ -315,7 +314,7 @@ private def internalSuccessorTest : IO Unit := do
     let ch : Guide.Section := {
       sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
       subgraphs := #[],nodes := #[src,attachment,menu],edges := #[]}
-    let c ← IO.ofExcept (catalog p #[ch] #[])
+    let c ← IO.ofExcept (catalog p #[ch] {})
     let db ← IO.ofExcept (({} : Corpus).add p (tags p #[ch] c) run)
     discard <| IO.ofExcept (edgeFromTrace p c ch db src.id menu.id)
     unless (missingObserved p c #[ch] db).isEmpty == expected do
@@ -381,9 +380,9 @@ on-path F307 write, while the genuine skip trace bypasses the menu and reaches
 the opposite scope-matched guard. The narrow proof is accepted; wrong writer,
 unrelated arm, wrong guard, positive-only, skip-only and out-of-scope traces
 are not. -/
-private def p60ScopedTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+private def p60ScopedTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p sections pages)
+  let c ← IO.ofExcept (catalog p sections table)
   let idx := tags p sections c
   let json ← IO.ofExcept (Json.parse (← IO.FS.readFile "Checks/fixtures/p60-scoped.json"))
   let traces ← IO.ofExcept (fromJson? (α := Array Trace) json)
@@ -599,14 +598,14 @@ private def p60OverwriteTest : IO Unit := do
       throw (IO.userError "p60 rejected a single on-path writer")
 
 set_option compiler.extract_closed false in
-def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+def referenceTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   eventWriterTest
   mappedEventTest
   internalSuccessorTest
   let p := program
-  let c ← IO.ofExcept (catalog p sections pages)
+  let c ← IO.ofExcept (catalog p sections table)
   skipOwnerTest p c
-  p60ScopedTest sections pages
+  p60ScopedTest sections table
   p60ScopeCutTest
   p60OtherArmReportTest
   p60AlternateMenuReportTest
@@ -645,9 +644,9 @@ def referenceTests (sections : Array Guide.Section) (pages : Array Guide.Page) :
     throw (IO.userError "the confession branch accepted a skipped menu")
 
 set_option compiler.extract_closed false in
-def endingCardTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+def endingCardTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p sections pages)
+  let c ← IO.ofExcept (catalog p sections table)
   let chapter := (sections.find? (·.sectionId == "yukine/31")).get!
   let coords := [(5421,675),(424,1105),(5428,874)]
   let route ← IO.ofExcept <| coords.mapM fun (sc,line) => do return Observation.mk (← atLine p sc line) none none none 0
@@ -673,9 +672,9 @@ def kappeiMenuPath (p : Program) : R Path := do
   throw "no school run meeting Fuko and reaching Kappei after the juice choice"
 
 set_option compiler.extract_closed false in
-def kappeiSkippedTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+def kappeiSkippedTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p sections pages)
+  let c ← IO.ofExcept (catalog p sections table)
   let ch := (sections.find? (·.sectionId == "kappei/37")).get!
   let goals ← IO.ofExcept <| [(7600,272),(7600,785),(7600,1130),(7600,1380),(425,326),(7600,7857)].mapM
     fun (sc,l) => do return Observation.mk (← atLine p sc l) none none none 0
@@ -704,10 +703,10 @@ def schoolCorpus (p : Program) (c : Catalog) (idx : Tags) (title : Path) (initia
   return db
 
 set_option compiler.extract_closed false in
-def savedSchoolTest (sections : Array Guide.Section) (pages : Array Guide.Page)
+def savedSchoolTest (sections : Array Guide.Section) (table : Guide.Menus)
     (entered : Path) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p sections pages)
+  let c ← IO.ofExcept (catalog p sections table)
   let title ← IO.ofExcept (returnToTitle p entered)
   let pos ← IO.ofExcept (atLine p 6800 10735)
   let tags := tags p sections c
@@ -808,10 +807,10 @@ def successorCorpus (p : Program) (index : Tags) (initial : Corpus) (unlock : Pa
   return corpus
 
 set_option compiler.extract_closed false in
-def successorTest (sections : Array Guide.Section) (pages : Array Guide.Page)
+def successorTest (sections : Array Guide.Section) (table : Guide.Menus)
     (unlock : Path) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p sections pages)
+  let c ← IO.ofExcept (catalog p sections table)
   let chapters := sections.filter fun ch => ["public/7","public/10","public/12","public/13","public/15",
     "tomoyo/27","kotomi/40"].contains ch.sectionId
   let index := tags p chapters c
@@ -897,9 +896,9 @@ private def activityTest (p : Program) (c : Catalog) (book : Array Guide.Section
     throw (IO.userError "two different basketball searches formed one activity")
 
 set_option compiler.extract_closed false in
-def basketballTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+def basketballTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
-  let c ← IO.ofExcept (catalog p sections pages)
+  let c ← IO.ofExcept (catalog p sections table)
   let chapters := sections.filter fun ch => ["events/56","nagisa/51"].contains ch.sectionId
   let idx := tags p chapters c
   let mut db : Corpus := {}

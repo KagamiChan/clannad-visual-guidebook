@@ -1,5 +1,5 @@
 import { notFound, redirect, useRouterState } from '@tanstack/react-router'
-import { loadNodeIndex, loadSection, loadSteamPage } from '../../data'
+import { loadNodeIndex, loadSection, loadSteamMenus } from '../../data'
 import { computeEventStages, findStageForNode } from '../../event-stages'
 import { loadCore, loadUi, m, type Lang } from '../../i18n'
 import { resolveGuideUrl, sectionLink, stageLink } from '../../manifest'
@@ -80,17 +80,17 @@ export async function loadGuideRoute(
     throw notFound()
   }
 
-  let steamPage = null
+  let steamMenus = null
   let nodeIndex: NodeIndex | null = null
   if (nodeId) {
     const node = section.nodes.find((candidate) => candidate.id === nodeId)
     if (node) {
       try {
         const [steam, index] = await Promise.all([
-          loadSteamPage(node.page, lang),
+          loadSteamMenus(node.id, lang),
           loadNodeIndex(lang),
         ])
-        steamPage = steam ?? null
+        steamMenus = steam
         nodeIndex = index ? (Object.fromEntries(index) as NodeIndex) : null
       } catch (cause) {
         throw new GuideDetailLoadError(lang, cause)
@@ -98,7 +98,7 @@ export async function loadGuideRoute(
     }
   }
 
-  return { lang, section, node: nodeId, stage: resolvedStage, steamPage, nodeIndex }
+  return { lang, section, node: nodeId, stage: resolvedStage, steamMenus, nodeIndex }
 }
 
 export function GuideLoadErrorPage({ error }: { error: unknown }) {
@@ -123,14 +123,14 @@ export function renderGuidePage(
   loaderData: Awaited<ReturnType<typeof loadGuideRoute>>,
   searchNode: string | undefined,
 ) {
-  const { lang, section, stage, steamPage, nodeIndex } = loaderData
+  const { lang, section, stage, steamMenus, nodeIndex } = loaderData
   return (
     <Guide
       lang={lang}
       section={section}
       stage={stage}
       node={searchNode ?? ''}
-      steamPage={steamPage}
+      steamMenus={steamMenus}
       nodeIndex={nodeIndex}
     />
   )

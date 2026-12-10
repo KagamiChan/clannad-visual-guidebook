@@ -179,9 +179,9 @@ def inputRuns (p : Program) (idx : Tags) (traces : Array Trace)
 set_option compiler.extract_closed false in
 /-- The same cafeteria and combo inputs reach both outcomes of the real
 Koumura clear test. Extract both entries again from their checked histories. -/
-def inventoryProfileTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+def inventoryProfileTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
-  let catalog ← IO.ofExcept (catalog p sections pages)
+  let catalog ← IO.ofExcept (catalog p sections table)
   let ch := (sections.find? (·.sectionId == "events/30")).get!
   let idx := tags p #[ch] catalog
   let seed ← seedCorpus p idx

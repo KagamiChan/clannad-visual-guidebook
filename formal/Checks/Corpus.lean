@@ -119,7 +119,7 @@ def checkTitleFrontier : IO Unit := do
   let found ← discover p (Solver.buildGraph p #[atMenu]) #[task] {} {newPoints := points}
   unless found.proved.contains key do throw (IO.userError "discarded a distinct title history")
 
-def checkTitleBadgeSuccessor (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page) : IO Unit :=
+def checkTitleBadgeSuccessor (p : Program) (book : Array Guide.Section) (table : Guide.Menus) : IO Unit :=
   IO.FS.withTempDir fun dir => do
     let file := dir / "badge.json"
     let src := "p1_box_7_0"
@@ -133,7 +133,7 @@ def checkTitleBadgeSuccessor (p : Program) (book : Array Guide.Section) (pages :
         {chapter with nodes := chapter.nodes.map fun n =>
           if n.id != src then n else
             {n with kind := "title_badge", attachedTo := some dst, jumps := n.jumps.filter fun j => j.target.nodeId != dst}}
-    let c ← IO.ofExcept (catalog p badgeBook pages)
+    let c ← IO.ofExcept (catalog p badgeBook table)
     let ch := c.chapters["public/1"]!
     let some e := ch.edges.find? fun edge => edge.fromId == src && edge.to == dst
       | throw (IO.userError "missing title_badge fixture edge")
@@ -152,7 +152,7 @@ def checkTitleBadgeSuccessor (p : Program) (book : Array Guide.Section) (pages :
     unless proved[key]?.any (fun expected => expected.trace == 0 && expected.stop == 310) do
       throw (IO.userError "replayProofs lost the title_badge chapter-edge witness")
     -- Consumer 2: an independent read through verifyBook, without either live object.
-    let report ← verifyBook badgeBook pages
+    let report ← verifyBook badgeBook table
       {corpus := some file, sectionId := some "public/1", only := some .graph}
     let row := report.results.find? fun finding => finding.kind == "edge" && finding.id == key.2
     unless row.any (fun finding => finding.status == "PASS") do
@@ -163,7 +163,7 @@ def checkTitleBadgeSuccessor (p : Program) (book : Array Guide.Section) (pages :
     unless cert.history.length + cert.actions.length == 310 && hit.trace == 0 do
       throw (IO.userError "direct edgeFromTrace lost the title_badge chapter-edge witness")
 
-def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Array Guide.Page) : IO Unit :=
+def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (table : Guide.Menus) : IO Unit :=
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
     let oldTape : Trace := ⟨.steamDefault, #[(.enter 0,1)]⟩
@@ -172,7 +172,7 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
     if (({} : Corpus).indexTrace p {} invalid).isOk then
       throw (IO.userError "an out-of-range name profile supplied physical menu coverage")
     IO.FS.writeFile file (toJson #[oldTape]).compress
-    let c ← IO.ofExcept (catalog p book pages)
+    let c ← IO.ofExcept (catalog p book table)
     let ch := c.chapters["public/1"]!
     let src := "p1_box_7_0"
     let dst := "p1_box_8_0"
@@ -215,18 +215,18 @@ def checkSavedSuccessor (p : Program) (book : Array Guide.Section) (pages : Arra
       throw (IO.userError "independent --corpus replay lost the nonzero missingSuccessor trace")
     -- Independent verification reads the file through verifyBook, not the live corpus.
     let removedBook := book.map fun chapter => if chapter.sectionId == "public/1" then removed else chapter
-    let report ← verifyBook removedBook pages
+    let report ← verifyBook removedBook table
       {corpus := some file, sectionId := some "public/1", only := some .graph}
     unless report.results.any isMissing do
       throw (IO.userError "verifyBook --corpus replay did not reproduce the missingSuccessor finding")
-    checkTitleBadgeSuccessor p book pages
+    checkTitleBadgeSuccessor p book table
 
 /-- A duplicate edge ID inside one chapter must never share a proved witness.
 `graphTasks` drops every colliding edge, and `graphFindings` reports each one as
 an explicit error before consulting the proof cache. Distinct IDs keep the real
 forward witness and leave the unwitnessed reverse direction as a gap. -/
 def checkGraphDuplicateEdgeId (p : Program) (book : Array Guide.Section)
-    (pages : Array Guide.Page) : IO Unit := do
+    (table : Guide.Menus) : IO Unit := do
   let some chapter := book.find? (·.sectionId == "public/1")
     | throw (IO.userError "duplicate-edge fixture lost public/1")
   let some forward := chapter.edges.find? fun e =>
@@ -237,7 +237,7 @@ def checkGraphDuplicateEdgeId (p : Program) (book : Array Guide.Section)
   let run := fun (modified : Guide.Section) => do
     let modifiedBook := book.map fun ch =>
       if ch.sectionId == "public/1" then modified else ch
-    let c ← IO.ofExcept (catalog p modifiedBook pages)
+    let c ← IO.ofExcept (catalog p modifiedBook table)
     let idx := tags p modifiedBook c
     let db ← IO.ofExcept (({} : Corpus).indexTrace p idx tape)
     let ch := c.chapters["public/1"]!
@@ -294,7 +294,7 @@ def checkBatchThreeCorrectness : IO Unit := do
   let jump : Guide.Jump := {kind := "gotolink",target := ⟨"test","dst"⟩,toAnchor := some "anc",toPage := some 1}
   let src : Guide.Node := { (default : Guide.Node) with id := "src",kind := "option",page := 1,scriptPoints := some #[{scene := "seen1.ss",line := 1}],jumps := #[jump,jump]}
   let ch : Guide.Section := { (default : Guide.Section) with sectionId := "test",route := "test",nodes := #[src,dst]}
-  let c ← IO.ofExcept (catalog jp #[ch] #[])
+  let c ← IO.ofExcept (catalog jp #[ch] {})
   let tasks := workItems jp #[ch] c #[] #[] {only := some .jumps}
   let produced := (tasks.filter (·.key.1 == "jump")).map (·.key.2)
   unless produced.size == 2 && produced.toList.eraseDups.length == 2 &&

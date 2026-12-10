@@ -181,7 +181,7 @@ private def cardsFor (c : Catalog) (ch : Guide.Section) : SectionCards :=
   | some data => data
   | none => prepareCards c ch
 
-def catalog (p : Program) (book : Array Guide.Section) (menuPages : Array Guide.Page) : R Catalog := do
+def catalog (p : Program) (book : Array Guide.Section) (table : Guide.Menus) : R Catalog := do
   let mut c : Catalog := {}
   let actual := gameMenus p
   let mut covered : Std.HashSet Cursor := {}
@@ -227,75 +227,74 @@ def catalog (p : Program) (book : Array Guide.Section) (menuPages : Array Guide.
           if let some e := term then
             let tests := c.conditionTests[n.id]?.getD #[]
             c := {c with conditionTests := c.conditionTests.insert n.id (tests.push (site,e))}
-  for page in menuPages do
-    for m in page.menus ++ page.referencedMenus do
-      let pos ← atLine p (← sceneId m.scene) m.menuLine
-      let some (.menu _ opts) := (p.fetch pos).map Instr.op | throw s!"{m.id}: expected menu"
-      let mut context ← m.scope.mapM (sourceGuard p)
-      let mut required ← (m.additionalScope.getD #[]).mapM (sourceGuard p)
-      for write in m.dateWrites.getD #[] do
-        let source ← atLine p (← sceneId write.scene) write.line
-        let some (.set k (.lit value)) := (p.fetch source).map Instr.op
-          | throw s!"{m.id}: expected a calendar assignment at {write.scene}:{write.line}"
-        required := required.push (.bin .eq (.read k) (.lit value),true)
-      for g in required do context := requireGuard context g
-      let round ← m.round.mapM fun r => do
-        let reset ← atLine p pos.scene r.resetLine
-        let some (.set k (.lit 0)) := (p.fetch reset).map Instr.op | throw s!"{m.id}: missing round-counter reset"
-        return (Expr.bin .eq (.read k) (.lit r.count),true)
-      if let some counter := round then
-        context := requireGuard context counter
+  for m in table.bindings do
+    let pos ← atLine p (← sceneId m.scene) m.menuLine
+    let some (.menu _ opts) := (p.fetch pos).map Instr.op | throw s!"{m.scriptMenuId}: expected menu"
+    let mut context ← m.scope.mapM (sourceGuard p)
+    let mut required ← (m.additionalScope.getD #[]).mapM (sourceGuard p)
+    for write in m.dateWrites.getD #[] do
+      let source ← atLine p (← sceneId write.scene) write.line
+      let some (.set k (.lit value)) := (p.fetch source).map Instr.op
+        | throw s!"{m.scriptMenuId}: expected a calendar assignment at {write.scene}:{write.line}"
+      required := required.push (.bin .eq (.read k) (.lit value),true)
+    for g in required do context := requireGuard context g
+    let round ← m.round.mapM fun r => do
+      let reset ← atLine p pos.scene r.resetLine
+      let some (.set k (.lit 0)) := (p.fetch reset).map Instr.op | throw s!"{m.scriptMenuId}: missing round-counter reset"
+      return (Expr.bin .eq (.read k) (.lit r.count),true)
+    if let some counter := round then
+      context := requireGuard context counter
+    if m.role == "live-choice" then
+      unless m.scriptMenuId == scriptKey pos.scene m.menuLine do throw s!"{m.scriptMenuId}: invalid game menu key"
+      covered := covered.insert pos
+      if let some variants := m.variants then
+        unless (variants.filter (·.active)).size == 1 do throw s!"{m.scriptMenuId}: expected one active variant"
+        for v in variants do
+          match actual.filter (fun site => site.cursor.scene == pos.scene && exactOptions site.choices v.choices) with
+          | #[site] =>
+            unless v.active == (site.cursor == pos) do throw s!"{m.scriptMenuId}: variant {v.id} position changed"
+            covered := covered.insert site.cursor
+            if !v.active then c := c.add m.parentId ⟨site.cursor,none,none,context,0⟩
+          | _ => throw s!"{m.scriptMenuId}: no unique game menu for variant {v.id}"
+      c := c.add m.parentId ⟨pos,none,none,context,0⟩
+      for index in [:opts.size] do
+        match m.choices.filter (·.index == index) with
+        | #[choice] =>
+          if let some n := choice.nodeId then
+            c := {c with menuPairs := c.menuPairs.push (m.parentId,n)}
+          else unless choice.extra == some true && choice.outcome.isSome do
+            throw s!"{m.scriptMenuId}: unmapped game option {index}"
+        | #[] => throw s!"{m.scriptMenuId}: missing game option {index}"
+        | _ => throw s!"{m.scriptMenuId}: duplicate game option {index}"
+    for ch in m.choices do
+      let some opt := opts[ch.index]? | throw s!"{m.scriptMenuId}: absent option {ch.index}"
+      if let some expected := ch.serial then
+        let some sn := expected.toNat? | throw s!"{m.scriptMenuId}: malformed serial"
+        unless opt.serial == some sn do throw s!"{m.scriptMenuId}: option serial changed"
+      else
+        unless ch.line == some opt.line do throw s!"{m.scriptMenuId}: missing choice source"
+      let some n := ch.nodeId | continue
       if m.role == "live-choice" then
-        unless m.scriptMenuId == scriptKey pos.scene m.menuLine do throw s!"{m.id}: invalid game menu key"
-        covered := covered.insert pos
-        if let some variants := m.variants then
-          unless (variants.filter (·.active)).size == 1 do throw s!"{m.id}: expected one active variant"
-          for v in variants do
-            match actual.filter (fun site => site.cursor.scene == pos.scene && exactOptions site.choices v.choices) with
-            | #[site] =>
-              unless v.active == (site.cursor == pos) do throw s!"{m.id}: variant {v.id} position changed"
-              covered := covered.insert site.cursor
-              if !v.active then c := c.add m.parentId ⟨site.cursor,none,none,context,0⟩
-            | _ => throw s!"{m.id}: no unique game menu for variant {v.id}"
-        c := c.add m.parentId ⟨pos,none,none,context,0⟩
-        for index in [:opts.size] do
-          match m.choices.filter (·.index == index) with
-          | #[choice] =>
-            if let some n := choice.nodeId then
-              c := {c with menuPairs := c.menuPairs.push (m.parentId,n)}
-            else unless choice.extra == some true && choice.outcome.isSome do
-              throw s!"{m.id}: unmapped game option {index}"
-          | #[] => throw s!"{m.id}: missing game option {index}"
-          | _ => throw s!"{m.id}: duplicate game option {index}"
-      for ch in m.choices do
-        let some opt := opts[ch.index]? | throw s!"{m.id}: absent option {ch.index}"
-        if let some expected := ch.serial then
-          let some sn := expected.toNat? | throw s!"{m.id}: malformed serial"
-          unless opt.serial == some sn do throw s!"{m.id}: option serial changed"
-        else
-          unless ch.line == some opt.line do throw s!"{m.id}: missing choice source"
-        let some n := ch.nodeId | continue
-        if m.role == "live-choice" then
-          c := c.add n ⟨pos,some (.choose ch.index),none,context,0⟩
-        else
-          let old := c.historyChoices[n]?.getD #[]
-          c := {c with historyChoices := c.historyChoices.insert n (old.push (pos,ch.index))}
-    for m in page.hiddenMenus do
-      let sc ← sceneId m.scene
-      let some site := actual.find? (fun x => x.cursor.scene == sc && x.line == m.menuLine)
-        | throw s!"{m.scriptMenuId}: missing hidden game menu"
-      unless m.scriptMenuId == scriptKey sc site.line && exactOptions site.choices m.choices do
-        throw s!"{m.scriptMenuId}: hidden choices differ from source"
-      if hidden.contains site.cursor then throw s!"duplicate hidden menu {m.scriptMenuId}"
-      hidden := hidden.insert site.cursor
-      if let some parent := m.parentId then
-        let #[live] := page.menus.filter (·.parentId == parent) | throw s!"{parent}: missing logical menu"
-        unless live.choices.map (·.nodeId) == m.choices.map (·.nodeId) do
-          throw s!"{m.scriptMenuId}: choices do not match the linked menu"
-        c := c.add parent ⟨site.cursor,none,none,none,0⟩
-        for choice in m.choices do
-          let some id := choice.nodeId | throw s!"{m.scriptMenuId}: missing logical option"
-          c := c.add id ⟨site.cursor,some (.choose choice.index),none,none,0⟩
+        c := c.add n ⟨pos,some (.choose ch.index),none,context,0⟩
+      else
+        let old := c.historyChoices[n]?.getD #[]
+        c := {c with historyChoices := c.historyChoices.insert n (old.push (pos,ch.index))}
+  for m in table.hidden do
+    let sc ← sceneId m.scene
+    let some site := actual.find? (fun x => x.cursor.scene == sc && x.line == m.menuLine)
+      | throw s!"{m.scriptMenuId}: missing hidden game menu"
+    unless m.scriptMenuId == scriptKey sc site.line && exactOptions site.choices m.choices do
+      throw s!"{m.scriptMenuId}: hidden choices differ from source"
+    if hidden.contains site.cursor then throw s!"duplicate hidden menu {m.scriptMenuId}"
+    hidden := hidden.insert site.cursor
+    if let some parent := m.parentId then
+      let #[live] := table.bindings.filter (·.parentId == parent) | throw s!"{parent}: missing logical menu"
+      unless live.choices.map (·.nodeId) == m.choices.map (·.nodeId) do
+        throw s!"{m.scriptMenuId}: choices do not match the linked menu"
+      c := c.add parent ⟨site.cursor,none,none,none,0⟩
+      for choice in m.choices do
+        let some id := choice.nodeId | throw s!"{m.scriptMenuId}: missing logical option"
+        c := c.add id ⟨site.cursor,some (.choose choice.index),none,none,0⟩
   for site in actual do
     if hidden.contains site.cursor == covered.contains site.cursor then
       throw s!"{scriptKey site.cursor.scene site.line}: expected one visible or hidden menu mapping"

@@ -212,21 +212,20 @@ private def endingTests : Test Unit := do
 open Lean.Json in
 private def guideReloadTest : IO Unit := IO.FS.withTempDir fun dir => do
   let sectionDir := dir / "sections" / "route"
-  let pageDir := dir / "menus" / "pages"
   IO.FS.createDirAll sectionDir
-  IO.FS.createDirAll pageDir
-  for (id, number) in [("first", 1), ("edited", 2)] do
+  for id in ["first", "edited"] do
     let chapter := json% {schemaVersion: 2, sectionId: $(id), route: "route", sourcePages: [],
       dateMilestones: [], subgraphs: [], nodes: [], edges: []}
-    let page := json% {schemaVersion: 2, page: $(number), nodes: {}, menus: [], referencedMenus: []}
+    let table := json% {schemaVersion: 2, nodes: {}, bindings: [], menus: {
+      "0001:1": {scene: "seen0001.ss", menuLine: 1, choices: [], visibility: "hidden", sectionId: $(id)}}}
     IO.FS.writeFile (sectionDir / "chapter.json") chapter.compress
-    IO.FS.writeFile (pageDir / "page.json") page.compress
-    let (sections, pages) ← loadGuide dir
-    unless sections.map (·.sectionId) == #[id] && pages.map (·.page) == #[number] do
+    IO.FS.writeFile (dir / "menus.json") table.compress
+    let (sections, menus) ← loadGuide dir
+    unless sections.map (·.sectionId) == #[id] && menus.hidden.map (·.sectionId) == #[some id] do
       throw (IO.userError "guide loader did not read the current section and menu files")
 
-private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Page) : Test (Nat × Nat) := do
-  expect (sections.size == 35 && pages.size == 68 && program.scenes.size == 212) "input inventory"
+private def guideTests (sections : Array Guide.Section) (table : Guide.Menus) : Test (Nat × Nat) := do
+  expect (sections.size == 35 && table.hidden.size == 17 && table.bindings.size == 397 && program.scenes.size == 212) "input inventory"
   let mut refs := 0
   for chapter in sections do
     for n in chapter.nodes do
@@ -242,11 +241,11 @@ private def guideTests (sections : Array Guide.Section) (pages : Array Guide.Pag
         let .event (.background n) := ins.op | throw e.id
         expect ((String.mk (Nat.toDigits 16 n)).toLower == asset) e.id
   expect (refs == 333) "guide selectRefs"
-  let occurrences := pages.foldl (fun n page => n + page.menus.size + page.referencedMenus.size) 0
+  let occurrences := table.bindings.size
   let physical := (Verify.gameMenus program).size
   expect (physical == 309) s!"expected 309 physical script menus, found {physical}"
   -- Catalog checks coverage at every physical cursor, including hidden menus and partner variants.
-  let _ ← Verify.catalog program sections pages
+  let _ ← Verify.catalog program sections table
   return (occurrences, physical)
 
 def main (_args : List String) : IO Unit := do
@@ -257,11 +256,11 @@ def main (_args : List String) : IO Unit := do
   Clannad.Verify.persistentTest
   Checks.checkBatchThreeCorrectness
   Clannad.Verify.diagnosticsTest
-  let (sections, pages) ← loadGuide "../data"
+  let (sections, table) ← loadGuide "../data"
   Checks.checkPackedForks
   Checks.checkParallelIndex
-  Checks.checkSavedSuccessor program sections pages
-  Checks.checkGraphDuplicateEdgeId program sections pages
+  Checks.checkSavedSuccessor program sections table
+  Checks.checkGraphDuplicateEdgeId program sections table
   Checks.checkTitleFrontier
   Verify.checkTitleBudgetCache
   let (occurrences, physical) ← IO.ofExcept do
@@ -271,7 +270,7 @@ def main (_args : List String) : IO Unit := do
     controlTests
     nameTests
     endingTests
-    let inventory ← guideTests sections pages
+    let inventory ← guideTests sections table
     Checks.checkControlFlow program
     return inventory
   IO.println <| "Passed title, playdata, syscom, calls, names, ending traces and guide mapping. " ++

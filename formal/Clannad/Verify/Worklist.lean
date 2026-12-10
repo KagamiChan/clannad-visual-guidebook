@@ -381,8 +381,8 @@ def discover (p : Program) (graph : Graph) (tasks : Array Task) (idx : Tags) (in
   return d
 
 
-def query (ids : List String) (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
-  let c ← IO.ofExcept (catalog program sections pages)
+def query (ids : List String) (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections table)
   let some src := ids.head? | throw (IO.userError "missing starting card")
   let dst := ids.getLast!
   let plans ← IO.ofExcept (objectives c ids)
@@ -529,7 +529,7 @@ private def conditionWitnessRetirementTest : IO Unit := do
   let ch : Guide.Section := {
     sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
     subgraphs := #[],nodes := #[writerNode "A" "seen10.ss",writerNode "B" "seen20.ss",parent],edges := #[]}
-  let c ← IO.ofExcept (catalog p #[ch] #[])
+  let c ← IO.ofExcept (catalog p #[ch] {})
   let pending := (workItems p #[ch] c #[] #[] {only := some .history}).filter
     (·.key.1 == "conditionWitness") |>.map fun t => ({task := t} : Pending)
   unless pending.size == 4 do
