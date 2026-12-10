@@ -1,8 +1,8 @@
 # CLANNAD Visual Guidebook
 
-An interactive edition of the 2008 CLANNAD walkthrough by Kamikey / KeyFC, available in Simplified Chinese, English and Japanese. It uses the Steam release’s choice wording and supports reading progress from local saves. Full credits appear on `/about`.
+An interactive edition of the CLANNAD walkthrough (based on the 2008 Kamikey / KeyFC guide) in Simplified Chinese, English, and Japanese. Choice wording is aligned with Steam build `6751983`, local `.sav` import tracks player progress in the browser, and `formal/` formally verifies the guide against a Lean 4 model compiled from the Steam script pack. Full credits appear on `/about`.
 
-## Install and check
+## Web app
 
 Requires Node `^22.18.0` or `>=24.0.0` and pnpm 12 (pinned in `package.json`).
 
@@ -10,8 +10,8 @@ Requires Node `^22.18.0` or `>=24.0.0` and pnpm 12 (pinned in `package.json`).
 pnpm install --frozen-lockfile
 pnpm dev                # development server
 pnpm build              # production build
-pnpm check              # validate data, chart geometry, typecheck scripts, lint and build
-pnpm check:http         # SSR and redirects in the local Workers runtime
+pnpm check              # validate data, chart geometry, typecheck, lint and build
+pnpm check:http         # SSR and redirects in local Workers runtime
 pnpm check:browser      # Playwright reader flows
 pnpm check:chart        # rendered chart geometry and minimap
 pnpm check:save         # save parsing
@@ -20,35 +20,35 @@ pnpm check:save:browser # browser save import and progress
 
 The browser and HTTP checks run the built app in the local Cloudflare Workers runtime, so run `pnpm build` first. Deploy with `pnpm deploy`.
 
-GitHub Actions runs the same checks on pull requests and pushes to `master` (`.github/workflows/check.yml`).
+## Formal verification (`formal/`)
 
-## Local model explorer
-
-Use Python 3.9+ on Linux or macOS and the Lean version pinned in `formal/lean-toolchain`. The input is the generated model for [Steam build 6751983](data/provenance/steam-build-6751983.json). From the repository root, export it once to a directory with room for the search database.
+Requires the Lean version pinned in `formal/lean-toolchain` (Lean 4.16.0). Run from `formal/`:
 
 ```sh
-(cd formal && lake build Clannad.Generated.Program && lake env lean --run ExportModel.lean > "$HOME/clannad-model.stream")
+lake build
+lake env lean Axioms.lean
+lake exe test-engine
+lake exe clannad-verify --test
+lake exe clannad-verify --strict-gaps --json verification.json
 ```
 
-For a quick check from the first school entry, run the following. At depth 12, direct Lean enumeration gives 128 decision sites counted by depth, 200 options counted by depth and 7 distinct title states.
+To check model compilation reproducibility against an extracted Steam build `6751983` script directory:
 
 ```sh
-python3 tools/quotient_explorer.py check --model "$HOME/clannad-model.stream" --depth 12
+lake exe compile-source <extracted-script-directory> --check
 ```
 
-For the full search, the explorer starts at a fresh title with default names and follows every enabled entry across returns to title. Rerun the same command to resume. States, pending work and labelled transitions live in SQLite with a 16 MiB page cache. On Linux, run `ulimit -v 31250000` in the shell first to cap process virtual memory at 32 GB.
+GitHub Actions runs both the web checks and the Lean verification suite on pull requests and pushes to `master` (`.github/workflows/check.yml`).
 
-```sh
-python3 tools/quotient_explorer.py explore --model "$HOME/clannad-model.stream" --db "$HOME/clannad-q131.sqlite"
-sqlite3 "$HOME/clannad-q131.sqlite" 'SELECT key, value FROM meta'
-sqlite3 "$HOME/clannad-q131.sqlite" 'SELECT scene, pc, val FROM options ORDER BY scene, pc, val LIMIT 20'
-```
+## Symbolic reachability & local explorer
 
-`closed` means the search exhausted its pending states for that model and starting scope. Guide claims that depend on earlier choices still need their Lean checks.
+Standalone reachability results for the exported Steam build `6751983` model live in [formal/results/steam-6751983/README.md](formal/results/steam-6751983/README.md) (including `query.py` and reproduction steps using `formal/ExportModel.lean`, `tools/symbolic_reachability.py`, and `tools/quotient_explorer.py`).
 
-## Links
+## Documentation
 
-- [Original 2008 guidebook](guidebook/index.html)
+- [Contributor & agent guidelines](AGENTS.md)
 - [Reading CLANNAD Steam saves](docs/save-reading.md)
 - [Steam script audit](docs/steam-script-audit.md)
-- [Proofreading report](docs/proofreading-report.md)
+- [Historical 2008 manuscript proofreading report](docs/proofreading-report.md)
+- [Provenance data notes](data/provenance/README.md)
+- [Original 2008 guidebook](guidebook/index.html)
