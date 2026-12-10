@@ -3,9 +3,9 @@ name: Verify Lean
 on:
   push:
     branches: [master]
-    paths: ["formal/**", "data/menus.json", "data/sections/**", ".github/workflows/verify-lean.yml"]
+    paths: ["formal/**", "data/menus.json", "data/locales/*/menus.json", "data/sections/**", ".github/workflows/verify-lean.yml"]
   pull_request:
-    paths: ["formal/**", "data/menus.json", "data/sections/**", ".github/workflows/verify-lean.yml"]
+    paths: ["formal/**", "data/menus.json", "data/locales/*/menus.json", "data/sections/**", ".github/workflows/verify-lean.yml"]
   workflow_dispatch:
 
 concurrency:
