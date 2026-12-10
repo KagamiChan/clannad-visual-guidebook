@@ -628,11 +628,25 @@ private def localeBlank (allLangs : Std.HashSet String) (row : ExpectedOutcome) 
     | some text => text.trim.isEmpty
     | none => false) |>.toArray
 
+/-- Bind every loaded language's exact rendered text to the reviewed vocabulary.
+Unknown prose is an error rather than a guessed kind. -/
+private def localeSemantics (allLangs : Std.HashSet String) (row : ExpectedOutcome) :
+    Except String (Array (String × String)) := do
+  let mut found := #[]
+  for lang in allLangs.toList do
+    let some text := localeText row lang | throw s!"missing rendered outcome in {lang}"
+    let some kind := Clannad.semanticOutcomeKind? lang text
+      | throw s!"unrecognized rendered outcome text in {lang}: {text}"
+    found := found.push (lang,kind)
+  return found
+
 def menuOutcomeFindings (p : Program) (pages : Array Guide.Page) (db : Corpus)
-    (locale : Array LocaleOutcome) : Array Finding := Id.run do
+    (locale : Array LocaleOutcome) (languages : Array String := #[]) : Array Finding := Id.run do
   let mut rows := #[]
   let declared := declaredOptions p pages
-  let allLangs := locale.foldl (fun s row => s.insert row.lang) ({} : Std.HashSet String)
+  let allLangs :=
+    if languages.isEmpty then locale.foldl (fun s row => s.insert row.lang) ({} : Std.HashSet String)
+    else languages.foldl (fun s lang => s.insert lang) ({} : Std.HashSet String)
   let scopedPages := pages.map (·.page)
   let expected := Id.run do
     let mut map := expectedFromLocale locale
@@ -684,6 +698,22 @@ def menuOutcomeFindings (p : Program) (pages : Array Guide.Page) (db : Corpus)
       rows := rows.push (finding "menuOutcome" id "ERROR"
         s!"locale outcome text is blank in {String.intercalate ", " blank.toList}" none)
       continue
+    if !allLangs.isEmpty then
+      match localeSemantics allLangs want with
+      | .error message =>
+        rows := rows.push (finding "menuOutcome" id "ERROR" message none)
+        continue
+      | .ok semantics =>
+        let kinds := (semantics.toList.map (·.2)).eraseDups
+        let detail := String.intercalate ", " (semantics.toList.map fun (lang,kind) => s!"{lang}={kind}")
+        if kinds.length != 1 then
+          rows := rows.push (finding "menuOutcome" id "ERROR"
+            s!"locale outcome texts disagree: {detail}" none)
+          continue
+        else if kinds[0]! != outcome.kind then
+          rows := rows.push (finding "menuOutcome" id "ERROR"
+            s!"rendered outcome text means {kinds[0]!} but declaration says {outcome.kind} ({detail})" none)
+          continue
     match optionFromDeclared p decl with
     | .error message =>
       rows := rows.push (finding "menuOutcome" id "ERROR" message none)

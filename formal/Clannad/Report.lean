@@ -68,7 +68,8 @@ strategy or light outcome checked on an earlier snapshot keep a `PASS` that the
 final traces no longer support. `--corpus` and live runs share this path. -/
 private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapters : Array Guide.Section)
     (pages : Array Guide.Page) (menus : Array GameMenu) (claims : Array PersistentClaim)
-    (idx : Tags) (locale : Array LocaleOutcome) (d : Discovery) (opts : VerifyOptions) : IO Report := do
+    (idx : Tags) (locale : Array LocaleOutcome) (languages : Array String)
+    (d : Discovery) (opts : VerifyOptions) : IO Report := do
   let mut jobs := #[]
   if opts.includes .graph then
     jobs := jobs.push (← IO.asTask do
@@ -93,7 +94,7 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
     jobs := jobs.push (← IO.asTask do
       let hidden ← IO.wait arms >>= IO.ofExcept
       let loopScope := if opts.sectionId.isSome then some (pages.map (·.page)) else none
-      return menuFindings p menus d.db ++ menuOutcomeFindings p pages d.db locale ++
+      return menuFindings p menus d.db ++ menuOutcomeFindings p pages d.db locale languages ++
         menuLoopFindings p chapters pages d.db loopScope ++
         hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
@@ -171,7 +172,8 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   let tasks := workItems p book c claims menus opts
   let graph := idx.graph p
   let locale ← loadLocaleOutcomes "../data/locales"
-  let check := fun d => checkDomains p graph c book chapters pages menus claims idx locale d opts
+  let languages ← loadLocaleLanguages "../data/locales"
+  let check := fun d => checkDomains p graph c book chapters pages menus claims idx locale languages d opts
   let lights := opts.lights
   let expand := fun (db : Corpus) (cache : Downstream) => do
     unless opts.includes .menus || lights do return (db,cache)

@@ -149,10 +149,11 @@ its own row just because page 49 still declares the same physical menu. -/
 private def menuOutcomeTest (sections : Array Guide.Section) (pages : Array Guide.Page) :
     IO Unit := do
   let locale ← loadLocaleOutcomes "../data/locales"
+  let languages ← loadLocaleLanguages "../data/locales"
   let opts : VerifyOptions := {sectionId := some "events/48", only := some .menus}
   let keyOf := fun page => fun (f : Finding) =>
     f.kind == "menuOutcome" && f.id == s!"p{page}/1006:52/4"
-  let rows := menuOutcomeFindings program pages {} locale
+  let rows := menuOutcomeFindings program pages {} locale languages
   unless rows.size == 20 do
     throw (IO.userError s!"expected 20 declared menu outcome occurrences, got {rows.size}")
   let distinct := (rows.map (fun r => (r.id,()))).foldl (fun s (k,_) => s.insert k) ({} : Std.HashSet String)
@@ -160,16 +161,18 @@ private def menuOutcomeTest (sections : Array Guide.Section) (pages : Array Guid
     throw (IO.userError "menu outcome occurrence ids are not distinct")
   unless rows.any (·.id == "p43/1006:52/4") && rows.any (·.id == "p49/1006:52/4") do
     throw (IO.userError "the page 43 and page 49 occurrences were not both covered")
+  unless rows.all (fun r => r.status != "ERROR") do
+    throw (IO.userError "the current reviewed locale vocabulary produced a menu outcome error")
   let expectDirect (name expected : String) (pageNo : Nat) (changed : Array Guide.Page) :
       IO Unit := do
-    match (menuOutcomeFindings program changed {} locale).find? (keyOf pageNo) with
+    match (menuOutcomeFindings program changed {} locale languages).find? (keyOf pageNo) with
     | some row => unless row.status == expected do
         throw (IO.userError s!"{name}: expected {expected}, got {row.status}")
     | none => throw (IO.userError s!"{name} erased the page {pageNo} finding")
-  let page49Retry := mutateOutcome pages 49 "1006:52" fun _ => some ⟨"retry",none⟩
+  let page49Retry := mutateOutcome pages 49 "1006:52" fun o => some {o with kind := "retry"}
   let page49Delete := mutateOutcome pages 49 "1006:52" fun _ => none
   let page49NoText := mutateOutcome pages 49 "1006:52" fun o => some {o with textId := none}
-  let page43Retry := mutateOutcome pages 43 "1006:52" fun _ => some ⟨"retry",none⟩
+  let page43Retry := mutateOutcome pages 43 "1006:52" fun o => some {o with kind := "retry"}
   let page43Delete := mutateOutcome pages 43 "1006:52" fun _ => none
   expectDirect "valid declaration without a corpus" "EVIDENCE_GAP" 49 pages
   expectDirect "changing the page 49 continue outcome to retry" "ERROR" 49 page49Retry
@@ -186,16 +189,38 @@ private def menuOutcomeTest (sections : Array Guide.Section) (pages : Array Guid
   let blankEn := locale.map fun row =>
     if row.page == 43 && row.lang == "en" && row.serial == "04013310" then
       {row with rendered := "   "} else row
-  match (menuOutcomeFindings program pages {} blankEn).find? (keyOf 43) with
+  match (menuOutcomeFindings program pages {} blankEn languages).find? (keyOf 43) with
   | some row => unless row.status == "ERROR" do
       throw (IO.userError "a blank English page 43 outcome text was accepted")
   | none => throw (IO.userError "a blank locale text erased the page 43 finding")
   let removeEn := locale.filter fun row =>
     !(row.page == 43 && row.lang == "en" && row.serial == "04013310")
-  match (menuOutcomeFindings program pages {} removeEn).find? (keyOf 43) with
+  match (menuOutcomeFindings program pages {} removeEn languages).find? (keyOf 43) with
   | some row => unless row.status == "ERROR" do
       throw (IO.userError "a deleted English page 43 locale key was accepted")
   | none => throw (IO.userError "a deleted locale key erased the page 43 finding")
+  let noEnglishOutcomeKeys := locale.filter (·.lang != "en")
+  match (menuOutcomeFindings program pages {} noEnglishOutcomeKeys languages).find? (keyOf 43) with
+  | some row => unless row.status == "ERROR" do
+      throw (IO.userError "removing the whole English outcome inventory was accepted")
+  | none => throw (IO.userError "removing the whole English outcome inventory erased the finding")
+  let withRendered := fun (lang text : String) =>
+    locale.map fun row =>
+      if row.page == 43 && row.lang == lang && row.serial == "04013310" then
+        {row with rendered := text} else row
+  let expectLocaleError := fun (name lang text : String) => do
+    match (menuOutcomeFindings program pages {} (withRendered lang text) languages).find? (keyOf 43) with
+    | some row => unless row.status == "ERROR" do
+        throw (IO.userError s!"{name}: expected ERROR, got {row.status}")
+    | none => throw (IO.userError s!"{name} erased the page 43 finding")
+  expectLocaleError "English exit text replaced by legitimate retry text"
+    "en" "Fails; returns to this menu"
+  expectLocaleError "Japanese exit text replaced by legitimate retry text"
+    "ja" "失敗。このメニューに戻る"
+  expectLocaleError "Chinese exit text replaced by legitimate retry text"
+    "zh" "失败，返回本菜单"
+  expectLocaleError "English exit text replaced by unrecognized prose"
+    "en" "Leaves the menu sometimes"
   let status := fun (r : Report) => (r.results.find? (keyOf 49)).map (·.status)
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
@@ -303,6 +328,15 @@ private def menuCrossCallScanTest : IO Unit := do
     throw (IO.userError "a dialog-gated path was accepted as an automatic retry")
   unless sites.all (fun s => s.menu == menu) do
     throw (IO.userError "the cross-call fixture produced an unrelated loop site")
+
+/-- Inexpensive inventory guard: the actual program must retain exactly the ten
+independently located physical loop cursors. -/
+private def menuActualScanTest : IO Unit := do
+  let sites := directLoopSites program
+  let cursors := sites.foldl (fun found site => found.insert site.menu)
+    ({} : Std.HashSet Cursor)
+  unless cursors.size == 10 do
+    throw (IO.userError s!"expected 10 distinct structural loop cursors, found {cursors.size}")
 
 private def menuTraceOrderTest : IO Unit := do
   let p := auditMenuProgram
@@ -500,6 +534,7 @@ def auditTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO 
   menuOutcomeTest sections pages
   menuLoopTest
   menuCrossCallScanTest
+  menuActualScanTest
   menuTraceOrderTest
   persistentOrderTest
   savedExclusionTest

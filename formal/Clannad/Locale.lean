@@ -62,16 +62,60 @@ private def isMenuPageFile (path : System.FilePath) : Bool :=
        | none => false)
   | none => false
 
+/-- Reviewed semantic vocabulary for every rendered menu-outcome variant currently
+in the three locale trees. These are exact whole-string bindings, not keyword
+guesses: new prose must be reviewed and added deliberately. -/
+def semanticOutcomeKind? (lang rendered : String) : Option String :=
+  match lang, rendered with
+  | "en", "Leaves the menu (quit)" => some "exit"
+  | "en", "Fails; returns to this menu" => some "retry"
+  | "en", "Returns to this menu after the scene (does not complete)" => some "retry"
+  | "en", "Advance / level up" => some "advance"
+  | "en", "Special prank (bread)" => some "advance"
+  | "en", "Advances / levels up unless already MAX; returns to this menu at MAX" =>
+    some "conditional-retry"
+  | "en", "Returns to this menu if “take her elsewhere” has already been done twice; otherwise advances / completes" =>
+    some "conditional-retry"
+  | "ja", "メニューを離れる（略去）" => some "exit"
+  | "ja", "失敗。このメニューに戻る" => some "retry"
+  | "ja", "場面の後このメニューに戻る（未達成）" => some "retry"
+  | "ja", "進行／レベルアップ" => some "advance"
+  | "ja", "特殊な悪戯（パン）" => some "advance"
+  | "ja", "MAXでなければ進行／達成。MAXならこのメニューに戻る" =>
+    some "conditional-retry"
+  | "ja", "「風子をどこかへ連れて行く」が二回済みならこのメニューに戻る。それ以外は進行／達成" =>
+    some "conditional-retry"
+  | "zh", "离开菜单（略去）" => some "exit"
+  | "zh", "失败，返回本菜单" => some "retry"
+  | "zh", "返回本菜单（剧情后重选，不完成）" => some "retry"
+  | "zh", "前进/升级" => some "advance"
+  | "zh", "特殊恶作剧（面包）" => some "advance"
+  | "zh", "未达MAX则升级/达成；已达MAX则返回本菜单" =>
+    some "conditional-retry"
+  | "zh", "“把风子带走”已执行两次则返回本菜单；否则前进/完成" =>
+    some "conditional-retry"
+  | _, _ => none
+
+private def localePageFiles (root : System.FilePath) : IO (Array System.FilePath) := do
+  if !(← root.pathExists) then return #[]
+  let files ← root.walkDir
+  return (files.filter (fun p => p.extension == some "json" && isMenuPageFile p))
+    |>.qsort (·.toString < ·.toString)
+
+/-- Reader-language inventory from the locale page tree itself, independent of
+whether any outcome key or rendered text survives in that language. -/
+def loadLocaleLanguages (root : System.FilePath) : IO (Array String) := do
+  let mut found : Std.HashSet String := {}
+  for path in (← localePageFiles root) do
+    found := found.insert (languageOf path)
+  return found.toList.toArray.qsort (· < ·)
+
 /-- Read every locale menu page. Locale files are independent evidence: their
 outcome keys and rendered text survive deletion or renaming of a declaration.
 Section locale files are not menu pages and may have no page number. -/
 def loadLocaleOutcomes (root : System.FilePath) : IO (Array LocaleOutcome) := do
-  if !(← root.pathExists) then return #[]
-  let files ← root.walkDir
-  let paths := (files.filter (fun p => p.extension == some "json" && isMenuPageFile p))
-    |>.qsort (·.toString < ·.toString)
   let mut rows := #[]
-  for path in paths do
+  for path in (← localePageFiles root) do
     let lang := languageOf path
     let doc ← IO.ofExcept (Json.parse (← IO.FS.readFile path))
     rows := rows ++ (← IO.ofExcept (decodeLocalePage lang doc))
