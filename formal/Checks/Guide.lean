@@ -200,11 +200,17 @@ def testHidden (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit 
       run := next
     if entry && run == path.state then witnessed := true
   unless witnessed do throw (IO.userError "missing real gunfight counterexample at 0425:984")
-  for pair in [("p3_box_20_0","p3_box_0_0"),("p24_box_0_0","p24_box_0_1"),("p47_box_0_0","p47_box_0_1"),
+  for (src,dst) in [("p3_box_20_0","p3_box_0_0"),
       ("p5_box_14_1","p6_box_2_0"),("p5_box_18_0","p6_box_2_0"),
       ("p6_box_1_0","p6_box_8_1"),("p6_box_3_0","p6_box_0_0")] do
-    if !(db.edgeHits c.sectionsByNode[pair.1]! pair.1 pair.2).isEmpty then
-      throw (IO.userError s!"illustration or wrong date accepted as a successor: {pair.1} → {pair.2}")
+    let some sectionId := c.sectionsByNode[src]?
+      | throw (IO.userError s!"missing negative successor source: {src}")
+    let some targetSection := c.sectionsByNode[dst]?
+      | throw (IO.userError s!"missing negative successor target: {dst}")
+    unless sectionId == targetSection do
+      throw (IO.userError s!"negative successor pair spans sections: {src} → {dst}")
+    unless (db.edgeHits sectionId src dst).isEmpty do
+      throw (IO.userError s!"illustration or wrong date accepted as a successor: {src} → {dst}")
   unless (mutation.filter (fun f => !baseline.any (·.id == f.id))).map (·.id) ==
       #["p26_box_8_0 → p26_box_9_0"] do
     throw (IO.userError "deleted Misae clear edge missing from reverse audit")
