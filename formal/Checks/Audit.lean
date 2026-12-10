@@ -153,6 +153,7 @@ private def menuOutcomeTest (sections : Array Guide.Section) (pages : Array Guid
   let opts : VerifyOptions := {sectionId := some "events/48", only := some .menus}
   let keyOf := fun page => fun (f : Finding) =>
     f.kind == "menuOutcome" && f.id == s!"p{page}/1006:52/4"
+  let has := fun (text part : String) => (text.splitOn part).length > 1
   let rows := menuOutcomeFindings program pages {} locale languages
   unless rows.size == 20 do
     throw (IO.userError s!"expected 20 declared menu outcome occurrences, got {rows.size}")
@@ -221,6 +222,57 @@ private def menuOutcomeTest (sections : Array Guide.Section) (pages : Array Guid
     "zh" "失败，返回本菜单"
   expectLocaleError "English exit text replaced by unrecognized prose"
     "en" "Leaves the menu sometimes"
+  let condA := fun lang => match lang with
+    | "en" => "Advances / levels up unless already MAX; returns to this menu at MAX"
+    | "ja" => "MAXでなければ進行／達成。MAXならこのメニューに戻る"
+    | "zh" => "未达MAX则升级/达成；已达MAX则返回本菜单"
+    | _ => ""
+  let condB := fun lang => match lang with
+    | "en" => "Returns to this menu if “take her elsewhere” has already been done twice; otherwise advances / completes"
+    | "ja" => "「風子をどこかへ連れて行く」が二回済みならこのメニューに戻る。それ以外は進行／達成"
+    | "zh" => "“把风子带走”已执行两次则返回本菜单；否则前进/完成"
+    | _ => ""
+  let swapConditional := fun (langs : Array String) =>
+    locale.map fun row =>
+      if row.page == 43 && langs.any (· == row.lang) && has row.textId "1006:52" then
+        if row.serial == "17001020" then {row with rendered := condB row.lang}
+        else if row.serial == "17001030" then {row with rendered := condA row.lang}
+        else row
+      else row
+  let expectConditionalSwap := fun (name : String) (langs : Array String) => do
+    let swapped := menuOutcomeFindings program pages {} (swapConditional langs) languages
+    for id in ["p43/1006:52/0","p43/1006:52/1"] do
+      match swapped.find? (fun f => f.id == id) with
+      | some row => unless row.status == "ERROR" do
+          throw (IO.userError s!"{name}: {id} expected ERROR, got {row.status}")
+      | none => throw (IO.userError s!"{name}: {id} disappeared")
+  expectConditionalSwap "English conditional phrases swapped" #["en"]
+  expectConditionalSwap "all three conditional phrases swapped" #["en","ja","zh"]
+  let swapAfterSceneFailure := locale.map fun row =>
+    if row.page == 50 && row.lang == "en" && has row.textId "1008:21" then
+      if row.serial == "17001030" then {row with rendered := "Fails; returns to this menu"}
+      else if row.serial == "17001040" then
+        {row with rendered := "Returns to this menu after the scene (does not complete)"}
+      else row
+    else row
+  let afterSceneRows := menuOutcomeFindings program pages {} swapAfterSceneFailure languages
+  for id in ["p50/1008:21/1","p50/1008:21/2"] do
+    match afterSceneRows.find? (fun f => f.id == id) with
+    | some row => unless row.status == "ERROR" do
+        throw (IO.userError s!"after-scene/failure swap: {id} expected ERROR, got {row.status}")
+    | none => throw (IO.userError s!"after-scene/failure swap: {id} disappeared")
+  let swapBreadAdvance := locale.map fun row =>
+    if row.page == 50 && row.lang == "en" && has row.textId "1009:54" then
+      if row.serial == "04016300" then {row with rendered := "Advance / level up"}
+      else if row.serial == "17001030" then {row with rendered := "Special prank (bread)"}
+      else row
+    else row
+  let breadRows := menuOutcomeFindings program pages {} swapBreadAdvance languages
+  for id in ["p50/1009:54/1","p50/1009:54/4"] do
+    match breadRows.find? (fun f => f.id == id) with
+    | some row => unless row.status == "ERROR" do
+        throw (IO.userError s!"bread/advance swap: {id} expected ERROR, got {row.status}")
+    | none => throw (IO.userError s!"bread/advance swap: {id} disappeared")
   let status := fun (r : Report) => (r.results.find? (keyOf 49)).map (·.status)
   IO.FS.withTempDir fun dir => do
     let file := dir / "corpus.json"
@@ -337,6 +389,15 @@ private def menuActualScanTest : IO Unit := do
     ({} : Std.HashSet Cursor)
   unless cursors.size == 10 do
     throw (IO.userError s!"expected 10 distinct structural loop cursors, found {cursors.size}")
+
+/-- With a reviewed wording match already established, the VM witness still has
+to agree: a declared retry against an exit realization is a contradiction. -/
+private def menuVMContradictionTest : IO Unit := do
+  let hit : Hit := ⟨0,1,0⟩
+  let exitRow : MenuOutcome := ⟨.exit,1,0,hit,⟨2,0⟩,#[]⟩
+  let (status,message,_) := judgeOutcome "retry" #[exitRow]
+  unless status == "ERROR" && (message.splitOn "declared retry").length > 1 do
+    throw (IO.userError "the VM exit contradiction was not reported")
 
 private def menuTraceOrderTest : IO Unit := do
   let p := auditMenuProgram
@@ -535,6 +596,7 @@ def auditTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO 
   menuLoopTest
   menuCrossCallScanTest
   menuActualScanTest
+  menuVMContradictionTest
   menuTraceOrderTest
   persistentOrderTest
   savedExclusionTest

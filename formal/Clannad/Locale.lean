@@ -62,39 +62,61 @@ private def isMenuPageFile (path : System.FilePath) : Bool :=
        | none => false)
   | none => false
 
-/-- Reviewed semantic vocabulary for every rendered menu-outcome variant currently
-in the three locale trees. These are exact whole-string bindings, not keyword
-guesses: new prose must be reviewed and added deliberately. -/
-def semanticOutcomeKind? (lang rendered : String) : Option String :=
-  match lang, rendered with
-  | "en", "Leaves the menu (quit)" => some "exit"
-  | "en", "Fails; returns to this menu" => some "retry"
-  | "en", "Returns to this menu after the scene (does not complete)" => some "retry"
-  | "en", "Advance / level up" => some "advance"
-  | "en", "Special prank (bread)" => some "advance"
-  | "en", "Advances / levels up unless already MAX; returns to this menu at MAX" =>
-    some "conditional-retry"
-  | "en", "Returns to this menu if “take her elsewhere” has already been done twice; otherwise advances / completes" =>
-    some "conditional-retry"
-  | "ja", "メニューを離れる（略去）" => some "exit"
-  | "ja", "失敗。このメニューに戻る" => some "retry"
-  | "ja", "場面の後このメニューに戻る（未達成）" => some "retry"
-  | "ja", "進行／レベルアップ" => some "advance"
-  | "ja", "特殊な悪戯（パン）" => some "advance"
-  | "ja", "MAXでなければ進行／達成。MAXならこのメニューに戻る" =>
-    some "conditional-retry"
-  | "ja", "「風子をどこかへ連れて行く」が二回済みならこのメニューに戻る。それ以外は進行／達成" =>
-    some "conditional-retry"
-  | "zh", "离开菜单（略去）" => some "exit"
-  | "zh", "失败，返回本菜单" => some "retry"
-  | "zh", "返回本菜单（剧情后重选，不完成）" => some "retry"
-  | "zh", "前进/升级" => some "advance"
-  | "zh", "特殊恶作剧（面包）" => some "advance"
-  | "zh", "未达MAX则升级/达成；已达MAX则返回本菜单" =>
-    some "conditional-retry"
-  | "zh", "“把风子带走”已执行两次则返回本菜单；否则前进/完成" =>
-    some "conditional-retry"
-  | _, _ => none
+/-- The seven reviewed trilingual wording variants, each stored once. -/
+structure ReviewedVariant where
+  en : String
+  ja : String
+  zh : String
+  kind : String
+  deriving Repr, Inhabited
+
+private def reviewedVariants : Array ReviewedVariant := #[
+  ⟨"Advances / levels up unless already MAX; returns to this menu at MAX",
+    "MAXでなければ進行／達成。MAXならこのメニューに戻る",
+    "未达MAX则升级/达成；已达MAX则返回本菜单","conditional-retry"⟩,
+  ⟨"Returns to this menu if “take her elsewhere” has already been done twice; otherwise advances / completes",
+    "「風子をどこかへ連れて行く」が二回済みならこのメニューに戻る。それ以外は進行／達成",
+    "“把风子带走”已执行两次则返回本菜单；否则前进/完成","conditional-retry"⟩,
+  ⟨"Fails; returns to this menu","失敗。このメニューに戻る",
+    "失败，返回本菜单","retry"⟩,
+  ⟨"Returns to this menu after the scene (does not complete)",
+    "場面の後このメニューに戻る（未達成）","返回本菜单（剧情后重选，不完成）","retry"⟩,
+  ⟨"Leaves the menu (quit)","メニューを離れる（略去）","离开菜单（略去）","exit"⟩,
+  ⟨"Advance / level up","進行／レベルアップ","前进/升级","advance"⟩,
+  ⟨"Special prank (bread)","特殊な悪戯（パン）","特殊恶作剧（面包）","advance"⟩]
+
+private def ReviewedVariant.rendered (row : ReviewedVariant) (lang : String) : String :=
+  match lang with
+  | "en" => row.en
+  | "ja" => row.ja
+  | "zh" => row.zh
+  | _ => ""
+
+/-- Current reviewed option mapping: the pair (stable option serial, declared
+kind) uniquely selects one of the seven variants across all three menus. This is
+data about the current reviewed set, not a page or cursor rule. -/
+private def reviewedVariant (serial kind : String) : Option ReviewedVariant := do
+  let index ← match serial, kind with
+    | "17001020", "conditional-retry" => some 0
+    | "17001030", "conditional-retry" => some 1
+    | "17001030", "retry" => some 3
+    | "17001030", "advance" => some 5
+    | "17001040", "retry" => some 2
+    | "17001050", "retry" => some 2
+    | "17001050", "conditional-retry" => some 0
+    | "04013310", "exit" => some 4
+    | "04015080", "exit" => some 4
+    | "04016300", "advance" => some 6
+    | _, _ => none
+  reviewedVariants[index]?
+
+/-- Reviewed exact whole-string binding for the current option identity. A phrase
+moved from another option is unrecognized even when its generic kind is the same. -/
+def semanticOutcomeKind? (serial declaredKind lang rendered : String) :
+    Option String := do
+  let row ← reviewedVariant serial declaredKind
+  guard (row.rendered lang == rendered)
+  return row.kind
 
 private def localePageFiles (root : System.FilePath) : IO (Array System.FilePath) := do
   if !(← root.pathExists) then return #[]
