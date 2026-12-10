@@ -387,6 +387,82 @@ def menuChoiceWitness? (p : Program) (db : Corpus) (menu : Cursor) (index : Nat)
   guard (checkCertificate p [option] cert)
   return cert
 
+/-- The first return after a recorded menu option must pop exactly the caller
+that was on the stack when the menu was presented. Only ordinary automatic
+advances may occur in between: a retry-menu presentation, another player choice
+or an interrupt cannot stand in for this option's own exit. This is a witness
+for one recorded reachable run, not a claim about every eligible entry. -/
+private def firstCallerReturn (p : Program) (depth : Nat) (caller : Cursor)
+    (tail : List Cursor) (start : State) (steps : Nat) :
+    List Action → Option (Cursor × Cursor × Nat)
+  | [] => none
+  | a :: rest =>
+    if a != .advance then none else
+    match start.cursor with
+    | none => none
+    | some site =>
+      match transition p start a with
+      | none => none
+      | some next =>
+        if next.stack.length < depth then
+          match p.fetch site with
+          | some ins =>
+            if ins.op == .ret && next.cursor == some caller && next.stack == tail then
+              some (site,caller,steps+1)
+            else none
+          | none => none
+        else firstCallerReturn p depth caller tail next (steps+1) rest
+
+/-- Replay the recorded continuation of one menu option until it returns to the
+caller. The returned cursor pair is the return instruction and the caller. -/
+def menuExitWitness? (p : Program) (db : Corpus) (menu : Cursor) (index : Nat) :
+    Option (Cursor × Cursor × Nat) := do
+  let cert ← menuChoiceWitness? p db menu index
+  let some caller := cert.target.stack.head? | none
+  let hit ← db.choiceHits[(menu,index)]?
+  let trace ← db.traces[hit.trace]?
+  let total := trace.moves.foldl (fun n (_,count) => n+count) 0
+  guard (hit.stop ≤ total)
+  firstCallerReturn p cert.target.stack.length caller cert.target.stack.tail
+    cert.target 0 (trace.slice hit.stop total)
+
+/-- The page 49 continue option exits the Fuuko prank menu. The manuscript and
+both localized guides say the menu is left; the script's option 4 branch runs
+through automatic narration to the subroutine return. The page and source
+position bind the obligation even if the menu id is renamed or removed, and the
+expected outcome lives here as well as in the menu data so deleting the field
+cannot remove the claim. -/
+private def page49MenuCursor (p : Program) (page : Guide.Page) : Except String Cursor := do
+  let menus := page.menus ++ page.referencedMenus
+  let some menu := menus.find? fun m => m.scene == "seen1006.ss" && m.menuLine == 52
+    | throw "missing page 49 menu at seen1006.ss:52"
+  unless menu.scriptMenuId == "1006:52" do
+    throw s!"page 49 menu at seen1006.ss:52 is named {menu.scriptMenuId}, expected 1006:52"
+  let some choice := menu.choices.find? (·.index == 4)
+    | throw "missing declared menu option 4"
+  let some outcome := choice.outcome
+    | throw "missing declared outcome; expected exit to the caller"
+  unless outcome.kind == "exit" do
+    throw s!"declared outcome {outcome.kind} does not match the expected exit"
+  atLine p (← sceneId menu.scene) menu.menuLine
+
+def menuOutcomeFindings (p : Program) (pages : Array Guide.Page) (db : Corpus) :
+    Array Finding :=
+  match pages.find? (·.page == 49) with
+  | none => #[]
+  | some page =>
+    match page49MenuCursor p page with
+    | .error message => #[finding "menuOutcome" "1006:52/4" "ERROR" message none]
+    | .ok cursor =>
+      match menuExitWitness? p db cursor 4 with
+      | some (site,caller,steps) =>
+        let line := (p.fetch site).map (·.line) |>.getD 0
+        #[finding "menuOutcome" "1006:52/4" "PASS"
+          s!"recorded automatic run exits from seen{site.scene}:{line} to the caller at seen{caller.scene} pc {caller.pc}"
+          (some steps)]
+      | none => #[finding "menuOutcome" "1006:52/4" "EVIDENCE_GAP"
+          "no recorded automatic return to the caller after this option" none]
+
 /-- Strategy inventories, physical menu options, and the second light outcome.
 The 6428/6429/6729 checkpoints live with the downstream checks that share them. -/
 def menuTasks (p : Program) (c : Catalog) (book : Array Guide.Section)
