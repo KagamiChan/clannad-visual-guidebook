@@ -104,6 +104,14 @@ def historyReplayTests : IO Unit := do
   expect (choiceProof p options chosen localGuard localCert false &&
     !(choiceProof p options chosen localGuard localCert false #[options]) &&
     !(choiceProof p options chosen localGuard localCert true)) "same-run fork and exclusion history"
+  let staleCert ← makeCert (localCert.history ++ localCert.actions)
+  expect (!(choiceProof p options chosen localGuard staleCert false))
+    "a previous guard cannot substitute for the certificate's designated final action"
+  let initial := GuardHistory.project options #[] {} none
+  let some (_,[fresh]) := GuardHistory.run p localGuard {} [initial] (play 1 ++ [.enter 0])
+    | throw (IO.userError "guard history title re-entry failed")
+  expect ((checkChoiceGuardHistory fresh chosen true).isNone)
+    "returning to the title clears the guard before the next play"
   let skipCert ← makeCert (play 1 ++ [.enter 2,.advance])
   expect (choiceProof p options chosen {opposite with cursor := pc 3} skipCert true)
     "entering from the title clears the current-run fork"

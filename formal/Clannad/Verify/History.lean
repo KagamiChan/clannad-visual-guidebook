@@ -269,11 +269,13 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
       let saved := usesSchoolSave c n
       let excluded := excludedOptions c n
       let eligible := fun (mem : Choices) => Id.run do
-        unless allowsHistory excluded mem do return false
-        let some visits := (if saved then mem.loaded else some mem.current) | return false
-        match lastVisit opts visits with
-        | none => return skip
-        | some (prior,i) => return !skip && opts.any (fun o => o.matches prior (.choose i))
+        let tracked := TrackedHistory.project opts excluded mem
+        unless tracked.allowed do return false
+        let prior ← if saved then
+          let some loaded := mem.loaded | return false
+          pure (VisitQuery.mk opts (lastVisit opts loaded))
+        else pure tracked.prior
+        return if skip then prior.visit.isNone else prior.selected
       let plans := guards.toList.flatMap fun g =>
         [[g]] ++ (if skip || usesSchoolSave c n then [] else opts.toList.map fun o => [o,g])
       let key := (if skip then "includesSkipped" else kind,n.id)
