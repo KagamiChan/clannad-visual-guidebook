@@ -207,7 +207,7 @@ for (const [sectionId, section] of sections) {
     check(node.visibility === undefined || node.visibility === 'visible' || node.visibility === 'hidden',
       `invalid visibility on ${node.id}`)
     const prefix = sectionId.replace('public/apr-', 'apr').replaceAll('-', '_')
-    check(new RegExp(`^${prefix}_[0-9]{3}0$`).test(node.id), `invalid node id ${node.id}`)
+    check(new RegExp(`^${prefix}_[0-9]{4}$`).test(node.id), `invalid node id ${node.id}`)
     check(!local.has(node.id), `duplicate node ${node.id} in ${sectionId}`)
     check(!nodeIndex.has(node.id), `node ${node.id} appears in more than one section`)
     local.set(node.id, node)

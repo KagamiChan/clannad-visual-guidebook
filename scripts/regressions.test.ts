@@ -1,4 +1,5 @@
 import { computeLayout } from '../web/src/layout.ts'
+import { visitedCount } from '../web/src/progress.ts'
 import type { Section } from '../web/src/types.ts'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -18,6 +19,14 @@ import {
   type ManualFields,
   type RouteFields,
 } from './validate-fields.ts'
+
+test('visited count deduplicates guide cards and ignores stale and non-card progress', () => {
+  const progress = ['p1_box_0_0', '光玉 1', 'Master', 'unknown_0010', 'apr14_10',
+    'apr14_0010', 'apr14_0010', 'after_story_0010', 'apr14_0015']
+  const index = new Map([['apr14_0010', true], ['after_story_0010', true]])
+  assert.equal(visitedCount(progress, index), 2)
+  assert.equal(visitedCount(progress, new Map()), 3)
+})
 
 function collect(run: (check: Check) => void): string[] {
   const failures: string[] = []

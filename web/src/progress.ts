@@ -4,10 +4,24 @@
 // seen6729.ss:322 decrement it when an orb is spent, so the guide control is a
 // current count rather than a lifetime total. seen6800.ss:10667 tests light < 11
 // for the P64 branch and seen6801.ss:5055 tests light == 13 for P67.
-import { countOrbs, ORB_PROGRESS_PREFIX } from './save'
+import manifest from '../../data/manifest.json' with { type: 'json' }
+import { countOrbs } from './save.ts'
 
-export function visitedCount(progress: readonly string[], eventMarks: readonly string[]): number {
-  return progress.filter((key) => !eventMarks.includes(key) && !key.startsWith(ORB_PROGRESS_PREFIX)).length
+const nodePrefixes = new Set(manifest.routes.flatMap((route) =>
+  route.sections.map(({ sectionId }) => sectionId.replace('public/apr-', 'apr').replaceAll('-', '_')),
+))
+
+export function visitedCount(progress: readonly string[], nodeIndex: ReadonlyMap<string, unknown>): number {
+  let count = 0
+  for (const key of new Set(progress)) {
+    if (nodeIndex.size) {
+      if (nodeIndex.has(key)) count++
+    } else {
+      const match = /^(.+)_([0-9]{4})$/.exec(key)
+      if (match && nodePrefixes.has(match[1])) count++
+    }
+  }
+  return count
 }
 
 export type ProgressRequirement =

@@ -728,7 +728,7 @@ export function Guide({
           {progress ? (
             <ProgressPanel
               lang={lang}
-              visitedCount={visitedCount(value, marks)}
+              visitedCount={visitedCount(value, nodeIndex)}
               orbCount={orbCount}
               onOrbCountChange={(next) => replace((old) => setOrbCount(old, next))}
               marks={marks}
