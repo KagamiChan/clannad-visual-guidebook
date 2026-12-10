@@ -51,7 +51,7 @@ private def d2Chapter : Guide.Section :=
 
 private def d2PairTest (school archive : Nat) : IO Unit := do
   let p := d2Program school archive 0
-  let c ← IO.ofExcept (catalog p #[d2Chapter] #[])
+  let c ← IO.ofExcept (catalog p #[d2Chapter] {})
   let ref : Guide.Ref := ⟨"test","school"⟩
   let writers := eventWriters p c ref
   let some w := writers[0]? | do
@@ -84,7 +84,7 @@ private def d2PairTest (school archive : Nat) : IO Unit := do
   -- An extra source writer or an extra archive writer must break the chain.
   for extra in [1,2] do
     let q := d2Program school archive extra
-    let cq ← IO.ofExcept (catalog q #[d2Chapter] #[])
+    let cq ← IO.ofExcept (catalog q #[d2Chapter] {})
     unless (eventWriters q cq ref).isEmpty do
       throw (IO.userError s!"D2 F{school}: extra writer {extra} kept the transfer chain")
 
@@ -138,7 +138,7 @@ private def completionTest : IO Unit := do
     subgraphs := #[], nodes := #[node], edges := #[]}
   let check := fun (incomplete : Bool) => do
     let p := build incomplete
-    let c ← IO.ofExcept (catalog p #[chapter] #[])
+    let c ← IO.ofExcept (catalog p #[chapter] {})
     let some w := (eventWriters p c ⟨"test","ending"⟩)[0]?
       | throw (IO.userError "completion test: missing writer")
     let moves := [.enter 0,.advance,.advance,.advance]
@@ -174,7 +174,7 @@ private def carryTest : IO Unit := do
     Program.mk [first,second] #[⟨1,425,.lit 1⟩,⟨1,426,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let run := fun (writeBetween inverted : Bool) (fromSecond : Bool) => do
     let p := build writeBetween inverted
-    let c ← IO.ofExcept (catalog p #[chapter] #[])
+    let c ← IO.ofExcept (catalog p #[chapter] {})
     let moves := if fromSecond then [.enter 1,.advance]
       else if writeBetween then [.enter 0,.advance,.advance,.advance,.advance]
       else [.enter 0,.advance,.advance,.advance]
@@ -194,7 +194,7 @@ private def carryTest : IO Unit := do
   let menuSecond := Scene.mk 426 #[] (.flat #[⟨1,.test two 3⟩, ⟨2,.ret⟩, ⟨3,.ret⟩])
   let pm : Program := Program.mk [menuFirst,menuSecond]
     #[⟨1,425,.lit 1⟩,⟨1,426,.lit 1⟩] ⟨.g,0⟩ #[] #[]
-  let cm ← IO.ofExcept (catalog pm #[chapter] #[])
+  let cm ← IO.ofExcept (catalog pm #[chapter] {})
   let menuMoves := [.enter 0,.advance,.answer true,.advance,.advance]
   let some target := replay pm {} menuMoves | throw (IO.userError "carry menu replay failed")
   if carryCheck pm cm cm.nodes["guard"]! cm.nodes["guard"]!.conditionRef.get!
@@ -254,7 +254,7 @@ private def carryStrictTest : IO Unit := do
      .advance, .advance, .advance,
      .advance] -- final guard action
   let check := fun (label : String) (p : Program) (moves : List Action) (expected : Bool) => do
-    let c ← IO.ofExcept (catalog p #[chapter] #[])
+    let c ← IO.ofExcept (catalog p #[chapter] {})
     let some target := replay p {names := .steamDefault} moves
       | throw (IO.userError s!"strict carry {label}: replay failed")
     let cert : Certificate := ⟨.steamDefault,[],moves,target⟩
@@ -494,7 +494,7 @@ private def writeOnlyCompletionTest : IO Unit := do
       subgraphs := #[], nodes := #[node], edges := #[] }
   let check := fun (complete : Bool) => do
     let p := build complete
-    let c ← IO.ofExcept (catalog p #[chapter complete] #[])
+    let c ← IO.ofExcept (catalog p #[chapter complete] {})
     let writers := eventWriters p c ⟨"test","ending"⟩
     unless !writers.isEmpty do
       throw (IO.userError "write-only test: missing writer")
@@ -760,8 +760,8 @@ private def siblingVariantReportTest : IO Unit := do
     throw (IO.userError "parent accepted a fork from another physical menu")
 
 private def realSiblingPolarityTest (sections : Array Guide.Section)
-    (pages : Array Guide.Page) : IO Unit := do
-  let c ← IO.ofExcept (catalog program sections pages)
+    (table : Guide.Menus) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections table)
   for (id,taken) in [("p40_box_12_3",true),("p40_box_12_2",false)] do
     let ch := c.chapters[c.sectionsByNode[id]!]!
     let some (_,actual,_,_) := siblingDebug program c ch c.nodes[id]!
@@ -769,7 +769,7 @@ private def realSiblingPolarityTest (sections : Array Guide.Section)
     unless actual == taken do
       throw (IO.userError s!"{id}: skipped badge changed the declared polarity")
 
-def criteriaTests (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+def criteriaTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   d2PairTest 826 58
   d2PairTest 833 63
   optionFuelTest
@@ -782,6 +782,6 @@ def criteriaTests (sections : Array Guide.Section) (pages : Array Guide.Page) : 
   siblingDefUseReportTest
   siblingVariantReportTest
   writeOnlyCompletionTest
-  realSiblingPolarityTest sections pages
+  realSiblingPolarityTest sections table
 
 end Clannad.Verify

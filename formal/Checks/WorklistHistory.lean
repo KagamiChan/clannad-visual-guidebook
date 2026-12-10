@@ -57,10 +57,10 @@ private def slicedHistoryTest : IO Unit := do
   unless expand path.moves == [.enter 0,.advance,.interrupt,.enter 1,.advance] do
     throw (IO.userError "unexpected second-entry replay")
 
-def worklistHistoryTest (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+def worklistHistoryTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   slicedHistoryTest
   savedProfileTest
   bridgeRunTest
-  inventoryProfileTest sections pages
+  inventoryProfileTest sections table
 
 end Clannad.Verify

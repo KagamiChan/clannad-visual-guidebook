@@ -49,7 +49,7 @@ export function GameMenu({
     const currentMenu = kindOfMenu === 'current'
     const choices = [...menu.choices].sort((a, b) => a.index - b.index)
     return (
-      <div className={cn('menu-block', kindOfMenu)} key={menu.id}>
+      <div className={cn('menu-block', kindOfMenu)} key={menu.scriptMenuId}>
         {menu.note && (
           <p className="menu-note my-1.5 text-[0.86rem] whitespace-pre-line text-[#4d5b47]">
             {menu.note}

@@ -21,7 +21,7 @@ private def edgeTests : R Unit := do
   let w : Guide.SourcePoint := {scene := "seen1.ss",line := 3,serial := some "30"}
   let e := edge "src" "dst" (some w)
   let ch := chapter "test" #[card "src" "option" 1,badge,card "dst" "option" 4] #[e]
-  let c ← catalog p #[ch] #[]
+  let c ← catalog p #[ch] {}
   let idx := sectionIndex c ch
   let cert : Certificate := ⟨.steamDefault,[.enter 0],List.replicate 4 .advance,{cursor := pos 4}⟩
   let blocked := {ch with nodes := ch.nodes.push (node "unmapped" "option")}
@@ -50,7 +50,7 @@ private def edgeTests : R Unit := do
   for (anchor,miss) in [("label",false),("wrong",true)] do
     let src := {card "src" "option" 1 with jumps := #[{jump with toAnchor := some anchor}]}
     let undeclared := {ch with nodes := ch.nodes.set! 0 src,edges := #[]}
-    let catalog ← catalog p #[undeclared] #[]
+    let catalog ← catalog p #[undeclared] {}
     let corpus ← ({} : Corpus).indexTrace p (tags p #[undeclared] catalog) db.traces[0]!
     let rows := missingObserved p catalog #[undeclared] corpus
     unless rows.any (fun r => r.id == "src → dst" && r.steps == some 5) == miss do

@@ -9,6 +9,7 @@
 // canonical source/menu order, text containment and minimap interaction
 // (mouse click, touch tap, drag and keyboard panning). Exits non-zero with a
 // bounded list of failures.
+import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
@@ -60,23 +61,13 @@ const menuOrders: Array<{
   parentId: string
   choices: Array<{ nodeId: string; index: number }>
 }> = []
-const menuRoot = path.join(ROOT, 'data/menus/pages')
-for (const file of fs.readdirSync(menuRoot)) {
-  if (!file.endsWith('.json')) continue
-  const page = JSON.parse(fs.readFileSync(path.join(menuRoot, file), 'utf8')) as {
-    menus?: Array<{
-      role?: string
-      parentId: string
-      choices?: Array<{ nodeId?: string | null; index?: number }>
-    }>
-  }
-  for (const menu of page.menus ?? []) {
-    if (menu.role !== 'live-choice') continue
-    const choices = (menu.choices ?? [])
-      .filter((choice) => choice.nodeId && typeof choice.index === 'number')
-      .map((choice) => ({ nodeId: choice.nodeId as string, index: choice.index as number }))
-    if (choices.length >= 2) menuOrders.push({ parentId: menu.parentId, choices })
-  }
+const menuTable: MenuTable = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/menus.json'), 'utf8'))
+for (const menu of boundMenus(menuTable)) {
+  if (menu.role !== 'live-choice') continue
+  const choices = (menu.choices ?? [])
+    .filter((choice) => choice.nodeId && typeof choice.index === 'number')
+    .map((choice) => ({ nodeId: choice.nodeId as string, index: choice.index as number }))
+  if (choices.length >= 2) menuOrders.push({ parentId: menu.parentId, choices })
 }
 
 const langs = ['zh-CN', 'en', 'ja']

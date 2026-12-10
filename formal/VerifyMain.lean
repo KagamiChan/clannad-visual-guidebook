@@ -10,32 +10,32 @@ import Clannad.Verify.Diagnose
 
 open Clannad Generated Verify
 
-private def withGuide (run : Array Guide.Section → Array Guide.Page → IO Unit) : IO Unit := do
-  let (sections, pages) ← loadGuide "../data"
-  run sections pages
+private def withGuide (run : Array Guide.Section → Guide.Menus → IO Unit) : IO Unit := do
+  let (sections, table) ← loadGuide "../data"
+  run sections table
 
 set_option compiler.extract_closed false in
 def main (args : List String) : IO Unit :=
   match args with
-  | ["--test"] => withGuide fun sections pages => do
-    worklistHistoryTest sections pages
-    criteriaTests sections pages
-    auditTests sections pages
+  | ["--test"] => withGuide fun sections table => do
+    worklistHistoryTest sections table
+    criteriaTests sections table
+    auditTests sections table
     conditionRetirementTest
     diagnosticsTest
-    basketballTest sections pages
-    historyTest sections pages
-    referenceTests sections pages
-    endingCardTests sections pages
-    kappeiSkippedTest sections pages
-    testHidden sections pages
+    basketballTest sections table
+    historyTest sections table
+    referenceTests sections table
+    endingCardTests sections table
+    kappeiSkippedTest sections table
+    testHidden sections table
     let entered ← unlockAfterStory program
-    savedSchoolTest sections pages entered
-    successorTest sections pages entered
+    savedSchoolTest sections table entered
+    successorTest sections table entered
   | ["diff",left,right] => diffReports left right
-  | ["diagnose",kind,id] => withGuide fun sections pages => diagnose kind id {} sections pages
-  | ["diagnose",kind,id,"--corpus",file] => withGuide fun sections pages =>
-    diagnose kind id {corpus := some file} sections pages
+  | ["diagnose",kind,id] => withGuide fun sections table => diagnose kind id {} sections table
+  | ["diagnose",kind,id,"--corpus",file] => withGuide fun sections table =>
+    diagnose kind id {corpus := some file} sections table
   | ["query","--from",n] => withGuide (query [n])
   | ["query","--from",n,"--to",m] => withGuide (query [n,m])
   | _ => do

@@ -9,27 +9,25 @@ private def collectRows (jobs : Array (_root_.Task (Except IO.Error (Array Findi
   for job in jobs do rows := rows ++ (← IO.wait job >>= IO.ofExcept)
   return rows
 
-private def scopedMenus (p : Program) (pages : Array Guide.Page) (localOnly : Bool) : Array GameMenu := Id.run do
+private def scopedMenus (p : Program) (table : Guide.Menus) (localOnly : Bool) : Array GameMenu := Id.run do
   let physical := gameMenus p
   unless localOnly do return physical
   let mut keys : Std.HashSet String := {}
-  for page in pages do
-    for menu in page.menus ++ page.referencedMenus do
-      keys := keys.insert menu.scriptMenuId
-      for v in menu.variants.getD #[] do
-        let .ok scene := sceneId menu.scene | continue
-        for site in physical do
-          if site.cursor.scene == scene && exactOptions site.choices v.choices then
-            keys := keys.insert (scriptKey scene site.line)
-    for menu in page.hiddenMenus do keys := keys.insert menu.scriptMenuId
+  for menu in table.bindings do
+    keys := keys.insert menu.scriptMenuId
+    for v in menu.variants.getD #[] do
+      let .ok scene := sceneId menu.scene | continue
+      for site in physical do
+        if site.cursor.scene == scene && exactOptions site.choices v.choices then
+          keys := keys.insert (scriptKey scene site.line)
+  for menu in table.hidden do keys := keys.insert menu.scriptMenuId
   return physical.filter fun m => keys.contains (scriptKey m.cursor.scene m.line)
 
-private def strategyHiddenKeys (pages : Array Guide.Page) : Std.HashSet String := Id.run do
+private def strategyHiddenKeys (table : Guide.Menus) : Std.HashSet String := Id.run do
   let mut keys : Std.HashSet String := {}
-  for page in pages do
-    for m in page.hiddenMenus do
-      if (sceneId m.scene).toOption == some 6428 then
-        for opt in m.choices do keys := keys.insert s!"{m.scriptMenuId}/{opt.index}"
+  for m in table.hidden do
+    if (sceneId m.scene).toOption == some 6428 then
+      for opt in m.choices do keys := keys.insert s!"{m.scriptMenuId}/{opt.index}"
   return keys
 
 private def reportDiag (d : Discovery) (strategyMenus : Std.HashSet String)
@@ -67,7 +65,7 @@ or expansion-time `Downstream` cache. Reusing that cache would let a group,
 strategy or light outcome checked on an earlier snapshot keep a `PASS` that the
 final traces no longer support. `--corpus` and live runs share this path. -/
 private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapters : Array Guide.Section)
-    (pages : Array Guide.Page) (menus : Array GameMenu) (claims : Array PersistentClaim)
+    (table : Guide.Menus) (menus : Array GameMenu) (claims : Array PersistentClaim)
     (idx : Tags) (locale : Array LocaleOutcome) (languages : Array String)
     (d : Discovery) (opts : VerifyOptions) : IO Report := do
   let mut jobs := #[]
@@ -81,7 +79,7 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
   let lights := opts.lights
   let arms ← IO.asTask do
     unless opts.includes .menus || lights do return #[]
-    let (_,_,rows) ← downstream p graph c book pages idx d.db false (opts.includes .menus)
+    let (_,_,rows) ← downstream p graph c book table idx d.db false (opts.includes .menus)
       lights {}
     return rows
   if opts.includes .persistent then
@@ -93,16 +91,15 @@ private def checkDomains (p : Program) (graph : Graph) (c : Catalog) (book chapt
   if opts.includes .menus then
     jobs := jobs.push (← IO.asTask do
       let hidden ← IO.wait arms >>= IO.ofExcept
-      let loopScope := if opts.sectionId.isSome then some (pages.map (·.page)) else none
-      return menuFindings p menus d.db ++ menuOutcomeFindings p pages d.db locale languages ++
-        menuLoopFindings p chapters pages d.db loopScope ++
+      return menuFindings p menus d.db ++ menuOutcomeFindings p table d.db locale languages ++
+        menuLoopFindings p chapters table d.db opts.sectionId.isSome ++
         hidden.filter (·.kind != "hiddenOutcome"))
   if opts.includes .jumps then
     jobs := jobs.push (← IO.asTask do
       let workers ← chapters.mapM fun ch => IO.asTask (IO.lazyPure fun _ => jumpFindings p c book ch d.db d.proved)
       collectRows workers)
   let rows ← collectRows jobs
-  let strategyMenus := strategyHiddenKeys pages
+  let strategyMenus := strategyHiddenKeys table
   return ⟨rows.map fun f =>
     if f.status == "EVIDENCE_GAP" then
       match reportDiag d strategyMenus f.kind f.id with
@@ -155,16 +152,20 @@ private def indexedDiags (counts : Std.HashMap (String × String) SearchDiag)
   counts.fold (fun diags key count =>
     diags.insert key ((diags[key]?.getD {}).merge count)) base
 
-def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts : VerifyOptions) : IO Report := do
+def verifyBook (book : Array Guide.Section) (table : Guide.Menus) (opts : VerifyOptions) : IO Report := do
   let p := program
   let chapters := book.filter fun ch => opts.sectionMatches ch.sectionId
   if chapters.isEmpty && opts.sectionId.isSome then throw (IO.userError s!"unknown section {opts.sectionId.get!}")
-  let c ← match catalog p book menuPages with
+  let c ← match catalog p book table with
     | .ok c => pure c
     | .error msg => return ⟨#[finding "menu" "source-inventory" "ERROR" msg none]⟩
-  let pages := menuPages.filter fun page =>
-    opts.sectionId.isNone || chapters.any (fun ch => ch.sourcePages.contains page.page)
-  let menus := scopedMenus p pages opts.sectionId.isSome
+  let nodeIds := Std.HashSet.ofList ((chapters.flatMap (·.nodes)).toList.map (·.id))
+  let refs := table.refs.fold (fun acc node ids =>
+    if nodeIds.contains node then ids.foldl (·.insert ·) acc else acc) ({} : Std.HashSet String)
+  let table := if opts.sectionId.isNone then table else {table with
+    bindings := table.bindings.filter fun m => nodeIds.contains m.parentId || refs.contains m.scriptMenuId
+    hidden := table.hidden.filter fun m => m.sectionId == opts.sectionId || m.parentId.any nodeIds.contains}
+  let menus := scopedMenus p table opts.sectionId.isSome
   let claims ← match (if opts.includes .persistent then persistentClaims p chapters c else pure #[]) with
     | .ok claims => pure (claims.filter fun claim => opts.sectionId.isNone || !claim.bindings.isEmpty)
     | .error msg => return ⟨#[finding "persistentOutcome" "guide-mappings" "ERROR" msg none]⟩
@@ -172,12 +173,14 @@ def verifyBook (book : Array Guide.Section) (menuPages : Array Guide.Page) (opts
   let tasks := workItems p book c claims menus opts
   let graph := idx.graph p
   let locale ← loadLocaleOutcomes "../data/locales"
+  let locale := if opts.sectionId.isNone then locale else locale.filter fun row =>
+    refs.contains row.scriptMenuId || table.bindings.any (·.scriptMenuId == row.scriptMenuId)
   let languages ← loadLocaleLanguages "../data/locales"
-  let check := fun d => checkDomains p graph c book chapters pages menus claims idx locale languages d opts
+  let check := fun d => checkDomains p graph c book chapters table menus claims idx locale languages d opts
   let lights := opts.lights
   let expand := fun (db : Corpus) (cache : Downstream) => do
     unless opts.includes .menus || lights do return (db,cache)
-    let (next,cache,_) ← downstream p graph c book pages idx db true (opts.includes .menus) lights cache
+    let (next,cache,_) ← downstream p graph c book table idx db true (opts.includes .menus) lights cache
     return (next,cache)
   match opts.corpus with
   | some file =>
@@ -216,9 +219,9 @@ def writeReport (file : System.FilePath) (r : Report) : IO Unit := do
   IO.FS.writeFile file ((toJson r).pretty ++ "\n")
 
 def verifyAll (opts : VerifyOptions)
-    (sections : Array Guide.Section) (pages : Array Guide.Page) : IO Unit := do
+    (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   validateOutputPaths opts
-  let report ← verifyBook sections pages opts
+  let report ← verifyBook sections table opts
   if let some name := opts.output then writeReport name report
   let errors := report.count "ERROR"
   let warnings := report.count "WARN"

@@ -36,7 +36,7 @@ import { RouteIcon } from './icons'
 import { buildOptionAttribution } from './option-events'
 import './style.css'
 import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
-import type { ManualData, SteamPage } from './data'
+import type { ManualData, SteamMenus } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
 import { computeEventStages, filterStageSection } from './event-stages'
 import { manifest, sectionLink, stageLink } from './manifest'
@@ -77,7 +77,7 @@ export function Guide({
   stage,
   about,
   node: focus,
-  steamPage: selectedPage,
+  steamMenus,
   nodeIndex: nodeIndexData,
 }: {
   lang: Lang
@@ -85,7 +85,7 @@ export function Guide({
   stage?: string
   about?: ManualData
   node: string
-  steamPage?: SteamPage | null
+  steamMenus?: SteamMenus | null
   nodeIndex?: NodeIndex | null
 }) {
   const navigate = useNavigate()
@@ -325,31 +325,25 @@ export function Guide({
       setFilter('')
   }, [data, filter])
 
-  const selectedSteam = n ? selectedPage?.nodes[n.id] : undefined
+  const selectedSteam = n ? steamMenus?.nodes[n.id] : undefined
   const scriptNoteText = selectedSteam?.scriptNote || ''
   const referencedMenus = useMemo(() => {
     const refs = selectedSteam?.menuRefs
-    if (!selectedPage || !refs?.length) return []
+    if (!steamMenus || !refs?.length) return []
     const wanted = new Set(refs)
-    const seen = new Set<string>()
-    return [...(selectedPage.referencedMenus ?? []), ...selectedPage.menus].filter((menu) => {
-      if (seen.has(menu.id)) return false
-      const matches = wanted.has(menu.scriptMenuId ?? '') || wanted.has(menu.id)
-      if (matches) seen.add(menu.id)
-      return matches
-    })
-  }, [selectedPage, selectedSteam])
+    return steamMenus.menus.filter(menu => menu.role === 'live-choice' && wanted.has(menu.scriptMenuId))
+  }, [steamMenus, selectedSteam])
   const selectedMenus = useMemo(
-    () => (n ? (selectedPage?.menus ?? []).filter((menu) => menu.parentId === n.id) : []),
-    [n, selectedPage],
+    () => (n ? (steamMenus?.menus ?? []).filter((menu) => menu.parentId === n.id) : []),
+    [n, steamMenus],
   )
   const contextMenus = useMemo(() => {
-    if (!n || !selectedPage) return []
-    const containing = selectedPage.menus.filter((menu) =>
+    if (!n || !steamMenus) return []
+    const containing = steamMenus.menus.filter((menu) =>
       menu.choices.some((choice) => choice.nodeId === n.id),
     )
     return [...selectedMenus, ...containing.filter((menu) => !selectedMenus.includes(menu))]
-  }, [n, selectedPage, selectedMenus])
+  }, [n, steamMenus, selectedMenus])
   const parentRetry = useMemo(() => {
     if (!n) return undefined
     for (const menu of contextMenus) {

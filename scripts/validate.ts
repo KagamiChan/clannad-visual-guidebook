@@ -4,6 +4,7 @@
 //   node scripts/validate.ts
 //
 // Exits non-zero with a complete list of failures. Does not touch data.
+import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -40,32 +41,6 @@ interface MenuChoice {
   extra?: boolean
   textId?: string
   outcome?: { textId: string } | null
-}
-
-interface MenuVariant {
-  id: string
-  partnerId: string
-  choices: Array<{ index: number; textId: string }>
-}
-
-interface ValidateMenu {
-  id: string
-  parentId?: string | null
-  noteId?: string | null
-  variantNoteId?: string | null
-  variants?: MenuVariant[] | null
-  choices: MenuChoice[]
-}
-
-interface MenuPageNode {
-  scriptNoteId?: string | null
-}
-
-interface ValidateMenuPage {
-  page: number
-  menus: ValidateMenu[]
-  referencedMenus?: ValidateMenu[]
-  nodes: Record<string, MenuPageNode>
 }
 
 type ValidateManifest = Manifest & {
@@ -752,47 +727,44 @@ let menuCount = 0
 let choiceOccurrences = 0
 const serials = new Set()
 const choiceNodeIds = new Set()
-const menuPages: ValidateMenuPage[] = []
-for (const file of fs.readdirSync(path.join(ROOT, 'data/menus/pages')).filter((name) => name.endsWith('.json')))
-  menuPages.push(readJson<ValidateMenuPage>('data/menus/pages/' + file))
-for (const page of menuPages) {
-  for (const menu of page.menus) {
-    menuCount++
-    check(Array.isArray(menu.choices) && menu.choices.length > 0, `menu ${menu.id} has no choices`)
-    const menuIndexes = menu.choices.map((choice) => choice.index)
-    check(new Set(menuIndexes).size === menuIndexes.length, `duplicate choice index in ${menu.id}`)
+const menuTable = readJson<MenuTable>('data/menus.json')
+const menus = boundMenus(menuTable)
+for (const menu of menus) {
+  menuCount++
+  check(Array.isArray(menu.choices) && menu.choices.length > 0, `menu ${menu.scriptMenuId} has no choices`)
+  const menuIndexes = menu.choices.map((choice) => choice.index)
+  check(new Set(menuIndexes).size === menuIndexes.length, `duplicate choice index in ${menu.scriptMenuId}`)
+  check(
+    menuIndexes.every((index, position) => position === 0 || index >= menuIndexes[position - 1]),
+    `choice indexes not ordered in ${menu.scriptMenuId}`,
+  )
+  for (const variant of menu.variants ?? []) {
+    const variantIndexes = variant.choices.map((choice) => choice.index)
+    check(new Set(variantIndexes).size === variantIndexes.length, `duplicate variant choice index in ${variant.id}`)
     check(
-      menuIndexes.every((index, position) => position === 0 || index >= menuIndexes[position - 1]),
-      `choice indexes not ordered in ${menu.id}`,
+      variantIndexes.every((index, position) => position === 0 || index >= variantIndexes[position - 1]),
+      `variant choice indexes not ordered in ${variant.id}`,
     )
-    for (const variant of menu.variants ?? []) {
-      const variantIndexes = variant.choices.map((choice) => choice.index)
-      check(new Set(variantIndexes).size === variantIndexes.length, `duplicate variant choice index in ${variant.id}`)
-      check(
-        variantIndexes.every((index, position) => position === 0 || index >= variantIndexes[position - 1]),
-        `variant choice indexes not ordered in ${variant.id}`,
-      )
+  }
+  const menuSectionId = nodeIndex.get(menu.parentId ?? '')?.sectionId
+  const section = menuSectionId ? sections.get(menuSectionId) : undefined
+  if (section) {
+    const children = new Set(section.edges.filter(edge => edge.from === menu.parentId).map(edge => edge.to))
+    const expected = menu.choices
+      .filter((choice) => choice.nodeId != null && children.has(choice.nodeId))
+      .sort((a, b) => a.index - b.index)
+      .map(choice => choice.nodeId as string)
+    if (expected.length > 1) {
+      const actual = section.nodes.filter(node => expected.includes(node.id)).map(node => node.id)
+      check(JSON.stringify(expected) === JSON.stringify(actual), `game choice order mismatch in ${menu.scriptMenuId}`)
     }
-    const menuSectionId = nodeIndex.get(menu.parentId ?? '')?.sectionId
-    const section = menuSectionId ? sections.get(menuSectionId) : undefined
-    if (section) {
-      const children = new Set(section.edges.filter(edge => edge.from === menu.parentId).map(edge => edge.to))
-      const expected = menu.choices
-        .filter((choice) => choice.nodeId != null && children.has(choice.nodeId))
-        .sort((a, b) => a.index - b.index)
-        .map(choice => choice.nodeId as string)
-      if (expected.length > 1) {
-        const actual = section.nodes.filter(node => expected.includes(node.id)).map(node => node.id)
-        check(JSON.stringify(expected) === JSON.stringify(actual), `game choice order mismatch in ${menu.id}`)
-      }
-    }
-    for (const choice of menu.choices) {
-      choiceOccurrences++
-      if (choice.serial) serials.add(choice.serial)
-      if (choice.nodeId) {
-        choiceNodeIds.add(choice.nodeId)
-        check(!!nodeIndex.get(choice.nodeId), `Steam choice node missing from topology: ${choice.nodeId}`)
-      }
+  }
+  for (const choice of menu.choices) {
+    choiceOccurrences++
+    if (choice.serial) serials.add(choice.serial)
+    if (choice.nodeId) {
+      choiceNodeIds.add(choice.nodeId)
+      check(!!nodeIndex.get(choice.nodeId), `Steam choice node missing from topology: ${choice.nodeId}`)
     }
   }
 }
@@ -1201,47 +1173,40 @@ if (localePresent) {
     ja: new Set(),
   }
   const graphChoices: Array<{ choice: MenuChoice; label: string }> = []
-  for (const page of menuPages) {
-    for (const menu of [...page.menus, ...(page.referencedMenus || [])]) {
-      if (menu.noteId) menuKeys.add(menu.noteId)
-      if (menu.variantNoteId) menuKeys.add(menu.variantNoteId)
-      for (const variant of menu.variants || []) {
-        menuKeys.add(variant.partnerId)
-        for (const choice of variant.choices) {
+  for (const menu of menus) {
+    if (menu.noteId) menuKeys.add(menu.noteId)
+    if (menu.variantNoteId) menuKeys.add(menu.variantNoteId)
+    for (const variant of menu.variants || []) {
+      menuKeys.add(variant.partnerId)
+      for (const choice of variant.choices) {
+        menuKeys.add(choice.textId)
+        for (const lang of LANGS) menuTextKeys[lang].add(choice.textId)
+      }
+    }
+    for (const choice of menu.choices) {
+      if (choice.nodeId) {
+        graphChoices.push({ choice, label: `${menu.scriptMenuId}[${choice.index}]` })
+      } else {
+        check(
+          typeof choice.textId === 'string' && choice.textId.length > 0,
+          `non-graph menu choice ${menu.scriptMenuId}[${choice.index}] has no textId`,
+        )
+        if (choice.textId) {
           menuKeys.add(choice.textId)
           for (const lang of LANGS) menuTextKeys[lang].add(choice.textId)
         }
       }
-      for (const choice of menu.choices) {
-        if (choice.nodeId) {
-          graphChoices.push({ choice, label: `${menu.id}[${choice.index}]` })
-        } else {
-          check(
-            typeof choice.textId === 'string' && choice.textId.length > 0,
-            `non-graph menu choice ${menu.id}[${choice.index}] has no textId`,
-          )
-          if (choice.textId) {
-            menuKeys.add(choice.textId)
-            for (const lang of LANGS) menuTextKeys[lang].add(choice.textId)
-          }
-        }
-        if (choice.outcome) menuKeys.add(choice.outcome.textId)
-      }
+      if (choice.outcome) menuKeys.add(choice.outcome.textId)
     }
-    for (const node of Object.values(page.nodes)) if (node.scriptNoteId) menuKeys.add(node.scriptNoteId)
   }
+  for (const node of Object.values(menuTable.nodes)) if (node.scriptNoteId) menuKeys.add(node.scriptNoteId)
   const menuValues: Record<(typeof LANGS)[number], Record<string, string>> = {
     zh: {},
     en: {},
     ja: {},
   }
   for (const lang of LANGS) {
-    for (const page of menuPages) {
-      const file = 'data/locales/' + lang + '/menus/pages/' + page.page + '.json'
-      check(fs.existsSync(path.join(ROOT, file)), `missing menu locale ${lang} page ${page.page}`)
-      if (fs.existsSync(path.join(ROOT, file)))
-        Object.assign(menuValues[lang], chunkValues(lang, 'menus/pages/' + page.page))
-    }
+    menuValues[lang] = chunkValues(lang, 'menus')
   }
   for (const { choice, label } of graphChoices) {
     if (!choice.textId) continue
