@@ -20,18 +20,27 @@ private theorem write_sig (s : Store) (r : Slot) (v : Int) :
             intro x hx
             by_cases e : x.1 = r <;> simp [e,keep]
 
-def known : Expr → Bool
+def readsOnly (allow : Slot → Bool) : Expr → Bool
   | .lit _ => true
-  | .read r => relevant r
-  | .bin _ x y => known x && known y
+  | .read r => allow r
+  | .bin _ x y => readsOnly allow x && readsOnly allow y
 
-theorem known_eval {e : Expr} (h : known e = true) : e.eval (signature r) = e.eval r := by
+/-- Expressions only depend on the registers they read. -/
+theorem eval_eq_on_reads {e : Expr} {allow : Slot → Bool} {s t : Store}
+    (same : ∀ r, allow r = true → s.read r = t.read r)
+    (bound : readsOnly allow e = true) : e.eval s = e.eval t := by
   induction e with
   | lit _ => rfl
-  | read _ => exact read_sig h
-  | bin b x y ix iy =>
-    simp only [known, Bool.and_eq_true] at h
-    simp [Expr.eval, ix h.1, iy h.2]
+  | read r => exact same r bound
+  | bin _ x y ix iy =>
+    simp only [readsOnly, Bool.and_eq_true] at bound
+    simp [Expr.eval, ix bound.1, iy bound.2]
+
+def known : Expr → Bool := readsOnly relevant
+
+theorem known_eval {e : Expr} (h : known e = true) : e.eval (signature r) = e.eval r :=
+  eval_eq_on_reads (allow := relevant) (s := signature r) (t := r)
+    (fun _ keep => read_sig keep) h
 
 abbrev Control := List Cursor
 abbrev AbstractState := Control × Store

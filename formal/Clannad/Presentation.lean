@@ -32,19 +32,12 @@ theorem Presentation.unique (a : Presentation p s xs) (b : Presentation p s ys) 
 def flags : List Slot := [⟨.f,314⟩,⟨.f,512⟩,⟨.f,513⟩,⟨.f,307⟩,⟨.f,321⟩]
 def agrees (r model : Store) := ∀ k ∈ flags, r.read k = model.read k
 
-def observedExpr : Expr → Bool
-  | .lit _ => true
-  | .read r => flags.contains r
-  | .bin _ x y => observedExpr x && observedExpr y
+def observedExpr : Expr → Bool := readsOnly (fun k => flags.contains k)
 
 private theorem observed_eval (h : agrees r model) (bound : observedExpr e = true) :
-    e.eval r = e.eval model := by
-  induction e with
-  | lit => rfl
-  | read k => exact h k (List.contains_iff_mem.mp bound)
-  | bin op x y ix iy =>
-    simp only [observedExpr,Bool.and_eq_true] at bound
-    simp [Expr.eval,ix bound.1,iy bound.2]
+    e.eval r = e.eval model :=
+  eval_eq_on_reads (allow := fun k => flags.contains k) (s := r) (t := model)
+    (fun k member => h k (List.contains_iff_mem.mp member)) bound
 
 /-- A template can only read the five ending flags, update unrelated slots, present
 source instructions, and follow local branches to the title. -/
