@@ -295,4 +295,26 @@ def historyTasks (p : Program) (c : Catalog) (ch : Guide.Section) (n : Guide.Nod
         titleStateOnly := !saved }
   return work
 
+def commentOptionFinding (p : Program) (c : Catalog) (db : Corpus) (key : String)
+    (ref : Guide.Ref) : Finding :=
+  match liveOptions p c ref with
+  | .error why => finding "comment.choiceRef" key "ERROR" why none
+  | .ok opts => result "comment.choiceRef" key (do
+      let some h := db.optionCards[ref.nodeId]? | throw "no checked visit to the referenced option"
+      let cert ← extract db p h
+      let goals := (c.goals[ref.nodeId]?.getD #[]).filter fun o =>
+        opts.any fun (pos,i) => o.cursor == pos && o.action == some (.choose i)
+      unless goals.any (fun o => checkCertificate p [o] cert) && checkEndpoints p c ref.nodeId ref.nodeId cert do
+        throw "referenced option failed replay in its guide context"
+      return h.stop) s!"checked the physical option named by {ref.nodeId}"
+
+def commentFindings (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Corpus) : Array Finding := Id.run do
+  let mut rows := #[]
+  for n in ch.nodes do
+    for (gi,g) in (n.comment.bind (·.optionGroups) |>.getD #[]).toList.enum do
+      for (ci,choice) in g.choices.toList.enum do
+        let key := s!"{n.id}/{gi}/{ci}"
+        rows := rows.push (commentOptionFinding p c corpus key choice.choiceRef)
+  return rows
+
 end Clannad.Verify

@@ -17,6 +17,7 @@ import {
   SaveFormatError,
   setOrbCount,
 } from '../web/src/save.ts'
+import type { NeutralSection } from '../web/src/types.ts'
 import { syntheticGlobal } from './save-fixture.ts'
 
 assert.throws(() => parseSaveBuffer(new Uint8Array([1, 2, 3])), SaveFormatError, 'invalid input')
@@ -108,6 +109,15 @@ assert.deepEqual(
   existing,
   'inspection-only saves leave progress untouched',
 )
+
+const rewardNodes = ['tomoyo/27', 'fuuko/43'].flatMap((section) => {
+  const data: NeutralSection = JSON.parse(fs.readFileSync(`data/sections/${section}.json`, 'utf8'))
+  return data.nodes
+})
+const eventKeys = rewardNodes.flatMap(({ progressRequirement }) =>
+  progressRequirement?.kind === 'event' ? [progressRequirement.key] : [],
+)
+assert.deepEqual(eventKeys.sort(), [...syntheticReport.import.events].sort())
 
 const samples = process.env.CLANNAD_SAVE_SAMPLES
 if (!samples) {

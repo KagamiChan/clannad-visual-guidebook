@@ -13,8 +13,6 @@ import type { GraphNode, Pt, Section } from './types'
  * - Layer order is seeded from the canonical section order and never reordered;
  *   only the *slot* (x position) is relaxed towards parent/child centres.
  *   Sibling choices such as 是/否 keep their in-game left-to-right order.
- * - Attached labels (attachedTo) are detached from the flow DAG and pinned
- *   immediately to the right of their target card.
  */
 
 /** Retries use the source card's return link. Inactive final-shot options
@@ -61,14 +59,13 @@ export interface PlacedNode {
   slot: number
   component: number
   order: number
-  label: boolean
 }
 
 export interface RoutedEdge {
   id: string
   from: string
   to: string
-  kind: 'flow' | 'label'
+  kind: 'flow'
   points: Pt[]
 }
 
@@ -82,7 +79,6 @@ export interface LayoutResult {
   stats: {
     nodeCount: number
     edgeCount: number
-    labelCount: number
     componentCount: number
     layerCount: number
     trackCount: number
@@ -323,7 +319,6 @@ class DisjointSet {
 
 interface ComponentLayout {
   ids: string[]
-  labels: string[]
   layer: Map<string, number>
   layerIds: string[][]
   slots: Map<string, number>
@@ -432,7 +427,6 @@ function placeSlots(order: string[][], desiredOf: (id: string) => number, divisi
 
 function routeComponent(
   ids: string[],
-  labelsByTarget: Map<string, string[]>,
   nodeById: Map<string, GraphNode>,
   order: Map<string, number>,
   edges: Section['edges'],
@@ -442,24 +436,9 @@ function routeComponent(
   const cardWidth = options.cardWidth
   const pitch = Math.ceil((cardWidth + CARD_GAP_X) / 16) * 16
   const mainIds = ids
-  const labelIds: string[] = []
-  for (const id of mainIds) {
-    for (const label of labelsByTarget.get(id) ?? []) labelIds.push(label)
-  }
-
   const layer = assignLayers(mainIds, edges, order)
   let maxLayer = 0
   for (const id of mainIds) maxLayer = Math.max(maxLayer, layer.get(id) ?? 0)
-  for (const label of labelIds) {
-    const target = nodeById.get(label)?.attachedTo ?? ''
-    const targetLayer = layer.get(target)
-    if (targetLayer === undefined) maxLayer = Math.max(maxLayer, 0)
-    else {
-      layer.set(label, targetLayer)
-      maxLayer = Math.max(maxLayer, targetLayer)
-    }
-  }
-
   const children = new Map<string, string[]>(mainIds.map((id) => [id, []]))
   const parents = new Map<string, string[]>(mainIds.map((id) => [id, []]))
   for (const edge of edges) {
@@ -470,7 +449,6 @@ function routeComponent(
     if (!parentList.includes(edge.from)) parentList.push(edge.from)
   }
 
-  const isLabel = (id: string) => !children.has(id)
 
   const mainByLayer: string[][] = Array.from({ length: maxLayer + 1 }, () => [])
   for (const id of mainIds) mainByLayer[layer.get(id) ?? 0].push(id)
@@ -507,28 +485,15 @@ function routeComponent(
     idsInLayer.forEach((id, idx) => parentPos.set(id, idx))
   }
 
-  const layerIds: string[][] = Array.from({ length: maxLayer + 1 }, () => [])
-  for (let li = 0; li <= maxLayer; li += 1) {
-    for (const id of mainByLayer[li]) {
-      layerIds[li].push(id)
-      for (const label of labelsByTarget.get(id) ?? []) {
-        if (nodeById.has(label)) layerIds[li].push(label)
-      }
-    }
-  }
+  const layerIds = mainByLayer
 
   const slots = new Map<string, number>()
   for (const idsInLayer of layerIds) {
     idsInLayer.forEach((id, index) => slots.set(id, index))
   }
 
-  const targetOfLabel = (id: string) => nodeById.get(id)?.attachedTo ?? ''
 
   const desiredFrom = (useChildren: boolean, preserveMultiParents: boolean) => (id: string) => {
-    if (isLabel(id)) {
-      const target = targetOfLabel(id)
-      return (slots.get(target) ?? 0) + 1
-    }
     if (!useChildren && preserveMultiParents && (children.get(id)?.length ?? 0) >= 2) {
       return slots.get(id) ?? 0
     }
@@ -590,7 +555,6 @@ function routeComponent(
     const idsInLayer = layerIds[li]
     for (let idx = 0; idx < idsInLayer.length; idx += 1) {
       const id = idsInLayer[idx]
-      if (isLabel(id)) continue
       const kids = children.get(id) ?? []
       if (kids.length !== 1) continue
       const kid = kids[0]
@@ -605,14 +569,11 @@ function routeComponent(
     }
   }
 
-  // Keep attached labels in the gutter immediately right of their target.
+  // Preserve one grid column between adjacent centers.
   for (const idsInLayer of layerIds) {
     let previous = -Infinity
     for (const id of idsInLayer) {
-      let slot = Math.max(slots.get(id) ?? 0, previous + 1)
-      if (isLabel(id)) {
-        slot = previous + 1
-      }
+      const slot = Math.max(slots.get(id) ?? 0, previous + 1)
       slots.set(id, slot)
       previous = slot
     }
@@ -628,7 +589,7 @@ function routeComponent(
   /* -------- y, tracks and rails -------- */
 
   const bandHeight = new Map<number, number>()
-  for (const id of [...mainIds, ...labelIds]) {
+  for (const id of mainIds) {
     if (!nodeById.has(id)) continue
     const li = layer.get(id) ?? 0
     bandHeight.set(li, Math.max(bandHeight.get(li) ?? 0, heights.get(id) ?? 56))
@@ -779,7 +740,7 @@ function routeComponent(
   // intermediate subtrees rather than slicing vertically through the middle.
   const layerMinSlot = new Map<number, number>()
   const layerMaxSlot = new Map<number, number>()
-  for (const id of [...mainIds, ...labelIds]) {
+  for (const id of mainIds) {
     const li = layer.get(id)
     const s = slots.get(id)
     if (li === undefined || s === undefined) continue
@@ -839,6 +800,11 @@ function routeComponent(
     const minEnd = Math.min(route.sx, route.tx)
     const maxEnd = Math.max(route.sx, route.tx)
 
+    // A long rail spans both endpoint gaps. Leave room for its eventual lane offset.
+    const intersectsPort = (x: number, clearance: number) => routes.some((other) =>
+      (other.from !== route.from && other.fromLayer === route.fromLayer && Math.abs(other.sx - x) < clearance) ||
+      (other.to !== route.to && other.toLayer === route.toLayer && Math.abs(other.tx - x) < clearance),
+    )
     let bestScore = Infinity
     let bestDirectX: number | undefined
     let bestBoundary: number | undefined
@@ -847,7 +813,7 @@ function routeComponent(
     // as gutter boundaries so straight drops win when clean, but step aside
     // when they would slice through multiple intermediate horizontal edges.
     for (const directX of [route.sx, route.tx]) {
-      if (!isVerticalXClear(directX, route.fromLayer, route.toLayer)) continue
+      if (intersectsPort(directX, 1) || !isVerticalXClear(directX, route.fromLayer, route.toLayer)) continue
       const clash = directRailSpans.some(
         (s) =>
           Math.abs(s.x - directX) < 4 &&
@@ -868,7 +834,7 @@ function routeComponent(
 
     for (let boundary = -1; boundary <= maxSlot; boundary += 0.5) {
       const rx = boundaryX(boundary)
-      if (!isVerticalXClear(rx, route.fromLayer, route.toLayer)) continue
+      if (intersectsPort(rx, CARD_GAP_X / 2) || !isVerticalXClear(rx, route.fromLayer, route.toLayer)) continue
       const hCross = countHorizCrossings(rx, route.fromLayer, route.toLayer)
       const usage = railUsage.get(boundary) ?? []
       let overlap = 0
@@ -1119,7 +1085,7 @@ function routeComponent(
     string,
     { x: number; y: number; width: number; height: number; layer: number; slot: number }
   >()
-  for (const id of [...mainIds, ...labelIds]) {
+  for (const id of mainIds) {
     if (!nodeById.has(id)) continue
     const li = layer.get(id) ?? 0
     rects.set(id, {
@@ -1200,31 +1166,6 @@ function routeComponent(
     paths.push({ id: route.edge.id, from: route.from, to: route.to, kind: 'flow', points })
   }
 
-  // Attached labels: a dashed orthogonal connector through the 28px gutter.
-  for (const label of labelIds) {
-    const rect = rects.get(label)
-    const target = rects.get(targetOfLabel(label))
-    if (!rect || !target) continue
-    const left = { x: rect.x, y: rect.y + rect.height / 2 }
-    const right = { x: target.x + target.width, y: target.y + target.height / 2 }
-    const gutterX = target.x + target.width + CARD_GAP_X / 2
-    let points: Pt[]
-    if (rect.slot === target.slot + 1) {
-      points = [left, { x: gutterX, y: left.y }, { x: gutterX, y: right.y }, right]
-    } else {
-      // Defensive fallback (only reachable with malformed data): go around the
-      // top of the layer through the inter-layer gutter.
-      const laneY = target.y - 14
-      points = [
-        { x: left.x + rect.width / 2, y: rect.y },
-        { x: left.x + rect.width / 2, y: laneY },
-        { x: right.x, y: laneY },
-        { x: right.x, y: right.y },
-      ]
-    }
-    paths.push({ id: 'label-' + label, from: label, to: targetOfLabel(label), kind: 'label', points })
-  }
-
   /* -------- component bounds -------- */
 
   let minX = Infinity
@@ -1252,8 +1193,7 @@ function routeComponent(
   const width = maxX + shiftX + 16
 
   return {
-    ids: [...mainIds, ...labelIds],
-    labels: labelIds,
+    ids: mainIds,
     layer,
     layerIds,
     slots,
@@ -1285,24 +1225,7 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
   })
 
   const ids = Array.from(nodeById.keys())
-  const labelIds = new Set<string>()
-  for (const id of ids) {
-    const node = nodeById.get(id)!
-    if (node.attachedTo && nodeById.has(node.attachedTo) && node.attachedTo !== id) {
-      const target = nodeById.get(node.attachedTo)!
-      if (!target.attachedTo) labelIds.add(id)
-    }
-  }
-  const mainIds = ids.filter((id) => !labelIds.has(id))
-  const labelsByTarget = new Map<string, string[]>()
-  for (const id of ids) {
-    if (!labelIds.has(id)) continue
-    const target = nodeById.get(id)!.attachedTo!
-    const list = labelsByTarget.get(target) ?? []
-    list.push(id)
-    labelsByTarget.set(target, list)
-  }
-  for (const list of labelsByTarget.values()) list.sort((a, b) => order.get(a)! - order.get(b)!)
+  const mainIds = ids
 
   const sectionEdges = (section.edges ?? []).filter((edge) => {
     return (
@@ -1310,9 +1233,7 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
       isDrawnEdge(edge) &&
       edge.from !== edge.to &&
       nodeById.has(edge.from) &&
-      nodeById.has(edge.to) &&
-      !labelIds.has(edge.from) &&
-      !labelIds.has(edge.to)
+      nodeById.has(edge.to)
     )
   })
 
@@ -1321,7 +1242,7 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
     heights.set(id, measureCardHeight(contentOf(nodeById.get(id)!), { width: cardWidth, measureText }))
   }
 
-  // Weakly connected components of the flow graph. Labels follow their target.
+  // Weakly connected components of the flow graph.
   const dsu = new DisjointSet()
   for (const id of mainIds) dsu.add(id)
   for (const edge of sectionEdges) dsu.union(edge.from, edge.to)
@@ -1350,15 +1271,9 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
 
   const laidOut: ComponentLayout[] = []
   components.forEach((list, index) => {
-    const labelsHere = new Map<string, string[]>()
-    for (const id of list) {
-      const labels = labelsByTarget.get(id)
-      if (labels) labelsHere.set(id, labels)
-    }
     laidOut.push(
       routeComponent(
         list,
-        labelsHere,
         nodeById,
         order,
         edgeByComponent.get(index) ?? [],
@@ -1368,8 +1283,7 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
     )
   })
 
-  // Shelf-pack components in source order. This keeps multi-board sections
-  // (events/25, events/48, events/56, after-story/62) compact and readable.
+  // Shelf-pack disconnected components in source order.
   let cursorX = 0
   let cursorY = 0
   let rowHeight = 0
@@ -1407,7 +1321,6 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
       stats: {
         nodeCount: 0,
         edgeCount: 0,
-        labelCount: 0,
         componentCount: 0,
         layerCount: 0,
         trackCount: 0,
@@ -1432,7 +1345,6 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
         slot: rect.slot,
         component: componentIndex,
         order: order.get(id) ?? 0,
-        label: labelIds.has(id),
       }
     }
     for (const edge of layout.edges) {
@@ -1463,7 +1375,6 @@ export function computeLayout(section: Section, options: LayoutOptions = {}): La
     stats: {
       nodeCount: Object.keys(nodes).length,
       edgeCount: sectionEdges.length,
-      labelCount: labelIds.size,
       componentCount: components.length,
       layerCount: placedComponents.reduce((max, placed) => Math.max(max, placed.layout.layerCount), 0),
       trackCount,

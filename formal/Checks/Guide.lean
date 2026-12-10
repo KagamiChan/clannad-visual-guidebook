@@ -200,11 +200,17 @@ def testHidden (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit 
       run := next
     if entry && run == path.state then witnessed := true
   unless witnessed do throw (IO.userError "missing real gunfight counterexample at 0425:984")
-  for pair in [("p3_box_20_0","p3_box_0_0"),("p24_box_0_0","p24_box_0_1"),("p47_box_0_0","p47_box_0_1"),
+  for (src,dst) in [("p3_box_20_0","p3_box_0_0"),
       ("p5_box_14_1","p6_box_2_0"),("p5_box_18_0","p6_box_2_0"),
       ("p6_box_1_0","p6_box_8_1"),("p6_box_3_0","p6_box_0_0")] do
-    if !(db.edgeHits c.sectionsByNode[pair.1]! pair.1 pair.2).isEmpty then
-      throw (IO.userError s!"illustration or wrong date accepted as a successor: {pair.1} → {pair.2}")
+    let some sectionId := c.sectionsByNode[src]?
+      | throw (IO.userError s!"missing negative successor source: {src}")
+    let some targetSection := c.sectionsByNode[dst]?
+      | throw (IO.userError s!"missing negative successor target: {dst}")
+    unless sectionId == targetSection do
+      throw (IO.userError s!"negative successor pair spans sections: {src} → {dst}")
+    unless (db.edgeHits sectionId src dst).isEmpty do
+      throw (IO.userError s!"illustration or wrong date accepted as a successor: {src} → {dst}")
   unless (mutation.filter (fun f => !baseline.any (·.id == f.id))).map (·.id) ==
       #["p26_box_8_0 → p26_box_9_0"] do
     throw (IO.userError "deleted Misae clear edge missing from reverse audit")
@@ -262,7 +268,7 @@ private def mappedEventTest : IO Unit := do
   let p := Program.mk [first,onlyA,onlyB,writer 10 a,writer 20 b,dest,empty]
     #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩,⟨3,3,.lit 1⟩,⟨4,4,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let node := fun id kind (point : Guide.ScriptPoint) =>
-    ({id,kind,page := 1,scriptPoints := some #[point],jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,scriptPoints := some #[point],jumps := #[],routeBadges := #[]} : Guide.Node)
   let wa := node "A" "option" {scene := "seen10.ss",line := 1}
   let wb := node "B" "option" {scene := "seen20.ss",line := 1}
   let parent := node "conjunct" "condition" {scene := "seen30.ss",line := 1,conjunct := some 0,stage := some 1}
@@ -272,7 +278,7 @@ private def mappedEventTest : IO Unit := do
   let equal := node "equal" "condition" {scene := "seen30.ss",line := 3}
   let inverted := node "inverted" "condition" {scene := "seen30.ss",line := 4}
   let ch : Guide.Section := {
-    sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
+    sectionId := "test",route := ""
     subgraphs := #[],nodes := #[wa,wb,parent,explicit,equal,inverted], edges := #[]}
   let c ← IO.ofExcept (catalog p #[ch] {})
   let mut db : Corpus := {}
@@ -291,37 +297,34 @@ private def mappedEventTest : IO Unit := do
     discard <| IO.ofExcept (check yes)
     if (check no).isOk then throw (IO.userError "an unrelated event satisfied a mapped predicate")
 
-/-- The UI follows an internal link directly or through a named, attached
-badge. Both declarations must agree with the replayed successor. -/
 private def internalSuccessorTest : IO Unit := do
   let scene := Scene.mk 1 #[] (.flat #[⟨1,.nar none⟩,⟨2,.nar none⟩,⟨3,.returnmenu⟩,⟨4,.returnmenu⟩])
   let p := Program.mk [scene] #[⟨0,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let node := fun id kind line =>
-    ({id,kind,page := 1,scriptPoints := some #[{scene := "seen1.ss",line}],
-      jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,scriptPoints := some #[{scene := "seen1.ss",line}],
+      jumps := #[],routeBadges := #[]} : Guide.Node)
   let menu := node "menu" "selection" 3
-  let badge := {node "badge" "title_badge" 2 with attachedTo := some menu.id, anchors := #["named"]}
-  let jump : Guide.Jump := {kind := "gotolink",internal := some true,target := ⟨"test",menu.id⟩}
-  let named := {jump with target := ⟨"test",badge.id⟩,toAnchor := some "named"}
+  let jump : Guide.Jump := {kind := .menuReturn,internal := some true,target := ⟨"test",menu.id⟩}
   let some entry := ({} : Path).step p (.enter 0) | throw (IO.userError "unreachable test entry")
   let run := continueFork p entry
-  for (link,attachment,expected) in [(jump,badge,true),(named,badge,true),
-      ({jump with target := ⟨"test","wrong"⟩},badge,false),
-      ({named with toAnchor := some "wrong"},badge,false),
-      (named,{badge with attachedTo := some "wrong"},false),
-      (named,{badge with scriptPoints := (node "absent" "title_badge" 4).scriptPoints},false)] do
+  for (link,expected) in [(jump,true),({jump with target := ⟨"test","wrong"⟩},false)] do
     let src := {node "retry" "option" 1 with jumps := #[link]}
     let ch : Guide.Section := {
-      sectionId := "test",route := "",sourcePages := #[],dateMilestones := #[]
-      subgraphs := #[],nodes := #[src,attachment,menu],edges := #[]}
+      sectionId := "test",route := ""
+      subgraphs := #[],nodes := #[src,menu],edges := #[]}
     let c ← IO.ofExcept (catalog p #[ch] {})
     let db ← IO.ofExcept (({} : Corpus).add p (tags p #[ch] c) run)
+    if expected then
+      let invalid := {src with jumps := #[{link with kind := .transition}]}
+      let wrong := {ch with nodes := #[invalid,menu]}
+      unless (jumpFindings p c wrong db {}).any (·.status == "ERROR") do
+        throw (IO.userError "a cross-section transition was accepted as a local retry")
     discard <| IO.ofExcept (edgeFromTrace p c ch db src.id menu.id)
     unless (missingObserved p c #[ch] db).isEmpty == expected do
       throw (IO.userError s!"wrong internal successor result for {repr link}")
 
 private def lunchDefUseTest (p : Program) (c : Catalog) : R Nat := do
-  let ch := c.chapters["events/39"]!
+  let ch := c.chapters["sunohara/38"]!
   let parent := c.nodes["p39_box_6_2"]!
   let card := c.nodes["p39_box_7_0"]!
   let (opts,guards) ← historyAnchors p c card
@@ -466,7 +469,7 @@ private def p60OtherArmReportTest : IO Unit := do
   let bypass := Scene.mk 61 #[] (.flat #[⟨1,.jump 60 6⟩])
   let p := Program.mk [scene,bypass] #[⟨1,60,.lit 1⟩,⟨2,61,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let card : Guide.Node := {bare "card" "selection" with choiceRef := some ⟨"test","opt1"⟩}
   let nodes : Std.HashMap String Guide.Node :=
     ({} : Std.HashMap String Guide.Node).insert "card" card
@@ -479,7 +482,7 @@ private def p60OtherArmReportTest : IO Unit := do
       |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
       |>.insert "card" #[⟨guard,none,some (e,true),none,0⟩]
   let ch : Guide.Section := {
-    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    sectionId := "test", route := ""
     subgraphs := #[], nodes := #[card], edges := #[]}
   let c : Catalog := {
     chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
@@ -519,7 +522,7 @@ private def p60AlternateMenuReportTest : IO Unit := do
   let bypass := Scene.mk 61 #[] (.flat #[⟨1,.jump 60 8⟩])
   let p := Program.mk [scene,bypass] #[⟨1,60,.lit 1⟩,⟨2,61,.lit 1⟩] ⟨.g,0⟩ #[] #[]
   let bare : String → String → Guide.Node := fun id kind =>
-    ({id,kind,page := 1,jumps := #[],anchors := #[],routeBadges := #[]} : Guide.Node)
+    ({id,kind,jumps := #[],routeBadges := #[]} : Guide.Node)
   let card : Guide.Node := {bare "card" "selection" with choiceRef := some ⟨"test","opt1"⟩}
   let nodes : Std.HashMap String Guide.Node :=
     ({} : Std.HashMap String Guide.Node).insert "card" card
@@ -532,7 +535,7 @@ private def p60AlternateMenuReportTest : IO Unit := do
       |>.insert "opt0" #[choose 0] |>.insert "opt1" #[choose 1]
       |>.insert "card" #[⟨guard,none,some (e,true),none,0⟩]
   let ch : Guide.Section := {
-    sectionId := "test", route := "", sourcePages := #[], dateMilestones := #[]
+    sectionId := "test", route := ""
     subgraphs := #[], nodes := #[card], edges := #[]}
   let c : Catalog := {
     chapters := ({} : Std.HashMap String Guide.Section).insert "test" ch
@@ -616,12 +619,11 @@ def referenceTests (sections : Array Guide.Section) (table : Guide.Menus) : IO U
   unless status ref == "EVIDENCE_GAP" && status {ref with sectionId := "missing"} == "ERROR" &&
       status {ref with nodeId := "missing"} == "ERROR" do
     throw (IO.userError "invalid comment option and missing replay evidence were misclassified")
-  let badge := "p25_box_0_0"
   let card := "p25_box_0_1"
-  let chapter := (sections.find? (·.sectionId == "events/25")).get!
-  let rows := mappingFindings {c with goals := (c.goals.erase badge).erase card} chapter
-  unless !rows.any (·.id == badge) && rows.any (fun r => r.id == card && r.status == "EVIDENCE_GAP") do
-    throw (IO.userError "card mapping did not distinguish a badge from an ordinary unmapped card")
+  let chapter := c.chapters["public/15"]!
+  unless (mappingFindings {c with goals := c.goals.erase card} chapter).any
+      (fun r => r.id == card && r.status == "EVIDENCE_GAP") do
+    throw (IO.userError "missing event card mapping passed")
   IO.ofExcept (affectionTest p c)
   let empty := fun (_ : Cursor) => (#[] : Array Path)
   for id in ["p23_box_2_0","p23_box_12_1","p43_box_4_0","p46_box_2_0","p49_box_1_1"] do
@@ -860,62 +862,21 @@ private def coachHistoryTest (p : Program) (c : Catalog) (idx : Tags) : IO Unit 
       unless found do throw (IO.userError s!"Yukimura pool lacks evidence for skipped={skip}")
       discard <| IO.ofExcept (precedingChoiceSearched p c card skip (db.atSite))
 
-private def activityTest (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus)
-    (first : Path) : IO Unit := do
-  let main := (book.find? (·.sectionId == "nagisa/51")).get!
-  let master := "p53_box_14_0"
-  let badge := "p58_box_10_0"
-  let detail := "p58_box_16_0"
-  let dst := "p53_box_15_0"
-  let check := fun catalog cert => checksActivity p catalog main master badge detail dst cert
-  let mut positive := false
-  for (target,hit) in db.activities[master]?.getD #[] do
-    if target != dst then continue
-    let cert ← IO.ofExcept (extract db p hit)
-    if check c cert then
-      positive := true
-      let late := (c.goals[dst]!).map fun o => {o with stage := 20}
-      let early := (c.goals[master]!).map fun o => {o with stage := 2}
-      if check {c with goals := c.goals.insert detail late} cert ||
-          check {c with goals := c.goals.insert master early} cert then
-        throw (IO.userError "detail after the successor or badge before the main card passed")
-      break
-  unless positive do throw (IO.userError "missing Yoshino handoff")
-  let wrong := c.nodes["p56_box_13_0"]!.jumps[0]!
-  if (eventReturn p c book db c.nodes[detail]! wrong).isOk then
-    throw (IO.userError "wrong main activity accepted Yoshino's handoff")
-  let second ← IO.ofExcept (playEntry p first 0 schoolInputs)
-  let two ← IO.ofExcept (({} : Corpus).add p (tags p book c) second)
-  let searchCard := "p52_box_1_0"
-  let #[(next,a),(_,b)] := two.activities[searchCard]?.getD #[] |
-    throw (IO.userError "expected two legal instances of the search")
-  let mixed ← IO.ofExcept (extract two p {a with stop := b.stop})
-  unless checkWitness p ⟨{},mixed.history ++ mixed.actions,mixed.target⟩ do
-    throw (IO.userError "invalid two-run counterexample")
-  if checksActivity p c main searchCard "p56_box_0_0" "p57_box_4_0" next mixed then
-    throw (IO.userError "two different basketball searches formed one activity")
-
 set_option compiler.extract_closed false in
 def basketballTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
   let c ← IO.ofExcept (catalog p sections table)
-  let chapters := sections.filter fun ch => ["events/56","nagisa/51"].contains ch.sectionId
+  let chapters := sections.filter fun ch => ch.sectionId == "nagisa/51"
   let idx := tags p chapters c
   let mut db : Corpus := {}
   coachHistoryTest p c idx
   let paths ← IO.ofExcept (basketballPaths p)
   for path in paths do
     db ← IO.ofExcept (db.add p idx path)
-  activityTest p c chapters db paths[0]!
   for ch in chapters do
     for e in ch.edges do
       let cert ← IO.ofExcept ((findEdge p c ch db e).mapError (fun why => s!"{e.id}: {why}"))
       discard <| IO.ofExcept (validateEnding p c e cert)
-    for n in ch.nodes do
-      for j in n.jumps do
-        if j.toAnchor.any (fun key => (key.splitOn "_ret").length == 2) then
-          let evidence ← IO.ofExcept ((eventReturn p c chapters db n j).mapError (fun why => s!"{n.id}: {why}"))
-          IO.println s!"return {n.id}: {evidence.steps} steps"
   let missing := missingObserved p c chapters db
   for f in missing do IO.println s!"{f.kind}: {f.id}"
   unless missing.isEmpty do throw (IO.userError "unexpected successor in basketball replay")

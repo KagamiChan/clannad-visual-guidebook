@@ -145,7 +145,7 @@ private def menuOutcomeTest (sections : Array Guide.Section) (table : Guide.Menu
     IO Unit := do
   let locale ← loadLocaleOutcomes "../data/locales"
   let languages ← loadLocaleLanguages "../data/locales"
-  let opts : VerifyOptions := {sectionId := some "events/48", only := some .menus}
+  let opts : VerifyOptions := {only := some .menus}
   let keyOf := fun (f : Finding) =>
     f.kind == "menuOutcome" && f.id == "1006:52/04013310"
   let has := fun (text part : String) => (text.splitOn part).length > 1
@@ -263,7 +263,8 @@ private def menuOutcomeTest (sections : Array Guide.Section) (table : Guide.Menu
     let file := dir / "corpus.json"
     let expectReportError (name : String) (changed : Guide.Menus) : IO Unit := do
       let report ← verifyBook sections changed {opts with corpus := some file}
-      unless report.count "ERROR" > 0 do
+      unless report.results.any (fun f => f.status == "ERROR" &&
+          (keyOf f || (f.id == "source-inventory" && has f.message "1006:52"))) do
         throw (IO.userError s!"{name} was accepted")
     let live ← verifyBook sections table {opts with saveCorpus := some file}
     unless status live == some "PASS" do
@@ -303,13 +304,13 @@ private def auditMenuProgram : Program :=
   Program.mk [caller,menu] #[⟨1,1,.lit 1⟩] ⟨.g,0⟩ #[] #[]
 
 private def auditMenuSection (retry : Bool) : Array Guide.Section :=
-  let target := if retry then [⟨"retry",{sectionId := "audit",nodeId := "pmenu"},none,none,some true⟩] else []
+  let target := if retry then [⟨.retry,{sectionId := "audit",nodeId := "pmenu"},some true⟩] else []
   let node0 : Guide.Node := {(default : Guide.Node) with
-    id := "opt0", kind := "option", page := 1, jumps := target.toArray}
+    id := "opt0", kind := "option", jumps := target.toArray}
   let node1 : Guide.Node := {(default : Guide.Node) with
-    id := "opt1", kind := "option", page := 1}
+    id := "opt1", kind := "option"}
   let parent : Guide.Node := {(default : Guide.Node) with
-    id := "pmenu", kind := "selection", page := 1}
+    id := "pmenu", kind := "selection"}
   #[{(default : Guide.Section) with sectionId := "audit", nodes := #[parent,node0,node1]}]
 
 private def menuLoopTest : IO Unit := do
@@ -329,7 +330,7 @@ private def menuLoopTest : IO Unit := do
     let bad := auditMenuSection true
     bad.map fun ch => {ch with nodes := ch.nodes.map fun n =>
       if n.id != "opt0" then n else
-        {n with jumps := #[⟨"retry",{sectionId := "audit",nodeId := "opt1"},none,none,some true⟩]}}
+        {n with jumps := #[⟨.retry,{sectionId := "audit",nodeId := "opt1"},some true⟩]}}
   unless (menuLoopFindings p mistarget table db).any
       (fun f => f.id == "0002:1" && f.status == "ERROR") do
     throw (IO.userError "a retry edge pointing at another option covered the loop")
@@ -475,7 +476,7 @@ private def savedExclusionTest : IO Unit := do
   let excl : Observation := ⟨⟨6800,0⟩,some (.choose 1),none,none,0⟩
   let guard : Observation := ⟨⟨6800,3⟩,none,
     some (.bin .eq (.read f833) (.lit 1),true),none,0⟩
-  let n : Guide.Node := {(default : Guide.Node) with id := "after", kind := "selection", page := 1, choiceRef := some ⟨"school","opt0"⟩, unlessChoice := some ⟨#[⟨"school","excl"⟩]⟩, scriptPoints := some #[{scene := "seen6800.ss", line := 22, branch := true}]}
+  let n : Guide.Node := {(default : Guide.Node) with id := "after", kind := "selection", choiceRef := some ⟨"school","opt0"⟩, unlessChoice := some ⟨#[⟨"school","excl"⟩]⟩, scriptPoints := some #[{scene := "seen6800.ss", line := 22, branch := true}]}
   let ch : Guide.Section := {(default : Guide.Section) with sectionId := "after-story/audit", nodes := #[n]}
   let c : Catalog := {
     chapters := ({} : Std.HashMap String Guide.Section).insert "after-story/audit" ch
@@ -527,8 +528,8 @@ private def completedAwardTest : IO Unit := do
     ⟨3,.returnmenu⟩])
   let p := Program.mk [awardScene,guardScene]
     #[⟨1,1,.lit 1⟩,⟨2,2,.lit 1⟩] ⟨.g,1007⟩ #[] #[]
-  let lightNode : Guide.Node := {(default : Guide.Node) with id := "light", kind := "option", page := 1, scriptPoints := some #[{scene := "seen1.ss", line := 4}]}
-  let ending : Guide.Node := {(default : Guide.Node) with id := "ending", kind := "quit", page := 1, scriptPoints := some #[{scene := "seen1.ss", line := 6},{scene := "seen2.ss", line := 1}]}
+  let lightNode : Guide.Node := {(default : Guide.Node) with id := "light", kind := "option", scriptPoints := some #[{scene := "seen1.ss", line := 4}]}
+  let ending : Guide.Node := {(default : Guide.Node) with id := "ending", kind := "quit", scriptPoints := some #[{scene := "seen1.ss", line := 6},{scene := "seen2.ss", line := 1}]}
   let award : Guide.ClearAward := ⟨"seen1.ss",3,15,"light"⟩
   let ch : Guide.Section := {(default : Guide.Section) with sectionId := "audit", nodes := #[lightNode,ending], clearAwards := some #[award], edges := #[⟨"award-ending","light","ending",none⟩]}
   let c ← IO.ofExcept (catalog p #[ch] {})

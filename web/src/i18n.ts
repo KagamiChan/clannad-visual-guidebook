@@ -129,7 +129,6 @@ const KIND_MESSAGES = {
   block: m.ui_kinds_block,
   quit: m.ui_kinds_quit,
   jump: m.ui_kinds_jump,
-  title_badge: m.ui_kinds_title_badge,
 }
 
 /** Node-kind label used by the chart meta line and the search index. */

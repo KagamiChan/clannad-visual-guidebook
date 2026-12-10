@@ -68,12 +68,6 @@ export function GuideDialog({
                 <span>{m.ui_guide_node_condition({}, { locale: lang })}</span>
               </div>
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
-                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd] px-2 py-1 text-center text-[0.74rem] font-semibold text-foreground shadow-[var(--shadow-card)]">
-                  {m.ui_kinds_title_badge({}, { locale: lang })}
-                </span>
-                <span>{m.ui_guide_node_event({}, { locale: lang })}</span>
-              </div>
-              <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
                 <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#4e1c22] border-l-4 border-l-[#e0a64b] bg-[linear-gradient(135deg,#6d2c33_0%,#541f25_100%)] px-2 py-1 text-center text-[0.74rem] font-semibold text-[#fffaf5] shadow-[var(--shadow-card)]">
                   {m.ui_kinds_quit({}, { locale: lang })}
                 </span>

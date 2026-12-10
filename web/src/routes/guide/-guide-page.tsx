@@ -1,8 +1,7 @@
 import { notFound, redirect, useRouterState } from '@tanstack/react-router'
 import { loadNodeIndex, loadSection, loadSteamMenus } from '../../data'
-import { computeEventStages, findStageForNode } from '../../event-stages'
 import { loadCore, loadUi, m, type Lang } from '../../i18n'
-import { resolveGuideUrl, sectionLink, stageLink } from '../../manifest'
+import { resolveGuideUrl, sectionLink } from '../../manifest'
 import { requestLanguage } from '../../request-language'
 import { Guide } from '../../Guide'
 
@@ -29,7 +28,6 @@ export async function loadGuideRoute(
   routeId: string,
   page: string | undefined,
   nodeId: string,
-  stageParam?: string,
 ) {
   const resolved = resolveGuideUrl(routeId, page)
   if (!resolved) throw notFound()
@@ -49,37 +47,6 @@ export async function loadGuideRoute(
   const section = await loadSection(sectionId, lang)
   if (!section) throw notFound()
 
-  const stages = computeEventStages(section)
-  let resolvedStage: string | undefined = stageParam
-  if (stages.length > 1) {
-    if (!stageParam) {
-      const matched = findStageForNode(stages, nodeId)
-      const targetStage = matched ? matched.slug : '1'
-      throw redirect({
-        ...stageLink(sectionId, targetStage),
-        search: nodeId ? { node: nodeId } : {},
-        replace: true,
-      })
-    }
-    if (stageParam !== 'all') {
-      const active = stages.find((st) => st.slug === stageParam)
-      if (!active) throw notFound()
-      if (nodeId && !active.nodeIds.has(nodeId)) {
-        const matched = findStageForNode(stages, nodeId)
-        if (matched) {
-          throw redirect({
-            ...stageLink(sectionId, matched.slug),
-            search: { node: nodeId },
-            replace: true,
-          })
-        }
-      }
-    }
-    resolvedStage = stageParam
-  } else if (stageParam) {
-    throw notFound()
-  }
-
   let steamMenus = null
   let nodeIndex: NodeIndex | null = null
   if (nodeId) {
@@ -98,7 +65,7 @@ export async function loadGuideRoute(
     }
   }
 
-  return { lang, section, node: nodeId, stage: resolvedStage, steamMenus, nodeIndex }
+  return { lang, section, node: nodeId, steamMenus, nodeIndex }
 }
 
 export function GuideLoadErrorPage({ error }: { error: unknown }) {
@@ -123,12 +90,11 @@ export function renderGuidePage(
   loaderData: Awaited<ReturnType<typeof loadGuideRoute>>,
   searchNode: string | undefined,
 ) {
-  const { lang, section, stage, steamMenus, nodeIndex } = loaderData
+  const { lang, section, steamMenus, nodeIndex } = loaderData
   return (
     <Guide
       lang={lang}
       section={section}
-      stage={stage}
       node={searchNode ?? ''}
       steamMenus={steamMenus}
       nodeIndex={nodeIndex}

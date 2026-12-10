@@ -1,6 +1,8 @@
+import type { ProgressRequirement } from './progress'
+
 export type Pt = { x: number; y: number }
-export type PageJump = {
-  kind: string
+export type GuideJump = {
+  kind: 'transition' | 'retry' | 'menuReturn'
   line?: number
   clickLine?: number
   internal?: boolean
@@ -23,14 +25,12 @@ export type GraphNode = {
   id: string
   kind: string
   text: string
-  page: number
+  progressRequirement?: ProgressRequirement
   dateRole?: string
   boardId?: string
-  attachedTo?: string
   asideNotes?: string[]
-  anchors: string[]
   routeBadges: { side: string; key: string; label: string; effect: string }[]
-  jumps: (PageJump & { target: { sectionId: string; nodeId: string; page: number } })[]
+  jumps: (GuideJump & { target: { sectionId: string; nodeId: string } })[]
   conditionRef?: { sectionId: string; nodeId: string }
   choiceRef?: ChoiceRef
   includesSkipped?: boolean
@@ -67,10 +67,9 @@ export type Section = {
   route: string
   title: string
   subtitle: string
-  sourcePages: number[]
   nodes: GraphNode[]
   edges: Edge[]
-  subgraphs: { boardId: string; label?: string; anchor?: string; members: string[] }[]
+  subgraphs: { boardId: string; label?: string; members: string[] }[]
 }
 
 // Stored graph nodes refer to text in the matching section locale.
@@ -105,7 +104,7 @@ export type NeutralNode = Omit<GraphNode, 'text' | 'asideNotes' | 'routeBadges' 
 export type NeutralSection = Omit<Section, 'title' | 'nodes' | 'subgraphs'> & {
   schemaVersion: number
   nodes: NeutralNode[]
-  subgraphs: { boardId: string; anchor?: string; members: string[]; labelId: string }[]
+  subgraphs: { boardId: string; members: string[]; labelId: string }[]
 }
 
 export type Manifest = {
@@ -123,7 +122,7 @@ export type Manifest = {
     id: string
     label?: string
     labelId?: string
-    sections: { sectionId: string; title?: string; sourcePages: number[] }[]
+    sections: { sectionId: string; title?: string }[]
   }[]
   assets?: {
     root: string

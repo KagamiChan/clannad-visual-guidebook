@@ -9,7 +9,6 @@
 //   - unrelated edge segments never merge into one visual line
 //   - source order is preserved inside each component/layer
 //   - live menu choices follow the Steam choice.index order
-//   - attached labels sit immediately to the right of their target
 //   - cards keep a symmetric 16px canvas inset on both sides
 //
 // Exits non-zero with a bounded list of failures.
@@ -177,11 +176,7 @@ function verify(
   }
 
   const drawn = section.edges.filter(isDrawnEdge)
-  const flowEdges = drawn.filter((edge) => {
-    const from = layout.nodes[edge.from]
-    const to = layout.nodes[edge.to]
-    return from && to && !from.label && !to.label
-  })
+  const flowEdges = drawn
   const routedFlow = layout.edges.filter((edge) => edge.kind === 'flow')
   if (routedFlow.length !== flowEdges.length)
     fail(label, lang, 'edges', `expected ${flowEdges.length} flow edges, routed ${routedFlow.length}`)
@@ -226,29 +221,6 @@ function verify(
       fail(label, lang, 'endpoint', `${route.id} does not end on ${route.to} top edge`)
   }
 
-  const labels = cards.filter((card) => card.label)
-  const labelEdges = layout.edges.filter((edge) => edge.kind === 'label')
-  if (labels.length !== labelEdges.length)
-    fail(label, lang, 'labels', `${labels.length} labels but ${labelEdges.length} connectors`)
-  for (const edge of labelEdges) {
-    const from = layout.nodes[edge.from]
-    const to = layout.nodes[edge.to]
-    if (!from || !to) continue
-    if (from.component !== to.component || from.layer !== to.layer)
-      fail(label, lang, 'labels', `${edge.from} is not on the target layer`)
-    if (from.slot !== to.slot + 1)
-      fail(label, lang, 'labels', `${edge.from} slot ${from.slot} is not target slot ${to.slot} + 1`)
-    for (let index = 1; index < edge.points.length; index += 1) {
-      const a = edge.points[index - 1]
-      const b = edge.points[index]
-      for (const card of cards) {
-        if (card.id === edge.from || card.id === edge.to) continue
-        if (intersectSegment(a, b, card))
-          fail(label, lang, 'edge-through-card', `${edge.id} crosses ${card.id}`)
-      }
-    }
-  }
-
   // Verify canonical left-to-right order is preserved among siblings that share
   // the exact same parent set on the same layer (while allowing unrelated
   // subtrees on the same layer to align cleanly under their own parents).
@@ -260,7 +232,6 @@ function verify(
   }
   const bySiblingGroup = new Map<string, PlacedNode[]>()
   for (const card of cards) {
-    if (card.label) continue
     const pars = [...(parentsByNode.get(card.id) ?? [])].sort().join(',')
     if (!pars) continue
     const key = card.component + ':' + card.layer + ':' + pars
@@ -282,7 +253,6 @@ function verify(
   // full-height parallel rail beside the main spine.
   const components = new Map<number, PlacedNode[]>()
   for (const card of cards) {
-    if (card.label) continue
     const list = components.get(card.component) ?? []
     list.push(card)
     components.set(card.component, list)

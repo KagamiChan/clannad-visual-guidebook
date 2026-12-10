@@ -11,21 +11,10 @@ export type ProgressRequirement =
   | { kind: 'orbs'; exact: number }
   | { kind: 'event'; key: string }
 
-// Only these exact nodes have a verified completion condition. Edges and
-// choices are never changed by progress.
-const REQUIREMENTS: Record<string, ProgressRequirement> = {
-  'after-story/62:p64_box_3_0': { kind: 'orbs', minimum: 11 },
-  'after-story/62:p67_box_1_0': { kind: 'orbs', exact: 13 },
-  'events/30:p30_box_0_0': { kind: 'event', key: '64HIT' },
-  'events/48:p50_box_22_0': { kind: 'event', key: 'Master' },
-}
-
 export function requirementMet(
-  sectionId: string,
-  nodeId: string,
+  requirement: ProgressRequirement | undefined,
   progress: readonly string[],
 ): boolean {
-  const requirement = REQUIREMENTS[sectionId + ':' + nodeId]
   if (!requirement) return false
   if (requirement.kind === 'event') return progress.includes(requirement.key)
   const orbs = countOrbs(progress)
@@ -33,11 +22,10 @@ export function requirementMet(
 }
 
 export function metNodeIds(
-  sectionId: string,
-  nodes: readonly { id: string }[],
+  nodes: readonly { id: string; progressRequirement?: ProgressRequirement }[],
   progress: readonly string[],
 ): string[] {
   return nodes
-    .filter((node) => requirementMet(sectionId, node.id, progress))
+    .filter((node) => requirementMet(node.progressRequirement, progress))
     .map((node) => node.id)
 }

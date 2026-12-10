@@ -1,8 +1,47 @@
+import Checks.SchoolRoutes
 import Clannad.Verify.Explore
 import Clannad.Verify.Worklist
 
 namespace Clannad.Verify
 open Generated Solver Lean
+
+set_option compiler.extract_closed false in
+/-- The same cafeteria and combo inputs reach both outcomes of the real
+Koumura clear test. Extract both entries again from their checked histories. -/
+def inventoryProfileTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
+  let p := program
+  let catalog ← IO.ofExcept (catalog p sections table)
+  let ch := (sections.find? (·.sectionId == "tomoyo/27")).get!
+  let idx := tags p #[ch] catalog
+  let seed ← seedCorpus p idx
+  let some clear := seed.titles.find? (fun path => path.state.regs.read ⟨.g,15⟩ == 1)
+    | throw (IO.userError "no reachable G15 title in the seed corpus")
+  let lunch ← IO.ofExcept (atLine p 2426 155)
+  let graph := buildGraph p ((idx.sites.toList.map fun (pc,_) => Observation.mk pc none none none 0).toArray)
+  -- Both partial runs end immediately after the same new-game entry. Their
+  -- empty input tapes coincide. Their reachable title prefixes must survive.
+  let mut sample : Corpus := {}
+  for title in [({} : Path),clear] do
+    let some start := title.step p (.enter 0) | throw (IO.userError "new game unavailable")
+    sample ← IO.ofExcept (sample.add p idx start)
+  let entries := (inputRuns p idx sample.traces).runs.filter (·.tape.isEmpty)
+  unless entries.size == 2 do throw (IO.userError "profile extraction lost a reachable title inventory")
+  let src := "p30_box_19_0"
+  let dests := #["p30_box_20_1","p30_box_20_0"]
+  for run in (inputRuns p idx seed.traces).runs do
+    if !run.tape.contains lunch then continue
+    let tape := run.tape.insert lunch #[.choose 1]
+    let mut steps := #[0,0]
+    for entry in entries do
+      let k := if entry.start.path.state.regs.read ⟨.g,15⟩ == 1 then 1 else 0
+      let (stop,_,_) := scanInputs p graph idx {entry with tape} {} false
+      let db ← IO.ofExcept (({} : Corpus).add p idx stop.path)
+      let .ok (cert,_) := edgeFromTrace p catalog ch db src dests[k]! | break
+      steps := steps.set! k (cert.history.length+cert.actions.length)
+    if steps.all (· > 0) then
+      for k in [:2] do IO.println s!"64-hit G15={k}: {src} → {dests[k]!}, {steps[k]!} checked steps"
+      return
+  throw (IO.userError "no checked opposite 64-hit outcomes for the same tape")
 
 set_option compiler.extract_closed false in
 /-- Both source histories reach exactly the same menu state. Searching that
@@ -57,7 +96,38 @@ private def slicedHistoryTest : IO Unit := do
   unless expand path.moves == [.enter 0,.advance,.interrupt,.enter 1,.advance] do
     throw (IO.userError "unexpected second-entry replay")
 
+/-- Both calls of seen1004 return through the same instruction. Replay their
+scoped exits in the ordinary chapter graph, then exchange the successors. -/
+private def fukoMasterExitsTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
+  let c ← IO.ofExcept (catalog program sections table)
+  let ch := c.chapters["public/21"]!
+  let idx := tags program #[ch] c
+  let graph := idx.graph program
+  let some start := ({} : Path).step program (.enter 0) | throw (IO.userError "missing title entry")
+  let common := [(1417,75),(1418,288)]
+  let callers := [common ++ [(415,1500),(6421,104),(6423,1073),(6423,1113)],
+    common ++ [(7500,626),(421,59),(1002,7),(422,914),(423,756),(424,1422)]]
+  let mut db : Corpus := {}
+  for choices in callers do
+    let tape ← IO.ofExcept (routeTape program (choices.map fun (sc,line) => (sc,line,[.choose 1])))
+    let (stop,_,_) := scanInputs program graph idx {start := {path := start},tape} {} false
+    db ← IO.ofExcept (db.add program idx stop.path)
+  let arms := [("fuko_master_apr24_nagisa","p21_box_14_0","p21_box_11_0"),
+    ("fuko_master_apr24_common","p21_box_11_0","p21_box_14_0")]
+  for (arm,dst,wrong) in arms do
+    let some e := ch.edges.find? (fun edge => edge.fromId == arm && edge.to == dst)
+      | throw (IO.userError s!"missing Fuko Master exit {arm} → {dst}")
+    discard <| IO.ofExcept (edgeFromTrace program c ch db arm dst)
+    let changed := {ch with edges := ch.edges.map fun edge =>
+      if edge.id == e.id then {edge with to := wrong} else edge}
+    let rows := graphFindings program c changed db {}
+    unless rows.any (fun r => r.kind == "edge" && r.id == ch.sectionId ++ "/" ++ e.id &&
+        r.status != "PASS") && rows.any (fun r => r.kind == "missingSuccessor" &&
+        r.id == arm ++ " → " ++ dst && r.status == "ERROR") do
+      throw (IO.userError s!"miswired Fuko Master exit {arm} → {wrong} passed")
+
 def worklistHistoryTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
+  fukoMasterExitsTest sections table
   slicedHistoryTest
   savedProfileTest
   bridgeRunTest

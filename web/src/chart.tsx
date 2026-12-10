@@ -16,7 +16,7 @@ import {
 type LayoutPath = {
   id: string
   d: string
-  kind?: 'flow' | 'label'
+  kind?: 'flow'
   from?: string
   to?: string
   points?: Pt[]
@@ -32,7 +32,6 @@ type Layout = {
       height: number
       layer?: number
       order?: number
-      label?: boolean
       component?: number
       kind?: string
     }
@@ -48,11 +47,9 @@ const ZOOM_STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 const KIND_FILL: Record<string, string> = {
   date: '#21473c',
   quit: '#7c3238',
-  event_return: '#255447',
   condition: '#f5e1b5',
   condition_branch: '#f7efd9',
   block: '#e6ddf0',
-  title_badge: '#e6ddf0',
   selection: '#d5eaf0',
   option: '#e5efe0',
 }
@@ -65,7 +62,6 @@ function toChartLayout(
   layout: ReturnType<typeof computeLayout>,
   data: Section,
   conditionBranchIds: Set<string>,
-  eventReturnIds: Set<string>,
 ): Layout {
   const nodes: Layout['nodes'] = {}
   const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
@@ -77,11 +73,8 @@ function toChartLayout(
       height: node.height,
       layer: node.layer,
       order: node.order,
-      label: node.label,
       component: node.component,
-      kind: eventReturnIds.has(node.id)
-        ? 'event_return'
-        : conditionBranchIds.has(node.id)
+      kind: conditionBranchIds.has(node.id)
           ? 'condition_branch'
           : kindById.get(node.id),
     }
@@ -199,21 +192,6 @@ export function Chart({
     return result
   }, [data])
 
-  const eventReturnIds = useMemo(() => {
-    const result = new Set<string>()
-    if (data.route !== 'events') return result
-    const hasOut = new Set(data.edges.map((edge) => edge.from))
-    for (const node of data.nodes) {
-      if (node.kind === 'title_badge' || hasOut.has(node.id)) continue
-      const returnsToMain = (node.jumps ?? []).some(
-        (jump) => !jump.target.sectionId.startsWith('events/'),
-      )
-      if (!returnsToMain) continue
-      result.add(node.id)
-    }
-    return result
-  }, [data])
-
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
       const badges = (node.routeBadges ?? []).map((badge) => {
@@ -267,13 +245,12 @@ export function Chart({
         }),
         data,
         conditionBranchIds,
-        eventReturnIds,
       )
     } catch (cause) {
       console.error('custom layout failed', cause)
       return null
     }
-  }, [data, contentOf, measureText, conditionBranchIds, eventReturnIds])
+  }, [data, contentOf, measureText, conditionBranchIds])
 
   const lastScrolledKey = useRef('')
 
@@ -440,17 +417,15 @@ export function Chart({
                 </marker>
               </defs>
               {layout.paths.map((edge, index) => {
-                const labelEdge = edge.kind ? edge.kind === 'label' : edge.id.startsWith('label-')
                 const activeNode = hovered || focus
                 const highlighted =
-                  !labelEdge &&
                   !!activeNode &&
                   (edge.from === activeNode || edge.to === activeNode)
                 return (
                   <path
                     key={edge.id + '-' + index}
                     data-edge={edge.id}
-                    data-kind={labelEdge ? 'label' : 'flow'}
+                    data-kind="flow"
                     data-from={edge.from}
                     data-to={edge.to}
                     data-points={
@@ -469,8 +444,7 @@ export function Chart({
                       ' transition-[stroke,stroke-width] duration-150'
                     }
                     shapeRendering="geometricPrecision"
-                    stroke={highlighted ? '#c17a25' : labelEdge ? '#a07a4a' : '#7c9385'}
-                    strokeDasharray={labelEdge ? '4 4' : undefined}
+                    stroke={highlighted ? '#c17a25' : '#7c9385'}
                     strokeWidth={highlighted ? '2.2' : '1.65'}
                     fill="none"
                     markerEnd={highlighted ? `url(#${arrowActiveId})` : `url(#${arrowId})`}
@@ -484,7 +458,7 @@ export function Chart({
               const content = contentOf(node)
               const primary = () => {
                 const jump = node.jumps?.find((link) => link.kind !== 'retry')
-                if (jump && !node.comment && !eventReturnIds.has(node.id)) onJump(jump)
+                if (jump && !node.comment) onJump(jump)
                 else onSelect(node)
               }
               const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
@@ -501,7 +475,6 @@ export function Chart({
                   kind={node.kind}
                   lang={lang}
                   conditionBranch={conditionBranchIds.has(node.id)}
-                  eventReturn={eventReturnIds.has(node.id)}
                   dateExit={isDateExit}
                   includesSkipped={showAdditionalSkipBadge(node)}
                   visited={isVisited}
@@ -542,7 +515,6 @@ export function Chart({
                     layer: point.layer,
                     order: point.order,
                     component: point.component,
-                    label: point.label,
                     met: isMet,
                   }}
                 />
@@ -649,7 +621,7 @@ export function Chart({
               key={'mini-' + edge.id + '-' + index}
               d={edge.d}
               fill="none"
-              stroke={edge.kind === 'label' ? '#b39469' : '#9fb298'}
+              stroke="#9fb298"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
               opacity="0.55"

@@ -37,7 +37,7 @@ Independent of guidebook presentation layout:
 ### 3. Guidebook Verification Engine (`formal/Clannad/Verify/`, `Report.lean`)
 Checks guidebook declarations in `data/` against the Lean VM:
 - `Guide.lean`, `GuideLoader.lean`, `CardReplay.lean`, `SavedChoice.lean`, `GuideHistory.lean`, `Persistent.lean`, `Hidden.lean`: Guide catalog, card/history/persistent/hidden-menu checkers.
-- `Verify/{Corpus,Explore,Worklist,Graph,History,Jumps,Menus,Persistent,SeedSearch,Diagnose,Task}.lean`: Corpus indexing, witness search, domain finding generation, and `clannad-verify diagnose`.
+- `Verify/{Corpus,Explore,Worklist,Graph,History,Menus,Persistent,SeedSearch,Diagnose,Task}.lean`: Corpus indexing, witness search, domain finding generation, and `clannad-verify diagnose`.
 - `Axioms.lean`: Audits all exported theorems against the strict three-axiom allowlist (`propext`, `Classical.choice`, `Quot.sound`).
 - `TestEngine.lean`, `VerifyMain.lean`, `Checks/`: Unit and negative-regression test suites.
 

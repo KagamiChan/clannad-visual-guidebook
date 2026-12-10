@@ -36,10 +36,9 @@ def traceInterval (p : Program) (db : Corpus) (h : Hit) (presentation : Bool) :
 
 private def acceptedTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Corpus)
     (src dst : String) (presentation : Bool) : R (Certificate × EdgeStart × Hit) := do
-  let isBadge := c.nodes[src]?.any (·.kind == "title_badge")
-  let hits := if isBadge then db.jumps[(src,dst)]?.getD #[] else db.edgeHits chapter.sectionId src dst
+  let hits := db.edgeHits chapter.sectionId src dst
   if hits.isEmpty then throw "unobserved successor"
-  let idx := sectionIndex c chapter (if isBadge then some (src,dst) else none)
+  let idx := sectionIndex c chapter
   let mut lastError : Option String := none
   for hit in hits do
     match traceInterval p db hit presentation with
@@ -55,40 +54,6 @@ def edgeFromTrace (p : Program) (c : Catalog) (chapter : Guide.Section) (db : Co
   let (cert,_,hit) ← acceptedTrace p c chapter db src dst false
   return (cert,hit)
 
-/-- A drawn return link can land on the badge attached to the next menu.
-Split the actual successor interval at that badge and replay both pieces. -/
-private def viaBadgeFrom (p : Program) (c : Catalog) (ch : Guide.Section) (src : Guide.Node)
-    (dst : String) (cert : Certificate) (start : State) (memory : Choices) : Bool := Id.run do
-  unless validProfile p cert.names && Epoch.sameRun.permits cert.actions do return false
-  let a :: _ := cert.actions | return false
-  let first := (sitesFor c src.id).filter (fun o => o.matches start a memory)
-  if first.isEmpty then return false
-  for j in src.jumps do
-    if j.target.sectionId != ch.sectionId then continue
-    let some badge := c.nodes[j.target.nodeId]? | continue
-    unless badge.kind == "title_badge" && badge.attachedTo == some dst &&
-        j.toAnchor.any badge.anchors.contains && j.toPage.all (· == badge.page) do continue
-    let sites := sitesFor c badge.id
-    let idx := sectionIndex c ch (some (badge.id,dst))
-    let mut state := start
-    let mut mem := memory
-    let mut suffix := cert.actions
-    let mut atStart := true
-    for a in cert.actions do
-      let some next := transition p state a | return false
-      let atBadge := sites.filter (fun o => o.matches state a mem)
-      -- The left interval has just executed legally from the shared prefix.
-      -- Its endpoints share a step only on the first iteration.
-      if !atBadge.isEmpty && (!atStart || src.id == badge.id ||
-          c.sectionsByNode[src.id]? != c.sectionsByNode[badge.id]? ||
-          first.any (fun x => atBadge.any (fun y => x.site.order < y.site.order))) then
-        if edgeTarget p c ch badge.id dst idx cert.names state mem suffix == some cert.target then return true
-      mem := recordChoice p mem state a
-      state := next
-      suffix := suffix.drop 1
-      atStart := false
-  return false
-
 /-- Compare replay-derived successors against the declared graph, independently
 of the forward loop over declarations. Exiting a section ends its observation. -/
 def missingObserved (p : Program) (c : Catalog) (book : Array Guide.Section) (db : Corpus) :
@@ -103,15 +68,12 @@ def missingObserved (p : Program) (c : Catalog) (book : Array Guide.Section) (db
       let some node := c.nodes[src]? | continue
       if node.kind == "quit" || node.terminal == some true || node.dateRole == some "exit" then continue
       unless c.sectionsByNode[dst]? == some ch.sectionId do continue
-      let some target := c.nodes[dst]? | continue
-      if node.jumps.any (fun j => j.kind == "gotolink" && j.internal == some true &&
-          j.target.sectionId == ch.sectionId && j.target.nodeId == dst &&
-          j.toAnchor.all target.anchors.contains && j.toPage.all (· == target.page)) then continue
+      if node.jumps.any (fun j => j.kind == .menuReturn &&
+          j.target.sectionId == ch.sectionId && j.target.nodeId == dst) then continue
       for hit in hits do
         let .ok (cert,start) := traceInterval p db hit false | continue
         unless edgeTarget p c ch src dst idx cert.names start.state start.choices cert.actions ==
             some cert.target do continue
-        if viaBadgeFrom p c ch node dst cert start.state start.choices then continue
         missing := missing.push (finding "missingSuccessor" (src ++ " → " ++ dst) "ERROR"
           "the next guide observation on this run has no declared edge" (some hit.stop))
         break
@@ -251,13 +213,10 @@ def graphTasks (p : Program) (c : Catalog) (ch : Guide.Section) (histories : Std
     let some sources := c.goals[e.fromId]? | continue
     let some dests := c.goals[e.to]? | continue
     unless sources.any (fun a => dests.any (directCoverage c ch a ·)) do continue
-    let isBadge := c.nodes[e.fromId]?.any (·.kind == "title_badge")
-    let idx := if isBadge then
-      sectionIndex c ch (some (e.fromId,e.to)) else standard
+    let idx := standard
     let .ok plans := objectives c [e.fromId,e.to] | continue
     let check := checkedEndingEdge p c ch e idx
-    let hits := fun (db : Corpus) => if isBadge then db.jumps[(e.fromId,e.to)]?.getD #[]
-      else db.edgeHits ch.sectionId e.fromId e.to
+    let hits := fun (db : Corpus) => db.edgeHits ch.sectionId e.fromId e.to
     let covered := fun db => (hits db).any (checkedTraceEnding p c ch e idx db)
     work := work.push {
       key := ("edge",ch.sectionId ++ "/" ++ e.id)
@@ -267,6 +226,79 @@ def graphTasks (p : Program) (c : Catalog) (ch : Guide.Section) (histories : Std
       historySites := histories
       indexed := some hits
       titleStateOnly := localHistory }
+  return work
+
+/-- Production and report consumption share one jump id. A target reached by a
+single jump keeps the historical id; equal-target jumps from one node carry
+their position so their separate proofs cannot be exchanged. -/
+def jumpKey (n : Guide.Node) (index : Nat) : String :=
+  let dst := ((n.jumps[index]?).map (·.target.nodeId)).getD ""
+  if (n.jumps.filter (·.target.nodeId == dst)).size > 1 then
+    s!"{n.id} → {dst} #{index}"
+  else s!"{n.id} → {dst}"
+
+def jumpClaim (p : Program) (c : Catalog) (db : Corpus)
+    (ch : Guide.Section) (n : Guide.Node) (j : Guide.Jump) : R Evidence := do
+  checkRefSection c j.target
+  let dst := c.nodes[j.target.nodeId]!
+  if j.kind != .transition then
+    let (cert,_hit) ← edgeFromTrace p c ch db n.id dst.id
+    return ⟨cert.history.length+cert.actions.length⟩
+  let hits := db.jumps[(n.id,dst.id)]?.getD #[]
+  if hits.isEmpty then throw "unobserved jump"
+  let mut lastError : Option String := none
+  for hit in hits do
+    match extract db p hit with
+    | .error err => lastError := some err
+    | .ok cert =>
+      if checkEndpoints p c n.id dst.id cert then return ⟨hit.stop⟩
+      lastError := some "jump candidate rejected by the endpoint checker"
+  throw (appendLastError s!"all {hits.size} jump candidates rejected" lastError)
+
+def jumpFindings (p : Program) (c : Catalog) (ch : Guide.Section) (corpus : Corpus)
+    (proved : Proved) : Array Finding := Id.run do
+  let mut rows := #[]
+  for n in ch.nodes do
+    for (index,j) in n.jumps.toList.enum do
+      let key := jumpKey n index
+      if (j.kind != .transition) != (j.target.sectionId == ch.sectionId) then
+        rows := rows.push (finding "jump" key "ERROR" "jump kind disagrees with its target section" none)
+        continue
+      let evidence : R Evidence := do
+        if let some hit := proved[("jump",key)]? then return ⟨hit.stop⟩
+        unless c.goals.contains n.id do throw s!"missing jump source {n.id}"
+        unless c.goals.contains j.target.nodeId do throw s!"missing jump target {j.target.nodeId}"
+        jumpClaim p c corpus ch n j
+      rows := rows.push (result "jump" key (evidence.map (·.steps)))
+  return rows
+
+/-- Jump tasks for cross-section transitions and retry edges. -/
+def jumpTasks (p : Program) (c : Catalog) (ch : Guide.Section)
+    (n : Guide.Node) (histories : Std.HashSet Cursor) (localHistory : Bool)
+    (scope : VerifyOptions) : Array Task := Id.run do
+  let mut work := #[]
+  for (index,j) in n.jumps.toList.enum do
+    unless scope.includes .jumps do break
+    let dst := j.target.nodeId
+    unless (checkRefSection c j.target).isOk do continue
+    let key := ("jump",jumpKey n index)
+    let covered : Corpus → Bool := fun db => (jumpClaim p c db ch n j).isOk
+    let .ok goalPlans := objectives c [n.id,dst] | continue
+    let check := if j.kind != .transition then acceptsEdge p c ch n.id dst (sectionIndex c ch)
+      else checkEndpoints p c n.id dst
+    let indexed : Option (Corpus → Array Hit) := if j.kind != .transition then
+      some (fun db => db.edgeHits ch.sectionId n.id dst)
+      else some (fun db => db.jumps[(n.id,dst)]?.getD #[])
+    let localJump := if j.kind != .transition then localHistory else
+      ![n.id,dst].any (fun id => (sitesFor c id).any (·.fromSave))
+    work := work.push {
+      key := key
+      plans := goalPlans
+      covered := covered
+      accepts := check
+      historySites := histories
+      indexed := indexed
+      titleStateOnly := localJump }
   return work
 
 end Clannad.Verify

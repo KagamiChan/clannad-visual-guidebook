@@ -63,19 +63,11 @@ try {
   expect(node.text.includes('心跳☆高中'), 'requested node heading missing from SSR drawer')
   expect(node.text.includes('class="drawer '), 'requested node drawer missing from SSR HTML')
 
-  const stage = await get(baseUrl, '/guide/events/basketball/2')
-  expect(stage.response.ok, 'stage returned HTTP ' + stage.response.status)
-  expect(stage.text.includes('class="stage-tabs '), 'stage tabs missing from SSR HTML')
-  expect(stage.text.includes('data-node="p58_box_10_0"'), 'stage cards missing from SSR HTML')
-  expect(!stage.text.includes('data-node="p56_box_0_1"'), 'inactive stage leaked earlier cards')
-
-  const allStages = await get(baseUrl, '/guide/events/basketball/all')
-  expect(allStages.response.ok, '/all returned HTTP ' + allStages.response.status)
-  expect(allStages.text.includes('class="stage-gallery '), '/all gallery missing from SSR HTML')
-  expect(
-    (allStages.text.match(/class="stage-block/g) ?? []).length === 2,
-    '/all did not render both stage blocks',
-  )
+  const basketball = await get(baseUrl, '/guide/nagisa')
+  expect(basketball.response.ok, 'Nagisa route failed to render')
+  for (const entry of ['p56_box_0_1', 'p58_box_10_1']) {
+    expect(basketball.text.includes(`data-node="${entry}"`), 'missing inline basketball entry ' + entry)
+  }
 
   const about = await get(baseUrl, '/about')
   expect(about.response.ok, 'about returned HTTP ' + about.response.status)
@@ -105,7 +97,7 @@ try {
   )
 
   console.log(
-    'Raw Worker HTTP passed: root and numeric redirects, SSR prologue/chapter/node/about content, event stages and /all, cookie-localized English and Japanese HTML, 404, and client asset serving.',
+    'Raw Worker HTTP passed: root and numeric redirects, SSR prologue/chapter/node/about content, inlined basketball entries, cookie-localized English and Japanese HTML, 404, and client asset serving.',
   )
 } finally {
   worker?.stop()

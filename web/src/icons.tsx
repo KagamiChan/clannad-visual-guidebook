@@ -315,16 +315,6 @@ export function RouteIcon({
         </svg>
       )
 
-    case 'events':
-      // Dedicated Special Events four-point starburst
-      return (
-        <svg {...baseProps(size)} className={cls} {...rest}>
-          <path className="ico-fill" d="M11 3.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2 2-5.5z" />
-          <path className="ico-stroke" d="M11 3.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2 2-5.5z" />
-          <path className="ico-stroke" d="M18.2 15.8v3.2M16.6 17.4h3.2" />
-        </svg>
-      )
-
     case 'after-story':
       // Dedicated After Story glowing Light Orb over rapeseed horizon
       return (

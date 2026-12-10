@@ -38,8 +38,7 @@ import './style.css'
 import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
 import type { ManualData, SteamMenus } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
-import { computeEventStages, filterStageSection } from './event-stages'
-import { manifest, sectionLink, stageLink } from './manifest'
+import { manifest, sectionLink } from './manifest'
 import { ProgressPanel, type LoadedSaveReport } from './progress-panel'
 import {
   applySaveImport,
@@ -74,7 +73,6 @@ const marks = assets.eventMarks ?? []
 export function Guide({
   lang,
   section: data,
-  stage,
   about,
   node: focus,
   steamMenus,
@@ -82,7 +80,6 @@ export function Guide({
 }: {
   lang: Lang
   section?: Section
-  stage?: string
   about?: ManualData
   node: string
   steamMenus?: SteamMenus | null
@@ -206,8 +203,7 @@ export function Guide({
       void navigate({ to: '/about' })
       return
     }
-    const target =
-      data && section === data.sectionId && stage ? stageLink(section, stage) : sectionLink(section)
+    const target = sectionLink(section)
     void navigate({
       ...target,
       search: node ? { node } : {},
@@ -220,12 +216,12 @@ export function Guide({
   const close = useCallback(() => {
     setProgress(false)
     if (!data) return
-    const target = stage ? stageLink(data.sectionId, stage) : sectionLink(data.sectionId)
+    const target = sectionLink(data.sectionId)
     void navigate({
       ...target,
       search: {},
     })
-  }, [data, stage, navigate])
+  }, [data, navigate])
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -274,20 +270,6 @@ export function Guide({
     return parent?.kind === 'condition' ? parent : undefined
   }, [n, data])
   const activeConditionRef = n?.conditionRef ?? parentCondition?.conditionRef
-  const eventStages = useMemo(() => (data ? computeEventStages(data) : []), [data])
-
-  const activeStage: number | 'all' = useMemo(() => {
-    if (eventStages.length <= 1) return 'all'
-    if (stage === 'all') return 'all'
-    const matched = eventStages.find((st) => st.slug === stage)
-    return matched ? matched.index : 0
-  }, [eventStages, stage])
-
-  const chartData = useMemo(() => {
-    if (!data || eventStages.length <= 1 || activeStage === 'all') return data
-    const active = eventStages[activeStage]
-    return active ? filterStageSection(data, active) : data
-  }, [data, eventStages, activeStage])
   const conditionRefLabel = useCallback(
     (ref: { sectionId: string; nodeId: string }) => {
       const prefix = m.ui_condition_source_short({}, { locale: lang })
@@ -305,7 +287,7 @@ export function Guide({
     : []
   const pathOptionGroups = n ? (optionAttribution?.pathGroupsByParent.get(n.id) ?? []) : []
   const met = useMemo(
-    () => (data ? metNodeIds(data.sectionId, data.nodes, value) : []),
+    () => (data ? metNodeIds(data.nodes, value) : []),
     [data, value],
   )
   const orbCount = countOrbs(value)
@@ -713,105 +695,9 @@ export function Guide({
                 )}
               </div>
             </div>
-            {eventStages.length > 1 && (
-              <nav
-                className="stage-tabs flex items-center gap-1.5 overflow-x-auto border-b border-[#d4dccb] bg-[#f5f7f0] px-7 py-2 max-[760px]:px-4"
-                aria-label={data.title}
-              >
-                {eventStages.map((st) => {
-                  const selected = activeStage === st.index
-                  const shortLabel = eventStages.length <= 4 ? st.title : st.slug
-                  return (
-                    <Link
-                      key={st.badgeId}
-                      {...stageLink(data.sectionId, st.slug)}
-                      aria-current={selected ? 'page' : undefined}
-                      title={st.title}
-                      aria-label={st.title}
-                      className={cn(
-                        'shrink-0 rounded-full border px-3 py-1 text-[0.78rem] font-medium no-underline transition-colors',
-                        selected
-                          ? 'border-[#255447] bg-[#255447] text-[#fffef9] shadow-[0_1px_3px_rgba(27,66,55,0.2)]'
-                          : 'border-[#cfd8c5] bg-[#fffef9] text-[#3d5244] hover:border-[#9eb39d] hover:bg-[#edf3e7]',
-                      )}
-                    >
-                      {shortLabel}
-                    </Link>
-                  )
-                })}
-                <Link
-                  {...stageLink(data.sectionId, 'all')}
-                  aria-current={activeStage === 'all' ? 'page' : undefined}
-                  className={cn(
-                    'ml-1 shrink-0 rounded-full border px-3 py-1 text-[0.78rem] font-medium no-underline transition-colors',
-                    activeStage === 'all'
-                      ? 'border-[#255447] bg-[#255447] text-[#fffef9] shadow-[0_1px_3px_rgba(27,66,55,0.2)]'
-                      : 'border-[#cfd8c5] bg-transparent text-[#576a5c] hover:border-[#9eb39d] hover:bg-[#edf3e7]',
-                  )}
-                >
-                  {m.ui_all({}, { locale: lang })}
-                </Link>
-              </nav>
-            )}
-            {eventStages.length > 1 && activeStage === 'all' ? (
-              <div className="stage-gallery min-h-0 flex-1 overflow-auto bg-[var(--bg-canvas)] px-7 py-6 max-[760px]:px-3.5 max-[760px]:py-4">
-                <div className="mx-auto flex max-w-[1360px] flex-col gap-6">
-                  {eventStages.map((st) => {
-                    const stageSec = filterStageSection(data, st)
-                    return (
-                      <section
-                        key={st.badgeId}
-                        className="stage-block overflow-hidden rounded-xl border border-[#cfd8c5] bg-[#fffef9] shadow-[0_2px_10px_rgba(27,59,49,0.06)]"
-                      >
-                        <header className="flex items-center justify-between gap-3 border-b border-[#dde4d4] bg-[#f4f7ef] px-4 py-2.5">
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#255447] px-2 text-[0.74rem] font-semibold text-[#fffef9]">
-                              {st.slug}
-                            </span>
-                            <h2 className="m-0 truncate text-[0.95rem] font-semibold text-[#1d3930]">
-                              {st.title}
-                            </h2>
-                            {st.returnSectionId && (
-                              <span className="hidden rounded-full border border-[#d4decb] bg-[#fffef9] px-2 py-0.5 text-[0.72rem] text-[#556a5a] sm:inline-block">
-                                {jumpTargetTitle(st.returnSectionId, lang)}
-                              </span>
-                            )}
-                          </div>
-                          <Link
-                            {...stageLink(data.sectionId, st.slug)}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#c6d3bc] bg-[#fffef9] px-2.5 py-1 text-[0.75rem] font-medium text-[#2c5244] no-underline transition-colors hover:bg-[#e8f0e2]"
-                          >
-                            <span>{st.slug} / {eventStages.length}</span>
-                            <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
-                          </Link>
-                        </header>
-                        <Chart
-                          key={data.sectionId + ':block:' + st.slug}
-                          data={stageSec}
-                          focus={focus}
-                          zoom={1}
-                          onZoomChange={setZoom}
-                          onSelect={(node: GraphNode) => navigateTo(data.sectionId, node.id)}
-                          filter={filter}
-                          visited={value}
-                          met={met}
-                          onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
-                          jumpLabel={jumpLabel}
-                          onConditionRef={(ref) => navigateTo(ref.sectionId, ref.nodeId)}
-                          conditionRefLabel={conditionRefLabel}
-                          textOf={localizedText}
-                          lang={lang}
-                          embedded
-                        />
-                      </section>
-                    )
-                  })}
-                </div>
-              </div>
-            ) : (
             <Chart
-              key={data.sectionId + ':' + String(activeStage)}
-              data={chartData ?? data}
+              key={data.sectionId}
+              data={data}
               focus={focus}
               zoom={zoom}
               onZoomChange={setZoom}
@@ -826,7 +712,6 @@ export function Guide({
               textOf={localizedText}
               lang={lang}
             />
-            )}
           </>
         ) : null}
       </main>
@@ -1006,14 +891,6 @@ export function Guide({
                     <span>{note}</span>
                   </p>
                 ))}
-                {n.attachedTo && (
-                  <button
-                    className="my-2 inline-flex items-center rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm hover:bg-[#ecefdf]"
-                    onClick={() => navigateTo(data!.sectionId, n.attachedTo!)}
-                  >
-                    {m.ui_locate_attached({}, { locale: lang })}
-                  </button>
-                )}
                 {n.jumps.map((j, i) => {
                   const secName = jumpTargetTitle(j.target.sectionId, lang)
                   const nodeText = nodeIndex.get(j.target.nodeId)?.text || ''

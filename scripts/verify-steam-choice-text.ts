@@ -263,6 +263,7 @@ for (const lang of languages) {
       differences.push(`${lang} chart missing node ${nodeId}`)
       continue
     }
+    if (entry.sectionId !== own.sectionId) differences.push(`${lang} node index owner ${nodeId}`)
     chartChecked[lang]++
     // PR3a: a linked historical card and the node index/search all display the
     // canonical target's text. Resolve that target instead of the removed

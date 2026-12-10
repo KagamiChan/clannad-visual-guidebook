@@ -150,7 +150,7 @@ def commonEndings (p : Program) : IO (Array Path) := do
 def directEdge (p : Program) (c : Catalog) (chapter : Guide.Section) (src dst : String)
     (seed : Path := {}) (budget := 500000) : R Certificate := do
   let candidates ← objectives c [src,dst]
-  let idx := sectionIndex c chapter (some (src,dst))
+  let idx := sectionIndex c chapter
   let sources := c.goals[src]?.getD #[]
   let targets := c.goals[dst]?.getD #[]
   unless sources.any (fun a => targets.any fun b => directCoverage c chapter a b) do

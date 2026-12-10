@@ -219,7 +219,6 @@ export function localizeSection(
     route: section.route,
     title: text(core, 'section.' + section.sectionId + '.title', section.sectionId),
     subtitle: section.subtitle,
-    sourcePages: section.sourcePages,
     nodes: section.nodes.map((node) => {
       // Linked historical branches read the canonical choice from the active
       // locale's node index instead of keeping a second copy of the wording.
@@ -242,7 +241,6 @@ export function localizeSection(
     edges: section.edges,
     subgraphs: section.subgraphs.map((subgraph) => ({
       boardId: subgraph.boardId,
-      anchor: subgraph.anchor,
       members: subgraph.members,
       label: text(values, subgraph.labelId) || undefined,
     })),

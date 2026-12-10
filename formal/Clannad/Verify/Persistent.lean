@@ -20,18 +20,26 @@ def persistentEvidence (p : Program) (c : Catalog) (db : Corpus) (claim : Persis
       if claim.bindings.any (fun b => b.span == 1 && b.card == id && checkPersistent p c b cert) then
         return ⟨hit.stop⟩
       lastError := some "mapped persistent write rejected by the guide-card checker"
+  -- A changing write supplies a candidate trace for either ordering of the
+  -- write and its card. Replay that candidate before scanning other runs.
+  let writeBindings := claim.bindings.filter (·.write.isSome)
+  let checkRun := fun (trace : Trace) => Id.run do
+    let total := trace.moves.foldl (fun n (_,k) => n+k) 0
+    let moves := trace.slice 0 total
+    for b in writeBindings do
+      let some (cut,actions,target) := completionCut p c b b.goals trace.names moves | continue
+      if checkPersistent p c b ⟨trace.names,[],actions,target⟩ then return some cut
+    return none
+  if !writeBindings.isEmpty then
+    let some first := db.writes[claim.change.cursor]?
+      | throw s!"no checked change to the persistent register ({claim.bindings.size} mapped bindings)"
+    if let some trace := db.traces[first.trace]? then
+      if let some cut := checkRun trace then return ⟨cut⟩
+    for i in [:db.traces.size] do
+      if first.trace == i then continue
+      if let some cut := checkRun db.traces[i]! then return ⟨cut⟩
   let mut siteCandidates := 0
   for b in claim.bindings do
-    -- A write-only binding may be completed anywhere in a stored run, not at
-    -- the card's checkpoints. Scan the recorded runs in order and accept the
-    -- first one that visits both the write and the real card site in one run.
-    if b.write.isSome then
-      for trace in db.traces do
-        let total := trace.moves.foldl (fun n (_,k) => n+k) 0
-        let moves := Trace.slice trace 0 total
-        let some (cut, actions, target) := completionCut p c b b.goals trace.names moves | continue
-        let cert := Certificate.mk trace.names [] actions target
-        if checkPersistent p c b cert then return ⟨cut⟩
     for (path,_hit) in db.atSiteHits b.site.cursor do
       siteCandidates := siteCandidates + 1
       unless b.site.matches path.state .advance do continue

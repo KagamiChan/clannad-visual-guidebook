@@ -53,93 +53,43 @@
       "labelId": "route.public.label",
       "sections": [
         {
-          "sectionId": "public/1",
-          "sourcePages": [
-            1
-          ]
+          "sectionId": "public/1"
         },
         {
-          "sectionId": "public/2",
-          "sourcePages": [
-            2
-          ]
+          "sectionId": "public/2"
         },
         {
-          "sectionId": "public/3",
-          "sourcePages": [
-            3,
-            4
-          ]
+          "sectionId": "public/3"
         },
         {
-          "sectionId": "public/5",
-          "sourcePages": [
-            5,
-            6
-          ]
+          "sectionId": "public/5"
         },
         {
-          "sectionId": "public/7",
-          "sourcePages": [
-            7,
-            8,
-            9
-          ]
+          "sectionId": "public/7"
         },
         {
-          "sectionId": "public/10",
-          "sourcePages": [
-            10,
-            11
-          ]
+          "sectionId": "public/10"
         },
         {
-          "sectionId": "public/12",
-          "sourcePages": [
-            12
-          ]
+          "sectionId": "public/12"
         },
         {
-          "sectionId": "public/13",
-          "sourcePages": [
-            13,
-            14
-          ]
+          "sectionId": "public/13"
         },
         {
-          "sectionId": "public/15",
-          "sourcePages": [
-            15,
-            16,
-            17
-          ]
+          "sectionId": "public/15"
         },
         {
-          "sectionId": "public/18",
-          "sourcePages": [
-            18,
-            19,
-            20
-          ]
+          "sectionId": "public/18"
         },
         {
-          "sectionId": "public/21",
-          "sourcePages": [
-            21,
-            22
-          ]
+          "sectionId": "public/21"
         },
         {
-          "sectionId": "public/23",
-          "sourcePages": [
-            23
-          ]
+          "sectionId": "public/23"
         },
         {
-          "sectionId": "public/23b",
-          "sourcePages": [
-            23
-          ]
+          "sectionId": "public/23b"
         }
       ]
     },
@@ -148,10 +98,7 @@
       "labelId": "route.misae.label",
       "sections": [
         {
-          "sectionId": "misae/26",
-          "sourcePages": [
-            26
-          ]
+          "sectionId": "misae/26"
         }
       ]
     },
@@ -160,12 +107,7 @@
       "labelId": "route.tomoyo.label",
       "sections": [
         {
-          "sectionId": "tomoyo/27",
-          "sourcePages": [
-            27,
-            28,
-            29
-          ]
+          "sectionId": "tomoyo/27"
         }
       ]
     },
@@ -174,10 +116,7 @@
       "labelId": "route.yukine.label",
       "sections": [
         {
-          "sectionId": "yukine/31",
-          "sourcePages": [
-            31
-          ]
+          "sectionId": "yukine/31"
         }
       ]
     },
@@ -186,12 +125,7 @@
       "labelId": "route.fujibayashi.label",
       "sections": [
         {
-          "sectionId": "fujibayashi/34",
-          "sourcePages": [
-            34,
-            35,
-            36
-          ]
+          "sectionId": "fujibayashi/34"
         }
       ]
     },
@@ -200,10 +134,7 @@
       "labelId": "route.kappei.label",
       "sections": [
         {
-          "sectionId": "kappei/37",
-          "sourcePages": [
-            37
-          ]
+          "sectionId": "kappei/37"
         }
       ]
     },
@@ -212,10 +143,7 @@
       "labelId": "route.sunohara.label",
       "sections": [
         {
-          "sectionId": "sunohara/38",
-          "sourcePages": [
-            38
-          ]
+          "sectionId": "sunohara/38"
         }
       ]
     },
@@ -224,12 +152,7 @@
       "labelId": "route.kotomi.label",
       "sections": [
         {
-          "sectionId": "kotomi/40",
-          "sourcePages": [
-            40,
-            41,
-            42
-          ]
+          "sectionId": "kotomi/40"
         }
       ]
     },
@@ -238,18 +161,10 @@
       "labelId": "route.fuuko.label",
       "sections": [
         {
-          "sectionId": "fuuko/43",
-          "sourcePages": [
-            43,
-            44,
-            45
-          ]
+          "sectionId": "fuuko/43"
         },
         {
-          "sectionId": "fuuko/46",
-          "sourcePages": [
-            46
-          ]
+          "sectionId": "fuuko/46"
         }
       ]
     },
@@ -258,14 +173,7 @@
       "labelId": "route.nagisa.label",
       "sections": [
         {
-          "sectionId": "nagisa/51",
-          "sourcePages": [
-            51,
-            52,
-            53,
-            54,
-            55
-          ]
+          "sectionId": "nagisa/51"
         }
       ]
     },
@@ -274,76 +182,7 @@
       "labelId": "route.gunfight.label",
       "sections": [
         {
-          "sectionId": "gunfight/59",
-          "sourcePages": [
-            59,
-            60,
-            61
-          ]
-        }
-      ]
-    },
-    {
-      "id": "events",
-      "labelId": "route.events.label",
-      "sections": [
-        {
-          "sectionId": "events/24",
-          "sourcePages": [
-            24
-          ]
-        },
-        {
-          "sectionId": "events/25",
-          "sourcePages": [
-            25
-          ]
-        },
-        {
-          "sectionId": "events/30",
-          "sourcePages": [
-            30
-          ]
-        },
-        {
-          "sectionId": "events/32",
-          "sourcePages": [
-            32
-          ]
-        },
-        {
-          "sectionId": "events/33",
-          "sourcePages": [
-            33
-          ]
-        },
-        {
-          "sectionId": "events/39",
-          "sourcePages": [
-            39
-          ]
-        },
-        {
-          "sectionId": "events/47",
-          "sourcePages": [
-            47
-          ]
-        },
-        {
-          "sectionId": "events/48",
-          "sourcePages": [
-            48,
-            49,
-            50
-          ]
-        },
-        {
-          "sectionId": "events/56",
-          "sourcePages": [
-            56,
-            57,
-            58
-          ]
+          "sectionId": "gunfight/59"
         }
       ]
     },
@@ -352,182 +191,14 @@
       "labelId": "route.after-story.label",
       "sections": [
         {
-          "sectionId": "after-story/62",
-          "sourcePages": [
-            62,
-            63,
-            64,
-            65,
-            66,
-            67
-          ]
+          "sectionId": "after-story/62"
         },
         {
-          "sectionId": "after-story/68",
-          "sourcePages": [
-            68
-          ]
+          "sectionId": "after-story/68"
         }
       ]
     }
   ],
-  "dateMilestones": {
-    "public/1": [
-      "p1_box_6_0",
-      "p1_box_13_0"
-    ],
-    "public/2": [
-      "p2_box_0_0",
-      "p2_box_22_0"
-    ],
-    "public/3": [
-      "p3_box_0_0",
-      "p4_box_10_0"
-    ],
-    "public/5": [
-      "p5_box_0_0",
-      "p6_box_7_0"
-    ],
-    "public/7": [
-      "p7_box_0_0",
-      "p8_box_14_0"
-    ],
-    "public/10": [
-      "p10_box_0_0",
-      "p10_box_18_0"
-    ],
-    "public/12": [
-      "p12_box_0_0",
-      "p12_box_15_0"
-    ],
-    "public/13": [
-      "p13_box_0_0",
-      "p13_box_20_0"
-    ],
-    "public/15": [
-      "p15_box_0_0",
-      "p15_box_19_0"
-    ],
-    "public/18": [
-      "p18_box_0_0",
-      "p20_box_9_0"
-    ],
-    "public/21": [
-      "p21_box_0_0",
-      "p21_box_19_0"
-    ],
-    "public/23": [
-      "p23_box_0_0",
-      "p23_box_9_0"
-    ],
-    "public/23b": [
-      "p23_box_10_0"
-    ],
-    "misae/26": [
-      "p26_box_0_0"
-    ],
-    "tomoyo/27": [
-      "p27_box_0_0",
-      "p27_box_4_0",
-      "p27_box_8_0",
-      "p28_box_0_0",
-      "p28_box_8_0",
-      "p28_box_14_0",
-      "p29_box_0_0",
-      "p29_box_9_0"
-    ],
-    "yukine/31": [
-      "p31_box_0_0",
-      "p31_box_5_0"
-    ],
-    "fujibayashi/34": [
-      "p34_box_0_0",
-      "p34_box_6_0",
-      "p34_box_10_0",
-      "p34_box_16_0",
-      "p35_box_0_0",
-      "p35_box_4_0",
-      "p35_box_8_0",
-      "p36_box_0_0"
-    ],
-    "kappei/37": [
-      "p37_box_0_0",
-      "p37_box_7_0"
-    ],
-    "sunohara/38": [
-      "p38_box_0_0",
-      "p38_box_3_0"
-    ],
-    "kotomi/40": [
-      "p40_box_0_0",
-      "p40_box_4_0",
-      "p40_box_18_0",
-      "p41_box_0_0",
-      "p41_box_4_0",
-      "p41_box_8_0",
-      "p41_box_12_0",
-      "p41_box_16_0",
-      "p42_box_0_0",
-      "p42_box_9_0",
-      "p42_box_15_0"
-    ],
-    "fuuko/43": [
-      "p43_box_0_0",
-      "p43_box_11_0",
-      "p44_box_0_0",
-      "p44_box_7_0",
-      "p44_box_12_0",
-      "p45_box_0_0",
-      "p45_box_4_0",
-      "p45_box_9_0",
-      "p45_box_12_0"
-    ],
-    "fuuko/46": [
-      "p46_box_0_0"
-    ],
-    "nagisa/51": [
-      "p51_box_0_0",
-      "p51_box_10_0",
-      "p52_box_0_0",
-      "p53_box_0_0",
-      "p53_box_13_0",
-      "p54_box_0_0",
-      "p54_box_4_0",
-      "p54_box_10_0",
-      "p54_box_12_0",
-      "p54_box_13_0",
-      "p55_box_0_0"
-    ],
-    "gunfight/59": [
-      "p59_box_0_0",
-      "p60_box_0_0",
-      "p60_box_11_0",
-      "p61_box_0_0",
-      "p61_box_12_0"
-    ],
-    "events/24": [],
-    "events/25": [],
-    "events/30": [],
-    "events/32": [],
-    "events/33": [],
-    "events/39": [],
-    "events/47": [],
-    "events/48": [],
-    "events/56": [],
-    "after-story/62": [
-      "p62_box_0_0",
-      "p62_box_3_0",
-      "p62_box_7_0",
-      "p62_box_13_0",
-      "p63_box_0_0",
-      "p63_box_4_0",
-      "p63_box_13_0",
-      "p64_box_0_0",
-      "p67_box_0_0",
-      "p67_box_10_0"
-    ],
-    "after-story/68": []
-  },
   "assets": {
     "root": "web/src/assets/guidebook/Ori",
     "eventIconPattern": "Comment/Comment_Mark_{mark}[{state}].png",
@@ -758,17 +429,17 @@
     ]
   },
   "steam": {
-    "menus": 397,
-    "choices": 606,
-    "choiceOccurrences": 854,
-    "choiceNodeIds": 836
+    "menus": 400,
+    "choices": 609,
+    "choiceOccurrences": 863,
+    "choiceNodeIds": 845
   },
   "counts": {
-    "routes": 13,
-    "sections": 35,
-    "nodes": 1883,
-    "edges": 2358,
-    "menus": 397,
-    "choices": 606
+    "routes": 12,
+    "sections": 26,
+    "nodes": 1860,
+    "edges": 2410,
+    "menus": 400,
+    "choices": 609
   }
 }

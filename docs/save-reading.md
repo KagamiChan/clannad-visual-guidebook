@@ -38,13 +38,13 @@ mapping to the guide's node and event checkboxes.
 
 ### Chart outcomes
 
-The chart marks only nodes with a verified completion condition:
+Chart nodes declare their verified completion conditions in `progressRequirement`.
 
 - `after-story/62` `p64_box_3_0` is confirmed at 11 or more current orbs.
 - `after-story/62` `p67_box_1_0` is confirmed at exactly 13 current orbs.
-- `events/48` `p50_box_22_0` (“Fuko Master” achieved) is confirmed by the
+- `fuuko/43` `p50_box_22_0` (“Fuko Master” achieved) is confirmed by the
   **Master** event mark.
-- `events/30` `p30_box_0_0` (“Tomoyo’s 64-hit combo”) is confirmed by the
+- `tomoyo/27` `p29_box_12_0` (“Tomoyo’s 64-hit combo”) is confirmed by the
   **64HIT** event mark.
 
 Manual checkboxes and imported keys use the same marks, so both paths produce
