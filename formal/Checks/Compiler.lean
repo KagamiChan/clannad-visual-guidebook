@@ -205,13 +205,11 @@ private def macroTest : IO Unit := do
     match chunk.toList with
     | [(_, .transfer true 9070 label)] => label == labelZ 1
     | _ => false
-  let noSkillWrite (chunk : Chunk) : Bool :=
-    chunk.all fun (_,a) => match a with
-      | .ins (.set s _) => s != ⟨.a,100⟩
-      | _ => true
-  expect (singletonSkillCall firstSkill && singletonSkillCall secondSkill &&
-    noSkillWrite firstSkill && noSkillWrite secondSkill)
-    "Fuko skill lowering depended on ignored message text or invented an A[100] write"
+  let skillSearch ← IO.ofExcept
+    (statement { context {} with scene := 9070 }
+      ⟨153,"A[0000]=＠風子スキルマスター文字列.search(@mes_str(17001060, ,風子使い))"⟩)
+  expect (singletonSkillCall firstSkill && singletonSkillCall secondSkill && skillSearch.isEmpty)
+    "Fuko skill lowering depended on ignored message text or projected the presentation search"
 
 def run : IO Unit := do
   ifLabelsTest

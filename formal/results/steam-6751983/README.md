@@ -57,9 +57,9 @@ python3 tools/symbolic_reachability.py formal/.lake/q134/model.stream formal/res
 
 The generator computes register transitions from story entry to first title return and the starting conditions for reaching each decision. It applies the transitions starting from the all-zero store. The fifth sweep added no new title stores. A sweep may apply several transitions in succession, so it can cover multiple playthroughs.
 
-- Newly measured on this model: at decision depth 12, the symbolic search and the local SQLite check both report 128 depth/site records, 200 depth/option records and seven title stores.
-- Newly measured on this model: the full closed search finished after five sweeps in 96 seconds with a 316 MB maximum resident set, using the temporary host BuDDy 2.4 library. The reachable-title count stayed at 39,176,337,665 and the search again produced 17 grouped return relations.
-- Prior-model validation, not rerun on this candidate: on five small models, the searches agreed on every site, option, title and first-return pair, including cases with loops, repeated interrupts and title re-entry.
-- Prior-model validation, not rerun on this candidate: closure under the 11,041 original relations and closure under the 17 grouped relations produced identical title diagrams node for node and identical option coordinates. A separate reader recounted the titles and confirmed membership of all 15,627 concrete replay samples.
+- At decision depth 12, the symbolic search and the local SQLite check both reported 128 depth/site records, 200 depth/option records and seven title stores.
+- The full closed search finished after five sweeps in 96 seconds with a 316 MB maximum resident set, using BuDDy 2.4. The reachable-title count stayed at 39,176,337,665 and the search again produced 17 grouped return relations.
+- Prior-model validation (`sha256:aff41d147dd69ec1258bd94efc38df8fb3918101d4b05ed6fa4d4313f2660229`): on five small models, the searches agreed on every site, option, title and first-return pair, including cases with loops, repeated interrupts and title re-entry.
+- Prior-model validation (`sha256:aff41d147dd69ec1258bd94efc38df8fb3918101d4b05ed6fa4d4313f2660229`): closure under the 11,041 original relations and closure under the 17 grouped relations produced identical title diagrams node for node and identical option coordinates. A separate reader recounted the titles and confirmed membership of all 15,627 concrete replay samples.
 
 These results describe reachability in the model. Guide claims about a particular choice sequence or text presentation still require the corresponding trace checks.

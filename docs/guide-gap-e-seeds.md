@@ -90,7 +90,7 @@ movies. The recordings were replayed on the corrected model after removing only
 the old Fuko skill-prompt answers; genuine dialog answers and all other inputs
 remain:
 
-- S4 Fuuko traces at zero-based positions 43 and 45 (248 move groups each).
+- S4 Fuuko traces at zero-based positions 43 and 45 (246 move groups each).
   These real replays also carry the skipped-menu history needed by the three
   Fuuko `includesSkipped`/`choiceRef` rows, so the other 45 Fuuko tapes are not
   imported.
@@ -98,11 +98,11 @@ remain:
   menu, bypassing `seen1511.ss:315`, so `f136=1` and `f144=0` reach
   `seen1517.ss:200`. The existing guards then match as authored; no guide data
   change is made.
-- Three Kappei tapes (110, 110 and 108 move groups) derived from the verified
+- Three Kappei tapes (106, 106 and 104 move groups) derived from the verified
   two-waypoint Kappei playthrough.
-- One Yukine repeated-route tape (894 move groups) that re-enters `seen5430`
+- One Yukine repeated-route tape (892 move groups) that re-enters `seen5430`
   and reaches `p31_box_14_0` from the declared `p31_box_11_0` predecessor.
-- One G23 tape (542 move groups) whose real fresh-title run reaches
+- One G23 tape (540 move groups) whose real fresh-title run reaches
   `seen2511.ss:1080` with `f1123=64` and then writes `G23` at `:1081`.
 - One p30 tape from a single fresh-title first run that reaches both
   `seen2511.ss` skip guards; the referenced phone/menu points are in
