@@ -58,7 +58,7 @@ Run the following commands from the repository root using the project's pinned L
 
 ```sh
 mkdir -p formal/.lake/q134
-(cd formal && lake build Clannad.Generated.Program && lake env lean --run ExportModel.lean > .lake/q134/model.stream)
+(cd formal && lake build Clannad.Generated.Program Clannad.Presentation Clannad.Replay && lake env lean --run ExportModel.lean > .lake/q134/model.stream)
 python3 tools/symbolic_reachability.py formal/.lake/q134/model.stream formal/results/steam-6751983/reachability.json
 ```
 
