@@ -2,6 +2,7 @@ import Clannad
 import Clannad.Report
 import Clannad.Certificate
 import Clannad.AfterStory
+import Clannad.HistoryClaim
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
