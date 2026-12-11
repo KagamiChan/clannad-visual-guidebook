@@ -5,7 +5,6 @@ import {
   BookOpen,
   ChevronRight,
   Circle,
-  Info,
   ListChecks,
   Menu,
   Minus,
@@ -27,7 +26,6 @@ import { SideSheet } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import type { Section, GraphNode } from './types'
 import { showAdditionalSkipBadge } from './types'
-import { AboutPage } from './about-page'
 import { Chart } from './chart'
 import { CommentBody, OptionEventSection } from './comment-body'
 import { GameMenu, outcomeKind } from './game-menu'
@@ -35,8 +33,9 @@ import { GuideDialog } from './guide-dialog'
 import { RouteIcon } from './icons'
 import { buildOptionAttribution } from './option-events'
 import './style.css'
-import { LANGS, LANG_LABEL, coreValue, m, routeLabel, type Lang } from './i18n'
-import type { ManualData, SteamMenus } from './data'
+import { LANG_KEY, coreValue, m, routeLabel, type Lang } from './i18n'
+import { LocaleSwitcher } from './locale-switcher'
+import type { SteamMenus } from './data'
 import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
 import { manifest, sectionLink } from './manifest'
 import { ProgressPanel, type LoadedSaveReport } from './progress-panel'
@@ -73,14 +72,12 @@ const marks = assets.eventMarks ?? []
 export function Guide({
   lang,
   section: data,
-  about,
   node: focus,
   steamMenus,
   nodeIndex: nodeIndexData,
 }: {
   lang: Lang
-  section?: Section
-  about?: ManualData
+  section: Section
   node: string
   steamMenus?: SteamMenus | null
   nodeIndex?: NodeIndex | null
@@ -90,19 +87,15 @@ export function Guide({
   const hydrated = useHydrated()
   const canGoBack = useCanGoBack()
   const canBack = hydrated && canGoBack
-  const [pendingLang, setPendingLang] = useState<Lang | null>(null)
   const [zoom, setZoomAtom] = useAtom(zoomAtom)
   const [search, setSearch] = useState(''),
     [filter, setFilter] = useState(''),
     [menu, setMenu] = useState(false),
     [progress, setProgress] = useState(false),
     [guideOpen, setGuideOpen] = useState(false)
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
-    data?.route ? { [data.route]: true } : {},
-  )
-  const activeRouteId = data?.route ?? ''
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({ [data.route]: true }))
+  const activeRouteId = data.route
   useEffect(() => {
-    if (!activeRouteId) return
     setOpenGroups((prev) => (prev[activeRouteId] ? prev : { ...prev, [activeRouteId]: true }))
   }, [activeRouteId])
   const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
@@ -153,8 +146,7 @@ export function Guide({
     }
   }
 
-  const isAbout = !data && !!about
-  const currentSection = data?.sectionId ?? (isAbout ? 'about' : '')
+  const currentSection = data.sectionId
   const nodeIndex = useMemo(
     () => new Map(Object.entries(nodeIndexData ?? {})),
     [nodeIndexData],
@@ -166,29 +158,10 @@ export function Guide({
   const localizedText = useCallback((node: GraphNode) => node.text, [])
   const jumpLabel = useCallback(
     (j: GraphNode['jumps'][number]) =>
-      (j.kind === 'retry' && data?.nodes.find((node) => node.id === j.target.nodeId)?.text) ||
+      (j.kind === 'retry' && data.nodes.find((node) => node.id === j.target.nodeId)?.text) ||
       jumpTargetTitle(j.target.sectionId, lang),
     [data, lang],
   )
-
-  function changeLang(next: Lang) {
-    if (next === lang || pendingLang) return
-    setPendingLang(next)
-    document.cookie =
-      'clannad:lang=' +
-      encodeURIComponent(next) +
-      '; path=/; max-age=31536000; SameSite=Lax'
-    // The route loader reads the language cookie, reloads the active UI
-    // catalog and the localized section, then re-renders with fresh data.
-    router
-      .invalidate()
-      .catch((cause) => {
-        console.error(cause)
-      })
-      .finally(() => {
-        setPendingLang(null)
-      })
-  }
 
   function navigateTo(section: string, node = '') {
     setSearch('')
@@ -199,11 +172,7 @@ export function Guide({
       return
     }
     setGuideOpen(false)
-    if (section === 'about') {
-      void navigate({ to: '/about' })
-      return
-    }
-    const target = sectionLink(section)
+    const target = sectionLink(section, lang)
     void navigate({
       ...target,
       search: node ? { node } : {},
@@ -215,13 +184,12 @@ export function Guide({
   }
   const close = useCallback(() => {
     setProgress(false)
-    if (!data) return
-    const target = sectionLink(data.sectionId)
+    const target = sectionLink(data.sectionId, lang)
     void navigate({
       ...target,
       search: {},
     })
-  }, [data, navigate])
+  }, [data, lang, navigate])
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -260,10 +228,10 @@ export function Guide({
     }
   }, [terms.length, lang, searchCache])
 
-  const n = data?.nodes.find((node) => node.id === focus)
+  const n = data.nodes.find((node) => node.id === focus)
   const c = n?.comment
   const parentCondition = useMemo(() => {
-    if (!n || !data) return undefined
+    if (!n) return undefined
     const parents = data.edges.filter((edge) => edge.to === n.id).map((edge) => edge.from)
     if (parents.length !== 1) return undefined
     const parent = data.nodes.find((node) => node.id === parents[0])
@@ -273,28 +241,28 @@ export function Guide({
   const conditionRefLabel = useCallback(
     (ref: { sectionId: string; nodeId: string }) => {
       const prefix = m.ui_condition_source_short({}, { locale: lang })
-      if (data && ref.sectionId === data.sectionId) return prefix
+      if (ref.sectionId === data.sectionId) return prefix
       return prefix + ' · ' + jumpTargetTitle(ref.sectionId, lang)
     },
     [data, lang],
   )
   const optionAttribution = useMemo(
-    () => (data ? buildOptionAttribution(data) : null),
+    () => buildOptionAttribution(data),
     [data],
   )
   const attributedOptionGroups = n
-    ? (optionAttribution?.attributedGroupsByNode.get(n.id) ?? [])
+    ? (optionAttribution.attributedGroupsByNode.get(n.id) ?? [])
     : []
-  const pathOptionGroups = n ? (optionAttribution?.pathGroupsByParent.get(n.id) ?? []) : []
+  const pathOptionGroups = n ? (optionAttribution.pathGroupsByParent.get(n.id) ?? []) : []
   const met = useMemo(
-    () => (data ? metNodeIds(data.nodes, value) : []),
+    () => metNodeIds(data.nodes, value),
     [data, value],
   )
   const orbCount = countOrbs(value)
-  const branch = manifest.routes.find((r) => r.id === data?.route)
+  const branch = manifest.routes.find((r) => r.id === data.route)
   const routeFilterOptions = useMemo(() => {
     const options = new Map<string, string>()
-    for (const node of data?.nodes ?? []) {
+    for (const node of data.nodes) {
       for (const badge of node.routeBadges ?? []) {
         if (badge.key && !options.has(badge.key)) options.set(badge.key, badge.label)
       }
@@ -302,7 +270,7 @@ export function Guide({
     return [...options.entries()].sort((a, b) => a[1].localeCompare(b[1], lang))
   }, [data, lang])
   useEffect(() => {
-    if (!filter || !data) return
+    if (!filter) return
     if (!data.nodes.some((node) => (node.routeBadges ?? []).some((badge) => badge.key === filter)))
       setFilter('')
   }, [data, filter])
@@ -360,7 +328,9 @@ export function Guide({
           <span className="max-[420px]:sr-only">{m.ui_menu({}, { locale: lang })}</span>
         </Button>
         <Link
-          to="/"
+          to="/$lang/"
+          params={{ lang: LANG_KEY[lang] }}
+          aria-label={m.ui_site_home({}, { locale: lang })}
           className="brand whitespace-nowrap font-[Georgia,serif] text-[1.6rem] font-semibold tracking-[0.08em] no-underline max-[760px]:mr-auto max-[760px]:text-[1.15rem]"
         >
           CLANNAD{' '}
@@ -444,23 +414,7 @@ export function Guide({
             </div>
           )}
         </div>
-        <label className="lang flex items-center">
-          <span className="sr-only">{m.ui_language({}, { locale: lang })}</span>
-          <NativeSelect
-            tone="mast"
-            className="max-[760px]:h-8 max-[760px]:max-w-[5rem] max-[760px]:px-1.5 max-[760px]:text-[0.74rem] [&_option]:bg-[#fffef8] [&_option]:text-[#233b31]"
-            aria-label={m.ui_language({}, { locale: lang })}
-            value={pendingLang ?? lang}
-            disabled={!hydrated || !!pendingLang}
-            onChange={(e) => changeLang(e.target.value as Lang)}
-          >
-            {LANGS.map((value) => (
-              <option value={value} key={value}>
-                {LANG_LABEL[value]}
-              </option>
-            ))}
-          </NativeSelect>
-        </label>
+        <LocaleSwitcher lang={lang} />
         <Button
           variant="mast"
           className="guide-help-btn mast-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
@@ -524,7 +478,7 @@ export function Guide({
             return (
               <Link
                 key={r.id}
-                {...sectionLink(r.sections[0].sectionId)}
+                {...sectionLink(r.sections[0].sectionId, lang)}
                 title={lookup(r.labelId, r.label)}
                 aria-current={isCurrent ? 'page' : undefined}
                 className={cn(
@@ -546,7 +500,7 @@ export function Guide({
             )
           }
           const isGroupOpen = Boolean(openGroups[r.id])
-          const hasActiveChild = r.id === data?.route
+          const hasActiveChild = r.id === data.route
           return (
             <div key={r.id} className="flex flex-col">
               <button
@@ -587,7 +541,7 @@ export function Guide({
                     return (
                       <Link
                         key={s.sectionId}
-                        {...sectionLink(s.sectionId)}
+                        {...sectionLink(s.sectionId, lang)}
                         title={lookup('section.' + s.sectionId + '.title', s.sectionId)}
                         aria-current={isCurrent ? 'page' : undefined}
                         className={cn(
@@ -612,108 +566,88 @@ export function Guide({
             </div>
           )
         })}
-        <Link
-          className="about-link mt-auto flex items-center gap-2 border-t border-[var(--border-soft)] px-2.5 pt-3 pb-1 text-[0.82rem] text-[var(--ink-muted)] no-underline transition-colors hover:text-[var(--ink-primary)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--ink-primary)]"
-          to="/about"
-          aria-current={isAbout ? 'page' : undefined}
-          onClick={() => {
-            setSearch('')
-            setMenu(false)
-            setProgress(false)
-            setGuideOpen(false)
-          }}
-        >
-          <Info size={15} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_about_title({}, { locale: lang })}</span>
-        </Link>
       </aside>
       <main className="book flex min-h-0 min-w-0 flex-col" id="main">
-        {isAbout ? (
-          <AboutPage lang={lang} />
-        ) : data ? (
-          <>
-            <div className="chapter rapeseed-banner flex items-center justify-between gap-4 border-b border-[#c3cdb9] px-7 py-4 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3">
-              <div className="chapter-title min-w-0">
-                <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.75rem] font-medium tracking-[0.04em] text-[var(--ink-muted)] max-[760px]:text-[11px]">
-                  {branch && <RouteIcon routeId={branch.id} size={17} />}
-                  <span>{branch ? routeLabel(lang, branch.id) : ''}</span>
-                </small>
-                <h1 className="my-0.5 text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.22] font-bold tracking-[-0.015em] text-[#1a332b]">
-                  {data.title}
-                </h1>
-                {data.subtitle && lang !== 'en' && (
-                  <p
-                    className="m-0 text-[0.84rem] font-medium tracking-[0.03em] text-[#556a5a] max-[760px]:text-[0.78rem]"
-                    lang="en"
-                  >
-                    {data.subtitle}
-                  </p>
-                )}
-              </div>
-              <div className="tools flex flex-wrap items-center gap-2 rounded-lg border border-[#cbd3c2]/75 bg-[#fffef9]/80 px-2.5 py-1.5 backdrop-blur-sm">
-                {canBack && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      router.history.back()
-                      setProgress(false)
-                    }}
-                  >
-                    {m.ui_back({}, { locale: lang })}
-                  </Button>
-                )}
-                <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                  {m.ui_route_highlight({}, { locale: lang })}
-                  <NativeSelect
-                    value={filter}
-                    disabled={!hydrated}
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    <option value="">{m.ui_all({}, { locale: lang })}</option>
-                    {routeFilterOptions.map(([key, label]) => (
-                      <option key={key} value={key}>
-                        {label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
-                {data.subgraphs.length > 0 && (
-                  <NativeSelect
-                    aria-label={m.ui_jump_block_aria({}, { locale: lang })}
-                    value=""
-                    disabled={!hydrated}
-                    onChange={(e) => navigateTo(data.sectionId, e.target.value)}
-                  >
-                    <option value="">{m.ui_jump_block({}, { locale: lang })}</option>
-                    {data.subgraphs.map((b) => (
-                      <option key={b.boardId} value={b.members[0]}>
-                        {b.label || b.boardId}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                )}
-              </div>
-            </div>
-            <Chart
-              key={data.sectionId}
-              data={data}
-              focus={focus}
-              zoom={zoom}
-              onZoomChange={setZoom}
-              onSelect={(node: GraphNode) => navigateTo(data.sectionId, node.id)}
-              filter={filter}
-              visited={value}
-              met={met}
-              onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
-              jumpLabel={jumpLabel}
-              onConditionRef={(ref) => navigateTo(ref.sectionId, ref.nodeId)}
-              conditionRefLabel={conditionRefLabel}
-              textOf={localizedText}
-              lang={lang}
-            />
-          </>
-        ) : null}
+        <div className="chapter rapeseed-banner flex items-center justify-between gap-4 border-b border-[#c3cdb9] px-7 py-4 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3">
+          <div className="chapter-title min-w-0">
+            <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.75rem] font-medium tracking-[0.04em] text-[var(--ink-muted)] max-[760px]:text-[11px]">
+              {branch && <RouteIcon routeId={branch.id} size={17} />}
+              <span>{branch ? routeLabel(lang, branch.id) : ''}</span>
+            </small>
+            <h1 className="my-0.5 text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.22] font-bold tracking-[-0.015em] text-[#1a332b]">
+              {data.title}
+            </h1>
+            {data.subtitle && lang !== 'en' && (
+              <p
+                className="m-0 text-[0.84rem] font-medium tracking-[0.03em] text-[#556a5a] max-[760px]:text-[0.78rem]"
+                lang="en"
+              >
+                {data.subtitle}
+              </p>
+            )}
+          </div>
+          <div className="tools flex flex-wrap items-center gap-2 rounded-lg border border-[#cbd3c2]/75 bg-[#fffef9]/80 px-2.5 py-1.5 backdrop-blur-sm">
+            {canBack && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  router.history.back()
+                  setProgress(false)
+                }}
+              >
+                {m.ui_back({}, { locale: lang })}
+              </Button>
+            )}
+            <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              {m.ui_route_highlight({}, { locale: lang })}
+              <NativeSelect
+                value={filter}
+                disabled={!hydrated}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                <option value="">{m.ui_all({}, { locale: lang })}</option>
+                {routeFilterOptions.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+            {data.subgraphs.length > 0 && (
+              <NativeSelect
+                aria-label={m.ui_jump_block_aria({}, { locale: lang })}
+                value=""
+                disabled={!hydrated}
+                onChange={(e) => navigateTo(data.sectionId, e.target.value)}
+              >
+                <option value="">{m.ui_jump_block({}, { locale: lang })}</option>
+                {data.subgraphs.map((b) => (
+                  <option key={b.boardId} value={b.members[0]}>
+                    {b.label || b.boardId}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </div>
+        </div>
+        <Chart
+          key={data.sectionId}
+          data={data}
+          focus={focus}
+          zoom={zoom}
+          onZoomChange={setZoom}
+          onSelect={(node: GraphNode) => navigateTo(data.sectionId, node.id)}
+          filter={filter}
+          visited={value}
+          met={met}
+          onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
+          jumpLabel={jumpLabel}
+          onConditionRef={(ref) => navigateTo(ref.sectionId, ref.nodeId)}
+          conditionRefLabel={conditionRefLabel}
+          textOf={localizedText}
+          lang={lang}
+        />
       </main>
       {(progress || n) && (
         <SideSheet
@@ -743,7 +677,7 @@ export function Guide({
             n && (
               <>
                 <small className="drawer-eyebrow inline-flex items-center gap-1.5 pr-9 text-[0.78rem] text-[var(--ink-muted)]">
-                  <span>{data?.title}</span>
+                  <span>{data.title}</span>
                   {c && (
                     <>
                       <span aria-hidden="true">/</span>
@@ -770,7 +704,7 @@ export function Guide({
                     <button
                       type="button"
                       className="cursor-pointer border-0 bg-transparent p-0 text-left text-[0.82rem] font-medium text-[#6b4f1d] underline decoration-[#d6b779] underline-offset-2 hover:text-[#4c3712]"
-                      onClick={() => navigateTo(data!.sectionId, parentCondition.id)}
+                      onClick={() => navigateTo(data.sectionId, parentCondition.id)}
                     >
                       {localizedText(parentCondition)}
                     </button>
@@ -863,7 +797,7 @@ export function Guide({
                 {parentRetry && (
                   <button
                     className="retry-parent my-2 inline-flex items-center rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm hover:bg-[#ecefdf]"
-                    onClick={() => navigateTo(data!.sectionId, parentRetry.menu.parentId)}
+                    onClick={() => navigateTo(data.sectionId, parentRetry.menu.parentId)}
                   >
                     {parentRetry.kind === 'conditional-retry'
                       ? m.ui_conditional_retry({}, { locale: lang })
@@ -912,7 +846,7 @@ export function Guide({
                     lang={lang}
                     onNavigate={navigateNode}
                     onClose={close}
-                    onRetry={() => navigateTo(data!.sectionId, n.id)}
+                    onRetry={() => navigateTo(data.sectionId, n.id)}
                   />
                 )}
                 {referencedMenus.length > 0 && (
@@ -922,7 +856,7 @@ export function Guide({
                     lang={lang}
                     onNavigate={navigateNode}
                     onClose={close}
-                    onRetry={() => navigateTo(data!.sectionId, n.id)}
+                    onRetry={() => navigateTo(data.sectionId, n.id)}
                   />
                 )}
                 {!referencedMenus.length && !!selectedSteam?.menuRefs?.length && (

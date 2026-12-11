@@ -1,22 +1,11 @@
-import { notFound, redirect, useRouterState } from '@tanstack/react-router'
-import { loadNodeIndex, loadSection, loadSteamMenus } from '../../data'
-import { loadCore, loadUi, m, type Lang } from '../../i18n'
-import { resolveGuideUrl, sectionLink } from '../../manifest'
-import { requestLanguage } from '../../request-language'
-import { Guide } from '../../Guide'
+import { getRouteApi, notFound, redirect } from '@tanstack/react-router'
+import { loadNodeIndex, loadSection, loadSteamMenus } from '../../../data'
+import { m, type Lang } from '../../../i18n'
+import { resolveGuideUrl, sectionLink } from '../../../manifest'
+import { Guide } from '../../../Guide'
 
 export type GuideSearch = { node?: string }
 export type NodeIndex = Record<string, { sectionId: string; text: string }>
-
-export class GuideDetailLoadError extends Error {
-  readonly lang: Lang
-
-  constructor(lang: Lang, cause: unknown) {
-    super('Failed to load guide node detail', { cause })
-    this.name = 'GuideDetailLoadError'
-    this.lang = lang
-  }
-}
 
 export function validateGuideSearch(search: Record<string, unknown>): GuideSearch {
   return {
@@ -25,6 +14,7 @@ export function validateGuideSearch(search: Record<string, unknown>): GuideSearc
 }
 
 export async function loadGuideRoute(
+  lang: Lang,
   routeId: string,
   page: string | undefined,
   nodeId: string,
@@ -32,7 +22,7 @@ export async function loadGuideRoute(
   const resolved = resolveGuideUrl(routeId, page)
   if (!resolved) throw notFound()
   if (resolved.redirect) {
-    const target = sectionLink(resolved.sectionId)
+    const target = sectionLink(resolved.sectionId, lang)
     throw redirect({
       ...target,
       search: nodeId ? { node: nodeId } : {},
@@ -41,9 +31,6 @@ export async function loadGuideRoute(
   }
 
   const sectionId = resolved.sectionId
-  const lang = requestLanguage()
-  await Promise.all([loadCore(lang), loadUi(lang)])
-
   const section = await loadSection(sectionId, lang)
   if (!section) throw notFound()
 
@@ -52,28 +39,20 @@ export async function loadGuideRoute(
   if (nodeId) {
     const node = section.nodes.find((candidate) => candidate.id === nodeId)
     if (node) {
-      try {
-        const [steam, index] = await Promise.all([
-          loadSteamMenus(node.id, lang),
-          loadNodeIndex(lang),
-        ])
-        steamMenus = steam
-        nodeIndex = index ? (Object.fromEntries(index) as NodeIndex) : null
-      } catch (cause) {
-        throw new GuideDetailLoadError(lang, cause)
-      }
+      const [steam, index] = await Promise.all([
+        loadSteamMenus(node.id, lang),
+        loadNodeIndex(lang),
+      ])
+      steamMenus = steam
+      nodeIndex = Object.fromEntries(index)
     }
   }
 
-  return { lang, section, node: nodeId, steamMenus, nodeIndex }
+  return { lang, section, steamMenus, nodeIndex }
 }
 
-export function GuideLoadErrorPage({ error }: { error: unknown }) {
-  const rootLang = useRouterState({
-    select: (state) =>
-      (state.matches[0]?.loaderData as { lang?: Lang } | undefined)?.lang,
-  })
-  const lang = error instanceof GuideDetailLoadError ? error.lang : (rootLang ?? 'zh-CN')
+export function GuideLoadErrorPage() {
+  const { lang } = getRouteApi('/$lang').useRouteContext()
   return (
     <main className="book">
       <div className="load-error" role="alert">

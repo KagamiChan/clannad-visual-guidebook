@@ -4,28 +4,28 @@
 //   pnpm build
 //   node scripts/check-http.ts [base-url]
 //
-// Without a base URL this starts `vite preview`, which runs the built app in
-// workerd through @cloudflare/vite-plugin, then verifies that SSR responses
-// contain the requested localized guide content rather than an empty shell.
+// Without a base URL this starts the built app in workerd through Vite preview.
+import assert from 'node:assert/strict'
 import { startLocalWorker } from './local-worker.ts'
 import type { LocalWorker } from './local-worker.ts'
 
-const externalUrl = process.argv[2]
+let baseUrl = process.argv[2] || ''
 let worker: LocalWorker | undefined
 
-async function get(baseUrl: string, pathname: string, cookie?: string) {
-  const response = await fetch(baseUrl + pathname, {
-    redirect: 'follow',
-    headers: cookie ? { Cookie: cookie } : undefined,
-  })
-  return { response, text: await response.text() }
+async function get(pathname: string, headers?: HeadersInit) {
+  const response = await fetch(baseUrl + pathname, { redirect: 'manual', headers })
+  assert.equal(response.status, 200, pathname)
+  assert.match(response.headers.get('content-type') ?? '', /text\/html/, pathname)
+  return response.text()
 }
 
-function expect(condition: unknown, message: string): void {
-  if (!condition) throw new Error(message)
+async function expectRedirect(pathname: string, target: string, headers?: HeadersInit) {
+  const response = await fetch(baseUrl + pathname, { redirect: 'manual', headers })
+  assert.equal(response.status, 307, pathname)
+  assert.equal(response.headers.get('location'), target, pathname)
+  assert.match(response.headers.get('vary') ?? '', /Cookie, Accept-Language/i, pathname)
 }
 
-let baseUrl: string = externalUrl || ''
 try {
   if (!baseUrl) {
     worker = await startLocalWorker()
@@ -33,71 +33,99 @@ try {
   }
   console.log('Raw HTTP checks against ' + baseUrl)
 
-  const root = await get(baseUrl, '/')
-  expect(root.response.ok, '/ returned HTTP ' + root.response.status)
-  expect(root.response.headers.get('content-type')?.includes('text/html'), '/ is not HTML')
-  expect(
-    root.response.url.endsWith('/guide/public/apr-14'),
-    '/ did not redirect to the semantic prologue: ' + root.response.url,
-  )
-  expect(root.text.includes('class="app '), 'prologue HTML has no app tree')
-  expect(root.text.includes('data-node="apr14_'), 'prologue HTML has no guide cards')
-  expect(root.text.includes('href="/about"'), 'prologue HTML has no about link')
-  expect(root.text.includes('href="/guide/public/apr-20"'), 'prologue HTML has no canonical chapter link')
-  expect(!root.text.includes('<div id="root">'), 'prologue HTML is still the old empty SPA shell')
+  await expectRedirect('/', '/zh/')
+  await expectRedirect('/', '/en/', {
+    Cookie: 'clannad:lang=en',
+    'Accept-Language': 'ja',
+  })
+  await expectRedirect('/', '/ja/', {
+    Cookie: 'clannad:lang=unknown',
+    'Accept-Language': 'fr, EN-US;q=0.4, ja-JP;q=0.9, zh-CN;q=0',
+  })
+  await expectRedirect('/', '/zh/', { 'Accept-Language': 'en;q=0, fr' })
+  await expectRedirect('/about', '/ja/about', { 'Accept-Language': 'ja' })
+  await expectRedirect('/guide/public', '/zh/guide/public/apr-14')
+  const nodeQuery = '?node=apr20_0360'
+  await expectRedirect('/guide/public/apr-20' + nodeQuery, '/en/guide/public/apr-20' + nodeQuery, {
+    Cookie: 'clannad:lang=en',
+    'Accept-Language': 'zh-CN',
+  })
+  await expectRedirect('/guide/nagisa?node=nagisa_0450', '/ja/guide/nagisa?node=nagisa_0450', {
+    'Accept-Language': 'ja',
+  })
 
-  const common = await get(baseUrl, '/guide/public')
-  expect(common.response.url.endsWith('/guide/public/apr-14'), 'common route should open April 14')
-  const numeric = await get(baseUrl, '/guide/public/42')
-  expect(numeric.response.status === 404, 'numeric chapter should return 404')
+  for (const { prefix, lang, cookie, accepted, overview, headline, timeline, buy, credits } of [
+    {
+      prefix: 'zh', lang: 'zh-CN', cookie: 'en', accepted: 'ja',
+      overview: '视觉小说', headline: '4月20日', timeline: '发行时间线',
+      buy: '购买 CLANNAD', credits: '原版制作人员',
+    },
+    {
+      prefix: 'en', lang: 'en', cookie: 'ja', accepted: 'zh-CN',
+      overview: 'visual novel by Key', headline: 'April 20', timeline: 'Release timeline',
+      buy: 'Where to buy CLANNAD', credits: 'Original Staff &amp; Credits',
+    },
+    {
+      prefix: 'ja', lang: 'ja', cookie: 'zh-CN', accepted: 'en',
+      overview: 'ビジュアルノベル', headline: '4月20日', timeline: '発売年表',
+      buy: 'CLANNAD の購入', credits: '原版制作スタッフ',
+    },
+  ]) {
+    const path = '/' + prefix
+    const headers = { Cookie: 'clannad:lang=' + cookie, 'Accept-Language': accepted }
+    const htmlLang = '<html lang="' + lang + '">'
+    for (const [section, copy] of [['/', overview], ['/timeline', timeline], ['/buy', buy], ['/about', credits]]) {
+      const html = await get(path + section, headers)
+      assert.ok(html.includes(htmlLang), path + section + ' document language')
+      assert.ok(html.includes(copy), path + section + ' localized content')
+      assert.match(html, /class="site-shell /, path + section + ' site shell')
+      assert.doesNotMatch(html, /class="chart-shell /, path + section + ' guide workspace')
+      assert.ok(html.includes('href="' + path + '/guide/public/apr-14"'), path + section + ' guide link')
+      if (section === '/timeline') assert.match(html, /<time datetime="2004-04-28"[\s>]/i)
+      if (section === '/buy') assert.match(html, /href="https:\/\/store\.steampowered\.com\/app\/324160\/CLANNAD\/"/)
+      if (section === '/about') {
+        assert.match(html, /class="credit-logos /)
+        assert.match(html, /<table/)
+      }
+    }
 
-  const chapter = await get(baseUrl, '/guide/public/apr-20')
-  expect(chapter.response.ok, 'chapter returned HTTP ' + chapter.response.status)
-  expect(chapter.text.includes('<html lang="zh-CN">'), 'chapter is not marked zh-CN')
-  expect(chapter.text.includes('4月20日'), 'chapter title missing from SSR HTML')
-  expect(chapter.text.includes('apr20_'), 'chapter cards missing from SSR HTML')
-  expect(chapter.text.includes('class="chart-shell '), 'chart missing from SSR HTML')
-
-  const node = await get(baseUrl, '/guide/public/apr-20?node=apr20_0360')
-  expect(node.text.includes('心跳☆高中'), 'requested node heading missing from SSR drawer')
-  expect(node.text.includes('class="drawer '), 'requested node drawer missing from SSR HTML')
-
-  const basketball = await get(baseUrl, '/guide/nagisa')
-  expect(basketball.response.ok, 'Nagisa route failed to render')
-  for (const entry of ['nagisa_0300', 'nagisa_1420']) {
-    expect(basketball.text.includes(`data-node="${entry}"`), 'missing inline basketball entry ' + entry)
+    const chapter = await get(path + '/guide/public/apr-20' + nodeQuery, headers)
+    assert.ok(chapter.includes(htmlLang), lang + ' guide document language')
+    assert.ok(chapter.includes(headline + '</h1>'), lang + ' chapter heading')
+    assert.match(chapter, /class="chart-shell /, lang + ' chart SSR')
+    assert.match(chapter, /class="drawer /, lang + ' node drawer SSR')
+    assert.ok(chapter.includes('href="' + path + '/"'), lang + ' link back to the site')
   }
 
-  const about = await get(baseUrl, '/about')
-  expect(about.response.ok, 'about returned HTTP ' + about.response.status)
-  expect(about.text.includes('class="about '), 'about body missing from SSR HTML')
-  expect(about.text.includes('制作人员'), 'about credits missing from SSR HTML')
+  const common = await fetch(baseUrl + '/en/guide/public', { redirect: 'manual' })
+  assert.equal(common.status, 307)
+  assert.equal(common.headers.get('location'), '/en/guide/public/apr-14')
 
-  const english = await get(baseUrl, '/guide/public/apr-20', 'clannad:lang=en')
-  expect(english.text.includes('<html lang="en">'), 'English cookie did not localize the document')
-  expect(english.text.includes('April 20'), 'English chapter title missing from SSR HTML')
-  expect(!english.text.includes('4月20日</h1>'), 'English SSR leaked the Chinese chapter title')
+  const prologue = await get('/zh/guide/public/apr-14')
+  assert.match(prologue, /data-node="apr14_/)
+  assert.match(prologue, /href="\/zh\/guide\/public\/apr-20"/)
+  assert.doesNotMatch(prologue, /<div id="root">/, 'Empty SPA shell')
 
-  const japanese = await get(baseUrl, '/guide/public/apr-20', 'clannad:lang=ja')
-  expect(japanese.text.includes('<html lang="ja">'), 'Japanese cookie did not localize the document')
-  expect(japanese.text.includes('4月20日'), 'Japanese chapter title missing from SSR HTML')
+  const node = await get('/zh/guide/public/apr-20' + nodeQuery)
+  assert.match(node, /心跳☆高中/, 'Requested node heading')
 
-  const missing = await fetch(baseUrl + '/guide/public/999', { redirect: 'follow' })
-  expect(missing.status === 404, 'unknown section should return 404, got ' + missing.status)
+  const basketball = await get('/zh/guide/nagisa')
+  for (const entry of ['nagisa_0300', 'nagisa_1420']) {
+    assert.ok(basketball.includes('data-node="' + entry + '"'), 'Missing inline basketball entry ' + entry)
+  }
 
-  const scriptPath = root.text.match(/src="([^"]+\.js)"/)?.[1]
-  expect(scriptPath, 'SSR HTML did not reference a client module')
-  if (!scriptPath) throw new Error('SSR HTML did not reference a client module')
+  for (const path of ['/zh/guide/public/42', '/zh/guide/public/999', '/fr/', '/fr/about']) {
+    const response = await fetch(baseUrl + path, { redirect: 'manual' })
+    assert.equal(response.status, 404, path)
+  }
+
+  const scriptPath = prologue.match(/src="([^"]+\.js)"/)?.[1]
+  assert.ok(scriptPath, 'SSR HTML did not reference a client module')
   const asset = await fetch(new URL(scriptPath, baseUrl))
-  expect(asset.ok, 'client module ' + scriptPath + ' returned HTTP ' + asset.status)
-  expect(
-    asset.headers.get('content-type')?.includes('javascript'),
-    'client module was not served as JavaScript',
-  )
+  assert.ok(asset.ok, 'Client module returned HTTP ' + asset.status)
+  assert.match(asset.headers.get('content-type') ?? '', /javascript/)
 
-  console.log(
-    'Raw Worker HTTP passed: root and common-route redirects, SSR prologue/chapter/node/about content, inlined basketball entries, cookie-localized English and Japanese HTML, 404, and client asset serving.',
-  )
+  console.log('Raw Worker HTTP passed: canonical SSR in three locales, preference redirects, guide node links, MDX pages, 404s, and client assets.')
 } finally {
   worker?.stop()
 }

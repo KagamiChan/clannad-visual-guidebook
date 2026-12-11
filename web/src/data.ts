@@ -59,40 +59,6 @@ export type SteamMenus = {
 }
 
 type LocaleChunk = { values: Record<string, string> }
-type NeutralManual = {
-  header?: {
-    route: string
-    routeC: string
-    routeE: string
-    dateId: string
-    dateE: string
-  } | null
-  contents: {
-    id: string
-    labelId: string
-    labelE: string
-    pageNumber: string
-    jumps: GraphNode['jumps']
-  }[]
-  legendText: { id: string; textId: string }[]
-  legendComments: { id: string; textId: string; comment: NeutralComment }[]
-  credits: { id: string; textId: string } | null
-}
-export type ManualComment = NonNullable<GraphNode['comment']>
-export type ManualData = {
-  header?: { route: string; routeC: string; routeE: string; date: string; dateE: string } | null
-  contents: {
-    id: string
-    label: string
-    labelE: string
-    pageNumber: string
-    jumps: GraphNode['jumps']
-  }[]
-  legendText: { id: string; text: string }[]
-  legendComments: { id: string; text: string; comment: ManualComment }[]
-  credits: { id: string; text: string } | null
-}
-
 const sectionLoaders = import.meta.glob<NeutralSection>('../../data/sections/**/*.json', {
   import: 'default',
 })
@@ -107,12 +73,6 @@ const menuLocaleLoaders = import.meta.glob<LocaleChunk>(
   '../../data/locales/*/menus.json',
   { import: 'default' },
 )
-const manualLoader = import.meta.glob<NeutralManual>('../../data/manual.json', {
-  import: 'default',
-})
-const manualLocaleLoaders = import.meta.glob<LocaleChunk>('../../data/locales/*/manual.json', {
-  import: 'default',
-})
 const nodeIndexLoaders = import.meta.glob<Record<string, { sectionId: string; text: string }>>(
   '../../data/locales/*/node-index.json',
   { import: 'default' },
@@ -123,7 +83,6 @@ const searchLoaders = import.meta.glob<{ docs: SearchDoc[] }>('../../data/locale
 
 const sectionCache = new Map<string, Promise<Section | undefined>>()
 const menusCache = new Map<string, Promise<SteamMenus>>()
-const manualCache = new Map<LangKey, Promise<ManualData>>()
 const nodeIndexCache = new Map<LangKey, Promise<Map<string, { sectionId: string; text: string }>>>()
 const searchCache = new Map<LangKey, Promise<SearchDoc[]>>()
 
@@ -363,48 +322,6 @@ export async function loadSteamMenus(nodeId: string, lang: Lang): Promise<SteamM
       || menu.choices.some(choice => choice.nodeId === nodeId)
       || (menu.role === 'live-choice' && node?.menuRefs?.includes(menu.scriptMenuId))),
   }
-}
-
-export function loadManual(lang: Lang): Promise<ManualData> {
-  const key = LANG_KEY[lang]
-  return cachedLoad(manualCache, key, () => {
-    const neutralLoader = manualLoader['../../data/manual.json']
-    const localeLoader = manualLocaleLoaders['../../data/locales/' + key + '/manual.json']
-    if (!neutralLoader || !localeLoader) throw Error('Canonical manual data is missing')
-    return Promise.all([neutralLoader(), localeLoader()]).then(([manual, locale]) => {
-      const values = locale.values
-      return {
-        header: manual.header
-          ? {
-              route: manual.header.route,
-              routeC: manual.header.routeC,
-              routeE: manual.header.routeE,
-              date: text(values, manual.header.dateId),
-              dateE: manual.header.dateE,
-            }
-          : null,
-        contents: manual.contents.map((entry) => ({
-          id: entry.id,
-          label: text(values, entry.labelId),
-          labelE: entry.labelE,
-          pageNumber: entry.pageNumber,
-          jumps: entry.jumps,
-        })),
-        legendText: manual.legendText.map((entry) => ({
-          id: entry.id,
-          text: text(values, entry.textId),
-        })),
-        legendComments: manual.legendComments.map((entry) => ({
-          id: entry.id,
-          text: text(values, entry.textId),
-          comment: localizeComment(entry.comment, values)!,
-        })),
-        credits: manual.credits
-          ? { id: manual.credits.id, text: text(values, manual.credits.textId) }
-          : null,
-      }
-    })
-  })
 }
 
 export function loadNodeIndex(

@@ -2,6 +2,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import { cloudflare } from '@cloudflare/vite-plugin'
+import mdx from '@mdx-js/rollup'
+import remarkGfm from 'remark-gfm'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -16,9 +18,9 @@ export default defineConfig({
     },
   },
   plugins: [
+    { ...mdx({ remarkPlugins: [remarkGfm] }), enforce: 'pre' },
     // UI chrome is compiled from web/messages/*.json into one catalog module
-    // per locale. The server and the client entry load only the active
-    // locale's catalog; no locale is stored in a URL prefix.
+    // per locale. Route loaders import the catalog for the active URL prefix.
     paraglideVitePlugin({
       project: './project.inlang',
       outdir: './src/paraglide',

@@ -1,11 +1,8 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
-import { sectionLink } from '../manifest'
+import { createFileRoute } from '@tanstack/react-router'
+import { legacyLocaleRedirect } from '../request-language'
 
 export const Route = createFileRoute('/')({
-  beforeLoad: () => {
-    throw redirect({
-      ...sectionLink('public/apr-14'),
-      replace: true,
-    })
+  beforeLoad: ({ location }) => {
+    throw legacyLocaleRedirect(location)
   },
 })

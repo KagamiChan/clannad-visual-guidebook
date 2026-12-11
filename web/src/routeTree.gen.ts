@@ -10,13 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LangRouteImport } from './routes/$lang'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as GuideRouteIndexRouteImport } from './routes/guide/$route/index'
-import { Route as GuideRoutePageRouteImport } from './routes/guide/$route/$page'
+import { Route as LangSiteRouteImport } from './routes/$lang/_site'
+import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as LangSiteIndexRouteImport } from './routes/$lang/_site/index'
+import { Route as LangSiteAboutRouteImport } from './routes/$lang/_site/about'
+import { Route as LangSiteBuyRouteImport } from './routes/$lang/_site/buy'
+import { Route as LangSiteTimelineRouteImport } from './routes/$lang/_site/timeline'
+import { Route as LangGuideRouteIndexRouteImport } from './routes/$lang/guide/$route/index'
+import { Route as LangGuideRoutePageRouteImport } from './routes/$lang/guide/$route/$page'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangRoute = LangRouteImport.update({
+  id: '/$lang',
+  path: '/$lang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -24,49 +36,127 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GuideRouteIndexRoute = GuideRouteIndexRouteImport.update({
-  id: '/guide/$route/',
-  path: '/guide/$route/',
+const LangSiteRoute = LangSiteRouteImport.update({
+  id: '/_site',
+  getParentRoute: () => LangRoute,
+} as any)
+const GuideSplatRoute = GuideSplatRouteImport.update({
+  id: '/guide/$',
+  path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GuideRoutePageRoute = GuideRoutePageRouteImport.update({
+const LangSiteIndexRoute = LangSiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LangSiteRoute,
+} as any)
+const LangSiteAboutRoute = LangSiteAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => LangSiteRoute,
+} as any)
+const LangSiteBuyRoute = LangSiteBuyRouteImport.update({
+  id: '/buy',
+  path: '/buy',
+  getParentRoute: () => LangSiteRoute,
+} as any)
+const LangSiteTimelineRoute = LangSiteTimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
+  getParentRoute: () => LangSiteRoute,
+} as any)
+const LangGuideRouteIndexRoute = LangGuideRouteIndexRouteImport.update({
+  id: '/guide/$route/',
+  path: '/guide/$route/',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangGuideRoutePageRoute = LangGuideRoutePageRouteImport.update({
   id: '/guide/$route/$page',
   path: '/guide/$route/$page',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LangRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$lang': typeof LangRouteWithChildren
   '/about': typeof AboutRoute
-  '/guide/$route/$page': typeof GuideRoutePageRoute
-  '/guide/$route/': typeof GuideRouteIndexRoute
+  '/guide/$': typeof GuideSplatRoute
+  '/$lang/about': typeof LangSiteAboutRoute
+  '/$lang/buy': typeof LangSiteBuyRoute
+  '/$lang/timeline': typeof LangSiteTimelineRoute
+  '/$lang/': typeof LangSiteIndexRoute
+  '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
+  '/$lang/guide/$route/': typeof LangGuideRouteIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$lang': typeof LangSiteIndexRoute
   '/about': typeof AboutRoute
-  '/guide/$route/$page': typeof GuideRoutePageRoute
-  '/guide/$route': typeof GuideRouteIndexRoute
+  '/guide/$': typeof GuideSplatRoute
+  '/$lang/about': typeof LangSiteAboutRoute
+  '/$lang/buy': typeof LangSiteBuyRoute
+  '/$lang/timeline': typeof LangSiteTimelineRoute
+  '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
+  '/$lang/guide/$route': typeof LangGuideRouteIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$lang': typeof LangRouteWithChildren
   '/about': typeof AboutRoute
-  '/guide/$route/$page': typeof GuideRoutePageRoute
-  '/guide/$route/': typeof GuideRouteIndexRoute
+  '/$lang/_site': typeof LangSiteRouteWithChildren
+  '/guide/$': typeof GuideSplatRoute
+  '/$lang/_site/about': typeof LangSiteAboutRoute
+  '/$lang/_site/buy': typeof LangSiteBuyRoute
+  '/$lang/_site/timeline': typeof LangSiteTimelineRoute
+  '/$lang/_site/': typeof LangSiteIndexRoute
+  '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
+  '/$lang/guide/$route/': typeof LangGuideRouteIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/guide/$route/$page' | '/guide/$route/'
+  fullPaths:
+    | '/'
+    | '/$lang'
+    | '/about'
+    | '/guide/$'
+    | '/$lang/about'
+    | '/$lang/buy'
+    | '/$lang/timeline'
+    | '/$lang/'
+    | '/$lang/guide/$route/$page'
+    | '/$lang/guide/$route/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/guide/$route/$page' | '/guide/$route'
-  id: '__root__' | '/' | '/about' | '/guide/$route/$page' | '/guide/$route/'
+  to:
+    | '/'
+    | '/$lang'
+    | '/about'
+    | '/guide/$'
+    | '/$lang/about'
+    | '/$lang/buy'
+    | '/$lang/timeline'
+    | '/$lang/guide/$route/$page'
+    | '/$lang/guide/$route'
+  id:
+    | '__root__'
+    | '/'
+    | '/$lang'
+    | '/about'
+    | '/$lang/_site'
+    | '/guide/$'
+    | '/$lang/_site/about'
+    | '/$lang/_site/buy'
+    | '/$lang/_site/timeline'
+    | '/$lang/_site/'
+    | '/$lang/guide/$route/$page'
+    | '/$lang/guide/$route/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LangRoute: typeof LangRouteWithChildren
   AboutRoute: typeof AboutRoute
-  GuideRoutePageRoute: typeof GuideRoutePageRoute
-  GuideRouteIndexRoute: typeof GuideRouteIndexRoute
+  GuideSplatRoute: typeof GuideSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,6 +168,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang': {
+      id: '/$lang'
+      path: '/$lang'
+      fullPath: '/$lang'
+      preLoaderRoute: typeof LangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -85,28 +182,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/guide/$route/': {
-      id: '/guide/$route/'
-      path: '/guide/$route'
-      fullPath: '/guide/$route/'
-      preLoaderRoute: typeof GuideRouteIndexRouteImport
+    '/$lang/_site': {
+      id: '/$lang/_site'
+      path: ''
+      fullPath: '/$lang'
+      preLoaderRoute: typeof LangSiteRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/guide/$': {
+      id: '/guide/$'
+      path: '/guide/$'
+      fullPath: '/guide/$'
+      preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/guide/$route/$page': {
-      id: '/guide/$route/$page'
+    '/$lang/_site/': {
+      id: '/$lang/_site/'
+      path: '/'
+      fullPath: '/$lang/'
+      preLoaderRoute: typeof LangSiteIndexRouteImport
+      parentRoute: typeof LangSiteRoute
+    }
+    '/$lang/_site/about': {
+      id: '/$lang/_site/about'
+      path: '/about'
+      fullPath: '/$lang/about'
+      preLoaderRoute: typeof LangSiteAboutRouteImport
+      parentRoute: typeof LangSiteRoute
+    }
+    '/$lang/_site/buy': {
+      id: '/$lang/_site/buy'
+      path: '/buy'
+      fullPath: '/$lang/buy'
+      preLoaderRoute: typeof LangSiteBuyRouteImport
+      parentRoute: typeof LangSiteRoute
+    }
+    '/$lang/_site/timeline': {
+      id: '/$lang/_site/timeline'
+      path: '/timeline'
+      fullPath: '/$lang/timeline'
+      preLoaderRoute: typeof LangSiteTimelineRouteImport
+      parentRoute: typeof LangSiteRoute
+    }
+    '/$lang/guide/$route/': {
+      id: '/$lang/guide/$route/'
+      path: '/guide/$route'
+      fullPath: '/$lang/guide/$route/'
+      preLoaderRoute: typeof LangGuideRouteIndexRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/guide/$route/$page': {
+      id: '/$lang/guide/$route/$page'
       path: '/guide/$route/$page'
-      fullPath: '/guide/$route/$page'
-      preLoaderRoute: typeof GuideRoutePageRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$lang/guide/$route/$page'
+      preLoaderRoute: typeof LangGuideRoutePageRouteImport
+      parentRoute: typeof LangRoute
     }
   }
 }
 
+interface LangSiteRouteChildren {
+  LangSiteAboutRoute: typeof LangSiteAboutRoute
+  LangSiteBuyRoute: typeof LangSiteBuyRoute
+  LangSiteTimelineRoute: typeof LangSiteTimelineRoute
+  LangSiteIndexRoute: typeof LangSiteIndexRoute
+}
+
+const LangSiteRouteChildren: LangSiteRouteChildren = {
+  LangSiteAboutRoute: LangSiteAboutRoute,
+  LangSiteBuyRoute: LangSiteBuyRoute,
+  LangSiteTimelineRoute: LangSiteTimelineRoute,
+  LangSiteIndexRoute: LangSiteIndexRoute,
+}
+
+const LangSiteRouteWithChildren = LangSiteRoute._addFileChildren(
+  LangSiteRouteChildren,
+)
+
+interface LangRouteChildren {
+  LangSiteRoute: typeof LangSiteRouteWithChildren
+  LangGuideRoutePageRoute: typeof LangGuideRoutePageRoute
+  LangGuideRouteIndexRoute: typeof LangGuideRouteIndexRoute
+}
+
+const LangRouteChildren: LangRouteChildren = {
+  LangSiteRoute: LangSiteRouteWithChildren,
+  LangGuideRoutePageRoute: LangGuideRoutePageRoute,
+  LangGuideRouteIndexRoute: LangGuideRouteIndexRoute,
+}
+
+const LangRouteWithChildren = LangRoute._addFileChildren(LangRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LangRoute: LangRouteWithChildren,
   AboutRoute: AboutRoute,
-  GuideRoutePageRoute: GuideRoutePageRoute,
-  GuideRouteIndexRoute: GuideRouteIndexRoute,
+  GuideSplatRoute: GuideSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

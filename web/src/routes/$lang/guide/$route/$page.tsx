@@ -6,14 +6,14 @@ import {
   validateGuideSearch,
 } from '../-guide-page'
 
-export const Route = createFileRoute('/guide/$route/$page')({
+export const Route = createFileRoute('/$lang/guide/$route/$page')({
   validateSearch: validateGuideSearch,
   loaderDeps: ({ search }) => ({ node: search.node ?? '' }),
-  loader: ({ params, deps }) => loadGuideRoute(params.route, params.page, deps.node),
+  loader: ({ params, context, deps }) => loadGuideRoute(context.lang, params.route, params.page, deps.node),
   head: ({ loaderData }) => ({
     meta: [
       {
-        title: loaderData ? 'CLANNAD · ' + loaderData.section.title : 'CLANNAD 攻略手册',
+        title: loaderData ? 'CLANNAD · ' + loaderData.section.title : 'CLANNAD',
       },
     ],
   }),
