@@ -52,13 +52,13 @@ try {
   await page.locator('.spoiler-callout summary').click()
   assert.equal(await page.locator('.spoiler-callout').evaluate((el) => (el as HTMLDetailsElement).open), true)
   await page.getByRole('link', { name: 'Timeline', exact: true }).click()
-  await page.getByRole('heading', { name: 'Release timeline' }).waitFor()
+  await page.getByRole('heading', { level: 1, name: 'Release timeline' }).waitFor()
   assert.equal(await page.locator('.release-timeline time').count(), 12)
   await setLang('ja')
-  await page.getByRole('heading', { name: '発売年表' }).waitFor()
+  await page.getByRole('heading', { level: 1, name: '発売年表' }).waitFor()
   assert.equal(new URL(page.url()).pathname, '/ja/timeline')
   await page.getByRole('link', { name: '購入', exact: true }).click()
-  await page.getByRole('heading', { name: 'CLANNAD の購入' }).waitFor()
+  await page.getByRole('heading', { level: 1, name: 'CLANNAD の購入' }).waitFor()
   assert.equal(await page.locator('.store-edition').count(), 3)
   assert.equal(await page.locator('.edition-specs').count(), 3)
   assert.equal(await page.locator('.site-shell footer').count(), 1)
@@ -320,7 +320,12 @@ try {
   assert.match(creditsText, /©/)
   assert.match(creditsText, /Hæleth/)
   assert.ok(!creditsText.includes('&copy;') && !creditsText.includes('&aelig;'))
-  assert.ok((await page.locator('.site-prose a[href="http://www.kamikey.com"]').count()) > 0)
+  assert.match(creditsText, /http:\/\/www\.kamikey\.com/i)
+  assert.equal(
+    await page.locator('.site-prose a[href*="kamikey.com"], .site-prose a[href*="keyfc.net"], .site-prose a[href*="haeleth.net"]').count(),
+    0,
+    'Inactive 2008 domains must stay unlinked archived text',
+  )
   assert.ok((await page.locator('.site-prose a[href="https://github.com/KagamiChan/clannad.moe"]').count()) > 0)
   assert.equal(await page.locator('.credit-logos img').count(), 3, 'Exactly three credit logos')
   assert.deepEqual(
