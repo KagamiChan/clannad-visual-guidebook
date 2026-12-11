@@ -1241,7 +1241,6 @@
         "summaryId": "node.apr22_0440.comment.summary",
         "cautionId": "node.apr22_0440.comment.caution",
         "eventNoteId": "node.apr22_0440.comment.eventNote",
-        "selectId": "node.apr22_0440.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -1308,6 +1307,12 @@
             "sectionId": "public/apr-19",
             "nodeId": "apr19_0260",
             "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-21",
+            "nodeId": "apr21_0560",
+            "color": "blue"
           }
         ],
         "events": [
@@ -1320,7 +1325,23 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.apr22_0440.comment.rule.0",
+            "date": "4/18"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr22_0440.comment.rule.1",
+            "date": "4/19"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.apr22_0440.comment.rule.2"
+          }
+        ]
       },
       "scriptPoints": [
         {
@@ -1794,7 +1815,6 @@
         "summaryId": "node.apr22_0820.comment.summary",
         "cautionId": "node.apr22_0820.comment.caution",
         "eventNoteId": "node.apr22_0820.comment.eventNote",
-        "selectId": "node.apr22_0820.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -1849,7 +1869,22 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.apr22_0820.comment.rule.0"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.apr22_0820.comment.rule.1"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr22_0820.comment.rule.2",
+            "date": "4/21"
+          }
+        ]
       },
       "scriptPoints": [
         {

@@ -53,7 +53,7 @@ function endingKind(node: SourceNode, title: string): TargetKind | undefined {
   if (node.presentation || /bad end|game over/i.test(title)) return 'bad'
   if (/true end/i.test(title)) return 'true'
   if (/good end/i.test(title)) return 'good'
-  if (/ending$|^the end$/i.test(title)) return 'ending'
+  return 'ending'
 }
 
 function clear(flag: number, matches = true): Gate {
@@ -128,6 +128,10 @@ export function generatePlanner(root = dataRoot): PlannerData {
     }
     for (const edge of section.edges) {
       if (edge.source === 'retry' || edge.kind === 'retry') continue
+      // A menu return's wire to the day exit only reconnects the chart.
+      // Keep ordinary continuations when a menu return is optional.
+      if (sourceNodes.get(edge.to)?.dateRole === 'exit' &&
+          sourceNodes.get(edge.from)?.jumps.some(jump => jump.kind === 'menuReturn')) continue
       const list = links.get(edge.from) ?? []
       if (!list.includes(edge.to)) list.push(edge.to)
       links.set(edge.from, list)
@@ -202,7 +206,7 @@ export function generatePlanner(root = dataRoot): PlannerData {
 
   for (const section of source) {
     for (const node of section.nodes) {
-      const endsRun = endings.has(node.id) || node.terminal || node.kind === 'quit' && section.sectionId === 'public/apr-20'
+      const endsRun = endings.has(node.id) || node.terminal
       const successors = endsRun ? [] : [...(links.get(node.id) ?? []),
         ...node.jumps.filter(jump => jump.kind === 'transition').map(jump => jump.target.nodeId)]
       const edges = [...new Set(successors)].map(to => {

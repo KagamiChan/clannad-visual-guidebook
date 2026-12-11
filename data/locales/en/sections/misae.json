@@ -22,6 +22,8 @@
     "node.misae_0130.text": "How you have a high power level",
     "node.misae_0140.text": "Misae Good Ending",
     "node.misae_0150.text": "Common Route Bad Ending",
-    "node.misae_0020.comment.select": "These three successive menus draw from five different options: {0}, {1}, {2}, {3}, and {4}. Although the chart shows it differently, if at <blue>Why you like Misae (1)</blue> and {5} you choose <red>How you have a high power level</red> or <red>How you're kind</red>, the remaining choices appear instead of an immediate Bad Ending. At the next choice, the option you picked previously is replaced, with {6} and {7} taking their places in order. To pass all three branches, choose {8}, {9}, and {10} in sequence to reach Misae’s Good Ending. Otherwise, you reach the Bad Ending after the third choice."
+    "node.misae_0020.comment.rule.0": "Three menus draw from five answers — {0}, {1}, {2}, {3} and {4}.",
+    "node.misae_0020.comment.rule.1": "On the first two menus (second is {5}), {1} or {2} won’t end the game immediately. Chosen answers are replaced by {6}, then {7}.",
+    "node.misae_0020.comment.rule.2": "GOOD ENDING requires {8} → {9} → {10}. Any other sequence gives BAD ENDING after the third choice."
   }
 }

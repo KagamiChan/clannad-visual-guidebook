@@ -80,8 +80,6 @@
     "node.apr23_1210.text": "April 24",
     "node.apr23_0240.comment.optionNote.0": "Kyou appears in the gym storage room event, making her scene B (special version) available.",
     "node.apr23_0240.comment.optionNote.1": "Kyou appears in the gym storage room event, making her scene A (standard) available. Ryou joins the fake girlfriend event.",
-    "node.apr23_0500.comment.select": "<blue>Conditions met for the forbidden relationship route</blue> This includes choosing {1} at the choice on the 15th ({0}) and {3} at the choice {2} (the above choices leave Kyou’s, Ryou’s, and Misae’s routes; Tomoya already knows all three when the game begins). On the 16th, choose {5} at the branch {4} (enter Nagisa’s route). On the 17th, choose {7} at {6} and {9} at the next choice {8}; there is another branch incompatible with this route: choose {11} at {10} and {13} at the next choice {12} (these choices leave Fuko’s route after entering it on the 17th). On the 18th, at {28}, choose {29}. This leaves Nagisa’s route, entered on the 16th, and starts Kotomi’s. On the 19th, at {30}, choose {31}, then choose {15} at the next choice {14} (this enters Yukine's route and then leaves it; you can also enter it on the 18th, but doing so closes off Kotomi's route). On the 20th, choose {17} at {16} (leaving Kotomi's route). On the 21st, choose {19} at {18}; on the 22nd, choose {21} at the branch {20}, or choose {23} at {22} on the 22nd, then choose {27} at the choice {24} (in both cases you are still on Tomoyo’s route on the 21st and leave it on the 22nd). Meet all the conditions above, then choose {26} at the later choice {25} to enter the Forbidden Relationship route.",
-    "node.apr23_0570.comment.select": "<blue>21st or 22nd: Sunohara meets Yukine</blue> That is, without <blue>Enter Nagisa's and Fuko's routes</blue> (see common route, April 22, note 1) and {0} (see common route, April 22, note 4), if at the choice on the 20th ({1}) you choose {2}, or missed that branch altogether, Sunohara meets Yukine on the afternoon of the 21st. There are no choices during their first meeting. The choice comes on the 22nd. If on the 20th you chose {3}, and at the choice on the 22nd ({4}) you choose {5}, or missed that branch, the meeting moves from the 21st to the 22nd, when the branching scene replaces the usual event (see common route, note 4 for the 22nd). If you chose {7} at the branch {6}, Sunohara never meets Yukine.\nAnswer Yes if you saw the scene where they meet.",
     "node.apr23_0630.comment.optionNote.0": "If you left Nagisa's route on the 21st by choosing “Hurry to the cafeteria” after arriving late, choosing “Try the spell” here can still make her a candidate for the fake girlfriend event.",
     "node.apr23_0900.comment.optionNote.0": "Required to continue Fuko Master",
     "node.apr23_1100.comment.optionNote.0": "Akio may join the basketball game. Mei and Misae may attend graduation. This is the preferred of the two ways to get Misae to attend.",
@@ -129,6 +127,21 @@
     "subgraph.group_apr23_0670.label": "Yukine's Spell",
     "subgraph.group_apr23_0970.label": "Fuko Master (3)",
     "subgraph.group_apr24_0310.label": "A",
-    "subgraph.group_apr23_0430.label": "B"
+    "subgraph.group_apr23_0430.label": "B",
+    "node.apr23_0570.comment.rule.0": "Meet Yukine in the reference room first ({0}). You must be on neither Nagisa’s nor Fuko’s route (see the Nagisa/Fuko check in {8}).",
+    "node.apr23_0570.comment.rule.1": "If you chose {2} at {1} on 4/20 or missed that menu, Sunohara meets Yukine this afternoon. The choice comes the next day.",
+    "node.apr23_0570.comment.rule.2": "If you chose {3} on 4/20, choose {5} at {4} or skip that menu. The first meeting replaces today’s usual scene.",
+    "node.apr23_0570.comment.rule.3": "If the meeting was delayed, {6} → {7} prevents it.",
+    "node.apr23_0570.comment.rule.4": "Take Yes if you saw them meet, otherwise No.",
+    "node.apr23_0500.comment.rule.0": "{0} → {1} · {2} → {3} (leave Kyou, Ryou and Misae’s routes)",
+    "node.apr23_0500.comment.rule.1": "{4} → {5} (enter Nagisa’s route)",
+    "node.apr23_0500.comment.rule.2": "{6} → {7} · {8} → {9}",
+    "node.apr23_0500.comment.rule.3": "Incompatible branch — {10} → {11} · {12} → {13} (leave Fuko’s route)",
+    "node.apr23_0500.comment.rule.4": "{28} → {29} (leave Nagisa for Kotomi). Entering Yukine’s route today blocks Kotomi.",
+    "node.apr23_0500.comment.rule.5": "{30} → {31} · {14} → {15} (enter and leave Yukine’s route)",
+    "node.apr23_0500.comment.rule.6": "{16} → {17} (leave Kotomi’s route)",
+    "node.apr23_0500.comment.rule.7": "{18} → {19}",
+    "node.apr23_0500.comment.rule.8": "Leave Tomoyo’s route via {20} → {21}, or {22} → {23} followed by {24} → {27}.",
+    "node.apr23_0500.comment.rule.9": "Once eligible, take {25} → {26} to enter the forbidden route."
   }
 }

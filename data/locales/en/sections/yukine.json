@@ -37,7 +37,6 @@
     "node.yukine_0160.comment.summary": "",
     "node.yukine_0160.comment.caution": "",
     "node.yukine_0160.comment.eventNote": "",
-    "node.yukine_0160.comment.select": "<blue>23rd: encountered Nagisa during the charm game</blue> This means triggering the following during Yukine’s spell on the 23rd: the {0} scene. The following <blue>23rd: Who turns up during the spell game…</blue> has the same meaning.\nHere, if you choose {2} in the {1} branch on the 16th (so Tomoya later met Furukawa's family), this also counts as Yes, even if he did not encounter Nagisa during the spell game on the 23rd.",
     "node.yukine_0170.text": "Yes",
     "node.yukine_0180.text": "No",
     "node.yukine_0190.text": "Nagisa's storage room scene",
@@ -64,6 +63,8 @@
     "node.yukine_0440.text": "Sunohara’s storeroom scene B",
     "node.yukine_0470.text": "Kyou's storage room scene A (standard)",
     "node.yukine_0480.text": "Kyou’s storeroom scene B (special version)",
-    "subgraph.group_yukine_0060.label": "Gym Storeroom Event"
+    "subgraph.group_yukine_0060.label": "Gym Storeroom Event",
+    "node.yukine_0160.comment.rule.0": "Meeting Nagisa during the spell means seeing {0}. The next question about whom you met refers to the same scene.",
+    "node.yukine_0160.comment.rule.1": "With {1} → {2}, Tomoya later meets the Furukawas. Count Yes even if the spell did not bring Nagisa."
   }
 }

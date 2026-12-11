@@ -90,7 +90,7 @@ function buildChapter(
       }
       return { parts }
     })
-    const groups: ChapterGroup[] = [{ label, note: menu.note ?? undefined, ordered: true, items: choices }]
+    const groups: ChapterGroup[] = [{ label, note: [menu.prompt, menu.note].filter(Boolean).join(' ') || undefined, ordered: true, items: choices }]
     if (menu.variants?.length) {
       groups.push({
         label: m.ui_variants_title({}, locale),
@@ -201,6 +201,11 @@ function buildChapter(
         table.nodes[node.id]?.scriptNote,
         c?.summary,
       ].filter((text): text is string => !!text).map(plain)
+      for (const rule of c?.rules ?? []) {
+        const parts = commentParts(rule.segments)
+        if (rule.date) parts.unshift({ text: rule.date + ' · ' })
+        notes.push(parts)
+      }
       if (c?.selectSegments.length) notes.push(commentParts(c.selectSegments))
       if (c?.caution) notes.push(c.cautionSegments ? commentParts(c.cautionSegments) : plain(c.caution))
       return { id: node.id, title: node.text, kind: kindLabel(lang, node.kind), notes, groups: groupsFor(node) }

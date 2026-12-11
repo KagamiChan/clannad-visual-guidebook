@@ -23,11 +23,42 @@ test('planner catalog is deterministic and distinguishes ending, award, and spen
   assert.equal(data.nodes.length, 1861)
   assert.deepEqual(Object.keys(data.clears).map(Number), PLANNER_CLEAR_FLAGS)
   assert.equal(data.targets.filter(target => target.kind === 'orb').length, 14)
-  assert.equal(data.targets.filter(target => ['good', 'true', 'bad', 'ending'].includes(target.kind)).length, 58)
+  assert.equal(data.targets.filter(target => ['good', 'true', 'bad', 'ending'].includes(target.kind)).length, 48)
   assert.equal(data.targets.find(target => target.id === 'nagisa_1330')?.kind, 'event')
-  assert.ok(!data.targets.some(target => ['apr20_0780', 'nagisa_0600'].includes(target.id)))
+  assert.ok(data.targets.some(target => target.id === 'apr23_0560' && target.kind === 'ending'))
+  const merged = {
+    apr20: '0780',
+    fuuko: '1180 1340 1350',
+    nagisa: '0520 0600 0670 0780 0860 0930 1510 1580 1590',
+    sunohara: '0130 0170 0270 0370 0470',
+    yukine: '0100 0190 0200 0360 0440 0470 0480',
+  }
+  for (const [prefix, suffixes] of Object.entries(merged)) {
+    for (const suffix of suffixes.split(' ')) {
+      const id = prefix + '_' + suffix
+      assert.ok(!data.targets.some(target => target.id === id), id)
+      assert.ok(data.nodes.find(node => node.id === id)?.edges.length, id)
+    }
+  }
   assert.ok(data.nodes.every(node => node.edges.every(edge => !edge.unresolved)))
-  assert.deepEqual(data.nodes.find(node => node.id === 'apr20_0410')?.edges, [], 'game over ends the run')
+})
+
+test('April 20 game overs cannot bypass the choices leading to forced escape', () => {
+  const exit = 'apr20_0800'
+  const game = withTarget(exit)
+  for (const suffix of '0410 0450 0490 0530 0570 0610 0690 0700 0710 0750 0790'.split(' ')) {
+    const start = 'apr20_' + suffix
+    assert.ok(!data.targets.some(target => target.id === start), start)
+    assert.equal(game.plan(exit, [], { start }).status, 'unavailable', start)
+  }
+  const plan = game.plan(exit, [], { start: 'apr20_0370' })
+  assert.equal(plan.status, 'reachable')
+  assert.deepEqual(plan.path.slice(-3), ['apr20_0770', 'apr20_0780', exit])
+  assert.deepEqual(plan.choices.map(step => step.choice), [
+    'apr20_0390', 'apr20_0430', 'apr20_0460', 'apr20_0500', 'apr20_0540',
+    'apr20_0590', 'apr20_0620', 'apr20_0730', 'apr20_0770',
+  ])
+  assert.ok(plan.choices.every(step => step.kind === 'critical'))
 })
 
 test('plans a personal route and retains its common-day entry, traps and flavor choices', () => {

@@ -72,12 +72,13 @@
     "node.apr15_0020.comment.optionNote.0": "Ryou becomes a candidate for three-on-three basketball",
     "node.apr15_0050.comment.select": "Choose {0} to enter Kotomi Ichinose’s story on the 15th. If you choose {1}, you have one last chance to meet Kotomi on the 16th. Skipping class on the 15th removes the opportunity on the 16th, so you can take only one of the two chances. If at the earlier branch {2} Choose {3}, you automatically leave Kotomi’s route on the 17th.",
     "node.apr15_0080.comment.optionNote.0": "Kotomi's affection rises by 1",
-    "node.apr15_0110.comment.select": "Choose {0} and, at the next choice, pick {1} to enter both Nagisa Furukawa's and Fuko Ibuki's routes. This choice is also required for Kotomi's route and for Tomoyo's GOOD ENDING.",
     "node.apr15_0110.comment.optionNote.0": "Nagisa may appear in the 64-hit combo, Yukine’s charm, the gym storage room event and the fake girlfriend event. Akio may appear in the gym storage room event.",
     "node.apr15_0170.comment.select": "Choose {0} and at the next branch choose {1} to enter Tomoyo Sakagami’s route. If at the earlier branch {2} Choose {3}, Tomoyo’s Good Ending becomes unavailable.",
     "node.apr15_0170.comment.optionNote.0": "Tomoyo may take part in Yukine’s charm, the gym storage room event, three-on-three basketball, the fake girlfriend event and graduation. Required for amateur baseball.",
     "node.apr15_0260.comment.optionNote.0": "The April 15 meeting affects the 64HIT combo (Tomoyo performs that segment, not Nagisa) and Nagisa’s fake-girlfriend candidacy. It is also a prerequisite for entering Nagisa’s route, so 3-on-3 basketball, Fuko Master and the AFTER STORY graduation are route-gated links; this does not mean Nagisa plays in the basketball match or chooses who attends graduation. Nagisa takes part in Yukine’s spell; she is conditionally eligible for the gym storeroom and fake-girlfriend events; Akio takes part in the gym storeroom event.",
     "node.apr15_0290.comment.select": "Choose {0} to enter Misae Sagara's route.",
-    "node.apr15_0290.comment.optionNote.0": "Misae can take part in Yukine's Spell, three-on-three basketball and graduation."
+    "node.apr15_0290.comment.optionNote.0": "Misae can take part in Yukine's Spell, three-on-three basketball and graduation.",
+    "node.apr15_0110.comment.rule.0": "{0} → {1}",
+    "node.apr15_0110.comment.rule.1": "This opens Nagisa and Fuko’s routes. It is also required for Kotomi’s route and Tomoyo’s GOOD ENDING."
   }
 }

@@ -21,6 +21,11 @@ export type CommentSelectSegment =
       text: string
       ref: { kind: 'node'; sectionId: string; nodeId: string } | { kind: 'route'; routeId: string }
     }
+export type CommentRule = {
+  kind: 'require' | 'exclude' | 'case' | 'checklist' | 'outcome'
+  date?: string
+  textId: string
+}
 export type GraphNode = {
   visibility?: 'visible' | 'hidden'
   id: string
@@ -43,6 +48,7 @@ export type GraphNode = {
     caution: string
     cautionSegments?: CommentSelectSegment[]
     selectSegments: CommentSelectSegment[]
+    rules?: (Omit<CommentRule, 'textId'> & { segments: CommentSelectSegment[] })[]
     events: boolean[]
     eventNote: string
     sharedFrom?: string
@@ -82,6 +88,7 @@ export type NeutralComment = {
   cautionId: string
   eventNoteId: string
   selectId?: string
+  rules?: CommentRule[]
   selectRefs?: CommentSelectRef[]
   events: boolean[]
   optionGroups: {

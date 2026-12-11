@@ -40,69 +40,6 @@
         "summaryId": "node.apr20_0020.comment.summary",
         "cautionId": "node.apr20_0020.comment.caution",
         "eventNoteId": "node.apr20_0020.comment.eventNote",
-        "selectId": "node.apr20_0020.comment.select",
-        "selectRefs": [
-          {
-            "kind": "route",
-            "routeId": "nagisa",
-            "effect": "enter",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0410",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0420",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0520",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0540",
-            "color": "red"
-          },
-          {
-            "kind": "route",
-            "routeId": "fuuko",
-            "effect": "enter",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0410",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0420",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0330",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0350",
-            "color": "red"
-          }
-        ],
         "events": [
           false,
           false,
@@ -113,7 +50,8 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "sharedFrom": "apr19_0080"
       },
       "scriptPoints": [
         {
@@ -212,57 +150,6 @@
         "summaryId": "node.apr20_0080.comment.summary",
         "cautionId": "node.apr20_0080.comment.caution",
         "eventNoteId": "node.apr20_0080.comment.eventNote",
-        "selectId": "node.apr20_0080.comment.select",
-        "selectRefs": [
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0520",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0530",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0410",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0430",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0300",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0470",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0290",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0460",
-            "color": "blue"
-          }
-        ],
         "events": [
           false,
           false,
@@ -273,7 +160,8 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "sharedFrom": "apr19_0370"
       },
       "conditionRef": {
         "sectionId": "public/apr-18",
@@ -826,7 +714,6 @@
         "summaryId": "node.apr20_0270.comment.summary",
         "cautionId": "node.apr20_0270.comment.caution",
         "eventNoteId": "node.apr20_0270.comment.eventNote",
-        "selectId": "node.apr20_0270.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -845,7 +732,27 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "require",
+            "textId": "node.apr20_0270.comment.rule.0",
+            "date": "4/20"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr20_0270.comment.rule.1",
+            "date": "4/21"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr20_0270.comment.rule.2"
+          },
+          {
+            "kind": "exclude",
+            "textId": "node.apr20_0270.comment.rule.3"
+          }
+        ]
       }
     },
     {
@@ -1173,9 +1080,18 @@
     },
     {
       "id": "apr20_0410",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0410.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1227,9 +1143,18 @@
     },
     {
       "id": "apr20_0450",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0450.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1281,9 +1206,18 @@
     },
     {
       "id": "apr20_0490",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0490.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1335,9 +1269,18 @@
     },
     {
       "id": "apr20_0530",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0530.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1389,9 +1332,18 @@
     },
     {
       "id": "apr20_0570",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0570.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1443,9 +1395,18 @@
     },
     {
       "id": "apr20_0610",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0610.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1545,9 +1506,18 @@
     },
     {
       "id": "apr20_0690",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0690.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1563,9 +1533,18 @@
     },
     {
       "id": "apr20_0700",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0700.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1581,9 +1560,18 @@
     },
     {
       "id": "apr20_0710",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0710.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1635,9 +1623,18 @@
     },
     {
       "id": "apr20_0750",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0750.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0
@@ -1677,7 +1674,7 @@
     },
     {
       "id": "apr20_0780",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0780.text",
       "jumps": [],
       "clicks": {
@@ -1695,9 +1692,18 @@
     },
     {
       "id": "apr20_0790",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.apr20_0790.text",
-      "jumps": [],
+      "jumps": [
+        {
+          "kind": "menuReturn",
+          "target": {
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0370"
+          },
+          "internal": true
+        }
+      ],
       "clicks": {
         "box": 1,
         "line": 0

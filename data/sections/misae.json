@@ -40,7 +40,6 @@
         "summaryId": "node.misae_0020.comment.summary",
         "cautionId": "node.misae_0020.comment.caution",
         "eventNoteId": "node.misae_0020.comment.eventNote",
-        "selectId": "node.misae_0020.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -119,7 +118,21 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.misae_0020.comment.rule.0"
+          },
+          {
+            "kind": "case",
+            "textId": "node.misae_0020.comment.rule.1"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.misae_0020.comment.rule.2"
+          }
+        ]
       }
     },
     {

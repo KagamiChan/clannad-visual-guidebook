@@ -1,6 +1,7 @@
 type PhysicalMenu = {
   scene: string
   menuLine: number
+  promptId?: string
   visibility?: 'hidden'
   variants?: {
     id: string

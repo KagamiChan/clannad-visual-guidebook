@@ -695,7 +695,31 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "nagisa",
+            "nodeId": "nagisa_1600",
+            "color": "blue"
+          }
+        ],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.nagisa_0290.comment.rule.0",
+            "date": "4/28"
+          },
+          {
+            "kind": "case",
+            "textId": "node.nagisa_0290.comment.rule.1",
+            "date": "4/30"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.nagisa_0290.comment.rule.2"
+          }
+        ]
       },
       "scriptPoints": [
         {
@@ -2341,7 +2365,6 @@
         "summaryId": "node.nagisa_1660.comment.summary",
         "cautionId": "node.nagisa_1660.comment.caution",
         "eventNoteId": "node.nagisa_1660.comment.eventNote",
-        "selectId": "node.nagisa_1660.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -2414,7 +2437,23 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.nagisa_1660.comment.rule.0",
+            "date": "4/26–28"
+          },
+          {
+            "kind": "case",
+            "textId": "node.nagisa_1660.comment.rule.1"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.nagisa_1660.comment.rule.2",
+            "date": "4/29"
+          }
+        ]
       },
       "scriptPoints": [
         {
@@ -3584,7 +3623,7 @@
     },
     {
       "id": "nagisa_0520",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_0520.text",
       "boardId": "group_nagisa_0390",
       "jumps": [],
@@ -3776,7 +3815,7 @@
     },
     {
       "id": "nagisa_0600",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_0600.text",
       "boardId": "group_nagisa_0540",
       "jumps": [],
@@ -3905,7 +3944,7 @@
     },
     {
       "id": "nagisa_0670",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_0670.text",
       "boardId": "group_nagisa_0540",
       "jumps": [],
@@ -4137,7 +4176,7 @@
     },
     {
       "id": "nagisa_0780",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_0780.text",
       "boardId": "group_nagisa_0690",
       "jumps": [],
@@ -4338,7 +4377,7 @@
     },
     {
       "id": "nagisa_0860",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_0860.text",
       "boardId": "group_nagisa_0800",
       "jumps": [],
@@ -4467,7 +4506,7 @@
     },
     {
       "id": "nagisa_0930",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_0930.text",
       "boardId": "group_nagisa_0800",
       "jumps": [],
@@ -4764,7 +4803,7 @@
     },
     {
       "id": "nagisa_1510",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_1510.text",
       "jumps": [],
       "clicks": {
@@ -4967,7 +5006,7 @@
     },
     {
       "id": "nagisa_1580",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_1580.text",
       "jumps": [],
       "clicks": {
@@ -4990,7 +5029,7 @@
     },
     {
       "id": "nagisa_1590",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.nagisa_1590.text",
       "jumps": [],
       "clicks": {

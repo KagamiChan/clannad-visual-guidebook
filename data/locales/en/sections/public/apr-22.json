@@ -111,10 +111,8 @@
     "node.apr22_0120.comment.optionNote.0": "Tomoyo takes part in Yukine's Spell and the gym storage room event. Required for sandlot baseball unless this choice never appears.",
     "node.apr22_0180.comment.optionNote.0": "Tomoyo may attend graduation",
     "node.apr22_0310.comment.optionNote.0": "Kyou and Ryou attend graduation",
-    "node.apr22_0440.comment.select": "<blue>18th or 19th: Met Yukine in the reference room</blue> requires that on the 18th you choose {1} at {0} and {3} at the next choice {2}; or, on the 18th, choose {5} at {4} or miss this branch, then at the branch on the 19th {9} choose {10}, and at the next branch choose {7} at {6}. Either way, you qualify as having met Yukine, but only one of these scenes can occur. (See also common route, 21st, note 2 for details on {8}.)",
     "node.apr22_0500.comment.select": "If, on the 20th, you chose {1} at {0}, or if this choice never appeared, and at the choice on the 21st you choose {3} at {2}, or if that choice never appeared, yesterday's Yukine scene had no choices. Otherwise, Yukine did not appear yesterday, and yesterday's scene replaces today's branching scene.",
     "node.apr22_0530.comment.select": "Only if you know Tomoyo—that is, if you choose {1} at the choice on the 16th ({0})—will the choice {2} appear. Otherwise, you’ll see {3} and {4}; there are two options.",
-    "node.apr22_0820.comment.select": "Here, {0}. Specifically, choose {2} at the branch on the 21st ({1}), and choose {4} at this morning's choice ({3}), or if this choice never appeared, that also qualifies. Count it as No if you missed the required choice or never reached the earlier branch. Count it as Yes if you picked correctly at the earlier branch but never reached the later one. <blue>Enter Nagisa’s and Fuko’s routes</blue>: specifically, choose {6} at the branch on the 21st ({5}). Count this as No if you chose a different option or never saw the branch.\nOnce you enter Nagisa’s or Fuko’s route, Kappei’s GOOD ENDING is out of reach regardless of your choices.",
     "node.apr22_0400.text": "Acting out a scene (1)",
     "node.apr22_0410.text": "Say hello",
     "node.apr22_0420.text": "React to finding me",
@@ -132,6 +130,12 @@
     "node.apr22_0780.text": "Put her around somewhere",
     "node.apr22_0780.aside.0": "Level up “Put her around somewhere”",
     "subgraph.group_apr22_0400.label": "Sunohara’s joke (1)",
-    "subgraph.group_apr22_0730.label": "Fuko Master (2)"
+    "subgraph.group_apr22_0730.label": "Fuko Master (2)",
+    "node.apr22_0440.comment.rule.0": "{0} → {1} → {2} → {3}",
+    "node.apr22_0440.comment.rule.1": "Choose {5} at {4} on 4/18 or miss that menu, then {9} → {10} → {6} → {7}.",
+    "node.apr22_0440.comment.rule.2": "Either meeting counts. Only one can occur. For {8}, see {11}.",
+    "node.apr22_0820.comment.rule.0": "{0} requires 4/21 {1} → {2}. If {3} appears on 4/22, choose {4}.",
+    "node.apr22_0820.comment.rule.1": "Yes if only the second menu was skipped. No for a wrong answer or a missed first menu.",
+    "node.apr22_0820.comment.rule.2": "Nagisa or Fuko requires {5} → {6}. Otherwise take No. Either route blocks Kappei’s GOOD ENDING."
   }
 }

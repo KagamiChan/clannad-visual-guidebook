@@ -48,7 +48,7 @@
     "node.apr18_0290.text": "Look for Sunohara",
     "node.apr18_0290.comment.summary": "Sunohara has disappeared. Tomoya ducks out of class to dodge the teacher’s questions, then immediately gives up the idea of looking for him.",
     "node.apr18_0290.comment.caution": "",
-    "node.apr18_0290.comment.eventNote": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. To enter Fuko Master, you must choose ",
+    "node.apr18_0290.comment.eventNote": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. This choice is required for Fuko Master.",
     "node.apr18_0300.text": "The library",
     "node.apr18_0310.text": "An empty classroom",
     "node.apr18_0320.text": "Return to the classroom",
@@ -137,8 +137,7 @@
     "node.apr18_0080.comment.select": "Choose {0} to trigger Tomoyo's combo.",
     "node.apr18_0150.comment.select": "Choose {0} or {1}; at the choice on the 16th ({2}), choose {3}. If you did not enter Misae's route on the 20th, a hidden scene may also occur that day.",
     "node.apr18_0260.comment.select": "Here, {0}. Specifically, choose {2} at the branch on the 15th ({1}), {4} at the branch {3}, and {6} at the branch on the 17th ({5}). Count this as No if you missed a required choice or never encountered any of the branches. {7}: this includes having already entered Fuko’s route and choosing {9} at {8}, or, if you haven’t entered Fuko’s route, choosing {11} at {10}. Either encounter counts as having spoken to Fuko.",
-    "node.apr18_0290.comment.select": "Which options appear here, and how many, depends on your earlier choices. If you are on Kotomi's route, you see {0} and {1} as the two options. If you spoke to Fuko on the 17th, you’ll see {2} and {3} as the two options. If both conditions above are met, you’ll see the three options {4}, {5}, and {6}. If none of the above applies, this menu does not appear. Check the preceding condition.\nChoose {7} to stay on Kotomi's route, leave Fuko's route, and miss meeting Fuko. Any other choice takes you off Kotomi's route. Choose {8} and at the later branch choose {9} to meet Fuko. Choosing {10} takes you off both Kotomi's and Fuko's routes.",
-    "node.apr18_0290.comment.optionNote.0": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. To enter Fuko Master, you must choose ",
+    "node.apr18_0290.comment.optionNote.0": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. This choice is required for Fuko Master.",
     "node.apr18_0330.comment.select": "Choose {2} to meet Fuko. If you are already on her route (you chose {1} at {0} on the 17th), continue. Choosing {3} takes you off the route.",
     "node.apr18_0330.comment.optionNote.0": "Starts Fuko Master. Fuko becomes a candidate for three-on-three basketball and sandlot baseball, and takes part in 64 HIT, Yukine's Spell, the gym storage room event and the fake girlfriend event.",
     "node.apr18_0670.comment.optionNote.0": "Tomoyo can take part in Yukine's Spell and the gym storage room event.",
@@ -148,6 +147,11 @@
     "node.apr18_0420.comment.select": "Here, you must choose {0} or wait until it’s the only option left to proceed. Choosing {1} or {2} returns you to this branch after a short scene. The option you just picked disappears, leaving two. If you still don’t choose {3}, you return here once more. Only one option remains, so the game takes it automatically without showing the menu.",
     "node.apr18_0550.comment.select": "If you are on neither Nagisa’s nor Fuko’s route, choosing {0} opens another scene on the 19th that can take you into Yukine’s route. If you have already entered Nagisa’s and Fuko’s story, this is your only chance to enter Yukine’s route. Choose {1} and at the following branch choose {2}, and the scene on the 19th becomes optional, with no choices or effect on story progression.",
     "node.apr18_0550.comment.optionNote.0": "Yukine joins the 64-hit combo",
-    "node.apr18_0610.comment.optionNote.0": "This choice changes the Fuko Master event."
+    "node.apr18_0610.comment.optionNote.0": "This choice changes the Fuko Master event.",
+    "node.apr18_0290.comment.rule.0": "Kotomi’s route only — {0} or {1}.",
+    "node.apr18_0290.comment.rule.1": "Only spoke to Fuko on the 17th — {2} or {3}.",
+    "node.apr18_0290.comment.rule.2": "Both conditions give {4}, {5} and {6}. Neither means no menu.",
+    "node.apr18_0290.comment.rule.3": "Only {7} keeps Kotomi’s route open. It closes Fuko’s route and prevents meeting her.",
+    "node.apr18_0290.comment.rule.4": "{8} → {9} lets you meet Fuko. {10} leaves both routes."
   }
 }

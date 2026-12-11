@@ -1254,7 +1254,6 @@
         "summaryId": "node.kotomi_0650.comment.summary",
         "cautionId": "node.kotomi_0650.comment.caution",
         "eventNoteId": "node.kotomi_0650.comment.eventNote",
-        "selectId": "node.kotomi_0650.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -1351,7 +1350,43 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "checklist",
+            "textId": "node.kotomi_0650.comment.rule.0",
+            "date": "4/15–16"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.kotomi_0650.comment.rule.1",
+            "date": "4/19"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.kotomi_0650.comment.rule.2",
+            "date": "4/20"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.kotomi_0650.comment.rule.3",
+            "date": "4/21"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.kotomi_0650.comment.rule.4",
+            "date": "4/29"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.kotomi_0650.comment.rule.5",
+            "date": "5/5"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.kotomi_0650.comment.rule.6"
+          }
+        ]
       },
       "scriptPoints": [
         {

@@ -1,6 +1,7 @@
 import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
 import { computeLayout } from '../web/src/layout.ts'
+import { localizeMenus, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
 import { visitedCount } from '../web/src/progress.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import type { Section } from '../web/src/types.ts'
@@ -246,6 +247,32 @@ const searchers = {
 function searchableCopy(doc: SearchDoc): string {
   return [doc.text, ...(doc.fields ?? []).map(field => field.text)].join('\n')
 }
+
+test('all bound menus show choices and shared conditions are searchable in each locale', () => {
+  const table: MenuTable = JSON.parse(fs.readFileSync(new URL('../data/menus.json', import.meta.url), 'utf8'))
+  for (const lang of searchLocales) {
+    const index = readLocale<Record<string, NodeIndexEntry>>(lang, 'node-index.json')
+    const values = readLocale<{ values: Record<string, string> }>(lang, 'menus.json').values
+    const { menus } = localizeMenus(table, values, new Map(Object.entries(index)))
+    const visible = menus.filter(menuHasVisibleDetails)
+    const live = visible.filter(menu => menu.role === 'live-choice')
+    assert.equal(new Set(live.map(menu => menu.parentId)).size, 296)
+    assert.equal(visible.length - live.length, 95)
+    const docs = new Map(searchIndexes[lang].docs.map(doc => [doc.nodeId, doc]))
+    for (const menu of live) {
+      const key = table.menus[menu.scriptMenuId].promptId
+      if (!key) continue
+      assert.ok(menu.prompt && menu.prompt === values[key])
+      assert.doesNotMatch(menu.prompt, /[\r\n�]/)
+    }
+    for (const id of ['apr23_0570', 'apr24_0490']) {
+      const copy = searchableCopy(docs.get(id)!)
+      assert.ok(copy.includes(index.apr22_0440.text))
+      assert.doesNotMatch(copy, /\{\d+\}|<\/?(?:blue|red)>/)
+      if (lang === 'ja') assert.match(copy, /どちらのルートにも入っていない/)
+    }
+  }
+})
 
 test('search indexes comment templates expanded through node and route refs', () => {
   const safeFile = (file: string): string => file.replaceAll('\\', '/')

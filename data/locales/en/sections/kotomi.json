@@ -107,8 +107,14 @@
     "node.kotomi_0250.comment.optionNote.0": "Kotomi's affection rises by 1",
     "node.kotomi_0370.comment.optionNote.0": "Kotomi's affection rises by 1",
     "node.kotomi_0620.comment.optionNote.0": "Kotomi's affection rises by 1",
-    "node.kotomi_0650.comment.select": "Kotomi’s route has seven opportunities to raise her affection. On the 15th or 16th, choose {1} at {0} (only one of the two can occur). On the 19th, choose {3} at {2}, then {5} at the branch {4}; on the 20th, choose {7} at the branch {6}. On the 21st, choose {9} at {8}; on the 29th, choose {11} at {10}; today, choose {13} at {12}.\nThis check uses the affection value after the confession's +1; the confession itself counts among the seven opportunities, so there is no “confession does not count” exception.",
     "node.kotomi_0490.text": "April 30: Kotomi's crisis",
-    "node.kotomi_0520.text": "May 3: The gentleman’s question"
+    "node.kotomi_0520.text": "May 3: The gentleman’s question",
+    "node.kotomi_0650.comment.rule.0": "{0} → {1} (once across both days)",
+    "node.kotomi_0650.comment.rule.1": "{2} → {3} · {4} → {5}",
+    "node.kotomi_0650.comment.rule.2": "{6} → {7}",
+    "node.kotomi_0650.comment.rule.3": "{8} → {9}",
+    "node.kotomi_0650.comment.rule.4": "{10} → {11}",
+    "node.kotomi_0650.comment.rule.5": "{12} → {13}",
+    "node.kotomi_0650.comment.rule.6": "Seven chances in all, including the confession. Add its point before checking affection."
   }
 }

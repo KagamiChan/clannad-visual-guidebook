@@ -42,6 +42,11 @@ export function GameMenu({
     const choices = [...menu.choices].sort((a, b) => a.index - b.index)
     return (
       <div className={cn('menu-block', kindOfMenu)} key={menu.scriptMenuId}>
+        {menu.prompt && (
+          <p className="menu-prompt my-2 border-l-2 border-[var(--accent-sky-border)] pl-3 text-sm leading-relaxed text-[var(--ink-primary)]">
+            {menu.prompt}
+          </p>
+        )}
         {menu.note && (
           <p className="menu-note my-1.5 text-[0.86rem] whitespace-pre-line text-[var(--ink-secondary)]">
             {menu.note}
@@ -114,7 +119,7 @@ export function GameMenu({
                     {choice.outcome.text}
                   </small>
                 )}
-                {currentMenu && (
+                {(choice.nodeId || currentMenu) && (
                   <span className="menu-actions mt-1.5 flex flex-wrap items-center gap-1.5">
                     {choice.nodeId && (
                       <button
@@ -124,17 +129,17 @@ export function GameMenu({
                         {m.ui_choice_target({}, { locale: lang })}
                       </button>
                     )}
-                    {kind === 'retry' && (
+                    {currentMenu && kind === 'retry' && (
                       <button className={actionBtnClass} onClick={onRetry}>
                         {m.ui_retry_menu({}, { locale: lang })}
                       </button>
                     )}
-                    {kind === 'conditional-retry' && (
+                    {currentMenu && kind === 'conditional-retry' && (
                       <button className={actionBtnClass} onClick={onRetry}>
                         {m.ui_conditional_retry({}, { locale: lang })}
                       </button>
                     )}
-                    {kind === 'exit' && (
+                    {currentMenu && kind === 'exit' && (
                       <button className={actionBtnClass} onClick={onClose}>
                         {m.ui_continue_chapter({}, { locale: lang })}
                       </button>
@@ -198,16 +203,15 @@ export function GameMenu({
   return (
     <>
       {current.length > 0 && (
-        <details
+        <section
           className="game-menu current mt-4 rounded-xl border border-[var(--border-soft)] bg-[#f7fafd] px-3 py-2.5"
           aria-label={m.ui_game_menu_title({}, { locale: lang })}
-          open
         >
-          <summary className="cursor-pointer text-[0.84rem] font-semibold tracking-[0.02em] text-[var(--accent-sky-deep)]">
+          <h3 className="text-[0.84rem] font-semibold tracking-[0.02em] text-[var(--accent-sky-deep)]">
             {m.ui_game_menu_title({}, { locale: lang })}
-          </summary>
+          </h3>
           <div className="mt-2">{current.map((menu) => renderMenu(menu, 'current'))}</div>
-        </details>
+        </section>
       )}
       {historical.length > 0 && (
         <details className="game-menu historical mt-3.5 rounded-xl border border-[#e7d4a2] bg-[#fffcf2] px-3 py-2.5">

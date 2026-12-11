@@ -214,6 +214,8 @@ for (const [sectionId, section] of sections) {
     nodeIndex.set(node.id, { sectionId, node })
     check(typeof node.textId === 'string' && node.textId === `node.${node.id}.text`, `textId ${node.id}`)
     check(node.kind !== 'block', `block node still present: ${node.id}`)
+    if (node.kind === 'quit')
+      check(!section.edges.some(edge => edge.from === node.id), `ending has outgoing edges: ${node.id}`)
     const rawNode = node as NeutralNode & { text?: unknown; asideNotes?: unknown; label?: unknown }
     check(rawNode.text === undefined, `raw text leaked in node ${node.id}`)
     check(rawNode.asideNotes === undefined, `raw asideNotes leaked in node ${node.id}`)
@@ -245,6 +247,14 @@ for (const [sectionId, section] of sections) {
       )
       if (node.comment.selectId !== undefined)
         check(typeof node.comment.selectId === 'string', `comment selectId ${node.id}`)
+      if (node.comment.rules !== undefined) {
+        check(Array.isArray(node.comment.rules) && node.comment.rules.length > 0, `empty rules ${node.id}`)
+        for (const rule of node.comment.rules) {
+          check(['require', 'exclude', 'case', 'checklist', 'outcome'].includes(rule.kind), `invalid rule kind ${node.id}`)
+          check(typeof rule.textId === 'string' && !!rule.textId, `missing rule textId ${node.id}`)
+          if (rule.date !== undefined) check(/^\d{1,2}\/\d{1,2}(?:–\d{1,2})?$/.test(rule.date), `invalid rule date ${node.id}`)
+        }
+      }
       check(Array.isArray(node.comment.selectRefs ?? []), `comment selectRefs ${node.id}`)
       for (const ref of node.comment.selectRefs ?? []) {
         check(ref.kind === 'node' || ref.kind === 'route', `comment selectRef kind ${node.id}`)
@@ -823,6 +833,12 @@ if (localePresent) {
       for (const id of node.asideNoteIds) referenced.add(id)
       for (const badge of node.routeBadges) referenced.add(`badge.${badge.key}.label`)
       if (node.comment) {
+        if (node.comment.sharedFrom !== undefined) {
+          const source = nodeIndex.get(node.comment.sharedFrom)
+          check(source && source.sectionId !== section.sectionId && source.node.comment?.rules?.length &&
+            !source.node.comment.sharedFrom && !node.comment.rules, `invalid shared rules for ${node.id}`)
+        }
+        for (const rule of node.comment.rules ?? []) referenced.add(rule.textId)
         if (node.comment.titleId) referenced.add(node.comment.titleId)
         referenced.add(node.comment.summaryId)
         referenced.add(node.comment.cautionId)
@@ -1010,12 +1026,15 @@ if (localePresent) {
     for (const lang of LANGS) {
       const used = new Set<number>()
       const caution = values[lang][comment.cautionId]
-      const templateIds = [comment.selectId, /\{\d+\}/.test(caution ?? '') ? comment.cautionId : undefined]
+      const templateIds = [comment.selectId, ...comment.rules?.map(rule => rule.textId) ?? []]
+      if (/\{\d+\}/.test(caution ?? '')) templateIds.push(comment.cautionId)
       for (const templateId of templateIds) {
         if (!templateId) continue
         const template = values[lang][templateId]
         check(typeof template === 'string', `locale ${lang} missing comment template ${templateId}`)
         if (typeof template !== 'string') continue
+        if (comment.rules?.some(rule => rule.textId === templateId))
+          check(!!template.trim(), `empty rule ${lang} ${templateId}`)
         for (const match of template.matchAll(/\{(\d+)\}/g)) {
           const index = Number(match[1])
           used.add(index)
@@ -1172,6 +1191,10 @@ if (localePresent) {
   }
   const graphChoices: Array<{ choice: MenuChoice; label: string }> = []
   for (const menu of menus) {
+    if (menu.promptId !== undefined) {
+      check(menu.promptId === `menu.${menu.scriptMenuId}.prompt`, `invalid prompt id for ${menu.scriptMenuId}`)
+      menuKeys.add(menu.promptId)
+    }
     if (menu.noteId) menuKeys.add(menu.noteId)
     if (menu.variantNoteId) menuKeys.add(menu.variantNoteId)
     for (const variant of menu.variants || []) {
@@ -1234,6 +1257,8 @@ if (localePresent) {
           menuTextKeys[lang].has(key),
           `menu locale ${lang} keeps a stale choice text ${key}`,
         )
+      if (key.endsWith('.prompt'))
+        check(menuKeys.has(key) && !!value.trim() && !/[\r\n�]/.test(value), `invalid menu prompt ${lang} ${key}`)
       if (key.endsWith('.text') || key.endsWith('.outcome'))
         check(value.length > 0, `menu locale ${lang} empty ${key}`)
     }

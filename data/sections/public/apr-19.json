@@ -169,7 +169,6 @@
         "summaryId": "node.apr19_0080.comment.summary",
         "cautionId": "node.apr19_0080.comment.caution",
         "eventNoteId": "node.apr19_0080.comment.eventNote",
-        "selectId": "node.apr19_0080.comment.select",
         "selectRefs": [
           {
             "kind": "route",
@@ -242,7 +241,21 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.apr19_0080.comment.rule.0"
+          },
+          {
+            "kind": "require",
+            "textId": "node.apr19_0080.comment.rule.1"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr19_0080.comment.rule.2"
+          }
+        ]
       },
       "scriptPoints": [
         {
@@ -417,7 +430,6 @@
         "summaryId": "node.apr19_0370.comment.summary",
         "cautionId": "node.apr19_0370.comment.caution",
         "eventNoteId": "node.apr19_0370.comment.eventNote",
-        "selectId": "node.apr19_0370.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -478,7 +490,22 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.apr19_0370.comment.rule.0",
+            "date": "4/18"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr19_0370.comment.rule.1"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.apr19_0370.comment.rule.2"
+          }
+        ]
       },
       "conditionRef": {
         "sectionId": "public/apr-18",

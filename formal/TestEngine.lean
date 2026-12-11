@@ -227,10 +227,18 @@ private def guideReloadTest : IO Unit := IO.FS.withTempDir fun dir => do
 private def guideTests (sections : Array Guide.Section) (table : Guide.Menus) : Test (Nat × Nat) := do
   expect (sections.size == 24 && table.hidden.size == 16 && table.bindings.size == 399 && program.scenes.size == 212) "input inventory"
   let mut refs := 0
+  let mut sharedRefs := 0
+  let nodes := sections.flatMap (·.nodes)
   for chapter in sections do
     for n in chapter.nodes do
       let links := ((n.comment.bind (·.selectRefs)).getD #[])
       refs := refs + links.size
+      if let some id := n.comment.bind (·.sharedFrom) then
+        let some source := nodes.find? (·.id == id) | throw s!"missing shared comment {id}"
+        let some comment := source.comment | throw s!"missing shared comment body {id}"
+        let inherited := comment.selectRefs.getD #[]
+        expect (comment.sharedFrom.isNone && !inherited.isEmpty) s!"invalid shared comment {id}"
+        sharedRefs := sharedRefs + inherited.size
     for e in chapter.edges do
       let some w := e.endingWitness | continue
       let some id := ((w.scene.drop 4).dropRight 3).toNat? | throw w.scene
@@ -240,7 +248,9 @@ private def guideTests (sections : Array Guide.Section) (table : Guide.Menus) : 
       if let some asset := w.asset then
         let .event (.background n) := ins.op | throw e.id
         expect ((String.mk (Nat.toDigits 16 n)).toLower == asset) e.id
-  expect (refs == 360) "guide selectRefs"
+  -- Four comments reuse their source's rules and links across days.
+  expect (refs == 329) "stored guide selectRefs"
+  expect (refs + sharedRefs == 366) "expanded guide selectRefs"
   let occurrences := table.bindings.size
   let physical := (Verify.gameMenus program).size
   expect (physical == 309) s!"expected 309 physical script menus, found {physical}"

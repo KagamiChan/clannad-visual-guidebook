@@ -91,27 +91,22 @@ function CommentSegments({ segments, lang }: { segments: Comment['selectSegments
           ? 'red text-[#a53352]'
           : ''
     if (segment.kind === 'text') return <span key={i}>{segment.text}</span>
-    if (segment.kind === 'emphasis')
-      return (
-        <span key={i} className={toneClass || undefined}>
-          {segment.text}
-        </span>
-      )
-    const target = segmentTarget(segment.ref)
+    const target = segment.kind === 'ref' ? segmentTarget(segment.ref) : null
     return target ? (
       <Link
         key={i}
+        resetScroll={false}
         {...sectionLink(target.sectionId, lang)}
         search={target.node ? { node: target.node } : {}}
         className={cn(
           toneClass,
-          'token-ref font-medium underline decoration-current/45 underline-offset-2 transition-colors hover:decoration-current',
+          'token-ref rounded bg-white/80 px-1 font-medium after:ml-0.5 after:text-xs after:content-["↗"] underline decoration-current/45 underline-offset-2 transition-colors hover:decoration-current',
         )}
       >
         {segment.text}
       </Link>
     ) : (
-      <span key={i} className={toneClass || undefined}>
+      <span key={i} className={segment.color === 'blue' ? 'font-semibold text-[var(--ink-primary)]' : toneClass}>
         {segment.text}
       </span>
     )
@@ -133,6 +128,29 @@ export function CommentBody({
         <p className={bodyParaClass}>
           <span>{comment.summary}</span>
         </p>
+      )}
+      {!!comment.rules?.length && (
+        <ol className="mt-3 grid list-none gap-2 p-0 text-sm leading-relaxed">
+          {comment.rules.map((rule, index) => (
+            <li key={index} className={cn(
+              'rounded-lg border-l-4 px-3 py-2',
+              {
+                require: 'border-sky-400 bg-sky-50',
+                exclude: 'border-rose-400 bg-rose-50',
+                case: 'border-slate-300 bg-slate-50',
+                checklist: 'border-indigo-300 bg-indigo-50',
+                outcome: 'border-emerald-400 bg-emerald-50',
+              }[rule.kind],
+            )}>
+              {rule.date && (
+                <b className="mr-2 inline-block rounded-full bg-white px-2 text-xs tabular-nums text-slate-700">
+                  {rule.date}
+                </b>
+              )}
+              <CommentSegments segments={rule.segments} lang={lang} />
+            </li>
+          ))}
+        </ol>
       )}
       {comment.selectSegments.length > 0 && (
         <section className="mt-3.5 rounded-xl border border-[#c7dff4] bg-[#f2f8fe] px-3.5 py-2.5">
@@ -176,7 +194,7 @@ export function CommentBody({
                     ? 'b border-[#dfc9a4]'
                     : 'border-[var(--border-soft)]',
                 target &&
-                  'token-ref font-medium underline decoration-current/45 underline-offset-2 transition-colors hover:bg-[var(--accent-sky-soft)] hover:decoration-current',
+                  'token-ref rounded bg-white/80 px-1 font-medium after:ml-0.5 after:text-xs after:content-["↗"] underline decoration-current/45 underline-offset-2 transition-colors hover:bg-[var(--accent-sky-soft)] hover:decoration-current',
               )
               const title =
                 choice.style === '+'
@@ -195,6 +213,7 @@ export function CommentBody({
               return target ? (
                 <Link
                   key={j}
+                  resetScroll={false}
                   {...sectionLink(target.sectionId, lang)}
                   search={target.node ? { node: target.node } : {}}
                   className={className}

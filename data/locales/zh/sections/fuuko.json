@@ -195,7 +195,10 @@
     "node.fuuko_1820.text": "25日，走廊中第N次遇到风子",
     "node.fuuko_1850.text": "风子 BAD ENDING",
     "node.fuuko_1860.text": "风子 GOOD ENDING 1",
-    "node.fuuko_1600.comment.select": "如果在24日的分支{0}中选择{1}（和渚成为恋人），就只能达成风子GOOD ENDING（参考公共线路24日注释4）。这种情况下，23日至24日只有2次在校舍走廊遇见风子（23日，{2}；24日，{3}），2次中至少有一次选择23日的{8}或24日的{9}，是达成风子GOOD ENDING的必要条件，如果一次也没有叫住她，则进入风子BAD ENDING。\n如果在24日的分支{4}中选择{5}（没有和渚成为恋人），则可以达成风子TRUE ENDING（在风子一章的分支{6}选择{7}）。这种情况下23日至25日最多可能3次在校舍走廊遇见风子（23日、24日、25日）。3次中至少有一次选择23日的{8}、24日的{9}或25日的{10}，才能达成风子TRUE ENDING/GOOD ENDING。",
-    "node.fuuko_1870.text": "风子 GOOD ENDING 2"
+    "node.fuuko_1870.text": "风子 GOOD ENDING 2",
+    "node.fuuko_1600.comment.rule.0": "{0} → {1}：和渚交往，最多达成风子 GOOD ENDING。",
+    "node.fuuko_1600.comment.rule.1": "走廊里至少叫住风子一次：{2} → {8} 或 {3} → {9}。否则为 BAD ENDING。",
+    "node.fuuko_1600.comment.rule.2": "{4} → {5}：不和渚交往。风子线选 {6} → {7} 可达成 TRUE ENDING。",
+    "node.fuuko_1600.comment.rule.3": "这条分支最多遇见三次。TRUE 或 GOOD 均须至少选一次：23日{8}、24日{9}或25日{10}。"
   }
 }

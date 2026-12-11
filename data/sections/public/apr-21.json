@@ -40,69 +40,6 @@
         "summaryId": "node.apr21_0020.comment.summary",
         "cautionId": "node.apr21_0020.comment.caution",
         "eventNoteId": "node.apr21_0020.comment.eventNote",
-        "selectId": "node.apr21_0020.comment.select",
-        "selectRefs": [
-          {
-            "kind": "route",
-            "routeId": "nagisa",
-            "effect": "enter",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0410",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0420",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0520",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0540",
-            "color": "red"
-          },
-          {
-            "kind": "route",
-            "routeId": "fuuko",
-            "effect": "enter",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0410",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-16",
-            "nodeId": "apr16_0420",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0330",
-            "color": "blue"
-          },
-          {
-            "kind": "node",
-            "sectionId": "public/apr-18",
-            "nodeId": "apr18_0350",
-            "color": "red"
-          }
-        ],
         "events": [
           false,
           false,
@@ -113,7 +50,8 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "sharedFrom": "apr19_0080"
       },
       "scriptPoints": [
         {

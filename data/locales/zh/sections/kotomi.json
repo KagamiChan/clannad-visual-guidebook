@@ -107,8 +107,14 @@
     "node.kotomi_0250.comment.optionNote.0": "琴美好感度上升1点",
     "node.kotomi_0370.comment.optionNote.0": "琴美好感度上升1点",
     "node.kotomi_0620.comment.optionNote.0": "琴美好感度上升1点",
-    "node.kotomi_0650.comment.select": "琴美线中一共有7次提升好感度的机会：15日或16日，在分支{0}选择{1}（两次只能触发一次）；19日，分支{2}选择{3}，分支{4}选择{5}；20日，分支{6}选择{7}；21日，分支{8}选择{9}；29日，分支{10}选择{11}；今日，分支{12}选择{13}。\n此处判定的是告白使好感度+1后的当前数值；告白本身也计入这7次机会，不存在“告白不计点”的例外。",
     "node.kotomi_0490.text": "4月30日，琴美的危机",
-    "node.kotomi_0520.text": "5月3日，绅士的询问"
+    "node.kotomi_0520.text": "5月3日，绅士的询问",
+    "node.kotomi_0650.comment.rule.0": "{0} → {1}（仅一次）",
+    "node.kotomi_0650.comment.rule.1": "{2} → {3} · {4} → {5}",
+    "node.kotomi_0650.comment.rule.2": "{6} → {7}",
+    "node.kotomi_0650.comment.rule.3": "{8} → {9}",
+    "node.kotomi_0650.comment.rule.4": "{10} → {11}",
+    "node.kotomi_0650.comment.rule.5": "{12} → {13}",
+    "node.kotomi_0650.comment.rule.6": "共七次好感度提升机会，包括告白。先加告白的1点，再判定。"
   }
 }

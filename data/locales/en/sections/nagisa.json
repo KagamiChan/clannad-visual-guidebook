@@ -42,7 +42,7 @@
     "node.nagisa_0290.text": "3-on-3 Basketball (1)",
     "node.nagisa_0290.comment.title": "Three-on-three basketball",
     "node.nagisa_0290.comment.summary": "",
-    "node.nagisa_0290.comment.caution": "This early event on Nagisa Furukawa’s route takes place in two parts, on the 28th and 30th. The scenes and choices on the 28th depend on your path through the common and Nagisa routes and on earlier choices. On the 30th, the last-shot choice appears when the teammate is Kyou, Tomoyo, Misae, Akio or Yoshino; the other teammate paths do not offer it, though earlier decisions still affect what happens. The highlighted 3-on-3 basketball icons mark the relevant branches. How you do in the match affects Nagisa’s route (see note 1 for the 30th) and some scenes in AFTER STORY.",
+    "node.nagisa_0290.comment.caution": "",
     "node.nagisa_0290.comment.eventNote": "",
     "node.nagisa_0950.text": "26th: Mei comes to visit",
     "node.nagisa_0980.text": "Morning: No teammate found",
@@ -162,7 +162,6 @@
     "node.nagisa_1270.comment.select": "<blue>Conditions for making the wish for Fuko</blue> Have cleared Fuko’s route (True or Good Ending), have at least one light, and have never spent a light on this wish.",
     "node.nagisa_1320.comment.select": "<blue>Conditions for making the wish for Fuko</blue> Have cleared Fuko’s route (True or Good Ending), have at least one light, and have never spent a light on this wish.",
     "node.nagisa_1600.comment.select": "<blue>Requirements for winning the basketball game</blue> Recruit Kyou, Tomoyo, Misae, Akio, or Yoshino as a teammate in 3-on-3 Basketball (1) or (2).\nIf you recruit Kyou, the next branch is “{0}”. The available options are {1} and {2}. For other teammates, see the option wording for each variant at {0}.",
-    "node.nagisa_1660.comment.select": "<blue>29th: met Kouko at the Furukawa bakery</blue> This includes choosing {1} at the branch on the 26th ({0}); choosing {3} at the branch on the 27th ({2}); and choosing {5} at the choice on the 28th ({4}), or if that choice never appeared, you can meet Kouko at the Furukawa bakery on the afternoon of the 29th. Another way is to choose {7} at {6}; or, if that choice never appeared, choosing {9} at the choice on the 28th ({8}) also counts as Yes.",
     "node.nagisa_1780.comment.select": "Choose {0} to obtain Sanae's orb of light in AFTER STORY.",
     "node.nagisa_0300.text": "Deciding where to look (1)",
     "node.nagisa_0300.comment.title": "Deciding where to look",
@@ -259,6 +258,12 @@
     "subgraph.group_nagisa_0390.label": "A",
     "subgraph.group_nagisa_0540.label": "B",
     "subgraph.group_nagisa_0690.label": "C",
-    "subgraph.group_nagisa_0800.label": "D"
+    "subgraph.group_nagisa_0800.label": "D",
+    "node.nagisa_0290.comment.rule.0": "This match spans two days. Earlier common and Nagisa choices determine today’s scenes and menus. Look for highlighted basketball icons.",
+    "node.nagisa_0290.comment.rule.1": "Only Kyou, Tomoyo, Misae, Akio or Yoshino as teammate gives the last-shot choice. Earlier decisions still matter with other teammates.",
+    "node.nagisa_0290.comment.rule.2": "Your performance affects Nagisa’s route ({0}) and some AFTER STORY scenes.",
+    "node.nagisa_1660.comment.rule.0": "26th {0} → {1}, 27th {2} → {3}, then 28th {4} → {5} if offered.",
+    "node.nagisa_1660.comment.rule.1": "Alternatively, {6} → {7}. If that menu never appeared, take {8} → {9} on the 28th.",
+    "node.nagisa_1660.comment.rule.2": "Take Yes if you met Kouko at the bakery this afternoon."
   }
 }

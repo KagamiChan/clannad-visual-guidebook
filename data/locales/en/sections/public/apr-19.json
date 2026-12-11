@@ -70,12 +70,16 @@
     "node.apr19_0350.text": "To the club rooms",
     "node.apr19_0360.text": "Go home",
     "subgraph.group_apr19_0170.label": "A",
-    "node.apr19_0080.comment.select": "Here, {0}. Specifically, choose {2} at the choice on the 16th ({1}); on the 18th, choose {4} at the branch {3}, or have that choice never appear. Count it as No if you missed the required choice or never reached the earlier branch. Count it as Yes if you picked correctly at the earlier branch but never reached the later one. {5}. Specifically, choose {7} at the choice on the 16th ({6}); on the 18th, choose {9} at the branch {8}. Both choices must be correct to enter Fuko's route.",
     "node.apr19_0120.comment.optionNote.0": "Yukine takes part in 64 HIT. If you chose “Go sleep” when you looked for a place to nap while skipping class on the 18th, this choice has no effect.",
-    "node.apr19_0370.comment.select": "<blue>18th: had lunch with Kotomi</blue> requires that on the 18th you choose {1} at {0}, or that no choice appeared but you ate lunch with Kotomi (on the 18th you were on neither Nagisa’s nor Fuko’s route; that means at the choice on the 16th ({2}) you choose {3}, or the choice never appeared, and at {4} and {5} you choose {6} and {7}, respectively, to get the scene where Tomoya eats lunch with Kotomi). All other cases count as No.",
     "node.apr19_0420.comment.optionNote.0": "Kotomi's affection rises by 1",
     "node.apr19_0450.comment.optionNote.0": "Kotomi's affection rises by 1",
     "node.apr19_0230.comment.select": "If you left the reference room immediately after meeting Yukine on the 18th, you left her route. The three options are {0}, {1}, and {4}; otherwise, {4} is replaced by {2}. If you didn’t enter Yukine’s route on the 18th, choose {3}. This is your last chance to enter Yukine’s route.",
-    "node.apr19_0230.comment.optionNote.0": "Yukine takes part in 64 HIT. If you chose “Go sleep” when you looked for a place to nap while skipping class on the 18th, this choice has no effect."
+    "node.apr19_0230.comment.optionNote.0": "Yukine takes part in 64 HIT. If you chose “Go sleep” when you looked for a place to nap while skipping class on the 18th, this choice has no effect.",
+    "node.apr19_0080.comment.rule.0": "{0} · 4/16 {1} → {2}, then 4/18 {3} → {4}.",
+    "node.apr19_0080.comment.rule.1": "The first choice is required. A skipped second menu counts as Yes, a different answer as No.",
+    "node.apr19_0080.comment.rule.2": "{5} · 4/16 {6} → {7}, then 4/18 {8} → {9}. Both are required.",
+    "node.apr19_0370.comment.rule.0": "{0} → {1}",
+    "node.apr19_0370.comment.rule.1": "Without the lunch menu, choose {3} at {2} on 4/16 or miss that menu, then take {4} → {6} and {5} → {7} on 4/18.",
+    "node.apr19_0370.comment.rule.2": "Both paths lead to lunch with Kotomi. Otherwise take No."
   }
 }

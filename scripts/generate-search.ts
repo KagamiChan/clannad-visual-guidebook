@@ -86,11 +86,12 @@ function loadSource(lang: SearchLocale, sections: NeutralSection[]): LocaleSourc
     for (const node of nodes) {
       const comment = node.comment
       if (comment) {
-        for (const key of [comment.titleId, comment.summaryId, comment.cautionId, comment.selectId, comment.eventNoteId]) {
+        const templates = [comment.selectId, comment.cautionId, ...comment.rules?.map(rule => rule.textId) ?? []]
+        for (const key of [comment.titleId, comment.summaryId, comment.eventNoteId, ...templates]) {
           if (!key) continue
           const value = texts[key]
           check(typeof value === 'string', `${lang} missing comment value ${key} in ${sectionId}`)
-          if (key === comment.selectId || key === comment.cautionId) {
+          if (templates.includes(key)) {
             for (const [, index] of value.matchAll(/\{(\d+)\}/g)) {
               check(comment.selectRefs?.[Number(index)], `${lang} unknown comment placeholder {${index}} in ${key}`)
             }
@@ -170,6 +171,7 @@ function addMenuFields(doc: SearchDoc, menu: SteamMenu, direct: boolean) {
     }
     addField(doc, 'note', variant.partner)
   }
+  addField(doc, 'note', menu.prompt)
   addField(doc, 'note', menu.note)
   addField(doc, 'note', menu.variantNote)
 }
@@ -256,6 +258,7 @@ export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
       }
     })
 
+    const rules = new Map(sections.flatMap(section => section.nodes.map(node => [node.id, node.comment?.rules] as const)))
     for (const section of sections) {
       const { sectionId, route, title } = section
       const routeLabel = source.core[`route.${route}.label`]
@@ -279,7 +282,16 @@ export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
           addField(doc, 'comment', comment.summary)
           addField(doc, 'caution', comment.cautionSegments ? selectSegmentText(comment.cautionSegments) : comment.caution)
           addField(doc, 'comment', selectSegmentText(comment.selectSegments))
-          for (const segment of [...comment.selectSegments, ...comment.cautionSegments ?? []]) {
+          const rows = comment.sharedFrom ? rules.get(comment.sharedFrom) : comment.rules
+          for (const row of rows ?? []) {
+            addField(doc, 'comment', [row.date, selectSegmentText(row.segments)].filter(Boolean).join(' '))
+          }
+          const segments = [
+            ...comment.selectSegments,
+            ...comment.cautionSegments ?? [],
+            ...rows?.flatMap(row => row.segments) ?? [],
+          ]
+          for (const segment of segments) {
             if (segment.kind !== 'ref') continue
             const ref = segment.ref
             addField(doc, 'reference', segment.text, ref.kind === 'node' ? refKey(ref) : 'route.' + ref.routeId)
