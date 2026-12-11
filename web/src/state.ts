@@ -1,3 +1,5 @@
+import { atom } from 'jotai'
+import type { RunHistory } from './path-planner'
 import { atomWithStorage } from 'jotai/utils'
 
 export const ZOOM_MIN = 0.15
@@ -63,3 +65,9 @@ const progressStorage = {
 // from the same defaults; atomWithStorage reads localStorage after mounting.
 export const zoomAtom = atomWithStorage('clannad:zoom', 1, zoomStorage)
 export const progressAtom = atomWithStorage<string[]>('clannad:progress', [], progressStorage)
+
+export const plannerModuleAtom = atom<typeof import('./planner-panel')>()
+export const plannerTargetAtom = atom('')
+export const plannerOverlayAtom = atom(true)
+export const plannerHistoryAtom = atom<RunHistory>({})
+export const plannerChecklistAtom = atom<string[]>([])

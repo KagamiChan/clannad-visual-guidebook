@@ -12,6 +12,8 @@ import {
   applySaveImport,
   countOrbs,
   describeSave,
+  PLANNER_CLEAR_FLAGS,
+  plannerClearKey,
   isSaveFileName,
   parseSaveBuffer,
   SaveFormatError,
@@ -64,6 +66,7 @@ const syntheticG = new Array(120).fill(0)
 syntheticG[0] = 3
 syntheticG[22] = 1
 syntheticG[118] = 1
+syntheticG[13] = 1
 const syntheticSave = parseSaveBuffer(syntheticGlobal(syntheticG))
 assert.equal(syntheticSave.kind, 'global')
 assert.deepEqual(
@@ -74,7 +77,10 @@ assert.deepEqual(
 const syntheticReport = describeSave(syntheticSave)
 assert.deepEqual(
   syntheticReport.import,
-  { inspectOnly: false, orbs: 3, events: ['Master', '64HIT'] },
+  {
+    inspectOnly: false, orbs: 3, events: ['Master', '64HIT'],
+    clears: PLANNER_CLEAR_FLAGS.map(flag => ({ flag, cleared: flag === 13 })),
+  },
   'positive flags are extracted from decoded G data',
 )
 assert.deepEqual(
@@ -96,11 +102,11 @@ const zeroReport = describeSave(
 )
 assert.deepEqual(
   zeroReport.import,
-  { inspectOnly: false, orbs: 0, events: [] },
+  { inspectOnly: false, orbs: 0, events: [], clears: PLANNER_CLEAR_FLAGS.map(flag => ({ flag, cleared: false })) },
   'a verified zero is reported as a count, not as unknown',
 )
 assert.deepEqual(
-  applySaveImport(fullOrbs, zeroReport.import),
+  applySaveImport([...fullOrbs, plannerClearKey(13)], zeroReport.import),
   [],
   'a verified zero import clears the current count',
 )
@@ -167,6 +173,8 @@ if (!samples) {
       inspectOnly: false,
       orbs: orbCount,
       events: [...(master ? ['Master'] : []), ...(hit64 ? ['64HIT'] : [])],
+      clears: PLANNER_CLEAR_FLAGS.filter(flag => global.G[flag] === 0 || global.G[flag] === 1)
+        .map(flag => ({ flag, cleared: global.G[flag] === 1 })),
     },
     'the copied global import matches its decoded G values',
   )

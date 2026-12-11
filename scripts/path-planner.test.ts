@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { generatePlanner } from './generate-planner.ts'
+import { syntheticGlobal, syntheticSlot } from './save-fixture.ts'
+import { createPathPlanner, type RunHistory } from '../web/src/path-planner.ts'
+import {
+  AFTER_STORY_CLEAR_FLAGS, PLANNER_CLEAR_FLAGS, applySaveImport, describeSave,
+  parseSaveBuffer, plannerClearKey, setOrbCount,
+} from '../web/src/save.ts'
+
+const data = generatePlanner()
+const planner = createPathPlanner(data)
+const unlocked = AFTER_STORY_CLEAR_FLAGS.map(plannerClearKey)
+
+function withTarget(id: string) {
+  return createPathPlanner({ ...data, targets: [{ id, kind: 'ending' }] })
+}
+
+test('planner catalog is deterministic and distinguishes ending, award, and spend cards', () => {
+  assert.deepEqual(generatePlanner(), data)
+  assert.equal(data.sections.length, 24)
+  assert.equal(data.nodes.length, 1861)
+  assert.deepEqual(Object.keys(data.clears).map(Number), PLANNER_CLEAR_FLAGS)
+  assert.equal(data.targets.filter(target => target.kind === 'orb').length, 14)
+  assert.equal(data.targets.filter(target => ['good', 'true', 'bad', 'ending'].includes(target.kind)).length, 58)
+  assert.equal(data.targets.find(target => target.id === 'nagisa_1330')?.kind, 'event')
+  assert.ok(!data.targets.some(target => ['apr20_0780', 'nagisa_0600'].includes(target.id)))
+  assert.ok(data.nodes.every(node => node.edges.every(edge => !edge.unresolved)))
+  assert.deepEqual(data.nodes.find(node => node.id === 'apr20_0410')?.edges, [], 'game over ends the run')
+})
+
+test('plans a personal route and retains its common-day entry, traps and flavor choices', () => {
+  const plan = planner.plan('misae_0140', [])
+  assert.equal(plan.status, 'conditional')
+  assert.equal(plan.path[0], 'apr14_0010')
+  const entry = plan.path.indexOf('misae_0010')
+  assert.ok(['apr21_0600', 'apr21_0650'].includes(plan.path[entry - 1]))
+  assert.equal(plan.path.at(-1), 'misae_0140')
+  assert.ok(plan.choices.some(step => step.kind === 'free' && step.free.length))
+  const critical = plan.choices.find(step => step.menu === 'misae_0020')
+  assert.equal(critical?.kind, 'critical')
+  assert.equal(critical?.choice, 'misae_0030')
+  assert.ok(critical?.traps.includes('misae_0040'))
+  assert.ok(plan.overlay?.trapEdges.has('misae_0020--misae_0040'))
+  assert.ok(plan.overlay?.edges.has('misae_0020--misae_0030'))
+  assert.equal(planner.plan('misae_0140', [], { start: 'misae_0010' }).status, 'reachable')
+  assert.ok(planner.plan('gunfight_0830', []).path.includes('apr15_0130'), 'skipping the courtyard conversation takes the supported false arm')
+})
+
+test('April 24 distinguishes both earlier choices and the skipped menu after a merge', () => {
+  const start = 'apr24_0080'
+  const plain = withTarget('apr24_0110')
+  const skipped = withTarget('apr24_0120')
+  const run = (choice?: string | null): RunHistory => choice === undefined ? { start } : { start, current: { apr23_1160: choice } }
+  assert.equal(plain.plan('apr24_0110', [], run('apr23_1170')).status, 'reachable')
+  assert.equal(plain.plan('apr24_0110', [], run('apr23_1190')).status, 'unavailable')
+  assert.equal(plain.plan('apr24_0110', [], run(null)).status, 'unavailable')
+  assert.equal(skipped.plan('apr24_0120', [], run('apr23_1170')).status, 'unavailable')
+  assert.equal(skipped.plan('apr24_0120', [], run(null)).status, 'reachable')
+  assert.equal(skipped.plan('apr24_0120', [], run()).status, 'blocked', 'unknown is not a skipped menu')
+})
+
+test('repeated script menus retain separate in-game dates and rounds', () => {
+  const pick = (id: string) => data.nodes.find(node => node.id === id)?.pick
+  assert.deepEqual(pick('apr18_0590'), ['apr18_0580', 'apr18_0590'])
+  assert.deepEqual(pick('apr19_0320'), ['apr19_0300', 'apr19_0320'])
+  assert.deepEqual(pick('fuuko_1080'), ['fuuko_1070', 'fuuko_1080'])
+  assert.deepEqual(pick('fuuko_1120'), ['fuuko_1110', 'fuuko_1120'])
+})
+
+test('conditionRef rejects a paraphrased branch that contradicts its earlier option', () => {
+  const positive = withTarget('apr17_0030')
+  assert.equal(positive.plan('apr17_0030', [], { start: 'apr17_0020', current: { apr16_0200: 'apr16_0210' } }).status, 'reachable')
+  const wrong = positive.plan('apr17_0030', [], { start: 'apr17_0020', current: { apr16_0200: 'apr16_0220' } })
+  assert.equal(wrong.status, 'unavailable')
+  assert.deepEqual(wrong.path, [])
+})
+
+test('unlessChoice and excludedChoices reject a shortcut even when the required option is present', () => {
+  const start = 'tomoyo_0680'
+  const current = { apr19_0230: 'apr19_0240', apr18_0550: 'apr18_0570' }
+  const target = 'tomoyo_0690'
+  const planner = withTarget(target)
+  assert.equal(planner.plan(target, [], { start, current }).status, 'reachable')
+  assert.equal(planner.plan(target, [], { start, current: { ...current, apr18_0550: 'apr18_0560' } }).status, 'unavailable')
+  assert.equal(planner.plan(target, [], { start, current: { apr19_0230: 'apr19_0240' } }).status, 'blocked')
+})
+
+test('After Story checks every clear flag before its title entry and Akio needs 11 orbs', () => {
+  const target = 'after_story_0590'
+  for (const flag of AFTER_STORY_CLEAR_FLAGS) {
+    const progress = setOrbCount(unlocked.filter(key => key !== plannerClearKey(flag)), 13)
+    const result = planner.plan(target, progress)
+    assert.equal(result.status, 'blocked')
+    assert.deepEqual(result.missing, [{ kind: 'clear', flag, matches: true }])
+    assert.deepEqual(result.path, [])
+  }
+  const below = planner.plan(target, setOrbCount(unlocked, 10))
+  assert.equal(below.status, 'blocked')
+  assert.deepEqual(below.missing, [{ kind: 'progress', matches: true, requirement: { kind: 'orbs', minimum: 11 } }])
+  const enough = planner.plan(target, setOrbCount(unlocked, 11))
+  assert.equal(enough.status, 'reachable')
+  assert.ok(enough.path.includes('after_story_0470'))
+  assert.ok(!enough.path.includes('after_story_0480'))
+  assert.ok(enough.conditions.some(check => check.basis === 'counter' && check.modeled))
+})
+
+test('True End requires exactly 13 at the birth arc and offers a choice only on repeat', () => {
+  const start = 'after_story_1620'
+  const target = 'after_story_1740'
+  assert.equal(planner.plan(target, setOrbCount(unlocked, 12), { start }).status, 'blocked')
+  const progress = setOrbCount(unlocked, 13)
+  const first = planner.plan(target, progress, { start })
+  assert.equal(first.status, 'reachable')
+  assert.ok(first.path.includes('after_story_1660'))
+  assert.ok(!first.path.includes('after_story_1690'))
+  const repeat = planner.plan(target, [...progress, plannerClearKey(43)], { start })
+  assert.ok(repeat.path.includes('after_story_1670'))
+  assert.ok(repeat.choices.some(step => step.choice === 'after_story_1690' && step.traps.includes('after_story_1700')))
+})
+
+test('After Story reads transferred School Life choices independently of the current run', () => {
+  const start = 'after_story_0550'
+  const progress = setOrbCount(unlocked, 12)
+  const target = 'after_story_0630'
+  const school = { nagisa_1780: 'nagisa_1790' }
+  assert.equal(planner.plan(target, progress, { start, school }).status, 'reachable')
+  assert.equal(planner.plan(target, progress, { start, current: school }).status, 'blocked')
+  assert.equal(planner.plan(target, progress, { start, school: { nagisa_1780: 'nagisa_1800' } }).status, 'unavailable')
+})
+
+test('save reports update confirmed orbs, clears and events without treating visits or slots as proof', () => {
+  const prior = ['apr26_0010', 'tomoyo_0520', 'fuuko_0850', 'nagisa_2010']
+  for (const goal of ['tomoyo_0520', 'fuuko_0850']) assert.equal(planner.plan(goal, prior).status, 'blocked')
+  const g = new Array<number>(120).fill(0)
+  for (const flag of AFTER_STORY_CLEAR_FLAGS) g[flag] = 1
+  g[0] = 11
+  g[117] = 1
+  g[118] = 1
+  const apply = (progress: string[], bytes: Uint8Array) => applySaveImport(progress, describeSave(parseSaveBuffer(bytes)).import)
+  const progress = apply(prior, syntheticGlobal(g))
+  assert.equal(planner.plan('after_story_0590', progress).status, 'reachable')
+  assert.equal(planner.plan('after_story_0590', apply(prior, syntheticSlot(37, 204))).status, 'blocked')
+  for (const goal of ['tomoyo_0520', 'fuuko_0850']) assert.ok(planner.plan(goal, progress).path.includes(goal))
+  g[0] = 10
+  assert.equal(planner.plan('after_story_0590', apply(progress, syntheticGlobal(g))).status, 'blocked')
+  g[0] = 11
+  g[1] = 0
+  assert.equal(planner.plan('after_story_0590', apply(progress, syntheticGlobal(g))).status, 'blocked')
+  assert.equal(planner.plan('tomoyo_0940', progress).status, 'collected')
+})
+
+test('first and repeat awards follow different paths, with prerequisite pivots backed by the catalog', () => {
+  const history = { start: 'sunohara_0510', current: { apr20_0210: null } }
+  const first = planner.plan('sunohara_0560', [], history)
+  const repeat = planner.plan('sunohara_0570', [], history)
+  assert.ok(first.path.includes('sunohara_0550'))
+  assert.deepEqual(repeat.missing, [{ kind: 'clear', flag: 9, matches: true }])
+  assert.ok(data.targets.some(target => target.id === data.clears[9] && target.kind === 'orb'))
+  assert.deepEqual(planner.plan('sunohara_0570', [plannerClearKey(9)], history).path,
+    ['sunohara_0510', 'sunohara_0570'])
+})

@@ -210,11 +210,14 @@ export function ProgressPanel({
                     ))}
                   </div>
                   {saveReport.import.orbs === undefined &&
-                    saveReport.import.events.length === 0 && (
+                    saveReport.import.events.length === 0 && !saveReport.import.clears?.length && (
                       <p className="mt-2 mb-0 text-xs text-muted-foreground">
                         {m.ui_save_import_none({}, { locale: lang })}
                       </p>
                     )}
+                  {saveReport.import.clears?.length ? (
+                    <p className="mt-2 mb-0 text-xs text-muted-foreground">{m.ui_plan_save_clears({}, { locale: lang })}</p>
+                  ) : null}
                   <p className="mt-2 mb-0 text-[0.74rem] leading-relaxed text-muted-foreground">
                     {m.ui_save_import_merge_note({}, { locale: lang })}
                   </p>
