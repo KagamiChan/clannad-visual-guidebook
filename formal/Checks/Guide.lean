@@ -783,10 +783,64 @@ private def missingMenuEdges (c : Catalog) (book : Array Guide.Section) : Array 
     chapter.edges.toList.map fun e => (e.fromId,e.to)
   c.menuPairs.filter (!edges.contains ·)
 
+/-- The April 15 counter is not a guide outcome. Check its three source
+writes on legal runs without adding any seed to verification. -/
+private def rapUnlockTest (p : Program) (c : Catalog) : IO Unit := do
+  let gate ← IO.ofExcept (atLine p 414 720)
+  let menu ← IO.ofExcept (atLine p 414 722)
+  let early ← IO.ofExcept (atLine p 3415 135)
+  let morning ← IO.ofExcept (atLine p 415 375)
+  let count := fun (s : State) => s.regs.read ⟨.g,20⟩
+  let step := fun (s : State) (a : Action) => match transition p s a with
+    | some next => pure next
+    | none => throw (IO.userError s!"rap replay: illegal {repr a} at {repr s.cursor}")
+  let through := fun (start : State) (stop : Cursor) => do
+    let mut s := start
+    let mut writes : Array (Nat × Nat × Int × Int) := #[]
+    for _ in [:2000] do
+      if s.cursor == some stop then return (s,writes)
+      let some pos := s.cursor | throw (IO.userError "rap replay returned to title early")
+      let some ins := p.fetch pos | throw (IO.userError "rap replay missed an instruction")
+      let a := match ins.op with
+        | .menu .. => .choose (if pos == menu then 1 else 0)
+        | .dialog _ => .answer false
+        | _ => .advance
+      let next ← step s a
+      if count s != count next then writes := writes.push (pos.scene,ins.line,count s,count next)
+      s := next
+    throw (IO.userError s!"rap replay did not reach {repr stop}")
+  let gateFrom := fun (title : State) (unlocked : Bool) => do
+    let (s,writes) ← through (← step title (.enter 0)) gate
+    let acceptsBranch := fun id => (c.goals[id]?.getD #[]).any (fun o => o.matches s .advance)
+    unless writes.isEmpty && (count s > 0) == unlocked &&
+        acceptsBranch "apr14_0060" == unlocked && acceptsBranch "apr14_0070" == !unlocked do
+      throw (IO.userError "April 14 guide branches disagree with the rap unlock")
+    let next ← step s .advance
+    unless (next.cursor == some menu) == unlocked do
+      throw (IO.userError "April 14 rap menu was reached on the wrong branch")
+    return next
+  let (interrupted,writes) ← through (← gateFrom {} false) early
+  unless writes.isEmpty do throw (IO.userError "rap counter changed before April 15")
+  let restart ← step interrupted .interrupt
+  let (first,writes) ← through (← gateFrom restart false) morning
+  unless writes == #[(415,314,0,1)] do throw (IO.userError "April 15 did not unlock the rap")
+  let mut title ← step first .interrupt
+  for n in [1:8] do
+    let (last,writes) ← through (← gateFrom title true) morning
+    let expected : Array (Nat × Nat × Int × Int) := #[(415,367,Int.ofNat n,Int.ofNat (n+1))]
+    let expected := if n == 7 then expected.push (415,370,8,1) else expected
+    unless writes == expected do throw (IO.userError s!"rap counter replay failed for version {n}")
+    title ← step last .interrupt
+    unless count title == (if n == 7 then 1 else Int.ofNat (n+1)) do
+      throw (IO.userError "rap counter did not persist at the title")
+  let _ ← gateFrom title true
+  IO.println "Checked the April 14 rap unlock, early restart and all seven versions."
+
 set_option compiler.extract_closed false in
 def historyTest (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   let p := program
   let c ← IO.ofExcept (catalog p sections table)
+  rapUnlockTest p c
   let opts ← IO.ofExcept (objectives c ["apr14_0030","apr14_0100"])
   let first := opts.head!
   let db ← initialCorpus (tags p sections c)
