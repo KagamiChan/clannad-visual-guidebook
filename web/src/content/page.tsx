@@ -1,5 +1,5 @@
 import { getRouteApi, lazyRouteComponent } from '@tanstack/react-router'
-import { m, type Lang } from '../i18n'
+import { type Lang } from '../i18n'
 import { ContentProse } from './components'
 
 const pages = {
@@ -25,22 +25,12 @@ const pages = {
   },
 }
 
-const titles = {
-  home: () => 'CLANNAD',
-  timeline: (lang: Lang) => m.ui_site_timeline({}, { locale: lang }) + ' · CLANNAD',
-  buy: (lang: Lang) => m.ui_site_buy({}, { locale: lang }) + ' · CLANNAD',
-  about: (lang: Lang) => m.ui_about_title({}, { locale: lang }) + ' · CLANNAD',
-}
-
 export function contentRoute(page: keyof typeof pages) {
   return {
     loader: async ({ context }: { context: { lang: Lang } }) => {
       // Preload the active MDX module before SSR renders the article.
       await pages[page][context.lang].preload?.()
     },
-    head: ({ match }: { match: { context: { lang: Lang } } }) => ({
-      meta: [{ title: titles[page](match.context.lang) }],
-    }),
     component: function ContentPage() {
       const { lang } = getRouteApi('/$lang').useRouteContext()
       return (

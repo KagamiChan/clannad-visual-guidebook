@@ -40,10 +40,28 @@ export const timeline = [
     source: 'https://key.visualarts.gr.jp/product/clannad/',
   },
   {
+    id: 'psp',
+    date: '2008-05-29',
+    category: 'console',
+    source: 'https://www.prot.co.jp/psp/clannad/',
+  },
+  {
+    id: 'xbox360',
+    date: '2008-08-28',
+    category: 'console',
+    source: 'https://www.prot.co.jp/xbox/clannad/',
+  },
+  {
     id: 'anime-after-story',
     date: '2008-10-02',
     category: 'anime',
     source: 'https://www.tbs.co.jp/clannad/',
+  },
+  {
+    id: 'memorial',
+    date: '2010-05-28',
+    category: 'pc',
+    source: 'https://key.visualarts.gr.jp/product/clannad/',
   },
   {
     id: 'ps3',
@@ -61,13 +79,13 @@ export const timeline = [
     id: 'steam',
     date: '2015-11-23',
     category: 'pc',
-    source: editions.steam.url,
+    source: editions.steam.stores[0].url,
   },
   {
     id: 'ps4',
     date: '2018-06-14',
     category: 'console',
-    source: editions.ps4.url,
+    source: editions.ps4.officialUrl,
   },
   {
     id: 'switch',

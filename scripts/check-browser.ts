@@ -73,16 +73,30 @@ try {
   assert.equal(new URL(page.url()).pathname, '/en/')
   await page.getByRole('heading', { name: 'CLANNAD', exact: true }).waitFor()
   assert.equal(await page.locator('.home-continue-link').count(), 0, 'No continue link before visiting a node')
-  assert.equal(await page.locator('.spoiler-callout').evaluate((el) => (el as HTMLDetailsElement).open), false)
-  await page.locator('.spoiler-callout summary').click()
-  assert.equal(await page.locator('.spoiler-callout').evaluate((el) => (el as HTMLDetailsElement).open), true)
-  await page.getByRole('link', { name: 'Timeline', exact: true }).click()
+  assert.equal(await page.locator('.spoiler-callout, main section').count(), 0)
+  const cta = page.locator('article a[href="/en/guide/public/apr-14"]')
+  assert.ok(await cta.isVisible())
+  assert.ok(await cta.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight))
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight))
+  await page.locator('header').getByRole('link', { name: 'Timeline', exact: true }).click()
   await page.getByRole('heading', { level: 1, name: 'Release timeline' }).waitFor()
-  assert.equal(await page.locator('.release-timeline time').count(), 12)
+  async function checkTimeline() {
+    assert.deepEqual(await page.locator('.release-timeline ol').evaluateAll(lists =>
+      lists.map(list => list.querySelectorAll('time').length)), [9, 6])
+    const offsets = await page.locator('.release-timeline li > span').evaluateAll(dots =>
+      dots.map(dot => {
+        const rail = dot.closest('ol')!
+        const rect = dot.getBoundingClientRect()
+        return rect.left + rect.width / 2 - rail.getBoundingClientRect().left - rail.clientLeft / 2
+      }))
+    assert.equal(offsets.length, 15)
+    assert.ok(offsets.every(offset => Math.abs(offset) <= 1), 'Timeline dots centered on rail')
+  }
+  await checkTimeline()
   await setLang('ja')
   await page.getByRole('heading', { level: 1, name: '発売年表' }).waitFor()
   assert.equal(new URL(page.url()).pathname, '/ja/timeline')
-  await page.getByRole('link', { name: '購入', exact: true }).click()
+  await page.locator('header').getByRole('link', { name: '購入', exact: true }).click()
   await page.getByRole('heading', { level: 1, name: 'CLANNAD の購入' }).waitFor()
   assert.equal(await page.locator('.store-edition').count(), 3)
   assert.equal(await page.locator('.edition-specs').count(), 3)
@@ -853,6 +867,19 @@ try {
   assert.match(await page.locator('.home-continue-link').innerText(), /继续上次标记的章节/)
   assert.equal(await page.locator('.home-continue-link').getAttribute('href'), '/zh/guide/public/apr-21')
 
+  for (const width of [1440, 1024]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const lang of ['zh', 'en', 'ja']) {
+      await page.goto(url + '/' + lang + '/buy')
+      await page.evaluate(() => document.fonts.ready)
+      assert.equal(await page.locator('table th').count(), 4)
+      assert.ok(await page.locator('table').evaluate(table => {
+        const wrapper = table.parentElement!
+        return wrapper.scrollWidth <= wrapper.clientWidth
+      }), lang + ' Buy table fits at ' + width)
+    }
+  }
+
   // Narrow mobile (320px): clean site navigation and zero horizontal overflow across locales.
   await page.setViewportSize({ width: 320, height: 640 })
   for (const narrowPath of [
@@ -875,6 +902,12 @@ try {
       await page.locator('.node').first().waitFor()
     } else {
       await page.locator('.site-header nav a').first().waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      if (narrowPath.endsWith('/timeline')) await checkTimeline()
+      assert.ok(await page.locator('.site-header').evaluate(header => {
+        const nav = header.querySelector('nav')!
+        return header.clientHeight <= 100 && nav.scrollWidth <= nav.clientWidth
+      }), narrowPath + ' header fits in two rows')
     }
     const narrowCheck = await page.evaluate(() => {
       const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.site-header nav a')]

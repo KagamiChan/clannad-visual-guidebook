@@ -65,7 +65,7 @@ export function editorialHead(page: EditorialPage) {
   return ({ match }: { match: { context: { lang: Lang } } }) => {
     const { lang } = match.context
     const [title, description] = editorial[lang][page]
-    return metadata(lang, editorialPages[page], page === 'home' ? title : title + ' · CLANNAD', description, 'website')
+    return metadata(lang, editorialPages[page], title.includes('CLANNAD') ? title : title + ' · CLANNAD', description, 'website')
   }
 }
 

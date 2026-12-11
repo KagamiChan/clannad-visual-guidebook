@@ -129,9 +129,9 @@
   background:
     linear-gradient(
       180deg,
-      rgba(251, 252, 250, 0.32) 0%,
-      rgba(251, 252, 250, 0.56) 46%,
-      rgba(251, 252, 250, 0.92) 82%,
+      rgba(251, 252, 250, 0.22) 0%,
+      rgba(251, 252, 250, 0.42) 52%,
+      rgba(251, 252, 250, 0.84) 88%,
       var(--bg-page) 100%
     ),
     radial-gradient(ellipse 65% 60% at 72% 24%, rgba(255, 241, 189, 0.42), transparent 68%),
@@ -257,7 +257,7 @@
     margin: 1.5rem 0 0.5rem;
   }
 
-  & p {
+  & > p:not([class]) {
     margin: 0.85rem 0;
   }
 
@@ -287,11 +287,11 @@
   }
 
   & ul > li,
-  & ol:not(.release-timeline) > li {
+  & > ol > li {
     margin: 0.4rem 0;
   }
 
-  & ol:not(.release-timeline) {
+  & > ol {
     margin: 0.9rem 0;
     list-style-type: decimal;
     padding-left: 1.35rem;
@@ -299,11 +299,12 @@
 
   & blockquote {
     margin: 1.5rem 0;
-    border-radius: 0 0.75rem 0.75rem 0;
-    border-left: 3px solid var(--accent-gold);
-    background: linear-gradient(90deg, rgba(253, 243, 215, 0.55) 0%, rgba(255, 255, 255, 0.92) 100%);
+    border-radius: 0 0.5rem 0.5rem 0;
+    border-left: 2.5px solid var(--border-strong);
+    background: rgba(244, 248, 252, 0.65);
     padding: 0.85rem 1.15rem;
-    color: #4d4129;
+    color: var(--ink-secondary);
+    font-size: 0.92rem;
   }
 
   & hr {
@@ -337,7 +338,7 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--ink-muted);
-    white-space: nowrap;
+    white-space: normal;
   }
 
   & th code {
@@ -352,13 +353,26 @@
   }
 
   & td:first-child {
-    white-space: nowrap;
+    @media (min-width: 640px) {
+      white-space: nowrap;
+    }
     font-weight: 500;
     color: var(--ink-secondary);
   }
 
-  & aside p {
-    margin: 0.25rem 0 0;
+  @media (max-width: 639px) {
+    & th,
+    & td {
+      padding-inline: 0.6rem;
+    }
+
+    & td:first-child {
+      min-width: 6.5em;
+    }
+  }
+
+  & li {
+    overflow-wrap: anywhere;
   }
 
   & tbody tr:last-child td {

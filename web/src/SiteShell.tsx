@@ -7,10 +7,10 @@ import { LocaleSwitcher } from './locale-switcher'
 import { sectionLink } from './manifest'
 
 const navLink =
-  'inline-flex items-center rounded-lg px-2.5 py-1.5 text-[0.84rem] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)] aria-[current=page]:bg-[var(--accent-sky-soft)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--accent-sky-deep)] max-[639px]:px-2 max-[639px]:py-1 max-[639px]:text-[0.8rem]'
+  'shrink-0 border-b-2 border-transparent px-1 py-1 text-[0.78rem] font-medium text-[var(--ink-secondary)] no-underline hover:text-[var(--accent-sky-deep)] aria-[current=page]:border-[var(--accent-sky)] aria-[current=page]:text-[var(--accent-sky-deep)] sm:px-2 sm:py-1.5 sm:text-[0.84rem]'
 
 const guideNavLink =
-  'inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/80 px-2.5 py-1.5 text-[0.84rem] font-medium text-[var(--accent-sky-deep)] no-underline transition-colors hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)] max-[639px]:px-2 max-[639px]:py-1 max-[639px]:text-[0.8rem]'
+  'inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent-sky)] px-2 py-1 text-[0.78rem] font-medium text-white no-underline hover:bg-[var(--accent-sky-deep)] sm:px-2.5 sm:py-1.5 sm:text-[0.84rem]'
 
 export function SiteShell({ lang, children }: { lang: Lang; children: ReactNode }) {
   const params = { lang: LANG_KEY[lang] }
@@ -23,9 +23,9 @@ export function SiteShell({ lang, children }: { lang: Lang; children: ReactNode 
       >
         {m.ui_skip({}, locale)}
       </a>
-      <header className="site-header sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-mast)] backdrop-blur-md">
+      <header className="site-header sticky top-0 z-30 shadow-[0_1px_var(--border-soft)] bg-[var(--bg-mast)] backdrop-blur-md">
         <div className="spring-hairline h-[2px] w-full" aria-hidden="true" />
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-0 px-4 sm:min-h-[54px] sm:flex-nowrap sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0 px-4 sm:min-h-[54px] sm:flex-nowrap sm:px-5">
           <Link
             to="/$lang/"
             params={params}
@@ -41,7 +41,7 @@ export function SiteShell({ lang, children }: { lang: Lang; children: ReactNode 
           </div>
           <nav
             aria-label={m.ui_site_nav({}, locale)}
-            className="order-last flex w-full flex-wrap items-center gap-1 border-t border-[#e8eff6] py-1.5 sm:order-none sm:ml-auto sm:w-auto sm:flex-nowrap sm:gap-1.5 sm:border-t-0 sm:py-0"
+            className="order-last flex w-full flex-nowrap items-center gap-1 overflow-x-auto whitespace-nowrap border-t border-[#e8eff6] py-1.5 sm:order-none sm:ml-auto sm:w-auto sm:gap-1.5 sm:border-t-0 sm:py-0"
           >
             <Link to="/$lang/timeline" params={params} className={navLink}>
               {m.ui_site_timeline({}, locale)}
@@ -50,7 +50,7 @@ export function SiteShell({ lang, children }: { lang: Lang; children: ReactNode 
               {m.ui_site_buy({}, locale)}
             </Link>
             <Link to="/$lang/about" params={params} className={navLink}>
-              {m.ui_about_title({}, locale)}
+              {m.ui_site_about_nav({}, locale)}
             </Link>
             <Link {...sectionLink('public/apr-14', lang)} className={guideNavLink}>
               <BookOpen size={14} strokeWidth={2} aria-hidden="true" />
@@ -59,15 +59,30 @@ export function SiteShell({ lang, children }: { lang: Lang; children: ReactNode 
           </nav>
         </div>
       </header>
-      <main id="main" className="flex-1">
+      <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>
-      <footer className="border-t border-[var(--border-soft)] bg-white/75 px-4 py-6 text-center text-sm text-muted-foreground sm:px-6">
-        <div className="mx-auto flex max-w-5xl items-center justify-center gap-2 text-[0.82rem] text-[var(--ink-muted)]">
-          <LightOrbMark size={16} />
-          <span className="font-light tracking-[0.2em] text-[var(--ink-primary)]">CLANNAD</span>
-          <span aria-hidden="true">·</span>
-          <span>KamiKey / KeyFC</span>
+      <footer className="border-t border-[var(--border-soft)] bg-white/75 px-4 py-6 text-center text-sm text-muted-foreground sm:px-5">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 sm:flex-row">
+          <div className="flex items-center gap-2 text-[0.82rem] text-[var(--ink-muted)]">
+            <LightOrbMark size={15} />
+            <span className="font-light tracking-[0.2em] text-[var(--ink-primary)]">CLANNAD</span>
+            <span aria-hidden="true">·</span>
+            <span>{m.ui_site_footer({}, locale)}</span>
+          </div>
+          <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-xs text-[var(--ink-secondary)] sm:gap-x-4 [&_a:hover]:underline">
+            <Link {...sectionLink('public/apr-14', lang)}>{m.ui_site_guide({}, locale)}</Link>
+            <Link to="/$lang/timeline" params={params}>
+              {m.ui_site_timeline({}, locale)}
+            </Link>
+            <Link to="/$lang/buy" params={params}>
+              {m.ui_site_buy({}, locale)}
+            </Link>
+            <Link to="/$lang/about" params={params}>
+              {m.ui_site_about_nav({}, locale)}
+            </Link>
+            <a href="https://github.com/KagamiChan/clannad.moe">GitHub</a>
+          </div>
         </div>
       </footer>
     </div>
