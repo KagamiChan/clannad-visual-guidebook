@@ -117,7 +117,14 @@ export function generatePlanner(root = dataRoot): PlannerData {
       }
       const award = awards.get(node.id)
       if (award && !lightCosts.has(node.id)) targets.push({ id: node.id, kind: 'orb', flag: award.flag })
-      if (node.progressRequirement?.kind === 'event' || lightCosts.has(node.id)) targets.push({ id: node.id, kind: 'event' })
+      const event = node.progressRequirement
+      // On an outcome card the event mark confirms completion. A condition
+      // card instead uses the requirement to select its branch.
+      if (node.kind !== 'condition' && event?.kind === 'event') {
+        targets.push({ id: node.id, kind: 'event', eventKey: event.key })
+      } else if (lightCosts.has(node.id)) {
+        targets.push({ id: node.id, kind: 'event' })
+      }
     }
     for (const edge of section.edges) {
       if (edge.source === 'retry' || edge.kind === 'retry') continue
@@ -227,7 +234,7 @@ export function generatePlanner(root = dataRoot): PlannerData {
       if (effects.length) out.routeEffects = effects.join(',')
       const gates: Gate[] = []
       if (node.id === roots.after) gates.push(...AFTER_STORY_CLEAR_FLAGS.map(flag => clear(flag)))
-      if (node.progressRequirement && node.kind !== 'condition') {
+      if (node.progressRequirement?.kind === 'orbs' && node.kind !== 'condition') {
         gates.push({ kind: 'progress', requirement: node.progressRequirement, matches: true })
       }
       if (node.choiceRef) gates.push(history(node, refId(node.choiceRef), !!node.includesSkipped))

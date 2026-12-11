@@ -205,7 +205,7 @@ export function PlannerPanel({
 
   const basisMessages = {
     counter: m.ui_plan_counter, aggregate: m.ui_plan_aggregate, routeState: m.ui_plan_route_state,
-    sourceGuard: m.ui_plan_source_guard, retired: m.ui_plan_retired,
+    sourceGuard: m.ui_plan_source_guard, retired: m.ui_plan_retired, eventOutcome: m.ui_plan_event_outcome,
   }
   const historyGates = plan?.missing.filter(g => g.kind === 'history') ?? []
   const persistent = plan?.missing.filter(g => g.kind !== 'history') ?? []

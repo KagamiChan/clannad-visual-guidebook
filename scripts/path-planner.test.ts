@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { generatePlanner } from './generate-planner.ts'
 import { syntheticGlobal, syntheticSlot } from './save-fixture.ts'
 import { createPathPlanner, type RunHistory } from '../web/src/path-planner.ts'
+import type { PersistentGate } from '../web/src/planner-types.ts'
 import {
   AFTER_STORY_CLEAR_FLAGS, PLANNER_CLEAR_FLAGS, applySaveImport, describeSave,
   parseSaveBuffer, plannerClearKey, setOrbCount,
@@ -129,19 +130,55 @@ test('After Story reads transferred School Life choices independently of the cur
   assert.equal(planner.plan(target, progress, { start, school: { nagisa_1780: 'nagisa_1800' } }).status, 'unavailable')
 })
 
-test('save reports update confirmed orbs, clears and events without treating visits or slots as proof', () => {
-  const prior = ['apr26_0010', 'tomoyo_0520', 'fuuko_0850', 'nagisa_2010']
-  for (const goal of ['tomoyo_0520', 'fuuko_0850']) assert.equal(planner.plan(goal, prior).status, 'blocked')
+test('achievement targets guide an unchecked run and recognize manual or imported completion', () => {
+  const achievements = [
+    { id: 'fuuko_0850', key: 'Master', slot: 117, choice: 'fuuko_0830' },
+    { id: 'tomoyo_0520', key: '64HIT', slot: 118, choice: 'tomoyo_0500' },
+  ]
+  for (const { id, key, slot, choice } of achievements) {
+    const plan = planner.plan(id, [id])
+    assert.equal(plan.status, 'conditional', id)
+    assert.equal(plan.path.at(-1), id)
+    assert.ok(plan.path.includes(choice))
+    assert.deepEqual(plan.missing, [])
+    assert.ok(plan.conditions.some(check => check.node === id && check.basis === 'eventOutcome' && !check.modeled))
+    assert.equal(planner.plan(id, [], { start: id }).status, 'conditional')
+
+    const checked = planner.plan(id, [key])
+    assert.equal(checked.status, 'collected')
+    assert.deepEqual(checked.path, [])
+    const flags = new Array<number>(120).fill(0)
+    flags[slot] = 1
+    const imported = describeSave(parseSaveBuffer(syntheticGlobal(flags))).import
+    assert.equal(planner.plan(id, applySaveImport([], imported)).status, 'collected')
+  }
+})
+
+test('an achievement marker does not satisfy a downstream event prerequisite', () => {
+  const start = 'fuuko_0850'
+  const goal = 'fuuko_0860'
+  const gate: PersistentGate = { kind: 'progress', matches: true, requirement: { kind: 'event', key: 'Master' } }
+  const gated = createPathPlanner({
+    ...data,
+    targets: [...data.targets, { id: goal, kind: 'ending' }],
+    nodes: data.nodes.map(node => node.id === goal ? { ...node, gates: [gate] } : node),
+  })
+  const blocked = gated.plan(goal, [], { start })
+  assert.equal(blocked.status, 'blocked')
+  assert.deepEqual(blocked.missing, [gate])
+  assert.deepEqual(blocked.path, [])
+  assert.deepEqual(gated.plan(goal, ['Master'], { start }).path, [start, goal])
+})
+
+test('save reports update confirmed orbs and clears without treating visits or slots as proof', () => {
+  const prior = ['apr26_0010', 'nagisa_2010']
   const g = new Array<number>(120).fill(0)
   for (const flag of AFTER_STORY_CLEAR_FLAGS) g[flag] = 1
   g[0] = 11
-  g[117] = 1
-  g[118] = 1
   const apply = (progress: string[], bytes: Uint8Array) => applySaveImport(progress, describeSave(parseSaveBuffer(bytes)).import)
   const progress = apply(prior, syntheticGlobal(g))
   assert.equal(planner.plan('after_story_0590', progress).status, 'reachable')
   assert.equal(planner.plan('after_story_0590', apply(prior, syntheticSlot(37, 204))).status, 'blocked')
-  for (const goal of ['tomoyo_0520', 'fuuko_0850']) assert.ok(planner.plan(goal, progress).path.includes(goal))
   g[0] = 10
   assert.equal(planner.plan('after_story_0590', apply(progress, syntheticGlobal(g))).status, 'blocked')
   g[0] = 11

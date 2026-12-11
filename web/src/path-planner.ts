@@ -25,7 +25,13 @@ export type Plan = {
   missing: Gate[]
   path: string[]
   choices: ChoiceStep[]
-  conditions: { node: string; branch: string; basis: NonNullable<PlannerEdge['basis']>; modeled?: true; date?: string }[]
+  conditions: {
+    node: string
+    branch: string
+    basis: NonNullable<PlannerEdge['basis']> | 'eventOutcome'
+    modeled?: true
+    date?: string
+  }[]
   overlay?: PathOverlay
 }
 
@@ -81,6 +87,7 @@ export function createPathPlanner(data: PlannerData) {
     if (!target) return blank('unavailable')
     const orbs = countOrbs(progress)
     const keys = new Set(progress)
+    if (target.eventKey && keys.has(target.eventKey)) return blank('collected')
     const clears = Object.keys(data.clears).reduce((bits, flag) =>
       keys.has(plannerClearKey(Number(flag))) ? bits | flagBit(Number(flag)) : bits, 0n)
     if (target.kind === 'orb' && target.flag !== undefined && (clears & flagBit(target.flag))) {
@@ -349,6 +356,10 @@ export function createPathPlanner(data: PlannerData) {
         lastVisible = node.id
       }
       if (edge?.basis) conditions.push({ node: node.id, branch: edge.to, basis: edge.basis, modeled: edge.modeled, date })
+      const eventKey = targets.get(node.id)?.eventKey
+      if (eventKey && !keys.has(eventKey)) {
+        conditions.push({ node: node.id, branch: node.id, basis: 'eventOutcome', date })
+      }
       if (!next?.node.pick || !edge) continue
       const [menu, chosen] = next.node.pick
       if (!node.menu) continue

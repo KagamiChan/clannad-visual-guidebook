@@ -2,7 +2,7 @@ import type { ProgressRequirement } from './progress.ts'
 
 export type ConditionBasis = 'counter' | 'aggregate' | 'routeState' | 'sourceGuard' | 'retired'
 export type TargetKind = 'good' | 'true' | 'bad' | 'ending' | 'orb' | 'event'
-export type PlannerTarget = { id: string; kind: TargetKind; flag?: number }
+export type PlannerTarget = { id: string; kind: TargetKind; flag?: number; eventKey?: string }
 
 export type PersistentGate =
   | { kind: 'progress'; requirement: ProgressRequirement; matches: boolean }
