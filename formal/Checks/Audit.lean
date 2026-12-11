@@ -1,4 +1,4 @@
-import Clannad.Report
+import Clannad.Verify.Diagnose
 
 namespace Clannad.Verify
 open Generated Solver Lean
@@ -207,6 +207,27 @@ private def menuOutcomeTest (sections : Array Guide.Section) (table : Guide.Menu
     "zh" "失败，返回本菜单"
   expectLocaleError "English exit text replaced by unrecognized prose"
     "en" "Leaves the menu sometimes"
+  let diagnostic := fun dir =>
+    (·.bind (·.find? keyOf)) <$> diagnoseMenuRows program sections table #[] {} "menuOutcome" dir
+  unless (← diagnostic "../data/locales").any (·.status == "EVIDENCE_GAP") do
+    throw (IO.userError "diagnose lost the localized outcome without a witness")
+  IO.FS.withTempDir fun dir => do
+    for lang in languages do
+      IO.FS.createDirAll (dir / lang)
+      let source ← IO.FS.readFile ("../data/locales" / lang / "menus.json")
+      let changed ← if lang != "en" then pure source else do
+        let doc ← IO.ofExcept (Json.parse source)
+        let values ← IO.ofExcept (doc.getObjVal? "values")
+        let key := "menu.1006:52.choice.04013310.outcome"
+        let before ← IO.ofExcept (values.getObjValAs? String key)
+        unless before == "Leaves the menu (quit)" do
+          throw (IO.userError "diagnose mutation requires the reviewed exit phrase")
+        let changed := values.setObjVal! key (.str "Fails; returns to this menu")
+        pure ((doc.setObjVal! "values" changed).compress)
+      IO.FS.writeFile (dir / lang / "menus.json") changed
+    unless (← diagnostic dir).any (fun row =>
+        row.status == "ERROR" && has row.message "rendered outcome text in en") do
+      throw (IO.userError "diagnose accepted the locale-only exit-to-retry mutation")
   let condA := fun lang => match lang with
     | "en" => "Advances / levels up unless already MAX; returns to this menu at MAX"
     | "ja" => "MAXでなければ進行／達成。MAXならこのメニューに戻る"
@@ -320,7 +341,8 @@ private def menuLoopTest : IO Unit := do
   let trace : Trace := ⟨.steamDefault,#[(.enter 0,1),(.advance,1),(.choose 0,1),
     (.advance,1),(.advance,1)]⟩
   let db ← indexOne p trace
-  let good := menuLoopFindings p (auditMenuSection true) table db
+  let some good ← diagnoseMenuRows p (auditMenuSection true) table #[] db "menuLoop"
+    | throw (IO.userError "diagnose lost the menu-loop report kind")
   unless good.any (fun f => f.id == "0002:1" && f.status == "PASS") do
     throw (IO.userError "a recorded first-decision retry with a chapter retry edge was rejected")
   let noEdge := menuLoopFindings p (auditMenuSection false) table db

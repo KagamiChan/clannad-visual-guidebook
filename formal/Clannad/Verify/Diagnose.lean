@@ -3,11 +3,26 @@ import Clannad.Report
 namespace Clannad.Verify
 open Generated Solver Lean
 
+/-- Resolve a menu report kind with the same declarations, localized text and
+corpus used by strict verification. Other report kinds are dispatched below. -/
+def diagnoseMenuRows (p : Program) (book : Array Guide.Section) (table : Guide.Menus)
+    (menus : Array GameMenu) (db : Corpus) (kind : String)
+    (localeRoot : System.FilePath := "../data/locales") : IO (Option (Array Finding)) := do
+  match kind with
+  | "menuOption" => return some (menuFindings p menus db)
+  | "menuOutcome" =>
+    let locale ← loadLocaleOutcomes localeRoot
+    let languages ← loadLocaleLanguages localeRoot
+    return some (menuOutcomeFindings p table db locale languages)
+  | "menuLoop" => return some (menuLoopFindings p book table db)
+  | _ => return none
+
 /-- Resolve the actual report row for a kind/id, using the same domain checker
 that produced it. Rows without a search task are still real report rows. -/
 private def locateRows (p : Program) (graph : Graph) (c : Catalog) (book : Array Guide.Section)
     (table : Guide.Menus) (menus : Array GameMenu) (claims : Array PersistentClaim)
     (idx : Tags) (db : Corpus) (proved : Proved) (kind : String) : IO (Array Finding) := do
+  if let some rows ← diagnoseMenuRows p book table menus db kind then return rows
   match kind with
   | "persistentOutcome" => return persistentFindings p c claims db proved
   | "choiceRef" | "includesSkipped" | "conditionRef" =>
@@ -24,7 +39,6 @@ private def locateRows (p : Program) (graph : Graph) (c : Catalog) (book : Array
     let mut rows := #[]
     for ch in book do rows := rows ++ jumpFindings p c ch db proved ++ commentFindings p c ch db
     return rows
-  | "menuOption" => return menuFindings p menus db
   | "hiddenOutcome" | "hiddenMenu" | "partner" =>
     let needMenus := kind == "hiddenMenu" || kind == "partner"
     let (_,_,rows) ← downstream p graph c book table idx db false needMenus (kind == "hiddenOutcome")
