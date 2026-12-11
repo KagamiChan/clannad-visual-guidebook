@@ -58,8 +58,7 @@ export function ProgressPanel({
   return (
     <div className="flex flex-col">
       <div className="pr-10">
-        <small className="text-xs text-muted-foreground">{m.ui_progress({}, { locale: lang })}</small>
-        <h2 className="mt-1 mb-2 text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-[#1a332b]">
+        <h2 className="mb-2 text-xl font-semibold leading-snug text-foreground">
           {m.ui_progress_title({}, { locale: lang })}
         </h2>
         <p className="mb-0 inline-block rounded-full bg-[#edf2e6] px-2.5 py-0.5 text-xs font-medium text-[#365645]">
@@ -69,10 +68,10 @@ export function ProgressPanel({
 
       <section
         className={cn(
-          'save-import mt-4 rounded-[var(--radius-lg)] border-[1.5px] border-dashed p-3.5 transition-colors',
+          'save-import mt-5 rounded-xl border border-dashed p-4 transition-colors',
           dragging
             ? 'border-[var(--accent-gold)] bg-[#fffaf0]'
-            : 'border-[#b9c7b0] bg-card',
+            : 'border-border bg-background',
         )}
         onDragOver={(event) => {
           event.preventDefault()
@@ -88,16 +87,16 @@ export function ProgressPanel({
         }}
       >
         <div>
-          <h3 className="m-0 mb-1 text-[0.84rem] font-semibold text-foreground">
+          <h3 className="m-0 mb-1 text-sm font-semibold text-foreground">
             {m.ui_save_import_title({}, { locale: lang })}
           </h3>
-          <p className="m-0 mb-2.5 text-xs leading-relaxed text-muted-foreground">
+          <p className="m-0 mb-3 text-sm leading-relaxed text-muted-foreground">
             {m.ui_save_import_hint({}, { locale: lang })}
           </p>
         </div>
         <label
           className={cn(
-            'relative inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-background px-3 text-[0.84rem] font-semibold text-foreground transition-colors hover:border-[var(--accent-pine)] hover:bg-[#edf1e5] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
+            'relative inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-card px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-[var(--accent-pine)] hover:bg-[#edf1e5] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
             saveBusy && 'pointer-events-none opacity-55',
           )}
         >
@@ -223,9 +222,9 @@ export function ProgressPanel({
         )}
       </section>
 
-      <section className="mt-4 border-t border-[#d9dfd0] pt-3.5">
+      <section className="mt-5 border-t border-border pt-4">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="m-0 inline-flex items-center gap-1.5 text-[0.84rem] font-semibold text-[#486447]">
+          <h3 className="m-0 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
             <Sparkles size={14} strokeWidth={2} className="text-[var(--accent-gold)]" aria-hidden="true" />
             <span>{m.ui_light_orbs({}, { locale: lang })}</span>
           </h3>
@@ -233,7 +232,7 @@ export function ProgressPanel({
             {orbCount} / 13
           </span>
         </div>
-        <label className="orb-count flex items-center justify-between gap-2.5 rounded-md border border-border bg-card px-2.5 py-2 text-[0.82rem] text-foreground">
+        <label className="orb-count flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2 text-sm text-foreground">
           <span>{m.ui_light_orbs_count_label({}, { locale: lang })}</span>
           <span className="inline-flex items-center gap-1.5">
             <Button
@@ -291,9 +290,9 @@ export function ProgressPanel({
         </p>
       </section>
 
-      <section className="mt-4 border-t border-[#d9dfd0] pt-3.5">
+      <section className="mt-5 border-t border-border pt-4">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="m-0 text-[0.84rem] font-semibold text-[#486447]">
+          <h3 className="m-0 text-sm font-semibold text-primary">
             {m.ui_special_events({}, { locale: lang })}
           </h3>
           <span className="text-xs font-semibold tabular-nums text-muted-foreground" aria-hidden="true">
@@ -307,7 +306,7 @@ export function ProgressPanel({
               <label
                 key={mark}
                 className={cn(
-                  'check m-0 flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 text-[0.82rem] transition-colors',
+                  'check m-0 flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-sm transition-colors',
                   active
                     ? 'border-[#9ec0a4] bg-[#f2f8ef] font-medium'
                     : 'border-[#e0e6d8] bg-card hover:border-[var(--border-strong)]',

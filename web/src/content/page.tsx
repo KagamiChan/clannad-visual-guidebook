@@ -43,7 +43,7 @@ export function contentRoute(page: keyof typeof pages) {
     }),
     component: function ContentPage() {
       const { lang } = getRouteApi('/$lang').useRouteContext()
-      return <ContentProse Content={pages[page][lang]} lang={lang} />
+      return <ContentProse Content={pages[page][lang]} lang={lang} home={page === 'home'} />
     },
   }
 }

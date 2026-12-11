@@ -1,7 +1,10 @@
+import { Link } from '@tanstack/react-router'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { MDXComponents, MDXContent } from 'mdx/types'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { m, type Lang } from '../i18n'
-import { manifest } from '../manifest'
+import { manifest, sectionLink } from '../manifest'
+import rapeseed from '../rapeseed.jpg'
 import { editions, type EditionId } from './editions'
 import { timeline, type TimelineId } from './timeline'
 
@@ -38,14 +41,13 @@ function Callout({ title, kind = 'info', children }: {
   kind?: 'info' | 'spoiler'
   children: ReactNode
 }) {
-  const className = 'my-4 rounded-md border-l-4 border-border bg-muted px-4 py-3'
   return kind === 'spoiler' ? (
-    <details className={className}>
+    <details className="editorial-callout">
       <summary className="font-semibold">{title}</summary>
       {children}
     </details>
   ) : (
-    <aside className={className} aria-label={title}>
+    <aside className="editorial-callout" aria-label={title}>
       <strong>{title}</strong>
       {children}
     </aside>
@@ -55,11 +57,10 @@ function Callout({ title, kind = 'info', children }: {
 function TimelineList({ lang, labels }: { lang: Lang; labels: Record<TimelineId, string> }) {
   const format = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' })
   return (
-    <ol className="release-timeline">
+    <ol className="release-timeline" role="list">
       {timeline.map(({ id, date, source }) => (
         <li key={id}>
-          <time dateTime={date} className="font-semibold">{format.format(new Date(date))}</time>
-          {' · '}
+          <time dateTime={date}>{format.format(new Date(date))}</time>
           <a href={source}>{labels[id]}</a>
         </li>
       ))}
@@ -74,11 +75,14 @@ function EditionCard({ id, storeLabel, children }: {
 }) {
   const { platform, publisher, url } = editions[id]
   return (
-    <section className="store-edition my-4 rounded-lg border border-border bg-card p-4">
-      <h2 className="text-lg font-semibold">{platform}</h2>
+    <section className="store-edition">
+      <h2 className="text-xl font-semibold">{platform}</h2>
       <p className="text-sm text-muted-foreground">{publisher}</p>
       {children}
-      <a href={url}>{storeLabel}</a>
+      <a href={url} className="store-link">
+        {storeLabel}
+        <ArrowUpRight size={15} aria-hidden="true" />
+      </a>
     </section>
   )
 }
@@ -99,10 +103,26 @@ export const mdxComponents = {
   TimelineList,
 } satisfies MDXComponents
 
-export function ContentProse({ Content, lang }: { Content: MDXContent; lang: Lang }) {
-  return (
-    <article className="site-prose mx-auto max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
+export function ContentProse({ Content, lang, home = false }: {
+  Content: MDXContent
+  lang: Lang
+  home?: boolean
+}) {
+  const article = (
+    <article className="site-prose" lang={lang}>
       <Content lang={lang} components={mdxComponents} />
+      {home && (
+        <Link {...sectionLink('public/apr-14', lang)} className="inline-flex items-center gap-2 font-semibold">
+          {m.ui_site_guide({}, { locale: lang })}
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      )}
     </article>
   )
+  return home ? (
+    <div className="site-home">
+      {article}
+      <img src={rapeseed} alt="" className="site-home-photo" />
+    </div>
+  ) : article
 }

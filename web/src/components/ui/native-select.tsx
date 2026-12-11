@@ -25,7 +25,7 @@ export function NativeSelect({
           'appearance-none rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50',
           resolvedSize === 'default' ? 'h-9 py-1 pl-2.5 pr-7 text-sm' : 'h-8 py-1 pl-2.5 pr-7 text-xs',
           tone === 'mast'
-            ? 'border-[#698577] bg-[#335749] text-[#fffdf2] hover:bg-[#3b5f52]'
+            ? 'border-transparent bg-secondary text-foreground hover:bg-muted'
             : 'border-border bg-card text-foreground shadow-xs hover:bg-muted',
           className,
         )}
@@ -39,7 +39,7 @@ export function NativeSelect({
         aria-hidden="true"
         className={cn(
           'pointer-events-none absolute right-2 top-1/2 -translate-y-1/2',
-          tone === 'mast' ? 'text-[#d2ddcc]' : 'text-muted-foreground',
+          'text-muted-foreground',
         )}
       />
     </span>

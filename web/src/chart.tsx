@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus } from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
 import { showAdditionalSkipBadge } from './types'
@@ -45,8 +45,8 @@ const CANVAS_TOP = 18
 const ZOOM_STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 
 const KIND_FILL: Record<string, string> = {
-  date: '#21473c',
-  quit: '#7c3238',
+  date: '#c4d3ba',
+  quit: '#e6b5ac',
   condition: '#f5e1b5',
   condition_branch: '#f7efd9',
   block: '#e6ddf0',
@@ -130,7 +130,7 @@ export function Chart({
   const markerPrefix = useId().replace(/:/g, '')
   const effectiveZoom = embedded ? 1 : zoom
   const [hovered, setHovered] = useState('')
-  const [measureEpoch, setMeasureEpoch] = useState(0)
+  const [fontFamily, setFontFamily] = useState('')
   const [view, setView] = useState({ x: 0, y: 0, width: 0, height: 0 })
   const pane = useRef<HTMLDivElement>(null)
   const minimap = useRef<SVGSVGElement>(null)
@@ -138,10 +138,11 @@ export function Chart({
 
   // The first render (server and hydration) uses deterministic fallback
   // metrics so the markup is identical in both environments. After mounting,
-  // canvas metrics and the loaded webfont refine the same layout in place.
+  // the chart uses its rendered locale font stack to measure the same cards.
   const measureText = useMemo<TextMeasure | undefined>(() => {
-    if (!measureEpoch || typeof document === 'undefined') return undefined
+    if (!fontFamily) return undefined
     const canvas = document.createElement('canvas')
+    canvas.lang = lang
     const context = canvas.getContext('2d')
     if (!context) return undefined
     const cache = new Map<string, number>()
@@ -149,28 +150,16 @@ export function Chart({
       const key = weight + '|' + fontPx + '|' + text
       const cached = cache.get(key)
       if (cached !== undefined) return cached
-      context.font = `${weight} ${fontPx}px 'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, sans-serif`
+      context.font = `${weight} ${fontPx}px ${fontFamily}`
       const width = context.measureText(text).width
       cache.set(key, width)
       return width
     }
-  }, [measureEpoch])
+  }, [fontFamily, lang])
 
-  useEffect(() => {
-    let active = true
-    setMeasureEpoch((value) => value + 1)
-    if (typeof document === 'undefined' || !document.fonts) {
-      return () => {
-        active = false
-      }
-    }
-    document.fonts.ready.then(() => {
-      if (active) setMeasureEpoch((value) => value + 1)
-    })
-    return () => {
-      active = false
-    }
-  }, [])
+  useLayoutEffect(() => {
+    if (pane.current) setFontFamily(getComputedStyle(pane.current).fontFamily)
+  }, [lang])
 
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
   const nodeEvents = attribution.eventMarksByNode
@@ -316,11 +305,12 @@ export function Chart({
       frame = requestAnimationFrame(update)
     }
     element.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    const resize = new ResizeObserver(onScroll)
+    resize.observe(element)
     return () => {
       cancelAnimationFrame(frame)
       element.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      resize.disconnect()
     }
   }, [layout, zoom, embedded])
 
@@ -340,7 +330,7 @@ export function Chart({
   }
 
   const zoomBtnClass =
-    'inline-flex items-center justify-center gap-1 rounded-md border-0 bg-transparent px-2 py-[0.34rem] transition-colors hover:bg-[#e9eee0]'
+    'inline-flex items-center justify-center min-h-8 min-w-8 gap-1 rounded-lg border-0 bg-transparent px-1.5 transition-colors hover:bg-muted'
 
   if (!layout) return <p role="alert">{m.ui_load_failed({}, { locale: lang })}</p>
   const arrowId = markerPrefix + '-arrow'
@@ -353,8 +343,8 @@ export function Chart({
       <div
         className={
           embedded
-            ? 'viewport w-full overflow-x-auto bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]'
-            : 'viewport size-full cursor-grab overflow-auto overscroll-contain bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]'
+            ? 'viewport chart-viewport w-full overflow-x-auto'
+            : 'viewport chart-viewport size-full cursor-grab overflow-auto overscroll-contain active:cursor-grabbing'
         }
         ref={pane}
         aria-label={m.ui_chart_aria({}, { locale: lang })}
@@ -524,7 +514,7 @@ export function Chart({
         </div>
       </div>
       {!embedded && (
-        <div className="zoom absolute bottom-5 left-[18px] flex items-center gap-1 rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 px-[7px] py-[5px] text-[0.82rem] shadow-[var(--shadow-float)] backdrop-blur-md">
+        <div className="zoom chart-float absolute bottom-2.5 left-2.5 z-[2] flex items-center gap-0.5 rounded-xl p-1 text-xs font-medium tabular-nums sm:bottom-4 sm:left-4">
         <button
           className={zoomBtnClass}
           aria-label={m.ui_zoom_out({}, { locale: lang })}
@@ -573,7 +563,7 @@ export function Chart({
       )}
       {!embedded && (
       <div
-        className="minimap absolute right-4 bottom-4 z-[2] h-[142px] w-[186px] cursor-crosshair touch-none rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#c17a25] max-[760px]:right-2.5 max-[760px]:bottom-2.5 max-[760px]:h-[104px] max-[760px]:w-[132px]"
+        className="minimap chart-float absolute right-2.5 bottom-2.5 z-[2] h-[4.5rem] w-24 cursor-crosshair touch-none rounded-xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:right-4 sm:bottom-4 sm:h-28 sm:w-40"
         role="group"
         aria-label={m.ui_minimap_label({}, { locale: lang })}
         tabIndex={0}

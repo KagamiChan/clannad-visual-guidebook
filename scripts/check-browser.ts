@@ -24,6 +24,12 @@ try {
   })
   const errors: string[] = []
   const consoleErrors: string[] = []
+  const externalFontRequests: string[] = []
+  page.on('request', (request) => {
+    if (/^fonts\.(?:googleapis|gstatic)\.com$/.test(new URL(request.url()).hostname)) {
+      externalFontRequests.push(request.url())
+    }
+  })
   page.on('pageerror', (e: Error) => errors.push(e.message))
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text())
@@ -134,7 +140,7 @@ try {
   }
 
   // The back control is router-reactive and absent for a first-time visitor.
-  const backButton = page.locator('.tools button').filter({ hasText: '返回上一处' })
+  const backButton = page.locator('.chapter-back').filter({ hasText: '返回上一处' })
   assert.equal(await backButton.count(), 0, 'First visit must not offer browser back')
   await page.locator('.nav a').filter({ hasText: '4月21日' }).click()
   await page.locator('.chapter h1').filter({ hasText: '4月21日' }).waitFor()
@@ -143,12 +149,30 @@ try {
   await page.locator('.chapter h1').filter({ hasText: '4月14日' }).waitFor()
   assert.equal(await backButton.count(), 0, 'Back state must update after returning')
 
-  // Hydration is active: a search performed immediately after the cards
-  // appear opens a drawer without waiting for a client-side data fetch.
-  const input = page.getByRole('textbox', { name: '搜索攻略' })
+  // The palette opens from the keyboard, focuses the query and navigates to
+  // the localized chapter with its result node selected.
+  const trigger = page.getByRole('button', { name: '搜索攻略' })
+  const palette = page.getByRole('dialog', { name: '搜索攻略' })
+  const input = palette.getByRole('combobox', { name: '搜索攻略' })
+  const results = page.locator('.results').getByRole('option')
+  const searchCount = page.locator('.results .search-count')
+  await page.keyboard.press('Meta+k')
+  await palette.waitFor()
+  await page.waitForFunction(() => document.activeElement?.matches('.search-dialog input'))
+  assert.ok(await input.evaluate((element) => element === document.activeElement))
+  await page.keyboard.press('Escape')
+  await palette.waitFor({ state: 'hidden' })
+  await page.waitForFunction(() => document.activeElement?.matches('.search-trigger'))
+  await page.keyboard.press('Control+k')
+  await page.waitForFunction(() => document.activeElement?.matches('.search-dialog input'))
+  assert.ok(await input.evaluate((element) => element === document.activeElement))
   await input.fill('寻找范围的确定（一）')
-  await page.locator('.results > button').first().click()
+  await results.first().waitFor()
+  await page.keyboard.press('Enter')
+  await palette.waitFor({ state: 'hidden' })
   await page.getByRole('heading', { name: '寻找范围的确定' }).waitFor()
+  assert.match(new URL(page.url()).pathname, /^\/zh\/guide\//)
+  assert.ok(new URL(page.url()).searchParams.has('node'))
   assert.equal(await page.locator('.eventflags').count(), 2)
   const brokenIcons = await page.evaluate(async () => {
     const results = await Promise.all(
@@ -197,20 +221,29 @@ try {
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-chart.png') })
 
   // Search: case-insensitive, multi-term, cap and empty state.
+  await trigger.click()
   await input.fill('true ending')
-  await page.locator('.results > small').waitFor()
-  assert.ok((await page.locator('.results > button').count()) > 0, 'Case-insensitive search')
+  await searchCount.waitFor()
+  assert.ok((await results.count()) > 0, 'Case-insensitive search')
   await input.fill('风子 升级')
-  assert.ok((await page.locator('.results > button').count()) > 0, 'Multi-term search')
+  assert.ok((await results.count()) > 0, 'Multi-term search')
   await input.fill('风子')
-  assert.equal(await page.locator('.results > button').count(), 60, 'Result list cap')
-  assert.match(await page.locator('.results > small').innerText(), /显示前 60 条/)
+  assert.equal(await results.count(), 60, 'Result list cap')
+  assert.match(await searchCount.innerText(), /显示前 60 条/)
+  const firstId = await results.first().getAttribute('id')
+  const secondId = await results.nth(1).getAttribute('id')
+  await page.keyboard.press('ArrowDown')
+  assert.equal(await input.getAttribute('aria-activedescendant'), secondId)
+  assert.equal(await results.nth(1).getAttribute('aria-selected'), 'true')
+  await page.keyboard.press('ArrowUp')
+  assert.equal(await input.getAttribute('aria-activedescendant'), firstId)
+  assert.equal(await results.first().getAttribute('aria-selected'), 'true')
   await input.fill('zzzz-no-match')
   await page.locator('.results .empty').waitFor()
 
   // An ordered multi-step path keeps every step on its openable parent.
   await input.fill('寻找范围的确定（一）')
-  await page.locator('.results > button').first().click()
+  await results.first().click()
   await page.locator('.choice').first().waitFor()
   assert.equal(await page.locator('.drawer .choice').count(), 4)
   assert.deepEqual(await page.locator('.drawer .choice b').allInnerTexts(), ['→', '↓', '→', '↓'])
@@ -419,17 +452,20 @@ try {
   assert.ok(await page.getByLabel('Visited this node').isChecked())
   assert.match(await page.locator('.chapter h1').innerText(), /April 20/)
   await page.locator('.drawer .close').click()
-  const enSearch = page.getByRole('textbox', { name: 'Search the guide' })
+  await page.getByRole('button', { name: 'Search the guide' }).click()
+  const enSearch = page.getByRole('combobox', { name: 'Search the guide' })
   for (const [query, expected] of [
     ['Fuko', 'Fuko'],
     ['Just leave it', 'Just leave it'],
     ['Massage her nose', 'Massage her nose'],
   ]) {
     await enSearch.fill(query)
-    await page.locator('.results > small').waitFor({ timeout: 30000 })
-    assert.ok((await page.locator('.results > button').count()) > 0, 'English search: ' + query)
+    await searchCount.waitFor({ timeout: 30000 })
+    assert.ok((await results.count()) > 0, 'English search: ' + query)
     assert.match(await page.locator('.results').innerText(), new RegExp(expected))
+    assert.match(await results.first().locator('small').innerText(), /\S/)
   }
+  await page.keyboard.press('Escape')
   await setLang('ja')
   assert.match(await page.locator('.chapter h1').innerText(), /4月20日/)
   await page.locator('[data-node="apr20_0360"] .node-main').click()
@@ -437,12 +473,14 @@ try {
   await waitChecked('このノードを訪問済み')
   assert.ok(await page.getByLabel('このノードを訪問済み').isChecked())
   await page.locator('.drawer .close').click()
-  const jaSearch = page.getByRole('textbox', { name: '攻略を検索' })
+  await page.getByRole('button', { name: '攻略を検索' }).click()
+  const jaSearch = page.getByRole('combobox', { name: '攻略を検索' })
   for (const query of ['風子', '鼻を揉む']) {
     await jaSearch.fill(query)
-    await page.locator('.results > small').waitFor({ timeout: 30000 })
-    assert.ok((await page.locator('.results > button').count()) > 0, 'Japanese search: ' + query)
+    await searchCount.waitFor({ timeout: 30000 })
+    assert.ok((await results.count()) > 0, 'Japanese search: ' + query)
   }
+  await page.keyboard.press('Escape')
   await setLang('zh-CN')
 
   // P49 live menu, retry and exit outcomes.
@@ -661,21 +699,36 @@ try {
   const mobile = await page.evaluate(() => {
     const mast = document.querySelector<HTMLElement>('.mast')
     const brand = document.querySelector<HTMLElement>('.brand')
-    const search = document.querySelector<HTMLInputElement>('.search input')
+    const search = document.querySelector<HTMLElement>('.search-trigger')
+    const canvas = document.querySelector<HTMLElement>('.chart-shell .viewport')
     const skip = document.querySelector<HTMLElement>('.skip-link')
     const zoomFit = [...document.querySelectorAll<HTMLElement>('.zoom button')].at(-1)
-    if (!mast || !brand || !search || !skip) throw new Error('mobile controls missing')
+    if (!mast || !brand || !search || !skip || !canvas) throw new Error('mobile controls missing')
     return {
-      mastBg: getComputedStyle(mast).backgroundImage,
+      mastBg: getComputedStyle(mast).backgroundColor,
+      blur: getComputedStyle(mast).backdropFilter,
       brandColor: getComputedStyle(brand).color,
-      searchWidth: search.clientWidth,
+      mastHeight: mast.clientHeight,
+      canvasHeight: canvas.clientHeight,
+      search: search.getBoundingClientRect().toJSON(),
       skip: skip.getBoundingClientRect().toJSON(),
       zoomFit: zoomFit?.textContent,
     }
   })
-  assert.match(mobile.mastBg, /linear-gradient\(rgb\(35, 71, 61\)/)
-  assert.equal(mobile.brandColor, 'rgb(255, 253, 242)')
-  assert.ok(mobile.searchWidth > 200, 'Mobile search field must be usable')
+  assert.match(mobile.mastBg, /rgba\(255, 254, 249, 0\.88\)/)
+  assert.match(mobile.blur, /blur/)
+  assert.equal(mobile.brandColor, 'rgb(47, 94, 78)')
+  assert.ok(mobile.mastHeight <= 56 && mobile.canvasHeight >= 700, 'Mobile chart gets most of the viewport')
+  assert.ok(mobile.search.right <= 390 && mobile.search.height >= 40, 'Mobile search trigger fits and is tappable')
+  await trigger.click()
+  await palette.waitFor()
+  assert.ok((await input.boundingBox())!.width > 200, 'Mobile search field must be usable')
+  await page.keyboard.press('Escape')
+  await palette.waitFor({ state: 'hidden' })
+  await page.locator('.mast .menu').click()
+  await page.locator('.route-drawer').getByRole('link', { name: '4月21日' }).click()
+  await page.locator('.chapter h1').filter({ hasText: '4月21日' }).waitFor()
+  await page.locator('.route-drawer').waitFor({ state: 'hidden' })
   assert.ok(mobile.skip.top < 0, 'Skip link stays out of the layout until focused')
   assert.equal(mobile.zoomFit, '全图')
   await page.locator('.skip-link').focus()
@@ -686,6 +739,34 @@ try {
   assert.equal(await page.locator('.zoom button').last().innerText(), 'Fit')
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390)
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-mobile-en.png') })
+
+  // Show a loading status while the palette index is in flight, then report
+  // a failure without leaving the dialog or modifying the chapter URL.
+  {
+    const failurePage = await browser.newPage({ reducedMotion: 'reduce' })
+    let failIndex = () => {}
+    const failRequest = new Promise<void>((resolve) => { failIndex = resolve })
+    await failurePage.route(/\/assets\/search-[^/]+\.js$/, async (route) => {
+      await failRequest
+      await route.abort('failed')
+    })
+    try {
+      const chapterUrl = url + '/en/guide/public/apr-20?node=apr20_0360'
+      await failurePage.goto(chapterUrl)
+      await failurePage.locator('.search-trigger').click()
+      await failurePage.getByRole('combobox', { name: 'Search the guide' }).fill('Tomoyo')
+      await failurePage.getByText('Building search index…', { exact: true }).waitFor()
+      failIndex()
+      await failurePage.getByRole('alert').filter({ hasText: 'Could not build the search index' }).waitFor()
+      await failurePage.keyboard.press('Escape')
+      await failurePage.locator('.search-dialog').waitFor({ state: 'hidden' })
+      assert.equal(failurePage.url(), chapterUrl)
+      await failurePage.locator('.drawer').waitFor()
+    } finally {
+      failIndex()
+      await failurePage.close()
+    }
+  }
 
   // A rejected detail resource must surface a localized error, and retrying by
   // full reload must recover at the same URL including the node search.
@@ -724,6 +805,7 @@ try {
     }
   }
 
+  assert.deepEqual(externalFontRequests, [], 'Client must not request Google Fonts')
   assert.deepEqual(errors, [])
   assert.ok(
     !consoleErrors.some((message) => /hydrat/i.test(message)),

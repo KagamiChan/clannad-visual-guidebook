@@ -14,7 +14,7 @@ const buttonVariants = cva(
         outline:
           'bg-card text-foreground border border-border shadow-xs hover:bg-muted',
         ghost: 'border-0 bg-transparent text-foreground hover:bg-muted',
-        mast: 'bg-transparent text-[#fffdf2] border border-[#789086] hover:bg-[#3b5f52]',
+        mast: 'border border-transparent bg-transparent text-primary hover:bg-muted aria-expanded:bg-muted',
         link: 'border-0 bg-transparent text-primary underline-offset-4 hover:underline p-0',
       },
       size: {

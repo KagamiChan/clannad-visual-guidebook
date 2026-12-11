@@ -28,7 +28,7 @@ export function LocaleSwitcher({ lang }: { lang: Lang }) {
     <div className="lang flex items-center">
       <NativeSelect
         tone="mast"
-        className="max-[760px]:h-8 max-[760px]:max-w-[5rem] max-[760px]:px-1.5 max-[760px]:text-[0.74rem] [&_option]:bg-[#fffef8] [&_option]:text-[#233b31]"
+        className="h-10 rounded-full pl-2.5 pr-6 text-xs sm:h-9"
         aria-label={m.ui_language({}, { locale: lang })}
         value={pending ?? lang}
         disabled={!hydrated || pending !== null}

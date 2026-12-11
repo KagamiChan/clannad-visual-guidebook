@@ -15,7 +15,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        'fixed inset-0 z-50 bg-[#18221c]/42 backdrop-blur-[4px]',
+        'fixed inset-0 z-50 bg-[#27382c]/30 backdrop-blur-[3px]',
         className,
       )}
       {...props}
@@ -41,7 +41,7 @@ function DialogContent({
         }}
         tabIndex={-1}
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 flex w-[min(680px,calc(100vw-2rem))] max-h-[calc(100dvh-2.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[14px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] shadow-[0_20px_52px_rgba(24,36,29,0.24)] focus:outline-none',
+          'fixed left-1/2 top-1/2 z-50 flex w-[min(680px,calc(100vw-2rem))] max-h-[calc(100dvh-2.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_20px_52px_rgba(24,36,29,0.22)] focus:outline-none',
           className,
         )}
         {...props}
@@ -49,7 +49,7 @@ function DialogContent({
         {children}
         <DialogPrimitive.Close
           aria-label={closeLabel}
-          className="absolute right-3.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="absolute right-3.5 top-2.5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-transparent bg-secondary p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <X size={15} strokeWidth={2} aria-hidden="true" />
         </DialogPrimitive.Close>
@@ -62,7 +62,7 @@ function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-4 border-b border-border bg-card px-5 py-3 pr-12',
+        'flex items-center justify-between gap-4 border-b border-border bg-card px-5 py-4 pr-14',
         className,
       )}
       {...props}

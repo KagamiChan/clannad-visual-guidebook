@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -9,7 +10,7 @@ import {
   Plus,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { EventIcon } from './icons'
 import { coreValue, m, type Lang } from './i18n'
 import { manifest } from './manifest'
@@ -20,31 +21,36 @@ export function GuideDialog({
   open,
   onOpenChange,
   lang,
+  trigger,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   lang: Lang
+  trigger?: ReactElement
 }) {
   const lookup = (id: string, fallback = '') => coreValue(lang, id, fallback)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
         className="guide-dialog"
+        lang={lang}
+        aria-describedby={undefined}
         closeLabel={m.ui_guide_overlay_close({}, { locale: lang })}
       >
         <DialogHeader>
-          <DialogTitle id="guide-overlay-title">
+          <DialogTitle>
             {m.ui_manual_title({}, { locale: lang })}
           </DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col gap-3.5 overflow-auto px-5 pt-4 pb-5">
+        <div className="flex flex-col gap-5 overflow-auto overscroll-contain px-5 pt-4 pb-6 sm:px-6">
           <section>
             <h3 className="m-0 mb-2 text-[0.78rem] font-semibold tracking-[0.03em] text-muted-foreground">
               {m.ui_guide_nodes_title({}, { locale: lang })}
             </h3>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(195px,1fr))] gap-x-2.5 gap-y-1.5">
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
-                <span className="min-w-[4.5rem] shrink-0 rounded-full border border-[#1a3a30] bg-[linear-gradient(135deg,#234b3f_0%,#1a3b31_100%)] px-2 py-1 text-center text-[0.74rem] font-semibold text-[#fffdf4] shadow-[var(--shadow-card)]">
+                <span className="min-w-[4.5rem] shrink-0 rounded-full border border-[#bdcbb5] bg-[#e8eee2] px-2 py-1 text-center text-[0.74rem] font-semibold text-primary shadow-[var(--shadow-card)]">
                   {m.ui_kinds_date({}, { locale: lang })}
                 </span>
                 <span>{m.ui_guide_node_date({}, { locale: lang })}</span>
@@ -68,7 +74,7 @@ export function GuideDialog({
                 <span>{m.ui_guide_node_condition({}, { locale: lang })}</span>
               </div>
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
-                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#4e1c22] border-l-4 border-l-[#e0a64b] bg-[linear-gradient(135deg,#6d2c33_0%,#541f25_100%)] px-2 py-1 text-center text-[0.74rem] font-semibold text-[#fffaf5] shadow-[var(--shadow-card)]">
+                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#e3bcb7] border-l-4 border-l-[#aa655e] bg-[#f9ece8] px-2 py-1 text-center text-[0.74rem] font-semibold text-[#733a36] shadow-[var(--shadow-card)]">
                   {m.ui_kinds_quit({}, { locale: lang })}
                 </span>
                 <span>{m.ui_guide_node_quit({}, { locale: lang })}</span>

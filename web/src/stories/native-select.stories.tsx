@@ -29,7 +29,7 @@ export const Surface: Story = {}
 export const Mast: Story = {
   args: { tone: 'mast' },
   render: (args) => (
-    <div style={{ display: 'inline-flex', background: 'var(--bg-mast)', padding: 12 }}>
+    <div className="topbar inline-flex rounded-lg p-3">
       <NativeSelect {...args} />
     </div>
   ),

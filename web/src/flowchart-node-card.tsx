@@ -65,7 +65,7 @@ export type FlowchartNodeCardProps = {
 }
 
 const nodeCardVariants = cva(
-  'node absolute flex w-[224px] cursor-pointer flex-col justify-center gap-[5px] overflow-visible rounded-[9px] border px-3 py-[9px] text-left leading-[1.38] shadow-[var(--shadow-card)] z-[1] transition-[transform,box-shadow,border-color,opacity] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-card-hover)] hover:z-[2]',
+  'node absolute flex w-[224px] cursor-pointer flex-col justify-center gap-[5px] overflow-visible rounded-[10px] border px-3 py-[9px] text-left leading-[1.38] shadow-[var(--shadow-card)] z-[1] transition-[transform,box-shadow,border-color,opacity] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-card-hover)] hover:z-[2]',
   {
     variants: {
       kind: {
@@ -73,13 +73,13 @@ const nodeCardVariants = cva(
         selection: 'border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb]',
         condition: 'border-[1.5px] border-dashed border-[#cfa85e] bg-[#fffbf0]',
         condition_branch: 'rounded-[11px] border-[#dfd2b0] bg-[#fcf9f0] text-[#4f432b] shadow-[0_1px_3px_rgba(68,54,28,0.06)]',
-        date: 'rounded-[14px] border-[#1a3a30] bg-[linear-gradient(135deg,#234b3f_0%,#1a3b31_100%)] px-3.5 py-[9px] text-[#fffdf4] shadow-[0_3px_10px_rgba(27,59,49,0.22)]',
-        quit: 'rounded-[11px] border-[#4e1c22] border-l-4 border-l-[#e0a64b] bg-[linear-gradient(135deg,#6d2c33_0%,#541f25_100%)] text-[#fffaf5] shadow-[0_3px_10px_rgba(86,32,39,0.22)]',
+        date: 'rounded-xl border-[#bdcbb5] bg-[#e8eee2] px-3.5 py-[9px] text-primary',
+        quit: 'rounded-xl border-[#e3bcb7] border-l-4 border-l-[#aa655e] bg-[#f9ece8] text-[#733a36]',
         block: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
         jump: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
       },
       dateExit: {
-        true: 'hover:bg-[linear-gradient(135deg,#295749_0%,#1f463a_100%)]',
+        true: 'hover:bg-[#dfe9da]',
         false: '',
       },
       visited: {
@@ -91,7 +91,7 @@ const nodeCardVariants = cva(
         false: '',
       },
       muted: {
-        true: 'opacity-48',
+        true: 'opacity-85 saturate-35 shadow-none',
         false: '',
       },
     },
@@ -136,8 +136,8 @@ const KIND_ICON_COLOR: Record<string, string> = {
   selection: 'text-[#2f7787]',
   condition: 'text-[#b87c1e]',
   condition_branch: 'text-[#b88c38]',
-  date: 'text-[#e8ba62] mt-0',
-  quit: 'text-[#f0bc68]',
+  date: 'text-primary mt-0',
+  quit: 'text-[#914a43]',
 }
 
 function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?: boolean }) {
@@ -159,7 +159,7 @@ function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?:
     case 'quit':
       return positiveEnding ? (
         <Award
-          className="mt-[2px] shrink-0 text-[#f3ca63]"
+          className="mt-[2px] shrink-0 text-[#84601f]"
           size={14}
           strokeWidth={2.1}
           aria-hidden="true"
@@ -202,7 +202,6 @@ export function FlowchartNodeCard({
   data,
 }: FlowchartNodeCardProps) {
   const hasActions = Boolean(commentNumber) || Boolean(sourceLink) || (!dateExit && jumps.length > 0)
-  const isDarkSurface = kind === 'date' || kind === 'quit'
   const isPositiveEnding =
     kind === 'quit' &&
     !/\bbad\b/i.test(title) &&
@@ -234,7 +233,7 @@ export function FlowchartNodeCard({
           muted,
         }),
         isPositiveEnding &&
-          'border-[#1b4638] border-l-[#f0c351] bg-[linear-gradient(135deg,#255c4a_0%,#1b4537_100%)] text-[#fffdf4] shadow-[0_3px_12px_rgba(27,69,55,0.24)]',
+          'border-[#bdcbb5] border-l-[#b0803d] bg-[#eef1e6] text-primary',
         kind,
         dateExit && 'date-exit',
         focused && 'focused',
@@ -266,7 +265,7 @@ export function FlowchartNodeCard({
           </strong>
           {dateExit && (
             <span
-              className="ml-auto inline-flex shrink-0 items-center self-center text-[#f0c36d]"
+              className="ml-auto inline-flex shrink-0 items-center self-center text-primary"
               aria-hidden="true"
             >
               <ArrowRight size={14} strokeWidth={2.2} />
@@ -276,12 +275,7 @@ export function FlowchartNodeCard({
             <span className="ml-auto mt-px inline-flex shrink-0 items-center gap-1 self-start">
               {met && (
                 <span
-                  className={cn(
-                    'node-met-mark inline-flex h-[17px] w-[17px] items-center justify-center rounded-full border',
-                    isDarkSurface
-                      ? 'border-[#f0c979]/55 bg-[#f0c979]/22 text-[#fff5df]'
-                      : 'border-[#d6a84f] bg-[#f8e7bd] text-[#8a5b12]',
-                  )}
+                  className="node-met-mark inline-flex h-[17px] w-[17px] items-center justify-center rounded-full border border-[#d6a84f] bg-[#f8e7bd] text-[#8a5b12]"
                   title={m.ui_progress_met({}, { locale: lang })}
                   aria-label={m.ui_progress_met({}, { locale: lang })}
                 >
@@ -290,10 +284,7 @@ export function FlowchartNodeCard({
               )}
               {visited && (
                 <span
-                  className={cn(
-                    'inline-flex shrink-0 items-center',
-                    isDarkSurface ? 'text-[#bfe4c6]' : 'text-[#3c7c4c]',
-                  )}
+                  className="inline-flex shrink-0 items-center text-[#3c7c4c]"
                   title={m.ui_visited({}, { locale: lang })}
                   aria-label={m.ui_visited({}, { locale: lang })}
                 >
@@ -352,12 +343,7 @@ export function FlowchartNodeCard({
               return (
                 <span
                   key={mark}
-                  className={cn(
-                    'node-event inline-flex items-center gap-1 rounded-full border px-[7px] py-px text-[11px] font-medium leading-[1.35]',
-                    isDarkSurface
-                      ? 'border-[#f0c979]/40 bg-[#f0c979]/18 text-[#fff6e0]'
-                      : 'border-[#dfd0a2] bg-[#fdf7e7] text-[#5c4516]',
-                  )}
+                  className="node-event inline-flex items-center gap-1 rounded-full border px-[7px] py-px text-[11px] font-medium leading-[1.35] border-[#dfd0a2] bg-[#fdf7e7] text-[#5c4516]"
                   title={label}
                 >
                   <EventIcon mark={mark} active size={13} className="shrink-0" />
@@ -378,12 +364,7 @@ export function FlowchartNodeCard({
           {commentNumber && (
             <button
               type="button"
-              className={cn(
-                'comment inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors',
-                isDarkSurface
-                  ? 'border-[#fff8e0]/32 bg-[#fffdf4]/14 text-[#fff9eb] hover:bg-[#fffdf4]/24'
-                  : 'border-[#bfd4e6] bg-[#e6f0f8] text-[#265886] hover:bg-[#d9e9f5]',
-              )}
+              className="comment inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors border-[#bfd4e6] bg-[#e6f0f8] text-[#265886] hover:bg-[#d9e9f5]"
               aria-label={m.ui_open_comment({}, { locale: lang }) + ' ' + commentNumber}
               onClick={onComment}
             >
@@ -408,12 +389,7 @@ export function FlowchartNodeCard({
             jumps.map((jump, jumpIndex) => (
               <button
                 type="button"
-                className={cn(
-                  'node-jump inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors',
-                  isDarkSurface
-                    ? 'border-[#fff0d6]/34 bg-[#fffaf0]/14 text-[#fff5e6] hover:bg-[#fffaf0]/24'
-                    : 'border-[#cbd5df] bg-[#edf2f7] text-[#3a4f66] hover:bg-[#e0e8f0]',
-                )}
+                className="node-jump inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors border-[#cbd5df] bg-[#edf2f7] text-[#3a4f66] hover:bg-[#e0e8f0]"
                 key={jumpIndex}
                 aria-label={m.ui_jump_to_page({ target: jump.label }, { locale: lang })}
                 onClick={jump.onJump}

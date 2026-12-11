@@ -16,7 +16,13 @@ async function get(pathname: string, headers?: HeadersInit) {
   const response = await fetch(baseUrl + pathname, { redirect: 'manual', headers })
   assert.equal(response.status, 200, pathname)
   assert.match(response.headers.get('content-type') ?? '', /text\/html/, pathname)
-  return response.text()
+  const html = await response.text()
+  assert.doesNotMatch(
+    html,
+    /<link\b[^>]*\bfonts\.(?:googleapis|gstatic)\.com\b/i,
+    pathname + ' SSR must not link to Google Fonts',
+  )
+  return html
 }
 
 async function expectRedirect(pathname: string, target: string, headers?: HeadersInit) {
@@ -125,7 +131,7 @@ try {
   assert.ok(asset.ok, 'Client module returned HTTP ' + asset.status)
   assert.match(asset.headers.get('content-type') ?? '', /javascript/)
 
-  console.log('Raw Worker HTTP passed: canonical SSR in three locales, preference redirects, guide node links, MDX pages, 404s, and client assets.')
+  console.log('Raw Worker HTTP passed: canonical SSR in three locales, preference redirects, guide node links, MDX pages, no Google Fonts links, 404s, and client assets.')
 } finally {
   worker?.stop()
 }
