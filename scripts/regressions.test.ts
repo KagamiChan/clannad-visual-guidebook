@@ -256,7 +256,7 @@ test('search indexes comment templates expanded through node and route refs', ()
       ) as TemplateSection
       for (const node of section.nodes) {
         const comment = node.comment
-        if (!comment?.selectId) continue
+        if (!comment || (!comment.selectId && !comment.selectRefs?.length)) continue
         const doc = byNode.get(section.sectionId + '/' + node.id)
         assert.ok(doc, `${lang} search doc missing ${section.sectionId}/${node.id}`)
         assert.doesNotMatch(

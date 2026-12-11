@@ -41,6 +41,7 @@ export type GraphNode = {
     title: string
     summary: string
     caution: string
+    cautionSegments?: CommentSelectSegment[]
     selectSegments: CommentSelectSegment[]
     events: boolean[]
     eventNote: string

@@ -82,6 +82,42 @@ export function OptionEventSection({
   )
 }
 
+function CommentSegments({ segments }: { segments: Comment['selectSegments'] }) {
+  return segments.map((segment, i) => {
+    const toneClass =
+      segment.kind !== 'text' && segment.color === 'blue'
+        ? 'blue text-[#2c5b94]'
+        : segment.kind !== 'text' && segment.color === 'red'
+          ? 'red text-[#a02c35]'
+          : ''
+    if (segment.kind === 'text') return <span key={i}>{segment.text}</span>
+    if (segment.kind === 'emphasis')
+      return (
+        <span key={i} className={toneClass || undefined}>
+          {segment.text}
+        </span>
+      )
+    const target = segmentTarget(segment.ref)
+    return target ? (
+      <Link
+        key={i}
+        {...sectionLink(target.sectionId)}
+        search={target.node ? { node: target.node } : {}}
+        className={cn(
+          toneClass,
+          'token-ref font-medium underline decoration-current/45 underline-offset-2 transition-colors hover:decoration-current',
+        )}
+      >
+        {segment.text}
+      </Link>
+    ) : (
+      <span key={i} className={toneClass || undefined}>
+        {segment.text}
+      </span>
+    )
+  })
+}
+
 export function CommentBody({
   comment,
   lang,
@@ -104,39 +140,7 @@ export function CommentBody({
             {m.ui_choice_hint({}, { locale: lang })}
           </h3>
           <p className="m-0 whitespace-pre-line text-[0.88rem] leading-[1.6]">
-            {comment.selectSegments.map((segment, i) => {
-              const toneClass =
-                segment.kind !== 'text' && segment.color === 'blue'
-                  ? 'blue text-[#2c5b94]'
-                  : segment.kind !== 'text' && segment.color === 'red'
-                    ? 'red text-[#a02c35]'
-                    : ''
-              if (segment.kind === 'text') return <span key={i}>{segment.text}</span>
-              if (segment.kind === 'emphasis')
-                return (
-                  <span key={i} className={toneClass || undefined}>
-                    {segment.text}
-                  </span>
-                )
-              const target = segmentTarget(segment.ref)
-              return target ? (
-                <Link
-                  key={i}
-                  {...sectionLink(target.sectionId)}
-                  search={target.node ? { node: target.node } : {}}
-                  className={cn(
-                    toneClass,
-                    'token-ref font-medium underline decoration-current/45 underline-offset-2 transition-colors hover:decoration-current',
-                  )}
-                >
-                  {segment.text}
-                </Link>
-              ) : (
-                <span key={i} className={toneClass || undefined}>
-                  {segment.text}
-                </span>
-              )
-            })}
+            <CommentSegments segments={comment.selectSegments} />
           </p>
         </section>
       )}
@@ -146,7 +150,7 @@ export function CommentBody({
             {m.ui_caution({}, { locale: lang })}
           </h3>
           <p className="m-0 whitespace-pre-line text-[0.88rem] leading-[1.6] text-[#4f4226]">
-            <span>{comment.caution}</span>
+            {comment.cautionSegments ? <CommentSegments segments={comment.cautionSegments} /> : <span>{comment.caution}</span>}
           </p>
         </section>
       )}

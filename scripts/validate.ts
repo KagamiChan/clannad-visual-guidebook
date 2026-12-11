@@ -243,25 +243,19 @@ for (const [sectionId, section] of sections) {
         Array.isArray(node.comment.events) && node.comment.events.length === eventMarks.length,
         `comment event flags ${node.id} must have ${eventMarks.length} entries`,
       )
-      if (node.comment.selectId !== undefined) {
+      if (node.comment.selectId !== undefined)
         check(typeof node.comment.selectId === 'string', `comment selectId ${node.id}`)
-        check(Array.isArray(node.comment.selectRefs ?? []), `comment selectRefs ${node.id}`)
-        for (const ref of node.comment.selectRefs ?? []) {
-          check(ref.kind === 'node' || ref.kind === 'route', `comment selectRef kind ${node.id}`)
-          check(ref.color === 'red' || ref.color === 'blue', `comment selectRef color ${node.id}`)
-          if (ref.kind === 'node') {
-            check(typeof ref.sectionId === 'string' && ref.sectionId.length > 0, `comment selectRef sectionId ${node.id}`)
-            check(typeof ref.nodeId === 'string' && ref.nodeId.length > 0, `comment selectRef nodeId ${node.id}`)
-          } else {
-            check(typeof ref.routeId === 'string' && ref.routeId.length > 0, `comment selectRef routeId ${node.id}`)
-            check(ref.effect === 'enter', `comment selectRef route effect ${node.id}`)
-          }
+      check(Array.isArray(node.comment.selectRefs ?? []), `comment selectRefs ${node.id}`)
+      for (const ref of node.comment.selectRefs ?? []) {
+        check(ref.kind === 'node' || ref.kind === 'route', `comment selectRef kind ${node.id}`)
+        check(ref.color === 'red' || ref.color === 'blue', `comment selectRef color ${node.id}`)
+        if (ref.kind === 'node') {
+          check(typeof ref.sectionId === 'string' && ref.sectionId.length > 0, `comment selectRef sectionId ${node.id}`)
+          check(typeof ref.nodeId === 'string' && ref.nodeId.length > 0, `comment selectRef nodeId ${node.id}`)
+        } else {
+          check(typeof ref.routeId === 'string' && ref.routeId.length > 0, `comment selectRef routeId ${node.id}`)
+          check(ref.effect === 'enter', `comment selectRef route effect ${node.id}`)
         }
-      } else {
-        check(
-          (node.comment.selectRefs ?? []).length === 0,
-          `comment selectRefs without selectId ${node.id}`,
-        )
       }
       for (const group of node.comment.optionGroups) {
         check(typeof group.eventNoteId === 'string', `comment option note ${node.id}`)
@@ -833,10 +827,8 @@ if (localePresent) {
         referenced.add(node.comment.summaryId)
         referenced.add(node.comment.cautionId)
         referenced.add(node.comment.eventNoteId)
-        if (node.comment.selectId) {
-          referenced.add(node.comment.selectId)
-          selectComments.push({ node, comment: node.comment })
-        }
+        if (node.comment.selectId) referenced.add(node.comment.selectId)
+        selectComments.push({ node, comment: node.comment })
         for (const group of node.comment.optionGroups) {
           referenced.add(group.eventNoteId)
           for (const choice of group.choices) if (choice.choiceRef) optionChips.push({ node, choice })
@@ -1016,50 +1008,55 @@ if (localePresent) {
       }
     }
     for (const lang of LANGS) {
-      const template = values[lang][comment.selectId!]
-      check(typeof template === 'string', `locale ${lang} missing comment select template ${comment.selectId}`)
-      if (typeof template !== 'string') continue
       const used = new Set<number>()
-      for (const match of template.matchAll(/\{(\d+)\}/g)) {
-        const index = Number(match[1])
-        used.add(index)
+      const caution = values[lang][comment.cautionId]
+      const templateIds = [comment.selectId, /\{\d+\}/.test(caution ?? '') ? comment.cautionId : undefined]
+      for (const templateId of templateIds) {
+        if (!templateId) continue
+        const template = values[lang][templateId]
+        check(typeof template === 'string', `locale ${lang} missing comment template ${templateId}`)
+        if (typeof template !== 'string') continue
+        for (const match of template.matchAll(/\{(\d+)\}/g)) {
+          const index = Number(match[1])
+          used.add(index)
+          check(
+            index >= 0 && index < refs.length,
+            `locale ${lang} comment ${templateId} placeholder {${index}} out of range`,
+          )
+        }
+        const withoutPlaceholders = template.replace(/\{\d+\}/g, '')
+        let depth = 0
+        let open = ''
+        for (const match of withoutPlaceholders.matchAll(/<(\/?)([^<>]*)>/g)) {
+          if (match[1] === '') {
+            check(depth === 0, `locale ${lang} comment ${templateId} nests a tag`)
+            check(
+              match[2] === 'blue' || match[2] === 'red',
+              `locale ${lang} comment ${templateId} uses unknown <${match[2]}> tag`,
+            )
+            open = match[2]
+            depth = 1
+          } else {
+            check(
+              depth === 1 && match[2] === open,
+              `locale ${lang} comment ${templateId} closes </${match[2]}> out of order`,
+            )
+            open = ''
+            depth = 0
+          }
+        }
+        check(depth === 0, `locale ${lang} comment ${templateId} leaves a tag open`)
+        const leftover = withoutPlaceholders.replace(/<(blue|red)>[^<>]*<\/\1>/g, '')
         check(
-          index >= 0 && index < refs.length,
-          `locale ${lang} comment ${comment.selectId} placeholder {${index}} out of range`,
+          !/[<>{}]/.test(leftover),
+          `locale ${lang} comment ${templateId} contains stray markup`,
         )
       }
       for (let index = 0; index < refs.length; index++)
         check(
           used.has(index),
-          `locale ${lang} comment ${comment.selectId} drops selectRefs[${index}]`,
+          `locale ${lang} comment ${node.id} drops selectRefs[${index}]`,
         )
-      const withoutPlaceholders = template.replace(/\{\d+\}/g, '')
-      let depth = 0
-      let open = ''
-      for (const match of withoutPlaceholders.matchAll(/<(\/?)([^<>]*)>/g)) {
-        if (match[1] === '') {
-          check(depth === 0, `locale ${lang} comment ${comment.selectId} nests a tag`)
-          check(
-            match[2] === 'blue' || match[2] === 'red',
-            `locale ${lang} comment ${comment.selectId} uses unknown <${match[2]}> tag`,
-          )
-          open = match[2]
-          depth = 1
-        } else {
-          check(
-            depth === 1 && match[2] === open,
-            `locale ${lang} comment ${comment.selectId} closes </${match[2]}> out of order`,
-          )
-          open = ''
-          depth = 0
-        }
-      }
-      check(depth === 0, `locale ${lang} comment ${comment.selectId} leaves a tag open`)
-      const leftover = withoutPlaceholders.replace(/<(blue|red)>[^<>]*<\/\1>/g, '')
-      check(
-        !/[<>{}]/.test(leftover),
-        `locale ${lang} comment ${comment.selectId} contains stray markup`,
-      )
     }
   }
   // PR 5a hard gate: no legacy positional token / option keys survive.
