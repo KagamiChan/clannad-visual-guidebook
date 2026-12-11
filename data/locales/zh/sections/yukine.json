@@ -37,7 +37,6 @@
     "node.yukine_0160.comment.summary": "",
     "node.yukine_0160.comment.caution": "",
     "node.yukine_0160.comment.eventNote": "",
-    "node.yukine_0160.comment.select": "<blue>23日，咒语游戏中遇到渚</blue>即在23日有纪宁的咒语中触发{0}的剧情。接下来的<blue>23日，咒语游戏中遇到……</blue>同样是这个意思。\n此处，如果在16日的分支{1}中选择{2}（即之后朋也认识了古河的家人），那么即使在23日咒语游戏中没有触发遇到渚的剧情，同样符合是的条件。",
     "node.yukine_0170.text": "是",
     "node.yukine_0180.text": "否",
     "node.yukine_0190.text": "渚仓库剧情",
@@ -64,6 +63,8 @@
     "node.yukine_0440.text": "春原仓库剧情 B",
     "node.yukine_0470.text": "杏仓库剧情 A（普通版）",
     "node.yukine_0480.text": "杏仓库剧情 B（特殊版）",
-    "subgraph.group_yukine_0060.label": "体育仓库事件"
+    "subgraph.group_yukine_0060.label": "体育仓库事件",
+    "node.yukine_0160.comment.rule.0": "咒语中遇到渚即{0}。下一项“遇到谁”也指这个场景。",
+    "node.yukine_0160.comment.rule.1": "若选 {1} → {2}，之后认识古河一家，即使咒语中没遇到渚也算“是”。"
   }
 }

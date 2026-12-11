@@ -195,7 +195,10 @@
     "node.fuuko_1820.text": "25th: Yet another encounter with Fuko in the hallway",
     "node.fuuko_1850.text": "Fuko BAD ENDING",
     "node.fuuko_1860.text": "Fuko’s Good Ending 1",
-    "node.fuuko_1600.comment.select": "If, at the branch on the 24th, you choose {1} at {0} (starting a relationship with Nagisa), Fuko’s GOOD ENDING is the best ending available (see common route, note 4 for April 24). You have only two possible hallway encounters, on April 23 and 24: {2} on the 23rd, and {3} on the 24th. At least once in those two encounters, choose {8} on the 23rd or {9} on the 24th to reach Fuko’s Good Ending. If you never call out to her, you get her Bad Ending.\nIf, at the choice on the 24th, you choose {5} at {4} (you didn’t start dating Nagisa), Fuko’s TRUE ENDING is available (at the branch {6} in Fuko’s chapter, choose {7}). In this case you can meet Fuko in the school hallway up to three times, on April 23, 24, and 25. At least once in those three encounters, choose {8} on the 23rd, {9} on the 24th, or {10} on the 25th to reach Fuko's TRUE ENDING or GOOD ENDING.",
-    "node.fuuko_1870.text": "Fuko’s Good Ending 2"
+    "node.fuuko_1870.text": "Fuko’s Good Ending 2",
+    "node.fuuko_1600.comment.rule.0": "{0} → {1} starts dating Nagisa. Fuko’s best possible ending is GOOD.",
+    "node.fuuko_1600.comment.rule.1": "Call out at least once in the hall, {2} → {8} or {3} → {9}. Missing both leads to BAD ENDING.",
+    "node.fuuko_1600.comment.rule.2": "{4} → {5} leaves you single. On Fuko’s route, {6} → {7} allows TRUE ENDING.",
+    "node.fuuko_1600.comment.rule.3": "Up to three encounters. For TRUE or GOOD, choose at least one of {8} (23rd), {9} (24th) or {10} (25th)."
   }
 }

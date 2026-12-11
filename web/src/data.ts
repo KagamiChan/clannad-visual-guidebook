@@ -71,6 +71,7 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
       section.nodes.some((node) => node.choiceRef) ||
       comments.some(
         (comment) =>
+          comment.sharedFrom ||
           (comment.selectRefs ?? []).some((ref) => ref.kind === 'node') ||
           comment.optionGroups.some((group) =>
             group.choices.some((choice) => choice.choiceRef),
@@ -80,7 +81,16 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
       needsIndex ? loadNodeIndex(lang) : undefined,
       loadCore(lang),
     ])
+    const sharedIds = comments.flatMap(comment => comment.sharedFrom ? [comment.sharedFrom] : [])
+    const sharedRules = new Map(await Promise.all(sharedIds.map(async id => {
+      const source = nodeIndex?.get(id)
+      const chapter = source && await loadSection(source.sectionId, lang)
+      const rules = chapter?.nodes.find(node => node.id === id)?.comment?.rules
+      if (!rules) throw new Error('Missing shared rules for ' + id)
+      return [id, rules] as const
+    })))
     return localizeSection(section, locale.values, {
+      sharedRules,
       nodeIndex,
       core,
       routeText: routeTextResolver(core),

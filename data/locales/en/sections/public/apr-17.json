@@ -57,7 +57,7 @@
     "node.apr17_0360.comment.title": "Meeting Fuko (already on her route)",
     "node.apr17_0360.comment.summary": "After waiting a long time for Furukawa to finish her classroom duties, Tomoya goes looking for her. He opens the door next door and finds a girl he has never seen before, sitting alone by the window, intent on carving a piece of wood.",
     "node.apr17_0360.comment.caution": "",
-    "node.apr17_0360.comment.eventNote": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. To enter Fuko Master, you must choose ",
+    "node.apr17_0360.comment.eventNote": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. This choice is required for Fuko Master.",
     "node.apr17_0370.text": "Go look for her",
     "node.apr17_0380.text": "Keep waiting",
     "node.apr17_0390.text": "Go look for Furukawa",
@@ -70,7 +70,7 @@
     "node.apr17_0450.comment.title": "Meeting Fuko (off Fuko's route)",
     "node.apr17_0450.comment.summary": "Sunohara still hasn’t recovered from the shock, so Tomoya spends the afternoon on his own. He steps into what he thinks is an empty classroom in the old building. By the window, a girl sits alone, intent on carving a piece of wood.",
     "node.apr17_0450.comment.caution": "Fuko takes part in more events than anyone else in CLANNAD. Apart from Kotomi's affection, every special event involves her. Meeting her on the 18th is what makes those appearances possible.",
-    "node.apr17_0450.comment.eventNote": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. To enter Fuko Master, you must choose ",
+    "node.apr17_0450.comment.eventNote": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. This choice is required for Fuko Master.",
     "node.apr17_0460.text": "Waste time inside school",
     "node.apr17_0470.text": "Waste time outside school",
     "node.apr17_0480.text": "Passing an empty classroom in the old school building",
@@ -86,8 +86,10 @@
     "node.apr17_0140.comment.select": "<blue>15th or 16th: Meeting Kotomi while skipping class</blue> This includes choosing {1} at the choice on the 15th ({0}) and {3} at the choice on the 16th ({2}). Seeing either scene meets the condition for meeting Kotomi while skipping class. You can only see one.",
     "node.apr17_0540.comment.optionNote.0": "Misae appears in the 64-hit combo",
     "node.apr17_0360.comment.select": "If, at the choice on the 16th ({0}), you choose {1}, this is how you meet Fuko. Over the next three choices, choose {2}, {3}, and {4} (staying on Fuko's route) to have a chance to meet her on the 18th. Even on her route, Tomoya still does not know her name at this point.",
-    "node.apr17_0360.comment.optionNote.0": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. To enter Fuko Master, you must choose ",
-    "node.apr17_0450.comment.select": "You can meet Fuko on the 17th whether or not you helped Nagisa restart the drama club on the 16th.\nIf, at the branch on the 16th ({0}), you choose to let her do it on her own, or if that choice never appeared (meaning you entered neither Fuko’s nor Nagisa’s route), then in the following three consecutive choices on the afternoon of the 17th, choose {1}, {2}, and {3}, and you still have a chance to meet Fuko on the 18th. In this version, unlike the one on her route, meeting her will not open her character story.",
-    "node.apr17_0450.comment.optionNote.0": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. To enter Fuko Master, you must choose "
+    "node.apr17_0360.comment.optionNote.0": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. This choice is required for Fuko Master.",
+    "node.apr17_0450.comment.optionNote.0": "Fuko may take part in the 64-hit combo, Yukine’s spell, the gym storeroom, 3-on-3 basketball, the fake girlfriend event, and amateur baseball. This choice is required for Fuko Master.",
+    "node.apr17_0450.comment.rule.0": "You can see Fuko tomorrow even without helping Nagisa. If you left her to restart the club alone at {0} or missed the menu, use this off-route path.",
+    "node.apr17_0450.comment.rule.1": "{1} → {2} → {3}",
+    "node.apr17_0450.comment.rule.2": "You can still meet Fuko, but her own route stays closed."
   }
 }

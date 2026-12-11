@@ -675,7 +675,6 @@
         "summaryId": "node.apr18_0290.comment.summary",
         "cautionId": "node.apr18_0290.comment.caution",
         "eventNoteId": "node.apr18_0290.comment.eventNote",
-        "selectId": "node.apr18_0290.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -776,6 +775,28 @@
               false
             ],
             "eventNoteId": "node.apr18_0290.comment.optionNote.0"
+          }
+        ],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.apr18_0290.comment.rule.0"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr18_0290.comment.rule.1"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr18_0290.comment.rule.2"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.apr18_0290.comment.rule.3"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.apr18_0290.comment.rule.4"
           }
         ]
       }

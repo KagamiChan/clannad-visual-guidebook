@@ -813,7 +813,6 @@
         "summaryId": "node.apr23_0500.comment.summary",
         "cautionId": "node.apr23_0500.comment.caution",
         "eventNoteId": "node.apr23_0500.comment.eventNote",
-        "selectId": "node.apr23_0500.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -1018,7 +1017,59 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "checklist",
+            "textId": "node.apr23_0500.comment.rule.0",
+            "date": "4/15"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.apr23_0500.comment.rule.1",
+            "date": "4/16"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.apr23_0500.comment.rule.2",
+            "date": "4/17"
+          },
+          {
+            "kind": "exclude",
+            "textId": "node.apr23_0500.comment.rule.3",
+            "date": "4/17"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.apr23_0500.comment.rule.4",
+            "date": "4/18"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.apr23_0500.comment.rule.5",
+            "date": "4/19"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.apr23_0500.comment.rule.6",
+            "date": "4/20"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.apr23_0500.comment.rule.7",
+            "date": "4/21"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr23_0500.comment.rule.8",
+            "date": "4/22"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.apr23_0500.comment.rule.9",
+            "date": "4/23"
+          }
+        ]
       },
       "scriptPoints": [
         {
@@ -1136,7 +1187,6 @@
         "summaryId": "node.apr23_0570.comment.summary",
         "cautionId": "node.apr23_0570.comment.caution",
         "eventNoteId": "node.apr23_0570.comment.eventNote",
-        "selectId": "node.apr23_0570.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -1185,6 +1235,12 @@
             "sectionId": "public/apr-22",
             "nodeId": "apr22_0140",
             "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-22",
+            "nodeId": "apr22_0820",
+            "color": "blue"
           }
         ],
         "events": [
@@ -1197,7 +1253,31 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "require",
+            "textId": "node.apr23_0570.comment.rule.0"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr23_0570.comment.rule.1",
+            "date": "4/21"
+          },
+          {
+            "kind": "case",
+            "textId": "node.apr23_0570.comment.rule.2",
+            "date": "4/22"
+          },
+          {
+            "kind": "exclude",
+            "textId": "node.apr23_0570.comment.rule.3"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.apr23_0570.comment.rule.4"
+          }
+        ]
       },
       "scriptPoints": [
         {

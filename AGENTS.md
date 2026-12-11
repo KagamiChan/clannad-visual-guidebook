@@ -7,7 +7,7 @@ This document defines the active conventions and architectural priorities for th
 - Write all repository documentation, code comments, commit messages, PR descriptions, and issues in **English** (retain original Japanese/Chinese only for game-script identifiers, macro names, or quoted source tokens).
 - Do **not** commit one-off PR worklogs, temporary plans, investigation diaries, or milestone notes to `docs/`. Record per-PR verification details in the PR description or linked issue.
 - Keep `docs/` strictly for durable reference documents (`architecture.md`, `save-reading.md`, `steam-script-audit.md`) and read-only archives under `docs/archive/`.
-- Never commit extracted copyrighted game script text or message strings (`SceneZH.pck`, `Seen.txt`, decoded `.dbs` text). Record only file digests, scene/line coordinates, and message serials.
+- Never commit bulk game scripts, multi-line dialogue transcripts, or dumps of `SceneZH.pck`, `Seen.txt`, or decoded `.dbs` files. The only permitted game-text excerpts are functional walkthrough anchors for matching a menu in game — exact choice labels and one short, substantive prompt line immediately before the menu. Use digests, scene/line coordinates, and message serials for other evidence.
 
 ## Architecture & Pagination Policy
 

@@ -38,6 +38,7 @@ structure SelectRef where
   deriving FromJson, Repr, Inhabited
 
 structure Comment where
+  sharedFrom : Option String := none
   selectRefs : Option (Array SelectRef) := none
   events : Option (Array Bool) := none
   optionGroups : Option (Array OptionGroup) := none

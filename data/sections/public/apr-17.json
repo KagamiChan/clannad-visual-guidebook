@@ -1104,7 +1104,6 @@
         "summaryId": "node.apr17_0450.comment.summary",
         "cautionId": "node.apr17_0450.comment.caution",
         "eventNoteId": "node.apr17_0450.comment.eventNote",
-        "selectId": "node.apr17_0450.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -1177,6 +1176,23 @@
               false
             ],
             "eventNoteId": "node.apr17_0450.comment.optionNote.0"
+          }
+        ],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.apr17_0450.comment.rule.0",
+            "date": "4/16"
+          },
+          {
+            "kind": "checklist",
+            "textId": "node.apr17_0450.comment.rule.1",
+            "date": "4/17"
+          },
+          {
+            "kind": "outcome",
+            "textId": "node.apr17_0450.comment.rule.2",
+            "date": "4/18"
           }
         ]
       }

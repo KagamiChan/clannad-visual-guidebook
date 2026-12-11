@@ -2163,7 +2163,7 @@
     },
     {
       "id": "fuuko_1180",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.fuuko_1180.text",
       "jumps": [],
       "clicks": {
@@ -2361,7 +2361,7 @@
     },
     {
       "id": "fuuko_1340",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.fuuko_1340.text",
       "jumps": [],
       "clicks": {
@@ -2379,7 +2379,7 @@
     },
     {
       "id": "fuuko_1350",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.fuuko_1350.text",
       "jumps": [],
       "clicks": {
@@ -2929,7 +2929,6 @@
         "summaryId": "node.fuuko_1600.comment.summary",
         "cautionId": "node.fuuko_1600.comment.caution",
         "eventNoteId": "node.fuuko_1600.comment.eventNote",
-        "selectId": "node.fuuko_1600.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -3008,7 +3007,29 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.fuuko_1600.comment.rule.0",
+            "date": "4/24"
+          },
+          {
+            "kind": "require",
+            "textId": "node.fuuko_1600.comment.rule.1",
+            "date": "4/23–24"
+          },
+          {
+            "kind": "case",
+            "textId": "node.fuuko_1600.comment.rule.2",
+            "date": "4/24"
+          },
+          {
+            "kind": "require",
+            "textId": "node.fuuko_1600.comment.rule.3",
+            "date": "4/23–25"
+          }
+        ]
       },
       "conditionRef": {
         "sectionId": "public/apr-23",

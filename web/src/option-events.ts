@@ -31,7 +31,7 @@ export function hasRemainingCommentBody(
 ): boolean {
   const c = node.comment
   if (!c) return false
-  if (c.summary || c.caution || c.selectSegments.length > 0) return true
+  if (c.summary || c.caution || c.rules?.length || c.selectSegments.length > 0) return true
   if (pathGroups.length > 0) return true
   if (!c.optionGroups.length && (c.events.some(Boolean) || c.eventNote)) return true
   return false

@@ -19,7 +19,7 @@ import { computeLayout, contractHiddenNodes, isDrawnEdge, measureCardHeight } fr
 import type { CardContent, LayoutResult, PlacedNode } from '../web/src/layout.ts'
 import type { GraphNode, NeutralSection, Pt, Section } from '../web/src/types.ts'
 import { showAdditionalSkipBadge } from '../web/src/types.ts'
-import { parseSelectTemplate } from '../web/src/comment-template.ts'
+import { localizeComment } from '../web/src/localize-guide.ts'
 
 const ROOT = process.cwd()
 const LANGS = ['zh', 'en', 'ja']
@@ -369,6 +369,7 @@ function localize(
       '{route}',
       core['route.' + routeId + '.title'] ?? core['route.' + routeId + '.label'] ?? routeId,
     )
+  const nodeIndex = new Map(Object.entries(index))
   const subgraphLabel = new Map(
     section.subgraphs.map((subgraph) => [subgraph.boardId, get(subgraph.labelId)]),
   )
@@ -386,34 +387,7 @@ function localize(
           label: get('badge.' + badge.key + '.label'),
         })),
         boardLabel: node.boardId ? subgraphLabel.get(node.boardId) : undefined,
-        comment: node.comment
-          ? {
-              ...node.comment,
-              title: node.comment.titleId ? get(node.comment.titleId) : nodeText,
-              summary: get(node.comment.summaryId),
-              caution: get(node.comment.cautionId),
-              eventNote: get(node.comment.eventNoteId),
-              selectSegments: node.comment.selectId
-                ? parseSelectTemplate(
-                    get(node.comment.selectId),
-                    node.comment.selectRefs ?? [],
-                    (ref) =>
-                      ref.kind === 'node' ? index[ref.nodeId]?.text ?? '' : routeText(ref.routeId),
-                  )
-                : [],
-              optionGroups: node.comment.optionGroups.map((group) => ({
-                ...group,
-                choices: group.choices.map((choice) => ({
-                  ...choice,
-                  text: choice.choiceRef
-                    ? index[choice.choiceRef.nodeId]?.text ?? ''
-                    : get(choice.textId ?? ''),
-                  ref: choice.choiceRef,
-                })),
-                eventNote: get(group.eventNoteId),
-              })),
-            }
-          : undefined,
+        comment: localizeComment(node.comment, values, { nodeIndex, routeText }, nodeText),
       }
     }),
     subgraphs: section.subgraphs.map((subgraph) => ({ ...subgraph, label: get(subgraph.labelId) })),

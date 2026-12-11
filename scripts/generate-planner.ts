@@ -53,7 +53,7 @@ function endingKind(node: SourceNode, title: string): TargetKind | undefined {
   if (node.presentation || /bad end|game over/i.test(title)) return 'bad'
   if (/true end/i.test(title)) return 'true'
   if (/good end/i.test(title)) return 'good'
-  if (/ending$|^the end$/i.test(title)) return 'ending'
+  return 'ending'
 }
 
 function clear(flag: number, matches = true): Gate {
@@ -202,7 +202,7 @@ export function generatePlanner(root = dataRoot): PlannerData {
 
   for (const section of source) {
     for (const node of section.nodes) {
-      const endsRun = endings.has(node.id) || node.terminal || node.kind === 'quit' && section.sectionId === 'public/apr-20'
+      const endsRun = endings.has(node.id) || node.terminal
       const successors = endsRun ? [] : [...(links.get(node.id) ?? []),
         ...node.jumps.filter(jump => jump.kind === 'transition').map(jump => jump.target.nodeId)]
       const edges = [...new Set(successors)].map(to => {

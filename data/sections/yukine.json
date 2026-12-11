@@ -387,7 +387,7 @@
     },
     {
       "id": "yukine_0100",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.yukine_0100.text",
       "jumps": [],
       "clicks": {
@@ -508,7 +508,6 @@
         "summaryId": "node.yukine_0160.comment.summary",
         "cautionId": "node.yukine_0160.comment.caution",
         "eventNoteId": "node.yukine_0160.comment.eventNote",
-        "selectId": "node.yukine_0160.comment.select",
         "selectRefs": [
           {
             "kind": "node",
@@ -539,7 +538,19 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "rules": [
+          {
+            "kind": "case",
+            "textId": "node.yukine_0160.comment.rule.0",
+            "date": "4/23"
+          },
+          {
+            "kind": "case",
+            "textId": "node.yukine_0160.comment.rule.1",
+            "date": "4/16"
+          }
+        ]
       },
       "conditionRef": {
         "sectionId": "public/apr-23",
@@ -592,7 +603,7 @@
     },
     {
       "id": "yukine_0190",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.yukine_0190.text",
       "jumps": [],
       "clicks": {
@@ -610,7 +621,7 @@
     },
     {
       "id": "yukine_0200",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.yukine_0200.text",
       "jumps": [],
       "clicks": {
@@ -910,7 +921,7 @@
     },
     {
       "id": "yukine_0360",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.yukine_0360.text",
       "jumps": [],
       "clicks": {
@@ -1046,7 +1057,7 @@
     },
     {
       "id": "yukine_0440",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.yukine_0440.text",
       "jumps": [],
       "clicks": {
@@ -1117,7 +1128,7 @@
     },
     {
       "id": "yukine_0470",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.yukine_0470.text",
       "jumps": [],
       "clicks": {
@@ -1135,7 +1146,7 @@
     },
     {
       "id": "yukine_0480",
-      "kind": "quit",
+      "kind": "option",
       "textId": "node.yukine_0480.text",
       "jumps": [],
       "clicks": {

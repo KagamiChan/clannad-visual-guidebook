@@ -32,6 +32,7 @@ export type SteamMenu = {
   scene?: string | null
   menuLine?: number | null
   role: string
+  prompt?: string
   note?: string | null
   variants?: SteamMenuVariant[] | null
   variantNote?: string | null
@@ -43,9 +44,7 @@ export type SteamMenus = {
 }
 
 export function menuHasVisibleDetails(menu: SteamMenu): boolean {
-  return !!(menu.note || menu.variants?.length || menu.choices.some(choice =>
-    choice.extra || choice.outcome?.kind === 'retry' || choice.outcome?.kind === 'conditional-retry',
-  ))
+  return menu.choices.length > 0 || !!menu.note || !!menu.variants?.length
 }
 
 function text(values: Record<string, string>, id: string, fallback = ''): string {
@@ -56,6 +55,7 @@ export type CommentContext = {
   nodeIndex?: ReadonlyMap<string, { text: string }>
   routeText?: (routeId: string) => string
   core?: Readonly<Record<string, string>>
+  sharedRules?: ReadonlyMap<string, NonNullable<GraphNode['comment']>['rules']>
 }
 
 function selectRefText(ref: CommentSelectRef, context: CommentContext): string {
@@ -80,6 +80,9 @@ export function localizeComment(
     caution,
     cautionSegments: /\{\d+\}/.test(caution) ? parseSelectTemplate(caution, refs, resolve) : undefined,
     selectSegments: comment.selectId ? parseSelectTemplate(text(values, comment.selectId), refs, resolve) : [],
+    rules: comment.sharedFrom ? context.sharedRules?.get(comment.sharedFrom) : comment.rules?.map(({ kind, date, textId }) => ({
+      kind, date, segments: parseSelectTemplate(text(values, textId), refs, resolve),
+    })),
     events: comment.events,
     eventNote: text(values, comment.eventNoteId),
     sharedFrom: comment.sharedFrom,
@@ -158,6 +161,7 @@ function localizeMenu(
     scene: menu.scene,
     menuLine: menu.menuLine,
     role: menu.role,
+    prompt: menu.promptId ? text(values, menu.promptId) : undefined,
     note: menu.noteId ? text(values, menu.noteId) : null,
     variantNote: menu.variantNoteId ? text(values, menu.variantNoteId) : null,
     variants: menu.variants

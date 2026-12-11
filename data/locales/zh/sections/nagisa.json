@@ -42,7 +42,7 @@
     "node.nagisa_0290.text": "3对3篮球赛（一）",
     "node.nagisa_0290.comment.title": "3对3篮球赛",
     "node.nagisa_0290.comment.summary": "",
-    "node.nagisa_0290.comment.caution": "古河渚线路前期特殊剧情。发生在28日和30日，分成两部分，28日的内容及选择分支出现的变化与公共线路和渚线的走向和某些分支选择有关。30日会在队友为杏、智代、美佐枝、秋生或芳野时出现最后一投的选择，其他队友路线没有该选择，剧情仍然受之前某些分支选择的影响。这些相关分支的3对3篮球赛图标都高亮显示。3对3篮球赛中的表现影响之后渚线的走向（参考古河渚线路30日注释1）以及AFTER STORY中的一些剧情。",
+    "node.nagisa_0290.comment.caution": "",
     "node.nagisa_0290.comment.eventNote": "",
     "node.nagisa_0950.text": "26日，前来探亲的芽衣",
     "node.nagisa_0980.text": "上午，没有找到参赛伙伴",
@@ -162,7 +162,6 @@
     "node.nagisa_1270.comment.select": "<blue>为风子许愿的条件</blue> 已通关风子线（True Ending或Good Ending），当前至少持有一颗“光”，且从未为这个愿望耗费过“光”。",
     "node.nagisa_1320.comment.select": "<blue>为风子许愿的条件</blue> 已通关风子线（True Ending或Good Ending），当前至少持有一颗“光”，且从未为这个愿望耗费过“光”。",
     "node.nagisa_1600.comment.select": "<blue>篮球赛可以获胜的条件</blue>即3对3篮球赛（一）和（二）中邀请到杏、智代、美佐枝、秋生、芳野当中的一位成为参赛伙伴。\n邀请到杏为参赛伙伴后，接下来的分支{0}出现的选项为{1}和{2}。其他队友的选项原文见{0}的菜单变体。",
-    "node.nagisa_1660.comment.select": "<blue>29日，在古河面包店遇见公子</blue>包括26日，在分支{0}选择{1}；27日，在分支{2}选择{3}以及在28日的分支{4}中选择{5}或者未触发这个分支，就能在29日下午的古河面包店遇见公子。也可以在{6}选择{7}或者未触发这个分支，并且在28日的分支{8}中选择{9}，同符合是的条件。",
     "node.nagisa_1780.comment.select": "选择{0}，则进入AFTER STORY后，可得到早苗的“光”。",
     "node.nagisa_0300.text": "寻找范围的确定（一）",
     "node.nagisa_0300.comment.title": "寻找范围的确定",
@@ -259,6 +258,12 @@
     "subgraph.group_nagisa_0390.label": "A",
     "subgraph.group_nagisa_0540.label": "B",
     "subgraph.group_nagisa_0690.label": "C",
-    "subgraph.group_nagisa_0800.label": "D"
+    "subgraph.group_nagisa_0800.label": "D",
+    "node.nagisa_0290.comment.rule.0": "比赛分两天进行。第一天的剧情和选项取决于公共线与渚线的选择，相关分支标有高亮篮球图标。",
+    "node.nagisa_0290.comment.rule.1": "队友是杏、智代、美佐枝、秋生或芳野时才能选择最后一投。其他队友没有这个选项，之前的选择仍会影响比赛。",
+    "node.nagisa_0290.comment.rule.2": "比赛表现影响渚线（{0}）及 AFTER STORY 的部分剧情。",
+    "node.nagisa_1660.comment.rule.0": "26日 {0} → {1}，27日 {2} → {3}，28日 {4} → {5} 或未出现该分支。",
+    "node.nagisa_1660.comment.rule.1": "另一种情况：{6} → {7}。若该分支未出现，28日选 {8} → {9}。",
+    "node.nagisa_1660.comment.rule.2": "下午在古河面包店见到公子就选“是”。"
   }
 }

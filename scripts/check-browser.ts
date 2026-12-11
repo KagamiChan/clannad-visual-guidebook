@@ -545,6 +545,19 @@ try {
     }
   }
 
+  // Ordinary menus without special outcomes still show the cue and choice jumps.
+  await page.goto(url + '/zh/guide/public/apr-14?node=apr14_0020')
+  await page.locator('.game-menu.current .menu-prompt').waitFor()
+  const currentChoices = page.locator('.game-menu.current .menu-actions button')
+  assert.equal(await currentChoices.count(), 2)
+  await currentChoices.first().click()
+  await page.waitForURL(/node=apr14_0030/)
+
+  await page.goto(url + '/zh/guide/public/apr-25?node=apr25_0050')
+  await page.locator('.game-menu.historical summary').click()
+  await page.locator('.game-menu.historical .menu-actions button').first().click()
+  await page.waitForURL(/node=apr25_0060/)
+
   // P49 live menu, retry and exit outcomes.
   await page.goto(url + '/zh/guide/fuuko?node=fuuko_0190')
   await page.locator('.node').first().waitFor()
@@ -616,6 +629,9 @@ try {
   assert.match(await page.locator('.game-menu.referenced').innerText(), /関連する条件選択肢/)
   assert.match(await page.locator('.game-menu.referenced').innerText(), /鼻からジュースを飲ませる/)
   await setLang('zh-CN')
+
+  await page.locator('.game-menu.referenced .menu-actions button').first().click()
+  await page.waitForURL(/node=fuuko_0200/)
 
   // Compare both choices of every final-shot variant against the rendered Steam menu, in every locale.
   await page.goto(url + '/zh/guide/nagisa?node=nagisa_1630')
@@ -708,6 +724,8 @@ try {
     ) as Record<string, { sectionId: string; text: string }>
     for (const [source, target] of [
       ['apr23_0500', 'apr22_0680'],
+      ['apr24_0490', 'apr22_0440'],
+      ['apr24_0490', 'apr23_0570'],
       ['nagisa_1330', 'after_story_1810'],
     ]) {
       await page.goto(url + '/' + locale + '/guide/' + index[source].sectionId + '?node=' + source)

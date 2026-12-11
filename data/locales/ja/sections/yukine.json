@@ -37,7 +37,6 @@
     "node.yukine_0160.comment.summary": "",
     "node.yukine_0160.comment.caution": "",
     "node.yukine_0160.comment.eventNote": "",
-    "node.yukine_0160.comment.select": "<blue>23日、おまじないで渚に会ったか</blue>つまり、23日の有紀寧のおまじないで{0}の場面。次の<blue>23日、おまじないで出会ったのは……</blue>も同じ意味。\nここで、16日の分岐{1}で{2}を選んだ場合（その後、朋也が古河の家族と知り合った場合）なら、23日のおまじないで渚に出会っていなくても「ああ」になる。",
     "node.yukine_0170.text": "はい",
     "node.yukine_0180.text": "いいえ",
     "node.yukine_0190.text": "渚の体育倉庫イベント",
@@ -64,6 +63,8 @@
     "node.yukine_0440.text": "春原の体育倉庫イベントB",
     "node.yukine_0470.text": "杏の体育倉庫イベントA（通常版）",
     "node.yukine_0480.text": "杏の体育倉庫イベントB（特別版）",
-    "subgraph.group_yukine_0060.label": "体育倉庫イベント"
+    "subgraph.group_yukine_0060.label": "体育倉庫イベント",
+    "node.yukine_0160.comment.rule.0": "おまじないで渚に会うとは{0}の場面。次の「出会ったのは誰か」もこの場面を指す。",
+    "node.yukine_0160.comment.rule.1": "{1} → {2} で後に古河家と知り合えば、おまじないで渚に会わなくても「はい」。"
   }
 }
