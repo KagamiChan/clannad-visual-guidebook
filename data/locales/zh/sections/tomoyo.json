@@ -63,7 +63,7 @@
     "node.tomoyo_0520.comment.summary": "",
     "node.tomoyo_0520.comment.caution": "坂上智代线路后期特殊剧情。发生在11日午前，没有选择分支。内容变化与公共线路和智代线众多分支的选择有关，这些相关分支的智代64HIT图标都高亮显示。",
     "node.tomoyo_0520.comment.eventNote": "",
-    "node.tomoyo_0840.text": "18日，美佐枝的猫事件入口",
+    "node.tomoyo_0840.text": "4 月 20 日是否找到了美佐枝的猫",
     "node.tomoyo_0870.text": "帮美佐枝找她的猫",
     "node.tomoyo_0870.comment.summary": "美佐枝的猫不见了并请求朋也帮助寻找，但难得抛开工作的智代却等在一旁。",
     "node.tomoyo_0870.comment.caution": "",
@@ -80,7 +80,7 @@
     "node.tomoyo_0380.comment.optionNote.0": "杏参与64HIT",
     "node.tomoyo_0490.comment.select": "选择{0}，触发智代线特殊剧情64HIT。",
     "node.tomoyo_0490.comment.optionNote.0": "64HIT进入必选",
-    "node.tomoyo_0870.comment.select": "如果之前完成过美佐枝线（达成GOOD ENDING），并在18日的分支{0}中选择{1}，该选择分支就会出现。选则{2}，可以得到美佐枝的“光”。",
+    "node.tomoyo_0870.comment.select": "4 月 18 日在{0}时选{1}，才能触发去宿舍拜访美佐枝的剧情。4 月 20 日还要走到{2}这一幕。如果跟着陌生人过去，可以在争执中离开，也可以留下来但拒绝帮芳野。帮他的话，就会跳过去宿舍的剧情。如果已经通关美佐枝线，在这里选{3}就能获得她的光玉。",
     "node.tomoyo_0530.text": "6日，纷争之间的处理",
     "node.tomoyo_0560.text": "杏增加8HIT",
     "node.tomoyo_0570.text": "18日，独自雕刻的风子",
@@ -97,6 +97,8 @@
     "node.tomoyo_0810.text": "是",
     "node.tomoyo_0820.text": "否",
     "node.tomoyo_0830.text": "幸村增加8HIT",
-    "subgraph.group_tomoyo_0530.label": "智代64HIT"
+    "subgraph.group_tomoyo_0530.label": "智代64HIT",
+    "node.tomoyo_0850.text": "是",
+    "node.tomoyo_0860.text": "否"
   }
 }

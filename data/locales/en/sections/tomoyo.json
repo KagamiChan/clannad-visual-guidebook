@@ -63,7 +63,7 @@
     "node.tomoyo_0520.comment.summary": "",
     "node.tomoyo_0520.comment.caution": "This event takes place before noon on the 11th, late in Tomoyo Sakagami’s route. There are no choices during the scene. What happens depends on several choices on the common route and Tomoyo’s route. Look for the highlighted Tomoyo 64-Hit Combo icon.",
     "node.tomoyo_0520.comment.eventNote": "",
-    "node.tomoyo_0840.text": "April 18: entrance to Misae’s cat event",
+    "node.tomoyo_0840.text": "April 20: did you find Misae’s cat?",
     "node.tomoyo_0870.text": "Help Misae find her cat",
     "node.tomoyo_0870.comment.summary": "Misae’s cat is missing and she asks Tomoya to help find it. Meanwhile Tomoyo, finally free from work, is waiting beside him.",
     "node.tomoyo_0870.comment.caution": "",
@@ -80,7 +80,7 @@
     "node.tomoyo_0380.comment.optionNote.0": "Kyou appears in the 64-hit combo",
     "node.tomoyo_0490.comment.select": "Choose {0} to trigger the special 64 HIT scene on Tomoyo's route.",
     "node.tomoyo_0490.comment.optionNote.0": "Required for the 64-hit combo",
-    "node.tomoyo_0870.comment.select": "If you previously finished Misae's route with her GOOD ENDING and choose {1} at the choice on the 18th ({0}), this choice appears. Choose {2} to obtain Misae's orb of light.",
+    "node.tomoyo_0870.comment.select": "On April 18, choose {1} at {0} to open the dorm visit. On April 20, you still need to reach {2}. If you follow the stranger, leave the argument or stay and decline Yoshino’s request. Helping him skips the dorm visit. If you have already cleared Misae’s route, choose {3} here to receive her orb of light.",
     "node.tomoyo_0530.text": "6th: How to handle the dispute",
     "node.tomoyo_0560.text": "Kyou adds 8 hits",
     "node.tomoyo_0570.text": "18th: Fuko carves alone",
@@ -97,6 +97,8 @@
     "node.tomoyo_0810.text": "Yes",
     "node.tomoyo_0820.text": "No",
     "node.tomoyo_0830.text": "Koumura adds 8 hits",
-    "subgraph.group_tomoyo_0530.label": "Tomoyo’s 64-hit combo"
+    "subgraph.group_tomoyo_0530.label": "Tomoyo’s 64-hit combo",
+    "node.tomoyo_0850.text": "Yes",
+    "node.tomoyo_0860.text": "No"
   }
 }

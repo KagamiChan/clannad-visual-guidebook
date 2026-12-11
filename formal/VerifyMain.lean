@@ -4,6 +4,7 @@ import Checks.WorklistHistory
 import Checks.Criteria
 import Checks.Audit
 import Checks.Diagnostics
+import Checks.TomoyoCat
 import Clannad.GuideLoader
 import Clannad.Verify.Diagnose
 
@@ -20,6 +21,7 @@ private def runTests (corpus : Option System.FilePath) : IO Unit :=
     conditionRetirementTest
     diagnosticsTest
     historyTest sections table
+    tomoyoCatTest Generated.program (← IO.ofExcept (catalog Generated.program sections table))
     let db ← guideRegressionCorpus sections table corpus
     worklistHistoryTest sections table db
     basketballTest sections table db

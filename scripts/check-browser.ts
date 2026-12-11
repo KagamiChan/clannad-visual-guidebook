@@ -491,6 +491,31 @@ try {
     assert.ok(p61Cards.some((text) => text.includes(ending)), 'P61 terminal missing: ' + ending)
   await setLang('zh-CN')
 
+  // The May cat condition opens the actual April 20 event in every language.
+  for (const [lang, question, yes, no, event, yoshino] of [
+    ['zh-CN', '4 月 20 日是否找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫', '芳野'],
+    ['en', 'April 20: did you find Misae’s cat?', 'Yes', 'No', 'Found Misae’s cat', 'Yoshino'],
+    ['ja', '4月20日に美佐枝の猫を見つけたか', 'はい', 'いいえ', '美佐枝の猫を見つけた', '芳野'],
+  ] as const) {
+    await setLang(lang)
+    await page.goto(url + '/guide/tomoyo?node=tomoyo_0840')
+    await page.getByRole('heading', { name: question, exact: true }).waitFor()
+    assert.equal(await page.locator('[data-node="tomoyo_0850"] .node-main strong').innerText(), yes)
+    assert.equal(await page.locator('[data-node="tomoyo_0860"] .node-main strong').innerText(), no)
+    await page.locator('.drawer').getByRole('button', { name: event }).click()
+    await page.locator('[data-node="apr20_0810"].focused').waitFor()
+    assert.match(new URL(page.url()).pathname, /\/guide\/public\/apr-20$/)
+    assert.equal(new URL(page.url()).searchParams.get('node'), 'apr20_0810')
+    await page.getByRole('heading', { name: event, exact: true }).waitFor()
+
+    await page.goto(url + '/guide/tomoyo?node=tomoyo_0870')
+    const token = page.locator('.drawer .token-ref').filter({ hasText: event })
+    await token.waitFor()
+    assert.equal(new URL(await token.getAttribute('href') ?? '', url).searchParams.get('node'), 'apr20_0810')
+    assert.ok((await page.locator('.drawer').innerText()).includes(yoshino), lang + ' detour advice')
+  }
+  await setLang('zh-CN')
+
   // Current progress keys survive a reload without compatibility migration.
   await page.evaluate(() =>
     localStorage.setItem(
