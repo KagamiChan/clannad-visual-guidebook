@@ -1,7 +1,7 @@
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 import { Provider } from 'jotai'
 import { useEffect, type ReactNode } from 'react'
-import { LANG_KEY, loadUi, m } from '../i18n'
+import { LANG_KEY, loadUi, m, type Lang } from '../i18n'
 import { DEFAULT_LANG, languageFromPath } from '../language'
 import { plexSansUrl } from '../fonts'
 import { activeOfflineWorker } from '../offline-client'
@@ -31,12 +31,27 @@ export const Route = createRootRoute({
   errorComponent: () => <RootMessage />,
 })
 
+const rootFallbacks = {
+  'zh-CN': { ui_not_found: '找不到这个章节', ui_load_failed: '载入失败' },
+  en: { ui_not_found: 'Chapter not found', ui_load_failed: 'Could not load the chapter' },
+  ja: { ui_not_found: 'この章が見つかりません', ui_load_failed: '読み込みに失敗しました' },
+}
+
+function rootMessageText(locale: Lang, key: 'ui_not_found' | 'ui_load_failed') {
+  try {
+    return m[key]({}, { locale })
+  } catch {
+    // The root boundary also handles failures to load the UI catalog itself.
+    return rootFallbacks[locale][key]
+  }
+}
+
 function RootMessage({ missing = false }: { missing?: boolean }) {
   const locale = useLocation({ select: ({ pathname }) => languageFromPath(pathname) ?? DEFAULT_LANG })
   return (
     <main className="book">
       <div className="load-error" role="alert">
-        {missing ? m.ui_not_found({}, { locale }) : m.ui_load_failed({}, { locale })}{' '}
+        {rootMessageText(locale, missing ? 'ui_not_found' : 'ui_load_failed')}{' '}
         <a href={`/${LANG_KEY[locale]}/`}>CLANNAD</a>
       </div>
     </main>
