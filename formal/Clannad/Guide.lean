@@ -87,6 +87,12 @@ inductive Visibility where
   | visible | hidden
   deriving FromJson, Repr, Inhabited, DecidableEq
 
+/-- Why the condition is shown without a separate historical-dependency proof.
+These labels record the scope of the guide declaration, not extra VM evidence. -/
+inductive ConditionBasis where
+  | counter | aggregate | routeState | sourceGuard | retired
+  deriving FromJson, Repr, Inhabited, DecidableEq
+
 structure Node where
   visibility : Option Visibility := none
   scriptScopes : Option (Array (Array ScriptGuard)) := none
@@ -101,6 +107,7 @@ structure Node where
   dateRole : Option String := none
   includesSkipped : Option Bool := none
   conditionRef : Option Ref := none
+  conditionBasis : Option ConditionBasis := none
   choiceRef : Option Ref := none
   terminal : Option Bool := none
   jumps : Array Jump

@@ -155,6 +155,7 @@
     {
       "id": "apr19_0080",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr19_0080.text",
       "jumps": [],
       "clicks": {

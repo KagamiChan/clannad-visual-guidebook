@@ -667,6 +667,7 @@
     {
       "id": "after_story_0460",
       "kind": "condition",
+      "conditionBasis": "counter",
       "textId": "node.after_story_0460.text",
       "jumps": [],
       "clicks": {
@@ -3103,6 +3104,7 @@
     {
       "id": "after_story_1540",
       "kind": "condition",
+      "conditionBasis": "sourceGuard",
       "textId": "node.after_story_1540.text",
       "jumps": [],
       "clicks": {
@@ -3423,6 +3425,7 @@
     {
       "id": "after_story_1620",
       "kind": "condition",
+      "conditionBasis": "counter",
       "textId": "node.after_story_1620.text",
       "jumps": [],
       "clicks": {
@@ -3742,6 +3745,7 @@
     {
       "id": "after_story_1770",
       "kind": "condition",
+      "conditionBasis": "sourceGuard",
       "textId": "node.after_story_1770.text",
       "jumps": [],
       "clicks": {

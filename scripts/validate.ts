@@ -331,6 +331,17 @@ for (const [sectionId, section] of sections) {
       )
     }
     const conditionRef = node.conditionRef
+    const conditionBasis = node.conditionBasis
+    if (conditionBasis !== undefined) {
+      check(
+        ['counter', 'aggregate', 'routeState', 'sourceGuard', 'retired'].includes(conditionBasis),
+        `unknown conditionBasis on ${node.id}`,
+      )
+      check(node.kind === 'condition' && !conditionRef, `conditionBasis requires a condition without conditionRef on ${node.id}`)
+    }
+    if (node.kind === 'condition') {
+      check(!!conditionRef || !!conditionBasis, `missing conditionRef or conditionBasis on ${node.id}`)
+    }
     if (conditionRef) {
       check(node.kind === 'condition', `conditionRef on non-condition node ${node.id}`)
       const targetSection = sections.get(conditionRef.sectionId)

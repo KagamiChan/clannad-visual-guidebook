@@ -262,6 +262,7 @@
     {
       "id": "apr17_0140",
       "kind": "condition",
+      "conditionBasis": "sourceGuard",
       "textId": "node.apr17_0140.text",
       "jumps": [],
       "clicks": {

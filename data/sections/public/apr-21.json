@@ -26,6 +26,7 @@
     {
       "id": "apr21_0020",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr21_0020.text",
       "jumps": [],
       "clicks": {
@@ -1224,6 +1225,7 @@
     {
       "id": "apr21_0560",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr21_0560.text",
       "boardId": "group_apr21_0530",
       "jumps": [],
@@ -1434,6 +1436,7 @@
     {
       "id": "apr21_0600",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr21_0600.text",
       "boardId": "group_apr21_0530",
       "jumps": [
@@ -1552,6 +1555,7 @@
     {
       "id": "apr21_0650",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr21_0650.text",
       "boardId": "group_apr21_0530",
       "jumps": [

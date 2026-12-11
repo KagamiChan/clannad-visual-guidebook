@@ -303,6 +303,7 @@
     {
       "id": "apr26_0120",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr26_0120.text",
       "jumps": [
         {
@@ -511,6 +512,7 @@
     {
       "id": "apr26_0190",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr26_0190.text",
       "jumps": [
         {
@@ -545,6 +547,7 @@
     {
       "id": "apr26_0200",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr26_0200.text",
       "jumps": [
         {
@@ -579,6 +582,7 @@
     {
       "id": "apr26_0210",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr26_0210.text",
       "jumps": [
         {

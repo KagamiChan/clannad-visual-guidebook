@@ -419,6 +419,7 @@
     {
       "id": "apr18_0200",
       "kind": "condition",
+      "conditionBasis": "sourceGuard",
       "textId": "node.apr18_0200.text",
       "jumps": [],
       "clicks": {
@@ -511,6 +512,7 @@
     {
       "id": "apr18_0260",
       "kind": "condition",
+      "conditionBasis": "aggregate",
       "textId": "node.apr18_0260.text",
       "jumps": [],
       "clicks": {
@@ -1306,6 +1308,7 @@
     {
       "id": "apr18_0770",
       "kind": "condition",
+      "conditionBasis": "aggregate",
       "textId": "node.apr18_0770.text",
       "jumps": [],
       "clicks": {
@@ -1380,6 +1383,7 @@
     {
       "id": "apr18_0810",
       "kind": "condition",
+      "conditionBasis": "aggregate",
       "textId": "node.apr18_0810.text",
       "jumps": [],
       "clicks": {
