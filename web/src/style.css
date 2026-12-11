@@ -339,7 +339,7 @@
 
 @media (max-width: 639px) {
   .site-nav-link {
-    padding-inline: clamp(0.25rem, calc((100vw - 18rem) / 18), 0.625rem);
+    padding-inline: clamp(0.1rem, calc((100vw - 19rem) / 18), 0.625rem);
     font-size: 0.8125rem;
   }
 }

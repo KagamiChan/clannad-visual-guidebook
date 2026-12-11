@@ -740,6 +740,15 @@ try {
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390)
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-mobile-en.png') })
 
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto(url + '/ja/buy')
+  const siteNav = page.locator('.site-shell nav a')
+  assert.equal(await siteNav.count(), 4)
+  const navRows = await siteNav.evaluateAll((links) =>
+    new Set(links.map((link) => Math.round(link.getBoundingClientRect().top))).size,
+  )
+  assert.equal(navRows, 1, 'Japanese site navigation fits at 320px')
+
   // Show a loading status while the palette index is in flight, then report
   // a failure without leaving the dialog or modifying the chapter URL.
   {
