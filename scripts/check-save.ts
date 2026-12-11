@@ -18,7 +18,7 @@ import {
   setOrbCount,
 } from '../web/src/save.ts'
 import type { NeutralSection } from '../web/src/types.ts'
-import { syntheticGlobal } from './save-fixture.ts'
+import { syntheticGlobal, syntheticSlot } from './save-fixture.ts'
 
 assert.throws(() => parseSaveBuffer(new Uint8Array([1, 2, 3])), SaveFormatError, 'invalid input')
 assert.throws(
@@ -109,6 +109,24 @@ assert.deepEqual(
   existing,
   'inspection-only saves leave progress untouched',
 )
+
+const slotBytes = syntheticSlot()
+const otherSlotBytes = syntheticSlot(37, 204)
+assert.notDeepEqual(slotBytes, otherSlotBytes, 'the opaque slot and stream bytes differ')
+const slotInspection = {
+  kind: 'slot',
+  facts: [
+    { key: 'savedAt', value: '2026-12-11 16:15' },
+    { key: 'title', value: 'Synthetic checkpoint' },
+    { key: 'scene', value: 'seen2424' },
+  ],
+  import: { inspectOnly: true, events: [] },
+}
+for (const bytes of [slotBytes, otherSlotBytes]) {
+  const report = describeSave(parseSaveBuffer(bytes))
+  assert.deepEqual(report, slotInspection, 'reported metadata does not recover route state')
+  assert.deepEqual(applySaveImport(existing, report.import), existing, 'slot inspection changes no progress')
+}
 
 const rewardNodes = ['tomoyo', 'fuuko'].flatMap((section) => {
   const data: NeutralSection = JSON.parse(fs.readFileSync(`data/sections/${section}.json`, 'utf8'))
