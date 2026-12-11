@@ -17,7 +17,7 @@ import {
   parseSaveBuffer,
 } from '../web/src/save.ts'
 import type { SaveReport } from '../web/src/save.ts'
-import { syntheticGlobal } from './save-fixture.ts'
+import { syntheticGlobal, syntheticSlot } from './save-fixture.ts'
 import { startLocalWorker } from './local-worker.ts'
 import type { LocalWorker } from './local-worker.ts'
 
@@ -229,6 +229,25 @@ try {
   )
   assert.deepEqual(await readProgress(page), fileTestManual, 'wrong extension changes nothing')
 
+  // Identical slot metadata does not imply identical or known route state.
+  await page.reload()
+  await page.locator('.node').first().waitFor()
+  await openProgress(page)
+  for (const [index, bytes] of [syntheticSlot(), syntheticSlot(37, 204)].entries()) {
+    const name = '000' + index + '.sav'
+    await page.locator('.save-import input[type=file]').setInputFiles({
+      name,
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.from(bytes),
+    })
+    const slot = page.locator('.save-result[data-kind="slot"][data-file="' + name + '"]')
+    await slot.waitFor()
+    await assertFacts(slot, describeSave(parseSaveBuffer(bytes)))
+    assert.equal(await slot.locator('[data-fact="orbs"]').count(), 0, 'slot shows no orb value')
+    await waitOrbValue(page, 13)
+    assert.deepEqual(await readProgress(page), fileTestManual, 'slot inspection changes no progress')
+  }
+
   // A verified current count replaces the manual total, including lowering it.
   await page.reload()
   await page.locator('.node').first().waitFor()
@@ -329,7 +348,7 @@ try {
   )
   console.log(
     'Save browser check passed: wrong extension and invalid .sav, exact lower/zero counts, ' +
-      'two orb thresholds, manual/imported event outcomes, three locales, hydration, and ' +
+      'slot inspection, two orb thresholds, manual/imported outcomes, three locales, hydration, and ' +
       (samples ? 'real global.sav regression.' : 'synthetic regression.'),
   )
 } finally {

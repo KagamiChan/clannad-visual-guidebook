@@ -1,5 +1,5 @@
-// Synthetic global.sav builder shared by the save checks. It writes no game
-// data; it only frames the current Siglus container around a supplied G array.
+// Synthetic Siglus save containers shared by the save checks. No game data
+// is included.
 const TPC = Uint8Array.from(
   Buffer.from(
     '8be55dc3a1e030440085c074095f5e33c05b8be55dc38b450c85c075148b55ec83c220526a00e8f528010083c40889450c8b45e46a006a005053ff1534b143008b451085c074058b4dec89088a45f084c07578a1e03044008b7de88b750c85c075448b1dd0b0430085ff763781ff000004006a0076438b45f88d55fc5268000004005650ff152cb143006a05ffd3a1e030440081ef0000040081c60000040085c074c58b5df853e8f4fbffff8b450c83c4045f5e5b8be55dc38b55f88d4dfc51575652ff152cb14300ebd88b45e883c020506a00e8472801008b7de88945f48bf0a1e030440083c40885c075568b1dd0b0430085ff764981ff000004006a0076',
@@ -83,5 +83,34 @@ export function syntheticGlobal(G: number[]): Uint8Array {
   view.setInt32(0, 2, true)
   view.setInt32(4, 0, true)
   view.setInt32(8, packed.length, true)
+  return concat([header, packed])
+}
+
+function string(value: string): Uint8Array {
+  return concat([i32(value.length), Buffer.from(value, 'utf16le')])
+}
+
+/** Two opaque fields can vary without changing the reported slot metadata. */
+export function syntheticSlot(slotWord = 0, streamWord = 0): Uint8Array {
+  const stream = concat([string('seen2424'), i32(streamWord)])
+  const payload = concat([
+    new Uint8Array(14),
+    string(''),
+    string(''),
+    string('Synthetic checkpoint'),
+    string(''),
+    string(''),
+    i32(stream.length),
+    stream,
+    i32(0), // Additional entry metadata.
+    i32(0), // Selection saves.
+  ])
+  const packed = literalLzss(payload).map((byte, index) => byte ^ TPC[index % TPC.length])
+  const header = new Uint8Array(4652)
+  const view = new DataView(header.buffer)
+  const timestamp = [1, 0, 2026, 12, 11, 5, 16, 15, 0, 0]
+  timestamp.forEach((value, index) => view.setInt32(index * 4, value, true))
+  view.setInt32(40 + 7 * 512, slotWord, true)
+  view.setInt32(4648, packed.length, true)
   return concat([header, packed])
 }

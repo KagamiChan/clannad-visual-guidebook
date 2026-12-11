@@ -55,7 +55,15 @@ mark never removes an edge or makes an unverified branch unreachable.
 
 The report shows the slot's save date, title and scene name. This is reference
 information only. The local 256 slot flags are not interpreted, and a slot
-import does not change guide progress.
+import does not change guide progress. A scene name identifies neither an
+instruction within the scene nor the menu choices that brought the player
+there. A slot's displayed metadata is therefore not a route-planning starting
+state. A planner must obtain the relevant history separately or show the
+ambiguity instead of selecting a branch on the player's behalf. The checked
+April 24 regression in [`Checks/AprilHistory.lean`](../formal/Checks/AprilHistory.lean)
+goes further: two legal runs reach the same complete VM state at scene 424,
+PC 488, but retain different guide-relevant histories. Decoding local
+registers alone would not resolve that case.
 
 ### `read.sav`
 
@@ -112,7 +120,8 @@ CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save.ts
 The browser check rejects a wrong extension before `File.arrayBuffer`, rejects an
 invalid `.sav`, imports a lower verified count, verifies both orb thresholds and
 the manual/imported event outcomes in all three languages, and never clears
-visited or manual event keys. When `CLANNAD_SAVE_SAMPLES` is set it also imports
+visited or manual event keys. Two synthetic slots with the same displayed
+metadata and different opaque values leave all progress unchanged. When `CLANNAD_SAVE_SAMPLES` is set it also imports
 the real `global.sav`:
 
 ```sh
