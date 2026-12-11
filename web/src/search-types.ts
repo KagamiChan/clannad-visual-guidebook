@@ -19,6 +19,7 @@ export type SearchDoc = {
   text: string
   kind: string
   date?: string
+  parent?: string
   fields?: SearchField[]
   forms?: SearchForm[]
 }

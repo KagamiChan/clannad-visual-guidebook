@@ -1,7 +1,7 @@
-import { getRouteApi, notFound, redirect } from '@tanstack/react-router'
+import { getRouteApi, notFound, redirect, useNavigate } from '@tanstack/react-router'
 import { loadNodeIndex, loadSteamMenus } from '../../../data'
 import { loadChapter } from '../../../chapter-content'
-import { ChapterReading } from '../../../chapter-reading'
+import { useEffect } from 'react'
 import { m, type Lang } from '../../../i18n'
 import { resolveGuideUrl, sectionLink } from '../../../manifest'
 import { Guide } from '../../../Guide'
@@ -29,6 +29,7 @@ export async function loadGuideRoute(
       ...target,
       search: nodeId ? { node: nodeId } : {},
       replace: true,
+      resetScroll: false,
     })
   }
 
@@ -47,6 +48,16 @@ export async function loadGuideRoute(
       ])
       steamMenus = steam
       nodeIndex = Object.fromEntries(index)
+    } else {
+      const owner = (await loadNodeIndex(lang)).get(nodeId)
+      if (owner && owner.sectionId !== section.sectionId) {
+        throw redirect({
+          ...sectionLink(owner.sectionId, lang),
+          search: { node: nodeId },
+          resetScroll: false,
+          replace: true,
+        })
+      }
     }
   }
 
@@ -71,17 +82,34 @@ export function renderGuidePage(
   loaderData: Awaited<ReturnType<typeof loadGuideRoute>>,
   searchNode: string | undefined,
 ) {
-  const { lang, section, content, steamMenus, nodeIndex } = loaderData
+  return <GuidePage data={loaderData} node={searchNode} />
+}
+
+function GuidePage({ data, node }: { data: Awaited<ReturnType<typeof loadGuideRoute>>; node?: string }) {
+  const navigate = useNavigate()
+  const { lang, section, content, steamMenus, nodeIndex } = data
+  useEffect(() => {
+    const upgrade = () => {
+      const id = location.hash.slice(1)
+      if (section.nodes.some(candidate => candidate.id === id)) {
+        // Following a fragment can natively expand <details> before hydration.
+        const reading = document.getElementById(id)?.closest('details')
+        if (reading) reading.open = false
+        void navigate({
+          ...sectionLink(section.sectionId, lang),
+          search: { node: id },
+          hash: '',
+          replace: true,
+          resetScroll: false,
+        })
+      }
+    }
+    upgrade()
+    window.addEventListener('hashchange', upgrade)
+    return () => window.removeEventListener('hashchange', upgrade)
+  }, [section, lang, navigate])
   return (
-    <>
-      <Guide
-        lang={lang}
-        section={section}
-        node={searchNode ?? ''}
-        steamMenus={steamMenus}
-        nodeIndex={nodeIndex}
-      />
-      <ChapterReading chapter={content} />
-    </>
+    <Guide lang={lang} section={section} chapter={content} node={node ?? ''}
+      steamMenus={steamMenus} nodeIndex={nodeIndex} />
   )
 }

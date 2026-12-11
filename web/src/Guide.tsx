@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { useAtom } from 'jotai'
+import { atom, useAtom } from 'jotai'
 import {
   ArrowUpRight,
   BookOpen,
@@ -28,6 +28,8 @@ import { cn } from '@/lib/utils'
 import { BrandWordmark } from './brand'
 import type { Section, GraphNode } from './types'
 import { showAdditionalSkipBadge } from './types'
+import { ChapterReading } from './chapter-reading'
+import type { ChapterContent } from './chapter-types'
 import { Chart } from './chart'
 import { CommentBody, OptionEventSection } from './comment-body'
 import { GameMenu, outcomeKind } from './game-menu'
@@ -35,7 +37,7 @@ import { GuideDialog } from './guide-dialog'
 import { RouteIcon } from './icons'
 import { buildOptionAttribution } from './option-events'
 import './style.css'
-import { LANG_KEY, coreValue, m, routeLabel, type Lang } from './i18n'
+import { LANG_KEY, coreValue, kindLabel, m, routeLabel, type Lang } from './i18n'
 import { LocaleSwitcher } from './locale-switcher'
 import type { SteamMenus } from './data'
 import { loadSearch, resultLimit } from './search'
@@ -81,7 +83,21 @@ const marks = assets.eventMarks ?? []
 const mastNavLink =
   'inline-flex items-center rounded-lg px-2 py-1 text-[0.8rem] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)]'
 
+// The two guide routes mount different components. Keep a single sequence across both.
+const focusRequestAtom = atom<{ id: string; seq: number; mode: 'select' | 'jump' }>({
+  id: '', seq: 0, mode: 'jump',
+})
+
+type Panel = 'menu' | 'progress' | 'planner' | 'help' | 'reading' | null
+
+function highlight(text: string, query: string) {
+  const terms = query.trim().split(/\s+/).map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  return text.split(new RegExp('(' + terms.join('|') + ')', 'gi')).map((part, i) =>
+    i % 2 ? <mark className="bg-amber-100 text-inherit" key={i}>{part}</mark> : part)
+}
+
 export function Guide({
+  chapter,
   lang,
   section: data,
   node: focus,
@@ -89,6 +105,7 @@ export function Guide({
   nodeIndex: nodeIndexData,
 }: {
   lang: Lang
+  chapter: ChapterContent
   section: Section
   node: string
   steamMenus?: SteamMenus | null
@@ -100,11 +117,18 @@ export function Guide({
   const canGoBack = useCanGoBack()
   const canBack = hydrated && canGoBack
   const [zoom, setZoomAtom] = useAtom(zoomAtom)
-  const [search, setSearch] = useState(''),
-    [filter, setFilter] = useState(''),
-    [menu, setMenu] = useState(false),
-    [progress, setProgress] = useState(false),
-    [guideOpen, setGuideOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('')
+  const [panel, setPanel] = useState<Panel>(null)
+  const menu = panel === 'menu'
+  const progress = panel === 'progress'
+  const guideOpen = panel === 'help'
+  const plannerOpen = panel === 'planner'
+  const reading = useRef<HTMLDetailsElement>(null)
+  const [request, setRequest] = useAtom(focusRequestAtom)
+  // Keep the previous card stable until the router commits the requested node.
+  const [arrival, setArrival] = useState(request)
+  if (request.id === focus && arrival !== request) setArrival(request)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
     [data.route]: true,
   }))
@@ -135,7 +159,6 @@ export function Guide({
   const [saveError, setSaveError] = useState(false)
   const [saveBusy, setSaveBusy] = useState(false)
   const [value, setValue] = useAtom(progressAtom)
-  const [plannerOpen, setPlannerOpen] = useState(false)
   const [plannerError, setPlannerError] = useState(false)
   const [planner, setPlanner] = useAtom(plannerModuleAtom)
   const [target, setTarget] = useAtom(plannerTargetAtom)
@@ -145,10 +168,7 @@ export function Guide({
     [planner, target, value, history])
 
   function openPlanner() {
-    setPlannerOpen(!plannerOpen)
-    setMenu(false)
-    setProgress(false)
-    setGuideOpen(false)
+    switchPanel(plannerOpen ? null : 'planner')
     if (!planner && !plannerOpen) {
       setPlannerError(false)
       void import('./planner-panel').then(setPlanner, () => setPlannerError(true))
@@ -215,35 +235,32 @@ export function Guide({
     setFailedSearchLang(undefined)
   }, [])
 
-  function navigateTo(section: string, node = '') {
+  const switchPanel = useCallback((next: Panel) => {
     clearSearch()
-    setMenu(false)
-    setProgress(false)
-    setPlannerOpen(false)
+    if (next !== 'reading' && reading.current) reading.current.open = false
+    setPanel(next)
+  }, [clearSearch])
+
+  function jumpToNode(section: string, id: string, mode: 'jump' | 'select' = 'jump') {
+    switchPanel(null)
     if (section === 'guide') {
-      setGuideOpen(true)
+      setPanel('help')
       return
     }
-    setGuideOpen(false)
-    const target = sectionLink(section, lang)
-    void navigate({
-      ...target,
-      search: node ? { node } : {},
-    })
+    setRequest(old => ({ id, seq: old.seq + 1, mode }))
+    if (section === currentSection && id === focus) return
+    void navigate({ ...sectionLink(section, lang), search: { node: id }, resetScroll: false })
   }
+
   function navigateNode(nodeId: string) {
     const target = nodeIndex.get(nodeId)
-    if (target) navigateTo(target.sectionId, nodeId)
+    if (target) jumpToNode(target.sectionId, nodeId)
   }
+  const n = data.nodes.find((node) => node.id === focus)
   const close = useCallback(() => {
-    setProgress(false)
-    setPlannerOpen(false)
-    const target = sectionLink(data.sectionId, lang)
-    void navigate({
-      ...target,
-      search: {},
-    })
-  }, [data, lang, navigate])
+    if (panel) switchPanel(null)
+    else if (focus) void navigate({ ...sectionLink(currentSection, lang), search: {}, resetScroll: false })
+  }, [panel, switchPanel, focus, currentSection, lang, navigate])
 
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
@@ -253,19 +270,14 @@ export function Guide({
         searchInput.current?.focus()
         searchInput.current?.select()
       }
-      if (e.key === 'Escape') {
-        if (guideOpen) {
-          setGuideOpen(false)
-          return
-        }
-        clearSearch()
-        setMenu(false)
-        close()
+      if (e.key === 'Escape' && !guideOpen) {
+        if (hasQuery) clearSearch()
+        else if (panel || n) close()
       }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [clearSearch, close, guideOpen])
+  }, [clearSearch, close, guideOpen, panel, n, hasQuery])
 
   useEffect(() => {
     if (!hasQuery || searcher) return
@@ -282,7 +294,6 @@ export function Guide({
     }
   }, [hasQuery, lang, searcher])
 
-  const n = data.nodes.find((node) => node.id === focus)
   const c = n?.comment
   const parentCondition = useMemo(() => {
     if (!n) return undefined
@@ -291,6 +302,7 @@ export function Guide({
     const parent = data.nodes.find((node) => node.id === parents[0])
     return parent?.kind === 'condition' ? parent : undefined
   }, [n, data])
+  const choiceRef = n?.choiceRef
   const activeConditionRef = n?.conditionRef ?? parentCondition?.conditionRef
   const conditionRefLabel = useCallback(
     (ref: { sectionId: string; nodeId: string }) => {
@@ -308,6 +320,9 @@ export function Guide({
   const met = useMemo(() => metNodeIds(data.nodes, value), [data, value])
   const orbCount = countOrbs(value)
   const branch = manifest.routes.find((r) => r.id === data.route)
+  const eyebrow = data.route === 'after-story'
+    ? m.ui_epilogue({}, { locale: lang })
+    : routeLabel(lang, data.route)
   const routeFilterOptions = useMemo(() => {
     const options = new Map<string, string>()
     for (const node of data.nodes) {
@@ -372,7 +387,7 @@ export function Guide({
     }
     if (e.key === 'Enter') {
       const result = selectedResult ?? results[0]
-      if (result) navigateTo(result.sectionId, result.nodeId)
+      if (result) jumpToNode(result.sectionId, result.nodeId)
       return
     }
     if (!results.length || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
@@ -388,14 +403,14 @@ export function Guide({
   const locale = { locale: lang }
 
   return (
-    <div className="app grid h-dvh grid-cols-[244px_minmax(0,1fr)] grid-rows-[56px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(372px,34vw)] max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:grid-rows-[auto_minmax(0,1fr)]">
+    <div className="app grid h-dvh grid-cols-[272px_minmax(0,1fr)] grid-rows-[56px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(372px,34vw)] max-[761px]:grid-cols-[minmax(0,1fr)] max-[761px]:grid-rows-[auto_minmax(0,1fr)]">
       <a
         className="skip-link fixed top-2 left-2 z-50 -translate-y-[200%] rounded-lg border border-[var(--border-strong)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] no-underline shadow-md focus:translate-y-0"
         href="#main"
       >
         {m.ui_skip({}, locale)}
       </a>
-      <header className="mast relative z-[4] has-[.results]:z-[15] col-span-full flex items-center gap-3 border-b border-[var(--border-soft)] bg-[var(--bg-mast)] px-4 pt-[2px] text-[var(--ink-primary)] shadow-[0_1px_8px_rgba(27,43,58,0.05)] backdrop-blur-md max-[760px]:flex-wrap max-[760px]:gap-x-1.5 max-[760px]:gap-y-2 max-[760px]:px-3 max-[760px]:pt-2.5 max-[760px]:pb-2.5 max-[380px]:gap-x-1 max-[380px]:px-2">
+      <header className="mast relative z-[4] has-[.results]:z-[15] col-span-full flex items-center gap-3 border-b border-[var(--border-soft)] bg-[var(--bg-mast)] px-4 pt-[2px] text-[var(--ink-primary)] shadow-[0_1px_8px_rgba(27,43,58,0.05)] backdrop-blur-md max-[761px]:flex-wrap max-[761px]:gap-x-1.5 max-[761px]:gap-y-2 max-[761px]:px-3 max-[761px]:pt-2.5 max-[761px]:pb-2.5 max-[380px]:gap-x-1 max-[380px]:px-2">
         <div
           className="spring-hairline pointer-events-none absolute inset-x-0 top-0 h-[2px]"
           aria-hidden="true"
@@ -403,8 +418,8 @@ export function Guide({
         <Button
           variant="mast"
           size="sm"
-          className="menu hidden max-[760px]:inline-flex max-[760px]:h-8 max-[760px]:px-2 max-[760px]:text-[0.76rem]"
-          onClick={() => setMenu(!menu)}
+          className="menu hidden max-[761px]:inline-flex max-[761px]:h-8 max-[761px]:px-2 max-[761px]:text-[0.76rem]"
+          onClick={() => switchPanel(menu ? null : 'menu')}
           aria-expanded={menu}
           aria-label={m.ui_menu({}, locale)}
         >
@@ -415,7 +430,7 @@ export function Guide({
           to="/$lang/"
           params={langParams}
           aria-label={m.ui_site_home({}, locale)}
-          className="brand inline-flex shrink-0 items-center whitespace-nowrap text-[var(--ink-primary)] no-underline max-[760px]:mr-auto"
+          className="brand inline-flex shrink-0 items-center whitespace-nowrap text-[var(--ink-primary)] no-underline max-[761px]:mr-auto"
         >
           <BrandWordmark
             subtitle={m.ui_brand_subtitle({}, locale)}
@@ -438,8 +453,14 @@ export function Guide({
           </Link>
         </nav>
         <div
-          className="search relative ml-auto w-[min(300px,28vw)] max-[1023px]:w-[min(280px,34vw)] max-[760px]:order-10 max-[760px]:ml-0 max-[760px]:w-full max-[760px]:min-w-0 max-[760px]:flex-[1_1_100%]"
+          className="search relative ml-auto w-[min(300px,28vw)] max-[1023px]:w-[min(280px,34vw)] max-[761px]:order-10 max-[761px]:ml-0 max-[761px]:w-full max-[761px]:min-w-0 max-[761px]:flex-[1_1_100%]"
           role="search"
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) clearSearch()
+          }}
+          onMouseDown={event => {
+            if ((event.target as Element).closest('button')) event.preventDefault()
+          }}
         >
           <Search
             className="search-ico pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[var(--ink-muted)]"
@@ -448,7 +469,7 @@ export function Guide({
             aria-hidden="true"
           />
           <input
-            className="h-8 w-full rounded-lg border border-[var(--border-soft)] bg-[#f4f8fc] py-1 pr-7 pl-8 text-[0.83rem] text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-muted)]/85 hover:border-[var(--border-strong)] focus:border-[var(--accent-sky)] focus:bg-white max-[760px]:h-9 max-[760px]:text-[0.84rem]"
+            className="h-8 w-full rounded-lg border border-[var(--border-soft)] bg-[#f4f8fc] py-1 pr-7 pl-8 text-[0.83rem] text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-muted)]/85 hover:border-[var(--border-strong)] focus:border-[var(--accent-sky)] focus:bg-white max-[761px]:h-9 max-[761px]:text-[0.84rem]"
             ref={searchInput}
             role="combobox"
             aria-autocomplete="list"
@@ -460,6 +481,7 @@ export function Guide({
             placeholder={m.ui_search_placeholder({}, locale)}
             value={search}
             onChange={(e) => {
+              if (panel) switchPanel(null)
               setSearch(e.target.value)
               setActiveResult(-1)
               if (!e.target.value.trim()) setFailedSearchLang(undefined)
@@ -480,7 +502,7 @@ export function Guide({
             </button>
           )}
           {hasQuery && (
-            <div className="results absolute top-full right-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-1.5 text-[var(--ink-primary)] shadow-[0_16px_40px_rgba(27,43,58,0.16)] max-[760px]:w-full">
+            <div className="results absolute top-full right-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-1.5 text-[var(--ink-primary)] shadow-[0_16px_40px_rgba(27,43,58,0.16)] max-[761px]:w-full">
               {!searcher && !searchError ? (
                 <p
                   className="search-status mx-2 my-2.5 text-[0.84rem] text-[var(--ink-muted)]"
@@ -520,15 +542,16 @@ export function Guide({
                     tabIndex={-1}
                     aria-selected={activeResult === index}
                     className="block w-full rounded-lg border-0 bg-transparent px-2.5 py-2 text-left text-[0.86rem] break-words text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-sky-soft)] aria-selected:bg-[var(--accent-sky-soft)]"
-                    onClick={() => navigateTo(r.sectionId, r.nodeId)}
+                    onClick={() => jumpToNode(r.sectionId, r.nodeId)}
                   >
-                    <span className="result-text line-clamp-2 font-medium">{r.text}</span>
+                    <span className="result-text line-clamp-2 font-medium">{highlight(r.text, search)}</span>
                     <small className="result-context mt-0.5 block text-[0.72rem] text-muted-foreground">
-                      {[r.routeLabel, r.date ?? r.sectionTitle].filter((part, index, context) => index === 0 || part !== context[0]).join(' · ')}
+                      <span className="mr-1 rounded bg-sky-100 px-1 text-sky-900">{kindLabel(lang, r.kind)}</span>
+                      {[r.routeLabel, r.date ?? r.sectionTitle, r.parent].filter((part, index, context) => part && context.indexOf(part) === index).join(' · ')}
                     </small>
                     {r.snippet && (
                       <span className="result-snippet mt-0.5 line-clamp-2 text-[0.76rem] text-[var(--ink-secondary)]">
-                        {r.snippet}
+                        {highlight(r.snippet, search)}
                       </span>
                     )}
                   </button>
@@ -541,59 +564,51 @@ export function Guide({
         <Button
           variant="mast"
           size="sm"
-          className="guide-help-btn mast-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
+          className="guide-help-btn mast-btn whitespace-nowrap max-[761px]:h-8 max-[761px]:w-8 max-[761px]:p-0"
           title={m.ui_guide_overlay_btn({}, locale)}
           aria-expanded={guideOpen}
           aria-haspopup="dialog"
-          onClick={() => {
-            setGuideOpen((open) => !open)
-            setMenu(false)
-            setPlannerOpen(false)
-          }}
+          onClick={() => switchPanel(guideOpen ? null : 'help')}
         >
           <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="max-[760px]:sr-only">{m.ui_guide_overlay_btn({}, locale)}</span>
+          <span className="max-[761px]:sr-only">{m.ui_guide_overlay_btn({}, locale)}</span>
         </Button>
         <Button
           variant="mast"
           size="sm"
-          className="mast-btn progress-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
+          className="mast-btn progress-btn whitespace-nowrap max-[761px]:h-8 max-[761px]:w-8 max-[761px]:p-0"
           title={m.ui_progress({}, locale)}
-          onClick={() => {
-            setProgress(!progress)
-            setPlannerOpen(false)
-            setMenu(false)
-            setGuideOpen(false)
-          }}
+          aria-expanded={progress}
+          onClick={() => switchPanel(progress ? null : 'progress')}
         >
           <ListChecks size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="max-[760px]:sr-only">{m.ui_progress({}, locale)}</span>
+          <span className="max-[761px]:sr-only">{m.ui_progress({}, locale)}</span>
         </Button>
         <Button
           variant="mast"
           size="sm"
-          className="planner-btn mast-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
+          className="planner-btn mast-btn whitespace-nowrap max-[761px]:h-8 max-[761px]:w-8 max-[761px]:p-0"
           title={m.ui_plan_title({}, locale)}
           aria-expanded={plannerOpen}
           aria-haspopup="dialog"
           onClick={openPlanner}
         >
           <Route size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="max-[760px]:sr-only">{m.ui_plan_title({}, locale)}</span>
+          <span className="max-[761px]:sr-only">{m.ui_plan_title({}, locale)}</span>
         </Button>
       </header>
       {menu && (
         <div
-          className="fixed inset-0 z-[15] hidden bg-[#172635]/35 backdrop-blur-[1px] max-[760px]:block"
+          className="fixed inset-0 z-[15] hidden bg-[#172635]/35 backdrop-blur-[1px] max-[761px]:block"
           aria-hidden="true"
-          onClick={() => setMenu(false)}
+          onClick={() => switchPanel(null)}
         />
       )}
       <aside
         className={cn(
-          'nav flex flex-col gap-0.5 overflow-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] px-2.5 py-3.5 max-[760px]:hidden',
+          'nav flex flex-col gap-0.5 overflow-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] px-2.5 py-3.5 max-[761px]:hidden',
           menu &&
-            'open max-[760px]:fixed max-[760px]:inset-y-0 max-[760px]:left-0 max-[760px]:z-[20] max-[760px]:flex max-[760px]:w-[min(82vw,286px)] max-[760px]:shadow-[8px_0_32px_rgba(23,38,53,0.22)]',
+            'open max-[761px]:fixed max-[761px]:inset-y-0 max-[761px]:left-0 max-[761px]:z-[20] max-[761px]:flex max-[761px]:w-[min(82vw,286px)] max-[761px]:shadow-[8px_0_32px_rgba(23,38,53,0.22)]',
         )}
         aria-label={m.ui_routes({}, locale)}
       >
@@ -604,9 +619,9 @@ export function Guide({
           <Button
             variant="ghost"
             size="icon"
-            className="hidden h-7 w-7 p-0 text-muted-foreground max-[760px]:inline-flex"
+            className="hidden h-7 w-7 p-0 text-muted-foreground max-[761px]:inline-flex"
             aria-label={m.ui_close({}, locale)}
-            onClick={() => setMenu(false)}
+            onClick={() => switchPanel(null)}
           >
             <X size={16} strokeWidth={2} aria-hidden="true" />
           </Button>
@@ -626,16 +641,11 @@ export function Guide({
                     ? 'bg-[var(--accent-sky-soft)] font-semibold text-[var(--accent-sky-deep)] shadow-[inset_0_0_0_1px_var(--accent-sky-border)]'
                     : 'font-medium text-[var(--ink-primary)] hover:bg-[#e8f0f8]',
                 )}
-                onClick={() => {
-                  setSearch('')
-                  setMenu(false)
-                  setProgress(false)
-                  setPlannerOpen(false)
-                  setGuideOpen(false)
-                }}
+                resetScroll={false}
+                onClick={() => switchPanel(null)}
               >
                 <RouteIcon routeId={r.id} size={18} className="shrink-0" />
-                <span className="truncate">{lookup(r.labelId, r.label)}</span>
+                <span className="min-w-0">{lookup(r.labelId, r.label)}</span>
               </Link>
             )
           }
@@ -658,7 +668,7 @@ export function Guide({
                 onClick={() => setOpenGroups((prev) => ({ ...prev, [r.id]: !prev[r.id] }))}
               >
                 <RouteIcon routeId={r.id} size={18} className="shrink-0" />
-                <span className="truncate">{lookup(r.labelId, r.label)}</span>
+                <span className="min-w-0">{lookup(r.labelId, r.label)}</span>
                 <span className="ml-auto rounded-full bg-[#e4edf6] px-1.5 py-px text-[10px] font-medium text-[var(--ink-muted)]">
                   {r.sections.length}
                 </span>
@@ -688,13 +698,8 @@ export function Guide({
                             ? 'bg-[var(--accent-sky-soft)] font-semibold text-[var(--accent-sky-deep)] shadow-[inset_0_0_0_1px_var(--accent-sky-border)]'
                             : 'text-[var(--ink-secondary)] hover:bg-[#e8f0f8]',
                         )}
-                        onClick={() => {
-                          setSearch('')
-                          setMenu(false)
-                          setProgress(false)
-                          setPlannerOpen(false)
-                          setGuideOpen(false)
-                        }}
+                        resetScroll={false}
+                        onClick={() => switchPanel(null)}
                       >
                         {lookup('section.' + s.sectionId + '.title', s.sectionId)}
                       </Link>
@@ -711,7 +716,7 @@ export function Guide({
               to="/$lang/timeline"
               params={langParams}
               className={mastNavLink}
-              onClick={() => setMenu(false)}
+              onClick={() => switchPanel(null)}
             >
               {m.ui_site_timeline({}, locale)}
             </Link>
@@ -719,7 +724,7 @@ export function Guide({
               to="/$lang/buy"
               params={langParams}
               className={mastNavLink}
-              onClick={() => setMenu(false)}
+              onClick={() => switchPanel(null)}
             >
               {m.ui_site_buy({}, locale)}
             </Link>
@@ -727,7 +732,7 @@ export function Guide({
               to="/$lang/about"
               params={langParams}
               className={mastNavLink}
-              onClick={() => setMenu(false)}
+              onClick={() => switchPanel(null)}
             >
               {m.ui_about_title({}, locale)}
             </Link>
@@ -735,16 +740,16 @@ export function Guide({
         </div>
       </aside>
       <main className="book flex min-h-0 min-w-0 flex-col" id="main">
-        <div className="chapter rapeseed-banner flex items-center justify-between gap-3 border-b border-[var(--border-soft)] px-6 py-2.5 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-2 max-[760px]:px-3.5 max-[760px]:py-2.5">
+        <div className="chapter rapeseed-banner flex items-center justify-between gap-3 border-b border-[var(--border-soft)] px-6 py-2.5 max-[761px]:flex-col max-[761px]:items-start max-[761px]:gap-2 max-[761px]:px-3.5 max-[761px]:py-2.5">
           <div className="chapter-title min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.74rem] font-medium tracking-[0.03em] text-[var(--ink-muted)] max-[760px]:text-[11px]">
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 empty:hidden">
+              {eyebrow !== data.title && <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.74rem] font-medium tracking-[0.03em] text-[var(--ink-muted)] max-[761px]:text-[11px]">
                 {branch && <RouteIcon routeId={branch.id} size={15} />}
-                <span>{branch ? routeLabel(lang, branch.id) : ''}</span>
-              </small>
-              {data.subtitle && lang !== 'en' && (
+                <span>{eyebrow}</span>
+              </small>}
+              {branch?.id !== 'after-story' && data.subtitle && lang !== 'en' && (
                 <span
-                  className="text-[0.74rem] font-normal tracking-[0.02em] text-[var(--ink-muted)]/85 max-[760px]:hidden"
+                  className="text-[0.74rem] font-normal tracking-[0.02em] text-[var(--ink-muted)]/85 max-[761px]:hidden"
                   lang="en"
                 >
                   · {data.subtitle}
@@ -755,7 +760,13 @@ export function Guide({
               {data.title}
             </h1>
           </div>
-          <div className="tools flex flex-wrap items-center gap-2 rounded-xl border border-white/85 bg-white/84 px-2.5 py-1.5 shadow-[0_2px_10px_rgba(27,43,58,0.05)] backdrop-blur-md">
+          <div className="tools flex flex-wrap items-center gap-2 rounded-xl border border-white/85 bg-white/84 px-2.5 py-1.5 shadow-[0_2px_10px_rgba(27,43,58,0.05)]">
+            <ChapterReading key={currentSection} chapter={chapter} detailsRef={reading}
+              onJump={jumpToNode}
+              onToggle={open => {
+                if (open) switchPanel('reading')
+                else setPanel(old => old === 'reading' ? null : old)
+              }} />
             {overlay && plan?.overlay && (
               <Button variant="outline" size="sm" className="planner-clear-overlay" onClick={() => setOverlay(false)}>
                 <X size={13} aria-hidden="true" />
@@ -768,14 +779,14 @@ export function Guide({
                 size="sm"
                 onClick={() => {
                   router.history.back()
-                  setProgress(false)
+                  switchPanel(null)
                 }}
               >
                 {m.ui_back({}, locale)}
               </Button>
             )}
             <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              {m.ui_route_highlight({}, locale)}
+              <span className="max-[1150px]:sr-only">{m.ui_route_highlight({}, locale)}</span>
               <NativeSelect
                 value={filter}
                 disabled={!hydrated}
@@ -794,7 +805,7 @@ export function Guide({
                 aria-label={m.ui_jump_block_aria({}, locale)}
                 value=""
                 disabled={!hydrated}
-                onChange={(e) => navigateTo(data.sectionId, e.target.value)}
+                onChange={(e) => jumpToNode(data.sectionId, e.target.value)}
               >
                 <option value="">{m.ui_jump_block({}, locale)}</option>
                 {data.subgraphs.map((b) => (
@@ -810,15 +821,17 @@ export function Guide({
           key={data.sectionId}
           data={data}
           focus={focus}
+          focusSeq={arrival.seq}
+          mode={arrival.id === focus ? arrival.mode : 'jump'}
           zoom={zoom}
           onZoomChange={setZoom}
-          onSelect={(node: GraphNode) => navigateTo(data.sectionId, node.id)}
+          onSelect={(node: GraphNode) => jumpToNode(data.sectionId, node.id, 'select')}
           filter={filter}
           visited={value}
           met={met}
-          onJump={(j) => navigateTo(j.target.sectionId, j.target.nodeId)}
+          onJump={(j) => jumpToNode(j.target.sectionId, j.target.nodeId)}
           jumpLabel={jumpLabel}
-          onConditionRef={(ref) => navigateTo(ref.sectionId, ref.nodeId)}
+          onConditionRef={(ref) => jumpToNode(ref.sectionId, ref.nodeId)}
           conditionRefLabel={conditionRefLabel}
           textOf={localizedText}
           lang={lang}
@@ -826,7 +839,7 @@ export function Guide({
         />
       </main>
       {plannerOpen && (
-        <SideSheet label={m.ui_plan_title({}, locale)} closeLabel={m.ui_close({}, locale)} onClose={() => setPlannerOpen(false)}>
+        <SideSheet label={m.ui_plan_title({}, locale)} closeLabel={m.ui_close({}, locale)} onClose={close}>
           {planner ? <planner.PlannerPanel
             lang={lang}
             focus={focus}
@@ -840,16 +853,17 @@ export function Guide({
             onToggle={toggle}
             history={history}
             onHistory={setHistory}
-            onJump={navigateTo}
-            onProgress={() => { setPlannerOpen(false); setProgress(true) }}
+            onJump={jumpToNode}
+            onProgress={() => switchPanel('progress')}
             overlay={overlay}
             onOverlay={setOverlay}
           /> : <p role={plannerError ? 'alert' : 'status'}>{(plannerError ? m.ui_load_failed : m.ui_plan_loading)({}, locale)}</p>}
         </SideSheet>
       )}
-      {!plannerOpen && (progress || n) && (
+      {(progress || (!panel && !hasQuery && n)) && (
         <SideSheet
-          label={progress ? m.ui_progress_label({}, locale) : m.ui_drawer_label({}, locale)}
+          key={progress ? 'progress' : focus}
+          label={progress ? m.ui_progress_title({}, locale) : m.ui_drawer_label({}, locale)}
           closeLabel={m.ui_close({}, locale)}
           onClose={close}
         >
@@ -898,11 +912,18 @@ export function Guide({
                     <button
                       type="button"
                       className="cursor-pointer border-0 bg-transparent p-0 text-left text-[0.82rem] font-medium text-[#755016] underline decoration-[#e0bf73] underline-offset-2 hover:text-[#4e340c]"
-                      onClick={() => navigateTo(data.sectionId, parentCondition.id)}
+                      onClick={() => jumpToNode(data.sectionId, parentCondition.id)}
                     >
                       {localizedText(parentCondition)}
                     </button>
                   </p>
+                )}
+                {choiceRef && (
+                  <Button variant="outline" size="sm" className="my-2 h-auto whitespace-normal text-left"
+                    onClick={() => jumpToNode(choiceRef.sectionId, choiceRef.nodeId)}>
+                    {m.ui_choice_target({}, locale)} · {nodeIndex.get(choiceRef.nodeId)?.text || choiceRef.nodeId}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </Button>
                 )}
                 {activeConditionRef && (
                   <div className="my-2.5 rounded-xl border border-[#e7d196] bg-[#fffcf2] px-3 py-2.5">
@@ -913,7 +934,7 @@ export function Guide({
                       type="button"
                       className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-[#e3cb8e] bg-white px-2.5 py-1.5 text-left text-[0.84rem] font-medium text-[#3d311a] transition-colors hover:bg-[#fdf4db]"
                       onClick={() =>
-                        navigateTo(activeConditionRef.sectionId, activeConditionRef.nodeId)
+                        jumpToNode(activeConditionRef.sectionId, activeConditionRef.nodeId)
                       }
                     >
                       <span className="min-w-0 flex-1">
@@ -991,7 +1012,7 @@ export function Guide({
                 {parentRetry && (
                   <button
                     className="retry-parent my-2 inline-flex items-center rounded-lg border border-[var(--border-soft)] bg-white px-3 py-1.5 text-sm text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[var(--accent-sky-soft)]"
-                    onClick={() => navigateTo(data.sectionId, parentRetry.menu.parentId)}
+                    onClick={() => jumpToNode(data.sectionId, parentRetry.menu.parentId)}
                   >
                     {parentRetry.kind === 'conditional-retry'
                       ? m.ui_conditional_retry({}, locale)
@@ -1029,7 +1050,7 @@ export function Guide({
                     <button
                       className="jump my-3 block rounded-lg border border-[var(--border-soft)] bg-white px-3 py-1.5 text-left text-sm text-[var(--ink-primary)] shadow-xs transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[var(--accent-sky-soft)]"
                       key={i}
-                      onClick={() => navigateTo(j.target.sectionId, j.target.nodeId)}
+                      onClick={() => jumpToNode(j.target.sectionId, j.target.nodeId)}
                     >
                       {m.ui_go_to({ target }, locale)}
                     </button>
@@ -1041,7 +1062,7 @@ export function Guide({
                     lang={lang}
                     onNavigate={navigateNode}
                     onClose={close}
-                    onRetry={() => navigateTo(data.sectionId, n.id)}
+                    onRetry={() => jumpToNode(data.sectionId, n.id)}
                   />
                 )}
                 {referencedMenus.length > 0 && (
@@ -1051,7 +1072,7 @@ export function Guide({
                     lang={lang}
                     onNavigate={navigateNode}
                     onClose={close}
-                    onRetry={() => navigateTo(data.sectionId, n.id)}
+                    onRetry={() => jumpToNode(data.sectionId, n.id)}
                   />
                 )}
                 {!referencedMenus.length && !!selectedSteam?.menuRefs?.length && (
@@ -1065,7 +1086,7 @@ export function Guide({
           )}
         </SideSheet>
       )}
-      <GuideDialog open={guideOpen} onOpenChange={setGuideOpen} lang={lang} />
+      <GuideDialog open={guideOpen} onOpenChange={open => switchPanel(open ? 'help' : null)} lang={lang} />
     </div>
   )
 }

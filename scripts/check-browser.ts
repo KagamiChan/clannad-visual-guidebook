@@ -771,6 +771,47 @@ try {
     return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === '智代'
   })
 
+  async function assertCentered(id: string) {
+    await page.locator('.node.focused[data-node="' + id + '"]').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForFunction(() => {
+      const pane = document.querySelector<HTMLElement>('.viewport')!
+      const card = pane.querySelector('.node.focused')!.getBoundingClientRect()
+      const bounds = pane.getBoundingClientRect()
+      const bottom = Math.min(bounds.bottom, innerWidth <= 760
+        ? document.querySelector('.drawer')!.getBoundingClientRect().top : innerHeight)
+      const x = card.left + card.width / 2
+      const y = card.top + card.height / 2
+      return Math.abs(y - (bounds.top + bottom) / 2) < 3 &&
+        x > bounds.left && x < bounds.right && document.elementFromPoint(x, y)?.closest('.node.focused')
+    })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), await page.evaluate(() => innerHeight))
+  }
+
+  await page.evaluate(() => localStorage.setItem('clannad:zoom', '1.25'))
+  await page.goto(url + '/en/guide/public/apr-20?node=apr20_0360')
+  await page.locator('.zoom-reset').filter({ hasText: '125%' }).waitFor()
+  await assertCentered('apr20_0360')
+  await page.locator('.zoom-reset').click()
+  await assertCentered('apr20_0360')
+  await setLang('ja')
+  await assertCentered('apr20_0360')
+  const beforeClose = await page.locator('.viewport').evaluate(el => el.scrollTop)
+  assert.ok(beforeClose > 300)
+  await page.locator('.drawer .close').click()
+  await page.locator('.drawer').waitFor({ state: 'detached' })
+  assert.ok(Math.abs(await page.locator('.viewport').evaluate(el => el.scrollTop) - beforeClose) < 3)
+  await page.goto(url + '/en/guide/public/apr-14?node=fuuko_0800')
+  await page.waitForURL('**/en/guide/fuuko?node=fuuko_0800')
+  await assertCentered('fuuko_0800')
+  await page.goto(url + '/en/guide/fuuko#fuuko_0800')
+  await page.waitForURL('**/en/guide/fuuko?node=fuuko_0800')
+  await assertCentered('fuuko_0800')
+  await page.locator('.chapter-reading summary').click()
+  await page.locator('.chapter-reading #fuuko_0800 h2 a').click()
+  await assertCentered('fuuko_0800')
+  await page.evaluate(() => localStorage.removeItem('clannad:zoom'))
+
   // Mobile layout and localized controls.
   await page.setViewportSize({ width: 320, height: 740 })
   await page.goto(url + '/zh/guide/public/apr-20')
@@ -807,7 +848,13 @@ try {
   await narrowResults.getByRole('option').first().waitFor()
   const resultsBox = await narrowResults.boundingBox()
   assert.ok(resultsBox && resultsBox.x >= 0 && resultsBox.x + resultsBox.width <= 320, 'Search results fit at 320px')
-  await page.getByRole('combobox', { name: 'Search the guide' }).press('Escape')
+  await narrowResults.getByRole('option').first().click()
+  await page.waitForURL('**/en/guide/fuuko?node=fuuko_0800')
+  await assertCentered('fuuko_0800')
+  await page.locator('.viewport').evaluate(el => { el.scrollTop = 0 })
+  await enSearch.fill('massage her nose')
+  await narrowResults.getByRole('option').first().click()
+  await assertCentered('fuuko_0800')
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-mobile-en.png') })
 
   // Verify self-hosted IBM Plex fonts loaded per locale with zero Google Fonts requests.
@@ -851,10 +898,18 @@ try {
     '/en/about',
     '/ja/about',
     '/zh/guide/public/apr-20',
+    '/en/guide/public/apr-20',
+    '/ja/guide/public/apr-20',
   ]) {
     await page.goto(url + narrowPath, { waitUntil: 'load' })
     if (narrowPath.includes('/guide/')) {
       await page.locator('.node').first().waitFor()
+      assert.ok(await page.evaluate(() => {
+        const mast = document.querySelector('.mast')!
+        const row = (selector: string) => mast.querySelector(selector)!.getBoundingClientRect().top
+        return document.documentElement.scrollHeight === innerHeight && mast.scrollWidth <= innerWidth &&
+          Math.abs(row('.menu') - row('.planner-btn')) < 3 && row('.search') > row('.menu')
+      }), narrowPath + ' fits two header rows and one viewport')
     } else {
       await page.locator('.site-header nav a').first().waitFor()
     }
@@ -941,6 +996,8 @@ try {
   assert.deepEqual(bundles, [], 'planner graph is absent from initial guide requests')
   await plannerPage.locator('.planner-btn').click()
   const target = plannerPage.locator('[data-plan-target]')
+  const targetLabels = await target.locator('option').allTextContents()
+  assert.equal(new Set(targetLabels).size, targetLabels.length, 'ending targets have distinct labels')
   await target.selectOption('after_story_0590')
   await plannerPage.locator('.planner-panel[data-plan-status=blocked]').waitFor()
   await plannerPage.locator('[data-plan-pivot=nagisa_2010]').waitFor()
@@ -951,9 +1008,18 @@ try {
   const step = plannerPage.locator('[data-plan-step=critical] [data-plan-node=misae_0030]')
   const plannerLabels = JSON.parse(readFileSync(new URL('../data/locales/en/node-index.json', import.meta.url), 'utf8'))
   assert.equal((await step.innerText()).trim(), plannerLabels.misae_0030.text)
+  await plannerPage.locator('.planner-panel [aria-pressed=true]').click()
+  assert.equal(await target.inputValue(), 'misae_0140')
+  assert.equal(await plannerPage.locator('[data-plan-step=free], [data-plan-step=recommended]').count(), 0)
   await step.click()
   await plannerPage.waitForURL('**/en/guide/misae?node=misae_0030')
   await plannerPage.locator('.node.focused[data-node=misae_0030][data-planner-node=critical]').waitFor()
+  await plannerPage.waitForFunction(() => {
+    const card = document.querySelector('.node.focused')!
+    const style = getComputedStyle(card)
+    return style.opacity === '1' && Number(style.zIndex) > 2 &&
+      style.boxShadow.includes('rgb(255, 255, 255)') && style.boxShadow.includes('rgb(219, 135, 0)')
+  })
   const pathEdge = plannerPage.locator('[data-planner-edge=path]').first()
   const trapEdge = plannerPage.locator('[data-planner-edge=trap]').first()
   await pathEdge.waitFor({ state: 'attached' })

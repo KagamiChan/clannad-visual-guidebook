@@ -1,13 +1,13 @@
 import {
-  ArrowUpRight,
+  ChevronRight,
   BadgeCheck,
   Check,
   Circle,
-  GitBranch,
   MessageSquareText,
   Minus,
   Plus,
 } from 'lucide-react'
+import { FlowchartNodeCard } from './flowchart-node-card'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EventIcon } from './icons'
@@ -72,6 +72,14 @@ export function GuideDialog({
                   {m.ui_kinds_quit({}, { locale: lang })}
                 </span>
                 <span>{m.ui_guide_node_quit({}, { locale: lang })}</span>
+              </div>
+              <div className="flex items-center gap-2 text-[0.82rem]">
+                <span className="rounded-lg bg-[#1b5245] px-2 py-1 text-white">{m.ui_positive_ending({}, { locale: lang })}</span>
+              </div>
+              <div className="flex items-center gap-2 text-[0.82rem]">
+                <span className="rounded-lg border border-[#e4d5b0] bg-[#fcfaf2] px-2 py-1 text-[#4d4026]">
+                  {m.ui_condition_branch_of({}, { locale: lang })}
+                </span>
               </div>
             </div>
           </section>
@@ -154,72 +162,27 @@ export function GuideDialog({
             </div>
           </section>
 
-          <details className="border-t border-border pt-3" open>
-            <summary className="cursor-pointer select-none text-[0.82rem] font-semibold text-muted-foreground">
+          <details className="group border-t border-border pt-3" open>
+            <summary className="flex list-none items-center gap-1 cursor-pointer select-none text-[0.82rem] font-semibold text-muted-foreground">
+              <ChevronRight size={15} className="group-open:rotate-90" aria-hidden="true" />
               {m.ui_guide_example_toggle({}, { locale: lang })}
             </summary>
-            <div className="mt-2.5 flex flex-col">
-              <div className="anatomy-row grid grid-cols-1 items-center sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-                <div className="rounded-t-[10px] border border-b-0 border-[#b5d4ea] border-l-4 border-l-[#256aa8] bg-[#f4f9fe] px-3 pt-2.5 pb-1.5 shadow-[var(--shadow-card)]">
-                  <span className="flex w-full items-center gap-1.5">
-                    <GitBranch
-                      className="shrink-0 text-[#256aa8]"
-                      size={13}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                    <strong className="flex-1 text-[0.88rem] font-semibold text-foreground">
-                      {m.ui_anatomy_sample_branch({}, { locale: lang })}
-                    </strong>
-                    <span className="inline-flex shrink-0 items-center text-[#2b7a52]" aria-hidden="true">
-                      <Check size={13} strokeWidth={2.5} />
-                    </span>
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 py-1 pl-2.5 text-[0.79rem] text-muted-foreground sm:py-0 sm:pl-0">
-                  <span className="anatomy-leader" aria-hidden="true" />
-                  <span>{m.ui_guide_node_selection({}, { locale: lang })}</span>
-                </div>
+            <div className="mt-3 grid items-center gap-y-3 sm:grid-cols-[1.25fr_1fr]">
+              <div inert>
+                <FlowchartNodeCard lang={lang} kind="selection" visited commentNumber="8"
+                  title={m.ui_anatomy_sample_branch({}, { locale: lang })}
+                  badges={[{ effect: 'enter', label: m.ui_anatomy_sample_badge({}, { locale: lang }) },
+                    { effect: 'exit', label: m.ui_badge_exit({}, { locale: lang }) }]}
+                  events={['Basketball']} jumps={[{ label: m.ui_anatomy_sample_opt2({}, { locale: lang }), onJump: () => {} }]}
+                  onPrimary={() => {}} style={{ position: 'relative', width: '100%', cursor: 'default' }} />
               </div>
-              <div className="anatomy-row grid grid-cols-1 items-center sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-                <div className="border-x border-[#b5d4ea] border-l-4 border-l-[#256aa8] bg-[#f4f9fe] px-3 py-1.5">
-                  <span className="inline-flex flex-wrap items-center gap-1.5">
-                    <Badge variant="enter">
-                      <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
-                      <span>{m.ui_anatomy_sample_badge({}, { locale: lang })}</span>
-                    </Badge>
-                    <Badge variant="exit">
-                      <Minus size={10} strokeWidth={2.6} aria-hidden="true" />
-                      <span>{m.ui_badge_exit({}, { locale: lang })}</span>
-                    </Badge>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#e7d4a2] bg-[#fff9e8] px-[7px] py-px text-[11px] font-medium text-[#634712]">
-                      <EventIcon mark="Basketball" active size={12} className="shrink-0" />
-                      <span>{lookup('event.Basketball.label', 'Basketball')}</span>
-                    </span>
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 py-1 pl-2.5 text-[0.79rem] text-muted-foreground sm:py-0 sm:pl-0">
-                  <span className="anatomy-leader" aria-hidden="true" />
-                  <span>{m.ui_anatomy_call_badge({}, { locale: lang })}</span>
-                </div>
-              </div>
-              <div className="anatomy-row grid grid-cols-1 items-center sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-                <div className="rounded-b-[10px] border border-t-0 border-[#b5d4ea] border-l-4 border-l-[#256aa8] bg-[#f4f9fe] px-3 pt-1.5 pb-2.5 shadow-[var(--shadow-card)]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#c2ddf4] bg-[#eaf4fc] px-2 py-0.5 text-[0.72rem] font-medium text-[#1f5c96]">
-                      <MessageSquareText size={11} strokeWidth={2} aria-hidden="true" />
-                      <span>{m.ui_note_short({}, { locale: lang })} 8</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#cfdce8] bg-[#eff4f9] px-2 py-0.5 text-[0.72rem] font-medium text-[#354c64]">
-                      <span>{m.ui_anatomy_sample_opt2({}, { locale: lang })}</span>
-                      <ArrowUpRight size={11} strokeWidth={2.2} aria-hidden="true" />
-                    </span>
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 py-1 pl-2.5 text-[0.79rem] text-muted-foreground sm:py-0 sm:pl-0">
-                  <span className="anatomy-leader" aria-hidden="true" />
-                  <span>{m.ui_guide_note_desc({}, { locale: lang })}</span>
-                </div>
+              <div className="grid gap-3">
+                {[m.ui_guide_node_selection, m.ui_anatomy_call_badge, m.ui_guide_note_desc].map((label, index) => (
+                  <div key={index} className="anatomy-row flex items-center gap-2 text-xs text-muted-foreground">
+                    <span className="anatomy-leader" aria-hidden="true" />
+                    {label({}, { locale: lang })}
+                  </div>
+                ))}
               </div>
             </div>
           </details>

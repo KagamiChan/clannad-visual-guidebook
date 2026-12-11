@@ -347,6 +347,10 @@ try {
           fail(section, lang, viewport.name, issue.kind, issue.detail)
 
         const minimap = page.locator('.minimap')
+        if (viewport.width <= 640) {
+          if (await minimap.isVisible()) fail(section, lang, viewport.name, 'minimap', 'mobile map starts open')
+          await page.locator('.zoom button[aria-pressed=false]').click()
+        }
         await minimap.waitFor({ timeout: 5000 })
         const minimapBox = await minimap.boundingBox()
         const viewportLocator = page.locator('.viewport')

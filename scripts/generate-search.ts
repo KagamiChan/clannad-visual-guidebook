@@ -307,6 +307,7 @@ export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
         const child = docs.get(to)
         if (!parent || !child) continue
         if (child.kind === 'option') {
+          if (parent.kind === 'selection' || parent.kind === 'condition') child.parent ??= parent.text
           const key = child.sectionId + '/' + child.nodeId
           addField(parent, 'successor', child.text, key)
           // Keep Chinese successor labels from the public guide in every locale.
