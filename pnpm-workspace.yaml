@@ -2,6 +2,9 @@ packages:
   - web
 
 allowBuilds:
+  '@ibm/plex-sans': false
+  '@ibm/plex-sans-jp': false
+  '@ibm/plex-sans-sc': false
   '@parcel/watcher': true
   esbuild: true
   playwright-chromium: true

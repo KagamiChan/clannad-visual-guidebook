@@ -35,7 +35,8 @@ export const Variants: Story = {
       <div
         style={{
           padding: '8px 12px',
-          borderRadius: 8,
+          borderRadius: 10,
+          border: '1px solid var(--border-soft)',
           background: 'var(--bg-mast)',
           display: 'inline-flex',
           alignItems: 'center',

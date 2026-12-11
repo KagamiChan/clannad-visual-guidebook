@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { BrandWordmark, LightOrbMark } from '../brand'
 import { EventIcon, RouteIcon } from '../icons'
 import { coreValue, routeLabel } from '../i18n'
 import { manifest } from '../manifest'
@@ -73,4 +74,32 @@ export const EventIcons: Story = {
       </div>
     )
   },
+}
+
+export const BrandIdentity: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <LightOrbMark size={18} />
+        <LightOrbMark size={24} />
+        <LightOrbMark size={32} />
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 20,
+          alignItems: 'center',
+          padding: 16,
+          borderRadius: 12,
+          border: '1px solid var(--border-soft)',
+          background: 'var(--bg-surface)',
+        }}
+      >
+        <BrandWordmark />
+        <BrandWordmark subtitle="Guidebook" />
+        <BrandWordmark compact />
+      </div>
+    </div>
+  ),
 }

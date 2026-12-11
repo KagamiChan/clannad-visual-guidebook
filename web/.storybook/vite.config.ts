@@ -4,6 +4,7 @@ import mdx from '@mdx-js/rollup'
 import remarkGfm from 'remark-gfm'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
+import { ibmPlexFontDisplaySwap } from '../vite-font-plugin.ts'
 
 const webRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const repoRoot = path.dirname(webRoot)
@@ -16,7 +17,11 @@ export default defineConfig({
       '@': path.resolve(webRoot, 'src'),
     },
   },
-  plugins: [{ ...mdx({ remarkPlugins: [remarkGfm] }), enforce: 'pre' }, tailwindcss()],
+  plugins: [
+    ibmPlexFontDisplaySwap(),
+    { ...mdx({ remarkPlugins: [remarkGfm] }), enforce: 'pre' },
+    tailwindcss(),
+  ],
   server: {
     fs: {
       allow: [webRoot, repoRoot],

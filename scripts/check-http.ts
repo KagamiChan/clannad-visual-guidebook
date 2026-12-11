@@ -81,6 +81,17 @@ try {
       assert.match(html, /class="site-shell /, path + section + ' site shell')
       assert.doesNotMatch(html, /class="chart-shell /, path + section + ' guide workspace')
       assert.ok(html.includes('href="' + path + '/guide/public/apr-14"'), path + section + ' guide link')
+      assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/i, path + section + ' zero Google Fonts links')
+      assert.match(html, /href="[^"]*plex-sans[^"]*\.css"/, path + section + ' self-hosted IBM Plex Sans CSS')
+      if (prefix === 'zh') {
+        assert.match(html, /href="[^"]*plex-sc[^"]*\.css"/, path + section + ' self-hosted IBM Plex Sans SC CSS')
+        assert.doesNotMatch(html, /href="[^"]*plex-jp[^"]*\.css"/, path + section + ' must not load JP font CSS')
+      } else if (prefix === 'ja') {
+        assert.match(html, /href="[^"]*plex-jp[^"]*\.css"/, path + section + ' self-hosted IBM Plex Sans JP CSS')
+        assert.doesNotMatch(html, /href="[^"]*plex-sc[^"]*\.css"/, path + section + ' must not load SC font CSS')
+      } else {
+        assert.doesNotMatch(html, /href="[^"]*plex-(sc|jp)[^"]*\.css"/, path + section + ' English must not load CJK font CSS')
+      }
       if (section === '/timeline') assert.match(html, /<time datetime="2004-04-28"[\s>]/i)
       if (section === '/buy') assert.match(html, /href="https:\/\/store\.steampowered\.com\/app\/324160\/CLANNAD\/"/)
       if (section === '/about') {
@@ -95,6 +106,13 @@ try {
     assert.match(chapter, /class="chart-shell /, lang + ' chart SSR')
     assert.match(chapter, /class="drawer /, lang + ' node drawer SSR')
     assert.ok(chapter.includes('href="' + path + '/"'), lang + ' link back to the site')
+    assert.doesNotMatch(chapter, /fonts\.googleapis\.com|fonts\.gstatic\.com/i, lang + ' guide zero Google Fonts links')
+    assert.match(chapter, /href="[^"]*plex-sans[^"]*\.css"/, lang + ' guide self-hosted IBM Plex Sans CSS')
+    if (prefix === 'zh') {
+      assert.match(chapter, /href="[^"]*plex-sc[^"]*\.css"/, lang + ' guide self-hosted IBM Plex Sans SC CSS')
+    } else if (prefix === 'ja') {
+      assert.match(chapter, /href="[^"]*plex-jp[^"]*\.css"/, lang + ' guide self-hosted IBM Plex Sans JP CSS')
+    }
   }
 
   const common = await fetch(baseUrl + '/en/guide/public', { redirect: 'manual' })
@@ -125,7 +143,24 @@ try {
   assert.ok(asset.ok, 'Client module returned HTTP ' + asset.status)
   assert.match(asset.headers.get('content-type') ?? '', /javascript/)
 
-  console.log('Raw Worker HTTP passed: canonical SSR in three locales, preference redirects, guide node links, MDX pages, 404s, and client assets.')
+  // Verify self-hosted IBM Plex stylesheets and unicode-range split woff2 assets serve cleanly with font-display: swap.
+  for (const fontPattern of [/href="([^"]*plex-sans[^"]*\.css)"/, /href="([^"]*plex-sc[^"]*\.css)"/]) {
+    const cssPath = prologue.match(fontPattern)?.[1]
+    assert.ok(cssPath, 'Missing self-hosted font stylesheet matching ' + fontPattern)
+    const cssResponse = await fetch(new URL(cssPath, baseUrl))
+    assert.ok(cssResponse.ok, 'Font stylesheet returned HTTP ' + cssResponse.status + ': ' + cssPath)
+    assert.match(cssResponse.headers.get('content-type') ?? '', /text\/css/)
+    const cssText = await cssResponse.text()
+    assert.match(cssText, /font-display:\s*swap/i, cssPath + ' must declare font-display: swap')
+    assert.match(cssText, /unicode-range:/i, cssPath + ' must serve unicode-range split subsets')
+    const woffPath = cssText.match(/url\(([^)]+\.woff2)\)/)?.[1]?.replace(/^['"]|['"]$/g, '')
+    assert.ok(woffPath, cssPath + ' did not reference a woff2 asset')
+    const woffUrl = new URL(woffPath, new URL(cssPath, baseUrl))
+    const woffResponse = await fetch(woffUrl)
+    assert.ok(woffResponse.ok, 'Font woff2 returned HTTP ' + woffResponse.status + ': ' + woffUrl)
+  }
+
+  console.log('Raw Worker HTTP passed: canonical SSR in three locales, preference redirects, self-hosted IBM Plex fonts, guide node links, MDX pages, 404s, and client assets.')
 } finally {
   worker?.stop()
 }

@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 
 @theme inline {
+  --font-sans:
+    'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, -apple-system, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -26,23 +29,37 @@
 }
 
 :root {
-  --bg-page: #f8f7f0;
-  --bg-surface: #fffef9;
-  --bg-sidebar: #f2f2e7;
-  --bg-canvas: #f7f8f1;
-  --bg-mast: #1f3f36;
-  --ink-primary: #1f362f;
-  --ink-muted: #5b6d60;
-  --accent-pine: #2f5e4e;
-  --accent-gold: #c17a25;
-  --accent-gold-soft: #f5e6c3;
-  --border-soft: #cbd3c2;
-  --border-strong: #9fb29c;
-  --shadow-card: 0 2px 6px rgba(31, 63, 54, 0.06), 0 1px 2px rgba(31, 63, 54, 0.04);
-  --shadow-card-hover: 0 6px 16px rgba(31, 63, 54, 0.12), 0 2px 4px rgba(31, 63, 54, 0.06);
-  --shadow-float: 0 6px 20px rgba(24, 52, 42, 0.12);
+  /* Sunlit Spring & Hikarizaka Palette (Light Theme v1.0) */
+  --bg-page: #fbfcfa;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #f4f8fc;
+  --bg-canvas: #f7fafd;
+  --bg-mast: rgba(255, 255, 255, 0.9);
 
-  /* shadcn/ui semantic tokens mapped to Hikarizaka Rapeseed palette */
+  --ink-primary: #1b2b3a;
+  --ink-secondary: #374c60;
+  --ink-muted: #586e82;
+
+  --accent-sky: #256aa8;
+  --accent-sky-deep: #1b5386;
+  --accent-sky-soft: #eaf4fc;
+  --accent-sky-border: #bdd9f0;
+  --accent-gold: #c47f17;
+  --accent-gold-soft: #fdf3d7;
+  --accent-gold-border: #e7cb85;
+  --accent-leaf: #2b7a52;
+  --accent-leaf-soft: #e6f5ec;
+  --accent-sakura: #bd4b6c;
+  --accent-sakura-soft: #fcebf0;
+
+  --border-soft: #dce5ee;
+  --border-strong: #b8cadb;
+
+  --shadow-card: 0 1px 3px rgba(27, 43, 58, 0.05), 0 1px 2px rgba(27, 43, 58, 0.03);
+  --shadow-card-hover: 0 8px 20px rgba(37, 106, 168, 0.1), 0 2px 6px rgba(27, 43, 58, 0.05);
+  --shadow-float: 0 10px 28px rgba(27, 43, 58, 0.1), 0 2px 8px rgba(27, 43, 58, 0.05);
+
+  /* Semantic tokens */
   --radius: 0.625rem;
   --background: var(--bg-page);
   --foreground: var(--ink-primary);
@@ -50,15 +67,15 @@
   --card-foreground: var(--ink-primary);
   --popover: var(--bg-surface);
   --popover-foreground: var(--ink-primary);
-  --primary: var(--accent-pine);
-  --primary-foreground: #fffdf4;
+  --primary: var(--accent-sky);
+  --primary-foreground: #ffffff;
   --secondary: var(--bg-sidebar);
   --secondary-foreground: var(--ink-primary);
-  --muted: #eef0e4;
+  --muted: #eef3f8;
   --muted-foreground: var(--ink-muted);
-  --accent: var(--accent-gold-soft);
+  --accent: var(--accent-sky-soft);
   --accent-foreground: var(--ink-primary);
-  --destructive: #a02c35;
+  --destructive: #b4364a;
   --border: var(--border-soft);
   --input: var(--border-soft);
   --ring: var(--accent-gold);
@@ -69,6 +86,8 @@
   color: var(--ink-primary);
   background: var(--bg-page);
   font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 :lang(ja) {
@@ -83,6 +102,8 @@
   }
   body {
     margin: 0;
+    background: var(--bg-page);
+    color: var(--ink-primary);
   }
   button,
   select {
@@ -93,22 +114,48 @@
   input:focus-visible,
   summary:focus-visible,
   a:focus-visible {
-    outline: 3px solid #c17a25;
+    outline: 2.5px solid var(--accent-gold);
     outline-offset: 2px;
   }
 }
 
-/* Chapter banner background image (resolved via Vite CSS bundler) */
+/* Whisper-thin sunlit horizon accent along the top of the unified header */
+.spring-hairline {
+  background: linear-gradient(90deg, #7eb8e8 0%, #9ecff4 28%, #f1ca69 56%, #f0b5c7 100%);
+}
+
+/* Homepage frontispiece sunlit rapeseed meadow atmosphere */
+.home-hero-backdrop {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(251, 252, 250, 0.32) 0%,
+      rgba(251, 252, 250, 0.56) 46%,
+      rgba(251, 252, 250, 0.92) 82%,
+      var(--bg-page) 100%
+    ),
+    radial-gradient(ellipse 65% 60% at 72% 24%, rgba(255, 241, 189, 0.42), transparent 68%),
+    url('./rapeseed.webp') center 44% / cover no-repeat;
+}
+
+/* Guide chapter header subtle rapeseed meadow sunlight strip */
 .rapeseed-banner {
   background:
     linear-gradient(
       96deg,
-      #fffdf4 20%,
-      #fffdf4f0 48%,
-      rgba(246, 238, 198, 0.56) 80%,
-      rgba(246, 238, 198, 0.28) 100%
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(255, 255, 255, 0.94) 44%,
+      rgba(245, 250, 255, 0.72) 74%,
+      rgba(255, 250, 232, 0.48) 100%
     ),
-    url('./rapeseed.jpg') center 54% / cover;
+    url('./rapeseed.webp') right 54% / cover no-repeat;
+}
+
+/* Subtle dot-grid canvas for flowchart workspace */
+.chart-canvas-bg {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(#cddbe8 0.95px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 /* GuideDialog card anatomy leader line + dot */
@@ -145,89 +192,183 @@
   vertical-align: middle;
 }
 .cvg-icon .ico-stroke {
-  stroke: var(--ico-stroke, #26493f);
+  stroke: var(--ico-stroke, #284b6b);
 }
 .cvg-icon .ico-fill {
-  fill: var(--ico-fill, #c17a25);
-  fill-opacity: 0.2;
+  fill: var(--ico-fill, #c47f17);
+  fill-opacity: 0.22;
   stroke: none;
 }
 .cvg-event-icon.is-inactive {
-  --ico-stroke: #9aa69c;
+  --ico-stroke: #96a7b6;
   --ico-fill: transparent;
   opacity: 0.62;
 }
-.cvg-event-64hit.is-active { --ico-stroke: #355e91; --ico-fill: #6a9ad4; }
-.cvg-event-spell.is-active { --ico-stroke: #564d94; --ico-fill: #8c82d6; }
-.cvg-event-basketball.is-active { --ico-stroke: #b85628; --ico-fill: #e67f45; }
-.cvg-event-fakegf.is-active { --ico-stroke: #b54567; --ico-fill: #e87a9b; }
-.cvg-event-master.is-active { --ico-stroke: #bf6426; --ico-fill: #f0954b; }
-.cvg-event-impression.is-active { --ico-stroke: #6a448c; --ico-fill: #a57cc9; }
-.cvg-event-baseball.is-active { --ico-stroke: #a6343c; --ico-fill: #de666e; }
-.cvg-event-graduation.is-active { --ico-stroke: #a8526e; --ico-fill: #f09db6; }
+.cvg-event-64hit.is-active { --ico-stroke: #2c629e; --ico-fill: #69a3de; }
+.cvg-event-spell.is-active { --ico-stroke: #5b4fa0; --ico-fill: #9184de; }
+.cvg-event-basketball.is-active { --ico-stroke: #bf5a26; --ico-fill: #ec8449; }
+.cvg-event-fakegf.is-active { --ico-stroke: #bc4569; --ico-fill: #ef7ea0; }
+.cvg-event-master.is-active { --ico-stroke: #c46b1c; --ico-fill: #f49d46; }
+.cvg-event-impression.is-active { --ico-stroke: #6f4694; --ico-fill: #ab80d4; }
+.cvg-event-baseball.is-active { --ico-stroke: #b03844; --ico-fill: #e36a76; }
+.cvg-event-graduation.is-active { --ico-stroke: #b85073; --ico-fill: #f5a0bc; }
 
-.cvg-route-public { --ico-stroke: #2c5b4a; --ico-fill: #e095ab; }
-.cvg-route-misae { --ico-stroke: #7a5838; --ico-fill: #cfa16c; }
-.cvg-route-tomoyo { --ico-stroke: #3f607d; --ico-fill: #8bb4d9; }
-.cvg-route-yukine { --ico-stroke: #53588f; --ico-fill: #9ca3dc; }
-.cvg-route-fujibayashi { --ico-stroke: #6e448a; --ico-fill: #b485d6; }
-.cvg-route-kappei { --ico-stroke: #346b5c; --ico-fill: #78bfa9; }
-.cvg-route-sunohara { --ico-stroke: #9e6c1c; --ico-fill: #e8b552; }
-.cvg-route-kotomi { --ico-stroke: #5b4182; --ico-fill: #9b7cc9; }
-.cvg-route-fuuko { --ico-stroke: #b85b24; --ico-fill: #eb9354; }
-.cvg-route-nagisa { --ico-stroke: #a84e62; --ico-fill: #f0a1b1; }
-.cvg-route-gunfight { --ico-stroke: #4c5966; --ico-fill: #c96969; }
-.cvg-route-after-story { --ico-stroke: #8f6514; --ico-fill: #f2c94c; }
+.cvg-route-public { --ico-stroke: #2c6e5c; --ico-fill: #e59ab2; }
+.cvg-route-misae { --ico-stroke: #855c34; --ico-fill: #d8a972; }
+.cvg-route-tomoyo { --ico-stroke: #34628d; --ico-fill: #84b6e3; }
+.cvg-route-yukine { --ico-stroke: #52599a; --ico-fill: #9ba3e3; }
+.cvg-route-fujibayashi { --ico-stroke: #724594; --ico-fill: #bc8ade; }
+.cvg-route-kappei { --ico-stroke: #2f7561; --ico-fill: #78c7ae; }
+.cvg-route-sunohara { --ico-stroke: #a67118; --ico-fill: #f0bc52; }
+.cvg-route-kotomi { --ico-stroke: #5e438c; --ico-fill: #a180d4; }
+.cvg-route-fuuko { --ico-stroke: #c05e22; --ico-fill: #f29855; }
+.cvg-route-nagisa { --ico-stroke: #b54d68; --ico-fill: #f4a4b8; }
+.cvg-route-gunfight { --ico-stroke: #465b70; --ico-fill: #d16f75; }
+.cvg-route-after-story { --ico-stroke: #9c6c12; --ico-fill: #f6cd50; }
 
+/* Editorial prose typography */
 .site-prose {
-  @apply leading-relaxed;
+  color: var(--ink-secondary);
+  line-height: 1.8;
 
   & > h1 {
-    @apply mb-5 text-3xl font-bold;
+    color: var(--ink-primary);
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.24;
+    margin: 0 0 1.25rem;
   }
 
   & > h2 {
-    @apply mt-8 mb-3 border-b border-border pb-1 text-xl font-semibold;
+    color: var(--ink-primary);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 2.5rem 0 0.85rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-soft);
   }
 
   & > h3 {
-    @apply mt-5 mb-2 text-lg font-semibold;
+    color: var(--ink-primary);
+    font-size: 1.02rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
   }
 
   & p {
-    @apply my-3;
+    margin: 0.85rem 0;
+  }
+
+  & strong {
+    color: var(--ink-primary);
+    font-weight: 600;
   }
 
   & a {
-    @apply break-words text-primary underline underline-offset-2;
+    color: var(--accent-sky);
+    text-decoration: underline;
+    text-decoration-color: rgba(37, 106, 168, 0.35);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+
+    &:hover {
+      color: var(--accent-sky-deep);
+      text-decoration-color: currentColor;
+    }
   }
 
   & ul {
-    @apply my-3 list-disc space-y-1 pl-5;
+    margin: 0.9rem 0;
+    list-style-type: disc;
+    padding-left: 1.35rem;
   }
 
-  & ol {
-    @apply my-3 list-decimal space-y-2 pl-5;
+  & ul > li,
+  & ol:not(.release-timeline) > li {
+    margin: 0.4rem 0;
+  }
+
+  & ol:not(.release-timeline) {
+    margin: 0.9rem 0;
+    list-style-type: decimal;
+    padding-left: 1.35rem;
   }
 
   & blockquote {
-    @apply my-4 rounded-r-md border-l-4 border-accent bg-card px-4 py-1;
+    margin: 1.5rem 0;
+    border-radius: 0 0.75rem 0.75rem 0;
+    border-left: 3px solid var(--accent-gold);
+    background: linear-gradient(90deg, rgba(253, 243, 215, 0.55) 0%, rgba(255, 255, 255, 0.92) 100%);
+    padding: 0.85rem 1.15rem;
+    color: #4d4129;
   }
 
   & code {
-    @apply rounded bg-muted px-1 text-[0.9em];
+    border-radius: 0.375rem;
+    background: var(--muted);
+    padding: 0.12rem 0.38rem;
+    font-size: 0.88em;
+    color: var(--ink-primary);
   }
 
   & table {
-    @apply w-full border-collapse text-left text-sm;
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.88rem;
+    line-height: 1.55;
   }
 
-  & th,
+  & th {
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
   & td {
-    @apply border-b border-border px-3 py-2 align-top;
+    border-bottom: 1px solid #edf2f7;
+    padding: 0.7rem 1rem;
+    vertical-align: top;
+    color: var(--ink-primary);
+  }
+
+  & td:first-child {
+    white-space: nowrap;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+
+  & aside p {
+    margin: 0.25rem 0 0;
+  }
+
+  & tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  & tbody tr:hover td {
+    background: rgba(234, 244, 252, 0.42);
   }
 
   & thead {
-    @apply bg-muted;
+    background: #f4f8fc;
   }
+}
+
+/* Homepage frontispiece title override */
+.site-prose-home > h1 {
+  font-size: clamp(2.25rem, 5.2vw, 3.4rem);
+  font-weight: 300;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+  color: var(--ink-primary);
 }

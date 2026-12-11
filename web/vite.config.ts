@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { ibmPlexFontDisplaySwap } from './vite-font-plugin.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -18,6 +19,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    ibmPlexFontDisplaySwap(),
     { ...mdx({ remarkPlugins: [remarkGfm] }), enforce: 'pre' },
     // UI chrome is compiled from web/messages/*.json into one catalog module
     // per locale. Route loaders import the catalog for the active URL prefix.

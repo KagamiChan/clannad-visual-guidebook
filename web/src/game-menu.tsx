@@ -18,7 +18,7 @@ function hasExtraScriptInfo(menu: SteamMenu): boolean {
 const tagBase =
   'menu-tag ml-1.5 inline-block rounded-full px-1.5 align-middle text-[0.66rem] font-medium'
 const actionBtnClass =
-  'rounded border border-[var(--border-soft)] bg-[var(--bg-surface)] px-[0.45rem] py-[0.2rem] text-[0.72rem] transition-colors hover:bg-[#ecefdf]'
+  'rounded-md border border-[var(--border-soft)] bg-white px-2 py-0.5 text-[0.72rem] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[var(--accent-sky-soft)]'
 
 export function GameMenu({
   menus,
@@ -51,11 +51,11 @@ export function GameMenu({
     return (
       <div className={cn('menu-block', kindOfMenu)} key={menu.scriptMenuId}>
         {menu.note && (
-          <p className="menu-note my-1.5 text-[0.86rem] whitespace-pre-line text-[#4d5b47]">
+          <p className="menu-note my-1.5 text-[0.86rem] whitespace-pre-line text-[var(--ink-secondary)]">
             {menu.note}
           </p>
         )}
-        <ol className="menu-choices mt-1.5 mb-0 grid list-none gap-[0.45rem] p-0">
+        <ol className="menu-choices mt-1.5 mb-0 grid list-none gap-2 p-0">
           {choices.map((choice) => {
             const kind = outcomeKind(choice)
             const accessible = [
@@ -73,21 +73,21 @@ export function GameMenu({
             return (
               <li
                 className={cn(
-                  'menu-choice rounded-md border border-[#d2dcc9] bg-[#fbfdf6] px-[0.55rem] py-[0.45rem]',
+                  'menu-choice rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-2',
                   choice.extra && 'extra border-dashed',
                 )}
                 key={choice.index}
                 aria-label={accessible}
               >
-                <div className="menu-choice-text font-semibold leading-[1.45]">
-                  <b className="text-[0.78em] text-[#7a6a47]" aria-hidden="true">
+                <div className="menu-choice-text font-semibold leading-[1.45] text-[var(--ink-primary)]">
+                  <b className="text-[0.78em] text-[var(--accent-gold)]" aria-hidden="true">
                     {choice.index + 1}.
                   </b>{' '}
                   <span>{choice.text}</span>
                   {choice.extra && (
                     <>
                       {' '}
-                      <span className={cn(tagBase, 'bg-[#edf2e4] text-[#4c6548]')}>
+                      <span className={cn(tagBase, 'bg-[#eef3f8] text-[var(--ink-muted)]')}>
                         {m.ui_choice_extra({}, { locale: lang })}
                       </span>
                     </>
@@ -95,7 +95,7 @@ export function GameMenu({
                   {kind === 'exit' && (
                     <>
                       {' '}
-                      <span className={cn(tagBase, 'exit bg-[#f5e2de] text-[#8f3138]')}>
+                      <span className={cn(tagBase, 'exit bg-[#fcebf0] text-[#a53352]')}>
                         {m.ui_choice_exit({}, { locale: lang })}
                       </span>
                     </>
@@ -103,7 +103,7 @@ export function GameMenu({
                   {kind === 'retry' && (
                     <>
                       {' '}
-                      <span className={cn(tagBase, 'retry bg-[#e6edf8] text-[#325f9b]')}>
+                      <span className={cn(tagBase, 'retry bg-[#eaf4fc] text-[#1f5c96]')}>
                         {m.ui_choice_retry({}, { locale: lang })}
                       </span>
                     </>
@@ -111,14 +111,14 @@ export function GameMenu({
                   {kind === 'conditional-retry' && (
                     <>
                       {' '}
-                      <span className={cn(tagBase, 'retry bg-[#e6edf8] text-[#325f9b]')}>
+                      <span className={cn(tagBase, 'retry bg-[#eaf4fc] text-[#1f5c96]')}>
                         {m.ui_choice_conditional({}, { locale: lang })}
                       </span>
                     </>
                   )}
                 </div>
                 {choice.outcome && (
-                  <small className="mt-[0.12rem] block text-[0.72rem] text-[#6c7764]">
+                  <small className="mt-0.5 block text-[0.72rem] text-muted-foreground">
                     {choice.outcome.text}
                   </small>
                 )}
@@ -155,19 +155,19 @@ export function GameMenu({
         </ol>
         {!!menu.variants?.length && (
           <details
-            className="menu-variants mt-2.5 rounded-md border border-dashed border-[#c7d1bd] bg-[#f7faef] px-2.5 py-[0.45rem] text-[0.82rem]"
+            className="menu-variants mt-2.5 rounded-lg border border-dashed border-[var(--border-strong)] bg-[#f8fbfe] px-2.5 py-2 text-[0.82rem]"
             open
           >
-            <summary className="cursor-pointer font-semibold text-[#4c6548]">
+            <summary className="cursor-pointer font-semibold text-[var(--accent-sky-deep)]">
               {m.ui_variants_title({}, { locale: lang })}
             </summary>
-            <p className="my-1.5 text-[#5e6b57]">
+            <p className="my-1.5 text-muted-foreground">
               {menu.variantNote ?? m.ui_variant_reference({}, { locale: lang })}
             </p>
             <ul className="mt-1 mb-0 pl-4">
               {menu.variants.map((variant) => (
                 <li className={variant.active ? 'active' : undefined} key={variant.id}>
-                  <strong className={variant.active ? 'text-[#315638]' : undefined}>
+                  <strong className={variant.active ? 'text-[var(--accent-leaf)]' : undefined}>
                     {variant.partner}
                     {variant.active ? ' · ' + m.ui_variant_active({}, { locale: lang }) : ''}
                   </strong>
@@ -175,7 +175,7 @@ export function GameMenu({
                     {[...variant.choices]
                       .sort((a, b) => a.index - b.index)
                       .map((choice) => (
-                        <li className="text-[#44503f]" key={choice.serial ?? choice.index}>
+                        <li className="text-[var(--ink-secondary)]" key={choice.serial ?? choice.index}>
                           {choice.text}
                         </li>
                       ))}
@@ -192,10 +192,10 @@ export function GameMenu({
   if (mode === 'referenced') {
     return (
       <section
-        className="game-menu referenced mt-5 rounded-md border border-dashed border-[#9d8bb5] bg-[#faf7ff] px-3 py-2.5"
+        className="game-menu referenced mt-5 rounded-xl border border-dashed border-[#c3b5dd] bg-[#faf7ff] px-3 py-2.5"
         aria-label={m.ui_referenced_menu_title({}, { locale: lang })}
       >
-        <h3 className="mb-1.5 flex flex-wrap items-baseline gap-1.5 text-[0.84rem] font-semibold tracking-[0.02em] text-[#5e4a7a]">
+        <h3 className="mb-1.5 flex flex-wrap items-baseline gap-1.5 text-[0.84rem] font-semibold tracking-[0.02em] text-[#5e4687]">
           {m.ui_referenced_menu_title({}, { locale: lang })}
         </h3>
         {menus.map((menu) => renderMenu(menu, 'referenced'))}
@@ -207,19 +207,19 @@ export function GameMenu({
     <>
       {current.length > 0 && (
         <details
-          className="game-menu current mt-4 rounded-lg border border-[#d4dac9] bg-[#f8faf3] px-3 py-2"
+          className="game-menu current mt-4 rounded-xl border border-[var(--border-soft)] bg-[#f7fafd] px-3 py-2.5"
           aria-label={m.ui_game_menu_title({}, { locale: lang })}
           open
         >
-          <summary className="cursor-pointer text-[0.84rem] font-semibold tracking-[0.02em] text-[#3d5b44]">
+          <summary className="cursor-pointer text-[0.84rem] font-semibold tracking-[0.02em] text-[var(--accent-sky-deep)]">
             {m.ui_game_menu_title({}, { locale: lang })}
           </summary>
           <div className="mt-2">{current.map((menu) => renderMenu(menu, 'current'))}</div>
         </details>
       )}
       {historical.length > 0 && (
-        <details className="game-menu historical mt-3.5 rounded-lg border border-[#e0d6bd] bg-[#fffaf0] px-3 py-2">
-          <summary className="cursor-pointer text-[0.84rem] font-semibold text-[#6b5736]">
+        <details className="game-menu historical mt-3.5 rounded-xl border border-[#e7d4a2] bg-[#fffcf2] px-3 py-2.5">
+          <summary className="cursor-pointer text-[0.84rem] font-semibold text-[#7a5414]">
             {m.ui_historical_menu_title({}, { locale: lang })}
           </summary>
           <div className="mt-2">{historical.map((menu) => renderMenu(menu, 'historical'))}</div>
