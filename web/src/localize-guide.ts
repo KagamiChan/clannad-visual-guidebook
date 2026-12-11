@@ -42,6 +42,12 @@ export type SteamMenus = {
   menus: SteamMenu[]
 }
 
+export function menuHasVisibleDetails(menu: SteamMenu): boolean {
+  return !!(menu.note || menu.variants?.length || menu.choices.some(choice =>
+    choice.extra || choice.outcome?.kind === 'retry' || choice.outcome?.kind === 'conditional-retry',
+  ))
+}
+
 function text(values: Record<string, string>, id: string, fallback = ''): string {
   return values[id] ?? fallback
 }

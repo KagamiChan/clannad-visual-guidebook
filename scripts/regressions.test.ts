@@ -1,3 +1,5 @@
+import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
+import type { ChapterContent } from '../web/src/chapter-types.ts'
 import { computeLayout } from '../web/src/layout.ts'
 import { visitedCount } from '../web/src/progress.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
@@ -494,4 +496,44 @@ test('layout contracts a hidden chain and preserves visible branches', () => {
   const layout = computeLayout(section)
   assert.deepEqual(Object.keys(layout.nodes).sort(), ['left', 'right', 'start'])
   assert.deepEqual(layout.edges.map((edge) => edge.id).sort(), ['start--left', 'start--right'])
+})
+
+test('chapter Markdown keeps variants nested and retries attached to their choice', () => {
+  const source = 'https://clannad.moe/en/guide/example'
+  const chapter: ChapterContent = {
+    lang: 'en',
+    title: 'Example [April 20]',
+    route: 'Common Route',
+    sectionId: 'example',
+    source,
+    markdown: '/en/guide-markdown/example',
+    nodes: [{
+      id: 'example_0010',
+      title: 'Decide',
+      kind: 'Choice',
+      notes: [[{ text: 'Returns only when the condition is met.' }]],
+      groups: [
+        {
+          label: 'Game choices',
+          ordered: true,
+          items: [
+            { parts: [{ text: 'Take a chance' }, { text: ' — Conditional retry', href: source + '#example_0010' }] },
+            { parts: [{ text: 'Leave' }] },
+          ],
+        },
+        {
+          label: 'Other teammate variants',
+          items: [{
+            parts: [{ text: 'Teammate A' }],
+            groups: [{ label: '', ordered: true, items: [{ parts: [{ text: 'Pass to A & B' }] }] }],
+          }],
+        },
+      ],
+    }],
+  }
+  const markdown = renderChapterMarkdown(chapter)
+  assert.equal(markdown, renderChapterMarkdown(structuredClone(chapter)))
+  assert.ok(markdown.startsWith('# Example \\[April 20\\]\n'))
+  assert.ok(markdown.includes('1. Take a chance[ — Conditional retry](' + source + '#example_0010)\n2. Leave\n'))
+  assert.ok(markdown.includes('- Teammate A\n  1. Pass to A &amp; B\n'))
 })

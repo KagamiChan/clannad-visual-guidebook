@@ -26,6 +26,12 @@ Vite generates a separate search index for each locale from the public guide dat
 
 Use a manifest route ID for an alternate route name, a kanji term from a Japanese title or choice with its hiragana reading for `readings`, or a `sectionId` and `nodeId` pair for a card alias. Add a labeled query when the form covers new behavior. Titles and choice wording come from the localized guide data. [Editorial search forms](data/search-aliases.json) · [Search benchmark](scripts/fixtures/search-benchmark.json)
 
+### Public chapter URLs and exports
+
+The `/zh/`, `/en/`, and `/ja/` prefixes select the language of editorial pages and guide chapters. Canonical chapters live at `/{lang}/guide/{sectionId}`, including section IDs with a slash such as `public/apr-20`. Older `/guide/…` links still use the reader's language preference, and `?node={nodeId}` still opens the focused card. The chapter's text section works without JavaScript and links to public nodes using `#{nodeId}`.
+
+Each `/{lang}/guide-markdown/{sectionId}` URL serves one chapter as UTF-8 Markdown. The text section and export use the same localized guide data as the chart and node drawer. [Sitemap](https://clannad.moe/sitemap.xml) · [Markdown discovery](https://clannad.moe/llms.txt)
+
 ## Formal verification (`formal/`)
 
 Requires the Lean version pinned in `formal/lean-toolchain` (Lean 4.16.0). Run from `formal/`:

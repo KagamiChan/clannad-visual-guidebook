@@ -1,18 +1,10 @@
 import { cn } from '@/lib/utils'
 import type { SteamMenu, SteamOutcome } from './data'
 import { m, type Lang } from './i18n'
+import { menuHasVisibleDetails } from './localize-guide'
 
 export function outcomeKind(choice: { outcome?: SteamOutcome | null }) {
   return choice.outcome?.kind ?? ''
-}
-
-function hasExtraScriptInfo(menu: SteamMenu): boolean {
-  if (menu.note) return true
-  if (menu.variants?.length) return true
-  return menu.choices.some((choice) => {
-    const kind = outcomeKind(choice)
-    return Boolean(choice.extra) || kind === 'retry' || kind === 'conditional-retry'
-  })
 }
 
 const tagBase =
@@ -37,11 +29,11 @@ export function GameMenu({
 }) {
   const current =
     mode === 'current'
-      ? menus.filter((menu) => menu.role === 'live-choice' && hasExtraScriptInfo(menu))
+      ? menus.filter((menu) => menu.role === 'live-choice' && menuHasVisibleDetails(menu))
       : []
   const historical =
     mode === 'current'
-      ? menus.filter((menu) => menu.role !== 'live-choice' && hasExtraScriptInfo(menu))
+      ? menus.filter((menu) => menu.role !== 'live-choice' && menuHasVisibleDetails(menu))
       : []
   if (!menus.length || (mode === 'current' && !current.length && !historical.length)) return null
 

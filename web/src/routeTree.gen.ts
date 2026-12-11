@@ -12,12 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LangRouteImport } from './routes/$lang'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LangSiteRouteImport } from './routes/$lang/_site'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as LangSiteIndexRouteImport } from './routes/$lang/_site/index'
 import { Route as LangSiteAboutRouteImport } from './routes/$lang/_site/about'
 import { Route as LangSiteBuyRouteImport } from './routes/$lang/_site/buy'
 import { Route as LangSiteTimelineRouteImport } from './routes/$lang/_site/timeline'
+import { Route as LangGuideMarkdownSplatRouteImport } from './routes/$lang/guide-markdown/$'
 import { Route as LangGuideRouteIndexRouteImport } from './routes/$lang/guide/$route/index'
 import { Route as LangGuideRoutePageRouteImport } from './routes/$lang/guide/$route/$page'
 
@@ -34,6 +37,16 @@ const LangRoute = LangRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LangSiteRoute = LangSiteRouteImport.update({
@@ -65,6 +78,11 @@ const LangSiteTimelineRoute = LangSiteTimelineRouteImport.update({
   path: '/timeline',
   getParentRoute: () => LangSiteRoute,
 } as any)
+const LangGuideMarkdownSplatRoute = LangGuideMarkdownSplatRouteImport.update({
+  id: '/guide-markdown/$',
+  path: '/guide-markdown/$',
+  getParentRoute: () => LangRoute,
+} as any)
 const LangGuideRouteIndexRoute = LangGuideRouteIndexRouteImport.update({
   id: '/guide/$route/',
   path: '/guide/$route/',
@@ -80,10 +98,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$lang': typeof LangRouteWithChildren
   '/about': typeof AboutRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/guide/$': typeof GuideSplatRoute
   '/$lang/about': typeof LangSiteAboutRoute
   '/$lang/buy': typeof LangSiteBuyRoute
   '/$lang/timeline': typeof LangSiteTimelineRoute
+  '/$lang/guide-markdown/$': typeof LangGuideMarkdownSplatRoute
   '/$lang/': typeof LangSiteIndexRoute
   '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
   '/$lang/guide/$route/': typeof LangGuideRouteIndexRoute
@@ -92,10 +113,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$lang': typeof LangSiteIndexRoute
   '/about': typeof AboutRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/guide/$': typeof GuideSplatRoute
   '/$lang/about': typeof LangSiteAboutRoute
   '/$lang/buy': typeof LangSiteBuyRoute
   '/$lang/timeline': typeof LangSiteTimelineRoute
+  '/$lang/guide-markdown/$': typeof LangGuideMarkdownSplatRoute
   '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
   '/$lang/guide/$route': typeof LangGuideRouteIndexRoute
 }
@@ -104,11 +128,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$lang': typeof LangRouteWithChildren
   '/about': typeof AboutRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/_site': typeof LangSiteRouteWithChildren
   '/guide/$': typeof GuideSplatRoute
   '/$lang/_site/about': typeof LangSiteAboutRoute
   '/$lang/_site/buy': typeof LangSiteBuyRoute
   '/$lang/_site/timeline': typeof LangSiteTimelineRoute
+  '/$lang/guide-markdown/$': typeof LangGuideMarkdownSplatRoute
   '/$lang/_site/': typeof LangSiteIndexRoute
   '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
   '/$lang/guide/$route/': typeof LangGuideRouteIndexRoute
@@ -119,10 +146,13 @@ export interface FileRouteTypes {
     | '/'
     | '/$lang'
     | '/about'
+    | '/llms.txt'
+    | '/sitemap.xml'
     | '/guide/$'
     | '/$lang/about'
     | '/$lang/buy'
     | '/$lang/timeline'
+    | '/$lang/guide-markdown/$'
     | '/$lang/'
     | '/$lang/guide/$route/$page'
     | '/$lang/guide/$route/'
@@ -131,10 +161,13 @@ export interface FileRouteTypes {
     | '/'
     | '/$lang'
     | '/about'
+    | '/llms.txt'
+    | '/sitemap.xml'
     | '/guide/$'
     | '/$lang/about'
     | '/$lang/buy'
     | '/$lang/timeline'
+    | '/$lang/guide-markdown/$'
     | '/$lang/guide/$route/$page'
     | '/$lang/guide/$route'
   id:
@@ -142,11 +175,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$lang'
     | '/about'
+    | '/llms.txt'
+    | '/sitemap.xml'
     | '/$lang/_site'
     | '/guide/$'
     | '/$lang/_site/about'
     | '/$lang/_site/buy'
     | '/$lang/_site/timeline'
+    | '/$lang/guide-markdown/$'
     | '/$lang/_site/'
     | '/$lang/guide/$route/$page'
     | '/$lang/guide/$route/'
@@ -156,6 +192,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LangRoute: typeof LangRouteWithChildren
   AboutRoute: typeof AboutRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   GuideSplatRoute: typeof GuideSplatRoute
 }
 
@@ -180,6 +218,20 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$lang/_site': {
@@ -224,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangSiteTimelineRouteImport
       parentRoute: typeof LangSiteRoute
     }
+    '/$lang/guide-markdown/$': {
+      id: '/$lang/guide-markdown/$'
+      path: '/guide-markdown/$'
+      fullPath: '/$lang/guide-markdown/$'
+      preLoaderRoute: typeof LangGuideMarkdownSplatRouteImport
+      parentRoute: typeof LangRoute
+    }
     '/$lang/guide/$route/': {
       id: '/$lang/guide/$route/'
       path: '/guide/$route'
@@ -261,12 +320,14 @@ const LangSiteRouteWithChildren = LangSiteRoute._addFileChildren(
 
 interface LangRouteChildren {
   LangSiteRoute: typeof LangSiteRouteWithChildren
+  LangGuideMarkdownSplatRoute: typeof LangGuideMarkdownSplatRoute
   LangGuideRoutePageRoute: typeof LangGuideRoutePageRoute
   LangGuideRouteIndexRoute: typeof LangGuideRouteIndexRoute
 }
 
 const LangRouteChildren: LangRouteChildren = {
   LangSiteRoute: LangSiteRouteWithChildren,
+  LangGuideMarkdownSplatRoute: LangGuideMarkdownSplatRoute,
   LangGuideRoutePageRoute: LangGuideRoutePageRoute,
   LangGuideRouteIndexRoute: LangGuideRouteIndexRoute,
 }
@@ -277,6 +338,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LangRoute: LangRouteWithChildren,
   AboutRoute: AboutRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   GuideSplatRoute: GuideSplatRoute,
 }
 export const routeTree = rootRouteImport

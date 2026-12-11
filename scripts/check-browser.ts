@@ -7,6 +7,27 @@ import type { Browser } from 'playwright-chromium'
 import { startLocalWorker } from './local-worker.ts'
 import type { LocalWorker } from './local-worker.ts'
 
+async function exportNode(url: string, path: string, nodeId: string): Promise<string> {
+  const response = await fetch(url + path)
+  assert.equal(response.status, 200, path)
+  const markdown = await response.text()
+  const from = markdown.indexOf('\n`' + nodeId + '` · ')
+  assert.ok(from >= 0, path + ' includes ' + nodeId)
+  const end = markdown.indexOf('\n## ', from)
+  return markdown.slice(from, end === -1 ? undefined : end)
+    .replace(/\\([\\`*_[\]~|#!])/g, '$1')
+    .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+}
+
+function assertWordingInOrder(markdown: string, phrases: string[]) {
+  let from = 0
+  for (const phrase of phrases) {
+    const at = markdown.indexOf(phrase, from)
+    assert.ok(at >= 0, 'Expected Markdown wording in guide order: ' + phrase)
+    from = at + phrase.length
+  }
+}
+
 let worker: LocalWorker | undefined
 let browser: Browser | undefined
 try {
@@ -500,6 +521,28 @@ try {
   await setLang('zh-CN')
   assert.equal(new URL(page.url()).searchParams.get('node'), 'fuuko_0800')
 
+  // The text section is reachable and follows real chapter and node links with JavaScript disabled.
+  {
+    const noScript = await browser.newContext({
+      javaScriptEnabled: false,
+      extraHTTPHeaders: { Cookie: 'clannad:lang=ja', 'Accept-Language': 'zh-CN' },
+    })
+    try {
+      const reader = await noScript.newPage()
+      await reader.goto(url + '/en/guide/public/apr-20')
+      assert.equal(await reader.locator('html').getAttribute('lang'), 'en')
+      await reader.getByText('Read the chapter as text', { exact: true }).click()
+      const reading = reader.locator('.chapter-reading')
+      await reading.getByRole('heading', { name: 'Locked into Kotomi’s route' }).waitFor()
+      const transition = reading.locator('a[href="/en/guide/kotomi#kotomi_0010"]')
+      await transition.click()
+      await reader.waitForURL('**/en/guide/kotomi#kotomi_0010')
+      await reader.locator('.chapter-reading #kotomi_0010 h2').waitFor({ state: 'visible' })
+    } finally {
+      await noScript.close()
+    }
+  }
+
   // P49 live menu, retry and exit outcomes.
   await page.goto(url + '/zh/guide/fuuko?node=fuuko_0190')
   await page.locator('.node').first().waitFor()
@@ -511,6 +554,16 @@ try {
   assert.doesNotMatch(await p49Choices.nth(2).innerText(), /前进\/达成/)
   assert.match(await p49Choices.nth(2).innerText(), /重试：返回本菜单/)
   assert.match(await p49Choices.nth(4).innerText(), /离开菜单/)
+  const fuukoExport = await exportNode(url, '/zh/guide-markdown/fuuko', 'fuuko_0190')
+  const choiceLabels = await p49Choices.locator('.menu-choice-text > span:first-of-type').allTextContents()
+  assertWordingInOrder(fuukoExport, choiceLabels)
+  for (const [index, outcome] of (await p49Choices.locator('small').allInnerTexts()).entries()) {
+    const line = fuukoExport.split('\n').find(line => line.startsWith((index + 1) + '. ') && line.includes(choiceLabels[index]))
+    assert.ok(line?.includes(outcome), 'Outcome stays with its own numbered choice: ' + outcome)
+    if (index < 2) {
+      assert.ok(line?.includes('条件性重试') && line.includes('/zh/guide/fuuko#fuuko_0190'), 'Conditional retry stays scoped')
+    }
+  }
   await page.goto(url + '/zh/guide/fuuko?node=fuuko_0410')
   await page.locator('.node').first().waitFor()
   await page.locator('.drawer .retry-parent').waitFor()
@@ -562,25 +615,32 @@ try {
   assert.match(await page.locator('.game-menu.referenced').innerText(), /鼻からジュースを飲ませる/)
   await setLang('zh-CN')
 
-  // P53 all final-shot variants stay visible.
+  // Compare both choices of every final-shot variant against the rendered Steam menu, in every locale.
   await page.goto(url + '/zh/guide/nagisa?node=nagisa_1630')
   await page.locator('.node').first().waitFor()
-  await page.locator('.menu-variants').waitFor()
-  await setLang('en')
-  const variantsEn = await page.locator('.menu-variants').innerText()
-  for (const name of ['Tomoyo', 'Yoshino Yusuke', 'Misae', 'Akio', 'Kyou'])
-    assert.match(variantsEn, new RegExp(name))
-  assert.match(variantsEn, /Drawn in this guide/)
-  await setLang('ja')
-  const variantsJa = await page.locator('.menu-variants').innerText()
-  for (const name of ['智代', '芳野祐介', '美佐枝', 'オッサン', '杏'])
-    assert.match(variantsJa, new RegExp(name))
-  assert.match(variantsJa, /この攻略図の分岐/)
-  await setLang('zh-CN')
-  const variantsZh = await page.locator('.menu-variants').innerText()
-  for (const name of ['智代', '芳野祐介', '美佐枝', '大叔', '杏'])
-    assert.match(variantsZh, new RegExp(name))
-  assert.match(variantsZh, /当前攻略图/)
+  for (const [lang, prefix, activeLabel] of [
+    ['en', 'en', 'Drawn in this guide'],
+    ['ja', 'ja', 'この攻略図の分岐'],
+    ['zh-CN', 'zh', '当前攻略图'],
+  ] as const) {
+    await setLang(lang)
+    const variants = page.locator('.drawer .menu-variants')
+    const list = variants.locator('ul > li')
+    assert.equal(await list.count(), 5)
+    assert.ok((await variants.innerText()).includes(activeLabel))
+    const variantLines = await list.evaluateAll(entries => entries.map(entry => [
+      entry.querySelector('strong')?.textContent ?? '',
+      ...[...entry.querySelectorAll('ol > li')].map(choice => choice.textContent ?? ''),
+    ]))
+    const markdown = await exportNode(url, '/' + prefix + '/guide-markdown/nagisa', 'nagisa_1630')
+    let offset = 0
+    for (const [partner, first, second] of variantLines) {
+      const block = '- ' + partner + '\n  1. ' + first + '\n  2. ' + second
+      const index = markdown.indexOf(block, offset)
+      assert.ok(index >= 0, prefix + ' variant stays grouped beneath ' + partner)
+      offset = index + block.length
+    }
+  }
 
   // P61 terminal results remain distinct in English.
   await page.goto(url + '/zh/guide/gunfight')
