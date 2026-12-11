@@ -146,7 +146,7 @@ async function checkPwa() {
     assert.deepEqual(pack.assets.filter((asset: string) => /guide-search-/.test(asset))
       .map((asset: string) => asset.match(/guide-search-(\w+)-/)?.[1]), [lang])
     assert.equal(pack.assets.filter((asset: string) => /node-index-/.test(asset)).length, 1)
-    assert.ok(pack.assets.some((asset: string) => /planner-panel-/.test(asset)))
+    assert.ok(pack.assets.some((asset: string) => /companion-panel-/.test(asset)))
     assert.ok(pack.assets.some((asset: string) => /^\/assets\/plex-sans-/.test(asset)))
     assert.deepEqual(pack.assets.filter((asset: string) => asset.endsWith('.woff2')), latin)
     assert.deepEqual(pack.assets.filter((asset: string) => /^\/assets\/plex-(sc|jp)-/.test(asset))

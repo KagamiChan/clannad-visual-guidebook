@@ -79,7 +79,7 @@ export function OfflineGuide({ lang }: { lang: Lang }) {
             : m.ui_offline_hint({}, locale)
 
   return (
-    <section className="offline-guide mt-4 rounded-xl border border-[var(--border-soft)] bg-white p-3.5" data-offline-state={state.status} data-saved={Boolean(state.savedAt)}>
+    <section className="offline-guide rounded-xl border border-[var(--border-soft)] bg-white p-3.5" data-offline-state={state.status} data-saved={Boolean(state.savedAt)}>
       <h3 className="m-0 flex items-center gap-1.5 text-[0.84rem] font-semibold text-foreground">
         <Download size={15} aria-hidden="true" className="shrink-0 text-[var(--accent-sky)]" />
         {m.ui_offline_title({}, locale)}

@@ -196,6 +196,33 @@ function addReadings(doc: SearchDoc, readings: ReadonlyMap<string, string>, used
   }
 }
 
+function addLegacyAliases(doc: SearchDoc, lang: SearchLocale) {
+  const extra: string[] = []
+  if (lang === 'ja') {
+    const mapped = doc.text
+      .replaceAll('グッドエンド', ' good ending')
+      .replaceAll('バッドエンド', ' bad ending')
+      .replaceAll('トゥルーエンド', ' true ending')
+      .replace(/エンド$/, ' ending')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (mapped !== doc.text) extra.push(mapped)
+  } else if (lang === 'en') {
+    if (doc.kind === 'quit') {
+      const possessive = doc.text.replace(/^([A-Z][a-z]+) (Good|True|Bad) Ending\b/, "$1's $2 Ending")
+      if (possessive !== doc.text) extra.push(possessive)
+    }
+    if (/\bLight Orbs?\b/.test(doc.text)) {
+      extra.push(doc.text.replace(/\bLight Orbs\b/g, 'orbs of light').replace(/\bLight Orb\b/g, 'orb of light'))
+    }
+  }
+  for (const text of extra) {
+    if (text === doc.text) continue
+    const forms = doc.forms ??= []
+    if (!forms.some(form => form.text === text)) forms.push({ kind: 'alias', text })
+  }
+}
+
 export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
   const manifest = readJson<Manifest>('manifest.json')
   check(manifest?.schemaVersion === 2 && Array.isArray(manifest.routes), 'invalid manifest schema')
@@ -356,6 +383,7 @@ export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
     }
     for (const doc of docs.values()) {
       if (lang === 'ja') addReadings(doc, editorial.readings, usedReadings)
+      addLegacyAliases(doc, lang)
       for (const text of editorial.cards.get(doc.nodeId) ?? []) {
         if (text !== doc.text) (doc.forms ??= []).push({ kind: 'alias', text })
       }

@@ -51,7 +51,8 @@ export type FlowchartNodeCardProps = {
   focused?: boolean
   focusSeq?: number
   planner?: 'path' | 'critical' | 'trap'
-  muted?: boolean
+  filterMatch?: boolean
+  muted?: boolean | 'strong'
   badges?: FlowchartNodeBadge[]
   events?: string[]
   asideNotes?: string[]
@@ -90,7 +91,8 @@ const nodeCardVariants = cva(
         false: '',
       },
       muted: {
-        true: 'opacity-45',
+        true: 'opacity-[0.36]',
+        strong: 'opacity-[0.30]',
         false: '',
       },
     },
@@ -187,6 +189,7 @@ export function FlowchartNodeCard({
   focused = false,
   focusSeq,
   planner,
+  filterMatch = false,
   muted = false,
   badges = [],
   events = [],
@@ -206,7 +209,7 @@ export function FlowchartNodeCard({
   const isPositiveEnding =
     kind === 'quit' &&
     !/\bbad\b|バッド/i.test(title) &&
-    /\b(good|true|ending)\b|グッドエンド|トゥルーエンド/i.test(title)
+    /\b(good|true|ending)\b|グッドエンド|トゥルーエンド|エンド$|隠しエンド|隐藏结局/i.test(title)
   const effectiveKind = conditionBranch ? 'condition_branch' : kind
   const cardKind: NodeCardKind = KNOWN_KINDS.has(effectiveKind)
     ? (effectiveKind as NodeCardKind)
@@ -217,6 +220,7 @@ export function FlowchartNodeCard({
       data-card-kind={cardKind}
       data-node={data?.node}
       data-planner-node={planner}
+      data-filter-match={filterMatch ? 'true' : undefined}
       data-layer={data?.layer}
       data-order={data?.order}
       data-component={data?.component}
@@ -232,18 +236,19 @@ export function FlowchartNodeCard({
           kind: cardKind,
           dateExit: kind === 'date' && dateExit,
           visited,
-          muted,
+          muted: focused ? false : muted,
         }),
         isPositiveEnding &&
           'border-[#1b5245] [--strip:#f2c85b] bg-[linear-gradient(135deg,#256b5b_0%,#1b5245_100%)] text-[#fffef8] shadow-[0_3px_12px_rgba(27,82,69,0.24)]',
         kind,
         dateExit && 'date-exit',
-        focused && 'focused',
+        focused && 'focused !opacity-100',
+        filterMatch && !focused && 'ring-2 ring-[#256aa8]/45',
         (planner === 'path' || planner === 'critical') && 'outline-2 outline-[#31745b] outline-offset-1',
         planner === 'trap' && 'outline-2 outline-dashed outline-[#af5163] outline-offset-1',
         visited && 'visited',
         met && 'met',
-        muted && 'muted',
+        Boolean(muted) && !focused && 'muted',
       )}
       style={style}
     >

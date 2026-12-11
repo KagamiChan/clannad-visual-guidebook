@@ -27,9 +27,10 @@ function Group({ group }: { group: ChapterGroup }) {
   )
 }
 
-export function ChapterReading({ chapter, detailsRef, onToggle, onJump }: {
+export function ChapterReading({ chapter, detailsRef, maskTitle, onToggle, onJump }: {
   chapter: ChapterContent
   detailsRef: React.Ref<HTMLDetailsElement>
+  maskTitle?: (nodeId: string, title: string) => string
   onToggle: (open: boolean) => void
   onJump: (section: string, nodeId: string) => void
 }) {
@@ -47,7 +48,7 @@ export function ChapterReading({ chapter, detailsRef, onToggle, onJump }: {
       }}
     >
       <summary title={m.ui_chapter_reading({}, { locale: lang })}
-        className="flex h-8 cursor-pointer list-none items-center gap-1 rounded-lg border bg-white px-2 text-xs font-medium group-open:bg-sky-100">
+        className="flex h-8 cursor-pointer list-none items-center gap-1 rounded-lg border border-[var(--border-soft)] bg-white px-2 text-xs font-medium group-open:bg-sky-100">
         <BookText size={16} aria-hidden="true" />
         <span className="max-[1150px]:sr-only">{m.ui_chapter_reading({}, { locale: lang })}</span>
       </summary>
@@ -60,7 +61,9 @@ export function ChapterReading({ chapter, detailsRef, onToggle, onJump }: {
           {nodes.map(node => (
             <li key={node.id} id={node.id} className="border-t border-[var(--border-soft)] py-3">
               <p className="text-xs text-muted-foreground">{node.kind}</p>
-              <h2 className="font-semibold text-[var(--accent-sky-deep)]"><a href={'#' + node.id}>{node.title}</a></h2>
+              <h2 className="font-semibold text-[var(--accent-sky-deep)]">
+                <a href={'#' + node.id}>{maskTitle ? maskTitle(node.id, node.title) : node.title}</a>
+              </h2>
               {node.notes.map((parts, index) => <p key={index} className="my-2"><Parts parts={parts} /></p>)}
               {node.groups.map((group, index) => <Group key={index} group={group} />)}
             </li>

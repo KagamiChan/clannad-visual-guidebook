@@ -122,10 +122,14 @@ try {
 
   await page.goto(url + '/zh/guide/public/apr-14')
   await page.locator('.node').first().waitFor()
-  assert.equal(await page.locator('.nav button[aria-expanded]').count(), 1, 'Common route group')
+  assert.equal(
+    await page.locator('.nav button[aria-expanded]:not(.sidebar-collapse-btn)').count(),
+    1,
+    'Common route group',
+  )
   assert.equal(await page.locator('.nav > a').count(), 11, 'Single-section routes')
   assert.equal(
-    await page.locator('.nav button[aria-expanded="true"]').count(),
+    await page.locator('.nav button[aria-expanded="true"]:not(.sidebar-collapse-btn)').count(),
     1,
     'Current route group is open',
   )
@@ -159,30 +163,30 @@ try {
     await firstPaint.locator('.node').first().waitFor()
     assert.ok(await firstPaint.locator('.lang select').isDisabled(), 'Language waits for hydration')
     assert.ok(
-      await firstPaint.locator('.tools select').first().isDisabled(),
+      await firstPaint.locator('.char-filter-btn').isDisabled(),
       'Chart filters wait for hydration',
     )
     releaseScripts()
     await firstPaint.waitForFunction(() =>
-      [...document.querySelectorAll<HTMLSelectElement>('.lang select, .tools select')].every(
-        (select) => !select.disabled,
-      ),
+      !document.querySelector<HTMLSelectElement>('.lang select')?.disabled &&
+      !document.querySelector<HTMLButtonElement>('.char-filter-btn')?.disabled,
     )
     assert.ok(await firstPaint.locator('.lang select').isEnabled(), 'Language activates on hydration')
     assert.ok(
-      await firstPaint.locator('.tools select').first().isEnabled(),
+      await firstPaint.locator('.char-filter-btn').isEnabled(),
       'Chart filters activate on hydration',
     )
-    await firstPaint.locator('.tools select').first().selectOption({ index: 1 })
+    await firstPaint.locator('.char-filter-btn').click()
+    await firstPaint.locator('.char-filter-popover [data-filter-key]').first().click()
     await firstPaint.locator('.node.muted').first().waitFor()
     const mutedAtFirstPaint = await firstPaint.locator('.node.muted').count()
-    assert.ok(mutedAtFirstPaint > 0, 'Route highlight works after hydration')
+    assert.ok(mutedAtFirstPaint > 0, 'Character filter works after hydration')
     await firstPaint.locator('.lang select').selectOption('en')
     await firstPaint.locator('.chapter h1').filter({ hasText: 'April 20' }).waitFor()
     assert.equal(
       await firstPaint.locator('.node.muted').count(),
       mutedAtFirstPaint,
-      'Route highlight survives a language switch',
+      'Character filter survives a language switch',
     )
     await firstPaintContext.close()
   }
@@ -235,7 +239,8 @@ try {
   await waitChecked('已走过这个节点')
   assert.ok(await page.getByLabel('已走过这个节点').isChecked())
   await page.locator('.drawer .close').click()
-  await page.getByRole('button', { name: '游玩记录' }).click()
+  await page.locator('.companion-btn').click()
+  await page.locator('[data-companion-tab="progress"]').click()
   await page.getByLabel('当前光玉数', { exact: true }).fill('1')
   await page.locator('.drawer .close').click()
 
@@ -249,8 +254,11 @@ try {
 
   await page.goto(url + '/zh/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
-  await page.getByLabel('路线高亮').selectOption({ index: 1 })
+  await page.locator('.char-filter-btn').click()
+  await page.locator('.char-filter-popover [data-filter-key]').first().click()
   await page.locator('.node.muted').first().waitFor()
+  await page.locator('.char-filter-clear').click()
+  await page.locator('.char-filter-btn').click()
   await page.getByRole('button', { name: '全图', exact: true }).click()
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-chart.png') })
 
@@ -386,15 +394,15 @@ try {
   await page.getByRole('heading', { name: '为风子许愿的条件' }).waitFor()
   await page.locator('.drawer .close').click()
   await page.goto(url + '/zh/guide/nagisa?node=nagisa_1360')
-  await page.getByRole('heading', { name: '风子“光”消失事件' }).waitFor()
+  await page.getByRole('heading', { name: '风子光玉消失事件' }).waitFor()
   await page.locator('.drawer .close').click()
   await page.goto(url + '/zh/guide/public/apr-26')
   await page.locator('.node').first().waitFor()
   const badEnding = page.locator('[data-node="apr26_0220"]')
-  assert.match(await badEnding.locator('.node-main strong').innerText(), /渚 BAD ENDING/)
+  assert.match(await badEnding.locator('.node-main strong').innerText(), /渚 Bad Ending/)
   assert.equal(await badEnding.locator('.node-actions .node-jump').count(), 0)
   await badEnding.locator('.node-main').click()
-  await page.getByRole('heading', { name: '渚 BAD ENDING' }).waitFor()
+  await page.getByRole('heading', { name: '渚 Bad Ending' }).waitFor()
   assert.equal(await page.locator('.drawer .jump').count(), 0)
   await page.locator('.drawer .close').click()
   const nagisaEntry = page.locator('[data-node="apr26_0200"]')
@@ -682,7 +690,7 @@ try {
   await setLang('en')
   const p61Cards = await page.locator('.node-main strong').allInnerTexts()
   for (const ending of [
-    'Amateur Baseball GOOD ENDING',
+    'Amateur Baseball Good Ending',
     'Loss by 1 run',
     'Loss by 2 runs',
     'Game called off',
@@ -777,33 +785,28 @@ try {
     '光玉 1',
     'FakeGF',
   ])
-  await page.getByRole('button', { name: '游玩记录' }).click()
+  await page.locator('.companion-btn').click()
+  await page.locator('[data-companion-tab="progress"]').click()
   await page.getByLabel('当前光玉数', { exact: true }).waitFor()
   assert.equal(await page.getByLabel('当前光玉数', { exact: true }).inputValue(), '1')
   await waitChecked('伪女友事件')
   assert.ok(await page.getByLabel('伪女友事件', { exact: true }).isChecked())
   await page.locator('.drawer .close').click()
 
-  // Route highlight is stored by semantic badge key, not translated text.
+  // Character filter is persisted across chapters & locales by semantic badge key, not translated text.
   await page.goto(url + '/zh/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
-  const highlightZh = page.getByLabel('路线高亮')
-  await highlightZh.selectOption('tomoyo')
-  assert.equal(await highlightZh.inputValue(), 'tomoyo')
-  assert.equal(await highlightZh.locator('option:checked').innerText(), '智代')
+  await page.locator('.char-filter-btn').click()
+  await page.locator('.char-filter-popover [data-filter-key="tomoyo"]').click()
   const mutedZh = await page.locator('.node.muted').count()
-  assert.ok(mutedZh > 0, 'Selected route must mute unrelated cards')
+  assert.ok(mutedZh > 0, 'Selected character must mute unrelated cards')
+  await page.locator('.char-filter-btn').click()
   await setLang('en')
-  await page.waitForFunction(() => {
-    const select = document.querySelector<HTMLSelectElement>('.tools select')
-    return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === 'Tomoyo'
-  })
-  assert.equal(await page.locator('.node.muted').count(), mutedZh, 'Highlight survives language switch')
+  assert.equal(await page.locator('.node.muted').count(), mutedZh, 'Character filter survives language switch')
   await setLang('zh-CN')
-  await page.waitForFunction(() => {
-    const select = document.querySelector<HTMLSelectElement>('.tools select')
-    return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === '智代'
-  })
+  await page.locator('.char-filter-btn').click()
+  await page.locator('.char-filter-clear').click()
+  await page.locator('.char-filter-btn').click()
 
   async function assertCentered(id: string) {
     await page.locator('.node.focused[data-node="' + id + '"]').waitFor()
@@ -961,7 +964,7 @@ try {
         const mast = document.querySelector('.mast')!
         const row = (selector: string) => mast.querySelector(selector)!.getBoundingClientRect().top
         return document.documentElement.scrollHeight === innerHeight && mast.scrollWidth <= innerWidth &&
-          Math.abs(row('.menu') - row('.planner-btn')) < 3 && row('.search') > row('.menu')
+          Math.abs(row('.menu') - row('.companion-btn')) < 3 && row('.search') > row('.menu')
       }), narrowPath + ' fits two header rows and one viewport')
     } else {
       await page.locator('.site-header nav a').first().waitFor()
@@ -1041,20 +1044,21 @@ try {
     }
   }
 
-  // Planner data loads on demand and the overlay survives a cross-chapter jump.
+  // Companion drawer (planner + progress) loads on demand and the overlay survives a cross-chapter jump.
   const plannerPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const bundles: string[] = []
   const plannerErrors: string[] = []
   plannerPage.on('request', request => {
-    if (/\/assets\/planner-panel-[^/]+\.js/.test(request.url())) bundles.push(request.url())
+    if (/\/assets\/companion-panel-[^/]+\.js/.test(request.url())) bundles.push(request.url())
     assert.ok(!request.url().includes('reachability.bdd'))
   })
   plannerPage.on('pageerror', error => plannerErrors.push(error.message))
   await plannerPage.goto(url + '/en/guide/public/apr-14')
   await plannerPage.locator('.node').first().waitFor()
-  assert.deepEqual(bundles, [], 'planner graph is absent from initial guide requests')
-  await plannerPage.locator('.planner-btn').click()
+  assert.deepEqual(bundles, [], 'companion graph is absent from initial guide requests')
+  await plannerPage.locator('.companion-btn').click()
   const target = plannerPage.locator('[data-plan-target]')
+  await target.waitFor()
   const targetLabels = await target.locator('option').allTextContents()
   assert.equal(new Set(targetLabels).size, targetLabels.length, 'ending targets have distinct labels')
   await target.selectOption('after_story_0590')
@@ -1066,10 +1070,10 @@ try {
   await plannerPage.locator('[data-plan-pivot=misae_0140]').click()
   assert.equal(await target.inputValue(), 'misae_0140')
   await plannerPage.locator('.planner-panel[data-plan-status=conditional]').waitFor()
-  assert.equal(bundles.length, 1, 'planner graph is requested exactly once on open')
+  assert.equal(bundles.length, 1, 'companion graph is requested exactly once on open')
   const decisions = plannerPage.locator('[data-plan-step]')
   assert.equal(await decisions.count(), 9)
-  const conditionalLabel = 'Follow these choices (route conditions apply)'
+  const conditionalLabel = 'Follow these 9 choices (additional route conditions apply)'
   assert.equal(await banner.innerText(), conditionalLabel)
   assert.equal(await plannerPage.locator('[data-plan-history]').count(), 0)
   const step = plannerPage.locator('[data-plan-step=critical] [data-plan-node=misae_0030]')
@@ -1081,7 +1085,7 @@ try {
     assert.ok(checks.some(check => check.basis === 'aggregate'))
     assert.ok(checks.some(check => check.basis === 'routeState'))
     assert.ok(checks.some(check => check.basis === 'sourceGuard'))
-    assert.equal(await notes.locator('summary').innerText(), 'Additional conditions (' + checks.length + ')')
+    assert.equal(await notes.locator('summary').innerText(), 'Route notes (' + checks.length + ')')
     assert.equal(await notes.evaluate(el => el.hasAttribute('open')), false)
     await notes.locator('summary').click()
     const links = await notes.locator('a').evaluateAll(items => items.map(link => [
@@ -1093,16 +1097,16 @@ try {
       ])))
   }
   await checkConditions('misae_0140')
+  // Desktop coexistence: clicking a step pans/focuses the card while keeping My Guide open!
   await notes.locator('[data-plan-node=apr18_0260]').click()
   await plannerPage.locator('.node.focused[data-node=apr18_0260]').waitFor()
-  await plannerPage.locator('.planner-btn').click()
+  assert.equal(await plannerPage.locator('.companion-panel').count(), 1, 'Desktop keeps My Guide open when jumping to a step')
   assert.equal((await step.innerText()).trim(), plannerLabels.misae_0030.text)
   await plannerPage.locator('.planner-panel [aria-pressed=true]').click()
   assert.equal(await target.inputValue(), 'misae_0140')
   assert.equal(await plannerPage.locator('[data-plan-step=free], [data-plan-step=recommended]').count(), 0)
   await plannerPage.locator('[data-plan-step] [data-plan-node=misae_0040]').click()
   await plannerPage.locator('.node.focused[data-node=misae_0040][data-planner-node=trap]').waitFor()
-  await plannerPage.locator('.planner-btn').click()
   await step.click()
   await plannerPage.waitForURL('**/en/guide/misae?node=misae_0030')
   await plannerPage.locator('.node.focused[data-node=misae_0030][data-planner-node=critical]').waitFor()
@@ -1112,6 +1116,11 @@ try {
     return style.opacity === '1' && Number(style.zIndex) > 2 &&
       style.boxShadow.includes('rgb(255, 255, 255)') && style.boxShadow.includes('rgb(219, 135, 0)')
   })
+  // Clicking the card on canvas opens Node Details with the back-strip to My Guide.
+  await plannerPage.locator('[data-node=misae_0030] .node-main').click()
+  await plannerPage.locator('.back-to-companion').waitFor()
+  await plannerPage.locator('.back-to-companion').click()
+  await plannerPage.locator('.companion-panel').waitFor()
   const pathEdge = plannerPage.locator('[data-planner-edge=path]').first()
   const trapEdge = plannerPage.locator('[data-planner-edge=trap]').first()
   await pathEdge.waitFor({ state: 'attached' })
@@ -1121,7 +1130,6 @@ try {
   await plannerPage.locator('.planner-clear-overlay').click()
   assert.equal(await plannerPage.locator('[data-planner-node], [data-planner-edge]').count(), 0)
 
-  await plannerPage.locator('.planner-btn').click()
   assert.equal(await target.inputValue(), 'misae_0140', 'target survives cross-chapter navigation')
   for (const [width, height] of [[820, 900], [390, 844]]) {
     await plannerPage.setViewportSize({ width, height })
@@ -1129,24 +1137,24 @@ try {
     assert.ok(await plannerPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   await plannerPage.setViewportSize({ width: 1440, height: 900 })
-  await plannerPage.getByRole('button', { name: 'Events', exact: true }).click()
+  await plannerPage.getByRole('button', { name: /^Key Events/ }).click()
   await target.selectOption('fuuko_0850')
   await checkConditions('fuuko_0850')
   await notes.locator('[data-plan-node=fuuko_0850]').waitFor()
   await plannerPage.evaluate(() => localStorage.setItem('clannad:progress', JSON.stringify(['Master'])))
   await plannerPage.reload()
-  await plannerPage.locator('.planner-btn').click()
-  await plannerPage.getByRole('button', { name: 'Events', exact: true }).click()
+  await plannerPage.locator('.companion-btn').click()
+  await plannerPage.getByRole('button', { name: /^Key Events/ }).click()
   await target.selectOption('fuuko_0850')
-  assert.equal(await banner.innerText(), 'Achieved')
+  assert.match(await banner.innerText(), /^Achieved/)
   assert.equal(await decisions.count(), 0)
   // The same target needs no earlier route checks when starting inside Misae's chapter.
   await plannerPage.goto(url + '/en/guide/misae?node=misae_0060')
-  await plannerPage.locator('.planner-btn').click()
+  await plannerPage.locator('.companion-btn').click()
   await target.selectOption('misae_0140')
-  await plannerPage.getByRole('button', { name: /^Continue from / }).click()
+  await plannerPage.locator('[data-plan-from-card]').click()
   await plannerPage.locator('.planner-panel[data-plan-status=reachable]').waitFor()
-  assert.equal(await banner.innerText(), 'Follow 2 key choices to reach this target')
+  assert.equal(await banner.innerText(), 'Follow these 2 key choices to reach this target')
   assert.equal(await notes.count(), 0)
   await target.selectOption('misae_0150')
   const recommended = plannerPage.locator('[data-plan-step=recommended]')
@@ -1156,17 +1164,17 @@ try {
   await recommended.locator('[data-plan-node=misae_0130]').click()
   await plannerPage.locator('.node.focused[data-node=misae_0130]').waitFor()
   await plannerPage.setViewportSize({ width: 320, height: 640 })
-  for (const [locale, title] of [['en', 'Target & path'], ['zh', '目标与路线'], ['ja', '目標とルート']]) {
+  for (const [locale, title] of [['en', 'My Guide'], ['zh', '我的攻略'], ['ja', 'マイ攻略']]) {
     await plannerPage.goto(url + '/' + locale + '/guide/public/apr-14')
-    await plannerPage.locator('.planner-btn').click()
+    await plannerPage.locator('.companion-btn').click()
     await target.selectOption('misae_0140')
     await plannerPage.getByRole('heading', { name: title }).waitFor()
     assert.equal(await banner.innerText(), locale === 'en' ? conditionalLabel
-      : locale === 'zh' ? '按以下选项可推进（需留意附加条件）' : '以下の選択で進行（追加条件あり）')
+      : locale === 'zh' ? '按以下 9 个关键选项推进（需留意附加条件）' : '以下の9個の選択で進行（追加条件あり）')
     assert.ok(await plannerPage.evaluate(() => {
-      const contents = document.querySelector<HTMLElement>('.planner-panel')!.parentElement!
+      const contents = document.querySelector<HTMLElement>('.companion-panel')!.parentElement!
       return document.documentElement.scrollWidth <= 320 && contents.scrollWidth <= contents.clientWidth
-    }), 'planner fits at 320px in ' + locale)
+    }), 'companion fits at 320px in ' + locale)
   }
   assert.deepEqual(plannerErrors, [])
   await plannerPage.close()

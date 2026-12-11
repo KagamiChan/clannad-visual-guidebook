@@ -263,7 +263,7 @@ function EditionCard({ id, lang, children }: { id: EditionId; lang: Lang; childr
       <div className="mt-2 text-[0.93rem] leading-relaxed text-[var(--ink-secondary)] [&>p]:my-0">
         {children}
       </div>
-      <dl className="edition-specs mt-4 grid grid-cols-2 gap-2.5 border-t border-[#ebf1f7] pt-3.5 text-[0.84rem]">
+      <dl className="edition-specs mt-4 grid grid-cols-1 gap-2.5 border-t border-[#ebf1f7] pt-3.5 text-[0.84rem] sm:grid-cols-2">
         <div className="min-w-0">
           <dt className="text-[0.74rem] font-medium text-[var(--ink-muted)]">{ui.textLabel}</dt>
           <dd className="mt-0.5 ml-0 font-medium text-[var(--ink-primary)]">{languagesText}</dd>

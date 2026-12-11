@@ -18,6 +18,7 @@ import {
   parseSaveBuffer,
   SaveFormatError,
   setOrbCount,
+  summarizeSaveSync,
 } from '../web/src/save.ts'
 import type { NeutralSection } from '../web/src/types.ts'
 import { syntheticGlobal, syntheticSlot } from './save-fixture.ts'
@@ -110,6 +111,19 @@ assert.deepEqual(
   [],
   'a verified zero import clears the current count',
 )
+const blankSync = summarizeSaveSync([], applySaveImport([], zeroReport.import), zeroReport.import)
+assert.equal(blankSync.anyChange, false, 'blank global.sav onto empty progress reports no changes')
+assert.equal(blankSync.clearedTotal, 0, 'blank global.sav has zero cleared flags')
+assert.equal(blankSync.clearsChanged, false, 'blank global.sav does not claim clears changed')
+const populatedAfter = applySaveImport([], syntheticReport.import)
+const populatedSync = summarizeSaveSync([], populatedAfter, syntheticReport.import)
+assert.equal(populatedSync.anyChange, true, 'populated global.sav reports changes')
+assert.equal(populatedSync.clearedTotal, 1, 'populated global.sav counts verified clears')
+assert.equal(populatedSync.clearsChanged, true, 'populated global.sav marks clears changed')
+assert.equal(populatedSync.orbsChanged, true, 'populated global.sav marks orbs changed')
+const resetSync = summarizeSaveSync(populatedAfter, applySaveImport(populatedAfter, zeroReport.import), zeroReport.import)
+assert.equal(resetSync.clearsChanged, true, 'zeroing prior clears marks clears changed')
+assert.equal(resetSync.clearedTotal, 0)
 assert.deepEqual(
   applySaveImport(existing, { inspectOnly: true, events: [] }),
   existing,

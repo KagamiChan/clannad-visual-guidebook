@@ -39,7 +39,7 @@ interface Language {
 
 const LANGS: Language[] = [
   { prefix: 'zh', orbLabel: '当前光玉数', met: '游玩进度已确认' },
-  { prefix: 'en', orbLabel: 'Current orbs of light', met: 'Confirmed by your progress' },
+  { prefix: 'en', orbLabel: 'Current Light Orbs', met: 'Confirmed by your progress' },
   { prefix: 'ja', orbLabel: '現在の光の玉数', met: 'プレイ記録で確認済み' },
 ]
 const FULL_ORBS = Array.from({ length: 13 }, (_, index) => '光玉 ' + (index + 1))
@@ -63,10 +63,19 @@ async function seedProgress(page: Page, keys: string[]): Promise<void> {
   }, keys)
 }
 
-async function openProgress(page: Page): Promise<void> {
-  if ((await page.locator('.drawer .orb-count input').count()) === 0) {
-    await page.locator('.progress-btn').click()
+async function openCompanionTab(page: Page, tab: 'plan' | 'progress'): Promise<void> {
+  if ((await page.locator('.drawer .companion-panel').count()) === 0) {
+    await page.locator('.companion-btn').click()
+    await page.locator('.drawer .companion-panel').waitFor()
   }
+  const tabBtn = page.locator(`[data-companion-tab="${tab}"]`)
+  if ((await tabBtn.getAttribute('aria-selected')) !== 'true') {
+    await tabBtn.click()
+  }
+}
+
+async function openProgress(page: Page): Promise<void> {
+  await openCompanionTab(page, 'progress')
   await page.locator('.drawer .orb-count input').waitFor()
 }
 
@@ -358,7 +367,7 @@ try {
   // A selected target responds to both the checked count and a global import
   // in the same document. A lower save removes its overlay immediately.
   await gotoSection(page, worker.baseUrl, 'after-story', LANGS[1], 13)
-  await page.locator('.planner-btn').click()
+  await openCompanionTab(page, 'plan')
   const planTarget = page.locator('[data-plan-target]')
   await planTarget.selectOption('after_story_0590')
   await page.locator('.planner-panel[data-plan-status=blocked]').waitFor()
@@ -385,10 +394,23 @@ try {
   })
   await waitOrbValue(page, 10)
   assert.equal(await page.locator('[data-planner-node]').count(), 0)
-  await page.locator('.planner-btn').click()
+  await openCompanionTab(page, 'plan')
   await page.locator('.planner-panel[data-plan-status=blocked]').waitFor()
   assert.equal(await planTarget.inputValue(), 'after_story_0590')
   assert.equal(await page.locator('html').getAttribute('data-planner-test-session'), 'current')
+
+  // Blank global.sav onto empty progress does not falsely report updated route clears.
+  await seedProgress(page, [])
+  await openProgress(page)
+  await page.locator('.save-import input[type=file]').setInputFiles({
+    name: 'blank.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(new Array<number>(120).fill(0))),
+  })
+  await page.locator('.save-result[data-file="blank.sav"] [data-save-blank="true"]').waitFor()
+  assert.doesNotMatch(
+    await page.locator('.save-result[data-file="blank.sav"]').innerText(),
+    /Route clears and awards updated/,
+  )
+  await seedProgress(page, ['apr26_0010', 'FakeGF'])
 
   // A real copied global.sav sets the exact current count and keeps events.
   const samples = process.env.CLANNAD_SAVE_SAMPLES
