@@ -128,6 +128,10 @@ export function generatePlanner(root = dataRoot): PlannerData {
     }
     for (const edge of section.edges) {
       if (edge.source === 'retry' || edge.kind === 'retry') continue
+      // A menu return's wire to the day exit only reconnects the chart.
+      // Keep ordinary continuations when a menu return is optional.
+      if (sourceNodes.get(edge.to)?.dateRole === 'exit' &&
+          sourceNodes.get(edge.from)?.jumps.some(jump => jump.kind === 'menuReturn')) continue
       const list = links.get(edge.from) ?? []
       if (!list.includes(edge.to)) list.push(edge.to)
       links.set(edge.from, list)

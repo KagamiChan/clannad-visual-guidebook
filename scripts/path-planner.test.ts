@@ -27,7 +27,7 @@ test('planner catalog is deterministic and distinguishes ending, award, and spen
   assert.equal(data.targets.find(target => target.id === 'nagisa_1330')?.kind, 'event')
   assert.ok(data.targets.some(target => target.id === 'apr23_0560' && target.kind === 'ending'))
   const merged = {
-    apr20: '0410 0450 0490 0530 0570 0610 0690 0700 0710 0750 0780 0790',
+    apr20: '0780',
     fuuko: '1180 1340 1350',
     nagisa: '0520 0600 0670 0780 0860 0930 1510 1580 1590',
     sunohara: '0130 0170 0270 0370 0470',
@@ -41,6 +41,24 @@ test('planner catalog is deterministic and distinguishes ending, award, and spen
     }
   }
   assert.ok(data.nodes.every(node => node.edges.every(edge => !edge.unresolved)))
+})
+
+test('April 20 game overs cannot bypass the choices leading to forced escape', () => {
+  const exit = 'apr20_0800'
+  const game = withTarget(exit)
+  for (const suffix of '0410 0450 0490 0530 0570 0610 0690 0700 0710 0750 0790'.split(' ')) {
+    const start = 'apr20_' + suffix
+    assert.ok(!data.targets.some(target => target.id === start), start)
+    assert.equal(game.plan(exit, [], { start }).status, 'unavailable', start)
+  }
+  const plan = game.plan(exit, [], { start: 'apr20_0370' })
+  assert.equal(plan.status, 'reachable')
+  assert.deepEqual(plan.path.slice(-3), ['apr20_0770', 'apr20_0780', exit])
+  assert.deepEqual(plan.choices.map(step => step.choice), [
+    'apr20_0390', 'apr20_0430', 'apr20_0460', 'apr20_0500', 'apr20_0540',
+    'apr20_0590', 'apr20_0620', 'apr20_0730', 'apr20_0770',
+  ])
+  assert.ok(plan.choices.every(step => step.kind === 'critical'))
 })
 
 test('plans a personal route and retains its common-day entry, traps and flavor choices', () => {
