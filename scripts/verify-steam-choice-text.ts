@@ -9,6 +9,7 @@
 // index entry, search entry or linked quotation differs from the game text,
 // or when a source comparison is missing.
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
+import { generateSearchIndexes } from './generate-search.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -64,15 +65,6 @@ interface Section {
 interface NodeIndexEntry {
   sectionId: string
   text: string
-}
-
-interface SearchDoc {
-  nodeId: string
-  text: string
-}
-
-interface SearchIndex {
-  docs: SearchDoc[]
 }
 
 const [depot] = process.argv.slice(2)
@@ -241,10 +233,12 @@ for (const section of sections) {
     if (node.choiceRef) choiceRefNodes.push({ sectionId: section.sectionId, node })
   }
 }
+const searchIndexes = generateSearchIndexes()
+
 for (const lang of languages) {
   const nodeIndex = readJson<Record<string, NodeIndexEntry>>(`data/locales/${lang}/node-index.json`)
   const searchLabels = new Map(
-    readJson<SearchIndex>(`data/locales/${lang}/search.json`).docs.map((doc) => [doc.nodeId, doc.text]),
+    searchIndexes[lang].docs.map((doc) => [doc.nodeId, doc.text]),
   )
   const catalogs = new Map(sections.map(({ sectionId }) => [
     sectionId,

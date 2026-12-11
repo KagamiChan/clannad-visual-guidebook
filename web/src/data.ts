@@ -1,62 +1,10 @@
-import { boundMenus, type BoundMenu, type MenuTable } from './menu-table'
-import type {
-  CommentSelectRef,
-  GraphNode,
-  NeutralComment,
-  NeutralSection,
-  Section,
-} from './types'
+import type { MenuTable } from './menu-table'
+import type { NeutralComment, NeutralSection, Section } from './types'
 import type { Lang, LangKey } from './i18n'
 import { LANG_KEY, loadCore } from './i18n'
-import {
-  resolveChoiceLabel,
-  resolveChoiceRefText,
-  resolveCommentTitle,
-  resolveNodeLabel,
-} from './choice-ref'
-import { parseSelectTemplate } from './comment-template'
-import type { SearchDoc } from './search-types'
+import { localizeMenus, localizeSection, routeTextResolver, type SteamMenus } from './localize-guide'
 
-export type { SearchDoc }
-
-export type SteamOutcome = {
-  text: string
-  kind: 'advance' | 'retry' | 'conditional-retry' | 'exit'
-}
-export type SteamChoice = {
-  text: string
-  nodeId?: string | null
-  serial?: string | null
-  index: number
-  extra?: boolean
-  outcome?: SteamOutcome | null
-}
-export type SteamMenuVariant = {
-  id: string
-  partner: string
-  active: boolean
-  choices: {
-    serial?: string | null
-    text: string
-    index: number
-    line?: number | null
-  }[]
-}
-export type SteamMenu = {
-  scriptMenuId: string
-  parentId: string
-  scene?: string | null
-  menuLine?: number | null
-  role: string
-  note?: string | null
-  variants?: SteamMenuVariant[] | null
-  variantNote?: string | null
-  choices: SteamChoice[]
-}
-export type SteamMenus = {
-  nodes: Record<string, { scriptNote?: string | null; menuRefs?: string[] }>
-  menus: SteamMenu[]
-}
+export type { SteamMenu, SteamMenus, SteamOutcome } from './localize-guide'
 
 type LocaleChunk = { values: Record<string, string> }
 const sectionLoaders = import.meta.glob<NeutralSection>('../../data/sections/**/*.json', {
@@ -77,21 +25,16 @@ const nodeIndexLoaders = import.meta.glob<Record<string, { sectionId: string; te
   '../../data/locales/*/node-index.json',
   { import: 'default' },
 )
-const searchLoaders = import.meta.glob<{ docs: SearchDoc[] }>('../../data/locales/*/search.json', {
-  import: 'default',
-})
-
 const sectionCache = new Map<string, Promise<Section | undefined>>()
 const menusCache = new Map<string, Promise<SteamMenus>>()
 const nodeIndexCache = new Map<LangKey, Promise<Map<string, { sectionId: string; text: string }>>>()
-const searchCache = new Map<LangKey, Promise<SearchDoc[]>>()
 
 /**
  * Deduplicate an in-flight load but never memoise a failure. A transient
  * network/parse error evicts its promise so the next navigation or render can
  * retry the same key.
  */
-function cachedLoad<K, V>(
+export function cachedLoad<K, V>(
   cache: Map<K, Promise<V>>,
   key: K,
   load: () => Promise<V> | V,
@@ -112,105 +55,6 @@ function keyFor(sectionId: string): string | undefined {
 }
 function localeKey(lang: Lang, sectionId: string): string {
   return '../../data/locales/' + LANG_KEY[lang] + '/sections/' + sectionId + '.json'
-}
-
-function text(values: Record<string, string>, id: string, fallback = ''): string {
-  return values[id] ?? fallback
-}
-
-export type CommentContext = {
-  nodeIndex?: ReadonlyMap<string, { text: string }>
-  routeText?: (routeId: string) => string
-  core?: Readonly<Record<string, string>>
-}
-
-function selectRefText(ref: CommentSelectRef, context: CommentContext): string {
-  if (ref.kind === 'node') return resolveNodeLabel(context.nodeIndex, ref) ?? ''
-  return context.routeText?.(ref.routeId) ?? ref.routeId
-}
-
-export function localizeComment(
-  comment: NeutralComment | undefined,
-  values: Record<string, string>,
-  context: CommentContext = {},
-  nodeText = '',
-): GraphNode['comment'] {
-  if (!comment) return undefined
-  const refs = comment.selectRefs ?? []
-  const resolve = (ref: CommentSelectRef) => selectRefText(ref, context)
-  const caution = text(values, comment.cautionId)
-  return {
-    number: comment.number,
-    title: resolveCommentTitle(values, comment, nodeText),
-    summary: text(values, comment.summaryId),
-    caution,
-    cautionSegments: /\{\d+\}/.test(caution) ? parseSelectTemplate(caution, refs, resolve) : undefined,
-    selectSegments: comment.selectId ? parseSelectTemplate(text(values, comment.selectId), refs, resolve) : [],
-    events: comment.events,
-    eventNote: text(values, comment.eventNoteId),
-    sharedFrom: comment.sharedFrom,
-    optionGroups: comment.optionGroups.map((group) => ({
-      choices: group.choices.map((choice) => ({
-        // A linked path chip reads the canonical option label; only the
-        // manual legend sample keeps plain example text.
-        text: choice.choiceRef
-          ? (resolveNodeLabel(context.nodeIndex, choice.choiceRef) ?? '')
-          : text(values, choice.textId ?? ''),
-        style: choice.style,
-        ref: choice.choiceRef,
-      })),
-      events: group.events,
-      eventNote: text(values, group.eventNoteId),
-    })),
-  }
-}
-
-export function localizeSection(
-  section: NeutralSection,
-  values: Record<string, string>,
-  context: CommentContext = {},
-): Section {
-  const core = context.core ?? {}
-  return {
-    sectionId: section.sectionId,
-    route: section.route,
-    title: text(core, 'section.' + section.sectionId + '.title', section.sectionId),
-    subtitle: section.subtitle,
-    nodes: section.nodes.map((node) => {
-      // Linked historical branches read the canonical choice from the active
-      // locale's node index instead of keeping a second copy of the wording.
-      const nodeText = node.choiceRef
-        ? (context.nodeIndex ? (resolveChoiceRefText(context.nodeIndex, node) ?? '') : '')
-        : text(values, node.textId)
-      return {
-        ...node,
-        text: nodeText,
-        asideNotes: node.asideNoteIds.map((id) => text(values, id)).filter(Boolean),
-        routeBadges: node.routeBadges.map((badge) => ({
-          side: badge.side,
-          effect: badge.effect,
-          key: badge.key,
-          label: text(core, 'badge.' + badge.key + '.label'),
-        })),
-        comment: localizeComment(node.comment, values, context, nodeText),
-      }
-    }),
-    edges: section.edges,
-    subgraphs: section.subgraphs.map((subgraph) => ({
-      boardId: subgraph.boardId,
-      members: subgraph.members,
-      label: text(values, subgraph.labelId) || undefined,
-    })),
-  }
-}
-
-function routeTextResolver(core: Readonly<Record<string, string>>): (routeId: string) => string {
-  const pattern = core.ui_route_enter ?? '{route}'
-  return (routeId) =>
-    pattern.replace(
-      '{route}',
-      core['route.' + routeId + '.title'] ?? core['route.' + routeId + '.label'] ?? routeId,
-    )
 }
 
 export function loadSection(sectionId: string, lang: Lang): Promise<Section | undefined> {
@@ -244,67 +88,6 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
   })
 }
 
-function localizeMenu(
-  menu: BoundMenu,
-  values: Record<string, string>,
-  nodeIndex: ReadonlyMap<string, { text: string }> | undefined,
-): SteamMenu {
-  return {
-    scriptMenuId: menu.scriptMenuId,
-    parentId: menu.parentId,
-    scene: menu.scene,
-    menuLine: menu.menuLine,
-    role: menu.role,
-    note: menu.noteId ? text(values, menu.noteId) : null,
-    variantNote: menu.variantNoteId ? text(values, menu.variantNoteId) : null,
-    variants: menu.variants
-      ? menu.variants.map((variant) => ({
-          id: variant.id,
-          partner: text(values, variant.partnerId),
-          active: variant.active,
-          choices: variant.choices.map((choice) => ({
-            serial: choice.serial,
-            index: choice.index,
-            line: choice.line,
-            text: resolveChoiceLabel(values, nodeIndex, choice) ?? '',
-          })),
-        }))
-      : null,
-    choices: menu.choices.map((choice) => ({
-      nodeId: choice.nodeId,
-      serial: choice.serial,
-      index: choice.index,
-      extra: choice.extra,
-      text: resolveChoiceLabel(values, nodeIndex, choice) ?? '',
-      outcome: choice.outcome
-        ? {
-            kind: choice.outcome.kind,
-            text: text(values, choice.outcome.textId),
-          }
-        : null,
-    })),
-  }
-}
-
-function localizeMenus(
-  table: MenuTable,
-  values: Record<string, string>,
-  nodeIndex: ReadonlyMap<string, { text: string }> | undefined,
-): SteamMenus {
-  return {
-    nodes: Object.fromEntries(
-      Object.entries(table.nodes).map(([id, node]) => [
-        id,
-        {
-          ...node,
-          scriptNote: node.scriptNoteId ? text(values, node.scriptNoteId) : null,
-        },
-      ]),
-    ),
-    menus: boundMenus(table).map(menu => localizeMenu(menu, values, nodeIndex)),
-  }
-}
-
 export async function loadSteamMenus(nodeId: string, lang: Lang): Promise<SteamMenus> {
   const key = LANG_KEY[lang]
   const table = await cachedLoad(menusCache, key, async () => {
@@ -332,14 +115,5 @@ export function loadNodeIndex(
     const loader = nodeIndexLoaders['../../data/locales/' + key + '/node-index.json']
     if (!loader) throw Error('Missing node index')
     return loader().then((entries) => new Map(Object.entries(entries)))
-  })
-}
-
-export function loadSearchDocs(lang: Lang): Promise<SearchDoc[]> {
-  const key = LANG_KEY[lang]
-  return cachedLoad(searchCache, key, () => {
-    const loader = searchLoaders['../../data/locales/' + key + '/search.json']
-    if (!loader) throw Error('Missing search index')
-    return loader().then((module) => module.docs)
   })
 }
