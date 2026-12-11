@@ -788,7 +788,8 @@ writes on legal runs without adding any seed to verification. -/
 private def rapUnlockTest (p : Program) (c : Catalog) : IO Unit := do
   let gate ← IO.ofExcept (atLine p 414 720)
   let menu ← IO.ofExcept (atLine p 414 722)
-  let early ← IO.ofExcept (atLine p 3415 135)
+  -- The player has already reached the morning scene but can still leave before the unlock.
+  let early ← IO.ofExcept (atLine p 415 311)
   let morning ← IO.ofExcept (atLine p 415 375)
   let count := fun (s : State) => s.regs.read ⟨.g,20⟩
   let step := fun (s : State) (a : Action) => match transition p s a with
