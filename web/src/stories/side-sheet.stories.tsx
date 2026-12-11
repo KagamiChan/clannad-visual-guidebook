@@ -34,14 +34,14 @@ function SheetDemo({ initialOpen = true }: { initialOpen?: boolean }) {
           style={{ position: 'absolute', inset: '0 0 0 auto', height: '100%' }}
         >
           <small className="block text-[0.78rem] text-[var(--ink-muted)]">April 21</small>
-          <h2 className="mt-1.5 mb-2 text-[1.22rem] leading-[1.3] font-bold tracking-[-0.01em] text-[#1a332b]">
+          <h2 className="mt-1.5 mb-2 text-[1.22rem] leading-[1.3] font-semibold tracking-[-0.015em] text-[var(--ink-primary)]">
             Ask Kyou to come along
           </h2>
           <p className="mt-0 mb-2.5 text-[0.9rem]">
             Non-modal reader panel used for node details and progress.
           </p>
           <label className="check my-1.5 flex cursor-pointer items-center gap-2 text-[0.88rem]">
-            <input type="checkbox" className="h-[15px] w-[15px] shrink-0 accent-[#2f5e4e]" defaultChecked />{' '}
+            <input type="checkbox" className="h-[15px] w-[15px] shrink-0 accent-[var(--accent-sky)]" defaultChecked />{' '}
             Mark as walked
           </label>
         </SideSheet>

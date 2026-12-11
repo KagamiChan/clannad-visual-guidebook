@@ -24,9 +24,16 @@ try {
   })
   const errors: string[] = []
   const consoleErrors: string[] = []
+  const externalFontRequests: string[] = []
   page.on('pageerror', (e: Error) => errors.push(e.message))
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text())
+  })
+  page.on('request', (request) => {
+    const reqUrl = request.url()
+    if (/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(reqUrl)) {
+      externalFontRequests.push(reqUrl)
+    }
   })
   async function waitChecked(label: string): Promise<void> {
     await page.waitForFunction((text) => {
@@ -666,15 +673,15 @@ try {
     const zoomFit = [...document.querySelectorAll<HTMLElement>('.zoom button')].at(-1)
     if (!mast || !brand || !search || !skip) throw new Error('mobile controls missing')
     return {
-      mastBg: getComputedStyle(mast).backgroundImage,
+      mastBg: getComputedStyle(mast).backgroundColor,
       brandColor: getComputedStyle(brand).color,
       searchWidth: search.clientWidth,
       skip: skip.getBoundingClientRect().toJSON(),
       zoomFit: zoomFit?.textContent,
     }
   })
-  assert.match(mobile.mastBg, /linear-gradient\(rgb\(35, 71, 61\)/)
-  assert.equal(mobile.brandColor, 'rgb(255, 253, 242)')
+  assert.match(mobile.mastBg, /^rgba?\(255, 255, 255/, 'Light translucent header surface')
+  assert.equal(mobile.brandColor, 'rgb(27, 43, 58)', 'Deep twilight-slate brand ink')
   assert.ok(mobile.searchWidth > 200, 'Mobile search field must be usable')
   assert.ok(mobile.skip.top < 0, 'Skip link stays out of the layout until focused')
   assert.equal(mobile.zoomFit, '全图')
@@ -686,6 +693,65 @@ try {
   assert.equal(await page.locator('.zoom button').last().innerText(), 'Fit')
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390)
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-mobile-en.png') })
+
+  // Verify self-hosted IBM Plex fonts loaded per locale with zero Google Fonts requests.
+  for (const [localePath, expectedFamily] of [
+    ['/en/', 'IBM Plex Sans'],
+    ['/zh/', 'IBM Plex Sans SC'],
+    ['/ja/', 'IBM Plex Sans JP'],
+  ] as const) {
+    await page.goto(url + localePath, { waitUntil: 'load' })
+    await page.evaluate(() => document.fonts.ready)
+    const loadedFamilies = await page.evaluate(() =>
+      [...document.fonts]
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replace(/^['"]|['"]$/g, '')),
+    )
+    assert.ok(
+      loadedFamilies.includes(expectedFamily),
+      `${localePath} must load self-hosted ${expectedFamily} (loaded: ${[...new Set(loadedFamilies)].join(', ')})`,
+    )
+  }
+
+  // Narrow mobile (320px): clean site navigation and zero horizontal overflow across locales.
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const narrowPath of ['/zh/', '/en/', '/ja/', '/zh/about', '/ja/timeline', '/zh/guide/public/apr-20']) {
+    await page.goto(url + narrowPath, { waitUntil: 'load' })
+    if (narrowPath.includes('/guide/')) {
+      await page.locator('.node').first().waitFor()
+    } else {
+      await page.locator('.site-header nav a').first().waitFor()
+    }
+    const narrowCheck = await page.evaluate(() => {
+      const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.site-header nav a')]
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        navCount: navLinks.length,
+        overflowingNav: navLinks
+          .map((link) => {
+            const rect = link.getBoundingClientRect()
+            return { text: link.textContent?.trim() ?? '', right: rect.right, width: rect.width }
+          })
+          .filter((item) => item.width <= 0 || item.right > 320.5),
+        externalArrowsInNav: navLinks.filter((link) => /↗/.test(link.textContent ?? '')).length,
+      }
+    })
+    assert.ok(
+      narrowCheck.scrollWidth <= 320,
+      `${narrowPath} must not overflow 320px width (got ${narrowCheck.scrollWidth})`,
+    )
+    assert.deepEqual(
+      narrowCheck.overflowingNav,
+      [],
+      `${narrowPath} header nav links must stay within 320px viewport`,
+    )
+    assert.equal(
+      narrowCheck.externalArrowsInNav,
+      0,
+      `${narrowPath} internal header nav links must not include external arrows`,
+    )
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
 
   // A rejected detail resource must surface a localized error, and retrying by
   // full reload must recover at the same URL including the node search.
@@ -724,6 +790,7 @@ try {
     }
   }
 
+  assert.deepEqual(externalFontRequests, [], 'Must make zero Google Fonts network requests')
   assert.deepEqual(errors, [])
   assert.ok(
     !consoleErrors.some((message) => /hydrat/i.test(message)),

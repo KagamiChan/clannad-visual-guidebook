@@ -25,10 +25,10 @@ export function LocaleSwitcher({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="lang flex items-center">
+    <div className="lang flex shrink-0 items-center">
       <NativeSelect
         tone="mast"
-        className="max-[760px]:h-8 max-[760px]:max-w-[5rem] max-[760px]:px-1.5 max-[760px]:text-[0.74rem] [&_option]:bg-[#fffef8] [&_option]:text-[#233b31]"
+        className="max-[480px]:max-w-[5.1rem] max-[480px]:pl-2 max-[480px]:pr-6 max-[480px]:text-[0.75rem] max-[380px]:max-w-[4.15rem] max-[380px]:pl-1.5 max-[380px]:pr-5 max-[380px]:text-[0.72rem] [&_option]:bg-white [&_option]:text-[var(--ink-primary)]"
         aria-label={m.ui_language({}, { locale: lang })}
         value={pending ?? lang}
         disabled={!hydrated || pending !== null}

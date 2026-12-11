@@ -39,23 +39,22 @@ type Layout = {
   paths: LayoutPath[]
 }
 
-
 const CANVAS_LEFT = 28
 const CANVAS_TOP = 18
 const ZOOM_STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 
 const KIND_FILL: Record<string, string> = {
-  date: '#21473c',
-  quit: '#7c3238',
-  condition: '#f5e1b5',
-  condition_branch: '#f7efd9',
-  block: '#e6ddf0',
-  selection: '#d5eaf0',
-  option: '#e5efe0',
+  date: '#254d73',
+  quit: '#7c3548',
+  condition: '#f7e2b0',
+  condition_branch: '#faf0d4',
+  block: '#e5ddf5',
+  selection: '#d8ebf9',
+  option: '#e7f4ec',
 }
 
 function minimapFill(kind: string): string {
-  return KIND_FILL[kind] ?? '#e8eedf'
+  return KIND_FILL[kind] ?? '#e8f1f8'
 }
 
 function toChartLayout(
@@ -74,9 +73,7 @@ function toChartLayout(
       layer: node.layer,
       order: node.order,
       component: node.component,
-      kind: conditionBranchIds.has(node.id)
-          ? 'condition_branch'
-          : kindById.get(node.id),
+      kind: conditionBranchIds.has(node.id) ? 'condition_branch' : kindById.get(node.id),
     }
   }
   return {
@@ -138,39 +135,56 @@ export function Chart({
 
   // The first render (server and hydration) uses deterministic fallback
   // metrics so the markup is identical in both environments. After mounting,
-  // canvas metrics and the loaded webfont refine the same layout in place.
+  // canvas metrics and self-hosted IBM Plex webfonts refine the layout in place
+  // as unicode-range subsets finish loading.
   const measureText = useMemo<TextMeasure | undefined>(() => {
     if (!measureEpoch || typeof document === 'undefined') return undefined
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d')
     if (!context) return undefined
+    const fontFamily =
+      lang === 'ja'
+        ? "'IBM Plex Sans', 'IBM Plex Sans JP', 'IBM Plex Sans SC', system-ui, sans-serif"
+        : "'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, sans-serif"
     const cache = new Map<string, number>()
     return (text, fontPx, weight) => {
       const key = weight + '|' + fontPx + '|' + text
       const cached = cache.get(key)
       if (cached !== undefined) return cached
-      context.font = `${weight} ${fontPx}px 'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, sans-serif`
+      context.font = `${weight} ${fontPx}px ${fontFamily}`
       const width = context.measureText(text).width
       cache.set(key, width)
       return width
     }
-  }, [measureEpoch])
+  }, [measureEpoch, lang])
 
   useEffect(() => {
     let active = true
+    let frame = 0
+    const bump = () => {
+      if (!active) return
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        if (active) setMeasureEpoch((value) => value + 1)
+      })
+    }
+
     setMeasureEpoch((value) => value + 1)
     if (typeof document === 'undefined' || !document.fonts) {
       return () => {
         active = false
+        cancelAnimationFrame(frame)
       }
     }
-    document.fonts.ready.then(() => {
-      if (active) setMeasureEpoch((value) => value + 1)
-    })
+
+    void document.fonts.ready.then(bump)
+    document.fonts.addEventListener?.('loadingdone', bump)
     return () => {
       active = false
+      cancelAnimationFrame(frame)
+      document.fonts.removeEventListener?.('loadingdone', bump)
     }
-  }, [])
+  }, [lang])
 
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
   const nodeEvents = attribution.eventMarksByNode
@@ -220,9 +234,7 @@ export function Chart({
         ...(showComment && node.comment
           ? [m.ui_note_short({}, { locale: lang }) + ' ' + node.comment.number]
           : []),
-        ...(node.conditionRef && conditionRefLabel
-          ? [conditionRefLabel(node.conditionRef)]
-          : []),
+        ...(node.conditionRef && conditionRefLabel ? [conditionRefLabel(node.conditionRef)] : []),
         ...(isDateExit ? [] : (node.jumps ?? []).map((jump) => jumpLabel(jump))),
       ]
       return {
@@ -340,7 +352,7 @@ export function Chart({
   }
 
   const zoomBtnClass =
-    'inline-flex items-center justify-center gap-1 rounded-md border-0 bg-transparent px-2 py-[0.34rem] transition-colors hover:bg-[#e9eee0]'
+    'inline-flex items-center justify-center gap-1 rounded-lg border-0 bg-transparent px-2 py-[0.34rem] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)] max-[420px]:px-1.5 max-[420px]:py-1'
 
   if (!layout) return <p role="alert">{m.ui_load_failed({}, { locale: lang })}</p>
   const arrowId = markerPrefix + '-arrow'
@@ -353,8 +365,8 @@ export function Chart({
       <div
         className={
           embedded
-            ? 'viewport w-full overflow-x-auto bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]'
-            : 'viewport size-full cursor-grab overflow-auto overscroll-contain bg-[var(--bg-canvas)] bg-[radial-gradient(#c4ceb9_0.9px,transparent_1px)] [background-size:20px_20px]'
+            ? 'viewport chart-canvas-bg w-full overflow-x-auto'
+            : 'viewport chart-canvas-bg size-full cursor-grab overflow-auto overscroll-contain active:cursor-grabbing'
         }
         ref={pane}
         aria-label={m.ui_chart_aria({}, { locale: lang })}
@@ -410,17 +422,16 @@ export function Chart({
             >
               <defs>
                 <marker id={arrowId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#7c9385" />
+                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#89a0b6" />
                 </marker>
                 <marker id={arrowActiveId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#c17a25" />
+                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#c47f17" />
                 </marker>
               </defs>
               {layout.paths.map((edge, index) => {
                 const activeNode = hovered || focus
                 const highlighted =
-                  !!activeNode &&
-                  (edge.from === activeNode || edge.to === activeNode)
+                  !!activeNode && (edge.from === activeNode || edge.to === activeNode)
                 return (
                   <path
                     key={edge.id + '-' + index}
@@ -444,8 +455,8 @@ export function Chart({
                       ' transition-[stroke,stroke-width] duration-150'
                     }
                     shapeRendering="geometricPrecision"
-                    stroke={highlighted ? '#c17a25' : '#7c9385'}
-                    strokeWidth={highlighted ? '2.2' : '1.65'}
+                    stroke={highlighted ? '#c47f17' : '#89a0b6'}
+                    strokeWidth={highlighted ? '2.2' : '1.6'}
                     fill="none"
                     markerEnd={highlighted ? `url(#${arrowActiveId})` : `url(#${arrowId})`}
                   />
@@ -481,8 +492,7 @@ export function Chart({
                   met={isMet}
                   focused={focus === node.id}
                   muted={
-                    !!filter &&
-                    !(node.routeBadges ?? []).some((badge) => badge.key === filter)
+                    !!filter && !(node.routeBadges ?? []).some((badge) => badge.key === filter)
                   }
                   badges={node.routeBadges}
                   events={nodeEvents.get(node.id)}
@@ -524,136 +534,137 @@ export function Chart({
         </div>
       </div>
       {!embedded && (
-        <div className="zoom absolute bottom-5 left-[18px] flex items-center gap-1 rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 px-[7px] py-[5px] text-[0.82rem] shadow-[var(--shadow-float)] backdrop-blur-md">
-        <button
-          className={zoomBtnClass}
-          aria-label={m.ui_zoom_out({}, { locale: lang })}
-          onClick={() => {
-            const prev = [...ZOOM_STOPS].reverse().find((s) => s < zoom - 0.01)
-            onZoomChange(prev ?? ZOOM_STOPS[0])
-          }}
-        >
-          <Minus size={14} strokeWidth={2.2} aria-hidden="true" />
-        </button>
-        <button
-          className={'zoom-reset ' + zoomBtnClass}
-          title="100%"
-          onClick={() => onZoomChange(1)}
-        >
-          {Math.round(zoom * 100)}%
-        </button>
-        <button
-          className={zoomBtnClass}
-          aria-label={m.ui_zoom_in({}, { locale: lang })}
-          onClick={() => {
-            const next = ZOOM_STOPS.find((s) => s > zoom + 0.01)
-            onZoomChange(next ?? ZOOM_STOPS[ZOOM_STOPS.length - 1])
-          }}
-        >
-          <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
-        </button>
-        <button
-          className={'zoom-fit ' + zoomBtnClass}
-          onClick={() => {
-            const element = pane.current
-            if (element)
-              onZoomChange(
-                Math.min(
-                  (element.clientWidth - 64) / layout.width,
-                  (element.clientHeight - 64) / layout.height,
-                  1,
-                ),
-              )
-          }}
-        >
-          <Maximize2 size={13} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_fit({}, { locale: lang })}</span>
-        </button>
-      </div>
+        <div className="zoom absolute bottom-4 left-4 flex items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-white/92 px-1.5 py-1 text-[0.8rem] shadow-[var(--shadow-float)] backdrop-blur-md max-[760px]:bottom-2.5 max-[760px]:left-2.5 max-[420px]:px-1 max-[420px]:py-0.5 max-[420px]:text-[0.74rem]">
+          <button
+            className={zoomBtnClass}
+            aria-label={m.ui_zoom_out({}, { locale: lang })}
+            onClick={() => {
+              const prev = [...ZOOM_STOPS].reverse().find((s) => s < zoom - 0.01)
+              onZoomChange(prev ?? ZOOM_STOPS[0])
+            }}
+          >
+            <Minus size={14} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+          <button
+            className={'zoom-reset tabular-nums ' + zoomBtnClass}
+            title="100%"
+            onClick={() => onZoomChange(1)}
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            className={zoomBtnClass}
+            aria-label={m.ui_zoom_in({}, { locale: lang })}
+            onClick={() => {
+              const next = ZOOM_STOPS.find((s) => s > zoom + 0.01)
+              onZoomChange(next ?? ZOOM_STOPS[ZOOM_STOPS.length - 1])
+            }}
+          >
+            <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+          <span className="mx-0.5 h-4 w-px bg-[var(--border-soft)]" aria-hidden="true" />
+          <button
+            className={'zoom-fit ' + zoomBtnClass}
+            onClick={() => {
+              const element = pane.current
+              if (element)
+                onZoomChange(
+                  Math.min(
+                    (element.clientWidth - 64) / layout.width,
+                    (element.clientHeight - 64) / layout.height,
+                    1,
+                  ),
+                )
+            }}
+          >
+            <Maximize2 size={13} strokeWidth={2} aria-hidden="true" />
+            <span>{m.ui_fit({}, { locale: lang })}</span>
+          </button>
+        </div>
       )}
       {!embedded && (
-      <div
-        className="minimap absolute right-4 bottom-4 z-[2] h-[142px] w-[186px] cursor-crosshair touch-none rounded-[9px] border border-[var(--border-soft)] bg-[#fffef8]/90 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#c17a25] max-[760px]:right-2.5 max-[760px]:bottom-2.5 max-[760px]:h-[104px] max-[760px]:w-[132px]"
-        role="group"
-        aria-label={m.ui_minimap_label({}, { locale: lang })}
-        tabIndex={0}
-        onPointerDown={(event) => {
-          if (event.pointerType === 'mouse' && event.button !== 0) return
-          event.currentTarget.setPointerCapture(event.pointerId)
-          focusMinimap(event.clientX, event.clientY)
-        }}
-        onPointerMove={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId))
+        <div
+          className="minimap absolute right-4 bottom-4 z-[2] h-[138px] w-[182px] cursor-crosshair touch-none rounded-xl border border-[var(--border-soft)] bg-white/92 p-1 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] max-[760px]:right-2.5 max-[760px]:bottom-2.5 max-[760px]:h-[96px] max-[760px]:w-[126px] max-[420px]:h-[78px] max-[420px]:w-[100px]"
+          role="group"
+          aria-label={m.ui_minimap_label({}, { locale: lang })}
+          tabIndex={0}
+          onPointerDown={(event) => {
+            if (event.pointerType === 'mouse' && event.button !== 0) return
+            event.currentTarget.setPointerCapture(event.pointerId)
             focusMinimap(event.clientX, event.clientY)
-        }}
-        onPointerUp={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId))
-            event.currentTarget.releasePointerCapture(event.pointerId)
-        }}
-        onKeyDown={(event) => {
-          const element = pane.current
-          if (!element) return
-          const step = event.shiftKey ? 240 : 80
-          const moves: Record<string, [number, number]> = {
-            ArrowUp: [0, -step],
-            ArrowDown: [0, step],
-            ArrowLeft: [-step, 0],
-            ArrowRight: [step, 0],
-            PageUp: [0, -step * 3],
-            PageDown: [0, step * 3],
-            Home: [-element.scrollLeft, -element.scrollTop],
-          }
-          const move = moves[event.key]
-          if (!move) return
-          event.preventDefault()
-          element.scrollBy({ left: move[0], top: move[1], behavior: 'auto' })
-        }}
-      >
-        <svg
-          ref={minimap}
-          className="block size-full rounded-[5px]"
-          viewBox={'0 0 ' + layout.width + ' ' + layout.height}
-          preserveAspectRatio="none"
-          aria-hidden="true"
+          }}
+          onPointerMove={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId))
+              focusMinimap(event.clientX, event.clientY)
+          }}
+          onPointerUp={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId))
+              event.currentTarget.releasePointerCapture(event.pointerId)
+          }}
+          onKeyDown={(event) => {
+            const element = pane.current
+            if (!element) return
+            const step = event.shiftKey ? 240 : 80
+            const moves: Record<string, [number, number]> = {
+              ArrowUp: [0, -step],
+              ArrowDown: [0, step],
+              ArrowLeft: [-step, 0],
+              ArrowRight: [step, 0],
+              PageUp: [0, -step * 3],
+              PageDown: [0, step * 3],
+              Home: [-element.scrollLeft, -element.scrollTop],
+            }
+            const move = moves[event.key]
+            if (!move) return
+            event.preventDefault()
+            element.scrollBy({ left: move[0], top: move[1], behavior: 'auto' })
+          }}
         >
-          {layout.paths.map((edge, index) => (
-            <path
-              key={'mini-' + edge.id + '-' + index}
-              d={edge.d}
-              fill="none"
-              stroke="#9fb298"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-              opacity="0.55"
-            />
-          ))}
-          {Object.values(layout.nodes).map((node) => (
+          <svg
+            ref={minimap}
+            className="block size-full rounded-lg"
+            viewBox={'0 0 ' + layout.width + ' ' + layout.height}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {layout.paths.map((edge, index) => (
+              <path
+                key={'mini-' + edge.id + '-' + index}
+                d={edge.d}
+                fill="none"
+                stroke="#9fb4c8"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+                opacity="0.58"
+              />
+            ))}
+            {Object.values(layout.nodes).map((node) => (
+              <rect
+                key={'mini-' + node.x + '-' + node.y}
+                x={node.x}
+                y={node.y}
+                width={node.width}
+                height={node.height}
+                rx="4"
+                fill={minimapFill(node.kind ?? '')}
+                stroke="#7f97ad"
+                strokeWidth="0.6"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
             <rect
-              key={'mini-' + node.x + '-' + node.y}
-              x={node.x}
-              y={node.y}
-              width={node.width}
-              height={node.height}
-              rx="4"
-              fill={minimapFill(node.kind ?? '')}
-              stroke="#7f9384"
-              strokeWidth="0.6"
+              className="minimap-view"
+              x={view.x}
+              y={view.y}
+              width={view.width}
+              height={view.height}
+              fill="#c47f1722"
+              stroke="#c47f17"
+              strokeWidth="1.6"
               vectorEffect="non-scaling-stroke"
             />
-          ))}
-          <rect
-            className="minimap-view"
-            x={view.x}
-            y={view.y}
-            width={view.width}
-            height={view.height}
-            fill="#c1873922"
-            stroke="#b06f1f"
-            strokeWidth="1.6"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-      </div>
+          </svg>
+        </div>
       )}
     </div>
   )

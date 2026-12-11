@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import About from '../content/about.en.mdx'
 import Buy from '../content/buy.en.mdx'
 import { ContentProse } from '../content/components'
 import Timeline from '../content/timeline.en.mdx'
@@ -17,4 +18,8 @@ export const ReleaseTimeline: Story = {
 
 export const StoreEditions: Story = {
   args: { Content: Buy, lang: 'en' },
+}
+
+export const AboutFolio: Story = {
+  args: { Content: About, lang: 'en' },
 }

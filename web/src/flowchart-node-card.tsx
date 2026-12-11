@@ -65,41 +65,42 @@ export type FlowchartNodeCardProps = {
 }
 
 const nodeCardVariants = cva(
-  'node absolute flex w-[224px] cursor-pointer flex-col justify-center gap-[5px] overflow-visible rounded-[9px] border px-3 py-[9px] text-left leading-[1.38] shadow-[var(--shadow-card)] z-[1] transition-[transform,box-shadow,border-color,opacity] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-card-hover)] hover:z-[2]',
+  'node absolute flex w-[224px] cursor-pointer flex-col justify-center gap-[5px] overflow-visible rounded-[10px] border px-3 py-[9px] text-left leading-[1.38] shadow-[var(--shadow-card)] z-[1] transition-[transform,box-shadow,border-color,opacity] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-card-hover)] hover:z-[2]',
   {
     variants: {
       kind: {
-        option: 'border-[#cdd6c4] border-l-[3px] border-l-[#6c9777] bg-[#fffef9]',
-        selection: 'border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb]',
-        condition: 'border-[1.5px] border-dashed border-[#cfa85e] bg-[#fffbf0]',
-        condition_branch: 'rounded-[11px] border-[#dfd2b0] bg-[#fcf9f0] text-[#4f432b] shadow-[0_1px_3px_rgba(68,54,28,0.06)]',
-        date: 'rounded-[14px] border-[#1a3a30] bg-[linear-gradient(135deg,#234b3f_0%,#1a3b31_100%)] px-3.5 py-[9px] text-[#fffdf4] shadow-[0_3px_10px_rgba(27,59,49,0.22)]',
-        quit: 'rounded-[11px] border-[#4e1c22] border-l-4 border-l-[#e0a64b] bg-[linear-gradient(135deg,#6d2c33_0%,#541f25_100%)] text-[#fffaf5] shadow-[0_3px_10px_rgba(86,32,39,0.22)]',
-        block: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
-        jump: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
+        option: 'border-[#d4e0ea] border-l-[3px] border-l-[#4a9a70] bg-white',
+        selection: 'border-[#b5d4ea] border-l-4 border-l-[#256aa8] bg-[#f4f9fe]',
+        condition: 'border-[1.5px] border-dashed border-[#ddb054] bg-[#fffcf2]',
+        condition_branch:
+          'rounded-[11px] border-[#e4d5b0] bg-[#fcfaf2] text-[#4d4026] shadow-[0_1px_3px_rgba(77,64,38,0.06)]',
+        date: 'rounded-[14px] border-[#1c3d5c] bg-[linear-gradient(135deg,#28547d_0%,#1d3e5e_100%)] px-3.5 py-[9px] text-[#fcfdff] shadow-[0_3px_10px_rgba(29,62,94,0.22)]',
+        quit: 'rounded-[11px] border-[#561f2e] border-l-4 border-l-[#eab062] bg-[linear-gradient(135deg,#7c3548_0%,#602535_100%)] text-[#fffafb] shadow-[0_3px_10px_rgba(96,37,53,0.22)]',
+        block: 'border-[#cabde2] border-l-4 border-l-[#7b5ea8] bg-[#f8f5fd]',
+        jump: 'border-[#cabde2] border-l-4 border-l-[#7b5ea8] bg-[#f8f5fd]',
       },
       dateExit: {
-        true: 'hover:bg-[linear-gradient(135deg,#295749_0%,#1f463a_100%)]',
+        true: 'hover:bg-[linear-gradient(135deg,#2e6190_0%,#224a70_100%)]',
         false: '',
       },
       visited: {
-        true: 'border-[#6ea47c] shadow-[inset_0_0_0_1px_rgba(60,124,76,0.14),var(--shadow-card)]',
+        true: 'border-[#66aa84] shadow-[inset_0_0_0_1px_rgba(43,122,82,0.14),var(--shadow-card)]',
         false: '',
       },
       focused: {
-        true: 'z-[3] outline-[2.5px] outline-offset-2 outline-[var(--accent-gold)] shadow-[0_0_0_5px_rgba(193,122,37,0.18),var(--shadow-card-hover)]',
+        true: 'z-[3] outline-[2.5px] outline-offset-2 outline-[var(--accent-gold)] shadow-[0_0_0_5px_rgba(196,127,23,0.2),var(--shadow-card-hover)]',
         false: '',
       },
       muted: {
-        true: 'opacity-48',
+        true: 'opacity-45',
         false: '',
       },
     },
     compoundVariants: [
-      { kind: 'option', visited: true, class: 'bg-[#f4fbf2]' },
-      { kind: 'selection', visited: true, class: 'bg-[#eef8f5]' },
-      { kind: 'condition', visited: true, class: 'border-[#82a878] bg-[#f9faee]' },
-      { kind: 'condition_branch', visited: true, class: 'border-[#82a878] bg-[#f6f9ed]' },
+      { kind: 'option', visited: true, class: 'bg-[#f3fbf6]' },
+      { kind: 'selection', visited: true, class: 'bg-[#eff8f7]' },
+      { kind: 'condition', visited: true, class: 'border-[#77ad88] bg-[#fafbf0]' },
+      { kind: 'condition_branch', visited: true, class: 'border-[#77ad88] bg-[#f7faf0]' },
     ],
     defaultVariants: {
       kind: 'option',
@@ -133,16 +134,16 @@ const KNOWN_KINDS = new Set<string>([
 ])
 
 const KIND_ICON_COLOR: Record<string, string> = {
-  selection: 'text-[#2f7787]',
-  condition: 'text-[#b87c1e]',
-  condition_branch: 'text-[#b88c38]',
-  date: 'text-[#e8ba62] mt-0',
-  quit: 'text-[#f0bc68]',
+  selection: 'text-[#256aa8]',
+  condition: 'text-[#c07f18]',
+  condition_branch: 'text-[#b88930]',
+  date: 'text-[#f3ca6b] mt-0',
+  quit: 'text-[#f2be72]',
 }
 
 function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?: boolean }) {
   const props = {
-    className: cn('mt-[3px] shrink-0 opacity-88', KIND_ICON_COLOR[kind]),
+    className: cn('mt-[3px] shrink-0 opacity-90', KIND_ICON_COLOR[kind]),
     size: 13,
     strokeWidth: 2,
     'aria-hidden': true as const,
@@ -159,7 +160,7 @@ function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?:
     case 'quit':
       return positiveEnding ? (
         <Award
-          className="mt-[2px] shrink-0 text-[#f3ca63]"
+          className="mt-[2px] shrink-0 text-[#f5cd64]"
           size={14}
           strokeWidth={2.1}
           aria-hidden="true"
@@ -234,7 +235,7 @@ export function FlowchartNodeCard({
           muted,
         }),
         isPositiveEnding &&
-          'border-[#1b4638] border-l-[#f0c351] bg-[linear-gradient(135deg,#255c4a_0%,#1b4537_100%)] text-[#fffdf4] shadow-[0_3px_12px_rgba(27,69,55,0.24)]',
+          'border-[#1b5245] border-l-[#f2c85b] bg-[linear-gradient(135deg,#256b5b_0%,#1b5245_100%)] text-[#fffef8] shadow-[0_3px_12px_rgba(27,82,69,0.24)]',
         kind,
         dateExit && 'date-exit',
         focused && 'focused',
@@ -250,10 +251,7 @@ export function FlowchartNodeCard({
         onClick={onPrimary}
       >
         <span
-          className={cn(
-            'flex w-full gap-1.5',
-            kind === 'date' ? 'items-center' : 'items-start',
-          )}
+          className={cn('flex w-full gap-1.5', kind === 'date' ? 'items-center' : 'items-start')}
         >
           <NodeKindIcon kind={effectiveKind} positiveEnding={isPositiveEnding} />
           <strong
@@ -266,7 +264,7 @@ export function FlowchartNodeCard({
           </strong>
           {dateExit && (
             <span
-              className="ml-auto inline-flex shrink-0 items-center self-center text-[#f0c36d]"
+              className="ml-auto inline-flex shrink-0 items-center self-center text-[#f3ca6b]"
               aria-hidden="true"
             >
               <ArrowRight size={14} strokeWidth={2.2} />
@@ -279,8 +277,8 @@ export function FlowchartNodeCard({
                   className={cn(
                     'node-met-mark inline-flex h-[17px] w-[17px] items-center justify-center rounded-full border',
                     isDarkSurface
-                      ? 'border-[#f0c979]/55 bg-[#f0c979]/22 text-[#fff5df]'
-                      : 'border-[#d6a84f] bg-[#f8e7bd] text-[#8a5b12]',
+                      ? 'border-[#f2cc7b]/55 bg-[#f2cc7b]/22 text-[#fff7e2]'
+                      : 'border-[#dfb155] bg-[#fdf0cc] text-[#8a580e]',
                   )}
                   title={m.ui_progress_met({}, { locale: lang })}
                   aria-label={m.ui_progress_met({}, { locale: lang })}
@@ -292,7 +290,7 @@ export function FlowchartNodeCard({
                 <span
                   className={cn(
                     'inline-flex shrink-0 items-center',
-                    isDarkSurface ? 'text-[#bfe4c6]' : 'text-[#3c7c4c]',
+                    isDarkSurface ? 'text-[#b7e8cb]' : 'text-[#2b7a52]',
                   )}
                   title={m.ui_visited({}, { locale: lang })}
                   aria-label={m.ui_visited({}, { locale: lang })}
@@ -355,8 +353,8 @@ export function FlowchartNodeCard({
                   className={cn(
                     'node-event inline-flex items-center gap-1 rounded-full border px-[7px] py-px text-[11px] font-medium leading-[1.35]',
                     isDarkSurface
-                      ? 'border-[#f0c979]/40 bg-[#f0c979]/18 text-[#fff6e0]'
-                      : 'border-[#dfd0a2] bg-[#fdf7e7] text-[#5c4516]',
+                      ? 'border-[#f2cc7b]/40 bg-[#f2cc7b]/18 text-[#fff6e0]'
+                      : 'border-[#e7d4a2] bg-[#fff9e8] text-[#634712]',
                   )}
                   title={label}
                 >
@@ -381,8 +379,8 @@ export function FlowchartNodeCard({
               className={cn(
                 'comment inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors',
                 isDarkSurface
-                  ? 'border-[#fff8e0]/32 bg-[#fffdf4]/14 text-[#fff9eb] hover:bg-[#fffdf4]/24'
-                  : 'border-[#bfd4e6] bg-[#e6f0f8] text-[#265886] hover:bg-[#d9e9f5]',
+                  ? 'border-[#fff8e0]/32 bg-white/15 text-[#fffaf0] hover:bg-white/25'
+                  : 'border-[#c2ddf4] bg-[#eaf4fc] text-[#1f5c96] hover:bg-[#dcecfb]',
               )}
               aria-label={m.ui_open_comment({}, { locale: lang }) + ' ' + commentNumber}
               onClick={onComment}
@@ -396,7 +394,7 @@ export function FlowchartNodeCard({
           {sourceLink && (
             <button
               type="button"
-              className="node-source inline-flex items-center gap-1 rounded-full border border-[#dfca97] bg-[#fdf4dd] px-2 py-0.5 text-[11px] font-medium leading-[1.35] text-[#7a5414] transition-colors hover:bg-[#f9e9c0]"
+              className="node-source inline-flex items-center gap-1 rounded-full border border-[#e5cd90] bg-[#fdf4db] px-2 py-0.5 text-[11px] font-medium leading-[1.35] text-[#7a5110] transition-colors hover:bg-[#f9e8bc]"
               aria-label={m.ui_jump_to_page({ target: sourceLink.label }, { locale: lang })}
               onClick={sourceLink.onJump}
             >
@@ -411,8 +409,8 @@ export function FlowchartNodeCard({
                 className={cn(
                   'node-jump inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors',
                   isDarkSurface
-                    ? 'border-[#fff0d6]/34 bg-[#fffaf0]/14 text-[#fff5e6] hover:bg-[#fffaf0]/24'
-                    : 'border-[#cbd5df] bg-[#edf2f7] text-[#3a4f66] hover:bg-[#e0e8f0]',
+                    ? 'border-[#fff0d6]/34 bg-white/15 text-[#fff6e8] hover:bg-white/25'
+                    : 'border-[#cfdce8] bg-[#eff4f9] text-[#354c64] hover:bg-[#e2ecf5]',
                 )}
                 key={jumpIndex}
                 aria-label={m.ui_jump_to_page({ target: jump.label }, { locale: lang })}
