@@ -50,7 +50,12 @@ async function assetResponse(request, finish = complete) {
     const saved = await packMatch(lang, request.url)
     if (saved) return saved
   }
-  const response = await fetch(request)
+  let response
+  try {
+    response = await fetch(request)
+  } catch {
+    return new Response(null, { status: 503 })
+  }
   if (cacheable(response, request.url) && !isHtml(response)) {
     await finish(store(staticCache, request.url, response.clone()))
   }

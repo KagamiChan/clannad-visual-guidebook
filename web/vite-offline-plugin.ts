@@ -23,9 +23,9 @@ function localeForModule(id: string) {
   )
 }
 
-function localeForFont(fileName: string) {
-  if (/\/IBMPlexSansSC-|\/plex-sc-/.test(fileName)) return 'zh'
-  if (/\/IBMPlexSansJP-|\/plex-jp-/.test(fileName)) return 'ja'
+function localeForFontStylesheet(fileName: string) {
+  if (fileName.startsWith('assets/plex-sc-')) return 'zh'
+  if (fileName.startsWith('assets/plex-jp-')) return 'ja'
 }
 
 export function guideOffline(): Plugin {
@@ -43,15 +43,18 @@ export function guideOffline(): Plugin {
         }).map(file => '/' + file)
         if (!entries.length) this.error('The guide offline build is missing the client entry')
 
-        const fileLocales = new Map(files.map(file => {
+        // CJK slices stay cacheable on demand. The download includes the
+        // font CSS so cached glyphs remain usable alongside system fallback.
+        const packFiles = files.filter(file => !/^assets\/IBMPlexSans(?:SC|JP)-.+\.woff2$/.test(file))
+        const fileLocales = new Map(packFiles.map(file => {
           const output = bundle[file]
           const lang = output.type === 'chunk'
             ? localeForModule(output.facadeModuleId ?? '')
-            : localeForFont(file)
+            : localeForFontStylesheet(file)
           return [file, lang]
         }))
         const guides = Object.fromEntries(keys.map(key => {
-          const assets = new Set(files.filter(file => !fileLocales.get(file) || fileLocales.get(file) === key))
+          const assets = new Set(packFiles.filter(file => !fileLocales.get(file) || fileLocales.get(file) === key))
           // Chunks may share code through static imports even when their entry
           // module belongs to a different locale. Include the static closure.
           for (const file of assets) {

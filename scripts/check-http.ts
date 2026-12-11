@@ -129,6 +129,13 @@ async function checkPwa() {
   const source = await worker.text()
   assert.match(source, /^const config = \{"version":"[a-f0-9]{20}"/)
   const config = JSON.parse(source.split('\n', 1)[0].slice('const config = '.length, -1))
+  const cjkSlice = /^\/assets\/IBMPlexSans(SC|JP)-.+\.woff2$/
+  for (const family of ['SC', 'JP']) {
+    assert.ok(config.immutable.some((asset: string) => asset.match(cjkSlice)?.[1] === family),
+      'IBM Plex ' + family + ' slices stay cacheable on demand')
+  }
+  const latin = config.immutable.filter((asset: string) => /^\/assets\/IBMPlexSans-.+\.woff2$/.test(asset))
+  assert.ok(latin.length > 0)
   for (const lang of prefixes) {
     const pack = config.guides[lang]
     assert.deepEqual(pack.pages, chapterIds.map(id => '/' + lang + '/guide/' + id))
@@ -137,6 +144,10 @@ async function checkPwa() {
       .map((asset: string) => asset.match(/guide-search-(\w+)-/)?.[1]), [lang])
     assert.equal(pack.assets.filter((asset: string) => /node-index-/.test(asset)).length, 1)
     assert.ok(pack.assets.some((asset: string) => /planner-panel-/.test(asset)))
+    assert.ok(pack.assets.some((asset: string) => /^\/assets\/plex-sans-/.test(asset)))
+    assert.deepEqual(pack.assets.filter((asset: string) => asset.endsWith('.woff2')), latin)
+    assert.deepEqual(pack.assets.filter((asset: string) => /^\/assets\/plex-(sc|jp)-/.test(asset))
+      .map((asset: string) => asset.split('-')[1]), lang === 'zh' ? ['sc'] : lang === 'ja' ? ['jp'] : [])
   }
 }
 

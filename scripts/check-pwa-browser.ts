@@ -90,6 +90,32 @@ async function inspectPack(page: Page, lang: string, ids: string[]) {
   return payload.names[0]
 }
 
+async function loadOptionalFont(page: Page, lang: string) {
+  const paths = await page.evaluate(async family => {
+    await document.fonts.ready
+    const stylesheet = document.querySelector<HTMLLinkElement>('link[href*="/assets/plex-' + family + '-"]')!
+    const css = await fetch(stylesheet.href).then(response => response.text())
+    const candidates = new Set([...css.matchAll(/url\(["']?([^"')]+\.woff2)/g)]
+      .map(match => new URL(match[1], stylesheet.href).href))
+    const unused = []
+    for (const path of candidates) {
+      if (!await caches.match(path)) unused.push(path)
+      if (unused.length === 2) break
+    }
+    return unused
+  }, lang === 'zh' ? 'sc' : 'jp')
+  assert.equal(paths.length, 2, lang + ' optional font slices were excluded from prefetch')
+  const [loaded] = paths
+  const fetched = await page.evaluate(async url => {
+    const response = await fetch(url)
+    return [response.status, (await response.arrayBuffer()).byteLength]
+  }, loaded)
+  assert.equal(fetched[0], 200)
+  assert.ok(fetched[1] > 0)
+  await waitForWorkerState(() => page.evaluate(async url => !!await caches.match(url), loaded), 'font slice was cached on demand')
+  return paths
+}
+
 async function checkOfflineLocale(browser: Browser, url: string, entry: {
   lang: string; documentLang: string; save: string; search: string; query: string; offline: string
 }) {
@@ -126,8 +152,13 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
       ).every(Boolean)), 'discovery documents were cached')
     }
 
-    // These document requests were never made by a browser page before the download.
+    const fonts = lang === 'en' ? [] : await loadOptionalFont(page, lang)
     await context.setOffline(true)
+    if (fonts.length) {
+      const statuses = await page.evaluate(urls => Promise.all(urls.map(async url => (await fetch(url)).status)), fonts)
+      assert.deepEqual(statuses, [200, 503], lang + ' cached font loads and the missing font returns a clean offline response')
+    }
+    // These document requests were never made by a browser page before the download.
     const first = await page.goto(url + path + 'public/apr-20')
     assert.equal(first?.status(), 200)
     assert.equal(first?.fromServiceWorker(), true)
@@ -286,5 +317,5 @@ export async function checkPwaBrowser(browser: Browser, url: string) {
     await checkOfflineLocale(browser, url, entry)
   }
   await checkUpgrade(browser, url)
-  console.log('PWA browser checks passed: installability, all 24 offline chapters per locale, search and card details, planner, locale isolation, refresh, clear, and a real worker upgrade.')
+  console.log('PWA browser checks passed: installability, all 24 offline chapters per locale, CJK font fallback, search and card details, planner, locale isolation, refresh, clear, and a real worker upgrade.')
 }
