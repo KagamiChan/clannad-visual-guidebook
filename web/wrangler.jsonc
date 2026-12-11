@@ -5,6 +5,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
   "previews": {},
+  "assets": {
+    "html_handling": "none"
+  },
   "observability": {
     "enabled": true
   }

@@ -41,6 +41,7 @@ import type { SteamMenus } from './data'
 import { loadSearch, resultLimit } from './search'
 import { manifest, sectionLink } from './manifest'
 import { ProgressPanel, type LoadedSaveReport } from './progress-panel'
+import { activeOfflineWorker } from './offline-client'
 import {
   applySaveImport,
   countOrbs,
@@ -107,6 +108,18 @@ export function Guide({
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
     [data.route]: true,
   }))
+  const sectionId = data.sectionId
+  useEffect(() => {
+    let current = true
+    const key = LANG_KEY[lang]
+    void activeOfflineWorker().then(worker => {
+      if (!current || !worker) return
+      // The first page may have loaded these files before the worker took control.
+      const resources = performance.getEntriesByType('resource').map(entry => entry.name)
+      worker.postMessage({ type: 'visit', lang: key, path: '/' + key + '/guide/' + sectionId, resources })
+    }).catch(() => {})
+    return () => { current = false }
+  }, [lang, sectionId])
   const activeRouteId = data.route
   useEffect(() => {
     setOpenGroups((prev) => (prev[activeRouteId] ? prev : { ...prev, [activeRouteId]: true }))

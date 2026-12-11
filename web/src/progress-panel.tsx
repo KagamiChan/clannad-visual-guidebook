@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { coreValue, m, type Lang } from './i18n'
 import { EventIcon } from './icons'
+import { OfflineGuide } from './offline-guide'
 import type { SaveFactKey, SaveReport } from './save'
 
 export type LoadedSaveReport = SaveReport & { fileName: string }
@@ -227,6 +228,8 @@ export function ProgressPanel({
           </div>
         )}
       </section>
+
+      <OfflineGuide key={lang} lang={lang} />
 
       <section className="mt-5 border-t border-[var(--border-soft)] pt-4">
         <div className="mb-2 flex items-center justify-between gap-2">

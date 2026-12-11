@@ -129,6 +129,16 @@
   "ui_original_contents": "原版目录",
   "ui_page_label": "P{page}",
   "ui_page_suffix": "页",
+  "ui_offline_title": "离线攻略",
+  "ui_offline_hint": "下载当前语言的全部 24 章攻略，并离线使用搜索和路线规划。",
+  "ui_offline_save": "保存当前语言的离线攻略",
+  "ui_offline_refresh": "刷新下载",
+  "ui_offline_clear": "清除离线缓存",
+  "ui_offline_working": "正在更新离线攻略…",
+  "ui_offline_progress": "正在保存资源：{completed} / {total}",
+  "ui_offline_saved": "当前语言的攻略已可离线使用。",
+  "ui_offline_error": "无法更新离线攻略。请重新联网后重试。",
+  "ui_offline_unavailable": "此浏览器无法下载离线攻略。",
   "ui_progress": "游玩记录",
   "ui_progress_count": [
     {

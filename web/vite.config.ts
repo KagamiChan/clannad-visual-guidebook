@@ -11,6 +11,7 @@ import { defineConfig } from 'vite'
 import { guidePlannerData } from './vite-planner-plugin.ts'
 import { guideSearchIndexes } from './vite-search-plugin.ts'
 import { ibmPlexFontDisplaySwap } from './vite-font-plugin.ts'
+import { guideOffline } from './vite-offline-plugin.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -24,6 +25,7 @@ export default defineConfig({
     ibmPlexFontDisplaySwap(),
     guideSearchIndexes(),
     guidePlannerData(),
+    guideOffline(),
     { ...mdx({ remarkPlugins: [remarkGfm] }), enforce: 'pre' },
     // UI chrome is compiled from web/messages/*.json into one catalog module
     // per locale. Route loaders import the catalog for the active URL prefix.
