@@ -799,6 +799,7 @@
     {
       "id": "apr23_0500",
       "kind": "condition",
+      "conditionBasis": "aggregate",
       "textId": "node.apr23_0500.text",
       "jumps": [],
       "clicks": {
@@ -1091,6 +1092,7 @@
     {
       "id": "apr23_0570",
       "kind": "condition",
+      "conditionBasis": "sourceGuard",
       "textId": "node.apr23_0570.text",
       "jumps": [],
       "clicks": {

@@ -124,7 +124,13 @@ private def chapterHistory (p : Program) (c : Catalog) (ch : Guide.Section) (cor
         rows := rows.push row
     else if n.includesSkipped == some true then
       rows := rows.push (finding "includesSkipped" n.id "ERROR" "no referenced choice" none)
-    if let some ref := n.conditionRef then
+    if n.conditionBasis.isSome && (n.kind != "condition" || n.conditionRef.isSome) then
+      rows := rows.push (finding "conditionRef" n.id "ERROR"
+        "conditionBasis is only allowed on a condition without conditionRef" none)
+    else if n.kind == "condition" && n.conditionRef.isNone && n.conditionBasis.isNone then
+      rows := rows.push (finding "conditionRef" n.id "ERROR"
+        "condition card is missing conditionRef or an explicit conditionBasis" none)
+    else if let some ref := n.conditionRef then
       let children := (ch.edges.filter (·.fromId == n.id)).filterMap fun e => c.nodes[e.to]?
       let invalid := children.findSome? fun child =>
         if child.choiceRef.isSome then siblingDeclarationError? p c ch child else none

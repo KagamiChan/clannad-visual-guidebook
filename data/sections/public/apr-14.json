@@ -89,6 +89,7 @@
     {
       "id": "apr14_0050",
       "kind": "condition",
+      "conditionBasis": "counter",
       "textId": "node.apr14_0050.text",
       "jumps": [],
       "clicks": {

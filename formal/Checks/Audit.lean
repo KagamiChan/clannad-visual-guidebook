@@ -624,6 +624,55 @@ private def addedClaimTest (sections : Array Guide.Section) (table : Guide.Menus
         row.status == "PASS" && row.steps.any (· > 0)) do
       throw (IO.userError s!"new edge reverse={reverse}: {row.status} {row.message}")
 
+/-- Removing a historical dependency may not erase the verifier's finding.
+Run the strict CLI path, including its failure decision and serialized report. -/
+private def conditionRefDeletionTest (sections : Array Guide.Section) (table : Guide.Menus) :
+    IO Unit := do
+  let sectionId := "public/apr-15"
+  let nodeId := "apr15_0230"
+  let some chapter := sections.find? (·.sectionId == sectionId)
+    | throw (IO.userError "missing April 15 condition deletion fixture")
+  let some original := chapter.nodes.find? (·.id == nodeId)
+    | throw (IO.userError "missing condition deletion fixture node")
+  unless original.conditionRef.isSome && original.conditionBasis.isNone do
+    throw (IO.userError "expected the April 15 condition to declare a historical dependency")
+  IO.FS.withTempDir fun dir => do
+    let file := dir / "short.json"
+    let report := dir / "history.json"
+    writeTapes #[{names := .steamDefault, moves := #[(.enter 0,1),(.advance,308),(.choose 0,1)]}] file
+    let opts : VerifyOptions := {
+      sectionId := some sectionId
+      only := some .history
+      strict := true
+      corpus := some file
+      output := some report.toString }
+    let run := fun (n : Guide.Node) => do
+      let book := sections.map fun ch =>
+        if ch.sectionId == sectionId then {ch with nodes := ch.nodes.map fun card =>
+          if card.id == nodeId then n else card} else ch
+      let rejected ← try
+        verifyAll opts book table
+        pure false
+      catch e =>
+        unless e.toString.endsWith "guide verification failed" do throw e
+        pure true
+      let json ← IO.ofExcept (Json.parse (← IO.FS.readFile report))
+      let rows ← IO.ofExcept (fromJson? (α := Report) json)
+      let target := rows.results.filter (fun r => r.kind == "conditionRef" && r.id == nodeId)
+      return (rejected, target.map (·.status))
+    let baseline ← run original
+    unless baseline == (true, #["EVIDENCE_GAP"]) do
+      throw (IO.userError "short corpus unexpectedly proved the original condition")
+    let removed := {original with conditionRef := none}
+    unless (← run removed) == (true, #["ERROR"]) do
+      throw (IO.userError "deleting the historical binding hid an obligation")
+    unless (← run original) == baseline do
+      throw (IO.userError "restoring the historical binding did not restore the original report")
+    unless (← run {removed with conditionBasis := some .retired}) == (false, #[]) do
+      throw (IO.userError "an explicit retirement did not remove the historical obligation")
+    unless (← run {original with conditionBasis := some .retired}) == (true, #["ERROR"]) do
+      throw (IO.userError "condition basis masked an existing historical obligation")
+
 def auditTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit := do
   localAgreementTest
   hiddenArmsTest
@@ -639,6 +688,7 @@ def auditTests (sections : Array Guide.Section) (table : Guide.Menus) : IO Unit 
   savedExclusionTest
   completedAwardTest
   scopedHistoryTest sections table
+  conditionRefDeletionTest sections table
   addedClaimTest sections table
   reportRoundTripTest sections table
   IO.println "Checked the audit negatives for local agreement, hidden arms, menu evidence, menu outcomes, report replay and explicit corpus scope."

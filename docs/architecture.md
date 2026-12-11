@@ -20,6 +20,7 @@ Overview of the active components in `clannad-visual-guidebook`. For coding conv
 - `web/` includes an in-browser Siglus `.sav` parser (`docs/save-reading.md`) that updates verified orb counts and event marks locally without uploading files.
 - The common route has 13 daily sections under `public/apr-14` through `public/apr-26`. Each of the 11 personal routes occupies one section named for the route. The section ID determines the JSON path, locale path, and guide URL.
 - Node IDs use a section prefix and a four-digit number in increments of ten. Each edge ID joins its source and target IDs with `--`. A hidden node remains part of the verified graph. The chart connects its visible predecessors to its visible successors.
+- A condition card declares either a historical dependency with `conditionRef` or an explicit `conditionBasis` when there is no separate historical proof. The basis describes the current scope: `counter`, `aggregate`, `routeState`, or `sourceGuard` (only the current guard is checked). Use `retired` for an intentional removal of a previously declared dependency. A basis does not add evidence or waive the graph checks for the card's branches.
 - Legacy 2008 page numbers are retained only as historical display/provenance metadata—not as a design constraint to extend.
 
 ## Formal Verification Layers (`formal/`)

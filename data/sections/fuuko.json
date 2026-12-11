@@ -1728,6 +1728,7 @@
     {
       "id": "fuuko_0820",
       "kind": "condition",
+      "conditionBasis": "aggregate",
       "textId": "node.fuuko_0820.text",
       "jumps": [],
       "clicks": {

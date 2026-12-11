@@ -366,6 +366,7 @@
     {
       "id": "apr24_0160",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr24_0160.text",
       "jumps": [
         {
@@ -469,6 +470,7 @@
     {
       "id": "apr24_0850",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr24_0850.text",
       "jumps": [],
       "clicks": {
@@ -537,6 +539,7 @@
     {
       "id": "apr24_0860",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr24_0860.text",
       "jumps": [
         {
@@ -626,6 +629,7 @@
     {
       "id": "apr24_0890",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr24_0890.text",
       "jumps": [
         {
@@ -1181,6 +1185,7 @@
     {
       "id": "apr24_0410",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr24_0410.text",
       "boardId": "group_apr24_0350",
       "jumps": [
@@ -1386,6 +1391,7 @@
     {
       "id": "apr24_0480",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr24_0480.text",
       "boardId": "group_apr24_0350",
       "jumps": [
@@ -1416,6 +1422,7 @@
     {
       "id": "apr24_0490",
       "kind": "condition",
+      "conditionBasis": "sourceGuard",
       "textId": "node.apr24_0490.text",
       "boardId": "group_apr24_0350",
       "jumps": [],
@@ -1639,6 +1646,7 @@
     {
       "id": "apr24_0550",
       "kind": "condition",
+      "conditionBasis": "routeState",
       "textId": "node.apr24_0550.text",
       "boardId": "group_apr24_0350",
       "jumps": [
