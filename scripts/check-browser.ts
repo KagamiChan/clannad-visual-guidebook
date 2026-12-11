@@ -513,6 +513,7 @@ try {
     await token.waitFor()
     assert.equal(new URL(await token.getAttribute('href') ?? '', url).searchParams.get('node'), 'apr20_0810')
     assert.ok((await page.locator('.drawer').innerText()).includes(yoshino), lang + ' detour advice')
+    await page.locator('.drawer .close').click()
   }
   await setLang('zh-CN')
 
