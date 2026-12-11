@@ -169,6 +169,13 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
       await page.getByRole('option', { name: /Massage her nose.*Fuko Ibuki.*April 30/ }).click()
       await page.waitForURL('**/en/guide/fuuko?node=fuuko_0800')
       await page.locator('.drawer').getByText('Massage her nose', { exact: true }).first().waitFor()
+      const bookmark = page.url()
+      const reload = await page.reload()
+      assert.equal(reload?.status(), 200, 'a bookmark reload serves the saved chapter')
+      assert.equal(reload?.fromServiceWorker(), true)
+      assert.equal(page.url(), bookmark)
+      await page.locator('.node.focused[data-node=fuuko_0800]').waitFor()
+      await page.locator('.drawer').getByText('Massage her nose', { exact: true }).first().waitFor()
       await page.locator('.drawer .close').click()
       await page.locator('[data-node=fuuko_0090] .node-main').click()
       await page.locator('.script-note').waitFor()
@@ -235,8 +242,17 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
 
 async function checkUpgrade(browser: Browser, url: string) {
   const source = await fetch(url + '/sw.js').then(response => response.text())
-  const oldVersion = source.match(/"version":"([a-f0-9]{20})"/)?.[1]
-  assert.ok(oldVersion)
+  const firstLine = source.indexOf('\n')
+  const previous = JSON.parse(source.slice('const config = '.length, firstLine - 1)) as {
+    version: string; entries: string[]; immutable: string[]; guides: Record<string, { assets: string[] }>
+  }
+  const oldVersion = previous.version
+  const entryAsset = previous.entries[0]
+  assert.ok(entryAsset)
+  const retiredAsset = entryAsset.replace(/\.js$/, '-previous.js')
+  previous.immutable.push(retiredAsset)
+  previous.guides.en.assets.push(retiredAsset)
+  const previousWorker = 'const config = ' + JSON.stringify(previous) + ';' + source.slice(firstLine)
   const newVersion = (oldVersion[0] === '0' ? '1' : '0') + oldVersion.slice(1)
   let upgrading = false
   // A serving endpoint is required because Chromium fetches updates outside
@@ -245,12 +261,17 @@ async function checkUpgrade(browser: Browser, url: string) {
     try {
       if (request.url === '/sw.js') {
         response.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache' })
-        response.end(upgrading ? source.replace(oldVersion, newVersion) : source)
+        response.end(upgrading ? source.replace(oldVersion, newVersion) : previousWorker)
       } else {
-        const upstream = await fetch(url + request.url, { redirect: 'manual' })
+        if (request.url === retiredAsset && upgrading) {
+          response.writeHead(404).end()
+          return
+        }
+        const upstream = await fetch(url + (request.url === retiredAsset ? entryAsset : request.url), { redirect: 'manual' })
         const headers = new Headers(upstream.headers)
         headers.delete('content-encoding')
         headers.delete('content-length')
+        headers.set('X-Test-Build', upgrading ? 'current' : 'previous')
         response.writeHead(upstream.status, Object.fromEntries(headers))
         response.end(Buffer.from(await upstream.arrayBuffer()))
       }
@@ -278,11 +299,17 @@ async function checkUpgrade(browser: Browser, url: string) {
     await old.locator('.progress-btn').click()
     await old.locator('.offline-guide[data-offline-state=available][data-saved=false]').waitFor()
     await context.setOffline(false)
-    const cachedBeforeUpgrade = origin + '/en/guide/fuuko'
+    await old.locator('.drawer .close').click()
+    await saveOfflineGuide(old, 'Save current language guide offline')
+    const cachedBeforeUpgrade = origin + '/en/about'
     await old.goto(cachedBeforeUpgrade)
     await waitForWorkerState(() => old.evaluate(async ({ cachedBeforeUpgrade, oldCache }) =>
       !!await caches.match(cachedBeforeUpgrade, { cacheName: oldCache }), { cachedBeforeUpgrade, oldCache }),
-    'the pre-upgrade chapter was cached')
+    'the pre-upgrade editorial visit was cached')
+    await old.goto(origin + '/ja/guide/' + start)
+    await saveOfflineGuide(old, 'この言語の攻略をオフライン用に保存')
+    const english = packagePrefix + oldVersion + ':guide:en:0'
+    const japanese = packagePrefix + oldVersion + ':guide:ja:0'
     await old.evaluate(() => caches.open('unrelated-app-cache'))
     upgrading = true
     await old.evaluate(async () => (await navigator.serviceWorker.ready).update())
@@ -292,16 +319,65 @@ async function checkUpgrade(browser: Browser, url: string) {
 
     await old.close()
     const fresh = await context.newPage()
-    await fresh.goto(origin + '/en/guide/' + start)
-    await waitForWorkerState(() => fresh.evaluate(async ({ oldVersion, newCache }) => !!navigator.serviceWorker.controller &&
-      (await caches.has(newCache)) && !(await caches.keys()).some(name => name.startsWith('clannad-offline:' + oldVersion + ':')),
-    { oldVersion, newCache }), 'the active upgrade purged old version caches')
+    const errors: string[] = []
+    fresh.on('pageerror', error => errors.push(error.message))
+    await fresh.goto(origin + '/offline.html')
+    await waitForWorkerState(() => fresh.evaluate(async ({ oldCache, newCache }) => !!navigator.serviceWorker.controller &&
+      (await caches.has(newCache)) && !(await caches.has(oldCache)),
+    { oldCache, newCache }), 'the active upgrade purged previous visit history')
     const names = await fresh.evaluate(() => caches.keys())
     assert.ok(names.includes('unrelated-app-cache'))
+    assert.ok(names.includes(english) && names.includes(japanese), 'both completed packs survived activation')
+    assert.equal((await fetch(origin + retiredAsset)).status, 404, 'the old asset has disappeared from the server')
+    const chapterUrl = origin + '/en/guide/fuuko'
+    await fresh.goto(chapterUrl)
+    const currentVisits = packagePrefix + newVersion + ':visited:en'
+    await waitForWorkerState(() => fresh.evaluate(async ({ chapterUrl, currentVisits }) =>
+      !!await caches.match(chapterUrl, { cacheName: currentVisits }), { chapterUrl, currentVisits }),
+    'the newly visited chapter was cached by the new worker')
     await context.setOffline(true)
-    const fallback = await fresh.goto(origin + '/en/guide/fuuko')
-    assert.equal(fallback?.status(), 503, 'the new worker cannot serve previous-version HTML')
+    const fallback = await fresh.goto(cachedBeforeUpgrade)
+    assert.equal(fallback?.status(), 503, 'the new worker no longer serves incidental old HTML')
     await fresh.getByRole('heading', { name: 'You’re offline' }).waitFor()
+
+    const archived = await fresh.goto(chapterUrl)
+    assert.equal(archived?.headers()['x-test-build'], 'previous', 'offline navigation prefers the complete pack')
+    const bookmark = chapterUrl + '?node=fuuko_0090'
+    const saved = await fresh.goto(bookmark)
+    assert.equal(saved?.status(), 200)
+    assert.equal(saved?.fromServiceWorker(), true)
+    assert.equal(fresh.url(), bookmark)
+    await fresh.locator('.node.focused[data-node=fuuko_0090]').waitFor()
+    await fresh.locator('.game-menu.referenced').waitFor()
+    assert.equal(await fresh.evaluate(async path => (await fetch(path)).status, retiredAsset), 200,
+      'the retired asset loads from the preserved pack')
+
+    await fresh.locator('.progress-btn').click()
+    await fresh.getByRole('button', { name: 'Refresh download' }).click()
+    await fresh.locator('.offline-guide[data-saved=true][data-offline-state=error]').waitFor()
+    assert.ok(await fresh.evaluate(name => caches.has(name), english), 'failed refresh keeps the inherited download')
+    await context.setOffline(false)
+    await fresh.getByRole('button', { name: 'Refresh download' }).click()
+    await fresh.locator('.offline-guide[data-saved=true][data-offline-state=available]').waitFor()
+    const refreshed = packagePrefix + newVersion + ':guide:en:0'
+    const afterRefresh = await fresh.evaluate(() => caches.keys())
+    assert.ok(afterRefresh.includes(refreshed))
+    assert.ok(!afterRefresh.includes(english))
+    assert.ok(afterRefresh.includes(japanese))
+
+    await context.setOffline(true)
+    const japaneseChapter = origin + '/ja/guide/fuuko'
+    assert.equal((await fresh.goto(japaneseChapter))?.status(), 200)
+    await fresh.locator('.progress-btn').click()
+    await fresh.getByRole('button', { name: 'オフラインキャッシュを削除' }).click()
+    await fresh.locator('.offline-guide[data-saved=false][data-offline-state=available]').waitFor()
+    const afterClear = await fresh.evaluate(() => caches.keys())
+    assert.ok(afterClear.includes(refreshed))
+    assert.ok(!afterClear.includes(japanese))
+    assert.equal((await fresh.reload())?.status(), 503, 'clearing an inherited pack removes its offline chapter')
+    assert.equal((await fresh.goto(bookmark))?.status(), 200)
+    await fresh.locator('.node.focused[data-node=fuuko_0090]').waitFor()
+    assert.deepEqual(errors, [])
   } finally {
     await context.close()
     server.close()
@@ -317,5 +393,5 @@ export async function checkPwaBrowser(browser: Browser, url: string) {
     await checkOfflineLocale(browser, url, entry)
   }
   await checkUpgrade(browser, url)
-  console.log('PWA browser checks passed: installability, all 24 offline chapters per locale, CJK font fallback, search and card details, planner, locale isolation, refresh, clear, and a real worker upgrade.')
+  console.log('PWA browser checks passed: installability, all 24 offline chapters per locale, bookmark reloads, CJK font fallback, search, planner, and saved packs across upgrade, refresh, and clear.')
 }

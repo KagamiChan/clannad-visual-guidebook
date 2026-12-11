@@ -1,7 +1,7 @@
 /* global config */
 const prefix = 'clannad-offline:'
 const current = prefix + config.version + ':'
-const metadata = current + 'metadata'
+const metadata = prefix + 'metadata'
 const staticCache = current + 'assets'
 const discovery = new Set(['/sitemap.xml', '/llms.txt', '/robots.txt'])
 const immutable = new Set(config.immutable)
@@ -11,12 +11,41 @@ const operations = new Map()
 const absolute = path => new URL(path, self.location.origin).href
 const settingsKey = lang => absolute('/_offline/' + lang)
 const visitCache = lang => current + 'visited:' + lang
-const packName = (lang, slot) => current + 'guide:' + lang + ':' + slot
+const packName = (lang, pack) => prefix + pack.version + ':guide:' + lang + ':' + pack.slot
 const match = (name, url) => caches.match(url, { cacheName: name, ignoreVary: true })
 
-async function readPack(lang) {
-  const response = await match(metadata, settingsKey(lang))
+async function readPack(lang, name = metadata) {
+  const response = await match(name, settingsKey(lang))
   return response ? response.json() : null
+}
+
+async function cleanUpVersion() {
+  const names = new Set(await caches.keys())
+  const legacy = [...names].filter(name => name !== metadata && name.startsWith(prefix) && name.endsWith(':metadata'))
+  const index = await caches.open(metadata)
+  const retain = new Set([metadata, staticCache, current + 'discovery'])
+
+  for (const lang of languages) {
+    retain.add(visitCache(lang))
+    let pack = await readPack(lang)
+    if (!pack || !names.has(packName(lang, pack))) {
+      // Older workers published the completion record inside their build cache.
+      pack = null
+      for (const name of legacy) {
+        const record = await readPack(lang, name)
+        if (!record) continue
+        const candidate = { ...record, version: name.slice(prefix.length, -':metadata'.length) }
+        if (names.has(packName(lang, candidate)) && (!pack || candidate.savedAt > pack.savedAt)) pack = candidate
+      }
+      if (pack) await index.put(settingsKey(lang), Response.json(pack))
+      else await index.delete(settingsKey(lang))
+    }
+    if (pack) retain.add(packName(lang, pack))
+  }
+
+  for (const name of names) {
+    if (name.startsWith(prefix) && !retain.has(name)) await caches.delete(name)
+  }
 }
 
 self.addEventListener('install', event => {
@@ -29,16 +58,14 @@ self.addEventListener('activate', event => {
   // Keep the browser's default waiting phase. Existing tabs may still need
   // their previous build's lazy chunks until the last controlled tab closes.
   event.waitUntil((async () => {
-    for (const name of await caches.keys()) {
-      if (name.startsWith(prefix) && !name.startsWith(current)) await caches.delete(name)
-    }
+    await cleanUpVersion()
     await self.clients.claim()
   })())
 })
 
 async function packMatch(lang, url) {
   const pack = await readPack(lang)
-  return pack ? match(packName(lang, pack.slot), url) : undefined
+  return pack ? match(packName(lang, pack), url) : undefined
 }
 
 const complete = task => task
@@ -56,7 +83,7 @@ async function assetResponse(request, finish = complete) {
   } catch {
     return new Response(null, { status: 503 })
   }
-  if (cacheable(response, request.url) && !isHtml(response)) {
+  if (immutable.has(new URL(request.url).pathname) && cacheable(response, request.url) && !isHtml(response)) {
     await finish(store(staticCache, request.url, response.clone()))
   }
   return response
@@ -96,6 +123,19 @@ async function startOffline() {
   return latest ? Response.redirect(absolute(config.guides[latest.lang].pages[0])) : fallback()
 }
 
+async function savedResponse(name, url, chapter) {
+  const exact = await match(name, url)
+  if (exact || !chapter) return exact
+  const base = await match(name, chapter)
+  if (!base) return
+  // Tell the client this HTML is the queryless snapshot of the chapter.
+  const html = (await base.text()).replace('</head>',
+    '<script>window.clannadCachedChapter = true; document.currentScript.remove()</script></head>')
+  return new Response(html, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+  })
+}
+
 async function networkFirst(request, lang, kind, finish = complete) {
   const name = lang ? visitCache(lang) : current + 'discovery'
   let response
@@ -115,11 +155,21 @@ async function networkFirst(request, lang, kind, finish = complete) {
     }
     return response
   }
-  const cached = await match(name, request.url) ?? (lang && await packMatch(lang, request.url))
+  const url = new URL(request.url)
+  let chapter
+  if (lang && kind === 'document' && request.mode === 'navigate') {
+    if (url.searchParams.has('node') && url.pathname.startsWith('/' + lang + '/guide/')) {
+      chapter = absolute(url.pathname)
+    }
+  }
+  // The complete download has all the chunks needed for its documents.
+  const pack = lang && await readPack(lang)
+  const cached = (pack && await savedResponse(packName(lang, pack), request.url, chapter)) ??
+    await savedResponse(name, request.url, chapter)
   if (cached) return cached
   if (response) return response
   if (kind === 'document' && request.mode === 'navigate') {
-    return new URL(request.url).pathname === '/' ? startOffline() : fallback()
+    return url.pathname === '/' ? startOffline() : fallback()
   }
   return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
 }
@@ -129,7 +179,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('range')) return
   const background = task => event.waitUntil(task)
-  if (immutable.has(url.pathname) && !url.search) {
+  // An explicitly saved pack can refer to assets from an earlier build.
+  if (url.pathname.startsWith('/assets/') && !url.search) {
     event.respondWith(assetResponse(request, background))
     return
   }
@@ -157,9 +208,9 @@ self.addEventListener('fetch', event => {
 async function saveGuide(lang, progress) {
   const guide = config.guides[lang]
   const previous = await readPack(lang)
-  const slot = previous?.slot === 0 ? 1 : 0
-  const name = packName(lang, slot)
-  const previousName = previous && packName(lang, previous.slot)
+  const slot = previous?.version === config.version && previous.slot === 0 ? 1 : 0
+  const name = packName(lang, { version: config.version, slot })
+  const previousName = previous && packName(lang, previous)
   const tasks = [
     ...guide.pages.map(path => ({ path, kind: 'document' })),
     ...guide.markdown.map(path => ({ path, kind: 'markdown' })),
@@ -189,7 +240,7 @@ async function saveGuide(lang, progress) {
       progress(completed, tasks.length)
       if (batch.some(result => result.status === 'rejected')) throw new Error('Offline download incomplete')
     }
-    saved = { slot, savedAt: Date.now() }
+    saved = { version: config.version, slot, savedAt: Date.now() }
     await (await caches.open(metadata)).put(settingsKey(lang), Response.json(saved))
   } catch (error) {
     await caches.delete(name)
@@ -200,12 +251,12 @@ async function saveGuide(lang, progress) {
 }
 
 async function clearGuide(lang) {
-  await (await caches.open(metadata)).delete(settingsKey(lang))
-  await Promise.all([
-    caches.delete(packName(lang, 0)),
-    caches.delete(packName(lang, 1)),
-    caches.delete(visitCache(lang)),
-  ])
+  const index = await caches.open(metadata)
+  await index.delete(settingsKey(lang))
+  const names = await caches.keys()
+  const guideCaches = names.filter(name => name.startsWith(prefix) &&
+    (name.endsWith(':guide:' + lang + ':0') || name.endsWith(':guide:' + lang + ':1')))
+  await Promise.all([...guideCaches, visitCache(lang)].map(name => caches.delete(name)))
   return null
 }
 

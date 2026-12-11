@@ -13,33 +13,78 @@ const config = {
   guides: {},
 }
 
-test('activation purges obsolete guide caches before taking control', async () => {
-  const names = new Set([
-    'clannad-offline:old:assets',
-    'clannad-offline:old:visited:en',
-    'clannad-offline:old:guide:zh:0',
-    'clannad-offline:new:assets',
-    'another-app',
+test('complete packs survive activation until a refresh or clear replaces their records', async () => {
+  const en = 'https://guide.test/_offline/en'
+  const ja = 'https://guide.test/_offline/ja'
+  const metadata = 'clannad-offline:metadata'
+  const oldEnglish = 'clannad-offline:old:guide:en:1'
+  const oldJapanese = 'clannad-offline:older:guide:ja:0'
+  const english = { version: 'old', slot: 1, savedAt: 20 }
+  const japanese = { version: 'older', slot: 0, savedAt: 10 }
+  const storage = new Map<string, Map<string, unknown>>([
+    [metadata, new Map([[ja, japanese]])],
+    ['clannad-offline:old:metadata', new Map([[en, { slot: english.slot, savedAt: english.savedAt }]])],
+    ['clannad-offline:older:metadata', new Map([[en, { slot: 0, savedAt: 9 }]])],
+    ['clannad-offline:interrupted:metadata', new Map([[en, { slot: 1, savedAt: 30 }]])],
+    [oldEnglish, new Map()],
+    [oldJapanese, new Map()],
+    ['clannad-offline:older:guide:en:0', new Map()],
+    ['clannad-offline:old:assets', new Map()],
+    ['clannad-offline:old:visited:en', new Map()],
+    ['clannad-offline:new:guide:en:0', new Map()],
+    ['clannad-offline:new:assets', new Map()],
+    ['another-app', new Map()],
   ])
-  const retained = ['clannad-offline:new:assets', 'another-app']
+  const retained = [metadata, oldEnglish, oldJapanese, 'clannad-offline:new:assets', 'another-app']
   let claimCalled = false
   let activation: Promise<void> | undefined
-  vm.runInNewContext(source, {
-    config,
+  const guide = { pages: [], markdown: [], assets: [] }
+  const context = vm.createContext({
+    config: { ...config, guides: { en: guide, ja: guide } },
+    URL,
+    Response,
     self: {
+      location: { origin: 'https://guide.test' },
       clients: { claim: () => {
         claimCalled = true
-        assert.deepEqual([...names], retained)
+        assert.deepEqual([...storage.keys()], retained)
       } },
       addEventListener(type: string, callback: (event: { waitUntil: (task: Promise<void>) => void }) => void) {
         if (type === 'activate') callback({ waitUntil: task => { activation = task } })
       },
     },
-    caches: { keys: () => [...names], delete: (name: string) => names.delete(name) },
+    caches: {
+      keys: () => [...storage.keys()],
+      delete: async (name: string) => storage.delete(name),
+      match: (url: string, { cacheName }: { cacheName: string }) => {
+        const value = storage.get(cacheName)?.get(url)
+        return value ? Response.json(value) : undefined
+      },
+      open: (name: string) => {
+        const entries = storage.get(name) ?? new Map<string, unknown>()
+        storage.set(name, entries)
+        return {
+          put: async (url: string, response: Response) => entries.set(url, await response.json()),
+          delete: (url: string) => entries.delete(url),
+        }
+      },
+    },
   })
+  vm.runInContext(source, context)
   await activation
   assert.equal(claimCalled, true)
-  assert.deepEqual([...names], retained)
+  assert.deepEqual(storage.get(metadata)?.get(en), english)
+  assert.deepEqual(storage.get(metadata)?.get(ja), japanese)
+  const replacement = await vm.runInContext("saveGuide('en', () => {})", context)
+  const refreshed = 'clannad-offline:new:guide:en:0'
+  assert.equal(storage.has(oldEnglish), false)
+  assert.ok(storage.has(refreshed))
+  assert.deepEqual(storage.get(metadata)?.get(en), { version: 'new', slot: 0, savedAt: replacement.savedAt })
+  assert.ok(storage.has(oldJapanese))
+  await vm.runInContext("clearGuide('ja')", context)
+  assert.equal(storage.has(oldJapanese), false)
+  assert.equal(storage.get(metadata)?.has(ja), false)
+  assert.ok(storage.has(refreshed))
 })
 
 test('only HTML with the current client entry and known assets can be cached', async () => {
