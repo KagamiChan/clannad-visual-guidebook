@@ -431,19 +431,21 @@ try {
   await page.locator('.drawer .retry-parent').click()
   await page.waitForFunction(() => new URL(location.href).searchParams.get('node') === 'fuuko_0190')
 
-  // Repeated appearances of one physical menu keep their own choice links.
-  for (const [parent, choice] of [
+  // A repeated physical menu with no extra script notes uses the normal chart.
+  await page.goto(url + '/guide/fuuko')
+  const occurrences = [
     ['fuuko_1030', 'fuuko_1040'],
     ['fuuko_1070', 'fuuko_1080'],
     ['fuuko_1110', 'fuuko_1120'],
-  ]) {
-    await page.goto(url + '/guide/fuuko?node=' + parent)
-    const menu = page.locator('.drawer .game-menu.current')
-    await menu.locator('.menu-choice').first().waitFor()
-    assert.equal(await menu.count(), 1, parent + ' must show only its own live menu')
-    assert.equal(await menu.locator('.menu-choice').count(), 3)
-    await menu.locator('.menu-choice').first().getByRole('button', { name: '前往该选项节点' }).click()
-    await page.waitForFunction((id) => new URL(location.href).searchParams.get('node') === id, choice)
+  ]
+  for (const [parent, choice] of occurrences) {
+    await page.locator(`[data-edge][data-from="${parent}"][data-to="${choice}"]`)
+      .waitFor({ state: 'attached' })
+    for (const [, other] of occurrences) {
+      if (other !== choice) {
+        assert.equal(await page.locator(`[data-edge][data-from="${parent}"][data-to="${other}"]`).count(), 0)
+      }
+    }
   }
 
   // P50 titles, prerequisites and referenced conditional menus.
