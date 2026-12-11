@@ -1,31 +1,26 @@
 # Where to buy CLANNAD
 
-*CLANNAD* is available legally on modern PC and console platforms, and every current release includes full Japanese voice acting (excluding the protagonist). Before picking a platform, check the **supported text languages** and **save-reader compatibility** below—each version has a distinct mix.
+<div className="border-y border-[var(--border-soft)] py-3 text-sm leading-relaxed">All three editions include full Japanese voice acting except for the protagonist, HD visuals, official English text, and the Dangopedia glossary.</div>
 
-<EditionCard id="steam" lang={props.lang} storeLabel="View on Steam">
-  Digital PC edition (also playable on Steam Deck) with English and Simplified Chinese text—switchable via Steam game Properties → Languages—and the Dangopedia glossary. Official Japanese text is not included. This is the only edition compatible with this site's local `.sav` reader.
+<EditionCard id="steam" lang={props.lang}>
+  Play on PC or Steam Deck. Switch between Simplified Chinese and English in Steam’s language settings. Japanese text is unavailable.
 </EditionCard>
 
-<EditionCard
-  id="switch"
-  lang={props.lang}
-  storeLabel="Nintendo eShop (US)"
-  officialLabel="PROTOTYPE official page"
->
-  Runs at up to 1080p when docked and 720p in handheld mode, with touchscreen support, single-Joy-Con one-handed play, 5.1ch surround audio, and instant in-game switching between Japanese and English text (no Chinese text).
+<EditionCard id="switch" lang={props.lang}>
+  Play at up to 1080p when docked and 720p in handheld mode, with touch or single Joy-Con controls. The Nintendo eShop edition lets you switch between Japanese and English text, with no Chinese option.
 </EditionCard>
 
-<EditionCard id="ps4" lang={props.lang} storeLabel="PROTOTYPE official page">
-  Full HD (1080p) living-room edition with 5.1ch surround sound and instant Japanese/English text switching (no Chinese text). Playable on PlayStation 5 via backwards compatibility; available digitally on regional PlayStation Stores and as a Japanese physical disc.
+<EditionCard id="ps4" lang={props.lang}>
+  Enjoy 1080p visuals and 5.1 surround sound. Both the PlayStation Store download and the Japanese disc let you switch between Japanese and English text. Neither includes Chinese.
 </EditionCard>
 
 ## At-a-glance comparison
 
-| Platform | Official text languages | Voice acting | Browser `.sav` reader | Highlights |
-| --- | --- | --- | --- | --- |
-| Steam (PC) | English, Simplified Chinese | Japanese full voice (excl. protagonist) | Supported (current Chinese Steam build) | Only modern release with Chinese text; PC & Steam Deck |
-| Nintendo Switch | Japanese, English | Japanese full voice (excl. protagonist) | Not supported | Up to 1080p docked / 720p handheld, touch & one-handed play, instant JP/EN toggle |
-| PlayStation 4 (PS5 compatible) | Japanese, English | Japanese full voice (excl. protagonist) | Not supported | 1080p + 5.1ch surround, instant JP/EN toggle |
+| Platform | Text | .sav reader | Best for |
+| --- | --- | --- | --- |
+| Steam | Simplified Chinese, English | Current Chinese build | Reading in Chinese or importing progress |
+| Nintendo Switch | Japanese, English | No | Handheld and one-handed play |
+| PlayStation 4 | Japanese, English | No | TV and surround sound |
 
 ## Practical questions for new players
 
@@ -43,12 +38,10 @@ Pick **Nintendo Switch** if you want to settle in with a long visual novel in ha
 
 ### 3. How does this site's browser `.sav` save reader work?
 
-<Callout title="Local-only parsing—nothing is uploaded">
-  Save files are read entirely inside your browser. No file is ever uploaded to a server, and your original `.sav` file is never modified.
-</Callout>
+**Your browser reads saves locally without uploading or changing the original files.**
 
 - **Supported build**: Only `.sav` files from the **current Chinese Steam build** (SiglusEngine save version 2.0) are supported. Console saves use different formats and cannot be imported.
-- **`global.sav`**: Reads three verified persistent fields—current Orbs of Light (`G[0]`), Fuko Master, and Tomoyo's 64-hit combo—updating your current orb counter and adding verified event checks while keeping every node and event you marked manually.
+- **`global.sav`** imports the current Light Orb count (`G[0]`), Fuko Master, Tomoyo’s 64-hit combo, and all 20 verified route clear and first-award flags for the Path Planner. Your manual node and event marks are preserved.
 - **Slot saves (such as `0000.sav`)**: Displays the save timestamp, title, and scene name for reference only without changing your guide progress. `read.sav` tracks seen text rather than route state and is not imported.
 - **Works fully without save import**: Regardless of platform or language, the interactive flowcharts, route highlighting, search, and manual node/orb tracking all work identically without importing a save.
 

@@ -1,12 +1,16 @@
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 import { Provider } from 'jotai'
 import { useEffect, type ReactNode } from 'react'
+import { LANG_KEY, loadUi, m } from '../i18n'
 import { DEFAULT_LANG, languageFromPath } from '../language'
 import { plexSansUrl } from '../fonts'
 import { activeOfflineWorker } from '../offline-client'
 import '../style.css'
 
 export const Route = createRootRoute({
+  beforeLoad: async ({ location }) => {
+    await loadUi(languageFromPath(location.pathname) ?? DEFAULT_LANG)
+  },
   component: RootComponent,
   head: () => ({
     meta: [
@@ -23,22 +27,21 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
-  notFoundComponent: () => (
-    <main className="book">
-      <p role="alert">
-        Page not found. <a href="/">CLANNAD</a>.
-      </p>
-    </main>
-  ),
-  errorComponent: ({ error }) => (
+  notFoundComponent: () => <RootMessage missing />,
+  errorComponent: () => <RootMessage />,
+})
+
+function RootMessage({ missing = false }: { missing?: boolean }) {
+  const locale = useLocation({ select: ({ pathname }) => languageFromPath(pathname) ?? DEFAULT_LANG })
+  return (
     <main className="book">
       <div className="load-error" role="alert">
-        <span>{error instanceof Error ? error.message : 'The guide could not be loaded.'}</span>{' '}
-        <a href="/">CLANNAD</a>
+        {missing ? m.ui_not_found({}, { locale }) : m.ui_load_failed({}, { locale })}{' '}
+        <a href={`/${LANG_KEY[locale]}/`}>CLANNAD</a>
       </div>
     </main>
-  ),
-})
+  )
+}
 
 function RootComponent() {
   useEffect(() => {

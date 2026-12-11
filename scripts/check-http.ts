@@ -47,6 +47,9 @@ function checkHead(html: string, prefix: string, path: string) {
   assert.deepEqual([...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(match => match[1]), [url])
   const titles = [...head.matchAll(/<title>([^<]+)<\/title>/g)]
   assert.equal(titles.length, 1, url + ' title')
+  if (!path.startsWith('/guide/')) {
+    assert.equal(titles[0][1].match(/CLANNAD/g)?.length, 1, url + ' single brand in title')
+  }
   const descriptions = [...head.matchAll(/<meta name="description" content="([^"]+)"/g)]
   assert.equal(descriptions.length, 1, url + ' description')
   const og = Object.fromEntries([...head.matchAll(/<meta property="og:([^"]+)" content="([^"]+)"/g)]
@@ -244,6 +247,15 @@ try {
   }
   console.log('Raw HTTP checks against ' + baseUrl)
 
+  // An unmatched URL can render the root before any localized page has loaded.
+  for (const [lang, message] of Object.entries({
+    en: 'Chapter not found', ja: 'この章が見つかりません', zh: '找不到这个章节',
+  })) {
+    const response = await fetch(baseUrl + '/' + lang + '/missing', { redirect: 'manual' })
+    assert.equal(response.status, 404)
+    assert.ok((await response.text()).includes('role="alert">' + message), lang + ' localized 404')
+  }
+
   await checkPwa()
   await expectRedirect('/', '/zh/')
   await expectRedirect('/', '/en/', {
@@ -308,14 +320,13 @@ try {
         assert.doesNotMatch(html, /href="[^"]*plex-(sc|jp)[^"]*\.css"/, path + section + ' English must not load CJK font CSS')
       }
       if (section === '/') {
-        assert.match(html, /Lean 4/, path + '/ Lean 4 mention')
-        assert.match(html, /6751983/, path + '/ Steam build mention')
-        assert.match(html, /<details class="spoiler-callout /, path + '/ spoiler callout')
+        assert.doesNotMatch(html, /spoiler-callout|6751983|Lean 4/)
+        assert.match(html, /class="home-hero-backdrop /)
         assert.ok(html.includes('href="' + path + '/timeline"'), path + '/ timeline entry link')
         assert.ok(html.includes('href="' + path + '/buy"'), path + '/ buy entry link')
       }
       if (section === '/timeline') {
-        for (const date of ['2004-04-28', '2007-10-04', '2015-11-23', '2018-06-14', '2019-07-04', '2019-10-18']) {
+        for (const date of ['2004-04-28', '2007-10-04', '2008-05-29', '2008-08-28', '2010-05-28', '2015-11-23', '2018-06-14', '2019-07-04', '2019-10-18']) {
           assert.match(html, new RegExp('<time datetime="' + date + '"[\\s>]', 'i'), path + '/timeline date ' + date)
         }
         assert.match(html, /href="https:\/\/www\.prot\.co\.jp\/switch\/clannad\/"/)
@@ -328,7 +339,9 @@ try {
         } else {
           assert.match(html, /href="https:\/\/store-jp\.nintendo\.com\/item\/software\/D70010000016445"/)
         }
+        assert.equal(html.match(/href="https:\/\/store\.playstation\.com\/[^"]+\/product\//g)?.length, 4)
         assert.match(html, /global\.sav/)
+        assert.match(html, /G\[0\]/)
         assert.match(html, {
           zh: /底座模式最高 1080p，掌机模式最高 720p/,
           en: /up to 1080p when docked and 720p in handheld mode/,
@@ -336,6 +349,8 @@ try {
         }[prefix as typeof prefixes[number]])
       }
       if (section === '/about') {
+        assert.doesNotMatch(html, /<aside|<code|href="(?:mailto:|http:\/\/)/)
+        assert.match(html, /<figcaption/)
         assert.match(html, /class="credit-logos /)
         assert.match(html, /<table/)
         assert.match(html, /href="https:\/\/github\.com\/KagamiChan\/clannad\.moe"/)

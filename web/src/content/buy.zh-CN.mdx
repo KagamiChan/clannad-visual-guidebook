@@ -1,31 +1,26 @@
 # 购买 CLANNAD
 
-《CLANNAD》目前已登陆 Steam、Nintendo Switch 与 PlayStation 4 等主流正版平台，所有现行版本均收录主角以外的日语全程语音。不同平台在**官方支持文本语言**与**本站存档读取兼容**上各有差异，选版本前可以先对照下方信息。
+<div className="border-y border-[var(--border-soft)] py-3 text-sm leading-relaxed">三个版本均收录主角以外的日语全程语音、高清画面、官方英语文本与团子百科（Dangopedia）。</div>
 
-<EditionCard id="steam" lang={props.lang} storeLabel="前往 Steam">
-  PC 数字版，支持 Steam Deck，内置简体中文与英语文本（需在 Steam 游戏「属性 → 语言」中切换，官方不含日语文本）。如果你希望使用简体中文游玩，或想搭配本站的本地 `.sav` 读档功能，这是最直接的选择。
+<EditionCard id="steam" lang={props.lang}>
+  可在 PC 或 Steam Deck 上游玩。通过 Steam 游戏属性切换简体中文与英语，不含日语文本。
 </EditionCard>
 
-<EditionCard
-  id="switch"
-  lang={props.lang}
-  storeLabel="前往 My Nintendo Store（日区）"
-  officialLabel="PROTOTYPE 官方介绍"
->
-  底座模式最高 1080p，掌机模式最高 720p，支持触屏操作、单手 Joy-Con 与 5.1 声道音频，游戏内可一键切换日语与英语文本（不含官方中文）。除日区数字与实体版外，欧美等区 Nintendo eShop 亦有同步上架。
+<EditionCard id="switch" lang={props.lang}>
+  底座模式最高 1080p，掌机模式最高 720p，支持触屏与单手 Joy-Con 操作。Nintendo eShop 版可随时切换日语与英语文本，不含中文。
 </EditionCard>
 
-<EditionCard id="ps4" lang={props.lang} storeLabel="查看 PROTOTYPE 官方页面">
-  1080p 全高清与 5.1 声道主机版（PlayStation 5 可通过向下兼容游玩），支持游戏内实时切换日语与英语文本（不含官方中文）。可在对应地区的 PlayStation Store 搜索购买数字版或选购日版实体盘。
+<EditionCard id="ps4" lang={props.lang}>
+  支持 1080p 全高清画面与 5.1 声道环绕声。PlayStation Store 数字版与日版实体盘均可切换日语与英语文本，不含中文。
 </EditionCard>
 
 ## 各版本速览对比
 
-| 平台 | 官方文本语言 | 语音 | 本站 `.sav` 本地读档 | 特点 |
-| --- | --- | --- | --- | --- |
-| Steam（PC） | 简体中文、英语 | 日语全程（不含主角） | 支持（当前中文 Steam 版） | 唯一自带官方简体中文；支持 Steam Deck |
-| Nintendo Switch | 日语、英语 | 日语全程（不含主角） | 不支持 | 底座最高 1080p／掌机最高 720p；触屏操作；双语随时切换 |
-| PlayStation 4（兼容 PS5） | 日语、英语 | 日语全程（不含主角） | 不支持 | 客厅大屏 1080p + 5.1 声道；双语随时切换 |
+| 平台 | 文本 | .sav 读档 | 适合 |
+| --- | --- | --- | --- |
+| Steam | 简体中文、英语 | 当前中文 Steam 版 | 中文阅读、同步攻略进度 |
+| Nintendo Switch | 日语、英语 | 不支持 | 掌机与单手操作 |
+| PlayStation 4 | 日语、英语 | 不支持 | 大屏幕与环绕声 |
 
 ## 新玩家常见问题
 
@@ -43,12 +38,10 @@
 
 ### 3. 本站的浏览器 `.sav` 读档功能支持哪些存档？
 
-<Callout title="本地解析，不上传任何存档文件">
-  本站的读档功能完全在你的浏览器本地完成，不会向任何服务器上传或修改你的原存档文件。
-</Callout>
+**浏览器只在本地读取存档，不会上传或改写原文件。**
 
 - **适用版本**：仅支持**当前中文 Steam 版**（SiglusEngine 2.0 存档格式）的 `.sav` 文件；主机版存档格式不同，无法读取。
-- **`global.sav`**：读取游戏内置的 3 项已验证全局状态——当前光玉数（`G[0]`）、风子大师与智代 64 连击成就。导入后会自动同步当前光玉数并补充已达成的事件勾选，**不会清除**你此前手动标记的已走节点或事件。
+- **`global.sav`**：导入当前光玉数（`G[0]`）、风子大师、智代 64 连击，以及供「目标与路线」规划使用的全部 20 项已验证的路线通关与首次奖励标记。手动标记的节点与事件会保留。
 - **槽位存档（如 `0000.sav`）**：仅用于查看保存时间、标题与场景名作为参考，不会改动你的攻略进度。`read.sav`（已读文本记录）不包含路线判定，不予导入。
 - **没有 Steam 存档也能完整使用攻略**：无论你游玩哪个平台，流程图浏览、路线高亮、节点搜索以及手动勾选进度与光玉计数都完全可用。
 
