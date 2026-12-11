@@ -924,6 +924,63 @@ try {
     }
   }
 
+  // Planner data loads on demand and the overlay survives a cross-chapter jump.
+  const plannerPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  const bundles: string[] = []
+  const plannerErrors: string[] = []
+  plannerPage.on('request', request => {
+    if (/\/assets\/planner-panel-[^/]+\.js/.test(request.url())) bundles.push(request.url())
+    assert.ok(!request.url().includes('reachability.bdd'))
+  })
+  plannerPage.on('pageerror', error => plannerErrors.push(error.message))
+  await plannerPage.goto(url + '/en/guide/public/apr-14')
+  await plannerPage.locator('.node').first().waitFor()
+  assert.deepEqual(bundles, [], 'planner graph is absent from initial guide requests')
+  await plannerPage.locator('.planner-btn').click()
+  const target = plannerPage.locator('[data-plan-target]')
+  await target.selectOption('after_story_0590')
+  await plannerPage.locator('.planner-panel[data-plan-status=blocked]').waitFor()
+  await plannerPage.locator('[data-plan-pivot=nagisa_2010]').waitFor()
+  await plannerPage.locator('[data-plan-pivot=misae_0140]').click()
+  assert.equal(await target.inputValue(), 'misae_0140')
+  await plannerPage.locator('.planner-panel[data-plan-status=conditional]').waitFor()
+  assert.equal(bundles.length, 1, 'planner graph is requested exactly once on open')
+  const step = plannerPage.locator('[data-plan-step=critical] [data-plan-node=misae_0030]')
+  const plannerLabels = JSON.parse(readFileSync(new URL('../data/locales/en/node-index.json', import.meta.url), 'utf8'))
+  assert.equal((await step.innerText()).trim(), plannerLabels.misae_0030.text)
+  await step.click()
+  await plannerPage.waitForURL('**/en/guide/misae?node=misae_0030')
+  await plannerPage.locator('.node.focused[data-node=misae_0030][data-planner-node=critical]').waitFor()
+  const pathEdge = plannerPage.locator('[data-planner-edge=path]').first()
+  const trapEdge = plannerPage.locator('[data-planner-edge=trap]').first()
+  await pathEdge.waitFor({ state: 'attached' })
+  await trapEdge.waitFor({ state: 'attached' })
+  assert.equal(await pathEdge.getAttribute('stroke-width'), '2.8')
+  assert.equal(await trapEdge.getAttribute('stroke-dasharray'), '5 4')
+  await plannerPage.locator('.planner-clear-overlay').click()
+  assert.equal(await plannerPage.locator('[data-planner-node], [data-planner-edge]').count(), 0)
+
+  await plannerPage.locator('.planner-btn').click()
+  assert.equal(await target.inputValue(), 'misae_0140', 'target survives cross-chapter navigation')
+  for (const [width, height] of [[820, 900], [390, 844]]) {
+    await plannerPage.setViewportSize({ width, height })
+    await plannerPage.locator('.planner-panel').waitFor()
+    assert.ok(await plannerPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await plannerPage.setViewportSize({ width: 320, height: 640 })
+  for (const [locale, title] of [['en', 'Target & path'], ['zh', '目标与路线'], ['ja', '目標とルート']]) {
+    await plannerPage.goto(url + '/' + locale + '/guide/public/apr-14')
+    await plannerPage.locator('.planner-btn').click()
+    await target.selectOption('misae_0140')
+    await plannerPage.getByRole('heading', { name: title }).waitFor()
+    assert.ok(await plannerPage.evaluate(() => {
+      const contents = document.querySelector<HTMLElement>('.planner-panel')!.parentElement!
+      return document.documentElement.scrollWidth <= 320 && contents.scrollWidth <= contents.clientWidth
+    }), 'planner fits at 320px in ' + locale)
+  }
+  assert.deepEqual(plannerErrors, [])
+  await plannerPage.close()
+
   assert.deepEqual(externalFontRequests, [], 'Must make zero Google Fonts network requests')
   assert.deepEqual(errors, [])
   assert.ok(
@@ -931,7 +988,7 @@ try {
     'Hydration errors: ' + consoleErrors.filter((message) => /hydrat/i.test(message)).join('\n'),
   )
   console.log(
-    'Normal flows passed: SSR entry, hydration, routing, search, progress, language switch, comments, options, menus/variants, assets, browser back/forward and mobile layout.',
+    'Normal flows passed: SSR entry, hydration, routing, search, progress, language switch, comments, options, menus/variants, assets, browser back/forward, target planner and mobile layout.',
   )
 } finally {
   await browser?.close()

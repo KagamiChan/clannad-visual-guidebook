@@ -2,7 +2,7 @@
 
 The guide can read a save file in the browser through a normal file picker. The
 file is never uploaded and the original is never modified. Importing replaces
-the current orb count that the save proves and adds event marks. It never clears
+the current orb count and mapped planner clears and adds verified event marks. It never clears
 a visited node or a manually checked event.
 
 Only files whose name ends in `.sav` (case-insensitive) are sent to the parser.
@@ -12,14 +12,15 @@ Other names show the same localized error without reading the file.
 
 ### `global.sav`
 
-Current Chinese Steam build, SiglusEngine save version 2.0. The import uses three
-persistent fields from the game's own `_CL_sys01.inc`:
+Current Chinese Steam build, SiglusEngine save version 2.0. The import uses the following
+progress fields from the game's own `_CL_sys01.inc`:
 
 | Field | Source | Guide result |
 | --- | --- | --- |
 | Current light orbs | `G[0]` (line 302) | Sets the current count exactly, from 0 to 13. A lower verified count replaces a higher manual count. |
 | Fuko Master | `G[22]` (line 321), or achievement `G[117]` (line 371) | Adds the **Fuko Master** event mark. |
 | Tomoyo's 64-hit combo | Achievement `G[118]` (line 372) | Adds the **64HIT** event mark. |
+| Planner clears and first awards | Mapped flags in `G[1]` through `G[15]`, `G[30]` through `G[33]`, and `G[43]` | Replaces each mapped state with its verified value when it is 0 or 1. |
 
 `G[0]` is a current count, not a lifetime total. The scripts decrement it when
 an orb is spent (`seen6429.ss:414`, `seen6729.ss:322`), test it against 11 for
@@ -28,13 +29,17 @@ branch (`seen6801.ss:5055`). The guide therefore labels the control “current
 orbs of light” and imports the saved value rather than keeping the larger
 number.
 
-The report also shows these three values. If `G[0]` is absent or outside 0–13,
+The report shows the orb count and the two event marks. If `G[0]` is absent or outside 0–13,
 the orb count is treated as unknown and the reader's current count is left
 alone. Verified events are still added.
 
-Not applied: route-clear flags, other achievements, gallery/music/voice unlock
-tables, opaque nonzero flags, and the saved scene. None of those have an exact
-mapping to the guide's node and event checkboxes.
+The planner maps the After Story unlock flags from the title promotion at
+`seen0001.ss:859` and the first-award flags from the sections' `clearAwards`.
+It also reads `G[43]` for the repeat True Ending branch at `seen6803.ss:46`.
+These are separate from visited cards and the current orb total. The target
+panel shows which clears and awards are recorded and lets the reader edit them.
+Other achievements, gallery/music/voice unlock tables, and the saved scene do
+not change planner progress.
 
 ### Chart outcomes
 
@@ -77,6 +82,7 @@ same localized unsupported-format message as any other unsupported save.
 - A valid saved orb count replaces the current count exactly, including a lower
   count after the game spends an orb. An unknown count leaves the count alone.
 - Verified event marks are added only when they are not already checked.
+- Mapped 0/1 planner flags replace their existing values. Unavailable flag values leave the corresponding marks alone.
 - A malformed, unsupported or non-`.sav` file shows a concise localized error
   and makes no progress change.
 - There is no new storage key, background worker, upload or dependency. The

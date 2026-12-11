@@ -49,6 +49,7 @@ export type FlowchartNodeCardProps = {
   visited?: boolean
   met?: boolean
   focused?: boolean
+  planner?: 'path' | 'critical' | 'trap'
   muted?: boolean
   badges?: FlowchartNodeBadge[]
   events?: string[]
@@ -188,6 +189,7 @@ export function FlowchartNodeCard({
   visited = false,
   met = false,
   focused = false,
+  planner,
   muted = false,
   badges = [],
   events = [],
@@ -216,6 +218,7 @@ export function FlowchartNodeCard({
   return (
     <div
       data-node={data?.node}
+      data-planner-node={planner}
       data-layer={data?.layer}
       data-order={data?.order}
       data-component={data?.component}
@@ -239,6 +242,8 @@ export function FlowchartNodeCard({
         kind,
         dateExit && 'date-exit',
         focused && 'focused',
+        (planner === 'path' || planner === 'critical') && 'outline-2 outline-[#31745b] outline-offset-1',
+        planner === 'trap' && 'outline-2 outline-dashed outline-[#af5163] outline-offset-1',
         visited && 'visited',
         met && 'met',
         muted && 'muted',
@@ -301,6 +306,14 @@ export function FlowchartNodeCard({
             </span>
           )}
         </span>
+        {(planner === 'critical' || planner === 'trap') && (
+          <span className={cn(
+            'absolute -top-2.5 right-2 rounded-full border bg-white px-1.5 text-[10px] font-semibold shadow-xs',
+            planner === 'critical' ? 'border-[#aacdbd] text-[#235940]' : 'border-[#e8b4bc] text-[#88394c]',
+          )}>
+            {(planner === 'critical' ? m.ui_plan_critical : m.ui_plan_trap)({}, { locale: lang })}
+          </span>
+        )}
         {(badges.length > 0 || events.length > 0 || includesSkipped) && (
           <span className="flex flex-wrap gap-1">
             {includesSkipped && (

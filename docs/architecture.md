@@ -23,6 +23,22 @@ Overview of the active components in `clannad-visual-guidebook`. For coding conv
 - A condition card declares either a historical dependency with `conditionRef` or an explicit `conditionBasis` when there is no separate historical proof. The basis describes the current scope: `counter`, `aggregate`, `routeState`, or `sourceGuard` (only the current guard is checked). Use `retired` for an intentional removal of a previously declared dependency. A basis does not add evidence or waive the graph checks for the card's branches.
 - Legacy 2008 page numbers are retained only as historical display/provenance metadata—not as a design constraint to extend.
 
+### Player path planner
+
+The Guide loads the planner only when opened. The Vite plugin derives its graph
+from the canonical sections and menu bindings. Localized labels come from the
+same node index as the Guide. The planner follows section transitions and
+stops at endings. Retry jumps, menu references, and wires that reconnect
+terminated April 20 side stories do not advance the active run.
+
+A plan replays the guide's earlier choices, including skipped menus and
+explicit exclusions. The analyzer distinguishes the current run from the
+School Life history used by After Story. It applies the relevant persistent
+entry and branch checks, then reports any counter, aggregate, route state, or
+script guard that the guide leaves for the player to confirm. Choice
+classification applies to the selected target and recorded history over this
+guide graph. The offline reachability model stays with the formal tooling.
+
 ## Formal Verification Layers (`formal/`)
 
 The Lean 4 codebase is organized into four layers:

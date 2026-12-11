@@ -12,6 +12,7 @@ import path from 'node:path'
 import { chromium } from 'playwright-chromium'
 import type { Browser, Locator, Page } from 'playwright-chromium'
 import {
+  AFTER_STORY_CLEAR_FLAGS,
   countOrbs,
   describeSave,
   parseSaveBuffer,
@@ -291,6 +292,41 @@ try {
   await assertNodeMet(page, 'fuuko_0850', true, LANGS[1].met)
   await gotoSection(page, worker.baseUrl, 'tomoyo', LANGS[1], 13)
   await assertNodeMet(page, 'tomoyo_0520', true, LANGS[1].met)
+
+  // A selected target responds to both the checked count and a global import
+  // in the same document. A lower save removes its overlay immediately.
+  await gotoSection(page, worker.baseUrl, 'after-story', LANGS[1], 13)
+  await page.locator('.planner-btn').click()
+  const planTarget = page.locator('[data-plan-target]')
+  await planTarget.selectOption('after_story_0590')
+  await page.locator('.planner-panel[data-plan-status=blocked]').waitFor()
+  await page.locator('[data-plan-pivot=nagisa_2010]').waitFor()
+  await page.evaluate(() => { document.documentElement.dataset.plannerTestSession = 'current' })
+  const readyG = new Array<number>(120).fill(0)
+  for (const flag of AFTER_STORY_CLEAR_FLAGS) readyG[flag] = 1
+  readyG[0] = 11
+  await openProgress(page)
+  const activeSave = page.locator('.save-import input[type=file]')
+  await activeSave.setInputFiles({
+    name: 'planner-ready.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(readyG)),
+  })
+  await waitOrbValue(page, 11)
+  await page.locator('[data-planner-node=critical]').first().waitFor()
+  await page.getByLabel(LANGS[1].orbLabel, { exact: true }).fill('10')
+  await waitOrbValue(page, 10)
+  assert.equal(await page.locator('[data-planner-node]').count(), 0)
+  await page.getByLabel(LANGS[1].orbLabel, { exact: true }).fill('11')
+  await page.locator('[data-planner-node=critical]').first().waitFor()
+  readyG[0] = 10
+  await activeSave.setInputFiles({
+    name: 'planner-lower.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(readyG)),
+  })
+  await waitOrbValue(page, 10)
+  assert.equal(await page.locator('[data-planner-node]').count(), 0)
+  await page.locator('.planner-btn').click()
+  await page.locator('.planner-panel[data-plan-status=blocked]').waitFor()
+  assert.equal(await planTarget.inputValue(), 'after_story_0590')
+  assert.equal(await page.locator('html').getAttribute('data-planner-test-session'), 'current')
 
   // A real copied global.sav sets the exact current count and keeps events.
   const samples = process.env.CLANNAD_SAVE_SAMPLES

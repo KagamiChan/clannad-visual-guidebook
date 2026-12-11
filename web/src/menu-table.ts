@@ -25,6 +25,9 @@ type MenuBinding = {
   variantNoteId?: string
   choiceNodes: (string | null)[]
   alternateScriptMenuIds?: string[]
+  scope?: { scene: string; line: number; taken: boolean }
+  dateWrites?: { scene: string; line: number }[]
+  round?: { resetLine: number; count: number }
 }
 
 export type MenuTable = {

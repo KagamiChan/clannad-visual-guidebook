@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus } from 'lucide-react'
+import type { PathOverlay } from './planner-types'
 import type { GraphNode, Pt, Section } from './types'
 import { showAdditionalSkipBadge } from './types'
 import { coreValue, m, type Lang } from './i18n'
@@ -107,6 +108,7 @@ export function Chart({
   textOf,
   lang,
   embedded = false,
+  overlay,
 }: {
   data: Section
   focus: string
@@ -123,6 +125,7 @@ export function Chart({
   textOf: (node: GraphNode) => string
   lang: Lang
   embedded?: boolean
+  overlay?: PathOverlay
 }) {
   const markerPrefix = useId().replace(/:/g, '')
   const effectiveZoom = embedded ? 1 : zoom
@@ -357,6 +360,8 @@ export function Chart({
   if (!layout) return <p role="alert">{m.ui_load_failed({}, { locale: lang })}</p>
   const arrowId = markerPrefix + '-arrow'
   const arrowActiveId = markerPrefix + '-arrow-active'
+  const arrowPlanId = markerPrefix + '-arrow-plan'
+  const arrowTrapId = markerPrefix + '-arrow-trap'
   return (
     <div
       className={embedded ? 'chart-shell relative w-full' : 'chart-shell relative min-h-0 flex-1'}
@@ -424,6 +429,14 @@ export function Chart({
                 <marker id={arrowId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                   <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#89a0b6" />
                 </marker>
+                {overlay && <>
+                  <marker id={arrowPlanId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                    <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#31745b" />
+                  </marker>
+                  <marker id={arrowTrapId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                    <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#af5163" />
+                  </marker>
+                </>}
                 <marker id={arrowActiveId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                   <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#c47f17" />
                 </marker>
@@ -432,10 +445,13 @@ export function Chart({
                 const activeNode = hovered || focus
                 const highlighted =
                   !!activeNode && (edge.from === activeNode || edge.to === activeNode)
+                const onPath = overlay?.edges.has(edge.id)
+                const trap = !onPath && overlay?.trapEdges.has(edge.id)
                 return (
                   <path
                     key={edge.id + '-' + index}
                     data-edge={edge.id}
+                    data-planner-edge={onPath ? 'path' : trap ? 'trap' : undefined}
                     data-kind="flow"
                     data-from={edge.from}
                     data-to={edge.to}
@@ -455,10 +471,11 @@ export function Chart({
                       ' transition-[stroke,stroke-width] duration-150'
                     }
                     shapeRendering="geometricPrecision"
-                    stroke={highlighted ? '#c47f17' : '#89a0b6'}
-                    strokeWidth={highlighted ? '2.2' : '1.6'}
+                    stroke={onPath ? '#31745b' : trap ? '#af5163' : highlighted ? '#c47f17' : '#89a0b6'}
+                    strokeWidth={onPath || trap ? '2.8' : highlighted ? '2.2' : '1.6'}
+                    strokeDasharray={trap ? '5 4' : undefined}
                     fill="none"
-                    markerEnd={highlighted ? `url(#${arrowActiveId})` : `url(#${arrowId})`}
+                    markerEnd={`url(#${onPath ? arrowPlanId : trap ? arrowTrapId : highlighted ? arrowActiveId : arrowId})`}
                   />
                 )
               })}
@@ -491,8 +508,10 @@ export function Chart({
                   visited={isVisited}
                   met={isMet}
                   focused={focus === node.id}
+                  planner={overlay?.critical.has(node.id) ? 'critical'
+                    : overlay?.nodes.has(node.id) ? 'path' : overlay?.traps.has(node.id) ? 'trap' : undefined}
                   muted={
-                    !!filter && !(node.routeBadges ?? []).some((badge) => badge.key === filter)
+                    !overlay?.nodes.has(node.id) && !overlay?.traps.has(node.id) && !!filter && !(node.routeBadges ?? []).some((badge) => badge.key === filter)
                   }
                   badges={node.routeBadges}
                   events={nodeEvents.get(node.id)}

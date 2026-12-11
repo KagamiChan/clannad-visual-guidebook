@@ -9,6 +9,7 @@ import {
   Menu,
   Minus,
   Plus,
+  Route,
   Search,
   X,
 } from 'lucide-react'
@@ -49,7 +50,10 @@ import {
   setOrbCount,
 } from './save'
 import { metNodeIds, visitedCount } from './progress'
-import { progressAtom, ZOOM_MAX, ZOOM_MIN, zoomAtom } from './state'
+import {
+  plannerHistoryAtom, plannerModuleAtom, plannerOverlayAtom, plannerTargetAtom,
+  progressAtom, ZOOM_MAX, ZOOM_MIN, zoomAtom,
+} from './state'
 
 type NodeIndex = Record<string, { sectionId: string; text: string }>
 
@@ -118,6 +122,25 @@ export function Guide({
   const [saveError, setSaveError] = useState(false)
   const [saveBusy, setSaveBusy] = useState(false)
   const [value, setValue] = useAtom(progressAtom)
+  const [plannerOpen, setPlannerOpen] = useState(false)
+  const [plannerError, setPlannerError] = useState(false)
+  const [planner, setPlanner] = useAtom(plannerModuleAtom)
+  const [target, setTarget] = useAtom(plannerTargetAtom)
+  const [history, setHistory] = useAtom(plannerHistoryAtom)
+  const [overlay, setOverlay] = useAtom(plannerOverlayAtom)
+  const plan = useMemo(() => target ? planner?.pathPlanner.plan(target, value, history) : undefined,
+    [planner, target, value, history])
+
+  function openPlanner() {
+    setPlannerOpen(!plannerOpen)
+    setMenu(false)
+    setProgress(false)
+    setGuideOpen(false)
+    if (!planner && !plannerOpen) {
+      setPlannerError(false)
+      void import('./planner-panel').then(setPlanner, () => setPlannerError(true))
+    }
+  }
 
   function toggle(key: string) {
     setValue((old) => (old.includes(key) ? old.filter((k) => k !== key) : [...old, key]))
@@ -183,6 +206,7 @@ export function Guide({
     clearSearch()
     setMenu(false)
     setProgress(false)
+    setPlannerOpen(false)
     if (section === 'guide') {
       setGuideOpen(true)
       return
@@ -200,6 +224,7 @@ export function Guide({
   }
   const close = useCallback(() => {
     setProgress(false)
+    setPlannerOpen(false)
     const target = sectionLink(data.sectionId, lang)
     void navigate({
       ...target,
@@ -510,6 +535,7 @@ export function Guide({
           onClick={() => {
             setGuideOpen((open) => !open)
             setMenu(false)
+            setPlannerOpen(false)
           }}
         >
           <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
@@ -522,12 +548,25 @@ export function Guide({
           title={m.ui_progress({}, locale)}
           onClick={() => {
             setProgress(!progress)
+            setPlannerOpen(false)
             setMenu(false)
             setGuideOpen(false)
           }}
         >
           <ListChecks size={15} strokeWidth={2} aria-hidden="true" />
           <span className="max-[760px]:sr-only">{m.ui_progress({}, locale)}</span>
+        </Button>
+        <Button
+          variant="mast"
+          size="sm"
+          className="planner-btn mast-btn whitespace-nowrap max-[760px]:h-8 max-[760px]:w-8 max-[760px]:p-0"
+          title={m.ui_plan_title({}, locale)}
+          aria-expanded={plannerOpen}
+          aria-haspopup="dialog"
+          onClick={openPlanner}
+        >
+          <Route size={15} strokeWidth={2} aria-hidden="true" />
+          <span className="max-[760px]:sr-only">{m.ui_plan_title({}, locale)}</span>
         </Button>
       </header>
       {menu && (
@@ -578,6 +617,7 @@ export function Guide({
                   setSearch('')
                   setMenu(false)
                   setProgress(false)
+                  setPlannerOpen(false)
                   setGuideOpen(false)
                 }}
               >
@@ -639,6 +679,7 @@ export function Guide({
                           setSearch('')
                           setMenu(false)
                           setProgress(false)
+                          setPlannerOpen(false)
                           setGuideOpen(false)
                         }}
                       >
@@ -702,6 +743,12 @@ export function Guide({
             </h1>
           </div>
           <div className="tools flex flex-wrap items-center gap-2 rounded-xl border border-white/85 bg-white/84 px-2.5 py-1.5 shadow-[0_2px_10px_rgba(27,43,58,0.05)] backdrop-blur-md">
+            {overlay && plan?.overlay && (
+              <Button variant="outline" size="sm" className="planner-clear-overlay" onClick={() => setOverlay(false)}>
+                <X size={13} aria-hidden="true" />
+                {m.ui_plan_clear_overlay({}, locale)}
+              </Button>
+            )}
             {canBack && (
               <Button
                 variant="outline"
@@ -762,9 +809,32 @@ export function Guide({
           conditionRefLabel={conditionRefLabel}
           textOf={localizedText}
           lang={lang}
+          overlay={overlay ? plan?.overlay : undefined}
         />
       </main>
-      {(progress || n) && (
+      {plannerOpen && (
+        <SideSheet label={m.ui_plan_title({}, locale)} closeLabel={m.ui_close({}, locale)} onClose={() => setPlannerOpen(false)}>
+          {planner ? <planner.PlannerPanel
+            lang={lang}
+            focus={focus}
+            target={target}
+            onTarget={id => {
+              setTarget(id)
+              setOverlay(true)
+            }}
+            plan={plan}
+            progress={value}
+            onToggle={toggle}
+            history={history}
+            onHistory={setHistory}
+            onJump={navigateTo}
+            onProgress={() => { setPlannerOpen(false); setProgress(true) }}
+            overlay={overlay}
+            onOverlay={setOverlay}
+          /> : <p role={plannerError ? 'alert' : 'status'}>{(plannerError ? m.ui_load_failed : m.ui_plan_loading)({}, locale)}</p>}
+        </SideSheet>
+      )}
+      {!plannerOpen && (progress || n) && (
         <SideSheet
           label={progress ? m.ui_progress_label({}, locale) : m.ui_drawer_label({}, locale)}
           closeLabel={m.ui_close({}, locale)}

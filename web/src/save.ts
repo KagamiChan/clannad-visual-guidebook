@@ -15,6 +15,13 @@ export class SaveFormatError extends Error {
 export const ORB_PROGRESS_PREFIX = '光玉 '
 export const MAX_ORBS = 13
 
+// Guide-mapped Steam clear and first-award flags. The planner's catalog test
+// checks coverage against the section bindings, including the Fuko spend.
+// Title mode's promotion to After Story (seen0001.ss:859).
+export const AFTER_STORY_CLEAR_FLAGS = [1, 2, 3, 4, 5, 6, 9, 12, 13, 15, 30, 31]
+export const PLANNER_CLEAR_FLAGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 30, 31, 32, 33, 43]
+export const plannerClearKey = (flag: number) => 'clear:' + flag
+
 const MAX_UNPACKED = 64 * 1024 * 1024
 const TPC = hexToBytes(
   '8be55dc3a1e030440085c074095f5e33c05b8be55dc38b450c85c075148b55ec83c220526a00e8f528010083c40889450c8b45e46a006a005053ff1534b143008b451085c074058b4dec89088a45f084c07578a1e03044008b7de88b750c85c075448b1dd0b0430085ff763781ff000004006a0076438b45f88d55fc5268000004005650ff152cb143006a05ffd3a1e030440081ef0000040081c60000040085c074c58b5df853e8f4fbffff8b450c83c4045f5e5b8be55dc38b55f88d4dfc51575652ff152cb14300ebd88b45e883c020506a00e8472801008b7de88945f48bf0a1e030440083c40885c075568b1dd0b0430085ff764981ff000004006a0076',
@@ -199,6 +206,7 @@ export type SaveReport = {
     inspectOnly: boolean
     orbs?: number
     events: string[]
+    clears?: { flag: number; cleared: boolean }[]
   }
 }
 
@@ -409,6 +417,10 @@ export function describeSave(save: ParsedSave): SaveReport {
   const events: string[] = []
   if (master) events.push('Master')
   if (hit64) events.push('64HIT')
+  const clears = PLANNER_CLEAR_FLAGS.flatMap(flag => {
+    const value = save.G[flag]
+    return value === 0 || value === 1 ? [{ flag, cleared: value === 1 }] : []
+  })
   return {
     kind: 'global',
     facts: [
@@ -416,7 +428,7 @@ export function describeSave(save: ParsedSave): SaveReport {
       { key: 'master', value: String(master) },
       { key: 'hit64', value: String(hit64) },
     ],
-    import: { inspectOnly: false, orbs, events },
+    import: { inspectOnly: false, orbs, events, clears },
   }
 }
 
@@ -447,8 +459,13 @@ export function applySaveImport(
   // A verified G[0] is the current count, so it replaces the count exactly,
   // including a lower value after the game spends an orb. Visited nodes and
   // event checkboxes are separate keys and are preserved.
-  const next =
-    imported.orbs === undefined ? [...current] : setOrbCount(current, imported.orbs)
+  if (imported.inspectOnly) return [...current]
+  const knownClears = new Set(imported.clears?.map(entry => plannerClearKey(entry.flag)))
+  const retained = current.filter(key => !knownClears.has(key))
+  const next = imported.orbs === undefined ? retained : setOrbCount(retained, imported.orbs)
+  for (const { flag, cleared } of imported.clears ?? []) {
+    if (cleared) next.push(plannerClearKey(flag))
+  }
   for (const event of imported.events) {
     if (!next.includes(event)) next.push(event)
   }
