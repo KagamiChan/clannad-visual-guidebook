@@ -160,7 +160,7 @@ const HOME_UI: Record<
     guideTitle: '交互式攻略流程图',
     guideCaption: '从 4 月 14 日序章到 After Story，逐日查看分支条件、选项影响与本地存档进度。',
     guideCta: '从 4 月 14 日开始',
-    continuePrefix: '继续上次进度',
+    continuePrefix: '继续上次标记的章节',
     timelineTitle: '发行时间线',
     timelineCaption: '从 2004 年 PC 初版、京阿尼动画到 Steam、PS4 与 Switch，梳理主要官方里程碑。',
     buyTitle: '版本与购买指南',
@@ -171,7 +171,7 @@ const HOME_UI: Record<
     guideCaption:
       'Follow every branch from April 14 through After Story, with Lean 4–verified conditions and local progress tracking.',
     guideCta: 'Start from April 14',
-    continuePrefix: 'Continue from',
+    continuePrefix: 'Continue from last marked chapter',
     timelineTitle: 'Release Timeline',
     timelineCaption:
       'Key verified milestones from the 2004 Windows original and anime adaptations to Steam, PS4, and Switch.',
@@ -184,7 +184,7 @@ const HOME_UI: Record<
     guideCaption:
       '4月14日の序章から After Story まで、分岐条件や選択肢の影響、ローカル進行記録をまとめて確認できます。',
     guideCta: '4月14日から見る',
-    continuePrefix: '前回の続き',
+    continuePrefix: '前回マークした章から続ける',
     timelineTitle: '発売年表',
     timelineCaption:
       '2004年の Windows 初回版やアニメ化から Steam・PS4・Switch まで、主な公式記録をたどります。',
@@ -469,9 +469,9 @@ function ContinueLastChapter({ lang }: { lang: Lang }) {
   return (
     <Link
       {...sectionLink(resume.sectionId, lang)}
-      className="home-continue-link inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/70 px-4 py-2 text-[0.86rem] font-medium text-[var(--accent-sky-deep)] no-underline transition-colors hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)]"
+      className="home-continue-link inline-flex max-w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/70 px-4 py-2 text-center text-[0.86rem] font-medium text-[var(--accent-sky-deep)] no-underline transition-colors hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)]"
     >
-      <CornerDownRight size={14} strokeWidth={2} aria-hidden="true" />
+      <CornerDownRight size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
       <span>
         {HOME_UI[lang].continuePrefix} · {resume.title}
       </span>

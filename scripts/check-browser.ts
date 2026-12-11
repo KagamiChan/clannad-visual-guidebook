@@ -727,7 +727,7 @@ try {
   // Returning players see a client-side continue link on the homepage with zero hydration mismatch.
   await page.goto(url + '/zh/')
   await page.locator('.home-continue-link').waitFor()
-  assert.match(await page.locator('.home-continue-link').innerText(), /继续上次进度/)
+  assert.match(await page.locator('.home-continue-link').innerText(), /继续上次标记的章节/)
   assert.equal(await page.locator('.home-continue-link').getAttribute('href'), '/zh/guide/public/apr-21')
 
   // Narrow mobile (320px): clean site navigation and zero horizontal overflow across locales.
