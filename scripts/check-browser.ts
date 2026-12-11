@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
@@ -508,6 +509,51 @@ try {
     'Game called off',
   ])
     assert.ok(p61Cards.some((text) => text.includes(ending)), 'P61 terminal missing: ' + ending)
+  await setLang('zh-CN')
+
+  // The May cat condition opens the actual April 20 event in every language.
+  for (const [lang, locale, question, yes, no, event] of [
+    ['zh-CN', 'zh', '4 月 20 日是否找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫'],
+    ['en', 'en', 'April 20: did you find Misae’s cat?', 'Yes', 'No', 'Found Misae’s cat'],
+    ['ja', 'ja', '4月20日に美佐枝の猫を見つけたか', 'はい', 'いいえ', '美佐枝の猫を見つけた'],
+  ] as const) {
+    await setLang(lang)
+    await page.goto(url + '/guide/tomoyo?node=tomoyo_0840')
+    await page.getByRole('heading', { name: question, exact: true }).waitFor()
+    assert.equal(await page.locator('[data-node="tomoyo_0850"] .node-main strong').innerText(), yes)
+    assert.equal(await page.locator('[data-node="tomoyo_0860"] .node-main strong').innerText(), no)
+    await page.locator('.drawer').getByRole('button', { name: event }).click()
+    await page.locator('[data-node="apr20_0810"].focused').waitFor()
+    assert.match(new URL(page.url()).pathname, /\/guide\/public\/apr-20$/)
+    assert.equal(new URL(page.url()).searchParams.get('node'), 'apr20_0810')
+    await page.getByRole('heading', { name: event, exact: true }).waitFor()
+
+    await page.goto(url + '/guide/tomoyo?node=tomoyo_0870')
+    // The separate choice advice links to the actual menus and options, not the flag event.
+    const tokens = page.locator('.drawer .token-ref')
+    await tokens.first().waitFor()
+    const links = await tokens.evaluateAll((anchors) =>
+      anchors.map((anchor) => {
+        const target = new URL((anchor as HTMLAnchorElement).href)
+        return { id: target.searchParams.get('node'), path: target.pathname, label: anchor.textContent }
+      }),
+    )
+    const index = JSON.parse(
+      readFileSync(new URL('../data/locales/' + locale + '/node-index.json', import.meta.url), 'utf8'),
+    ) as Record<string, { sectionId: string; text: string }>
+    const expectedIds = [
+      ...(lang === 'en'
+        ? ['apr18_0870', 'apr18_0860', 'apr20_0160', 'apr20_0120', 'apr20_0190', 'apr20_0180', 'apr20_0200', 'apr20_0230', 'apr20_0210']
+        : ['apr18_0860', 'apr18_0870', 'apr20_0120', 'apr20_0160', 'apr20_0180', 'apr20_0190', 'apr20_0200', 'apr20_0210', 'apr20_0230']),
+      'tomoyo_0880',
+    ]
+    assert.deepEqual(
+      links,
+      expectedIds.map((id) => ({ id, path: '/guide/' + index[id].sectionId, label: index[id].text })),
+      lang + ' exact cat-route choice links',
+    )
+    await page.locator('.drawer .close').click()
+  }
   await setLang('zh-CN')
 
   // Current progress keys survive a reload without compatibility migration.

@@ -951,6 +951,25 @@
       "asideNoteIds": []
     },
     {
+      "id": "apr20_0810",
+      "kind": "selection",
+      "textId": "node.apr20_0810.text",
+      "boardId": "group_apr20_0240",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7500.ss",
+          "line": 786
+        }
+      ]
+    },
+    {
       "id": "apr20_0310",
       "kind": "selection",
       "textId": "node.apr20_0310.text",
@@ -1941,15 +1960,15 @@
       "source": "wire_network"
     },
     {
-      "id": "apr20_0300--apr20_0800",
+      "id": "apr20_0300--apr20_0810",
       "from": "apr20_0300",
-      "to": "apr20_0800",
+      "to": "apr20_0810",
       "source": "wire_network"
     },
     {
-      "id": "apr20_0290--apr20_0800",
+      "id": "apr20_0290--apr20_0810",
       "from": "apr20_0290",
-      "to": "apr20_0800",
+      "to": "apr20_0810",
       "source": "wire_network"
     },
     {
@@ -2331,6 +2350,12 @@
       "from": "apr20_0790",
       "to": "apr20_0800",
       "source": "direct"
+    },
+    {
+      "id": "apr20_0810--apr20_0800",
+      "from": "apr20_0810",
+      "to": "apr20_0800",
+      "source": "direct"
     }
   ],
   "subgraphs": [
@@ -2345,6 +2370,7 @@
         "apr20_0280",
         "apr20_0290",
         "apr20_0300",
+        "apr20_0810",
         "apr20_0310",
         "apr20_0320",
         "apr20_0330",

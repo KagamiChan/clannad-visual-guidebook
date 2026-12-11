@@ -6263,15 +6263,6 @@
       ]
     },
     {
-      "scriptMenuId": "0418:636",
-      "parentId": "tomoyo_0840",
-      "role": "historical-reference",
-      "choiceNodes": [
-        "tomoyo_0850",
-        "tomoyo_0860"
-      ]
-    },
-    {
       "scriptMenuId": "2511:742",
       "parentId": "tomoyo_0490",
       "role": "live-choice",
@@ -8589,12 +8580,6 @@
     },
     "apr24_0260": {
       "scriptNoteId": "node.apr24_0260.scriptNote"
-    },
-    "tomoyo_0850": {
-      "scriptNoteId": "node.tomoyo_0850.scriptNote"
-    },
-    "tomoyo_0860": {
-      "scriptNoteId": "node.tomoyo_0860.scriptNote"
     },
     "sunohara_0180": {
       "scriptNoteId": "node.sunohara_0180.scriptNote"

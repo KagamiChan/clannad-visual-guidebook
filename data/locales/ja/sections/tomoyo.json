@@ -63,7 +63,7 @@
     "node.tomoyo_0520.comment.summary": "",
     "node.tomoyo_0520.comment.caution": "坂上智代ルート終盤、11日の午前中に起こるイベント。場面内に選択肢はない。共通ルートと智代ルートでのさまざまな選択によって内容が変わる。該当箇所では智代64HITのアイコンが強調されている。",
     "node.tomoyo_0520.comment.eventNote": "",
-    "node.tomoyo_0840.text": "4月18日：美佐枝の猫イベント入口",
+    "node.tomoyo_0840.text": "4月20日に美佐枝の猫を見つけたか",
     "node.tomoyo_0870.text": "美佐枝の猫捜しを手伝う",
     "node.tomoyo_0870.comment.summary": "美佐枝に行方不明の猫を捜してほしいと頼まれる朋也。すぐそばでは、ようやく仕事を抜け出せた智代が待っている。",
     "node.tomoyo_0870.comment.caution": "",
@@ -80,7 +80,7 @@
     "node.tomoyo_0380.comment.optionNote.0": "杏が64HITに参加",
     "node.tomoyo_0490.comment.select": "{0}を選ぶと、智代ルートの特殊イベント「64HIT」が発生。",
     "node.tomoyo_0490.comment.optionNote.0": "64HITに必須",
-    "node.tomoyo_0870.comment.select": "以前に美佐枝ルートをクリア（GOOD ENDINGに到達）しており、18日の分岐{0}で{1}を選ぶとこの分岐が現れる。{2}を選ぶと、美佐枝の光の玉を入手できる。",
+    "node.tomoyo_0870.comment.select": "4月18日の{0}で{1}を選ぶ。4月20日は、{2}で{3}、続いて{4}で{5}を選ぶ。{6}を選んだ場合は、{7}で{8}を選ぶ。美佐枝ルートでGOOD ENDINGを達成済みなら、ここで{9}を選ぶと美佐枝の光の玉を入手できる。",
     "node.tomoyo_0530.text": "6日：もめ事への対処",
     "node.tomoyo_0560.text": "杏で8HIT追加",
     "node.tomoyo_0570.text": "18日、ひとりで彫刻する風子",
@@ -97,6 +97,8 @@
     "node.tomoyo_0810.text": "はい",
     "node.tomoyo_0820.text": "いいえ",
     "node.tomoyo_0830.text": "幸村で8HIT追加",
-    "subgraph.group_tomoyo_0530.label": "智代の64HIT"
+    "subgraph.group_tomoyo_0530.label": "智代の64HIT",
+    "node.tomoyo_0850.text": "はい",
+    "node.tomoyo_0860.text": "いいえ"
   }
 }

@@ -975,8 +975,8 @@
         }
       ],
       "conditionRef": {
-        "sectionId": "public/apr-18",
-        "nodeId": "apr18_0860"
+        "sectionId": "public/apr-20",
+        "nodeId": "apr20_0810"
       }
     },
     {
@@ -996,11 +996,7 @@
           "line": 1445,
           "branch": true
         }
-      ],
-      "choiceRef": {
-        "sectionId": "public/apr-18",
-        "nodeId": "apr18_0870"
-      }
+      ]
     },
     {
       "id": "tomoyo_0860",
@@ -1011,13 +1007,7 @@
         "box": 0,
         "line": 0
       },
-      "routeBadges": [
-        {
-          "side": "right",
-          "effect": "untrigger",
-          "key": "not-triggered"
-        }
-      ],
+      "routeBadges": [],
       "asideNoteIds": [],
       "scriptPoints": [
         {
@@ -1025,12 +1015,7 @@
           "line": 1445,
           "branch": false
         }
-      ],
-      "choiceRef": {
-        "sectionId": "public/apr-18",
-        "nodeId": "apr18_0880"
-      },
-      "includesSkipped": true
+      ]
     },
     {
       "id": "tomoyo_0870",
@@ -1060,6 +1045,48 @@
             "kind": "node",
             "sectionId": "public/apr-18",
             "nodeId": "apr18_0870",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0120",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0160",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0180",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0190",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0200",
+            "color": "red"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0210",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-20",
+            "nodeId": "apr20_0230",
             "color": "red"
           },
           {
@@ -2276,18 +2303,6 @@
       "from": "tomoyo_0840",
       "to": "tomoyo_0860",
       "source": "direct"
-    },
-    {
-      "id": "tomoyo_0840--tomoyo_0940",
-      "from": "tomoyo_0840",
-      "to": "tomoyo_0940",
-      "source": "restored"
-    },
-    {
-      "id": "tomoyo_0840--tomoyo_0950",
-      "from": "tomoyo_0840",
-      "to": "tomoyo_0950",
-      "source": "restored"
     },
     {
       "id": "tomoyo_0850--tomoyo_0870",
