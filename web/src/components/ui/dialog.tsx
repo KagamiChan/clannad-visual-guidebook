@@ -15,7 +15,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        'fixed inset-0 z-50 bg-[#27382c]/30 backdrop-blur-[3px]',
+        'fixed inset-0 z-50 bg-[#142736]/32 backdrop-blur-[3px]',
         className,
       )}
       {...props}

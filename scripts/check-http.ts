@@ -87,6 +87,8 @@ try {
       assert.match(html, /class="site-shell /, path + section + ' site shell')
       assert.doesNotMatch(html, /class="chart-shell /, path + section + ' guide workspace')
       assert.ok(html.includes('href="' + path + '/guide/public/apr-14"'), path + section + ' guide link')
+      if (lang === 'zh-CN') assert.match(html, /href="\/assets\/fonts-zh-[^"]+\.css"/, path + section + ' self-hosted SC fonts')
+      if (lang === 'ja') assert.match(html, /href="\/assets\/fonts-ja-[^"]+\.css"/, path + section + ' self-hosted JP fonts')
       if (section === '/timeline') assert.match(html, /<time datetime="2004-04-28"[\s>]/i)
       if (section === '/buy') assert.match(html, /href="https:\/\/store\.steampowered\.com\/app\/324160\/CLANNAD\/"/)
       if (section === '/about') {

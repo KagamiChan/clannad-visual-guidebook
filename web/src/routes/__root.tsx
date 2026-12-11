@@ -2,6 +2,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tan
 import { Provider } from 'jotai'
 import type { ReactNode } from 'react'
 import { DEFAULT_LANG, languageFromPath } from '../language'
+import '../fonts-latin.css'
 import '../style.css'
 
 export const Route = createRootRoute({

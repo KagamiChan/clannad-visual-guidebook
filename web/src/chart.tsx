@@ -1,4 +1,4 @@
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus } from 'lucide-react'
 import type { GraphNode, Pt, Section } from './types'
 import { showAdditionalSkipBadge } from './types'
@@ -45,17 +45,17 @@ const CANVAS_TOP = 18
 const ZOOM_STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]
 
 const KIND_FILL: Record<string, string> = {
-  date: '#c4d3ba',
-  quit: '#e6b5ac',
-  condition: '#f5e1b5',
-  condition_branch: '#f7efd9',
-  block: '#e6ddf0',
-  selection: '#d5eaf0',
-  option: '#e5efe0',
+  date: '#cbe0ec',
+  quit: '#f0c4ca',
+  condition: '#f7e1ae',
+  condition_branch: '#faf0d6',
+  block: '#dfd5f0',
+  selection: '#c8e4f2',
+  option: '#dce7ef',
 }
 
 function minimapFill(kind: string): string {
-  return KIND_FILL[kind] ?? '#e8eedf'
+  return KIND_FILL[kind] ?? '#dce7ef'
 }
 
 function toChartLayout(
@@ -131,14 +131,16 @@ export function Chart({
   const effectiveZoom = embedded ? 1 : zoom
   const [hovered, setHovered] = useState('')
   const [fontFamily, setFontFamily] = useState('')
+  const [fontTick, setFontTick] = useState(0)
   const [view, setView] = useState({ x: 0, y: 0, width: 0, height: 0 })
   const pane = useRef<HTMLDivElement>(null)
   const minimap = useRef<SVGSVGElement>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
 
   // The first render (server and hydration) uses deterministic fallback
-  // metrics so the markup is identical in both environments. After mounting,
-  // the chart uses its rendered locale font stack to measure the same cards.
+  // metrics so the markup is identical in both environments. After mounting
+  // and again once self-hosted IBM Plex subsets finish loading, the chart
+  // re-measures cards with the real rendered font metrics.
   const measureText = useMemo<TextMeasure | undefined>(() => {
     if (!fontFamily) return undefined
     const canvas = document.createElement('canvas')
@@ -146,6 +148,7 @@ export function Chart({
     const context = canvas.getContext('2d')
     if (!context) return undefined
     const cache = new Map<string, number>()
+    void fontTick
     return (text, fontPx, weight) => {
       const key = weight + '|' + fontPx + '|' + text
       const cached = cache.get(key)
@@ -155,10 +158,25 @@ export function Chart({
       cache.set(key, width)
       return width
     }
-  }, [fontFamily, lang])
+  }, [fontFamily, lang, fontTick])
 
   useLayoutEffect(() => {
     if (pane.current) setFontFamily(getComputedStyle(pane.current).fontFamily)
+  }, [lang])
+
+  useEffect(() => {
+    const fonts = document.fonts
+    if (!fonts) return
+    let live = true
+    const bump = () => {
+      if (live) setFontTick((tick) => tick + 1)
+    }
+    void fonts.ready.then(bump)
+    fonts.addEventListener('loadingdone', bump)
+    return () => {
+      live = false
+      fonts.removeEventListener('loadingdone', bump)
+    }
   }, [lang])
 
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
@@ -400,10 +418,10 @@ export function Chart({
             >
               <defs>
                 <marker id={arrowId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#7c9385" />
+                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#8198a8" />
                 </marker>
                 <marker id={arrowActiveId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#c17a25" />
+                  <path d="M0.5 0.7 L6 3.5 L0.5 6.3 Z" fill="#c9861d" />
                 </marker>
               </defs>
               {layout.paths.map((edge, index) => {
@@ -434,8 +452,8 @@ export function Chart({
                       ' transition-[stroke,stroke-width] duration-150'
                     }
                     shapeRendering="geometricPrecision"
-                    stroke={highlighted ? '#c17a25' : '#7c9385'}
-                    strokeWidth={highlighted ? '2.2' : '1.65'}
+                    stroke={highlighted ? '#c9861d' : '#8198a8'}
+                    strokeWidth={highlighted ? '2.25' : '1.65'}
                     fill="none"
                     markerEnd={highlighted ? `url(#${arrowActiveId})` : `url(#${arrowId})`}
                   />
@@ -542,6 +560,7 @@ export function Chart({
         >
           <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
         </button>
+        <span className="mx-0.5 h-4 w-px bg-border" aria-hidden="true" />
         <button
           className={'zoom-fit ' + zoomBtnClass}
           onClick={() => {
@@ -611,7 +630,7 @@ export function Chart({
               key={'mini-' + edge.id + '-' + index}
               d={edge.d}
               fill="none"
-              stroke="#9fb298"
+              stroke="#97aec0"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
               opacity="0.55"
@@ -626,7 +645,7 @@ export function Chart({
               height={node.height}
               rx="4"
               fill={minimapFill(node.kind ?? '')}
-              stroke="#7f9384"
+              stroke="#7b93a5"
               strokeWidth="0.6"
               vectorEffect="non-scaling-stroke"
             />
@@ -637,8 +656,8 @@ export function Chart({
             y={view.y}
             width={view.width}
             height={view.height}
-            fill="#c1873922"
-            stroke="#b06f1f"
+            fill="#c9861d22"
+            stroke="#c9861d"
             strokeWidth="1.6"
             vectorEffect="non-scaling-stroke"
           />

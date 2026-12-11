@@ -16,7 +16,10 @@ function PaletteDemo({ lang }: { lang: Lang }) {
   return (
     <>
       <div className="topbar flex items-center gap-4 rounded-t-xl px-4 py-2">
-        <span className="wordmark">CLANNAD</span>
+        <span className="wordmark">
+          <span className="wordmark-orb" aria-hidden="true" />
+          <span>CLANNAD</span>
+        </span>
         <SearchPalette lang={lang} onSelect={(section, node) => setTarget(section + '?node=' + node)} />
       </div>
       {target && <output className="block p-4 text-sm">{target}</output>}

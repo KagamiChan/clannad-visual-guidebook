@@ -37,14 +37,14 @@ export function SearchPalette({ lang, onSelect, shortcutEnabled = true }: {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          className="search-trigger ml-auto h-10 rounded-full px-2.5 sm:h-9 sm:min-w-44 sm:justify-start sm:px-3"
+          className="search-trigger ml-auto h-10 rounded-full border-border bg-secondary/75 px-2.5 text-muted-foreground shadow-none hover:border-[var(--border-strong)] hover:bg-muted/85 hover:text-foreground sm:h-9 sm:min-w-48 sm:justify-start sm:px-3"
           aria-keyshortcuts="Meta+K Control+K"
           aria-label={label}
           title={label}
         >
-          <Search size={16} aria-hidden="true" />
+          <Search size={15} className="text-primary/80" aria-hidden="true" />
           <span className="max-sm:sr-only">{label}</span>
-          <kbd className="ml-auto hidden rounded border border-border bg-secondary px-1.5 py-0.5 font-sans text-[0.66rem] text-muted-foreground min-[800px]:inline-block">
+          <kbd className="ml-auto hidden rounded-md border border-border bg-card px-1.5 py-0.5 font-sans text-[0.65rem] font-medium text-muted-foreground shadow-2xs min-[800px]:inline-block">
             {apple ? '⌘ K' : 'Ctrl K'}
           </kbd>
         </Button>
@@ -176,7 +176,7 @@ function SearchDialog({ lang, onSelect }: { lang: Lang; onSelect: (result: Searc
                   ref={position === index ? activeOption : undefined}
                   role="option"
                   aria-selected={position === index}
-                  className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-secondary aria-selected:bg-muted"
+                  className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-sm transition-colors hover:bg-secondary/70 aria-selected:border-[#c3dceb] aria-selected:bg-[#eaf5fb]"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => onSelect(result)}
                 >

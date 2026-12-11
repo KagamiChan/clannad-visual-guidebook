@@ -715,9 +715,15 @@ try {
       zoomFit: zoomFit?.textContent,
     }
   })
-  assert.match(mobile.mastBg, /rgba\(255, 254, 249, 0\.88\)/)
+  assert.match(mobile.mastBg, /rgba\(255, 255, 255, 0\.92\)/)
   assert.match(mobile.blur, /blur/)
-  assert.equal(mobile.brandColor, 'rgb(47, 94, 78)')
+  assert.equal(mobile.brandColor, 'rgb(25, 91, 125)')
+  const loadedFamilies = await page.evaluate(async () => {
+    await document.fonts.ready
+    return [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/^["']|["']$/g, '')))]
+  })
+  assert.ok(loadedFamilies.includes('IBM Plex Sans'), 'Self-hosted IBM Plex Sans must load')
+  assert.ok(loadedFamilies.includes('IBM Plex Sans SC'), 'Self-hosted IBM Plex Sans SC must load on zh-CN')
   assert.ok(mobile.mastHeight <= 56 && mobile.canvasHeight >= 700, 'Mobile chart gets most of the viewport')
   assert.ok(mobile.search.right <= 390 && mobile.search.height >= 40, 'Mobile search trigger fits and is tappable')
   await trigger.click()
@@ -742,6 +748,11 @@ try {
 
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto(url + '/ja/buy')
+  const jaFamilies = await page.evaluate(async () => {
+    await document.fonts.ready
+    return [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/^["']|["']$/g, '')))]
+  })
+  assert.ok(jaFamilies.includes('IBM Plex Sans JP'), 'Self-hosted IBM Plex Sans JP must load on ja')
   const siteNav = page.locator('.site-shell nav a')
   assert.equal(await siteNav.count(), 4)
   const navRows = await siteNav.evaluateAll((links) =>

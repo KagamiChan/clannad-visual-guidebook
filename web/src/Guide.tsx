@@ -298,10 +298,10 @@ export function Guide({
               title={lookup(r.labelId, r.label)}
               aria-current={isCurrent ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-sm no-underline transition-colors',
+                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm no-underline transition-colors',
                 isCurrent
-                  ? 'bg-muted font-semibold text-primary'
-                  : 'font-medium text-foreground hover:bg-muted',
+                  ? 'route-item-active'
+                  : 'font-medium text-foreground/90 hover:bg-white/70 hover:text-primary',
               )}
               onClick={() => {
                 setMenu(false)
@@ -325,10 +325,10 @@ export function Guide({
               className={cn(
                 'flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 px-2.5 py-2 text-left text-sm font-semibold transition-colors',
                 hasActiveChild && !isGroupOpen
-                  ? 'bg-muted text-primary'
+                  ? 'route-item-active'
                   : hasActiveChild
-                    ? 'text-primary hover:bg-muted'
-                    : 'text-foreground hover:bg-muted',
+                    ? 'text-primary hover:bg-white/70'
+                    : 'text-foreground/90 hover:bg-white/70 hover:text-primary',
               )}
               onClick={() =>
                 setOpenGroups((prev) => ({ ...prev, [r.id]: !prev[r.id] }))
@@ -347,7 +347,7 @@ export function Guide({
               />
             </button>
             {isGroupOpen && (
-              <div className="my-1 ml-5 flex flex-col gap-0.5 border-l border-border pl-2.5">
+              <div className="my-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#ccd8e2] pl-2.5">
                 {r.sections.map((s) => {
                   const isCurrent = s.sectionId === currentSection
                   return (
@@ -357,10 +357,10 @@ export function Guide({
                       title={lookup('section.' + s.sectionId + '.title', s.sectionId)}
                       aria-current={isCurrent ? 'page' : undefined}
                       className={cn(
-                        'block w-full min-w-0 break-words rounded-md px-2.5 py-2 text-left text-[0.84rem] no-underline transition-colors',
+                        'block w-full min-w-0 break-words rounded-md px-2.5 py-1.5 text-left text-[0.84rem] no-underline transition-colors',
                         isCurrent
-                          ? 'bg-muted font-semibold text-primary'
-                          : 'text-muted-foreground hover:bg-muted',
+                          ? 'route-item-active'
+                          : 'text-muted-foreground hover:bg-white/70 hover:text-foreground',
                       )}
                       onClick={() => {
                         setMenu(false)
@@ -413,9 +413,10 @@ export function Guide({
           aria-label={m.ui_site_home({}, locale)}
           className="brand wordmark"
         >
-          CLANNAD
+          <span className="wordmark-orb" aria-hidden="true" />
+          <span>CLANNAD</span>
         </Link>
-        <span className="hidden border-l border-border pl-3 text-sm font-medium text-muted-foreground min-[960px]:inline">
+        <span className="hidden rounded-full border border-border bg-secondary/75 px-2.5 py-0.5 text-xs font-medium text-muted-foreground min-[960px]:inline">
           {m.ui_brand_subtitle({}, locale)}
         </span>
         <SearchPalette lang={lang} onSelect={navigateTo} shortcutEnabled={!menu && !guideOpen} />
@@ -448,18 +449,20 @@ export function Guide({
         <LocaleSwitcher lang={lang} />
       </header>
       <nav
-        className="nav hidden min-h-0 flex-col gap-0.5 overflow-auto border-r border-border bg-secondary px-3 py-4 min-[960px]:flex"
+        className="nav hidden min-h-0 flex-col gap-0.5 overflow-auto border-r border-border bg-secondary px-3 py-3.5 min-[960px]:flex"
         aria-label={routesLabel}
       >
-        <h2 className="mb-2 px-2.5 text-xs font-semibold tracking-wide text-muted-foreground">{routesLabel}</h2>
+        <h2 className="mb-2 border-b border-border/80 px-2.5 pb-2 text-[0.72rem] font-semibold tracking-[0.08em] uppercase text-muted-foreground">
+          {routesLabel}
+        </h2>
         {routes}
       </nav>
       <main className="book @container flex min-h-0 min-w-0 flex-col" id="main" tabIndex={-1}>
-        <div className="chapter flex min-h-14 items-center justify-between gap-2 border-b border-border px-2.5 py-1.5 sm:min-h-16 sm:gap-4 sm:px-5">
+        <div className="chapter flex min-h-13 items-center justify-between gap-2 border-b border-border px-2.5 py-2 sm:min-h-15 sm:gap-4 sm:px-5">
           <div className="chapter-title flex min-w-0 items-center gap-2 sm:gap-3">
             {canBack && (
               <Button
-                className="chapter-back h-10 w-9 px-0"
+                className="chapter-back h-9 w-9 px-0"
                 aria-label={backLabel}
                 title={backLabel}
                 onClick={() => {
@@ -467,30 +470,44 @@ export function Guide({
                   setProgress(false)
                 }}
               >
-                <ArrowLeft size={17} aria-hidden="true" />
+                <ArrowLeft size={16} aria-hidden="true" />
                 <span className="sr-only">{backLabel}</span>
               </Button>
             )}
             <div className="min-w-0">
-              <small className="flex min-w-0 items-center gap-1 text-[0.7rem] leading-tight font-medium text-muted-foreground sm:text-xs">
+              <small className="flex min-w-0 items-center gap-1.5 text-[0.72rem] leading-tight font-medium text-muted-foreground sm:text-xs">
                 <RouteIcon routeId={data.route} size={15} />
                 <span className="truncate">{routeLabel(lang, data.route)}</span>
               </small>
-              <h1 className="mt-0.5 text-[clamp(1rem,2.6vw,1.4rem)] leading-tight font-semibold text-foreground [overflow-wrap:anywhere]">
-                {data.title}
-              </h1>
-              {data.subtitle && lang !== 'en' && (
-                <p lang="en" className="mt-0.5 hidden text-xs leading-tight text-muted-foreground @min-[34rem]:block">
-                  {data.subtitle}
-                </p>
-              )}
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h1 className="m-0 text-[clamp(1rem,2.4vw,1.32rem)] leading-tight font-semibold tracking-[-0.015em] text-foreground [overflow-wrap:anywhere]">
+                  {data.title}
+                </h1>
+                {data.subtitle && lang !== 'en' && (
+                  <p lang="en" className="m-0 hidden text-xs font-medium tracking-wide text-muted-foreground @min-[34rem]:block">
+                    {data.subtitle}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
           <div className="tools flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <div className="chapter-select relative" data-active={Boolean(filter)}>
-              <Highlighter size={16} className="sm:hidden" aria-hidden="true" />
+            <div className="chapter-select relative flex items-center" data-active={Boolean(filter)}>
+              <Highlighter
+                size={14}
+                className={cn(
+                  'pointer-events-none z-[1] @min-[33rem]:absolute @min-[33rem]:left-2.5',
+                  filter ? 'text-primary' : 'text-muted-foreground',
+                )}
+                aria-hidden="true"
+              />
               <NativeSelect
-                className="h-9 w-36 truncate bg-card/90"
+                className={cn(
+                  'h-9 w-38 truncate @min-[33rem]:pl-8',
+                  filter
+                    ? 'border-[#96c2dc] bg-[#eaf5fb] font-medium text-primary hover:bg-[#dfeef7]'
+                    : 'bg-background/70 hover:bg-card',
+                )}
                 aria-label={highlightLabel}
                 title={highlightLabel}
                 value={filter}
@@ -504,10 +521,14 @@ export function Guide({
               </NativeSelect>
             </div>
             {data.subgraphs.length > 0 && (
-              <div className="chapter-select relative">
-                <Crosshair size={16} className="sm:hidden" aria-hidden="true" />
+              <div className="chapter-select relative flex items-center">
+                <Crosshair
+                  size={14}
+                  className="pointer-events-none z-[1] text-muted-foreground @min-[33rem]:absolute @min-[33rem]:left-2.5"
+                  aria-hidden="true"
+                />
                 <NativeSelect
-                  className="h-9 w-36 truncate bg-card/90"
+                  className="h-9 w-38 truncate bg-background/70 hover:bg-card @min-[33rem]:pl-8"
                   aria-label={jumpLabelText}
                   title={jumpLabelText}
                   value=""
@@ -584,7 +605,7 @@ export function Guide({
                   {c?.title ? c.title : localizedText(n)}
                 </h2>
                 {c?.title && c.title !== localizedText(n) && (
-                  <p className="mt-0 mb-2.5 inline-flex max-w-full rounded-md border border-[#dde3d4] bg-[#f4f6ee] px-2.5 py-1 text-[0.8rem] text-[#4c6153]">
+                  <p className="mt-0 mb-2.5 inline-flex max-w-full rounded-md border border-border bg-background px-2.5 py-1 text-[0.8rem] text-muted-foreground">
                     <span>{n.text}</span>
                   </p>
                 )}
@@ -674,13 +695,13 @@ export function Guide({
                   className={cn(
                     'check my-2.5 flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-[0.85rem] font-medium transition-colors',
                     value.includes(n.id)
-                      ? 'border-[#9ec2a4] bg-[#edf6eb] text-[#1c4b2b]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[#f2f5eb]',
+                      ? 'border-[#8ec5a8] bg-[#ebf7f0] text-[#174f39]'
+                      : 'border-border bg-background/60 text-foreground hover:border-[#9ec4da] hover:bg-[#f2f8fc]',
                   )}
                 >
                   <input
                     type="checkbox"
-                    className="h-[15px] w-[15px] shrink-0 accent-[#2f5e4e]"
+                    className="h-[15px] w-[15px] shrink-0 accent-[#195b7d]"
                     checked={value.includes(n.id)}
                     onChange={() => toggle(n.id)}
                   />
@@ -688,7 +709,7 @@ export function Guide({
                 </label>
                 {parentRetry && (
                   <button
-                    className="retry-parent my-2 inline-flex items-center rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm hover:bg-[#ecefdf]"
+                    className="retry-parent my-2 inline-flex items-center rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-[#9ec4da] hover:bg-[#f2f8fc]"
                     onClick={() => navigateTo(data.sectionId, parentRetry.menu.parentId)}
                   >
                     {parentRetry.kind === 'conditional-retry'
@@ -724,7 +745,7 @@ export function Guide({
                     nodeText && nodeText !== secName ? nodeText + ' · ' + secName : secName
                   return (
                     <button
-                      className="jump my-3 block rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 py-1.5 text-left text-sm hover:bg-[#ecefdf]"
+                      className="jump my-3 block rounded-lg border border-border bg-card px-3 py-1.5 text-left text-sm font-medium text-foreground transition-colors hover:border-[#9ec4da] hover:bg-[#f2f8fc] hover:text-primary"
                       key={i}
                       onClick={() => navigateTo(j.target.sectionId, j.target.nodeId)}
                     >

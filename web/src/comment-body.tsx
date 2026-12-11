@@ -50,8 +50,8 @@ function segmentTarget(
   return sectionId ? { sectionId, node: '' } : null
 }
 
-const sectionClass = 'mt-[18px] border-t border-[#d9dfd0] pt-3.5'
-const headingClass = 'm-0 mb-2 text-[0.84rem] font-semibold tracking-[0.02em] text-[#486447]'
+const sectionClass = 'mt-[18px] border-t border-border pt-3.5'
+const headingClass = 'm-0 mb-2 text-[0.82rem] font-semibold tracking-[0.02em] text-primary'
 const bodyParaClass = 'm-0 mb-2.5 whitespace-pre-line text-[0.9rem] last:mb-0'
 
 export function OptionEventSection({
@@ -165,12 +165,12 @@ export function CommentBody({
                 ? { sectionId: choice.ref.sectionId, node: choice.ref.nodeId }
                 : null
               const className = cn(
-                'choice inline-flex items-center gap-1 rounded-[5px] border bg-[#fbfbf2] px-2 py-0.5 text-[0.84rem]',
+                'choice inline-flex items-center gap-1 rounded-md border bg-[#f7fafd] px-2 py-0.5 text-[0.84rem]',
                 choice.style === '+'
-                  ? 'a border-[#a9c0a4]'
+                  ? 'a border-[#a6cde2]'
                   : choice.style === '-'
-                    ? 'b border-[#cbb9a4]'
-                    : 'border-[#d3dbc8]',
+                    ? 'b border-[#dfc4cc]'
+                    : 'border-border',
                 target &&
                   'token-ref font-medium underline decoration-current/45 underline-offset-2 transition-colors hover:decoration-current',
               )
@@ -182,7 +182,7 @@ export function CommentBody({
                     : ''
               const body = (
                 <>
-                  <b className="text-[#4c6a50]" aria-hidden="true">
+                  <b className="text-primary" aria-hidden="true">
                     {choice.style === '+' ? '→' : choice.style === '-' ? '↓' : '·'}
                   </b>
                   {choice.text}

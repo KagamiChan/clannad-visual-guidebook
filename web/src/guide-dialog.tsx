@@ -50,31 +50,31 @@ export function GuideDialog({
             </h3>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(195px,1fr))] gap-x-2.5 gap-y-1.5">
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
-                <span className="min-w-[4.5rem] shrink-0 rounded-full border border-[#bdcbb5] bg-[#e8eee2] px-2 py-1 text-center text-[0.74rem] font-semibold text-primary shadow-[var(--shadow-card)]">
+                <span className="min-w-[4.5rem] shrink-0 rounded-full border border-[#aecae0] bg-[#e6f2fa] px-2 py-1 text-center text-[0.74rem] font-semibold text-[#154c6b] shadow-[var(--shadow-card)]">
                   {m.ui_kinds_date({}, { locale: lang })}
                 </span>
                 <span>{m.ui_guide_node_date({}, { locale: lang })}</span>
               </div>
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
-                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb] px-2 py-1 text-center text-[0.74rem] font-semibold text-foreground shadow-[var(--shadow-card)]">
+                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#a4cce0] border-l-4 border-l-[#1e6d94] bg-[#f1f8fd] px-2 py-1 text-center text-[0.74rem] font-semibold text-foreground shadow-[var(--shadow-card)]">
                   {m.ui_kinds_selection({}, { locale: lang })}
                 </span>
                 <span>{m.ui_guide_node_selection({}, { locale: lang })}</span>
               </div>
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
-                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#cdd6c4] border-l-4 border-l-[#6c9777] bg-[#fffef9] px-2 py-1 text-center text-[0.74rem] font-semibold text-foreground shadow-[var(--shadow-card)]">
+                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#cdd9e2] border-l-4 border-l-[#2b7a62] bg-white px-2 py-1 text-center text-[0.74rem] font-semibold text-foreground shadow-[var(--shadow-card)]">
                   {m.ui_kinds_option({}, { locale: lang })}
                 </span>
                 <span>{m.ui_guide_node_option({}, { locale: lang })}</span>
               </div>
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
-                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border-[1.5px] border-dashed border-[#cfa85e] bg-[#fffbf0] px-2 py-1 text-center text-[0.74rem] font-semibold text-foreground shadow-[var(--shadow-card)]">
+                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border-[1.5px] border-dashed border-[#d49f3f] bg-[#fffbf0] px-2 py-1 text-center text-[0.74rem] font-semibold text-foreground shadow-[var(--shadow-card)]">
                   {m.ui_kinds_condition({}, { locale: lang })}
                 </span>
                 <span>{m.ui_guide_node_condition({}, { locale: lang })}</span>
               </div>
               <div className="flex items-center gap-2 text-[0.82rem] text-foreground">
-                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#e3bcb7] border-l-4 border-l-[#aa655e] bg-[#f9ece8] px-2 py-1 text-center text-[0.74rem] font-semibold text-[#733a36] shadow-[var(--shadow-card)]">
+                <span className="min-w-[4.5rem] shrink-0 rounded-[7px] border border-[#e6b9c0] border-l-4 border-l-[#b84656] bg-[#fdf1f3] px-2 py-1 text-center text-[0.74rem] font-semibold text-[#7a2432] shadow-[var(--shadow-card)]">
                   {m.ui_kinds_quit({}, { locale: lang })}
                 </span>
                 <span>{m.ui_guide_node_quit({}, { locale: lang })}</span>
@@ -126,7 +126,7 @@ export function GuideDialog({
                 {m.ui_guide_note_desc({}, { locale: lang })}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#3c7c4c]">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1f7a55]">
                   <Check size={13} strokeWidth={2.5} aria-hidden="true" />
                 </span>
                 {m.ui_visited({}, { locale: lang }).replace(/^✓\s*/, '')}
@@ -151,7 +151,7 @@ export function GuideDialog({
               {marks.map((mark) => (
                 <div
                   key={mark}
-                  className="flex items-center gap-2 rounded-[7px] border border-[#e3d9b8] bg-[#fffdf5] px-2.5 py-1.5"
+                  className="flex items-center gap-2 rounded-lg border border-border bg-background/70 px-2.5 py-1.5"
                 >
                   <EventIcon mark={mark} active={true} size={18} className="shrink-0" />
                   <span>{lookup('event.' + mark + '.legendLabel', mark)}</span>
@@ -166,10 +166,10 @@ export function GuideDialog({
             </summary>
             <div className="mt-2.5 flex flex-col">
               <div className="anatomy-row grid grid-cols-1 items-center sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-                <div className="rounded-t-[9px] border border-b-0 border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb] px-3 pt-2.5 pb-1.5 shadow-[var(--shadow-card)]">
+                <div className="rounded-t-[9px] border border-b-0 border-[#a4cce0] border-l-4 border-l-[#1e6d94] bg-[#f1f8fd] px-3 pt-2.5 pb-1.5 shadow-[var(--shadow-card)]">
                   <span className="flex w-full items-center gap-1.5">
                     <GitBranch
-                      className="shrink-0 text-[#2f7787]"
+                      className="shrink-0 text-[#1e6d94]"
                       size={13}
                       strokeWidth={2}
                       aria-hidden="true"
@@ -177,7 +177,7 @@ export function GuideDialog({
                     <strong className="flex-1 text-[0.88rem] font-semibold text-foreground">
                       {m.ui_anatomy_sample_branch({}, { locale: lang })}
                     </strong>
-                    <span className="inline-flex shrink-0 items-center text-[#3c7c4c]" aria-hidden="true">
+                    <span className="inline-flex shrink-0 items-center text-[#1f7a55]" aria-hidden="true">
                       <Check size={13} strokeWidth={2.5} />
                     </span>
                   </span>
@@ -188,7 +188,7 @@ export function GuideDialog({
                 </div>
               </div>
               <div className="anatomy-row grid grid-cols-1 items-center sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-                <div className="border-x border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb] px-3 py-1.5">
+                <div className="border-x border-[#a4cce0] border-l-4 border-l-[#1e6d94] bg-[#f1f8fd] px-3 py-1.5">
                   <span className="inline-flex flex-wrap items-center gap-1.5">
                     <Badge variant="enter">
                       <Plus size={10} strokeWidth={2.6} aria-hidden="true" />
@@ -210,9 +210,9 @@ export function GuideDialog({
                 </div>
               </div>
               <div className="anatomy-row grid grid-cols-1 items-center sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-                <div className="rounded-b-[9px] border border-t-0 border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb] px-3 pt-1.5 pb-2.5 shadow-[var(--shadow-card)]">
+                <div className="rounded-b-[9px] border border-t-0 border-[#a4cce0] border-l-4 border-l-[#1e6d94] bg-[#f1f8fd] px-3 pt-1.5 pb-2.5 shadow-[var(--shadow-card)]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#bfd4e6] bg-[#e6f0f8] px-2 py-0.5 text-[0.72rem] font-medium text-[#265886]">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#bad8ea] bg-[#e7f3fa] px-2 py-0.5 text-[0.72rem] font-medium text-[#1b5a80]">
                       <MessageSquareText size={11} strokeWidth={2} aria-hidden="true" />
                       <span>{m.ui_note_short({}, { locale: lang })} 8</span>
                     </span>

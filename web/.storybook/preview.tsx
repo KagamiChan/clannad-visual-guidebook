@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
 import { isLang, LANGS, LANG_LABEL, loadCore, loadUi, type Lang } from '../src/i18n'
+import '../src/fonts-latin.css'
+import '../src/fonts-zh.css'
+import '../src/fonts-ja.css'
 import '../src/style.css'
 
 function LocaleBoundary({ locale, children }: { locale: Lang; children: ReactNode }) {

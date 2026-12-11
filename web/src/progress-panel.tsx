@@ -61,7 +61,7 @@ export function ProgressPanel({
         <h2 className="mb-2 text-xl font-semibold leading-snug text-foreground">
           {m.ui_progress_title({}, { locale: lang })}
         </h2>
-        <p className="mb-0 inline-block rounded-full bg-[#edf2e6] px-2.5 py-0.5 text-xs font-medium text-[#365645]">
+        <p className="mb-0 inline-block rounded-full border border-[#c5dceb] bg-[#ebf5fb] px-2.5 py-0.5 text-xs font-medium text-primary">
           {m.ui_progress_count({ count: visitedCount }, { locale: lang })}
         </p>
       </div>
@@ -96,7 +96,7 @@ export function ProgressPanel({
         </div>
         <label
           className={cn(
-            'relative inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-card px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-[var(--accent-pine)] hover:bg-[#edf1e5] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
+            'relative inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#b9d6e7] bg-card px-3 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-[#ebf5fb] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
             saveBusy && 'pointer-events-none opacity-55',
           )}
         >
@@ -131,7 +131,7 @@ export function ProgressPanel({
         )}
         {saveReport && (
           <div
-            className="save-result mt-3 rounded-md border border-[#cfd9c6] bg-background p-3"
+            className="save-result mt-3 rounded-lg border border-border bg-card p-3 shadow-2xs"
             data-kind={saveReport.kind}
             data-file={saveReport.fileName}
           >
@@ -147,11 +147,11 @@ export function ProgressPanel({
             </div>
             <p className="mt-1.5 mb-0 break-words text-xs text-muted-foreground">
               {m.ui_save_import_file({}, { locale: lang })}:{' '}
-              <code className="rounded bg-[#e9eee0] px-1.5 py-px text-[0.74rem] text-foreground">
+              <code className="rounded bg-muted px-1.5 py-px text-[0.74rem] text-foreground">
                 {saveReport.fileName}
               </code>
             </p>
-            <dl className="save-facts my-2.5 grid grid-cols-2 gap-x-2.5 gap-y-1.5 rounded border border-[#e2e8d9] bg-card px-2.5 py-2 text-xs">
+            <dl className="save-facts my-2.5 grid grid-cols-2 gap-x-2.5 gap-y-1.5 rounded-md border border-border bg-background px-2.5 py-2 text-xs">
               {saveReport.facts.map((fact) => (
                 <div
                   key={fact.key}
@@ -272,15 +272,15 @@ export function ProgressPanel({
             </Button>
           </span>
         </label>
-        <div className="my-2 grid grid-cols-13 gap-1" aria-hidden="true">
+        <div className="my-2.5 grid grid-cols-13 gap-1" aria-hidden="true">
           {Array.from({ length: 13 }, (_, i) => (
             <span
               key={i}
               className={cn(
-                'h-1.5 rounded-full transition-all duration-150',
+                'h-2 rounded-full transition-all duration-150',
                 i < orbCount
-                  ? 'bg-[linear-gradient(90deg,#d89b38,#e8bc5c)] shadow-[0_0_6px_rgba(216,155,56,0.45)]'
-                  : 'bg-[#e1e6d8]',
+                  ? 'bg-[linear-gradient(90deg,#d89626,#f4c75c)] shadow-[0_0_8px_rgba(223,160,51,0.55)]'
+                  : 'bg-[#dde6ed]',
               )}
             />
           ))}
@@ -308,13 +308,13 @@ export function ProgressPanel({
                 className={cn(
                   'check m-0 flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-sm transition-colors',
                   active
-                    ? 'border-[#9ec0a4] bg-[#f2f8ef] font-medium'
-                    : 'border-[#e0e6d8] bg-card hover:border-[var(--border-strong)]',
+                    ? 'border-[#8fc5a8] bg-[#ebf7f0] font-medium text-[#174f39]'
+                    : 'border-border bg-card hover:border-[#9ec4da] hover:bg-[#f7fbfe]',
                 )}
               >
                 <input
                   type="checkbox"
-                  className="h-[15px] w-[15px] shrink-0 accent-[#2f5e4e]"
+                  className="h-[15px] w-[15px] shrink-0 accent-[#195b7d]"
                   checked={active}
                   onChange={() => onToggleEvent(mark)}
                 />

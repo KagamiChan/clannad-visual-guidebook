@@ -27,7 +27,7 @@ export function SideSheet({
       aria-modal="false"
       aria-label={label}
       className={cn(
-        'drawer relative z-[10] flex min-h-0 max-h-[52dvh] flex-col overflow-hidden rounded-t-2xl border-t border-border bg-card leading-relaxed shadow-[0_-8px_24px_rgba(31,63,54,0.1)] min-[960px]:fixed min-[960px]:top-[var(--mast-height)] min-[960px]:right-0 min-[960px]:bottom-0 min-[960px]:w-[var(--drawer-width)] min-[960px]:max-h-none min-[960px]:rounded-none min-[960px]:border-t-0 min-[960px]:border-l min-[960px]:shadow-[-8px_0_24px_rgba(31,63,54,0.08)]',
+        'drawer relative z-[10] flex min-h-0 max-h-[52dvh] flex-col overflow-hidden rounded-t-2xl border-t border-border bg-card leading-relaxed shadow-[0_-8px_28px_rgba(20,44,62,0.12)] min-[960px]:fixed min-[960px]:top-[var(--mast-height)] min-[960px]:right-0 min-[960px]:bottom-0 min-[960px]:w-[var(--drawer-width)] min-[960px]:max-h-none min-[960px]:rounded-none min-[960px]:border-t-0 min-[960px]:border-l min-[960px]:shadow-[-8px_0_28px_rgba(20,44,62,0.08)]',
         className,
       )}
       {...props}

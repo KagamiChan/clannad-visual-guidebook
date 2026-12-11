@@ -69,37 +69,37 @@ const nodeCardVariants = cva(
   {
     variants: {
       kind: {
-        option: 'border-[#cdd6c4] border-l-[3px] border-l-[#6c9777] bg-[#fffef9]',
-        selection: 'border-[#a3c4ce] border-l-4 border-l-[#2f7787] bg-[#f3f9fb]',
-        condition: 'border-[1.5px] border-dashed border-[#cfa85e] bg-[#fffbf0]',
-        condition_branch: 'rounded-[11px] border-[#dfd2b0] bg-[#fcf9f0] text-[#4f432b] shadow-[0_1px_3px_rgba(68,54,28,0.06)]',
-        date: 'rounded-xl border-[#bdcbb5] bg-[#e8eee2] px-3.5 py-[9px] text-primary',
-        quit: 'rounded-xl border-[#e3bcb7] border-l-4 border-l-[#aa655e] bg-[#f9ece8] text-[#733a36]',
-        block: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
-        jump: 'border-[#c0b1d1] border-l-4 border-l-[#7b629b] bg-[#f8f4fd]',
+        option: 'border-[#cdd9e2] border-l-[3.5px] border-l-[#2b7a62] bg-white text-[#172b38]',
+        selection: 'border-[#a4cce0] border-l-4 border-l-[#1e6d94] bg-[#f1f8fd] text-[#142a38]',
+        condition: 'border-[1.5px] border-dashed border-[#d49f3f] bg-[#fffbf0] text-[#3d2c0e]',
+        condition_branch: 'rounded-[11px] border-[#e2d4b0] bg-[#fcf8ee] text-[#4c3e20] shadow-[0_1px_3px_rgba(74,56,22,0.06)]',
+        date: 'rounded-xl border-[#aecae0] bg-[#e6f2fa] px-3.5 py-[9px] text-[#154c6b]',
+        quit: 'rounded-xl border-[#e6b9c0] border-l-4 border-l-[#b84656] bg-[#fdf1f3] text-[#7a2432]',
+        block: 'border-[#c8bce0] border-l-4 border-l-[#6b5598] bg-[#f8f5fd] text-[#2b2042]',
+        jump: 'border-[#c8bce0] border-l-4 border-l-[#6b5598] bg-[#f8f5fd] text-[#2b2042]',
       },
       dateExit: {
-        true: 'hover:bg-[#dfe9da]',
+        true: 'hover:bg-[#d8eaf7]',
         false: '',
       },
       visited: {
-        true: 'border-[#6ea47c] shadow-[inset_0_0_0_1px_rgba(60,124,76,0.14),var(--shadow-card)]',
+        true: 'border-[#5ea383] shadow-[inset_0_0_0_1px_rgba(36,106,86,0.14),var(--shadow-card)]',
         false: '',
       },
       focused: {
-        true: 'z-[3] outline-[2.5px] outline-offset-2 outline-[var(--accent-gold)] shadow-[0_0_0_5px_rgba(193,122,37,0.18),var(--shadow-card-hover)]',
+        true: 'z-[3] outline-[2.5px] outline-offset-2 outline-[var(--accent-gold)] shadow-[0_0_0_5px_rgba(201,134,29,0.22),var(--shadow-card-hover)]',
         false: '',
       },
       muted: {
-        true: 'opacity-85 saturate-35 shadow-none',
+        true: 'opacity-80 saturate-30 shadow-none',
         false: '',
       },
     },
     compoundVariants: [
-      { kind: 'option', visited: true, class: 'bg-[#f4fbf2]' },
-      { kind: 'selection', visited: true, class: 'bg-[#eef8f5]' },
-      { kind: 'condition', visited: true, class: 'border-[#82a878] bg-[#f9faee]' },
-      { kind: 'condition_branch', visited: true, class: 'border-[#82a878] bg-[#f6f9ed]' },
+      { kind: 'option', visited: true, class: 'bg-[#f1faf5]' },
+      { kind: 'selection', visited: true, class: 'bg-[#ecf7f5]' },
+      { kind: 'condition', visited: true, class: 'border-[#73a98a] bg-[#f8faf0]' },
+      { kind: 'condition_branch', visited: true, class: 'border-[#73a98a] bg-[#f5f9ef]' },
     ],
     defaultVariants: {
       kind: 'option',
@@ -133,11 +133,11 @@ const KNOWN_KINDS = new Set<string>([
 ])
 
 const KIND_ICON_COLOR: Record<string, string> = {
-  selection: 'text-[#2f7787]',
-  condition: 'text-[#b87c1e]',
-  condition_branch: 'text-[#b88c38]',
-  date: 'text-primary mt-0',
-  quit: 'text-[#914a43]',
+  selection: 'text-[#1e6d94]',
+  condition: 'text-[#c07f16]',
+  condition_branch: 'text-[#b8862e]',
+  date: 'text-[#154c6b] mt-0',
+  quit: 'text-[#a33848]',
 }
 
 function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?: boolean }) {
@@ -233,7 +233,7 @@ export function FlowchartNodeCard({
           muted,
         }),
         isPositiveEnding &&
-          'border-[#bdcbb5] border-l-[#b0803d] bg-[#eef1e6] text-primary',
+          'border-[#dfc58a] border-l-[#c9861d] bg-[linear-gradient(135deg,#fffcf2_0%,#edf7fc_100%)] text-[#164259]',
         kind,
         dateExit && 'date-exit',
         focused && 'focused',
@@ -284,7 +284,7 @@ export function FlowchartNodeCard({
               )}
               {visited && (
                 <span
-                  className="inline-flex shrink-0 items-center text-[#3c7c4c]"
+                  className="inline-flex shrink-0 items-center text-[#1f7a55]"
                   title={m.ui_visited({}, { locale: lang })}
                   aria-label={m.ui_visited({}, { locale: lang })}
                 >
@@ -364,7 +364,7 @@ export function FlowchartNodeCard({
           {commentNumber && (
             <button
               type="button"
-              className="comment inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors border-[#bfd4e6] bg-[#e6f0f8] text-[#265886] hover:bg-[#d9e9f5]"
+              className="comment inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors border-[#bad8ea] bg-[#e7f3fa] text-[#1b5a80] hover:bg-[#d8ebf7]"
               aria-label={m.ui_open_comment({}, { locale: lang }) + ' ' + commentNumber}
               onClick={onComment}
             >

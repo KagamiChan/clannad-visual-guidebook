@@ -18,7 +18,7 @@ function hasExtraScriptInfo(menu: SteamMenu): boolean {
 const tagBase =
   'menu-tag ml-1.5 inline-block rounded-full px-1.5 align-middle text-[0.66rem] font-medium'
 const actionBtnClass =
-  'rounded border border-[var(--border-soft)] bg-[var(--bg-surface)] px-[0.45rem] py-[0.2rem] text-[0.72rem] transition-colors hover:bg-[#ecefdf]'
+  'rounded-md border border-border bg-card px-2 py-0.5 text-[0.72rem] font-medium text-foreground transition-colors hover:border-[#9ec4da] hover:bg-[#eff6fb]'
 
 export function GameMenu({
   menus,
@@ -73,7 +73,7 @@ export function GameMenu({
             return (
               <li
                 className={cn(
-                  'menu-choice rounded-md border border-[#d2dcc9] bg-[#fbfdf6] px-[0.55rem] py-[0.45rem]',
+                  'menu-choice rounded-lg border border-border bg-card px-2.5 py-2',
                   choice.extra && 'extra border-dashed',
                 )}
                 key={choice.index}
@@ -207,11 +207,11 @@ export function GameMenu({
     <>
       {current.length > 0 && (
         <details
-          className="game-menu current mt-4 rounded-lg border border-[#d4dac9] bg-[#f8faf3] px-3 py-2"
+          className="game-menu current mt-4 rounded-xl border border-border bg-background/75 px-3 py-2.5"
           aria-label={m.ui_game_menu_title({}, { locale: lang })}
           open
         >
-          <summary className="cursor-pointer text-[0.84rem] font-semibold tracking-[0.02em] text-[#3d5b44]">
+          <summary className="cursor-pointer text-[0.84rem] font-semibold tracking-[0.02em] text-primary">
             {m.ui_game_menu_title({}, { locale: lang })}
           </summary>
           <div className="mt-2">{current.map((menu) => renderMenu(menu, 'current'))}</div>
