@@ -1,13 +1,13 @@
 import { useEffect, useId, useState } from 'react'
 import { useAtom } from 'jotai'
-import { ArrowUpRight, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, ChevronRight, ListChecks, LockKeyhole } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { loadNodeIndex } from './data'
 import { coreValue, m, routeLabel, type Lang } from './i18n'
 import { manifest, sectionLink } from './manifest'
 import { createPathPlanner, type Plan, type RunHistory } from './path-planner'
-import type { Gate, PlannerTarget } from './planner-types'
+import type { Gate, HistoryGate, PlannerTarget } from './planner-types'
 import { plannerChecklistAtom } from './state'
 import { countOrbs, plannerClearKey } from './save'
 import plannerData from 'virtual:guide-planner-data.js'
@@ -69,7 +69,7 @@ export function PlannerPanel({
     setChecked([])
     onTarget(id)
   }
-  const jump = (id: string, label?: string) => {
+  const jump = (id: string) => {
     const section = pathPlanner.sectionOf(id)
     if (!section) return null
     const url = sectionLink(section, lang)
@@ -80,7 +80,7 @@ export function PlannerPanel({
         if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
         event.preventDefault()
         onJump(section, id)
-      }}>{label ?? text(id)} <ArrowUpRight size={12} className="inline" aria-hidden="true" /></a>
+      }}>{text(id)} <ArrowUpRight size={12} className="inline" aria-hidden="true" /></a>
     )
   }
   const targets = plannerTargets.filter(item => groupOf(item) === group)
@@ -96,18 +96,17 @@ export function PlannerPanel({
     ending: m.ui_plan_ending({}, locale), orb: m.ui_plan_orb({}, locale), event: m.ui_plan_event({}, locale),
   }
 
-  function historyInput(scope: 'current' | 'school', key: string, gate?: Extract<Gate, { kind: 'history' }>) {
+  function historyInput({ key, school, accepts }: HistoryGate) {
+    const scope = school ? 'school' : 'current'
     const options = plannerData.questions[key]
-    const value = history[scope]?.[key]
-    const recorded = value === null ? 'skip' : value ?? ''
-    const consequence = gate?.accepts.map(item =>
-      item === null ? (options ? m.ui_plan_history_skip({}, locale) : m.ui_plan_history_no({}, locale))
-        : options ? text(item) : m.ui_plan_history_yes({}, locale)).join(' / ')
+    const needed = accepts.map(id => id === null
+      ? (options ? m.ui_plan_history_skip : m.ui_plan_history_no)({}, locale)
+      : options ? text(id) : m.ui_plan_history_yes({}, locale))
     return (
       <label className="block space-y-1" key={scope + ':' + key}>
         <span className="block font-semibold [overflow-wrap:anywhere]">{text(key)}</span>
-        {consequence && <small className="block leading-snug text-muted-foreground">{consequence}</small>}
-        <NativeSelect className={selectClass} wrapperClassName={selectClass} value={recorded} data-plan-history={key}
+        <small className="block text-emerald-800">{m.ui_plan_critical({}, locale)} · {needed.join(' / ')}</small>
+        <NativeSelect className={selectClass} wrapperClassName={selectClass} value="" data-plan-history={key}
           onChange={event => {
             const current = { ...history[scope] }
             const selected = event.target.value
@@ -127,10 +126,10 @@ export function PlannerPanel({
   }
 
   function missingRequirement(gate: Exclude<Gate, { kind: 'history' }>) {
-    const pivot = (id: string, compact = false) => (
+    const pivot = (id: string) => (
       <button type="button" aria-label={m.ui_plan_pivot({ target: text(id) }, locale)}
-        className="max-w-full rounded-full bg-sky-100 px-2 py-0.5 font-medium text-sky-900 hover:bg-sky-200" onClick={() => { onHistory({ school: history.school }); choose(id) }} data-plan-pivot={id}>
-        {compact ? m.ui_plan_action({}, locale) : text(id)} →
+        className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 font-medium text-sky-900 hover:bg-sky-200" onClick={() => { onHistory({ school: history.school }); choose(id) }} data-plan-pivot={id}>
+        {m.ui_plan_action({}, locale)} →
       </button>
     )
     if (gate.kind === 'clear') {
@@ -138,7 +137,7 @@ export function PlannerPanel({
       return (
         <>
           <span className="min-w-0 [overflow-wrap:anywhere]">{gate.matches ? text(id) : m.ui_plan_clear_absent({ target: text(id) }, locale)}</span>
-          {gate.matches && id !== target && plannerTargets.some(item => item.id === id) && pivot(id, true)}
+          {gate.matches && id !== target && plannerTargets.some(item => item.id === id) && pivot(id)}
         </>
       )
     }
@@ -147,29 +146,28 @@ export function PlannerPanel({
       return <p>{m.ui_plan_event_need({ event: coreValue(lang, 'event.' + req.key + '.label', req.key) }, locale)}</p>
     }
     const count = 'minimum' in req ? req.minimum : req.exact
-    const suggestions = count <= countOrbs(progress) ? [] : plannerTargets
+    const held = countOrbs(progress)
+    const suggestion = count <= held ? undefined : plannerTargets
       .filter(item => item.kind === 'orb' && item.id !== target && item.flag !== undefined &&
         !progress.includes(plannerClearKey(item.flag)))
-      .filter(item => {
+      .find(item => {
         if (pathPlanner.sectionOf(item.id) !== 'after-story') return true
         const prerequisite = pathPlanner.plan(item.id, progress, { school: history.school })
         return prerequisite.status !== 'unavailable' && prerequisite.missing.every(dependency => dependency.kind === 'history')
       })
-      .slice(0, 3)
     return (
       <>
-        <p>{('minimum' in req ? m.ui_plan_orbs_min : m.ui_plan_orbs_exact)({ count }, locale)}</p>
-        {suggestions.length > 0 && <ul className="grid gap-1">
-          {suggestions.map(item => <li key={item.id}>{pivot(item.id)}</li>)}
-        </ul>}
+        <span>{('minimum' in req ? m.ui_plan_orbs_min : m.ui_plan_orbs_exact)({ count, held }, locale)}</span>
+        {suggestion && pivot(suggestion.id)}
       </>
     )
   }
 
+  const decisions = plan?.choices.filter(step => step.kind === 'critical' || step.traps.length > 0) ?? []
+
   function checklist() {
-    const groups = new Map<string, NonNullable<Plan['choices']>>()
-    for (const step of plan?.choices ?? []) {
-      if (step.kind !== 'critical' && !step.traps.length) continue
+    const groups = new Map<string, Plan['choices']>()
+    for (const step of decisions) {
       const section = pathPlanner.sectionOf(step.menu) ?? ''
       const key = (step.date ?? '') + '|' + section
       const group = groups.get(key) ?? []
@@ -184,27 +182,26 @@ export function PlannerPanel({
           <h3 className="mb-2 border-b border-[var(--border-soft)] pb-1 text-xs font-semibold text-muted-foreground">
             {date && text(date) !== title ? title + ' · ' + text(date) : title}
           </h3>
-          <ul className="grid gap-2">
+          <ul className="divide-y divide-border">
             {steps.map(step => (
-              <li className="min-w-0 rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-2" key={step.choice} data-plan-step={step.kind === 'critical' ? 'critical' : 'avoid'}>
-                <div className="flex items-start gap-2">
-                  <input type="checkbox" aria-label={m.ui_plan_complete({}, locale) + ' ' + text(step.menu)}
-                    checked={checked.includes(step.choice)} className="mt-1.5 shrink-0 accent-[var(--accent-sky)]"
-                    onChange={event => setChecked(event.target.checked ? [...checked, step.choice] : checked.filter(id => id !== step.choice))} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-muted-foreground">{text(step.menu)}</p>
-                    {step.kind === 'critical' && <div>
-                      <strong className="mr-1 text-xs text-emerald-800">{m.ui_plan_critical({}, locale)}</strong>
-                      {jump(step.choice)}
-                    </div>}
-                  </div>
+              <li className="flex min-w-0 items-start gap-2 py-2" key={step.choice}
+                data-plan-step={step.kind === 'critical' ? 'critical' : 'avoid'}>
+                <input type="checkbox" aria-label={m.ui_plan_complete({}, locale) + ' ' + text(step.menu)}
+                  checked={checked.includes(step.choice)} className="mt-0.5 size-4 shrink-0 accent-[var(--accent-sky)]"
+                  onChange={event => setChecked(event.target.checked ? [...checked, step.choice] : checked.filter(id => id !== step.choice))} />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground">{text(step.menu)}</p>
+                  {step.kind === 'critical' && <div className="flex items-baseline gap-2">
+                    <strong className="shrink-0 rounded bg-emerald-50 px-1.5 text-xs text-emerald-800">{m.ui_plan_critical({}, locale)}</strong>
+                    {jump(step.choice)}
+                  </div>}
+                  {step.traps.length > 0 && <div className="flex items-baseline gap-2 text-xs">
+                    <strong className="shrink-0 rounded bg-rose-50 px-1.5 text-rose-800">{m.ui_plan_trap({}, locale)}</strong>
+                    <ul className="min-w-0 space-y-1 [&_a]:text-rose-900 [&_a]:decoration-rose-200">
+                      {step.traps.map(id => <li key={id}>{jump(id)}</li>)}
+                    </ul>
+                  </div>}
                 </div>
-                {step.traps.length > 0 && (
-                  <div className="mt-1 rounded bg-[#fff1f0] px-2 py-1 text-xs text-[#88394c]" title={m.ui_plan_why_trap({}, locale)}>
-                    <strong>{m.ui_plan_trap({}, locale)}</strong>
-                    <ul>{step.traps.map(id => <li key={id}>{jump(id)}</li>)}</ul>
-                  </div>
-                )}
               </li>
             ))}
           </ul>
@@ -213,14 +210,30 @@ export function PlannerPanel({
     })
   }
 
-  const basisMessages = {
-    counter: m.ui_plan_counter, aggregate: m.ui_plan_aggregate, routeState: m.ui_plan_route_state,
-    sourceGuard: m.ui_plan_source_guard, retired: m.ui_plan_retired, eventOutcome: m.ui_plan_event_outcome,
-  }
-  const historyGates = plan?.missing.filter(g => g.kind === 'history') ?? []
+  const achieved = plan?.status === 'collected' || Object.entries(plannerData.clears)
+    .some(([flag, id]) => id === target && progress.includes(plannerClearKey(Number(flag))))
+  const ready = plan?.status === 'reachable' || plan?.status === 'conditional'
+  const StatusIcon = achieved ? CheckCircle2 : ready ? ListChecks : LockKeyhole
+  const count = decisions.length
+  const status = achieved ? m.ui_plan_collected({}, locale)
+    : !ready ? m.ui_plan_blocked({}, locale)
+    : count === 0 ? m.ui_plan_none({}, locale)
+    : count === 1 ? m.ui_plan_one({}, locale)
+    : m.ui_plan_ready({ count }, locale)
+
   const persistent = plan?.missing.filter(g => g.kind !== 'history') ?? []
+  const questions = persistent.length ? [] : plan?.missing.filter(g => g.kind === 'history') ?? []
+  const notes = plan?.conditions.filter(check => {
+    if (check.modeled) return false
+    if (check.basis === 'eventOutcome') return true
+    if (check.basis !== 'counter') return false
+    // A counter behind an optional choice is not a step the player has to take.
+    const previous = plan.path[plan.path.indexOf(check.node) - 1]
+    return !plan.choices.some(step => step.choice === previous && step.kind !== 'critical')
+  }) ?? []
+  const canContinue = focus && focus !== history.start && pathPlanner.sectionOf(focus) &&
+    plan?.path.includes(focus) && focus !== target
   const detailsClass = 'group rounded-lg border border-[var(--border-soft)] bg-[#f8fbfe] p-2.5'
-  const primary = checklist()
   return (
     <div className="planner-panel min-w-0 space-y-3 text-[0.84rem]" data-plan-status={plan?.status ?? 'idle'}>
       {!index ? <p role={error ? 'alert' : 'status'}>{(error ? m.ui_load_failed : m.ui_plan_loading)({}, locale)}</p> : <>
@@ -245,23 +258,36 @@ export function PlannerPanel({
           </NativeSelect>
         </div>
         {!chosen && <p className="text-xs leading-relaxed text-muted-foreground">{m.ui_plan_intro({}, locale)}</p>}
-        {plan && (
-          <div className="rounded-xl border border-[#e5d298] bg-[#fffbef] px-3 py-2 leading-relaxed" role="status">
-            {({
-              reachable: m.ui_plan_reachable, conditional: m.ui_plan_conditional, blocked: m.ui_plan_blocked,
-              unavailable: m.ui_plan_unavailable, collected: m.ui_plan_collected,
-            })[plan.status]({}, locale)}
-          </div>
-        )}
-        {plan?.overlay && <section className="grid gap-2">
-          <h3 className="font-semibold text-[var(--accent-sky-deep)]">{m.ui_plan_choices({}, locale)}</h3>
+        {plan && <div role="status" className={'flex items-center gap-2 rounded-lg px-3 py-2 font-semibold ' +
+          (achieved ? 'bg-emerald-50 text-emerald-900' : ready ? 'bg-sky-50 text-sky-900' : 'bg-amber-50 text-amber-900')}>
+          <StatusIcon size={17} className="shrink-0" aria-hidden="true" />
+          {status}
+        </div>}
+        {ready && count > 0 && <section className="grid gap-2" aria-label={m.ui_plan_choices({}, locale)}>
+          {checklist()}
           <p className="text-xs text-muted-foreground">{m.ui_plan_unlisted({}, locale)}</p>
-          {primary}
         </section>}
-        {persistent.length > 0 && <ul className="divide-y divide-border text-xs" aria-label={m.ui_plan_blocked({}, locale)}>
+        {!achieved && persistent.length > 0 && <ul className="divide-y divide-border text-xs" aria-label={m.ui_plan_blocked({}, locale)}>
           {persistent.map(gate => <li className="flex items-center justify-between gap-1 py-1.5" key={JSON.stringify(gate)}>{missingRequirement(gate)}</li>)}
         </ul>}
-        <Button type="button" variant="outline" size="sm" onClick={onProgress}>{m.ui_plan_progress({}, locale)}</Button>
+        {!achieved && plan?.status === 'unavailable' && <p>{m.ui_plan_restart({}, locale)}</p>}
+        {!achieved && [false, true].map(school => {
+          const missing = questions.filter(gate => Boolean(gate.school) === school)
+          return missing.length > 0 && <section className="grid gap-2" key={String(school)}>
+            <h3 className="font-semibold">{(school ? m.ui_plan_history_school : m.ui_plan_history_run)({}, locale)}</h3>
+            {missing.map(historyInput)}
+          </section>
+        })}
+        {canContinue && <button type="button" className={linkClass}
+          onClick={() => onHistory({ school: history.school, start: focus })}>{m.ui_plan_from_card({ card: text(focus) }, locale)}</button>}
+        {history.start && <div className="text-xs">
+          <p>{m.ui_plan_from_card({ card: text(history.start) }, locale)}</p>
+          <button type="button" className={linkClass} onClick={() => onHistory({ school: history.school })}>
+            {m.ui_plan_from_title({}, locale)}
+          </button>
+        </div>}
+        {(history.current || history.school) && <button type="button" className={linkClass}
+          onClick={() => onHistory({ start: history.start })}>{m.ui_plan_history_reset({}, locale)}</button>}
         {plan?.overlay && <label className="flex items-center gap-2">
           <input type="checkbox" className="accent-[var(--accent-sky)]" checked={overlay} onChange={event => onOverlay(event.target.checked)} />
           {m.ui_plan_overlay({}, locale)}
@@ -271,6 +297,7 @@ export function PlannerPanel({
             <ChevronRight size={15} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
             {m.ui_plan_clears({}, locale)}
           </summary>
+          <Button type="button" variant="outline" size="sm" className="my-2" onClick={onProgress}>{m.ui_plan_progress({}, locale)}</Button>
           <p className="my-1 text-xs leading-relaxed text-muted-foreground">{m.ui_plan_clears_hint({}, locale)}</p>
           {Object.entries(plannerData.clears).map(([flag, id]) => {
             const key = plannerClearKey(Number(flag))
@@ -281,40 +308,14 @@ export function PlannerPanel({
             </label>
           })}
         </details>
-        <details className={detailsClass} open={historyGates.length ? true : undefined}>
+        {notes.length > 0 && <details key={target} className={detailsClass} open={false} data-plan-notes>
           <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold">
             <ChevronRight size={15} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
-            {m.ui_plan_history({}, locale)}
+            {m.ui_plan_notes({ count: notes.length }, locale)}
           </summary>
-          <p className="my-1 text-xs leading-relaxed text-muted-foreground">{m.ui_plan_history_empty({}, locale)}</p>
-          {focus && pathPlanner.sectionOf(focus) && focus !== history.start && <button type="button" className={linkClass}
-            onClick={() => onHistory({ school: history.school, start: focus })}>{m.ui_plan_from_card({ card: text(focus) }, locale)}</button>}
-          {history.start && <div className="my-1">
-            <p>{m.ui_plan_from_card({ card: text(history.start) }, locale)}</p>
-            <button type="button" className={linkClass} onClick={() => onHistory({ school: history.school })}>
-              {m.ui_plan_from_title({}, locale)}
-            </button>
-          </div>}
-          {(['current', 'school'] as const).map(scope => {
-            const entries = new Map<string, Extract<Gate, { kind: 'history' }> | undefined>(
-              Object.keys(history[scope] ?? {}).map(key => [key, undefined]),
-            )
-            for (const gate of historyGates) if (!!gate.school === (scope === 'school')) entries.set(gate.key, gate)
-            return entries.size > 0 && <div className="mt-2 grid gap-2" key={scope}>
-              <h3 className="font-semibold">{(scope === 'school' ? m.ui_plan_history_school : m.ui_plan_history_run)({}, locale)}</h3>
-              {[...entries].map(([key, gate]) => historyInput(scope, key, gate))}
-            </div>
-          })}
-        </details>
-        {plan && plan.conditions.length > 0 && <details className="group rounded-lg border border-[#e5d298] bg-[#fffbef] p-2.5" open={false}>
-          <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold">
-            <ChevronRight size={15} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
-            {m.ui_plan_conditions({}, locale)}
-          </summary>
-          <ul className="mt-2 grid gap-2">
-            {plan.conditions.map(({ node, branch, basis, modeled }) => <li key={node}>
+          <ul className="mt-2 grid gap-2 text-xs">
+            {notes.map(({ node, branch }) => <li key={node}>
               {jump(node)}{branch !== node && <> → {jump(branch)}</>}
-              <div className="text-xs leading-snug text-muted-foreground">{(modeled ? m.ui_plan_modeled : basisMessages[basis])({}, locale)}</div>
             </li>)}
           </ul>
         </details>}
