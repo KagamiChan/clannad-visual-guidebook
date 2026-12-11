@@ -12,7 +12,9 @@ import {
   resolveNodeLabel,
 } from '../web/src/choice-ref.ts'
 import { parseSelectTemplate, selectSegmentText } from '../web/src/comment-template.ts'
-import { searchDocs, type SearchDoc } from '../web/src/search-match.ts'
+import { createSearcher } from '../web/src/search-match.ts'
+import { searchLocales, type SearchDoc, type SearchIndex } from '../web/src/search-types.ts'
+import { generateSearchIndexes, serializeSearchIndex, validateSearchAliases } from './generate-search.ts'
 import {
   checkManualRequiredFields,
   checkRouteRequiredFields,
@@ -232,6 +234,17 @@ type TemplateSection = {
   }[]
 }
 
+const searchIndexes = generateSearchIndexes()
+const searchers = {
+  zh: createSearcher(searchIndexes.zh),
+  en: createSearcher(searchIndexes.en),
+  ja: createSearcher(searchIndexes.ja),
+}
+
+function searchableCopy(doc: SearchDoc): string {
+  return [doc.text, ...(doc.fields ?? []).map(field => field.text)].join('\n')
+}
+
 test('search indexes comment templates expanded through node and route refs', () => {
   const safeFile = (file: string): string => file.replaceAll('\\', '/')
   const sectionFiles = fs
@@ -240,10 +253,10 @@ test('search indexes comment templates expanded through node and route refs', ()
       encoding: 'utf8',
     })
     .filter((file) => file.endsWith('.json'))
-  for (const lang of ['zh', 'en', 'ja']) {
+  for (const lang of searchLocales) {
     const nodeIndex = readLocale<Record<string, NodeIndexEntry>>(lang, 'node-index.json')
     const core = readLocale<{ values: Record<string, string> }>(lang, 'core.json').values
-    const docs = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json').docs
+    const docs = searchIndexes[lang].docs
     const byNode = new Map(docs.map((doc) => [doc.sectionId + '/' + doc.nodeId, doc]))
     const routeText = (routeId: string): string =>
       (core.ui_route_enter ?? '{route}').replace(
@@ -260,7 +273,7 @@ test('search indexes comment templates expanded through node and route refs', ()
         const doc = byNode.get(section.sectionId + '/' + node.id)
         assert.ok(doc, `${lang} search doc missing ${section.sectionId}/${node.id}`)
         assert.doesNotMatch(
-          doc.haystack,
+          searchableCopy(doc),
           /\{\d+\}|<\/?(?:blue|red)>/,
           `${lang} search doc ${section.sectionId}/${node.id} keeps template markup`,
         )
@@ -272,7 +285,7 @@ test('search indexes comment templates expanded through node and route refs', ()
             `${lang} ${section.sectionId}/${node.id} cannot resolve ${ref.kind} ref`,
           )
           assert.ok(
-            doc.haystack.includes(expected.toLowerCase()),
+            searchableCopy(doc).includes(expected),
             `${lang} search doc ${section.sectionId}/${node.id} misses resolved text ${expected}`,
           )
         }
@@ -286,10 +299,9 @@ test('search keeps the caution copy and resolved reference text', () => {
     { lang: 'zh', query: '纪录仍然保存' },
     { lang: 'en', query: 'record carries over' },
     { lang: 'ja', query: '記録は初めから' },
-  ]
+  ] as const
   for (const { lang, query } of expectations) {
-    const docs = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json').docs
-    const hit = searchDocs(docs, query).find(
+    const hit = searchers[lang](query).find(
       (doc) => doc.sectionId === 'public/apr-18' && doc.nodeId === 'apr18_0080',
     )
     assert.ok(hit, `${lang} "${query}" should find public/apr-18/apr18_0080`)
@@ -297,8 +309,8 @@ test('search keeps the caution copy and resolved reference text', () => {
 })
 
 test('April 25 Fuko Master search results retain the caller section', () => {
-  for (const lang of ['en', 'ja', 'zh']) {
-    const { docs } = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json')
+  for (const lang of searchLocales) {
+    const { docs } = searchIndexes[lang]
     for (const [id, section] of [['apr25_0180', 'public/apr-25'], ['kappei_0090', 'kappei']]) {
       assert.deepEqual(docs.filter((doc) => doc.nodeId === id).map((doc) => doc.sectionId), [section])
     }
@@ -306,30 +318,33 @@ test('April 25 Fuko Master search results retain the caller section', () => {
 })
 
 test('search restores successor labels and keeps the index envelope', () => {
-  const index = readLocale<{ schemaVersion: number; lang: string; docs: SearchDoc[] }>(
-    'en',
-    'search.json',
-  )
-  assert.equal(index.schemaVersion, 2)
+  const index = searchIndexes.en
+  assert.equal(index.schemaVersion, 3)
   assert.equal(index.lang, 'en')
   const branch = index.docs.find((doc) => doc.nodeId === 'after_story_0040')
   assert.ok(branch, 'after-story/after_story_0040 search doc exists')
-  for (const text of ['calm down', '自己冷静下来', '不暴露就没关系']) {
-    assert.ok(branch.haystack.includes(text), `after_story_0040 keeps ${text}`)
+  for (const text of ['calm down', '让自己平静下来', '不被发现就没问题']) {
+    assert.ok(searchableCopy(branch).toLowerCase().includes(text), `after_story_0040 keeps ${text}`)
+  }
+  for (const legacy of ['自己冷静下来', '不暴露就没关系']) {
+    assert.ok(!searchableCopy(branch).includes(legacy), 'successor labels follow the current public choices')
   }
   const p7 = index.docs.find((doc) => doc.nodeId === 'apr18_0080')
-  assert.ok(p7?.haystack.includes('dodge'), 'public/apr-18/apr18_0080 keeps its successor option')
-  assert.ok(p7?.haystack.includes('躲开'), 'public/apr-18/apr18_0080 keeps the Chinese successor')
+  assert.ok(p7)
+  for (const text of ['Dodge', '躲开']) {
+    assert.ok(p7.fields?.some(field => field.kind === 'successor' && field.text === text &&
+      field.source === 'public/apr-18/apr18_0100'), `April 18 keeps the successor ${text} and its provenance`)
+  }
 })
 
 test('search resolves current option labels without resurrecting corrected copies', () => {
-  const docs = readLocale<{ docs: SearchDoc[] }>('zh', 'search.json').docs
+  const docs = searchIndexes.zh.docs
   const parent = docs.find((doc) => doc.nodeId === 'after_story_0670')
   assert.ok(parent, 'after-story/after_story_0670 search doc exists')
-  assert.ok(parent.haystack.includes('据实回答'), 'current option label is searchable')
-  assert.ok(!parent.haystack.includes('老实回答'), 'corrected old option wording stays out')
+  assert.ok(searchableCopy(parent).includes('据实回答'), 'current option label is searchable')
+  assert.ok(!searchableCopy(parent).includes('老实回答'), 'corrected old option wording stays out')
   assert.ok(
-    !searchDocs(docs, '老实回答').some((doc) => doc.nodeId === 'after_story_0670'),
+    !searchers.zh('老实回答').some((doc) => doc.nodeId === 'after_story_0670'),
     'corrected old option wording is not reintroduced as a search term',
   )
 })
@@ -361,15 +376,14 @@ test('comment titles fall back to the node label only when omitted', () => {
 })
 
 test('numbered ending full names resolve through the search index', () => {
-  for (const lang of ['zh', 'en', 'ja']) {
+  for (const lang of searchLocales) {
     const nodeIndex = readLocale<Record<string, NodeIndexEntry>>(lang, 'node-index.json')
-    const docs = readLocale<{ docs: SearchDoc[] }>(lang, 'search.json').docs
     const numbered = Object.entries(nodeIndex).filter(([, entry]) =>
       numberedEndingPattern.test(entry.text),
     )
     assert.ok(numbered.length > 0, `${lang} has numbered ending records`)
     for (const [nodeId, entry] of numbered) {
-      const results = searchDocs(docs, entry.text)
+      const results = searchers[lang](entry.text)
       assert.ok(
         results.some((doc) => doc.sectionId === entry.sectionId && doc.nodeId === nodeId),
         `${lang} ${entry.text} should find ${entry.sectionId}/${nodeId}`,
@@ -378,8 +392,7 @@ test('numbered ending full names resolve through the search index', () => {
   }
 })
 
-test('route-qualified ending names match the lowercase search haystack', () => {
-  const docs = readLocale<{ docs: SearchDoc[] }>('en', 'search.json').docs
+test('route-qualified ending names find the intended card', () => {
   const cases = [
     { query: 'Kyou common bad ending', sectionId: 'fujibayashi', nodeId: 'fujibayashi_0670' },
     { query: 'Kyou common bad ending 2', sectionId: 'fujibayashi', nodeId: 'fujibayashi_0140' },
@@ -388,11 +401,68 @@ test('route-qualified ending names match the lowercase search haystack', () => {
     { query: 'Kappei common bad ending 2', sectionId: 'kappei', nodeId: 'kappei_0260' },
   ]
   for (const entry of cases) {
-    const results = searchDocs(docs, entry.query)
+    const results = searchers.en(entry.query)
     assert.ok(
       results.some((doc) => doc.sectionId === entry.sectionId && doc.nodeId === entry.nodeId),
       `${entry.query} should find ${entry.sectionId}/${entry.nodeId}`,
     )
+  }
+})
+
+test('generated search preserves public card labels and is byte-for-byte deterministic', () => {
+  const generatedAgain = generateSearchIndexes()
+  for (const lang of searchLocales) {
+    const prior = readLocale<Record<string, NodeIndexEntry>>(lang, 'node-index.json')
+    const actual = Object.fromEntries(searchIndexes[lang].docs.map(({ sectionId, nodeId, text }) =>
+      [nodeId, { sectionId, text }],
+    ))
+    assert.deepEqual(actual, prior, lang)
+    assert.equal(serializeSearchIndex(generatedAgain[lang]), serializeSearchIndex(searchIndexes[lang]), lang)
+  }
+})
+
+test('search alias validation rejects stale or malformed targets', () => {
+  const routes = new Set(['fuuko'])
+  const cards = new Map([['fuuko_0800', 'fuuko']])
+  const validate = (value: unknown) => validateSearchAliases(value, routes, cards)
+  assert.throws(() => validate({ routes: { misspelled: ['ふうこ'] }, readings: {}, cards: [] }), /alias route/)
+  assert.throws(() => validate({ routes: {}, readings: { '鼻': 'nose' }, cards: [] }), /invalid reading/)
+  assert.throws(() => validate({ routes: {}, readings: {}, cards: [
+    { sectionId: 'kappei', nodeId: 'fuuko_0800', aliases: ['はなをもむ'] },
+  ] }), /alias target/)
+})
+
+type SearchBenchmarkCase = {
+  category: string
+  lang: (typeof searchLocales)[number]
+  query: string
+  expected: [sectionId: string, nodeId: string][]
+  top?: 1 | 3
+  reject?: string[]
+}
+
+test('labeled multilingual search benchmark', (t) => {
+  const cases = JSON.parse(fs.readFileSync(new URL('./fixtures/search-benchmark.json', import.meta.url), 'utf8')) as SearchBenchmarkCase[]
+  const releasedSearchers = Object.fromEntries(searchLocales.map(lang => [
+    lang, createSearcher(JSON.parse(serializeSearchIndex(searchIndexes[lang])) as SearchIndex),
+  ]))
+  const totals = new Map<string, { count: number; top1: number; top3: number }>()
+  for (const { category, lang, query, expected, top, reject } of cases) {
+    const hits = releasedSearchers[lang](query)
+    const rank = expected.length
+      ? hits.findIndex(hit => expected.some(([section, node]) => hit.sectionId === section && hit.nodeId === node))
+      : hits.length ? -1 : 0
+    const row = totals.get(category) ?? { count: 0, top1: 0, top3: 0 }
+    row.count++
+    if (rank === 0) row.top1++
+    if (rank >= 0 && rank < 3) row.top3++
+    totals.set(category, row)
+    const summary = `${category} ${lang} "${query}" returned ${hits.slice(0, 3).map(hit => hit.nodeId).join(', ')}`
+    assert.ok(rank >= 0 && rank < (top ?? 1), summary)
+    assert.ok(!hits.some(hit => reject?.includes(hit.nodeId)), summary + ' with a rejected near-neighbor')
+  }
+  for (const [category, { count, top1, top3 }] of totals) {
+    t.diagnostic(`${category}: top-1 ${top1}/${count}, top-3 ${top3}/${count}`)
   }
 })
 

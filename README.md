@@ -20,6 +20,12 @@ pnpm check:save:browser # browser save import and progress
 
 The browser and HTTP checks run the built app in the local Cloudflare Workers runtime, so run `pnpm build` first. Deploy with `pnpm deploy`.
 
+### Guide search
+
+Vite generates a separate search index for each locale from the public guide data. The guide loads its index on the first search. `pnpm test` checks deterministic output, public labels, and the labeled retrieval benchmark.
+
+Use a manifest route ID for an alternate route name, a kanji term from a Japanese title or choice with its hiragana reading for `readings`, or a `sectionId` and `nodeId` pair for a card alias. Add a labeled query when the form covers new behavior. Titles and choice wording come from the localized guide data. [Editorial search forms](data/search-aliases.json) · [Search benchmark](scripts/fixtures/search-benchmark.json)
+
 ## Formal verification (`formal/`)
 
 Requires the Lean version pinned in `formal/lean-toolchain` (Lean 4.16.0). Run from `formal/`:

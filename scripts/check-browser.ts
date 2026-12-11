@@ -25,12 +25,15 @@ try {
   const errors: string[] = []
   const consoleErrors: string[] = []
   const externalFontRequests: string[] = []
+  const searchIndexRequests: string[] = []
   page.on('pageerror', (e: Error) => errors.push(e.message))
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text())
   })
   page.on('request', (request) => {
     const reqUrl = request.url()
+    const searchLocale = /guide-search-(en|ja|zh)[-.]/.exec(reqUrl)?.[1]
+    if (searchLocale) searchIndexRequests.push(searchLocale)
     if (/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(reqUrl)) {
       externalFontRequests.push(reqUrl)
     }
@@ -152,10 +155,14 @@ try {
 
   // Hydration is active: a search performed immediately after the cards
   // appear opens a drawer without waiting for a client-side data fetch.
-  const input = page.getByRole('textbox', { name: '搜索攻略' })
+  const input = page.getByRole('combobox', { name: '搜索攻略' })
+  assert.deepEqual(searchIndexRequests, [], 'Guide startup keeps all search indexes lazy')
   await input.fill('寻找范围的确定（一）')
-  await page.locator('.results > button').first().click()
+  const firstResult = page.getByRole('option', { name: /寻找范围的确定（一）/ })
+  await firstResult.first().click()
   await page.getByRole('heading', { name: '寻找范围的确定' }).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('node'), 'nagisa_0300')
+  assert.deepEqual(searchIndexRequests, ['zh'], 'First search loads only the active locale')
   assert.equal(await page.locator('.eventflags').count(), 2)
   const brokenIcons = await page.evaluate(async () => {
     const results = await Promise.all(
@@ -206,18 +213,18 @@ try {
   // Search: case-insensitive, multi-term, cap and empty state.
   await input.fill('true ending')
   await page.locator('.results > small').waitFor()
-  assert.ok((await page.locator('.results > button').count()) > 0, 'Case-insensitive search')
+  assert.ok((await page.locator('.results [role=option]').count()) > 0, 'Case-insensitive search')
   await input.fill('风子 升级')
-  assert.ok((await page.locator('.results > button').count()) > 0, 'Multi-term search')
+  assert.ok((await page.locator('.results [role=option]').count()) > 0, 'Multi-term search')
   await input.fill('风子')
-  assert.equal(await page.locator('.results > button').count(), 60, 'Result list cap')
+  assert.equal(await page.locator('.results [role=option]').count(), 60, 'Result list cap')
   assert.match(await page.locator('.results > small').innerText(), /显示前 60 条/)
   await input.fill('zzzz-no-match')
   await page.locator('.results .empty').waitFor()
 
   // An ordered multi-step path keeps every step on its openable parent.
   await input.fill('寻找范围的确定（一）')
-  await page.locator('.results > button').first().click()
+  await page.locator('.results [role=option]').first().click()
   await page.locator('.choice').first().waitFor()
   assert.equal(await page.locator('.drawer .choice').count(), 4)
   assert.deepEqual(await page.locator('.drawer .choice b').allInnerTexts(), ['→', '↓', '→', '↓'])
@@ -426,7 +433,28 @@ try {
   assert.ok(await page.getByLabel('Visited this node').isChecked())
   assert.match(await page.locator('.chapter h1').innerText(), /April 20/)
   await page.locator('.drawer .close').click()
-  const enSearch = page.getByRole('textbox', { name: 'Search the guide' })
+  const enSearch = page.getByRole('combobox', { name: 'Search the guide' })
+  const enSearchRequests = searchIndexRequests.length
+  await page.keyboard.press('Control+k')
+  assert.equal(await enSearch.evaluate(input => input === document.activeElement), true)
+  await enSearch.fill('伊吹風子 massage her nose')
+  const mixedResult = page.getByRole('option', { name: /Massage her nose.*Fuko Ibuki.*April 30/ })
+  await mixedResult.waitFor()
+  assert.deepEqual(searchIndexRequests.slice(enSearchRequests), ['en'], 'Mixed query loads no alternate index')
+  await enSearch.press('ArrowDown')
+  assert.equal(await mixedResult.getAttribute('aria-selected'), 'true')
+  await enSearch.press('Escape')
+  await page.locator('.results').waitFor({ state: 'hidden' })
+  assert.equal(await enSearch.inputValue(), '')
+  await enSearch.fill('massage her')
+  const selected = page.locator('.results [role=option][aria-selected=true]')
+  await enSearch.press('ArrowDown')
+  const firstMatchId = await selected.getAttribute('id')
+  await enSearch.press('ArrowDown')
+  assert.notEqual(await selected.getAttribute('id'), firstMatchId)
+  await enSearch.press('ArrowUp')
+  assert.equal(await selected.getAttribute('id'), firstMatchId)
+  await enSearch.press('Escape')
   for (const [query, expected] of [
     ['Fuko', 'Fuko'],
     ['Just leave it', 'Just leave it'],
@@ -434,7 +462,7 @@ try {
   ]) {
     await enSearch.fill(query)
     await page.locator('.results > small').waitFor({ timeout: 30000 })
-    assert.ok((await page.locator('.results > button').count()) > 0, 'English search: ' + query)
+    assert.ok((await page.locator('.results [role=option]').count()) > 0, 'English search: ' + query)
     assert.match(await page.locator('.results').innerText(), new RegExp(expected))
   }
   await setLang('ja')
@@ -444,13 +472,22 @@ try {
   await waitChecked('このノードを訪問済み')
   assert.ok(await page.getByLabel('このノードを訪問済み').isChecked())
   await page.locator('.drawer .close').click()
-  const jaSearch = page.getByRole('textbox', { name: '攻略を検索' })
+  const jaSearch = page.getByRole('combobox', { name: '攻略を検索' })
   for (const query of ['風子', '鼻を揉む']) {
     await jaSearch.fill(query)
     await page.locator('.results > small').waitFor({ timeout: 30000 })
-    assert.ok((await page.locator('.results > button').count()) > 0, 'Japanese search: ' + query)
+    assert.ok((await page.locator('.results [role=option]').count()) > 0, 'Japanese search: ' + query)
   }
+  await jaSearch.fill('はなをもむ')
+  const reading = page.getByRole('option', { name: /鼻を揉む.*伊吹風子.*4月30日/ })
+  await reading.waitFor()
+  await jaSearch.press('ArrowDown')
+  assert.equal(await reading.getAttribute('aria-selected'), 'true')
+  await jaSearch.press('Enter')
+  await page.waitForURL('**/ja/guide/fuuko?node=fuuko_0800')
+  await page.locator('.drawer').getByText('鼻を揉む', { exact: true }).first().waitFor()
   await setLang('zh-CN')
+  assert.equal(new URL(page.url()).searchParams.get('node'), 'fuuko_0800')
 
   // P49 live menu, retry and exit outcomes.
   await page.goto(url + '/zh/guide/fuuko?node=fuuko_0190')
@@ -662,7 +699,7 @@ try {
   })
 
   // Mobile layout and localized controls.
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize({ width: 320, height: 740 })
   await page.goto(url + '/zh/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   const mobile = await page.evaluate(() => {
@@ -691,7 +728,13 @@ try {
   assert.ok(skipBox && skipBox.y >= 0, 'Skip link shows on focus')
   await setLang('en')
   assert.equal(await page.locator('.zoom button').last().innerText(), 'Fit')
-  assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390)
+  assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 320)
+  await page.getByRole('combobox', { name: 'Search the guide' }).fill('massage her nose')
+  const narrowResults = page.locator('.results')
+  await narrowResults.getByRole('option').first().waitFor()
+  const resultsBox = await narrowResults.boundingBox()
+  assert.ok(resultsBox && resultsBox.x >= 0 && resultsBox.x + resultsBox.width <= 320, 'Search results fit at 320px')
+  await page.getByRole('combobox', { name: 'Search the guide' }).press('Escape')
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-mobile-en.png') })
 
   // Verify self-hosted IBM Plex fonts loaded per locale with zero Google Fonts requests.

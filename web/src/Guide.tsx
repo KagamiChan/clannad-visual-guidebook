@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useAtom } from 'jotai'
 import {
   ArrowUpRight,
@@ -37,7 +37,7 @@ import './style.css'
 import { LANG_KEY, coreValue, m, routeLabel, type Lang } from './i18n'
 import { LocaleSwitcher } from './locale-switcher'
 import type { SteamMenus } from './data'
-import { loadDocs, resultLimit, searchDocs, type SearchDoc } from './search'
+import { loadSearch, resultLimit } from './search'
 import { manifest, sectionLink } from './manifest'
 import { ProgressPanel, type LoadedSaveReport } from './progress-panel'
 import {
@@ -107,9 +107,13 @@ export function Guide({
   useEffect(() => {
     setOpenGroups((prev) => (prev[activeRouteId] ? prev : { ...prev, [activeRouteId]: true }))
   }, [activeRouteId])
-  const [searchCache, setSearchCache] = useState<Partial<Record<Lang, SearchDoc[]>>>({})
-  const [searchLoading, setSearchLoading] = useState(false)
-  const [searchError, setSearchError] = useState('')
+  const [searchCache, setSearchCache] = useState<Partial<Record<Lang, Awaited<ReturnType<typeof loadSearch>>>>>({})
+  const [failedSearchLang, setFailedSearchLang] = useState<Lang>()
+  const [activeResult, setActiveResult] = useState(-1)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const searchList = useId()
+  const hasQuery = !!search.trim()
+  const searcher = searchCache[lang]
   const [saveReport, setSaveReport] = useState<LoadedSaveReport | null>(null)
   const [saveError, setSaveError] = useState(false)
   const [saveBusy, setSaveBusy] = useState(false)
@@ -169,8 +173,14 @@ export function Guide({
     [data, lang],
   )
 
-  function navigateTo(section: string, node = '') {
+  const clearSearch = useCallback(() => {
     setSearch('')
+    setActiveResult(-1)
+    setFailedSearchLang(undefined)
+  }, [])
+
+  function navigateTo(section: string, node = '') {
+    clearSearch()
     setMenu(false)
     setProgress(false)
     if (section === 'guide') {
@@ -198,41 +208,41 @@ export function Guide({
   }, [data, lang, navigate])
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
+    const key = (e: globalThis.KeyboardEvent) => {
+      if (e.isComposing || e.defaultPrevented) return
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k' && !guideOpen) {
+        e.preventDefault()
+        searchInput.current?.focus()
+        searchInput.current?.select()
+      }
       if (e.key === 'Escape') {
         if (guideOpen) {
           setGuideOpen(false)
           return
         }
-        setSearch('')
+        clearSearch()
         setMenu(false)
         close()
       }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [close, guideOpen])
+  }, [clearSearch, close, guideOpen])
 
-  const terms = search.toLowerCase().split(/\s+/).filter(Boolean)
   useEffect(() => {
-    if (!terms.length || searchCache[lang]) return
+    if (!hasQuery || searcher) return
     let live = true
-    setSearchLoading(true)
-    setSearchError('')
-    loadDocs(lang)
-      .then((docs) => {
-        if (live) setSearchCache((old) => ({ ...old, [lang]: docs }))
+    loadSearch(lang)
+      .then((next) => {
+        if (live) setSearchCache((old) => ({ ...old, [lang]: next }))
       })
-      .catch((e) => {
-        if (live) setSearchError(String(e))
-      })
-      .finally(() => {
-        if (live) setSearchLoading(false)
+      .catch(() => {
+        if (live) setFailedSearchLang(lang)
       })
     return () => {
       live = false
     }
-  }, [terms.length, lang, searchCache])
+  }, [hasQuery, lang, searcher])
 
   const n = data.nodes.find((node) => node.id === focus)
   const c = n?.comment
@@ -306,9 +316,36 @@ export function Guide({
     return undefined
   }, [n, contextMenus])
 
-  const docs = searchCache[lang]
-  const matched = docs ? searchDocs(docs, search) : []
+  const matched = useMemo(() => searcher?.(search) ?? [], [search, searcher])
   const results = matched.slice(0, resultLimit)
+  const selectedResult = results[activeResult]
+  const searchError = !searcher && failedSearchLang === lang
+
+  function searchKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.nativeEvent.isComposing) {
+      if (e.key === 'Escape') e.stopPropagation()
+      return
+    }
+    if (e.key === 'Escape' && search) {
+      e.preventDefault()
+      e.stopPropagation()
+      clearSearch()
+      return
+    }
+    if (e.key === 'Enter') {
+      const result = selectedResult ?? results[0]
+      if (result) navigateTo(result.sectionId, result.nodeId)
+      return
+    }
+    if (!results.length || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
+    e.preventDefault()
+    const next = e.key === 'ArrowDown'
+      ? (activeResult + 1) % results.length
+      : (activeResult <= 0 ? results.length - 1 : activeResult - 1)
+    setActiveResult(next)
+    document.getElementById(searchList + '-' + next)?.scrollIntoView({ block: 'nearest' })
+  }
+
   const langParams = { lang: LANG_KEY[lang] }
   const locale = { locale: lang }
 
@@ -320,7 +357,7 @@ export function Guide({
       >
         {m.ui_skip({}, locale)}
       </a>
-      <header className="mast relative z-[4] col-span-full flex items-center gap-3 border-b border-[var(--border-soft)] bg-[var(--bg-mast)] px-4 pt-[2px] text-[var(--ink-primary)] shadow-[0_1px_8px_rgba(27,43,58,0.05)] backdrop-blur-md max-[760px]:flex-wrap max-[760px]:gap-x-1.5 max-[760px]:gap-y-2 max-[760px]:px-3 max-[760px]:pt-2.5 max-[760px]:pb-2.5 max-[380px]:gap-x-1 max-[380px]:px-2">
+      <header className="mast relative z-[4] has-[.results]:z-[15] col-span-full flex items-center gap-3 border-b border-[var(--border-soft)] bg-[var(--bg-mast)] px-4 pt-[2px] text-[var(--ink-primary)] shadow-[0_1px_8px_rgba(27,43,58,0.05)] backdrop-blur-md max-[760px]:flex-wrap max-[760px]:gap-x-1.5 max-[760px]:gap-y-2 max-[760px]:px-3 max-[760px]:pt-2.5 max-[760px]:pb-2.5 max-[380px]:gap-x-1 max-[380px]:px-2">
         <div
           className="spring-hairline pointer-events-none absolute inset-x-0 top-0 h-[2px]"
           aria-hidden="true"
@@ -374,28 +411,39 @@ export function Guide({
           />
           <input
             className="h-8 w-full rounded-lg border border-[var(--border-soft)] bg-[#f4f8fc] py-1 pr-7 pl-8 text-[0.83rem] text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-muted)]/85 hover:border-[var(--border-strong)] focus:border-[var(--accent-sky)] focus:bg-white max-[760px]:h-9 max-[760px]:text-[0.84rem]"
+            ref={searchInput}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={hasQuery}
+            aria-controls={hasQuery ? searchList : undefined}
+            aria-activedescendant={selectedResult ? searchList + '-' + activeResult : undefined}
+            aria-keyshortcuts="Control+K Meta+K"
             aria-label={m.ui_search_label({}, locale)}
             placeholder={m.ui_search_placeholder({}, locale)}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && results[0])
-                navigateTo(results[0].sectionId, results[0].nodeId)
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setActiveResult(-1)
+              if (!e.target.value.trim()) setFailedSearchLang(undefined)
             }}
+            onKeyDown={searchKeyDown}
           />
           {search.length > 0 && (
             <button
               type="button"
               aria-label={m.ui_clear_search({}, locale)}
               className="absolute top-1/2 right-1.5 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md border-0 bg-transparent p-0 text-[var(--ink-muted)] transition-colors hover:bg-[var(--accent-sky-soft)] hover:text-[var(--ink-primary)]"
-              onClick={() => setSearch('')}
+              onClick={() => {
+                clearSearch()
+                searchInput.current?.focus()
+              }}
             >
               <X size={14} strokeWidth={2.2} aria-hidden="true" />
             </button>
           )}
-          {terms.length > 0 && (
+          {hasQuery && (
             <div className="results absolute top-full right-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-1.5 text-[var(--ink-primary)] shadow-[0_16px_40px_rgba(27,43,58,0.16)] max-[760px]:w-full">
-              {searchLoading || (!docs && !searchError) ? (
+              {!searcher && !searchError ? (
                 <p
                   className="search-status mx-2 my-2.5 text-[0.84rem] text-[var(--ink-muted)]"
                   role="status"
@@ -419,23 +467,35 @@ export function Guide({
                     : ''}
                 </small>
               )}
-              {docs && matched.length === 0 && (
+              {searcher && matched.length === 0 && (
                 <p className="empty mx-2 my-2.5 text-[0.84rem] text-[var(--ink-muted)]">
                   {m.ui_no_results({}, locale)}
                 </p>
               )}
-              {results.map((r) => (
-                <button
-                  key={r.sectionId + '/' + r.nodeId}
-                  className="block w-full rounded-lg border-0 bg-transparent px-2.5 py-2 text-left text-[0.86rem] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-sky-soft)]"
-                  onClick={() => navigateTo(r.sectionId, r.nodeId)}
-                >
-                  <span className="result-text line-clamp-2 font-medium">{r.text}</span>
-                  <small className="mt-0.5 block text-[0.72rem] text-muted-foreground">
-                    {r.sectionTitle}
-                  </small>
-                </button>
-              ))}
+              <div id={searchList} role="listbox" aria-label={m.ui_search_label({}, locale)}>
+                {results.map((r, index) => (
+                  <button
+                    key={r.sectionId + '/' + r.nodeId}
+                    id={searchList + '-' + index}
+                    type="button"
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={activeResult === index}
+                    className="block w-full rounded-lg border-0 bg-transparent px-2.5 py-2 text-left text-[0.86rem] break-words text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-sky-soft)] aria-selected:bg-[var(--accent-sky-soft)]"
+                    onClick={() => navigateTo(r.sectionId, r.nodeId)}
+                  >
+                    <span className="result-text line-clamp-2 font-medium">{r.text}</span>
+                    <small className="result-context mt-0.5 block text-[0.72rem] text-muted-foreground">
+                      {[r.routeLabel, r.date ?? r.sectionTitle].filter((part, index, context) => index === 0 || part !== context[0]).join(' · ')}
+                    </small>
+                    {r.snippet && (
+                      <span className="result-snippet mt-0.5 line-clamp-2 text-[0.76rem] text-[var(--ink-secondary)]">
+                        {r.snippet}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
