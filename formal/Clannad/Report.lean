@@ -194,15 +194,16 @@ def verifyBook (book : Array Guide.Section) (table : Guide.Menus) (opts : Verify
     let exploreInputs := global || (opts.sectionId.isNone && opts.only == some .menus)
     let explored ← if exploreInputs then inputCorpus p idx graph initial else pure initial
     let (db,cache) ← expand explored {}
+    let replay ← newProofReplay p tasks
     let beforeDiscover := db.traces.size
-    let (initialProofs,initialIndexed) ← replayProofsDetailed p tasks db
+    let (initialProofs,initialIndexed) ← replay db
     let d ← discover p graph tasks idx db initialProofs (c := c) (book := book)
     let (db,cache) ← if d.db.traces.size == beforeDiscover then pure (d.db,cache) else expand d.db cache
     -- Reuse the pre-discover replay when the corpus did not grow. After growth,
     -- re-run the same replay pass on the final snapshot: both the report and a
     -- later `--corpus` replay then pick their Hit from the same final indexes.
     let (proved,indexed) ← if db.traces.size == beforeDiscover then pure (initialProofs,initialIndexed)
-      else replayProofsDetailed p tasks db
+      else replay db
     let mut report ← check {d with db,proved,diags := indexedDiags indexed d.diags}
     let mut final := db
     let mut cache := cache
@@ -223,7 +224,7 @@ def verifyBook (book : Array Guide.Section) (table : Guide.Menus) (opts : Verify
       let refined ← discoverEntries p graph cg.get tasks idx final missing pass
       if refined.traces.size == final.traces.size then continue
       (final,cache) ← expand refined cache
-      let (proofs,counts) ← replayProofsDetailed p tasks final
+      let (proofs,counts) ← replay final
       report ← check {d with db := final, proved := proofs, diags := indexedDiags counts d.diags}
     if let some file := opts.saveCorpus then
       if let some dir := file.parent then IO.FS.createDirAll dir

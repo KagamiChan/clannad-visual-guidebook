@@ -26,12 +26,18 @@ def workItems (p : Program) (book : Array Guide.Section) (c : Catalog)
       work := work ++ historyTasks p c ch n scope
   return work
 
+private structure ReplayMemo where
+  checkedHits : Array Hit
+  hit : Option Hit
+  diag : SearchDiag
+
 /-- Saved search evidence is reachable only through the exact index supplied by
 the task. There is no unindexed pairing over every visit in the corpus. -/
-private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit × SearchDiag := Id.run do
+private def storedProof (p : Program) (db : Corpus) (task : Task) (hits : Array Hit) :
+    Option Hit × SearchDiag := Id.run do
   let mut diag : SearchDiag := { checker := some task.key.1 }
   let mut tried := 0
-  for hit in task.indexed.map (· db) |>.getD #[] do
+  for hit in hits do
     tried := tried+1
     match extract db p hit with
     | .error err =>
@@ -42,36 +48,81 @@ private def storedProof (p : Program) (db : Corpus) (task : Task) : Option Hit �
       diag := {diag with checkerRejections := diag.checkerRejections+1}
   return (none,{diag with indexedHitsTried := tried})
 
-private def replayShard (p : Program) (tasks : Array Task) (db : Corpus) :
-    Proved × Std.HashMap (String × String) SearchDiag := Id.run do
+/-- Success depends only on the prefix through its first witness. A miss
+depends on the whole list. Validate the tapes too, since the same trace number
+can refer to different evidence (or start referring to a tape after growth). -/
+private def ReplayMemo.matches (m : ReplayMemo) (hits : Array Hit) (sameTrace : Array Bool) : Bool :=
+  m.checkedHits.size <= hits.size &&
+    (m.hit.isSome || m.checkedHits.size == hits.size) &&
+    (Array.range m.checkedHits.size).all fun i =>
+      let old := m.checkedHits[i]!
+      let hit := hits[i]!
+      old.start == hit.start && old.stop == hit.stop && old.trace == hit.trace &&
+        sameTrace[hit.trace]?.getD false
+
+private abbrev ReplayResult := Proved × Std.HashMap (String × String) SearchDiag
+
+private def replayShard (p : Program) (tasks : Array Task) (db : Corpus)
+    (prior : Option (Array (Option ReplayMemo))) (sameTrace : Array Bool) :
+    ReplayResult × Array (Option ReplayMemo) := Id.run do
   let mut proved : Proved := {}
   let mut diags : Std.HashMap (String × String) SearchDiag := {}
-  for task in tasks do
-    unless ["edge","jump","choiceRef","includesSkipped","persistentOutcome"].contains task.key.1 do continue
-    if proved.contains task.key then continue
-    let (hit,diag) := storedProof p db task
+  let mut memos := #[]
+  for (task,i) in tasks.zipWithIndex do
+    unless ["edge","jump","choiceRef","includesSkipped","persistentOutcome"].contains task.key.1 &&
+        !proved.contains task.key do
+      if prior.isSome then memos := memos.push none
+      continue
+    let hits := task.indexed.map (· db) |>.getD #[]
+    let cached := (prior.bind fun ms => ms[i]?.join).filter (·.matches hits sameTrace)
+    let (hit,diag) := match cached with
+      | some m => (m.hit,m.diag)
+      | none => storedProof p db task hits
+    if prior.isSome then
+      let memo := match cached with
+        | some m => m
+        | none => ⟨hits.extract 0 diag.indexedHitsTried,hit,diag⟩
+      memos := memos.push (some memo)
     diags := diags.alter task.reportKey fun n => some ((n.getD {}).merge diag)
     if let some hit := hit then proved := proved.insert task.key hit
-  return (proved,diags)
+  return ((proved,diags),memos)
 
-/-- Proof replay reports the indexed candidates it actually read and any real
-extract error. A later search round must not multiply the same bucket by its
-dispatch count. -/
-def replayProofsDetailed (p : Program) (tasks : Array Task) (db : Corpus) :
-    IO (Proved × Std.HashMap (String × String) SearchDiag) := do
+private def runProofReplay (p : Program) (tasks : Array Task) (db : Corpus)
+    (previous : Option (Array (Array (Option ReplayMemo)))) (sameTrace : Array Bool) :
+    IO (ReplayResult × Array (Array (Option ReplayMemo))) := do
   let mut jobs := #[]
   for base in [:tasks.size:16] do
     let shard := tasks.extract base (base+16)
-    jobs := jobs.push (← IO.asTask (IO.lazyPure fun _ => replayShard p shard db))
+    let memos := previous.map fun ms => ms[base/16]?.getD #[]
+    jobs := jobs.push (← IO.asTask (IO.lazyPure fun _ => replayShard p shard db memos sameTrace))
   let mut proved : Proved := {}
   let mut diags : Std.HashMap (String × String) SearchDiag := {}
+  let mut memos := #[]
   for job in jobs do
-    let (part,counts) ← IO.wait job >>= IO.ofExcept
+    let ((part,counts), shardMemos) ← IO.wait job >>= IO.ofExcept
+    if previous.isSome then memos := memos.push shardMemos
     for (key,steps) in part do
       unless proved.contains key do proved := proved.insert key steps
     for (key,diag) in counts do
       diags := diags.alter key fun n => some ((n.getD {}).merge diag)
-  return (proved,diags)
+  return ((proved,diags),memos)
+
+/-- Uncached proof replay for an independently loaded corpus or diagnostic. -/
+def replayProofsDetailed (p : Program) (tasks : Array Task) (db : Corpus) : IO ReplayResult := do
+  return (← runProofReplay p tasks db none #[]).1
+
+/-- Create a replay pass for successive snapshots of one verification. Capture
+the immutable program and ordered task declarations, including their checker
+closures; a different program or task list needs a new pass. -/
+def newProofReplay (p : Program) (tasks : Array Task) : IO (Corpus → IO ReplayResult) := do
+  let previous ← IO.mkRef ((#[], #[]) : Array Trace × Array (Array (Option ReplayMemo)))
+  return fun db => do
+    let (traces,memos) ← previous.get
+    let common := min traces.size db.traces.size
+    let sameTrace := (Array.range common).map fun i => traces[i]! == db.traces[i]!
+    let (result,memos) ← runProofReplay p tasks db (some memos) sameTrace
+    previous.set (db.traces,memos)
+    return result
 
 def replayProofs (p : Program) (tasks : Array Task) (db : Corpus) : IO Proved :=
   return (← replayProofsDetailed p tasks db).1
