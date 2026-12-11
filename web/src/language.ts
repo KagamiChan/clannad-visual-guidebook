@@ -1,26 +1,42 @@
-import { isLang, type Lang } from './i18n'
+import { isLang, type Lang, type LangKey } from './i18n'
 
 export const DEFAULT_LANG: Lang = 'zh-CN'
+export const LANGUAGE_COOKIE = 'clannad:lang'
 
-export function parseCookieHeader(header: string | null | undefined): Record<string, string> {
-  const cookies: Record<string, string> = {}
-  if (!header) return cookies
-  for (const part of header.split(';')) {
-    const index = part.indexOf('=')
-    if (index < 0) continue
-    const key = part.slice(0, index).trim()
-    const value = part.slice(index + 1).trim()
-    if (!key) continue
-    try {
-      cookies[key] = decodeURIComponent(value)
-    } catch {
-      cookies[key] = value
-    }
-  }
-  return cookies
+const LANG_BY_KEY: Record<LangKey, Lang> = { zh: 'zh-CN', en: 'en', ja: 'ja' }
+
+export function languageFromPrefix(prefix: string): Lang | undefined {
+  if (Object.hasOwn(LANG_BY_KEY, prefix)) return LANG_BY_KEY[prefix as LangKey]
 }
 
-export function languageFromCookies(header: string | null | undefined): Lang {
-  const stored = parseCookieHeader(header)['clannad:lang']
-  return isLang(stored) ? stored : DEFAULT_LANG
+export function languageFromPath(pathname: string): Lang | undefined {
+  return languageFromPrefix(pathname.split('/')[1])
+}
+
+export function preferredLanguage(cookie?: string | null, acceptLanguage?: string | null): Lang {
+  const stored = cookie
+    ?.split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(LANGUAGE_COOKIE + '='))
+    ?.slice(LANGUAGE_COOKIE.length + 1)
+    .trim()
+  if (stored) {
+    try {
+      const lang = decodeURIComponent(stored)
+      if (isLang(lang)) return lang
+    } catch {
+      // Ignore a malformed preference cookie.
+    }
+  }
+
+  const preferences = (acceptLanguage ?? '').split(',').map((part) => {
+    const [tag, weight = 'q=1'] = part.trim().split(';')
+    const [language] = tag.toLowerCase().split('-')
+    const quality = Number(weight.trim().match(/^q=(\d(?:\.\d*)?)$/i)?.[1])
+    return { lang: languageFromPrefix(language), quality }
+  })
+  const best = preferences
+    .filter(({ lang, quality }) => lang && quality > 0 && quality <= 1)
+    .sort((a, b) => b.quality - a.quality)[0]
+  return best?.lang ?? DEFAULT_LANG
 }

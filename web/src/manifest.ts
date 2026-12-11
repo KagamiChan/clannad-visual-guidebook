@@ -1,4 +1,5 @@
 import manifestData from '../../data/manifest.json'
+import { LANG_KEY, type Lang, type LangKey } from './i18n'
 import type { Manifest } from './types'
 
 export const manifest = manifestData as Manifest
@@ -10,14 +11,14 @@ export function sectionExists(sectionId: string): boolean {
 }
 
 export type SectionLinkTarget =
-  | { to: '/guide/$route'; params: { route: string } }
-  | { to: '/guide/$route/$page'; params: { route: string; page: string } }
+  | { to: '/$lang/guide/$route'; params: { lang: LangKey; route: string } }
+  | { to: '/$lang/guide/$route/$page'; params: { lang: LangKey; route: string; page: string } }
 
-export function sectionLink(sectionId: string): SectionLinkTarget {
+export function sectionLink(sectionId: string, lang: Lang): SectionLinkTarget {
   const [route, page] = sectionId.split('/')
   return page
-    ? { to: '/guide/$route/$page', params: { route, page } }
-    : { to: '/guide/$route', params: { route } }
+    ? { to: '/$lang/guide/$route/$page', params: { lang: LANG_KEY[lang], route, page } }
+    : { to: '/$lang/guide/$route', params: { lang: LANG_KEY[lang], route } }
 }
 
 export function resolveGuideUrl(

@@ -1,5 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import mdx from '@mdx-js/rollup'
+import remarkGfm from 'remark-gfm'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
@@ -14,7 +16,7 @@ export default defineConfig({
       '@': path.resolve(webRoot, 'src'),
     },
   },
-  plugins: [tailwindcss()],
+  plugins: [{ ...mdx({ remarkPlugins: [remarkGfm] }), enforce: 'pre' }, tailwindcss()],
   server: {
     fs: {
       allow: [webRoot, repoRoot],

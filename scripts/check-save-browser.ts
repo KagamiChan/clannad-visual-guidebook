@@ -28,15 +28,15 @@ declare global {
 }
 
 interface Language {
-  code: string
+  prefix: 'zh' | 'en' | 'ja'
   orbLabel: string
   met: string
 }
 
 const LANGS: Language[] = [
-  { code: 'zh-CN', orbLabel: '当前光玉数', met: '游玩进度已确认' },
-  { code: 'en', orbLabel: 'Current orbs of light', met: 'Confirmed by your progress' },
-  { code: 'ja', orbLabel: '現在の光の玉数', met: 'プレイ記録で確認済み' },
+  { prefix: 'zh', orbLabel: '当前光玉数', met: '游玩进度已确认' },
+  { prefix: 'en', orbLabel: 'Current orbs of light', met: 'Confirmed by your progress' },
+  { prefix: 'ja', orbLabel: '現在の光の玉数', met: 'プレイ記録で確認済み' },
 ]
 const FULL_ORBS = Array.from({ length: 13 }, (_, index) => '光玉 ' + (index + 1))
 
@@ -86,7 +86,7 @@ async function gotoSection(
   orbs: number,
   node = '',
 ): Promise<void> {
-  await page.goto(baseUrl + '/guide/' + sectionId + (node ? '?node=' + node : ''), {
+  await page.goto(baseUrl + '/' + lang.prefix + '/guide/' + sectionId + (node ? '?node=' + node : ''), {
     waitUntil: 'load',
   })
   await page.locator('.node').first().waitFor({ timeout: 20000 })
@@ -94,7 +94,7 @@ async function gotoSection(
   assert.equal(
     await page.getByLabel(lang.orbLabel, { exact: true }).count(),
     1,
-    `localized orb control in ${lang.code}`,
+    `localized orb control in ${lang.prefix}`,
   )
   await waitOrbValue(page, orbs)
   await closeDrawer(page)
@@ -149,9 +149,7 @@ let worker: LocalWorker | undefined
 let browser: Browser | undefined
 try {
   worker = await startLocalWorker()
-  const ssr = await fetch(worker.baseUrl + '/guide/after-story', {
-    headers: { Cookie: 'clannad:lang=en' },
-  }).then((response) => response.text())
+  const ssr = await fetch(worker.baseUrl + '/en/guide/after-story').then((response) => response.text())
   assert.ok(ssr.includes('data-node="after_story_0460"'), 'SSR chart has the P64 condition')
   assert.ok(!ssr.includes('data-met="true"'), 'SSR starts without browser progress')
 
@@ -171,16 +169,13 @@ try {
   const errors: string[] = []
   page.on('pageerror', (error: Error) => errors.push(error.message))
 
-  await page.goto(worker.baseUrl + '/guide/public/apr-20')
+  await page.goto(worker.baseUrl + '/zh/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   const manual = ['apr26_0010', ...FULL_ORBS, 'Master', '64HIT', 'FakeGF']
   await seedProgress(page, manual)
 
   // Manual progress reaches the chart in all three languages after hydration.
   for (const lang of LANGS) {
-    await context.addCookies([{ name: 'clannad:lang', value: lang.code, url: worker.baseUrl }])
-    await page.reload()
-    await page.locator('.node').first().waitFor()
     await gotoSection(page, worker.baseUrl, 'after-story', lang, 13)
     await assertNodeMet(page, 'after_story_0460', true, lang.met)
     await assertNodeMet(page, 'after_story_1620', true, lang.met)
@@ -192,8 +187,7 @@ try {
 
   // File picker: invalid .sav reads bytes; a wrong extension is rejected first.
   const fileTestManual = ['apr26_0010', ...FULL_ORBS, 'FakeGF']
-  await context.addCookies([{ name: 'clannad:lang', value: 'en', url: worker.baseUrl }])
-  await page.goto(worker.baseUrl + '/guide/public/apr-20')
+  await page.goto(worker.baseUrl + '/en/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   await seedProgress(page, fileTestManual)
   await openProgress(page)

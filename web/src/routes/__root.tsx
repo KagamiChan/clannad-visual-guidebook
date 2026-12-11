@@ -1,17 +1,16 @@
-import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 import { Provider } from 'jotai'
 import type { ReactNode } from 'react'
-import { requestLanguage } from '../request-language'
+import { DEFAULT_LANG, languageFromPath } from '../language'
 import '../style.css'
 
 export const Route = createRootRoute({
-  loader: () => ({ lang: requestLanguage() }),
   component: RootComponent,
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'CLANNAD 攻略手册' },
+      { title: 'CLANNAD' },
       {
         name: 'description',
         content:
@@ -31,7 +30,7 @@ export const Route = createRootRoute({
   notFoundComponent: () => (
     <main className="book">
       <p role="alert">
-        Guide page not found. <a href="/">Open the prologue</a>.
+        Page not found. <a href="/">CLANNAD</a>.
       </p>
     </main>
   ),
@@ -39,7 +38,7 @@ export const Route = createRootRoute({
     <main className="book">
       <div className="load-error" role="alert">
         <span>{error instanceof Error ? error.message : 'The guide could not be loaded.'}</span>{' '}
-        <a href="/">Open the prologue</a>
+        <a href="/">CLANNAD</a>
       </div>
     </main>
   ),
@@ -54,7 +53,7 @@ function RootComponent() {
 }
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
-  const { lang } = Route.useLoaderData()
+  const lang = useLocation({ select: ({ pathname }) => languageFromPath(pathname) ?? DEFAULT_LANG })
   return (
     <html lang={lang}>
       <head>

@@ -120,13 +120,6 @@ try {
         isMobile: viewport.touch,
         reducedMotion: 'reduce',
       })
-      await context.addCookies([
-        {
-          name: 'clannad:lang',
-          value: lang,
-          url: baseUrl,
-        },
-      ])
       await context.addInitScript(() => {
         localStorage.removeItem('clannad:layout')
       })
@@ -135,7 +128,7 @@ try {
 
       for (const section of sections) {
         const started = Date.now()
-        await page.goto(baseUrl + '/guide/' + section, { waitUntil: 'load' })
+        await page.goto(baseUrl + '/' + (lang === 'zh-CN' ? 'zh' : lang) + '/guide/' + section, { waitUntil: 'load' })
         await page.waitForSelector('.chart-shell[data-engine="custom"] .node', { timeout: 20000 })
         await page.evaluate(() => document.fonts?.ready)
         await page.waitForTimeout(100)

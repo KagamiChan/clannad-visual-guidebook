@@ -82,7 +82,7 @@ export function OptionEventSection({
   )
 }
 
-function CommentSegments({ segments }: { segments: Comment['selectSegments'] }) {
+function CommentSegments({ segments, lang }: { segments: Comment['selectSegments']; lang: Lang }) {
   return segments.map((segment, i) => {
     const toneClass =
       segment.kind !== 'text' && segment.color === 'blue'
@@ -101,7 +101,7 @@ function CommentSegments({ segments }: { segments: Comment['selectSegments'] }) 
     return target ? (
       <Link
         key={i}
-        {...sectionLink(target.sectionId)}
+        {...sectionLink(target.sectionId, lang)}
         search={target.node ? { node: target.node } : {}}
         className={cn(
           toneClass,
@@ -140,7 +140,7 @@ export function CommentBody({
             {m.ui_choice_hint({}, { locale: lang })}
           </h3>
           <p className="m-0 whitespace-pre-line text-[0.88rem] leading-[1.6]">
-            <CommentSegments segments={comment.selectSegments} />
+            <CommentSegments segments={comment.selectSegments} lang={lang} />
           </p>
         </section>
       )}
@@ -150,7 +150,7 @@ export function CommentBody({
             {m.ui_caution({}, { locale: lang })}
           </h3>
           <p className="m-0 whitespace-pre-line text-[0.88rem] leading-[1.6] text-[#4f4226]">
-            {comment.cautionSegments ? <CommentSegments segments={comment.cautionSegments} /> : <span>{comment.caution}</span>}
+            {comment.cautionSegments ? <CommentSegments segments={comment.cautionSegments} lang={lang} /> : <span>{comment.caution}</span>}
           </p>
         </section>
       )}
@@ -191,7 +191,7 @@ export function CommentBody({
               return target ? (
                 <Link
                   key={j}
-                  {...sectionLink(target.sectionId)}
+                  {...sectionLink(target.sectionId, lang)}
                   search={target.node ? { node: target.node } : {}}
                   className={className}
                   title={title || undefined}

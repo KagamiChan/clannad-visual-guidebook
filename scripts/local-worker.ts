@@ -31,7 +31,7 @@ async function waitFor(baseUrl: string): Promise<void> {
   let lastError: Error = new Error('Local Worker preview did not start')
   for (let attempt = 0; attempt < 120; attempt += 1) {
     try {
-      const response = await fetch(baseUrl + '/guide/public/apr-14', { redirect: 'follow' })
+      const response = await fetch(baseUrl + '/zh/guide/public/apr-14')
       if (response.ok) return
       lastError = new Error('HTTP ' + response.status)
     } catch (error) {

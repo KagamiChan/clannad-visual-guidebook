@@ -1,15 +1,22 @@
 import { StartClient } from '@tanstack/react-start/client'
 import { hydrateRoot } from 'react-dom/client'
-import { isLang, loadCore, loadUi } from './i18n'
+import { loadCore, loadUi } from './i18n'
+import { languageFromPath } from './language'
 
 async function start() {
-  // The server already decided the locale and wrote it to <html lang>. Reading
-  // that attribute keeps the pre-hydration catalog load on the same locale.
-  const lang = isLang(document.documentElement.lang) ? document.documentElement.lang : 'zh-CN'
-  try {
-    await Promise.all([loadCore(lang), loadUi(lang)])
-  } catch (cause) {
-    console.error(cause)
+  const pathname = window.location.pathname
+  const lang = languageFromPath(pathname)
+  if (lang) {
+    try {
+      // The initial SSR render already has the locale imports in memory.
+      // Prepare the same catalogs before React hydrates the browser.
+      await Promise.all([
+        loadUi(lang),
+        /^\/[^/]+\/guide\//.test(pathname) ? loadCore(lang) : undefined,
+      ])
+    } catch (cause) {
+      console.error(cause)
+    }
   }
   hydrateRoot(document, <StartClient />)
 }
