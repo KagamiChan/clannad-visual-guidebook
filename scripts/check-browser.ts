@@ -50,15 +50,20 @@ try {
   await page.goto(url)
   assert.equal(new URL(page.url()).pathname, '/en/')
   await page.getByRole('heading', { name: 'CLANNAD', exact: true }).waitFor()
+  assert.equal(await page.locator('.home-continue-link').count(), 0, 'No continue link before visiting a node')
+  assert.equal(await page.locator('.spoiler-callout').evaluate((el) => (el as HTMLDetailsElement).open), false)
+  await page.locator('.spoiler-callout summary').click()
+  assert.equal(await page.locator('.spoiler-callout').evaluate((el) => (el as HTMLDetailsElement).open), true)
   await page.getByRole('link', { name: 'Timeline', exact: true }).click()
-  await page.getByRole('heading', { name: 'Release timeline' }).waitFor()
-  assert.equal(await page.locator('.release-timeline time').count(), 3)
+  await page.getByRole('heading', { level: 1, name: 'Release timeline' }).waitFor()
+  assert.equal(await page.locator('.release-timeline time').count(), 12)
   await setLang('ja')
-  await page.getByRole('heading', { name: '発売年表' }).waitFor()
+  await page.getByRole('heading', { level: 1, name: '発売年表' }).waitFor()
   assert.equal(new URL(page.url()).pathname, '/ja/timeline')
   await page.getByRole('link', { name: '購入', exact: true }).click()
-  await page.getByRole('heading', { name: 'CLANNAD の購入' }).waitFor()
-  assert.equal(await page.locator('.store-edition').count(), 2)
+  await page.getByRole('heading', { level: 1, name: 'CLANNAD の購入' }).waitFor()
+  assert.equal(await page.locator('.store-edition').count(), 3)
+  assert.equal(await page.locator('.edition-specs').count(), 3)
   assert.equal(await page.locator('.site-shell footer').count(), 1)
   assert.equal(await page.locator('.chart-shell').count(), 0)
   assert.equal((await page.context().cookies()).find((cookie) => cookie.name === 'clannad:lang')?.value, 'ja')
@@ -322,7 +327,13 @@ try {
   assert.match(creditsText, /©/)
   assert.match(creditsText, /Hæleth/)
   assert.ok(!creditsText.includes('&copy;') && !creditsText.includes('&aelig;'))
-  assert.ok((await page.locator('.site-prose a[href="http://www.kamikey.com"]').count()) > 0)
+  assert.match(creditsText, /http:\/\/www\.kamikey\.com/i)
+  assert.equal(
+    await page.locator('.site-prose a[href*="kamikey.com"], .site-prose a[href*="keyfc.net"], .site-prose a[href*="haeleth.net"]').count(),
+    0,
+    'Inactive 2008 domains must stay unlinked archived text',
+  )
+  assert.ok((await page.locator('.site-prose a[href="https://github.com/KagamiChan/clannad.moe"]').count()) > 0)
   assert.equal(await page.locator('.credit-logos img').count(), 3, 'Exactly three credit logos')
   assert.deepEqual(
     await page.locator('.credit-logos img').evaluateAll((images) =>
@@ -756,9 +767,29 @@ try {
     )
   }
 
+  // Returning players see a client-side continue link on the homepage with zero hydration mismatch.
+  await page.goto(url + '/zh/')
+  await page.locator('.home-continue-link').waitFor()
+  assert.match(await page.locator('.home-continue-link').innerText(), /继续上次标记的章节/)
+  assert.equal(await page.locator('.home-continue-link').getAttribute('href'), '/zh/guide/public/apr-21')
+
   // Narrow mobile (320px): clean site navigation and zero horizontal overflow across locales.
   await page.setViewportSize({ width: 320, height: 640 })
-  for (const narrowPath of ['/zh/', '/en/', '/ja/', '/zh/about', '/ja/timeline', '/zh/guide/public/apr-20']) {
+  for (const narrowPath of [
+    '/zh/',
+    '/en/',
+    '/ja/',
+    '/zh/timeline',
+    '/en/timeline',
+    '/ja/timeline',
+    '/zh/buy',
+    '/en/buy',
+    '/ja/buy',
+    '/zh/about',
+    '/en/about',
+    '/ja/about',
+    '/zh/guide/public/apr-20',
+  ]) {
     await page.goto(url + narrowPath, { waitUntil: 'load' })
     if (narrowPath.includes('/guide/')) {
       await page.locator('.node').first().waitFor()

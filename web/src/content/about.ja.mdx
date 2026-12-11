@@ -1,6 +1,25 @@
 # このサイトについて
 
-## 原版制作スタッフ
+## 現代オープンソース版について
+
+本サイトは、2008 年に神創工程組（KamiKey）と KeyFC が制作した『CLANNAD Visual Guidebook』を土台に、中国語・英語・日本語の三言語で閲覧できるインタラクティブなウェブ版として再構築したオープンソースプロジェクトです。
+
+- **インタラクティブ攻略チャート**：原版のルート構造・注釈・特殊イベントアイコンを活かしつつ、拡大縮小・検索・ルート強調・進行状況のローカル保存に対応した操作可能なフローチャートとして整備しています。
+- **Lean 4 による形式検証**：各分岐・前提条件・選択肢メニュー・エンディング到達経路は、**Steam ビルド 6751983** の実スクリプトに対して **Lean 4** で形式検証を行い、原稿の誤記修正や参照元の紐付けを行っています。
+- **ブラウザ内ローカル `.sav` 読み込み**：現行の中国語 Steam 版 `global.sav` およびスロット `.sav` をブラウザ内のみで解析し、検証済みの光の玉数やイベント達成状況を確認できます。ファイルが外部へ送信されることはありません。
+- **オープンソースリポジトリ**：ソースコード、データ定義、Lean 4 の証明は GitHub にて公開しています（[https://github.com/KagamiChan/clannad.moe](https://github.com/KagamiChan/clannad.moe)）。不具合報告や誤記のご指摘はリポジトリよりお寄せください。
+
+## 非公式ファンサイト・著作権について
+
+本サイトは**非公式・非営利のファンプロジェクト**であり、Visual Art's / Key、Sekai Project、株式会社プロトタイプとは一切関係ありません。
+
+『CLANNAD』およびそのキャラクター・シナリオ・グラフィック・音楽・商標に関する一切の権利は **Visual Art's / Key** に帰属します（公式作品ページ：[https://key.visualarts.gr.jp/product/clannad/](https://key.visualarts.gr.jp/product/clannad/)）。作品をお楽しみの際は、ぜひ正規版をご購入ください。
+
+---
+
+## 原版制作スタッフ（2008 年）
+
+2008 年初版『CLANNAD Visual Guidebook』の制作スタッフ、翻訳協力、著作権表示を敬意を込めて当時の記録のまま掲載しています。
 
 初版発行：**2008年4月14日**
 
@@ -15,33 +34,37 @@
 | グラフィックデザイン | Nagao Kagetora (Kamikey)、Roc-Dark (KeyFC/Kamikey)、欢·翔焰 (Kamikey)、灼眼的卡羅特 (Kamikey) |
 | ウェブデザイン | Ligueston (Kamikey) |
 
-## 制作・翻訳協力
+## 原版制作・翻訳協力
 
-- **制作**：[神创工程组 / 神创主题馆](http://www.kamikey.com)、[Key Fans Club (KFC)](http://www.keyfc.net/bbs)
-- **翻訳協力**：[CLANNAD 中国語化 / Key Fans Club (KFC)](http://www.keyfc.net/project/cclannad)、[光坂高校中文部 / 百度貼吧 CLANNAD 板](http://tieba.baidu.com/clannad)
+- **制作**：神创工程组 / 神创主题馆（`http://www.kamikey.com`、2008年当時のURL・現在は閉鎖）、Key Fans Club (KFC)（`http://www.keyfc.net/bbs`、2008年当時のURL・現在は閉鎖）
+- **翻訳協力**：CLANNAD 中国語化 / Key Fans Club (KFC)（`http://www.keyfc.net/project/cclannad`、2008年当時のURL・現在は閉鎖）、光坂高校中文部 / 百度貼吧 CLANNAD 板（`http://tieba.baidu.com/clannad`、当時の記録）
 
-## 著作権表示
+## 原版著作権表示（2008 年当時の記録）
 
 本書が扱う『**CLANNAD -クラナド-**』は、日本の Visual Art's / Key の作品です。  
 Copyright © 2004–2007 Visual Art's / Key. All Rights Reserved.  
-[http://key.visualarts.gr.jp/](http://key.visualarts.gr.jp/)
+`http://key.visualarts.gr.jp/`（現行公式サイト：[https://key.visualarts.gr.jp/](https://key.visualarts.gr.jp/)）
 
 本書の制作に使用したソフトウェア **RLdev** は Hæleth の作品です。  
 Copyright © 2006 Hæleth.  
-[http://www.haeleth.net/](http://www.haeleth.net/)
+`http://www.haeleth.net/`（2008年当時のURL・現在はリンク切れ）
 
 原版ガイドブックの制作者および著作権者は**神创工程组（Researching Center of KamiKey）**です。  
 CLANNAD Visual Guidebook -クラナド- ビジュアル ガイドブック  
 Copyright © 2008 Researching Center of KamiKey.  
-[http://www.KamiKey.com/](http://www.KamiKey.com/)
+`http://www.KamiKey.com/`（2008年当時のURL・現在は閉鎖）
 
 > 本書は著作権法により保護されています。神创工作组の許可なく複製・転載すること、また制作チームもしくは他の個人・団体の名義で改変・公開し、営利に利用することを禁じます。本書の最終的な解釈は神创工作组に帰属します。
 
-## 原版お問い合わせ
+## 原版お問い合わせ（歴史アーカイブ）
 
-- スレッド：[http://www.kamikey.com/viewthread.php?tid=604](http://www.kamikey.com/viewthread.php?tid=604)
-- スレッド：[http://www.keyfc.net/bbs/showtopic-24990.aspx](http://www.keyfc.net/bbs/showtopic-24990.aspx)
-- メール：`moerurd@gmail.com` / `moerurd@hotmail.com`
+<Callout title="2008 年当時の連絡先について">
+  以下のフォーラムスレッド・旧ドメイン・メールアドレスは現在有効な連絡窓口ではなく、原版ガイドブックの歴史的記録として残しています。現代ウェブ版に関するご連絡や誤記報告は [GitHub リポジトリ](https://github.com/KagamiChan/clannad.moe) をご利用ください。
+</Callout>
+
+- スレッド（アーカイブ／リンク切れ）：`http://www.kamikey.com/viewthread.php?tid=604`
+- スレッド（アーカイブ／リンク切れ）：`http://www.keyfc.net/bbs/showtopic-24990.aspx`
+- 原版メール（当時の記録）：`moerurd@gmail.com` / `moerurd@hotmail.com`
 
 ご関心とご支援に感謝いたします。— 神创工作组
 
