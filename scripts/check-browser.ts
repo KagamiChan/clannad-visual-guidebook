@@ -431,21 +431,23 @@ try {
   await page.locator('.drawer .retry-parent').click()
   await page.waitForFunction(() => new URL(location.href).searchParams.get('node') === 'fuuko_0190')
 
-  // A repeated physical menu with no extra script notes uses the normal chart.
+  // Repeated appearances of one physical menu must keep every chart option.
   await page.goto(url + '/guide/fuuko')
   const occurrences = [
-    ['fuuko_1030', 'fuuko_1040'],
-    ['fuuko_1070', 'fuuko_1080'],
-    ['fuuko_1110', 'fuuko_1120'],
-  ]
-  for (const [parent, choice] of occurrences) {
-    await page.locator(`[data-edge][data-from="${parent}"][data-to="${choice}"]`)
-      .waitFor({ state: 'attached' })
-    for (const [, other] of occurrences) {
-      if (other !== choice) {
-        assert.equal(await page.locator(`[data-edge][data-from="${parent}"][data-to="${other}"]`).count(), 0)
-      }
+    ['fuuko_1030', ['fuuko_1040', 'fuuko_1050', 'fuuko_1060']],
+    ['fuuko_1070', ['fuuko_1080', 'fuuko_1090', 'fuuko_1100']],
+    ['fuuko_1110', ['fuuko_1120', 'fuuko_1130', 'fuuko_1140']],
+  ] as const
+  const choiceNodes = occurrences.flatMap(([, ids]) => [...ids])
+  for (const [parent, ownChoices] of occurrences) {
+    const successors = page.locator(`[data-kind="flow"][data-from="${parent}"]`)
+    for (const own of ownChoices) {
+      await page.locator(`[data-kind="flow"][data-from="${parent}"][data-to="${own}"]`)
+        .waitFor({ state: 'attached' })
     }
+    const targets = await successors.evaluateAll((edges) => edges.map((edge) => edge.getAttribute('data-to')))
+    assert.deepEqual(targets.filter((id) => id && choiceNodes.some((choice) => choice === id)).sort(),
+      [...ownChoices].sort(), parent + ' must connect only to its own options')
   }
 
   // P50 titles, prerequisites and referenced conditional menus.
