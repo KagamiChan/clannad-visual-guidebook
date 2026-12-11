@@ -135,14 +135,19 @@ function typoMatch(query: Query, text: string): boolean {
   return false
 }
 
-function matchFields(fields: Field[], query: Query, tier: number, strictPolarity = false): Match | undefined {
+function matchFields(fields: Field[], query: Query, tier: number, option = false): Match | undefined {
   let best: Match | undefined
   for (const { normalized, original } of fields) {
     const at = phraseAt(normalized, query.text)
     if (at < 0) continue
-    if (strictPolarity && normalized !== query.text && negated(normalized) !== query.negative) continue
     const quality = normalized === query.text ? 0 : at === 0 ? 1 : 2
-    const match = { rank: tier + quality, score: at * 2 + normalized.length - query.text.length, original, term: query.text }
+    let rank = tier + quality
+    if (option && quality > 0) {
+      const negative = negated(normalized)
+      if (query.negative && !negative) continue
+      if (!query.negative && negative) rank += 2
+    }
+    const match = { rank, score: at * 2 + normalized.length - query.text.length, original, term: query.text }
     if (!best || match.rank < best.rank || (match.rank === best.rank && match.score < best.score)) best = match
   }
   return best

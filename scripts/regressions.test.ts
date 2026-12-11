@@ -409,6 +409,18 @@ test('route-qualified ending names find the intended card', () => {
   }
 })
 
+test('neutral search finds both Fuko truth choices and favors the affirmative choice', () => {
+  const hits = searchers.en('truth')
+  const affirmative = hits.findIndex(doc => doc.sectionId === 'fuuko' && doc.nodeId === 'fuuko_0240')
+  const negative = hits.findIndex(doc => doc.sectionId === 'fuuko' && doc.nodeId === 'fuuko_0250')
+  assert.ok(affirmative >= 0, 'truth should find Tell her the truth')
+  assert.ok(negative > affirmative, "truth should find Don't tell her the truth below the affirmative choice")
+
+  const explicitNegation = searchers.en("Don't tell her the truth")
+  assert.equal(explicitNegation[0]?.nodeId, 'fuuko_0250')
+  assert.ok(!explicitNegation.some(doc => doc.nodeId === 'fuuko_0240'))
+})
+
 test('generated search preserves public card labels and is byte-for-byte deterministic', () => {
   const generatedAgain = generateSearchIndexes()
   for (const lang of searchLocales) {
