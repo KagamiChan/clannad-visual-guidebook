@@ -49,10 +49,106 @@ function checkHead(html: string, prefix: string, path: string) {
   assert.equal(titles.length, 1, url + ' title')
   const descriptions = [...head.matchAll(/<meta name="description" content="([^"]+)"/g)]
   assert.equal(descriptions.length, 1, url + ' description')
+  const og = Object.fromEntries([...head.matchAll(/<meta property="og:([^"]+)" content="([^"]+)"/g)]
+    .map(match => [match[1], match[2]]))
+  assert.deepEqual(og, {
+    type: path.startsWith('/guide/') ? 'article' : 'website',
+    site_name: { zh: 'CLANNAD 视觉攻略本', en: 'CLANNAD Visual Guidebook', ja: 'CLANNAD ビジュアル攻略ガイド' }[prefix],
+    title: titles[0][1],
+    description: descriptions[0][1],
+    url,
+    locale: { zh: 'zh_CN', en: 'en_US', ja: 'ja_JP' }[prefix],
+    image: origin + '/og-card.jpg',
+    'image:type': 'image/jpeg',
+    'image:width': '1200',
+    'image:height': '630',
+    'image:alt': og['image:alt'],
+  }, url + ' OpenGraph metadata')
+  assert.ok(og['image:alt']?.includes('CLANNAD'), url + ' social image alt')
+  const twitter = Object.fromEntries([...head.matchAll(/<meta name="twitter:([^"]+)" content="([^"]+)"/g)]
+    .map(match => [match[1], match[2]]))
+  assert.deepEqual(twitter, {
+    card: 'summary_large_image', title: og.title, description: og.description,
+    image: og.image, 'image:alt': og['image:alt'],
+  }, url + ' Twitter card')
+  assert.match(head, /<link rel="manifest" href="\/manifest\.webmanifest"/, url)
+  assert.match(head, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/, url)
+  assert.match(head, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png"/, url)
+  assert.match(head, /<meta name="theme-color" content="#fbfcfa"/, url)
   assert.doesNotMatch(head, /<meta\b[^>]*(?:robots|googlebot)[^>]*(?:noindex|none)/i, url)
   const alternates = [...head.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/gi)]
   assert.deepEqual(alternates.map(match => match.slice(1)), expectedAlternates(path), url + ' alternates')
   return descriptions[0][1]
+}
+
+async function checkPwa() {
+  const robots = await get('/robots.txt', undefined, 'text')
+  assert.equal(robots, 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n')
+  assert.match(await get('/offline.html'), /You’re offline/)
+
+  const manifest = await fetch(baseUrl + '/manifest.webmanifest', { redirect: 'manual' })
+  assert.equal(manifest.status, 200)
+  assert.match(manifest.headers.get('content-type') ?? '', /^application\/manifest\+json\b/)
+  const pwa = await manifest.json()
+  assert.equal(pwa.name, 'CLANNAD Visual Guidebook')
+  assert.equal(pwa.short_name, 'CLANNAD')
+  assert.equal(pwa.display, 'standalone')
+  assert.equal(pwa.start_url, '/')
+  assert.equal(pwa.scope, '/')
+  assert.equal(pwa.theme_color, '#fbfcfa')
+  assert.equal(pwa.background_color, '#fbfcfa')
+  const icons = [
+    { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+    { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ]
+  assert.deepEqual(pwa.icons, icons)
+  for (const { src, sizes } of [...icons, { src: '/apple-touch-icon.png', sizes: '180x180' }]) {
+    const response = await fetch(baseUrl + src)
+    assert.equal(response.status, 200, src)
+    assert.match(response.headers.get('content-type') ?? '', /^image\/png\b/, src)
+    const png = Buffer.from(await response.arrayBuffer())
+    assert.equal(png.toString('ascii', 12, 16), 'IHDR', src)
+    assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), sizes, src)
+  }
+  const favicon = await fetch(baseUrl + '/favicon.svg')
+  assert.equal(favicon.status, 200)
+  assert.match(favicon.headers.get('content-type') ?? '', /^image\/svg\+xml\b/)
+  assert.match(await favicon.text(), /<svg\b/)
+  const social = await fetch(baseUrl + '/og-card.jpg')
+  assert.equal(social.status, 200)
+  assert.match(social.headers.get('content-type') ?? '', /^image\/jpeg\b/)
+  const card = await social.arrayBuffer()
+  assert.ok(card.byteLength > 0 && card.byteLength < 100 * 1024, 'Social card stays under 100 KiB')
+
+  const worker = await fetch(baseUrl + '/sw.js', { redirect: 'manual' })
+  assert.equal(worker.status, 200)
+  assert.match(worker.headers.get('content-type') ?? '', /javascript/)
+  assert.equal(worker.headers.get('cache-control'), 'no-cache')
+  const source = await worker.text()
+  assert.match(source, /^const config = \{"version":"[a-f0-9]{20}"/)
+  const config = JSON.parse(source.split('\n', 1)[0].slice('const config = '.length, -1))
+  const cjkSlice = /^\/assets\/IBMPlexSans(SC|JP)-.+\.woff2$/
+  for (const family of ['SC', 'JP']) {
+    assert.ok(config.immutable.some((asset: string) => asset.match(cjkSlice)?.[1] === family),
+      'IBM Plex ' + family + ' slices stay cacheable on demand')
+  }
+  const latin = config.immutable.filter((asset: string) => /^\/assets\/IBMPlexSans-.+\.woff2$/.test(asset))
+  assert.ok(latin.length > 0)
+  for (const lang of prefixes) {
+    const pack = config.guides[lang]
+    assert.deepEqual(pack.pages, chapterIds.map(id => '/' + lang + '/guide/' + id))
+    assert.deepEqual(pack.markdown, chapterIds.map(id => '/' + lang + '/guide-markdown/' + id))
+    assert.deepEqual(pack.assets.filter((asset: string) => /guide-search-/.test(asset))
+      .map((asset: string) => asset.match(/guide-search-(\w+)-/)?.[1]), [lang])
+    assert.equal(pack.assets.filter((asset: string) => /node-index-/.test(asset)).length, 1)
+    assert.ok(pack.assets.some((asset: string) => /planner-panel-/.test(asset)))
+    assert.ok(pack.assets.some((asset: string) => /^\/assets\/plex-sans-/.test(asset)))
+    assert.deepEqual(pack.assets.filter((asset: string) => asset.endsWith('.woff2')), latin)
+    assert.deepEqual(pack.assets.filter((asset: string) => /^\/assets\/plex-(sc|jp)-/.test(asset))
+      .map((asset: string) => asset.split('-')[1]), lang === 'zh' ? ['sc'] : lang === 'ja' ? ['jp'] : [])
+  }
 }
 
 function chapterReading(html: string) {
@@ -148,6 +244,7 @@ try {
   }
   console.log('Raw HTTP checks against ' + baseUrl)
 
+  await checkPwa()
   await expectRedirect('/', '/zh/')
   await expectRedirect('/', '/en/', {
     Cookie: 'clannad:lang=en',
@@ -232,6 +329,11 @@ try {
           assert.match(html, /href="https:\/\/store-jp\.nintendo\.com\/item\/software\/D70010000016445"/)
         }
         assert.match(html, /global\.sav/)
+        assert.match(html, {
+          zh: /底座模式最高 1080p，掌机模式最高 720p/,
+          en: /up to 1080p when docked and 720p in handheld mode/,
+          ja: /TVモードでは最大1080p、携帯モードでは最大720p/,
+        }[prefix as typeof prefixes[number]])
       }
       if (section === '/about') {
         assert.match(html, /class="credit-logos /)
@@ -301,6 +403,7 @@ try {
   const asset = await fetch(new URL(scriptPath, baseUrl))
   assert.ok(asset.ok, 'Client module returned HTTP ' + asset.status)
   assert.match(asset.headers.get('content-type') ?? '', /javascript/)
+  assert.match(asset.headers.get('cache-control') ?? '', /\bimmutable\b/)
 
   // Verify self-hosted IBM Plex stylesheets and unicode-range split woff2 assets serve cleanly with font-display: swap.
   for (const fontPattern of [/href="([^"]*plex-sans[^"]*\.css)"/, /href="([^"]*plex-sc[^"]*\.css)"/]) {
@@ -320,7 +423,7 @@ try {
   }
 
   await checkDiscovery()
-  console.log('Raw Worker HTTP passed: sitemap, Markdown, llms.txt, canonical SSR in three locales, preference redirects, self-hosted IBM Plex fonts, guide node links, MDX pages, 404s, and client assets.')
+  console.log('Raw Worker HTTP passed: PWA assets, service worker headers, localized social tags, robots, discovery, SSR, redirects, fonts, MDX pages, and client assets.')
 } finally {
   worker?.stop()
 }

@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
 import type { Browser } from 'playwright-chromium'
+import { checkPwaBrowser } from './check-pwa-browser.ts'
 import { startLocalWorker } from './local-worker.ts'
 import type { LocalWorker } from './local-worker.ts'
 
@@ -123,6 +124,7 @@ try {
     const firstPaintContext = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       reducedMotion: 'reduce',
+      serviceWorkers: 'block',
     })
     const firstPaint = await firstPaintContext.newPage()
     let releaseScripts = () => {}
@@ -893,6 +895,7 @@ try {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       reducedMotion: 'reduce',
+      serviceWorkers: 'block',
     })
     const retryPage = await context.newPage()
     const retryErrors: string[] = []
@@ -990,6 +993,7 @@ try {
   console.log(
     'Normal flows passed: SSR entry, hydration, routing, search, progress, language switch, comments, options, menus/variants, assets, browser back/forward, target planner and mobile layout.',
   )
+  await checkPwaBrowser(browser, url)
 } finally {
   await browser?.close()
   worker?.stop()

@@ -129,6 +129,16 @@
   "ui_original_contents": "Original Contents",
   "ui_page_label": "p.{page}",
   "ui_page_suffix": "p.",
+  "ui_offline_title": "Offline guide",
+  "ui_offline_hint": "Download all 24 chapters in this language with search and the path planner.",
+  "ui_offline_save": "Save current language guide offline",
+  "ui_offline_refresh": "Refresh download",
+  "ui_offline_clear": "Clear offline cache",
+  "ui_offline_working": "Updating offline guide…",
+  "ui_offline_progress": "Saving resources: {completed} of {total}",
+  "ui_offline_saved": "This language guide is ready to use offline.",
+  "ui_offline_error": "Couldn’t update the offline guide. Reconnect and try again.",
+  "ui_offline_unavailable": "Offline downloads are unavailable in this browser.",
   "ui_progress": "Progress",
   "ui_progress_count": [
     {

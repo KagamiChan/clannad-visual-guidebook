@@ -1,5 +1,5 @@
 import { m, routeLabel, type Lang } from './i18n'
-import { canonicalUrl, chapterPath, editorialPages, languageAlternates, markdownPath, type EditorialPage } from './public-pages'
+import { canonicalUrl, chapterPath, editorialPages, languageAlternates, markdownPath, siteOrigin, type EditorialPage } from './public-pages'
 import type { Section } from './types'
 
 const editorial = {
@@ -23,11 +23,39 @@ const editorial = {
   },
 } satisfies Record<Lang, Record<EditorialPage, [string, string]>>
 
-function metadata(lang: Lang, path: string, title: string, description: string) {
+const social = {
+  'zh-CN': { locale: 'zh_CN', site: 'CLANNAD 视觉攻略本', alt: 'CLANNAD 攻略本与金色光玉徽记' },
+  en: { locale: 'en_US', site: 'CLANNAD Visual Guidebook', alt: 'CLANNAD Visual Guidebook and its golden Light Orb emblem' },
+  ja: { locale: 'ja_JP', site: 'CLANNAD ビジュアル攻略ガイド', alt: 'CLANNAD 攻略ガイドと金色の光の玉のエンブレム' },
+} satisfies Record<Lang, { locale: string; site: string; alt: string }>
+const socialImage = siteOrigin + '/og-card.jpg'
+
+function metadata(lang: Lang, path: string, title: string, description: string, type: 'website' | 'article') {
+  const url = canonicalUrl(lang, path)
+  const { locale, site, alt } = social[lang]
   return {
-    meta: [{ title }, { name: 'description', content: description }],
+    meta: [
+      { title },
+      { name: 'description', content: description },
+      { property: 'og:type', content: type },
+      { property: 'og:site_name', content: site },
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
+      { property: 'og:url', content: url },
+      { property: 'og:locale', content: locale },
+      { property: 'og:image', content: socialImage },
+      { property: 'og:image:type', content: 'image/jpeg' },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      { property: 'og:image:alt', content: alt },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:title', content: title },
+      { name: 'twitter:description', content: description },
+      { name: 'twitter:image', content: socialImage },
+      { name: 'twitter:image:alt', content: alt },
+    ],
     links: [
-      { rel: 'canonical', href: canonicalUrl(lang, path) },
+      { rel: 'canonical', href: url },
       ...languageAlternates(path).map(({ hreflang, href }) => ({ rel: 'alternate', hrefLang: hreflang, href })),
     ],
   }
@@ -37,7 +65,7 @@ export function editorialHead(page: EditorialPage) {
   return ({ match }: { match: { context: { lang: Lang } } }) => {
     const { lang } = match.context
     const [title, description] = editorial[lang][page]
-    return metadata(lang, editorialPages[page], page === 'home' ? title : title + ' · CLANNAD', description)
+    return metadata(lang, editorialPages[page], page === 'home' ? title : title + ' · CLANNAD', description, 'website')
   }
 }
 
@@ -51,7 +79,7 @@ export function chapterHead({ loaderData }: { loaderData?: { lang: Lang; section
     en: 'CLANNAD walkthrough for ' + context + ', with exact game choices, branch conditions, outcomes and links to related chapters.',
     ja: 'CLANNAD『' + context + '』の攻略。ゲーム内の選択肢、分岐条件、エンディング、関連章を確認できます。',
   }
-  const head = metadata(lang, chapterPath(section.sectionId), context + ' · CLANNAD', descriptions[lang])
+  const head = metadata(lang, chapterPath(section.sectionId), context + ' · CLANNAD', descriptions[lang], 'article')
   return {
     ...head,
     links: [

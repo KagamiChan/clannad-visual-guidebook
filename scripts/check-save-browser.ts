@@ -8,6 +8,8 @@
 // run. No save bytes are written to the repository.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
 import type { Browser, Locator, Page } from 'playwright-chromium'
@@ -21,6 +23,7 @@ import type { SaveReport } from '../web/src/save.ts'
 import { syntheticGlobal, syntheticSlot } from './save-fixture.ts'
 import { startLocalWorker } from './local-worker.ts'
 import type { LocalWorker } from './local-worker.ts'
+import { saveOfflineGuide } from './check-pwa-browser.ts'
 
 declare global {
   interface Window {
@@ -144,6 +147,65 @@ async function instrumentArrayBuffer(page: Page): Promise<void> {
       return original.call(this)
     }
   })
+}
+
+async function checkInstalledOfflineSave(url: string) {
+  const profile = await mkdtemp(path.join(tmpdir(), 'clannad-offline-save-'))
+  try {
+    const context = await chromium.launchPersistentContext(profile, { channel: 'chromium' })
+    try {
+      const page = context.pages()[0]
+      await page.goto(url + '/en/guide/public/apr-14')
+      await saveOfflineGuide(page, 'Save current language guide offline')
+      const client = await context.newCDPSession(page)
+      const manifestId = url + '/'
+      await client.send('PWA.install', { manifestId, installUrlOrBundleUrl: page.url() })
+      try {
+        await client.send('PWA.changeAppUserSettings', { manifestId, displayMode: 'standalone' })
+        const [app] = await Promise.all([
+          context.waitForEvent('page'),
+          client.send('PWA.launch', { manifestId }),
+        ])
+        await app.waitForFunction(() => matchMedia('(display-mode: standalone)').matches)
+        await context.setOffline(true)
+        const launch = await app.goto(manifestId)
+        assert.equal(launch?.fromServiceWorker(), true)
+        assert.equal(app.url(), url + '/en/guide/public/apr-14')
+        assert.equal(await app.evaluate(() => navigator.onLine), false)
+
+        const chapter = await app.goto(url + '/en/guide/after-story')
+        assert.equal(chapter?.status(), 200)
+        assert.equal(chapter?.fromServiceWorker(), true)
+        await openProgress(app)
+        const fields = new Array<number>(120).fill(0)
+        fields[0] = 11
+        fields[22] = 1
+        const writes: string[] = []
+        app.on('request', request => {
+          if (request.method() !== 'GET') writes.push(request.url())
+        })
+        await app.locator('.save-import input[type=file]').setInputFiles({
+          name: 'offline.sav',
+          mimeType: 'application/octet-stream',
+          buffer: Buffer.from(syntheticGlobal(fields)),
+        })
+        await app.locator('.save-result[data-kind=global][data-file="offline.sav"]').waitFor()
+        await waitOrbValue(app, 11)
+        await app.reload()
+        await openProgress(app)
+        await waitOrbValue(app, 11)
+        assert.ok((await readProgress(app)).includes('Master'))
+        assert.deepEqual(writes, [])
+      } finally {
+        await client.send('PWA.uninstall', { manifestId })
+      }
+    } finally {
+      await context.close()
+    }
+  } finally {
+    await rm(profile, { recursive: true, force: true })
+  }
+  console.log('Installed standalone PWA passed offline launch, synthetic save import, and progress after reload.')
 }
 
 let worker: LocalWorker | undefined
@@ -381,6 +443,7 @@ try {
       'slot inspection, two orb thresholds, manual/imported outcomes, three locales, hydration, and ' +
       (samples ? 'real global.sav regression.' : 'synthetic regression.'),
   )
+  await checkInstalledOfflineSave(worker.baseUrl)
 } finally {
   await browser?.close()
   worker?.stop()

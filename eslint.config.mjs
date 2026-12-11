@@ -40,6 +40,10 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ['web/service-worker.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     files: ['**/*.mjs', 'scripts/**/*.ts', 'scripts/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,

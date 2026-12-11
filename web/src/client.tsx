@@ -1,7 +1,13 @@
 import { StartClient } from '@tanstack/react-start/client'
-import { hydrateRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { loadCore, loadUi } from './i18n'
 import { languageFromPath } from './language'
+
+declare global {
+  interface Window {
+    clannadCachedChapter?: boolean
+  }
+}
 
 async function start() {
   const pathname = window.location.pathname
@@ -18,7 +24,13 @@ async function start() {
       console.error(cause)
     }
   }
-  hydrateRoot(document, <StartClient />)
+  if (window.clannadCachedChapter) {
+    // The saved HTML has no selected node. Load the bookmarked view from
+    // cached chunks without trying to hydrate different markup.
+    createRoot(document).render(<StartClient />)
+  } else {
+    hydrateRoot(document, <StartClient />)
+  }
 }
 
 void start()
