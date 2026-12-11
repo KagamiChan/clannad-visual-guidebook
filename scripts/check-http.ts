@@ -57,17 +57,17 @@ try {
   for (const { prefix, lang, cookie, accepted, overview, headline, timeline, buy, credits } of [
     {
       prefix: 'zh', lang: 'zh-CN', cookie: 'en', accepted: 'ja',
-      overview: '视觉小说', headline: '4月20日', timeline: '发行时间线',
+      overview: '长篇视觉小说', headline: '4月20日', timeline: '发行时间线',
       buy: '购买 CLANNAD', credits: '原版制作人员',
     },
     {
       prefix: 'en', lang: 'en', cookie: 'ja', accepted: 'zh-CN',
-      overview: 'visual novel by Key', headline: 'April 20', timeline: 'Release timeline',
+      overview: 'long-form visual novel', headline: 'April 20', timeline: 'Release timeline',
       buy: 'Where to buy CLANNAD', credits: 'Original Staff &amp; Credits',
     },
     {
       prefix: 'ja', lang: 'ja', cookie: 'zh-CN', accepted: 'en',
-      overview: 'ビジュアルノベル', headline: '4月20日', timeline: '発売年表',
+      overview: '長編ビジュアルノベル', headline: '4月20日', timeline: '発売年表',
       buy: 'CLANNAD の購入', credits: '原版制作スタッフ',
     },
   ]) {
@@ -92,11 +92,35 @@ try {
       } else {
         assert.doesNotMatch(html, /href="[^"]*plex-(sc|jp)[^"]*\.css"/, path + section + ' English must not load CJK font CSS')
       }
-      if (section === '/timeline') assert.match(html, /<time datetime="2004-04-28"[\s>]/i)
-      if (section === '/buy') assert.match(html, /href="https:\/\/store\.steampowered\.com\/app\/324160\/CLANNAD\/"/)
+      if (section === '/') {
+        assert.match(html, /Lean 4/, path + '/ Lean 4 mention')
+        assert.match(html, /6751983/, path + '/ Steam build mention')
+        assert.match(html, /<details class="spoiler-callout /, path + '/ spoiler callout')
+        assert.ok(html.includes('href="' + path + '/timeline"'), path + '/ timeline entry link')
+        assert.ok(html.includes('href="' + path + '/buy"'), path + '/ buy entry link')
+      }
+      if (section === '/timeline') {
+        for (const date of ['2004-04-28', '2007-10-04', '2015-11-23', '2018-06-14', '2019-07-04', '2019-10-18']) {
+          assert.match(html, new RegExp('<time datetime="' + date + '"[\\s>]', 'i'), path + '/timeline date ' + date)
+        }
+        assert.match(html, /href="https:\/\/www\.prot\.co\.jp\/switch\/clannad\/"/)
+      }
+      if (section === '/buy') {
+        assert.match(html, /href="https:\/\/store\.steampowered\.com\/app\/324160\/CLANNAD\/"/)
+        assert.match(html, /href="https:\/\/www\.prot\.co\.jp\/ps4\/clannad\/"/)
+        if (prefix === 'en') {
+          assert.match(html, /href="https:\/\/www\.nintendo\.com\/us\/store\/products\/clannad-switch\/"/)
+        } else {
+          assert.match(html, /href="https:\/\/store-jp\.nintendo\.com\/item\/software\/D70010000016445"/)
+        }
+        assert.match(html, /global\.sav/)
+      }
       if (section === '/about') {
         assert.match(html, /class="credit-logos /)
         assert.match(html, /<table/)
+        assert.match(html, /href="https:\/\/github\.com\/KagamiChan\/clannad\.moe"/)
+        assert.match(html, /Lean 4/)
+        assert.match(html, /6751983/)
       }
     }
 
