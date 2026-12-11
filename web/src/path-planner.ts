@@ -17,7 +17,6 @@ export type ChoiceStep = {
   kind: 'critical' | 'recommended' | 'free'
   free: string[]
   traps: string[]
-  why?: string
 }
 
 export type Plan = {
@@ -361,7 +360,7 @@ export function createPathPlanner(data: PlannerData) {
         conditions.push({ node: node.id, branch: node.id, basis: 'eventOutcome', date })
       }
       if (!next?.node.pick || !edge) continue
-      const [menu, chosen] = next.node.pick
+      const [menu] = next.node.pick
       if (!node.menu) continue
       const options = node.edges.filter(e => nodes.get(e.to)?.pick?.[0] === menu && e.to !== next.node.id)
       if (!options.length) continue
@@ -403,14 +402,7 @@ export function createPathPlanner(data: PlannerData) {
         overlay.critical.add(node.id)
         overlay.critical.add(next.node.id)
       }
-      let why: string | undefined
-      for (let follow: Visit | undefined = next; follow && !why; follow = follow.next) {
-        const gates = [...(follow.node.gates ?? []), ...(follow.edge?.gates ?? [])]
-        if (gates.some(g => g.kind === 'history' && !g.school && g.key === menu && g.accepts.includes(chosen))) {
-          why = follow.node.id
-        }
-      }
-      choices.push({ menu: node.id, choice: next.node.id, date, kind, free, traps, why })
+      choices.push({ menu: node.id, choice: next.node.id, date, kind, free, traps })
     }
     return { status: conditions.some(check => !check.modeled) ? 'conditional' : 'reachable', missing: [], path, choices, conditions, overlay }
   }

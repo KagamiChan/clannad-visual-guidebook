@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Tailwind's max-* variants use a strict upper bound. Include 760px, like the chart. */
+@custom-variant guide-mobile (@media (max-width: 760px));
+
 @theme inline {
   --font-sans:
     'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, -apple-system, 'PingFang SC',
@@ -403,3 +406,109 @@
     letter-spacing: 0.28em;
   }
 }
+
+.node::before {
+  content: '';
+  position: absolute;
+  inset: 6px auto 6px 2px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--strip, transparent);
+  pointer-events: none;
+}
+
+/* Keep focus independent of planner outlines, hover and ending shadows. */
+.node.focused {
+  --beacon: #db8700;
+  z-index: 4;
+  outline: none;
+  box-shadow: 0 0 0 3px white, 0 0 0 7px var(--beacon),
+    0 0 22px 9px color-mix(in srgb, var(--beacon) 46%, transparent);
+}
+.node.focused[data-card-kind^="condition"] {
+  --beacon: #1b5386;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .node .arrival {
+    position: absolute;
+    inset: -8px;
+    pointer-events: none;
+    border-radius: 16px;
+    animation: arrival 1.1s ease-out both;
+  }
+}
+@keyframes arrival {
+  from { box-shadow: 0 0 0 0 var(--beacon); }
+  to { box-shadow: 0 0 0 28px var(--beacon); opacity: 0; }
+}
+
+.app .book { container-type: size; }
+.app .chapter { position: relative; }
+.chapter-reading > section {
+  height: calc(100cqh - 100%);
+  padding-inline: max(1.25rem, (100% - 44rem) / 2);
+  overscroll-behavior: contain;
+  background-color: white;
+}
+.chapter-reading > section a { color: var(--accent-sky-deep); text-underline-offset: 3px; }
+.chapter-reading li:target { background: var(--accent-gold-soft); }
+.book:has(.chapter-reading[open]) .chart-shell { visibility: hidden; }
+.app summary::-webkit-details-marker, .guide-dialog summary::-webkit-details-marker { display: none; }
+.mast-btn[aria-expanded="true"], .chapter-reading[open] summary {
+  background: var(--accent-sky-soft);
+  border-color: var(--accent-sky);
+  color: var(--accent-sky-deep);
+}
+@container (max-width: 960px) {
+  .chapter-reading summary span, .tools label > span:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+}
+.app .drawer input[type="checkbox"] { accent-color: var(--accent-sky); }
+.app .viewport { overflow-anchor: none; }
+.app .tools { min-width: 0; max-width: 100%; }
+.app .tools select { max-width: min(13rem, 20vw); }
+@media (min-width: 761px) and (max-width: 1199px) {
+  .mast .brand > span:first-child > span:last-child { display: none; }
+  .mast .mast-btn { width: 32px; padding: 0; }
+  .mast .mast-btn span { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .mast .search { flex: 1; max-width: 300px; }
+  .app .chapter { flex-wrap: wrap; padding: 6px 10px; gap: 4px; }
+}
+@media (max-width: 760px) {
+  .app:has(.drawer) .viewport { --sheet-space: 29dvh; }
+  .app .mast { padding-block: 6px; row-gap: 5px; }
+  .app .chapter { padding: 4px 8px; gap: 3px; }
+  .app .chapter-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .app .chapter-title h1 { font-size: 1rem; }
+  .app .tools { padding: 2px; gap: 4px; }
+  .app .tools select { max-width: 30vw; padding-left: 5px; }
+  .app .tools button { font-size: 12px; padding-inline: 6px; }
+}
+@media (max-width: 640px) {
+  .app .minimap[data-mobile-open="false"] { display: none; }
+  .app .minimap { bottom: 56px; }
+}
+@media (max-width: 380px) {
+  .app .mast { column-gap: 3px; padding-inline: 5px; }
+  .app .brand svg { display: none; }
+  .app .mast .menu { padding-inline: 5px; }
+}
+.drawer :is(.game-menu, .menu-variants) > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  list-style: none;
+}
+.drawer :is(.game-menu, .menu-variants) > summary::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.drawer :is(.game-menu, .menu-variants)[open] > summary::before { transform: rotate(135deg); }

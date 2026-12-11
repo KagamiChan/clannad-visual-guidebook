@@ -4,6 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
 import type { Browser } from 'playwright-chromium'
+import { createPathPlanner } from '../web/src/path-planner.ts'
+import { generatePlanner } from './generate-planner.ts'
 import { checkPwaBrowser } from './check-pwa-browser.ts'
 import { startLocalWorker } from './local-worker.ts'
 import type { LocalWorker } from './local-worker.ts'
@@ -803,6 +805,53 @@ try {
     return select?.value === 'tomoyo' && select.selectedOptions[0]?.textContent === '智代'
   })
 
+  async function assertCentered(id: string) {
+    await page.locator('.node.focused[data-node="' + id + '"]').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForFunction(() => {
+      const pane = document.querySelector<HTMLElement>('.viewport')!
+      const card = pane.querySelector('.node.focused')!.getBoundingClientRect()
+      const bounds = pane.getBoundingClientRect()
+      const bottom = Math.min(bounds.bottom, innerWidth <= 760
+        ? document.querySelector('.drawer')!.getBoundingClientRect().top : innerHeight)
+      const x = card.left + card.width / 2
+      const y = card.top + card.height / 2
+      return Math.abs(y - (bounds.top + bottom) / 2) < 3 &&
+        x > bounds.left && x < bounds.right && document.elementFromPoint(x, y)?.closest('.node.focused')
+    })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), await page.evaluate(() => innerHeight))
+  }
+
+  await page.evaluate(() => localStorage.setItem('clannad:zoom', '1.25'))
+  await page.goto(url + '/en/guide/public/apr-20?node=apr20_0360')
+  await page.locator('.zoom-reset').filter({ hasText: '125%' }).waitFor()
+  await assertCentered('apr20_0360')
+  await page.locator('.zoom-reset').click()
+  await assertCentered('apr20_0360')
+  await setLang('ja')
+  await assertCentered('apr20_0360')
+  const beforeClose = await page.locator('.viewport').evaluate(el => el.scrollTop)
+  assert.ok(beforeClose > 300)
+  await page.locator('.drawer .close').click()
+  await page.locator('.drawer').waitFor({ state: 'detached' })
+  assert.ok(Math.abs(await page.locator('.viewport').evaluate(el => el.scrollTop) - beforeClose) < 3)
+  await page.goto(url + '/en/guide/public/apr-14?node=fuuko_0800')
+  await page.waitForURL('**/en/guide/fuuko?node=fuuko_0800')
+  await assertCentered('fuuko_0800')
+  await page.goto(url + '/en/guide/fuuko#fuuko_0800')
+  await page.waitForURL('**/en/guide/fuuko?node=fuuko_0800')
+  await assertCentered('fuuko_0800')
+  await page.locator('.chapter-reading summary').click()
+  await page.locator('.chapter-reading #fuuko_0800 h2 a').click()
+  await assertCentered('fuuko_0800')
+  for (const width of [760, 761]) {
+    await page.setViewportSize({ width, height: 900 })
+    await assertCentered('fuuko_0800')
+    assert.equal(await page.locator('.drawer').evaluate(el => el.clientWidth === innerWidth), width === 760,
+      'Bottom sheet ends at 760px')
+  }
+  await page.evaluate(() => localStorage.removeItem('clannad:zoom'))
+
   // Mobile layout and localized controls.
   await page.setViewportSize({ width: 320, height: 740 })
   await page.goto(url + '/zh/guide/public/apr-20')
@@ -839,7 +888,13 @@ try {
   await narrowResults.getByRole('option').first().waitFor()
   const resultsBox = await narrowResults.boundingBox()
   assert.ok(resultsBox && resultsBox.x >= 0 && resultsBox.x + resultsBox.width <= 320, 'Search results fit at 320px')
-  await page.getByRole('combobox', { name: 'Search the guide' }).press('Escape')
+  await narrowResults.getByRole('option').first().click()
+  await page.waitForURL('**/en/guide/fuuko?node=fuuko_0800')
+  await assertCentered('fuuko_0800')
+  await page.locator('.viewport').evaluate(el => { el.scrollTop = 0 })
+  await enSearch.fill('massage her nose')
+  await narrowResults.getByRole('option').first().click()
+  await assertCentered('fuuko_0800')
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-mobile-en.png') })
 
   // Verify self-hosted IBM Plex fonts loaded per locale with zero Google Fonts requests.
@@ -896,10 +951,18 @@ try {
     '/en/about',
     '/ja/about',
     '/zh/guide/public/apr-20',
+    '/en/guide/public/apr-20',
+    '/ja/guide/public/apr-20',
   ]) {
     await page.goto(url + narrowPath, { waitUntil: 'load' })
     if (narrowPath.includes('/guide/')) {
       await page.locator('.node').first().waitFor()
+      assert.ok(await page.evaluate(() => {
+        const mast = document.querySelector('.mast')!
+        const row = (selector: string) => mast.querySelector(selector)!.getBoundingClientRect().top
+        return document.documentElement.scrollHeight === innerHeight && mast.scrollWidth <= innerWidth &&
+          Math.abs(row('.menu') - row('.planner-btn')) < 3 && row('.search') > row('.menu')
+      }), narrowPath + ' fits two header rows and one viewport')
     } else {
       await page.locator('.site-header nav a').first().waitFor()
       await page.evaluate(() => document.fonts.ready)
@@ -992,19 +1055,63 @@ try {
   assert.deepEqual(bundles, [], 'planner graph is absent from initial guide requests')
   await plannerPage.locator('.planner-btn').click()
   const target = plannerPage.locator('[data-plan-target]')
+  const targetLabels = await target.locator('option').allTextContents()
+  assert.equal(new Set(targetLabels).size, targetLabels.length, 'ending targets have distinct labels')
   await target.selectOption('after_story_0590')
   await plannerPage.locator('.planner-panel[data-plan-status=blocked]').waitFor()
+  const banner = plannerPage.locator('.planner-panel [role=status]')
+  assert.equal(await banner.innerText(), 'Prerequisites needed')
+  assert.equal(await plannerPage.locator('[data-plan-history], [data-plan-step]').count(), 0)
   await plannerPage.locator('[data-plan-pivot=nagisa_2010]').waitFor()
   await plannerPage.locator('[data-plan-pivot=misae_0140]').click()
   assert.equal(await target.inputValue(), 'misae_0140')
   await plannerPage.locator('.planner-panel[data-plan-status=conditional]').waitFor()
   assert.equal(bundles.length, 1, 'planner graph is requested exactly once on open')
+  const decisions = plannerPage.locator('[data-plan-step]')
+  assert.equal(await decisions.count(), 9)
+  const conditionalLabel = 'Follow these choices (route conditions apply)'
+  assert.equal(await banner.innerText(), conditionalLabel)
+  assert.equal(await plannerPage.locator('[data-plan-history]').count(), 0)
   const step = plannerPage.locator('[data-plan-step=critical] [data-plan-node=misae_0030]')
   const plannerLabels = JSON.parse(readFileSync(new URL('../data/locales/en/node-index.json', import.meta.url), 'utf8'))
+  const notes = plannerPage.locator('[data-plan-notes]')
+  const solver = createPathPlanner(generatePlanner())
+  async function checkConditions(id: string) {
+    const checks = solver.plan(id, []).conditions.filter(check => !check.modeled)
+    assert.ok(checks.some(check => check.basis === 'aggregate'))
+    assert.ok(checks.some(check => check.basis === 'routeState'))
+    assert.ok(checks.some(check => check.basis === 'sourceGuard'))
+    assert.equal(await notes.locator('summary').innerText(), 'Additional conditions (' + checks.length + ')')
+    assert.equal(await notes.evaluate(el => el.hasAttribute('open')), false)
+    await notes.locator('summary').click()
+    const links = await notes.locator('a').evaluateAll(items => items.map(link => [
+      link.getAttribute('href'), link.textContent?.trim(),
+    ]))
+    assert.deepEqual(links, checks.flatMap(({ node, branch }) =>
+      (node === branch ? [node] : [node, branch]).map(key => [
+        '/en/guide/' + plannerLabels[key].sectionId + '?node=' + key, plannerLabels[key].text,
+      ])))
+  }
+  await checkConditions('misae_0140')
+  await notes.locator('[data-plan-node=apr18_0260]').click()
+  await plannerPage.locator('.node.focused[data-node=apr18_0260]').waitFor()
+  await plannerPage.locator('.planner-btn').click()
   assert.equal((await step.innerText()).trim(), plannerLabels.misae_0030.text)
+  await plannerPage.locator('.planner-panel [aria-pressed=true]').click()
+  assert.equal(await target.inputValue(), 'misae_0140')
+  assert.equal(await plannerPage.locator('[data-plan-step=free], [data-plan-step=recommended]').count(), 0)
+  await plannerPage.locator('[data-plan-step] [data-plan-node=misae_0040]').click()
+  await plannerPage.locator('.node.focused[data-node=misae_0040][data-planner-node=trap]').waitFor()
+  await plannerPage.locator('.planner-btn').click()
   await step.click()
   await plannerPage.waitForURL('**/en/guide/misae?node=misae_0030')
   await plannerPage.locator('.node.focused[data-node=misae_0030][data-planner-node=critical]').waitFor()
+  await plannerPage.waitForFunction(() => {
+    const card = document.querySelector('.node.focused')!
+    const style = getComputedStyle(card)
+    return style.opacity === '1' && Number(style.zIndex) > 2 &&
+      style.boxShadow.includes('rgb(255, 255, 255)') && style.boxShadow.includes('rgb(219, 135, 0)')
+  })
   const pathEdge = plannerPage.locator('[data-planner-edge=path]').first()
   const trapEdge = plannerPage.locator('[data-planner-edge=trap]').first()
   await pathEdge.waitFor({ state: 'attached' })
@@ -1021,12 +1128,41 @@ try {
     await plannerPage.locator('.planner-panel').waitFor()
     assert.ok(await plannerPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
+  await plannerPage.setViewportSize({ width: 1440, height: 900 })
+  await plannerPage.getByRole('button', { name: 'Events', exact: true }).click()
+  await target.selectOption('fuuko_0850')
+  await checkConditions('fuuko_0850')
+  await notes.locator('[data-plan-node=fuuko_0850]').waitFor()
+  await plannerPage.evaluate(() => localStorage.setItem('clannad:progress', JSON.stringify(['Master'])))
+  await plannerPage.reload()
+  await plannerPage.locator('.planner-btn').click()
+  await plannerPage.getByRole('button', { name: 'Events', exact: true }).click()
+  await target.selectOption('fuuko_0850')
+  assert.equal(await banner.innerText(), 'Achieved')
+  assert.equal(await decisions.count(), 0)
+  // The same target needs no earlier route checks when starting inside Misae's chapter.
+  await plannerPage.goto(url + '/en/guide/misae?node=misae_0060')
+  await plannerPage.locator('.planner-btn').click()
+  await target.selectOption('misae_0140')
+  await plannerPage.getByRole('button', { name: /^Continue from / }).click()
+  await plannerPage.locator('.planner-panel[data-plan-status=reachable]').waitFor()
+  assert.equal(await banner.innerText(), 'Follow 2 key choices to reach this target')
+  assert.equal(await notes.count(), 0)
+  await target.selectOption('misae_0150')
+  const recommended = plannerPage.locator('[data-plan-step=recommended]')
+  assert.deepEqual(await recommended.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))), [
+    '/en/guide/misae?node=misae_0130', '/en/guide/misae?node=misae_0110',
+  ], 'Show the planned choice and trap, omitting the free alternative')
+  await recommended.locator('[data-plan-node=misae_0130]').click()
+  await plannerPage.locator('.node.focused[data-node=misae_0130]').waitFor()
   await plannerPage.setViewportSize({ width: 320, height: 640 })
   for (const [locale, title] of [['en', 'Target & path'], ['zh', '目标与路线'], ['ja', '目標とルート']]) {
     await plannerPage.goto(url + '/' + locale + '/guide/public/apr-14')
     await plannerPage.locator('.planner-btn').click()
     await target.selectOption('misae_0140')
     await plannerPage.getByRole('heading', { name: title }).waitFor()
+    assert.equal(await banner.innerText(), locale === 'en' ? conditionalLabel
+      : locale === 'zh' ? '按以下选项可推进（需留意附加条件）' : '以下の選択で進行（追加条件あり）')
     assert.ok(await plannerPage.evaluate(() => {
       const contents = document.querySelector<HTMLElement>('.planner-panel')!.parentElement!
       return document.documentElement.scrollWidth <= 320 && contents.scrollWidth <= contents.clientWidth

@@ -58,13 +58,7 @@ export function ProgressPanel({
 
   return (
     <div className="flex flex-col">
-      <div className="pr-10">
-        <small className="text-xs font-medium tracking-[0.03em] text-muted-foreground">
-          {m.ui_progress({}, { locale: lang })}
-        </small>
-        <h2 className="mt-1 mb-2 text-[1.24rem] font-semibold leading-tight tracking-[-0.015em] text-[var(--ink-primary)]">
-          {m.ui_progress_title({}, { locale: lang })}
-        </h2>
+      <div>
         <p className="mb-0 inline-block rounded-full border border-[var(--accent-sky-border)]/70 bg-[var(--accent-sky-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)]">
           {m.ui_progress_count({ count: visitedCount }, { locale: lang })}
         </p>

@@ -49,6 +49,7 @@ export type FlowchartNodeCardProps = {
   visited?: boolean
   met?: boolean
   focused?: boolean
+  focusSeq?: number
   planner?: 'path' | 'critical' | 'trap'
   muted?: boolean
   badges?: FlowchartNodeBadge[]
@@ -70,15 +71,15 @@ const nodeCardVariants = cva(
   {
     variants: {
       kind: {
-        option: 'border-[#d4e0ea] border-l-[3px] border-l-[#4a9a70] bg-white',
-        selection: 'border-[#b5d4ea] border-l-4 border-l-[#256aa8] bg-[#f4f9fe]',
+        option: 'border-[#d4e0ea] [--strip:#4a9a70] bg-white',
+        selection: 'border-[#b5d4ea] [--strip:#256aa8] bg-[#f4f9fe]',
         condition: 'border-[1.5px] border-dashed border-[#ddb054] bg-[#fffcf2]',
         condition_branch:
           'rounded-[11px] border-[#e4d5b0] bg-[#fcfaf2] text-[#4d4026] shadow-[0_1px_3px_rgba(77,64,38,0.06)]',
         date: 'rounded-[14px] border-[#1c3d5c] bg-[linear-gradient(135deg,#28547d_0%,#1d3e5e_100%)] px-3.5 py-[9px] text-[#fcfdff] shadow-[0_3px_10px_rgba(29,62,94,0.22)]',
-        quit: 'rounded-[11px] border-[#561f2e] border-l-4 border-l-[#eab062] bg-[linear-gradient(135deg,#7c3548_0%,#602535_100%)] text-[#fffafb] shadow-[0_3px_10px_rgba(96,37,53,0.22)]',
-        block: 'border-[#cabde2] border-l-4 border-l-[#7b5ea8] bg-[#f8f5fd]',
-        jump: 'border-[#cabde2] border-l-4 border-l-[#7b5ea8] bg-[#f8f5fd]',
+        quit: 'rounded-[11px] border-[#561f2e] [--strip:#eab062] bg-[linear-gradient(135deg,#7c3548_0%,#602535_100%)] text-[#fffafb] shadow-[0_3px_10px_rgba(96,37,53,0.22)]',
+        block: 'border-[#cabde2] [--strip:#7b5ea8] bg-[#f8f5fd]',
+        jump: 'border-[#cabde2] [--strip:#7b5ea8] bg-[#f8f5fd]',
       },
       dateExit: {
         true: 'hover:bg-[linear-gradient(135deg,#2e6190_0%,#224a70_100%)]',
@@ -86,10 +87,6 @@ const nodeCardVariants = cva(
       },
       visited: {
         true: 'border-[#66aa84] shadow-[inset_0_0_0_1px_rgba(43,122,82,0.14),var(--shadow-card)]',
-        false: '',
-      },
-      focused: {
-        true: 'z-[3] outline-[2.5px] outline-offset-2 outline-[var(--accent-gold)] shadow-[0_0_0_5px_rgba(196,127,23,0.2),var(--shadow-card-hover)]',
         false: '',
       },
       muted: {
@@ -107,7 +104,6 @@ const nodeCardVariants = cva(
       kind: 'option',
       dateExit: false,
       visited: false,
-      focused: false,
       muted: false,
     },
   },
@@ -189,6 +185,7 @@ export function FlowchartNodeCard({
   visited = false,
   met = false,
   focused = false,
+  focusSeq,
   planner,
   muted = false,
   badges = [],
@@ -208,8 +205,8 @@ export function FlowchartNodeCard({
   const isDarkSurface = kind === 'date' || kind === 'quit'
   const isPositiveEnding =
     kind === 'quit' &&
-    !/\bbad\b/i.test(title) &&
-    /\b(good|true|ending)\b/i.test(title)
+    !/\bbad\b|バッド/i.test(title) &&
+    /\b(good|true|ending)\b|グッドエンド|トゥルーエンド/i.test(title)
   const effectiveKind = conditionBranch ? 'condition_branch' : kind
   const cardKind: NodeCardKind = KNOWN_KINDS.has(effectiveKind)
     ? (effectiveKind as NodeCardKind)
@@ -217,6 +214,7 @@ export function FlowchartNodeCard({
 
   return (
     <div
+      data-card-kind={cardKind}
       data-node={data?.node}
       data-planner-node={planner}
       data-layer={data?.layer}
@@ -234,11 +232,10 @@ export function FlowchartNodeCard({
           kind: cardKind,
           dateExit: kind === 'date' && dateExit,
           visited,
-          focused,
           muted,
         }),
         isPositiveEnding &&
-          'border-[#1b5245] border-l-[#f2c85b] bg-[linear-gradient(135deg,#256b5b_0%,#1b5245_100%)] text-[#fffef8] shadow-[0_3px_12px_rgba(27,82,69,0.24)]',
+          'border-[#1b5245] [--strip:#f2c85b] bg-[linear-gradient(135deg,#256b5b_0%,#1b5245_100%)] text-[#fffef8] shadow-[0_3px_12px_rgba(27,82,69,0.24)]',
         kind,
         dateExit && 'date-exit',
         focused && 'focused',
@@ -250,6 +247,7 @@ export function FlowchartNodeCard({
       )}
       style={style}
     >
+      {focused && <span key={focusSeq} className="arrival" aria-hidden="true" />}
       <button
         type="button"
         className="node-main flex w-full cursor-pointer flex-col justify-center gap-[5px] border-0 bg-transparent p-0 text-left text-inherit hover:bg-transparent"

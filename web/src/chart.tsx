@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Maximize2, Minus, Plus } from 'lucide-react'
+import { MapIcon, Maximize2, Minus, Plus } from 'lucide-react'
 import type { PathOverlay } from './planner-types'
 import type { GraphNode, Pt, Section } from './types'
 import { showAdditionalSkipBadge } from './types'
@@ -92,9 +92,15 @@ function toChartLayout(
   }
 }
 
+function canvasLeft(element: HTMLElement, width: number, zoom: number) {
+  return Math.max(CANVAS_LEFT, (element.clientWidth - width * zoom) / 2)
+}
+
 export function Chart({
   data,
   focus,
+  focusSeq = 0,
+  mode = 'jump',
   zoom,
   onZoomChange,
   onSelect,
@@ -112,6 +118,8 @@ export function Chart({
 }: {
   data: Section
   focus: string
+  focusSeq?: number
+  mode?: 'jump' | 'select'
   zoom: number
   onZoomChange: (next: number) => void
   onSelect: (n: GraphNode) => void
@@ -267,52 +275,90 @@ export function Chart({
     }
   }, [data, contentOf, measureText, conditionBranchIds])
 
-  const lastScrolledKey = useRef('')
+  const [showMap, setShowMap] = useState(false)
+  const pendingFocus = useRef<{ id: string; smooth: boolean; select: boolean } | null>(null)
+  const firstNode = data.nodes[0]?.id
+  const mounted = useRef(false)
+  const zoomAnchor = useRef<Pt | null>(null)
+  const cancelFocus = () => {
+    if (pendingFocus.current?.smooth) {
+      const el = pane.current
+      el?.scrollTo({ top: el.scrollTop, left: el.scrollLeft, behavior: 'instant' })
+    }
+    pendingFocus.current = null
+  }
+
+  // A keyed chart mounts once per section. Clearing a selection never starts a jump.
+  useLayoutEffect(() => {
+    const initial = !mounted.current
+    mounted.current = true
+    const id = focus || (initial && firstNode)
+    pendingFocus.current = id ? {
+      id,
+      smooth: !initial && mode === 'jump' && !matchMedia('(prefers-reduced-motion: reduce)').matches,
+      select: !initial && mode === 'select',
+    } : null
+  }, [focus, focusSeq, mode, lang, firstNode])
+
+  function visibleHeight(element: HTMLElement) {
+    const drawer = element.closest('.app')?.querySelector('.drawer')
+    if (!drawer || !matchMedia('(max-width: 760px)').matches) return element.clientHeight
+    return Math.max(0, drawer.getBoundingClientRect().top - element.getBoundingClientRect().top)
+  }
+
+  function changeZoom(next: number) {
+    const el = pane.current
+    if (!el || !layout || next === zoom) return
+    cancelFocus()
+    zoomAnchor.current = {
+      x: (el.scrollLeft + el.clientWidth / 2 - canvasLeft(el, layout.width, zoom)) / zoom,
+      y: (el.scrollTop + visibleHeight(el) / 2 - CANVAS_TOP) / zoom,
+    }
+    onZoomChange(next)
+  }
 
   useLayoutEffect(() => {
-    if (embedded) return
-    const element = pane.current
-    if (!element || !layout) return
-    const targetId = focus || data.nodes[0]?.id || ''
-    const scrollKey = data.sectionId + '|' + targetId
-    if (!targetId || lastScrolledKey.current === scrollKey) return
-    const node = layout.nodes[targetId]
-    if (!node) return
-    lastScrolledKey.current = scrollKey
-
-    // If the clicked node is already comfortably inside the visible viewport,
-    // don't yank the canvas around under the user's cursor.
-    if (focus) {
-      const cardLeft = node.x * zoom + CANVAS_LEFT
-      const cardRight = (node.x + node.width) * zoom + CANVAS_LEFT
-      const cardTop = node.y * zoom + CANVAS_TOP
-      const cardBottom = (node.y + node.height) * zoom + CANVAS_TOP
-      const pad = 32
-      const visibleX =
-        cardLeft >= element.scrollLeft + pad &&
-        cardRight <= element.scrollLeft + element.clientWidth - pad
-      const visibleY =
-        cardTop >= element.scrollTop + pad &&
-        cardBottom <= element.scrollTop + element.clientHeight - pad
-      if (visibleX && visibleY) return
+    const el = pane.current
+    if (embedded || !el || !layout) return
+    const center = () => {
+      const request = pendingFocus.current
+      const node = request && layout.nodes[request.id]
+      const anchor = zoomAnchor.current
+      if (!anchor && !node) return
+      const width = el.clientWidth
+      const height = visibleHeight(el)
+      if (!width || !height) return
+      const x = anchor ? anchor.x : node!.x + node!.width / 2
+      const y = anchor ? anchor.y : node!.y + node!.height / 2
+      const left = x * zoom + canvasLeft(el, layout.width, zoom) - width / 2
+      const top = y * zoom + CANVAS_TOP - height / 2
+      zoomAnchor.current = null
+      if (request?.select && node &&
+          Math.abs(left - el.scrollLeft) + node.width * zoom / 2 <= width / 2 &&
+          Math.abs(top - el.scrollTop) + node.height * zoom / 2 <= height / 2) return
+      el.scrollTo({ left, top, behavior: request?.smooth ? 'smooth' : 'instant' })
     }
-
-    element.scrollTo({
-      left: (node.x + node.width / 2) * zoom + CANVAS_LEFT - element.clientWidth / 2,
-      top: Math.max(0, node.y * zoom - 32),
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    })
-  }, [focus, layout, data, zoom, embedded])
+    center()
+    const frame = requestAnimationFrame(center)
+    const observer = new ResizeObserver(center)
+    observer.observe(el)
+    const drawer = el.closest('.app')?.querySelector('.drawer')
+    if (drawer) observer.observe(drawer)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [layout, zoom, embedded, focus, focusSeq, mode, lang])
 
   useLayoutEffect(() => {
     if (embedded) return
     const element = pane.current
     if (!element || !layout) return
     const update = () => {
-      const left = (element.scrollLeft - CANVAS_LEFT) / zoom
+      const left = (element.scrollLeft - canvasLeft(element, layout.width, zoom)) / zoom
       const top = (element.scrollTop - CANVAS_TOP) / zoom
       const width = element.clientWidth / zoom
-      const height = element.clientHeight / zoom
+      const height = visibleHeight(element) / zoom
       const x0 = Math.max(0, left)
       const y0 = Math.max(0, top)
       const x1 = Math.min(layout.width, left + width)
@@ -331,25 +377,28 @@ export function Chart({
       frame = requestAnimationFrame(update)
     }
     element.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    const observer = new ResizeObserver(onScroll)
+    observer.observe(element)
+    const drawer = element.closest('.app')?.querySelector('.drawer')
+    if (drawer) observer.observe(drawer)
     return () => {
       cancelAnimationFrame(frame)
       element.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      observer.disconnect()
     }
-  }, [layout, zoom, embedded])
+  }, [layout, zoom, embedded, focus])
 
   const focusMinimap = (clientX: number, clientY: number) => {
     const svg = minimap.current
     const element = pane.current
     if (!svg || !element || !layout) return
-    const rect = svg.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
-    const graphX = ((clientX - rect.left) / rect.width) * layout.width
-    const graphY = ((clientY - rect.top) / rect.height) * layout.height
+    cancelFocus()
+    const matrix = svg.getScreenCTM()
+    if (!matrix) return
+    const { x: graphX, y: graphY } = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse())
     element.scrollTo({
-      left: graphX * zoom + CANVAS_LEFT - element.clientWidth / 2,
-      top: graphY * zoom + CANVAS_TOP - element.clientHeight / 2,
+      left: graphX * zoom + canvasLeft(element, layout.width, zoom) - element.clientWidth / 2,
+      top: graphY * zoom + CANVAS_TOP - visibleHeight(element) / 2,
       behavior: 'auto',
     })
   }
@@ -358,6 +407,7 @@ export function Chart({
     'inline-flex items-center justify-center gap-1 rounded-lg border-0 bg-transparent px-2 py-[0.34rem] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)] max-[420px]:px-1.5 max-[420px]:py-1'
 
   if (!layout) return <p role="alert">{m.ui_load_failed({}, { locale: lang })}</p>
+  const marker = layout.nodes[focus]
   const arrowId = markerPrefix + '-arrow'
   const arrowActiveId = markerPrefix + '-arrow-active'
   const arrowPlanId = markerPrefix + '-arrow-plan'
@@ -376,7 +426,13 @@ export function Chart({
         ref={pane}
         aria-label={m.ui_chart_aria({}, { locale: lang })}
         tabIndex={embedded ? undefined : 0}
+        onWheel={cancelFocus}
+        onTouchMove={cancelFocus}
+        onKeyDown={event => {
+          if (/^(Arrow|Page|Home|End| )/.test(event.key)) cancelFocus()
+        }}
         onPointerDown={(e) => {
+          cancelFocus()
           if (
             embedded ||
             e.pointerType !== 'mouse' ||
@@ -407,7 +463,9 @@ export function Chart({
         <div
           style={{
             width: layout.width * effectiveZoom + 56,
-            height: embedded ? layout.height + 40 : layout.height * effectiveZoom + 160,
+            marginInline: 'auto',
+            overflow: 'clip',
+            height: embedded ? layout.height + 40 : `calc(${layout.height * effectiveZoom + CANVAS_TOP}px + 50% + var(--sheet-space, 0px))`,
             position: 'relative',
           }}
         >
@@ -507,11 +565,12 @@ export function Chart({
                   includesSkipped={showAdditionalSkipBadge(node)}
                   visited={isVisited}
                   met={isMet}
+                  focusSeq={focusSeq}
                   focused={focus === node.id}
                   planner={overlay?.critical.has(node.id) ? 'critical'
                     : overlay?.nodes.has(node.id) ? 'path' : overlay?.traps.has(node.id) ? 'trap' : undefined}
                   muted={
-                    !overlay?.nodes.has(node.id) && !overlay?.traps.has(node.id) && !!filter && !(node.routeBadges ?? []).some((badge) => badge.key === filter)
+                    focus !== node.id && !overlay?.nodes.has(node.id) && !overlay?.traps.has(node.id) && !!filter && !(node.routeBadges ?? []).some((badge) => badge.key === filter)
                   }
                   badges={node.routeBadges}
                   events={nodeEvents.get(node.id)}
@@ -553,13 +612,13 @@ export function Chart({
         </div>
       </div>
       {!embedded && (
-        <div className="zoom absolute bottom-4 left-4 flex items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-white/92 px-1.5 py-1 text-[0.8rem] shadow-[var(--shadow-float)] backdrop-blur-md max-[760px]:bottom-2.5 max-[760px]:left-2.5 max-[420px]:px-1 max-[420px]:py-0.5 max-[420px]:text-[0.74rem]">
+        <div className="zoom absolute bottom-4 left-4 flex items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-white/92 px-1.5 py-1 text-[0.8rem] shadow-[var(--shadow-float)] backdrop-blur-md guide-mobile:bottom-2.5 guide-mobile:left-2.5 max-[420px]:px-1 max-[420px]:py-0.5 max-[420px]:text-[0.74rem]">
           <button
             className={zoomBtnClass}
             aria-label={m.ui_zoom_out({}, { locale: lang })}
             onClick={() => {
               const prev = [...ZOOM_STOPS].reverse().find((s) => s < zoom - 0.01)
-              onZoomChange(prev ?? ZOOM_STOPS[0])
+              changeZoom(prev ?? ZOOM_STOPS[0])
             }}
           >
             <Minus size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -567,7 +626,7 @@ export function Chart({
           <button
             className={'zoom-reset tabular-nums ' + zoomBtnClass}
             title="100%"
-            onClick={() => onZoomChange(1)}
+            onClick={() => changeZoom(1)}
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -576,10 +635,14 @@ export function Chart({
             aria-label={m.ui_zoom_in({}, { locale: lang })}
             onClick={() => {
               const next = ZOOM_STOPS.find((s) => s > zoom + 0.01)
-              onZoomChange(next ?? ZOOM_STOPS[ZOOM_STOPS.length - 1])
+              changeZoom(next ?? ZOOM_STOPS[ZOOM_STOPS.length - 1])
             }}
           >
             <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+          <button className={zoomBtnClass + ' min-[641px]:hidden'} aria-pressed={showMap}
+            aria-label={m.ui_minimap_label({}, { locale: lang })} onClick={() => setShowMap(!showMap)}>
+            <MapIcon size={14} aria-hidden="true" />
           </button>
           <span className="mx-0.5 h-4 w-px bg-[var(--border-soft)]" aria-hidden="true" />
           <button
@@ -587,7 +650,7 @@ export function Chart({
             onClick={() => {
               const element = pane.current
               if (element)
-                onZoomChange(
+                changeZoom(
                   Math.min(
                     (element.clientWidth - 64) / layout.width,
                     (element.clientHeight - 64) / layout.height,
@@ -603,7 +666,8 @@ export function Chart({
       )}
       {!embedded && (
         <div
-          className="minimap absolute right-4 bottom-4 z-[2] h-[138px] w-[182px] cursor-crosshair touch-none rounded-xl border border-[var(--border-soft)] bg-white/92 p-1 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] max-[760px]:right-2.5 max-[760px]:bottom-2.5 max-[760px]:h-[96px] max-[760px]:w-[126px] max-[420px]:h-[78px] max-[420px]:w-[100px]"
+          className="minimap absolute right-4 bottom-4 z-[2] h-[138px] w-[182px] cursor-crosshair touch-none rounded-xl border border-[var(--border-soft)] bg-white/92 p-1 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] guide-mobile:right-2.5 guide-mobile:bottom-2.5 guide-mobile:h-[96px] guide-mobile:w-[126px] max-[420px]:h-[78px] max-[420px]:w-[100px]"
+          data-mobile-open={showMap}
           role="group"
           aria-label={m.ui_minimap_label({}, { locale: lang })}
           tabIndex={0}
@@ -636,6 +700,7 @@ export function Chart({
             const move = moves[event.key]
             if (!move) return
             event.preventDefault()
+            cancelFocus()
             element.scrollBy({ left: move[0], top: move[1], behavior: 'auto' })
           }}
         >
@@ -643,7 +708,7 @@ export function Chart({
             ref={minimap}
             className="block size-full rounded-lg"
             viewBox={'0 0 ' + layout.width + ' ' + layout.height}
-            preserveAspectRatio="none"
+            preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
           >
             {layout.paths.map((edge, index) => (
@@ -682,6 +747,9 @@ export function Chart({
               strokeWidth="1.6"
               vectorEffect="non-scaling-stroke"
             />
+            {marker && <circle cx={marker.x + marker.width / 2} cy={marker.y + marker.height / 2}
+              r={Math.max(layout.width / 160, layout.height / 118) * 5}
+              fill="#ffad00" stroke="#1b5386" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
           </svg>
         </div>
       )}
