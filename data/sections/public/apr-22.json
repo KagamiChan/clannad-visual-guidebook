@@ -1296,6 +1296,18 @@
             "routeId": "yukine",
             "effect": "enter",
             "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-19",
+            "nodeId": "apr19_0230",
+            "color": "blue"
+          },
+          {
+            "kind": "node",
+            "sectionId": "public/apr-19",
+            "nodeId": "apr19_0260",
+            "color": "red"
           }
         ],
         "events": [

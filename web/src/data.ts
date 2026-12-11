@@ -177,18 +177,16 @@ export function localizeComment(
   nodeText = '',
 ): GraphNode['comment'] {
   if (!comment) return undefined
+  const refs = comment.selectRefs ?? []
+  const resolve = (ref: CommentSelectRef) => selectRefText(ref, context)
+  const caution = text(values, comment.cautionId)
   return {
     number: comment.number,
     title: resolveCommentTitle(values, comment, nodeText),
     summary: text(values, comment.summaryId),
-    caution: text(values, comment.cautionId),
-    selectSegments: comment.selectId
-      ? parseSelectTemplate(
-          text(values, comment.selectId),
-          comment.selectRefs ?? [],
-          (ref) => selectRefText(ref, context),
-        )
-      : [],
+    caution,
+    cautionSegments: /\{\d+\}/.test(caution) ? parseSelectTemplate(caution, refs, resolve) : undefined,
+    selectSegments: comment.selectId ? parseSelectTemplate(text(values, comment.selectId), refs, resolve) : [],
     events: comment.events,
     eventNote: text(values, comment.eventNoteId),
     sharedFrom: comment.sharedFrom,

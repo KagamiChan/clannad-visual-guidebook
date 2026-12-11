@@ -554,6 +554,29 @@ try {
     )
     await page.locator('.drawer .close').click()
   }
+  // Linked advice and caution use the target card's locale text, not a prose copy.
+  for (const [lang, locale] of [['zh-CN', 'zh'], ['en', 'en'], ['ja', 'ja']] as const) {
+    await setLang(lang)
+    const index = JSON.parse(
+      readFileSync(new URL('../data/locales/' + locale + '/node-index.json', import.meta.url), 'utf8'),
+    ) as Record<string, { sectionId: string; text: string }>
+    for (const [source, target] of [
+      ['apr23_0500', 'apr22_0680'],
+      ['nagisa_1330', 'after_story_1810'],
+    ]) {
+      await page.goto(url + '/guide/' + index[source].sectionId + '?node=' + source)
+      const targetPath = '/guide/' + index[target].sectionId
+      const link = page.locator('.drawer .token-ref[href*="node=' + target + '"]')
+      await link.waitFor()
+      assert.equal(await link.textContent(), index[target].text, lang + ' ' + target + ' exact option label')
+      const destination = new URL((await link.getAttribute('href'))!, url)
+      assert.equal(destination.pathname, targetPath)
+      assert.equal(destination.searchParams.get('node'), target)
+      await link.click()
+      await page.locator('[data-node="' + target + '"].focused').waitFor()
+      assert.equal(new URL(page.url()).pathname, targetPath)
+    }
+  }
   await setLang('zh-CN')
 
   // Current progress keys survive a reload without compatibility migration.

@@ -104,7 +104,7 @@
     "node.fuuko_0660.comment.summary": "",
     "node.fuuko_0660.comment.caution": "",
     "node.fuuko_0660.comment.eventNote": "",
-    "node.fuuko_0660.comment.select": "Today, choosing {0} returns you to the menu, and you can’t complete this prank today. Today’s special prank is {1}, and completing it once maxes it out. If you did not enter the April 28 prank menu ({2}), the story goes directly to the {3} scene.\nToday, choosing {4} plays the scene in Akio’s room whether it is already complete or not. If it is already complete, you do not return to the menu. Completing all four regular pranks earns the title “Fuko User”.",
+    "node.fuuko_0660.comment.select": "Today, choosing {0} returns you to the menu, and you can’t complete this prank today. Today’s special prank is {1}, and completing it once maxes it out. If the answer to {2} is No, the story goes directly to the {3} scene.\nToday, choosing {4} plays the scene in Akio’s room whether it is already complete or not. If it is already complete, you do not return to the menu. Completing all four regular pranks earns the title “Fuko User”.",
     "node.fuuko_0670.text": "Tomoya feeds Fuko Sanae’s bread",
     "node.fuuko_0680.text": "Make her drink juice with her nose",
     "node.fuuko_0680.aside.0": "“Make her drink juice with her nose”: advances / levels up unless already MAX; at MAX, returns to this menu",
@@ -195,7 +195,7 @@
     "node.fuuko_1820.text": "25th: Yet another encounter with Fuko in the hallway",
     "node.fuuko_1850.text": "Fuko BAD ENDING",
     "node.fuuko_1860.text": "Fuko’s Good Ending 1",
-    "node.fuuko_1600.comment.select": "If, at the branch on the 24th, you choose {1} at {0} (starting a relationship with Nagisa), Fuko’s GOOD ENDING is the best ending available (see common route, note 4 for April 24). You have only two possible hallway encounters, on April 23 and 24: {2} on the 23rd, and {3} on the 24th. At least once in those two encounters, choose <red>Call out to it</red> to reach Fuko’s Good Ending. If you never call out to her, you get her Bad Ending.\nIf, at the choice on the 24th, you choose {5} at {4} (you didn’t start dating Nagisa), Fuko’s TRUE ENDING is available (at the branch {6} in Fuko’s chapter, choose {7}). In this case you can meet Fuko in the school hallway up to three times, on April 23, 24, and 25. At least once in those three encounters, choose <red>Call out to it</red> to reach Fuko's TRUE ENDING or GOOD ENDING.",
+    "node.fuuko_1600.comment.select": "If, at the branch on the 24th, you choose {1} at {0} (starting a relationship with Nagisa), Fuko’s GOOD ENDING is the best ending available (see common route, note 4 for April 24). You have only two possible hallway encounters, on April 23 and 24: {2} on the 23rd, and {3} on the 24th. At least once in those two encounters, choose {8} on the 23rd or {9} on the 24th to reach Fuko’s Good Ending. If you never call out to her, you get her Bad Ending.\nIf, at the choice on the 24th, you choose {5} at {4} (you didn’t start dating Nagisa), Fuko’s TRUE ENDING is available (at the branch {6} in Fuko’s chapter, choose {7}). In this case you can meet Fuko in the school hallway up to three times, on April 23, 24, and 25. At least once in those three encounters, choose {8} on the 23rd, {9} on the 24th, or {10} on the 25th to reach Fuko's TRUE ENDING or GOOD ENDING.",
     "node.fuuko_1870.text": "Fuko’s Good Ending 2"
   }
 }

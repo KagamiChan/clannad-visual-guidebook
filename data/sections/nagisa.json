@@ -1799,7 +1799,15 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "after-story",
+            "nodeId": "after_story_1810",
+            "color": "red"
+          }
+        ]
       },
       "scriptPoints": [
         {
@@ -1877,7 +1885,15 @@
           false,
           false
         ],
-        "optionGroups": []
+        "optionGroups": [],
+        "selectRefs": [
+          {
+            "kind": "node",
+            "sectionId": "after-story",
+            "nodeId": "after_story_1810",
+            "color": "red"
+          }
+        ]
       },
       "scriptPoints": [
         {
@@ -1994,12 +2010,6 @@
             "kind": "node",
             "sectionId": "nagisa",
             "nodeId": "nagisa_1640",
-            "color": "red"
-          },
-          {
-            "kind": "node",
-            "sectionId": "nagisa",
-            "nodeId": "nagisa_1650",
             "color": "red"
           }
         ],
