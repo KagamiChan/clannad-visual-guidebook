@@ -15,6 +15,9 @@ def tomoyoCatTest (p : Program) (c : Catalog) : IO Unit := do
   let gate ← IO.ofExcept (atLine p 2511 1445)
   let some chapter := c.chapters["tomoyo"]? | throw (IO.userError "missing Tomoyo guide")
   let some condition := c.nodes["tomoyo_0840"]? | throw (IO.userError "missing May cat condition")
+  unless c.menuPairs.contains ("apr18_0860","apr18_0870") &&
+      !c.historyChoices.contains "tomoyo_0850" && !c.historyChoices.contains "tomoyo_0860" do
+    throw (IO.userError "the April 18 offer must remain on April 18, not the May cat results")
   let some ref := condition.conditionRef | throw (IO.userError "missing April 20 cat reference")
   let #[event] := eventWriters p c ref | throw (IO.userError "missing unique cat writer")
   let slot : Slot := ⟨.f,634⟩

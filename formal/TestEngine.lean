@@ -225,7 +225,7 @@ private def guideReloadTest : IO Unit := IO.FS.withTempDir fun dir => do
       throw (IO.userError "guide loader did not read the current section and menu files")
 
 private def guideTests (sections : Array Guide.Section) (table : Guide.Menus) : Test (Nat × Nat) := do
-  expect (sections.size == 24 && table.hidden.size == 16 && table.bindings.size == 400 && program.scenes.size == 212) "input inventory"
+  expect (sections.size == 24 && table.hidden.size == 16 && table.bindings.size == 399 && program.scenes.size == 212) "input inventory"
   let mut refs := 0
   for chapter in sections do
     for n in chapter.nodes do
