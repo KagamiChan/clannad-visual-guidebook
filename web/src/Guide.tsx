@@ -403,14 +403,14 @@ export function Guide({
   const locale = { locale: lang }
 
   return (
-    <div className="app grid h-dvh grid-cols-[272px_minmax(0,1fr)] grid-rows-[56px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(372px,34vw)] max-[761px]:grid-cols-[minmax(0,1fr)] max-[761px]:grid-rows-[auto_minmax(0,1fr)]">
+    <div className="app grid h-dvh grid-cols-[272px_minmax(0,1fr)] grid-rows-[56px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(372px,34vw)] guide-mobile:grid-cols-[minmax(0,1fr)] guide-mobile:grid-rows-[auto_minmax(0,1fr)]">
       <a
         className="skip-link fixed top-2 left-2 z-50 -translate-y-[200%] rounded-lg border border-[var(--border-strong)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] no-underline shadow-md focus:translate-y-0"
         href="#main"
       >
         {m.ui_skip({}, locale)}
       </a>
-      <header className="mast relative z-[4] has-[.results]:z-[15] col-span-full flex items-center gap-3 border-b border-[var(--border-soft)] bg-[var(--bg-mast)] px-4 pt-[2px] text-[var(--ink-primary)] shadow-[0_1px_8px_rgba(27,43,58,0.05)] backdrop-blur-md max-[761px]:flex-wrap max-[761px]:gap-x-1.5 max-[761px]:gap-y-2 max-[761px]:px-3 max-[761px]:pt-2.5 max-[761px]:pb-2.5 max-[380px]:gap-x-1 max-[380px]:px-2">
+      <header className="mast relative z-[4] has-[.results]:z-[15] col-span-full flex items-center gap-3 border-b border-[var(--border-soft)] bg-[var(--bg-mast)] px-4 pt-[2px] text-[var(--ink-primary)] shadow-[0_1px_8px_rgba(27,43,58,0.05)] backdrop-blur-md guide-mobile:flex-wrap guide-mobile:gap-x-1.5 guide-mobile:gap-y-2 guide-mobile:px-3 guide-mobile:pt-2.5 guide-mobile:pb-2.5 max-[380px]:gap-x-1 max-[380px]:px-2">
         <div
           className="spring-hairline pointer-events-none absolute inset-x-0 top-0 h-[2px]"
           aria-hidden="true"
@@ -418,7 +418,7 @@ export function Guide({
         <Button
           variant="mast"
           size="sm"
-          className="menu hidden max-[761px]:inline-flex max-[761px]:h-8 max-[761px]:px-2 max-[761px]:text-[0.76rem]"
+          className="menu hidden guide-mobile:inline-flex guide-mobile:h-8 guide-mobile:px-2 guide-mobile:text-[0.76rem]"
           onClick={() => switchPanel(menu ? null : 'menu')}
           aria-expanded={menu}
           aria-label={m.ui_menu({}, locale)}
@@ -430,7 +430,7 @@ export function Guide({
           to="/$lang/"
           params={langParams}
           aria-label={m.ui_site_home({}, locale)}
-          className="brand inline-flex shrink-0 items-center whitespace-nowrap text-[var(--ink-primary)] no-underline max-[761px]:mr-auto"
+          className="brand inline-flex shrink-0 items-center whitespace-nowrap text-[var(--ink-primary)] no-underline guide-mobile:mr-auto"
         >
           <BrandWordmark
             subtitle={m.ui_brand_subtitle({}, locale)}
@@ -453,7 +453,7 @@ export function Guide({
           </Link>
         </nav>
         <div
-          className="search relative ml-auto w-[min(300px,28vw)] max-[1023px]:w-[min(280px,34vw)] max-[761px]:order-10 max-[761px]:ml-0 max-[761px]:w-full max-[761px]:min-w-0 max-[761px]:flex-[1_1_100%]"
+          className="search relative ml-auto w-[min(300px,28vw)] max-[1023px]:w-[min(280px,34vw)] guide-mobile:order-10 guide-mobile:ml-0 guide-mobile:w-full guide-mobile:min-w-0 guide-mobile:flex-[1_1_100%]"
           role="search"
           onBlur={event => {
             if (!event.currentTarget.contains(event.relatedTarget)) clearSearch()
@@ -469,7 +469,7 @@ export function Guide({
             aria-hidden="true"
           />
           <input
-            className="h-8 w-full rounded-lg border border-[var(--border-soft)] bg-[#f4f8fc] py-1 pr-7 pl-8 text-[0.83rem] text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-muted)]/85 hover:border-[var(--border-strong)] focus:border-[var(--accent-sky)] focus:bg-white max-[761px]:h-9 max-[761px]:text-[0.84rem]"
+            className="h-8 w-full rounded-lg border border-[var(--border-soft)] bg-[#f4f8fc] py-1 pr-7 pl-8 text-[0.83rem] text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-muted)]/85 hover:border-[var(--border-strong)] focus:border-[var(--accent-sky)] focus:bg-white guide-mobile:h-9 guide-mobile:text-[0.84rem]"
             ref={searchInput}
             role="combobox"
             aria-autocomplete="list"
@@ -502,7 +502,7 @@ export function Guide({
             </button>
           )}
           {hasQuery && (
-            <div className="results absolute top-full right-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-1.5 text-[var(--ink-primary)] shadow-[0_16px_40px_rgba(27,43,58,0.16)] max-[761px]:w-full">
+            <div className="results absolute top-full right-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-1.5 text-[var(--ink-primary)] shadow-[0_16px_40px_rgba(27,43,58,0.16)] guide-mobile:w-full">
               {!searcher && !searchError ? (
                 <p
                   className="search-status mx-2 my-2.5 text-[0.84rem] text-[var(--ink-muted)]"
@@ -564,51 +564,51 @@ export function Guide({
         <Button
           variant="mast"
           size="sm"
-          className="guide-help-btn mast-btn whitespace-nowrap max-[761px]:h-8 max-[761px]:w-8 max-[761px]:p-0"
+          className="guide-help-btn mast-btn whitespace-nowrap guide-mobile:h-8 guide-mobile:w-8 guide-mobile:p-0"
           title={m.ui_guide_overlay_btn({}, locale)}
           aria-expanded={guideOpen}
           aria-haspopup="dialog"
           onClick={() => switchPanel(guideOpen ? null : 'help')}
         >
           <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="max-[761px]:sr-only">{m.ui_guide_overlay_btn({}, locale)}</span>
+          <span className="guide-mobile:sr-only">{m.ui_guide_overlay_btn({}, locale)}</span>
         </Button>
         <Button
           variant="mast"
           size="sm"
-          className="mast-btn progress-btn whitespace-nowrap max-[761px]:h-8 max-[761px]:w-8 max-[761px]:p-0"
+          className="mast-btn progress-btn whitespace-nowrap guide-mobile:h-8 guide-mobile:w-8 guide-mobile:p-0"
           title={m.ui_progress({}, locale)}
           aria-expanded={progress}
           onClick={() => switchPanel(progress ? null : 'progress')}
         >
           <ListChecks size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="max-[761px]:sr-only">{m.ui_progress({}, locale)}</span>
+          <span className="guide-mobile:sr-only">{m.ui_progress({}, locale)}</span>
         </Button>
         <Button
           variant="mast"
           size="sm"
-          className="planner-btn mast-btn whitespace-nowrap max-[761px]:h-8 max-[761px]:w-8 max-[761px]:p-0"
+          className="planner-btn mast-btn whitespace-nowrap guide-mobile:h-8 guide-mobile:w-8 guide-mobile:p-0"
           title={m.ui_plan_title({}, locale)}
           aria-expanded={plannerOpen}
           aria-haspopup="dialog"
           onClick={openPlanner}
         >
           <Route size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="max-[761px]:sr-only">{m.ui_plan_title({}, locale)}</span>
+          <span className="guide-mobile:sr-only">{m.ui_plan_title({}, locale)}</span>
         </Button>
       </header>
       {menu && (
         <div
-          className="fixed inset-0 z-[15] hidden bg-[#172635]/35 backdrop-blur-[1px] max-[761px]:block"
+          className="fixed inset-0 z-[15] hidden bg-[#172635]/35 backdrop-blur-[1px] guide-mobile:block"
           aria-hidden="true"
           onClick={() => switchPanel(null)}
         />
       )}
       <aside
         className={cn(
-          'nav flex flex-col gap-0.5 overflow-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] px-2.5 py-3.5 max-[761px]:hidden',
+          'nav flex flex-col gap-0.5 overflow-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] px-2.5 py-3.5 guide-mobile:hidden',
           menu &&
-            'open max-[761px]:fixed max-[761px]:inset-y-0 max-[761px]:left-0 max-[761px]:z-[20] max-[761px]:flex max-[761px]:w-[min(82vw,286px)] max-[761px]:shadow-[8px_0_32px_rgba(23,38,53,0.22)]',
+            'open guide-mobile:fixed guide-mobile:inset-y-0 guide-mobile:left-0 guide-mobile:z-[20] guide-mobile:flex guide-mobile:w-[min(82vw,286px)] guide-mobile:shadow-[8px_0_32px_rgba(23,38,53,0.22)]',
         )}
         aria-label={m.ui_routes({}, locale)}
       >
@@ -619,7 +619,7 @@ export function Guide({
           <Button
             variant="ghost"
             size="icon"
-            className="hidden h-7 w-7 p-0 text-muted-foreground max-[761px]:inline-flex"
+            className="hidden h-7 w-7 p-0 text-muted-foreground guide-mobile:inline-flex"
             aria-label={m.ui_close({}, locale)}
             onClick={() => switchPanel(null)}
           >
@@ -740,16 +740,16 @@ export function Guide({
         </div>
       </aside>
       <main className="book flex min-h-0 min-w-0 flex-col" id="main">
-        <div className="chapter rapeseed-banner flex items-center justify-between gap-3 border-b border-[var(--border-soft)] px-6 py-2.5 max-[761px]:flex-col max-[761px]:items-start max-[761px]:gap-2 max-[761px]:px-3.5 max-[761px]:py-2.5">
+        <div className="chapter rapeseed-banner flex items-center justify-between gap-3 border-b border-[var(--border-soft)] px-6 py-2.5 guide-mobile:flex-col guide-mobile:items-start guide-mobile:gap-2 guide-mobile:px-3.5 guide-mobile:py-2.5">
           <div className="chapter-title min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 empty:hidden">
-              {eyebrow !== data.title && <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.74rem] font-medium tracking-[0.03em] text-[var(--ink-muted)] max-[761px]:text-[11px]">
+              {eyebrow !== data.title && <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.74rem] font-medium tracking-[0.03em] text-[var(--ink-muted)] guide-mobile:text-[11px]">
                 {branch && <RouteIcon routeId={branch.id} size={15} />}
                 <span>{eyebrow}</span>
               </small>}
               {branch?.id !== 'after-story' && data.subtitle && lang !== 'en' && (
                 <span
-                  className="text-[0.74rem] font-normal tracking-[0.02em] text-[var(--ink-muted)]/85 max-[761px]:hidden"
+                  className="text-[0.74rem] font-normal tracking-[0.02em] text-[var(--ink-muted)]/85 guide-mobile:hidden"
                   lang="en"
                 >
                   · {data.subtitle}

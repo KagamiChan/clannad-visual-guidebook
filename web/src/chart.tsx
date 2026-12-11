@@ -612,7 +612,7 @@ export function Chart({
         </div>
       </div>
       {!embedded && (
-        <div className="zoom absolute bottom-4 left-4 flex items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-white/92 px-1.5 py-1 text-[0.8rem] shadow-[var(--shadow-float)] backdrop-blur-md max-[761px]:bottom-2.5 max-[761px]:left-2.5 max-[420px]:px-1 max-[420px]:py-0.5 max-[420px]:text-[0.74rem]">
+        <div className="zoom absolute bottom-4 left-4 flex items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-white/92 px-1.5 py-1 text-[0.8rem] shadow-[var(--shadow-float)] backdrop-blur-md guide-mobile:bottom-2.5 guide-mobile:left-2.5 max-[420px]:px-1 max-[420px]:py-0.5 max-[420px]:text-[0.74rem]">
           <button
             className={zoomBtnClass}
             aria-label={m.ui_zoom_out({}, { locale: lang })}
@@ -666,7 +666,7 @@ export function Chart({
       )}
       {!embedded && (
         <div
-          className="minimap absolute right-4 bottom-4 z-[2] h-[138px] w-[182px] cursor-crosshair touch-none rounded-xl border border-[var(--border-soft)] bg-white/92 p-1 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] max-[761px]:right-2.5 max-[761px]:bottom-2.5 max-[761px]:h-[96px] max-[761px]:w-[126px] max-[420px]:h-[78px] max-[420px]:w-[100px]"
+          className="minimap absolute right-4 bottom-4 z-[2] h-[138px] w-[182px] cursor-crosshair touch-none rounded-xl border border-[var(--border-soft)] bg-white/92 p-1 shadow-[var(--shadow-float)] backdrop-blur-md focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] guide-mobile:right-2.5 guide-mobile:bottom-2.5 guide-mobile:h-[96px] guide-mobile:w-[126px] max-[420px]:h-[78px] max-[420px]:w-[100px]"
           data-mobile-open={showMap}
           role="group"
           aria-label={m.ui_minimap_label({}, { locale: lang })}

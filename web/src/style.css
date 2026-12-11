@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Tailwind's max-* variants use a strict upper bound. Include 760px, like the chart. */
+@custom-variant guide-mobile (@media (max-width: 760px));
+
 @theme inline {
   --font-sans:
     'IBM Plex Sans', 'IBM Plex Sans SC', 'IBM Plex Sans JP', system-ui, -apple-system, 'PingFang SC',

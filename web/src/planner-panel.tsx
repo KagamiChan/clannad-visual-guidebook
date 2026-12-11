@@ -163,7 +163,7 @@ export function PlannerPanel({
     )
   }
 
-  const decisions = plan?.choices.filter(step => step.kind === 'critical' || step.traps.length > 0) ?? []
+  const decisions = plan?.choices.filter(step => step.kind === 'critical' || (step.kind === 'recommended' && step.traps.length > 0)) ?? []
 
   function checklist() {
     const groups = new Map<string, Plan['choices']>()
@@ -185,16 +185,18 @@ export function PlannerPanel({
           <ul className="divide-y divide-border">
             {steps.map(step => (
               <li className="flex min-w-0 items-start gap-2 py-2" key={step.choice}
-                data-plan-step={step.kind === 'critical' ? 'critical' : 'avoid'}>
+                data-plan-step={step.kind}>
                 <input type="checkbox" aria-label={m.ui_plan_complete({}, locale) + ' ' + text(step.menu)}
                   checked={checked.includes(step.choice)} className="mt-0.5 size-4 shrink-0 accent-[var(--accent-sky)]"
                   onChange={event => setChecked(event.target.checked ? [...checked, step.choice] : checked.filter(id => id !== step.choice))} />
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-xs font-medium text-muted-foreground">{text(step.menu)}</p>
-                  {step.kind === 'critical' && <div className="flex items-baseline gap-2">
-                    <strong className="shrink-0 rounded bg-emerald-50 px-1.5 text-xs text-emerald-800">{m.ui_plan_critical({}, locale)}</strong>
+                  <div className="flex items-baseline gap-2">
+                    <strong className="shrink-0 rounded bg-emerald-50 px-1.5 text-xs text-emerald-800">
+                      {(step.kind === 'critical' ? m.ui_plan_critical : m.ui_plan_recommended)({}, locale)}
+                    </strong>
                     {jump(step.choice)}
-                  </div>}
+                  </div>
                   {step.traps.length > 0 && <div className="flex items-baseline gap-2 text-xs">
                     <strong className="shrink-0 rounded bg-rose-50 px-1.5 text-rose-800">{m.ui_plan_trap({}, locale)}</strong>
                     <ul className="min-w-0 space-y-1 [&_a]:text-rose-900 [&_a]:decoration-rose-200">
@@ -212,10 +214,12 @@ export function PlannerPanel({
 
   const achieved = plan?.status === 'collected' || Object.entries(plannerData.clears)
     .some(([flag, id]) => id === target && progress.includes(plannerClearKey(Number(flag))))
-  const ready = plan?.status === 'reachable' || plan?.status === 'conditional'
-  const StatusIcon = achieved ? CheckCircle2 : ready ? ListChecks : LockKeyhole
+  const ready = plan?.status === 'reachable'
+  const conditional = plan?.status === 'conditional'
+  const StatusIcon = achieved ? CheckCircle2 : ready || conditional ? ListChecks : LockKeyhole
   const count = decisions.length
   const status = achieved ? m.ui_plan_collected({}, locale)
+    : conditional ? m.ui_plan_conditional({}, locale)
     : !ready ? m.ui_plan_blocked({}, locale)
     : count === 0 ? m.ui_plan_none({}, locale)
     : count === 1 ? m.ui_plan_one({}, locale)
@@ -223,14 +227,7 @@ export function PlannerPanel({
 
   const persistent = plan?.missing.filter(g => g.kind !== 'history') ?? []
   const questions = persistent.length ? [] : plan?.missing.filter(g => g.kind === 'history') ?? []
-  const notes = plan?.conditions.filter(check => {
-    if (check.modeled) return false
-    if (check.basis === 'eventOutcome') return true
-    if (check.basis !== 'counter') return false
-    // A counter behind an optional choice is not a step the player has to take.
-    const previous = plan.path[plan.path.indexOf(check.node) - 1]
-    return !plan.choices.some(step => step.choice === previous && step.kind !== 'critical')
-  }) ?? []
+  const notes = plan?.conditions.filter(check => !check.modeled) ?? []
   const canContinue = focus && focus !== history.start && pathPlanner.sectionOf(focus) &&
     plan?.path.includes(focus) && focus !== target
   const detailsClass = 'group rounded-lg border border-[var(--border-soft)] bg-[#f8fbfe] p-2.5'
@@ -263,10 +260,22 @@ export function PlannerPanel({
           <StatusIcon size={17} className="shrink-0" aria-hidden="true" />
           {status}
         </div>}
-        {ready && count > 0 && <section className="grid gap-2" aria-label={m.ui_plan_choices({}, locale)}>
+        {achieved && conditional && <p className="text-sm">{m.ui_plan_conditional({}, locale)}</p>}
+        {(ready || conditional) && count > 0 && <section className="grid gap-2" aria-label={m.ui_plan_choices({}, locale)}>
           {checklist()}
-          <p className="text-xs text-muted-foreground">{m.ui_plan_unlisted({}, locale)}</p>
+          {ready && <p className="text-xs text-muted-foreground">{m.ui_plan_unlisted({}, locale)}</p>}
         </section>}
+        {notes.length > 0 && <details key={target} className={detailsClass} open={false} data-plan-notes>
+          <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold">
+            <ChevronRight size={15} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
+            {m.ui_plan_notes({ count: notes.length }, locale)}
+          </summary>
+          <ul className="mt-2 grid gap-2 text-xs">
+            {notes.map(({ node, branch }) => <li key={node}>
+              {jump(node)}{branch !== node && <> → {jump(branch)}</>}
+            </li>)}
+          </ul>
+        </details>}
         {!achieved && persistent.length > 0 && <ul className="divide-y divide-border text-xs" aria-label={m.ui_plan_blocked({}, locale)}>
           {persistent.map(gate => <li className="flex items-center justify-between gap-1 py-1.5" key={JSON.stringify(gate)}>{missingRequirement(gate)}</li>)}
         </ul>}
@@ -308,17 +317,6 @@ export function PlannerPanel({
             </label>
           })}
         </details>
-        {notes.length > 0 && <details key={target} className={detailsClass} open={false} data-plan-notes>
-          <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold">
-            <ChevronRight size={15} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
-            {m.ui_plan_notes({ count: notes.length }, locale)}
-          </summary>
-          <ul className="mt-2 grid gap-2 text-xs">
-            {notes.map(({ node, branch }) => <li key={node}>
-              {jump(node)}{branch !== node && <> → {jump(branch)}</>}
-            </li>)}
-          </ul>
-        </details>}
       </>}
     </div>
   )

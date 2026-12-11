@@ -4,6 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright-chromium'
 import type { Browser } from 'playwright-chromium'
+import { createPathPlanner } from '../web/src/path-planner.ts'
+import { generatePlanner } from './generate-planner.ts'
 import { checkPwaBrowser } from './check-pwa-browser.ts'
 import { startLocalWorker } from './local-worker.ts'
 import type { LocalWorker } from './local-worker.ts'
@@ -810,6 +812,12 @@ try {
   await page.locator('.chapter-reading summary').click()
   await page.locator('.chapter-reading #fuuko_0800 h2 a').click()
   await assertCentered('fuuko_0800')
+  for (const width of [760, 761]) {
+    await page.setViewportSize({ width, height: 900 })
+    await assertCentered('fuuko_0800')
+    assert.equal(await page.locator('.drawer').evaluate(el => el.clientWidth === innerWidth), width === 760,
+      'Bottom sheet ends at 760px')
+  }
   await page.evaluate(() => localStorage.removeItem('clannad:zoom'))
 
   // Mobile layout and localized controls.
@@ -1010,10 +1018,33 @@ try {
   assert.equal(bundles.length, 1, 'planner graph is requested exactly once on open')
   const decisions = plannerPage.locator('[data-plan-step]')
   assert.equal(await decisions.count(), 9)
-  assert.equal(await banner.innerText(), 'Follow 9 key choices to reach this target')
-  assert.equal(await plannerPage.locator('[data-plan-notes], [data-plan-history]').count(), 0)
+  const conditionalLabel = 'Follow these choices (route conditions apply)'
+  assert.equal(await banner.innerText(), conditionalLabel)
+  assert.equal(await plannerPage.locator('[data-plan-history]').count(), 0)
   const step = plannerPage.locator('[data-plan-step=critical] [data-plan-node=misae_0030]')
   const plannerLabels = JSON.parse(readFileSync(new URL('../data/locales/en/node-index.json', import.meta.url), 'utf8'))
+  const notes = plannerPage.locator('[data-plan-notes]')
+  const solver = createPathPlanner(generatePlanner())
+  async function checkConditions(id: string) {
+    const checks = solver.plan(id, []).conditions.filter(check => !check.modeled)
+    assert.ok(checks.some(check => check.basis === 'aggregate'))
+    assert.ok(checks.some(check => check.basis === 'routeState'))
+    assert.ok(checks.some(check => check.basis === 'sourceGuard'))
+    assert.equal(await notes.locator('summary').innerText(), 'Additional conditions (' + checks.length + ')')
+    assert.equal(await notes.evaluate(el => el.hasAttribute('open')), false)
+    await notes.locator('summary').click()
+    const links = await notes.locator('a').evaluateAll(items => items.map(link => [
+      link.getAttribute('href'), link.textContent?.trim(),
+    ]))
+    assert.deepEqual(links, checks.flatMap(({ node, branch }) =>
+      (node === branch ? [node] : [node, branch]).map(key => [
+        '/en/guide/' + plannerLabels[key].sectionId + '?node=' + key, plannerLabels[key].text,
+      ])))
+  }
+  await checkConditions('misae_0140')
+  await notes.locator('[data-plan-node=apr18_0260]').click()
+  await plannerPage.locator('.node.focused[data-node=apr18_0260]').waitFor()
+  await plannerPage.locator('.planner-btn').click()
   assert.equal((await step.innerText()).trim(), plannerLabels.misae_0030.text)
   await plannerPage.locator('.planner-panel [aria-pressed=true]').click()
   assert.equal(await target.inputValue(), 'misae_0140')
@@ -1049,10 +1080,7 @@ try {
   await plannerPage.setViewportSize({ width: 1440, height: 900 })
   await plannerPage.getByRole('button', { name: 'Events', exact: true }).click()
   await target.selectOption('fuuko_0850')
-  const notes = plannerPage.locator('[data-plan-notes]')
-  assert.equal(await notes.locator('summary').innerText(), 'Things to watch for (1)')
-  assert.equal(await notes.evaluate(el => el.hasAttribute('open')), false)
-  await notes.locator('summary').click()
+  await checkConditions('fuuko_0850')
   await notes.locator('[data-plan-node=fuuko_0850]').waitFor()
   await plannerPage.evaluate(() => localStorage.setItem('clannad:progress', JSON.stringify(['Master'])))
   await plannerPage.reload()
@@ -1061,14 +1089,29 @@ try {
   await target.selectOption('fuuko_0850')
   assert.equal(await banner.innerText(), 'Achieved')
   assert.equal(await decisions.count(), 0)
+  // The same target needs no earlier route checks when starting inside Misae's chapter.
+  await plannerPage.goto(url + '/en/guide/misae?node=misae_0060')
+  await plannerPage.locator('.planner-btn').click()
+  await target.selectOption('misae_0140')
+  await plannerPage.getByRole('button', { name: /^Continue from / }).click()
+  await plannerPage.locator('.planner-panel[data-plan-status=reachable]').waitFor()
+  assert.equal(await banner.innerText(), 'Follow 2 key choices to reach this target')
+  assert.equal(await notes.count(), 0)
+  await target.selectOption('misae_0150')
+  const recommended = plannerPage.locator('[data-plan-step=recommended]')
+  assert.deepEqual(await recommended.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))), [
+    '/en/guide/misae?node=misae_0130', '/en/guide/misae?node=misae_0110',
+  ], 'Show the planned choice and trap, omitting the free alternative')
+  await recommended.locator('[data-plan-node=misae_0130]').click()
+  await plannerPage.locator('.node.focused[data-node=misae_0130]').waitFor()
   await plannerPage.setViewportSize({ width: 320, height: 640 })
   for (const [locale, title] of [['en', 'Target & path'], ['zh', '目标与路线'], ['ja', '目標とルート']]) {
     await plannerPage.goto(url + '/' + locale + '/guide/public/apr-14')
     await plannerPage.locator('.planner-btn').click()
     await target.selectOption('misae_0140')
     await plannerPage.getByRole('heading', { name: title }).waitFor()
-    assert.equal(await banner.innerText(), locale === 'en' ? 'Follow 9 key choices to reach this target'
-      : locale === 'zh' ? '按以下 9 个关键选项即可达成' : '以下の9個の重要選択肢で到達できます')
+    assert.equal(await banner.innerText(), locale === 'en' ? conditionalLabel
+      : locale === 'zh' ? '按以下选项可推进（需留意附加条件）' : '以下の選択で進行（追加条件あり）')
     assert.ok(await plannerPage.evaluate(() => {
       const contents = document.querySelector<HTMLElement>('.planner-panel')!.parentElement!
       return document.documentElement.scrollWidth <= 320 && contents.scrollWidth <= contents.clientWidth
