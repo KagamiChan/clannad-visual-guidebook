@@ -119,6 +119,56 @@ private def replayDiagnosticsTest : IO Unit := do
     "a Bool-only rejection invented a reason or was not counted"
   expect (boolDiag.checker == some "edge") "a Bool-only rejection lost its checker identity"
 
+/-- Compare fresh replay against the actual memoized pass across corpus changes. -/
+private def replayMemoTest : IO Unit := do
+  let code := Code.flat #[⟨10,.menu ⟨.f,0⟩ #[⟨1,some 1⟩,⟨2,some 2⟩]⟩,⟨11,.returnmenu⟩]
+  let p : Program := ⟨[Scene.mk 4 #[] code],#[⟨1,4,.lit 1⟩],⟨.g,0⟩,#[],#[]⟩
+  let arm := fun i => Trace.mk .steamDefault #[(.enter 0,1),(.choose i,1)]
+  let a : Hit := ⟨1,2,0⟩
+  let b : Hit := ⟨1,2,1⟩
+  let key := ("edge","memo replay")
+  let task : Task := {
+    key, plans := [], covered := fun _ => false
+    accepts := fun cert => cert.actions == [.choose 1]
+    indexed := some fun db => db.jumps[key]?.getD #[] }
+  let db := fun (traces : Array Trace) (hits : Array Hit) =>
+    ({traces, jumps := ({} : Std.HashMap (String × String) (Array Hit)).insert key hits} : Corpus)
+  let comparePass := fun (run : Corpus → IO (Proved × Std.HashMap (String × String) SearchDiag))
+      (task : Task) (snapshot : Corpus) (witness : Option Nat) => do
+    let (cached,diags) ← run snapshot
+    let (fresh,reference) ← replayProofsDetailed p #[task] snapshot
+    let hit := fun (m : Proved) => m[key]?.map fun h => (h.trace,h.start,h.stop)
+    let diag := fun (m : Std.HashMap (String × String) SearchDiag) =>
+      let d := m[key]?.getD {}
+      (d.indexedHitsTried,d.checkerRejections,d.sampleRejection,d.sampleSource,d.checker)
+    expect (cached[key]?.map (·.trace) == witness && hit cached == hit fresh &&
+      diag diags == diag reference) "memoized replay changed the witness or diagnostics"
+  let traces := #[arm 0,arm 1]
+  let run ← newProofReplay p #[task]
+  comparePass run task (db traces #[a]) none
+  comparePass run task (db traces #[a,b]) (some 1) -- A negative list grew.
+  comparePass run task (db traces #[b,a]) (some 1) -- Earlier rejection removed.
+  comparePass run task (db traces #[b]) (some 1) -- Suffix outside the checked prefix.
+  comparePass run task (db (traces.push (arm 1)) #[⟨1,2,2⟩,b]) (some 2)
+  comparePass run task (db #[arm 0,arm 0,arm 0] #[⟨1,2,2⟩,b]) none -- Same hit, different tape.
+  let missing ← newProofReplay p #[task]
+  comparePass missing task (db #[arm 0] #[b]) none
+  comparePass missing task (db traces #[b]) (some 1) -- The formerly unknown trace exists.
+  let changed := {task with accepts := fun _ => false}
+  let next ← newProofReplay p #[changed] -- Same key and hits, new declaration.
+  comparePass next changed (db traces #[b]) none
+  let sibling := {task with
+    key := ("edge","sibling"), reportKey := key,
+    accepts := fun _ => false, indexed := some fun _ => #[b] }
+  let shared ← newProofReplay p #[task,sibling]
+  let snapshot := db traces #[b]
+  discard <| shared snapshot
+  let (proofs,diags) ← shared snapshot
+  let diag := diags[key]?.getD {}
+  expect (proofs.contains key && !proofs.contains sibling.key && diag.indexedHitsTried == 2 &&
+    diag.checkerRejections == 1)
+    "memoized tasks sharing a report row lost a witness or merged diagnostics"
+
 /-- A saved corpus arm group missing one option must keep the real seen/arity
 text, and the strategy gate must attach a checker error instead of discarding it. -/
 private def menusDiagnosticsTest : IO Unit := do
@@ -171,6 +221,7 @@ def diagnosticsTest : IO Unit := do
   searchLimitTest
   searchDiagTest
   replayDiagnosticsTest
+  replayMemoTest
   menusDiagnosticsTest
 
 end Clannad.Verify
