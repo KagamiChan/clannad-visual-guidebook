@@ -431,6 +431,21 @@ try {
   await page.locator('.drawer .retry-parent').click()
   await page.waitForFunction(() => new URL(location.href).searchParams.get('node') === 'fuuko_0190')
 
+  // Repeated appearances of one physical menu keep their own choice links.
+  for (const [parent, choice] of [
+    ['fuuko_1030', 'fuuko_1040'],
+    ['fuuko_1070', 'fuuko_1080'],
+    ['fuuko_1110', 'fuuko_1120'],
+  ]) {
+    await page.goto(url + '/guide/fuuko?node=' + parent)
+    const menu = page.locator('.drawer .game-menu.current')
+    await menu.locator('.menu-choice').first().waitFor()
+    assert.equal(await menu.count(), 1, parent + ' must show only its own live menu')
+    assert.equal(await menu.locator('.menu-choice').count(), 3)
+    await menu.locator('.menu-choice').first().getByRole('button', { name: '前往该选项节点' }).click()
+    await page.waitForFunction((id) => new URL(location.href).searchParams.get('node') === id, choice)
+  }
+
   // P50 titles, prerequisites and referenced conditional menus.
   await page.goto(url + '/guide/fuuko?node=fuuko_0820')
   await page.locator('.node').first().waitFor()
