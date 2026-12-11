@@ -1,4 +1,9 @@
-import { isLang, type Lang, type LangKey } from './i18n'
+export type Lang = 'zh-CN' | 'en' | 'ja'
+export type LangKey = 'zh' | 'en' | 'ja'
+
+export function isLang(value: string | null | undefined): value is Lang {
+  return value === 'zh-CN' || value === 'en' || value === 'ja'
+}
 
 export const DEFAULT_LANG: Lang = 'zh-CN'
 export const LANGUAGE_COOKIE = 'clannad:lang'

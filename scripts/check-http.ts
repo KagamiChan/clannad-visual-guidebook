@@ -6,17 +6,132 @@
 //
 // Without a base URL this starts the built app in workerd through Vite preview.
 import assert from 'node:assert/strict'
+import manifest from '../data/manifest.json' with { type: 'json' }
 import { startLocalWorker } from './local-worker.ts'
 import type { LocalWorker } from './local-worker.ts'
 
 let baseUrl = process.argv[2] || ''
 let worker: LocalWorker | undefined
 
-async function get(pathname: string, headers?: HeadersInit) {
+const origin = 'https://clannad.moe'
+const chapterIds = manifest.routes.flatMap(route => route.sections.map(section => section.sectionId))
+const languageTags = { zh: 'zh-Hans', en: 'en', ja: 'ja', 'x-default': 'zh-Hans' }
+const prefixes = ['zh', 'en', 'ja'] as const
+const pagePaths = ['/', '/about', '/buy', '/timeline', ...chapterIds.map(id => '/guide/' + id)]
+const unresolvedMarkup = /\{(?:\d+|route)\}|(?:<|&lt;)\/?(?:red|blue)(?:>|&gt;)/
+const types = {
+  html: /^text\/html(?:;|$)/i,
+  xml: /^application\/xml; charset=utf-8$/i,
+  markdown: /^text\/markdown; charset=utf-8$/i,
+  text: /^text\/plain; charset=utf-8$/i,
+}
+
+async function get(pathname: string, headers?: HeadersInit, type: keyof typeof types = 'html') {
   const response = await fetch(baseUrl + pathname, { redirect: 'manual', headers })
   assert.equal(response.status, 200, pathname)
-  assert.match(response.headers.get('content-type') ?? '', /text\/html/, pathname)
+  assert.match(response.headers.get('content-type') ?? '', types[type], pathname)
+  assert.doesNotMatch(response.headers.get('x-robots-tag') ?? '', /noindex|none/i, pathname)
   return response.text()
+}
+
+function expectedAlternates(path: string) {
+  return Object.entries(languageTags).map(([prefix, hreflang]) => [
+    prefix === 'x-default' ? prefix : hreflang,
+    origin + '/' + (prefix === 'x-default' ? 'zh' : prefix) + path,
+  ])
+}
+
+function checkHead(html: string, prefix: string, path: string) {
+  const head = html.split('</head>')[0]
+  const url = origin + '/' + prefix + path
+  assert.deepEqual([...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(match => match[1]), [url])
+  const titles = [...head.matchAll(/<title>([^<]+)<\/title>/g)]
+  assert.equal(titles.length, 1, url + ' title')
+  const descriptions = [...head.matchAll(/<meta name="description" content="([^"]+)"/g)]
+  assert.equal(descriptions.length, 1, url + ' description')
+  assert.doesNotMatch(head, /<meta\b[^>]*(?:robots|googlebot)[^>]*(?:noindex|none)/i, url)
+  const alternates = [...head.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/gi)]
+  assert.deepEqual(alternates.map(match => match.slice(1)), expectedAlternates(path), url + ' alternates')
+  return descriptions[0][1]
+}
+
+function chapterReading(html: string) {
+  const reading = html.match(/<details class="chapter-reading [\s\S]*?<\/details>/)?.[0]
+  assert.ok(reading, 'Missing chapter reading section')
+  assert.doesNotMatch(reading, unresolvedMarkup)
+  return reading
+}
+
+function decodeHtml(text: string) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#x27': "'", '#x2F': '/' }
+  return text.replace(/&(amp|lt|gt|quot|#x27|#x2F);/g, (_, key: keyof typeof entities) => entities[key])
+}
+
+function markdownLinks(markdown: string) {
+  return [...markdown.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(match => match[1])
+}
+
+async function checkDiscovery() {
+  const [sitemap, llms] = await Promise.all([get('/sitemap.xml', undefined, 'xml'), get('/llms.txt', undefined, 'text')])
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1])
+  const pageUrls = prefixes.flatMap(prefix => pagePaths.map(path => origin + '/' + prefix + path))
+  const exportUrls = prefixes.flatMap(prefix => chapterIds.map(id => origin + '/' + prefix + '/guide-markdown/' + id))
+  assert.equal(chapterIds.length, 24)
+  const locations = entries.map(entry => entry.match(/<loc>([^<]+)<\/loc>/)?.[1] ?? '')
+  assert.deepEqual([...locations].sort(), [...pageUrls].sort())
+  assert.match(sitemap, /xmlns:xhtml="http:\/\/www.w3.org\/1999\/xhtml"/)
+  assert.doesNotMatch(sitemap, /\?node=|https:\/\/clannad\.moe\/(?:about|guide)(?:[/<]|$)/)
+  for (const [index, entry] of entries.entries()) {
+    const { pathname } = new URL(locations[index])
+    const alternates = [...entry.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
+    assert.deepEqual(alternates.map(match => match.slice(1)), expectedAlternates(pathname.slice(3)), pathname)
+  }
+  assert.deepEqual(markdownLinks(llms).sort(), [...pageUrls, ...exportUrls].sort(), 'llms.txt link set')
+
+  const conflicting = { Cookie: 'clannad:lang=ja', 'Accept-Language': 'en-US' }
+  assert.equal(await get('/sitemap.xml', conflicting, 'xml'), sitemap)
+  assert.equal(await get('/llms.txt', conflicting, 'text'), llms)
+
+  const anchors = new Map<string, string[]>()
+  const chapterLinks = new Set<string>()
+  for (const path of pagePaths) {
+    const descriptions = await Promise.all(prefixes.map(async prefix => {
+      const pathname = '/' + prefix + path
+      const html = await get(pathname)
+      const description = checkHead(html, prefix, path)
+      if (path.startsWith('/guide/')) {
+        const sectionId = path.slice('/guide/'.length)
+        const exportPath = '/' + prefix + '/guide-markdown/' + sectionId
+        const reading = chapterReading(html)
+        assert.ok(reading.includes('href="' + exportPath + '"'), pathname + ' visible export link')
+        const [markdown, repeat] = await Promise.all([
+          get(exportPath, undefined, 'markdown'), get(exportPath, conflicting, 'markdown'),
+        ])
+        assert.equal(markdown, repeat, exportPath + ' deterministic response')
+        assert.doesNotMatch(markdown, unresolvedMarkup, exportPath)
+        assert.match(markdown, /2008 KamiKey\/KeyFC.*Lean 4.*Steam build 6751983/)
+        assert.ok(markdown.includes('- sectionId: `' + sectionId + '`'), exportPath)
+        assert.ok(markdown.includes('- Locale: `' + (prefix === 'zh' ? 'zh-CN' : prefix) + '`'), exportPath)
+        assert.ok(markdown.includes('](' + origin + pathname + ')'), exportPath + ' canonical source')
+
+        const ids = [...reading.matchAll(/<li id="([^"]+)"/g)].map(match => match[1])
+        anchors.set(pathname, ids)
+        const nodes = [...markdown.matchAll(/^`([a-z0-9_]+)` · [^\n]+$/gm)].map(match => match[1])
+        assert.ok(ids.length > 0)
+        assert.equal(new Set(ids).size, ids.length, pathname + ' anchor uniqueness')
+        assert.deepEqual(nodes, ids, pathname + ' Markdown node coverage and order')
+        for (const link of markdownLinks(markdown)) chapterLinks.add(link)
+      }
+      return description
+    }))
+    assert.equal(new Set(descriptions).size, 3, path + ' localized descriptions')
+  }
+  for (const link of chapterLinks) {
+    const target = new URL(link)
+    assert.equal(target.origin, origin)
+    assert.ok(pageUrls.includes(target.origin + target.pathname), link)
+    if (target.hash) assert.ok(anchors.get(target.pathname)?.includes(decodeURIComponent(target.hash.slice(1))), link)
+  }
 }
 
 async function expectRedirect(pathname: string, target: string, headers?: HeadersInit) {
@@ -54,19 +169,22 @@ try {
     'Accept-Language': 'ja',
   })
 
-  for (const { prefix, lang, cookie, accepted, overview, headline, timeline, buy, credits } of [
+  for (const { prefix, lang, cookie, accepted, overview, headline, timeline, buy, credits, choice, condition, variant } of [
     {
       prefix: 'zh', lang: 'zh-CN', cookie: 'en', accepted: 'ja',
+      choice: '心跳☆高中', condition: '琴美线完全进入', variant: '最后就交给智代',
       overview: '长篇视觉小说', headline: '4月20日', timeline: '发行时间线',
       buy: '购买 CLANNAD', credits: '原版制作人员',
     },
     {
       prefix: 'en', lang: 'en', cookie: 'ja', accepted: 'zh-CN',
+      choice: 'Heartbeat ☆ High School', condition: 'Locked into Kotomi’s route', variant: 'Give Tomoyo the last shot',
       overview: 'long-form visual novel', headline: 'April 20', timeline: 'Release timeline',
       buy: 'Where to buy CLANNAD', credits: 'Original Staff &amp; Credits',
     },
     {
       prefix: 'ja', lang: 'ja', cookie: 'zh-CN', accepted: 'en',
+      choice: 'ときめき☆ハイスクール', condition: 'ことみルート確定', variant: '最後は智代に',
       overview: '長編ビジュアルノベル', headline: '4月20日', timeline: '発売年表',
       buy: 'CLANNAD の購入', credits: '原版制作スタッフ',
     },
@@ -124,11 +242,28 @@ try {
       }
     }
 
+    for (const requestHeaders of [undefined, headers]) {
+      const chapterPath = '/guide/public/apr-20'
+      const chapterHtml = await get(path + chapterPath, requestHeaders)
+      const reading = chapterReading(chapterHtml)
+      assert.ok(chapterHtml.includes(htmlLang), path + ' guide document language')
+      assert.ok(chapterHtml.includes(headline + '</h1>'), path + ' chapter heading')
+      for (const wording of [choice, condition, 'Game Over 1']) {
+        assert.ok(decodeHtml(reading).includes(wording), path + ' readable SSR wording: ' + wording)
+      }
+      assert.ok(reading.includes('id="apr20_0360"'), path + ' node anchor')
+      assert.ok(reading.includes('href="' + path + '/guide/kotomi#kotomi_0010"'), path + ' ordinary transition link')
+      checkHead(chapterHtml, prefix, chapterPath)
+      const variantReading = chapterReading(await get(path + '/guide/nagisa', requestHeaders))
+      assert.ok(decodeHtml(variantReading).includes(variant), path + ' non-default variant choice')
+    }
+
     const chapter = await get(path + '/guide/public/apr-20' + nodeQuery, headers)
     assert.ok(chapter.includes(htmlLang), lang + ' guide document language')
     assert.ok(chapter.includes(headline + '</h1>'), lang + ' chapter heading')
     assert.match(chapter, /class="chart-shell /, lang + ' chart SSR')
     assert.match(chapter, /class="drawer /, lang + ' node drawer SSR')
+    checkHead(chapter, prefix, '/guide/public/apr-20')
     assert.ok(chapter.includes('href="' + path + '/"'), lang + ' link back to the site')
     assert.doesNotMatch(chapter, /fonts\.googleapis\.com|fonts\.gstatic\.com/i, lang + ' guide zero Google Fonts links')
     assert.match(chapter, /href="[^"]*plex-sans[^"]*\.css"/, lang + ' guide self-hosted IBM Plex Sans CSS')
@@ -156,7 +291,7 @@ try {
     assert.ok(basketball.includes('data-node="' + entry + '"'), 'Missing inline basketball entry ' + entry)
   }
 
-  for (const path of ['/zh/guide/public/42', '/zh/guide/public/999', '/fr/', '/fr/about']) {
+  for (const path of ['/zh/guide/public/42', '/zh/guide/public/999', '/fr/', '/fr/about', '/xx/guide-markdown/nagisa', '/en/guide-markdown/public', '/en/guide-markdown/nagisa/extra']) {
     const response = await fetch(baseUrl + path, { redirect: 'manual' })
     assert.equal(response.status, 404, path)
   }
@@ -184,7 +319,8 @@ try {
     assert.ok(woffResponse.ok, 'Font woff2 returned HTTP ' + woffResponse.status + ': ' + woffUrl)
   }
 
-  console.log('Raw Worker HTTP passed: canonical SSR in three locales, preference redirects, self-hosted IBM Plex fonts, guide node links, MDX pages, 404s, and client assets.')
+  await checkDiscovery()
+  console.log('Raw Worker HTTP passed: sitemap, Markdown, llms.txt, canonical SSR in three locales, preference redirects, self-hosted IBM Plex fonts, guide node links, MDX pages, 404s, and client assets.')
 } finally {
   worker?.stop()
 }

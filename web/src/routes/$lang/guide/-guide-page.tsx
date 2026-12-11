@@ -1,5 +1,7 @@
 import { getRouteApi, notFound, redirect } from '@tanstack/react-router'
-import { loadNodeIndex, loadSection, loadSteamMenus } from '../../../data'
+import { loadNodeIndex, loadSteamMenus } from '../../../data'
+import { loadChapter } from '../../../chapter-content'
+import { ChapterReading } from '../../../chapter-reading'
 import { m, type Lang } from '../../../i18n'
 import { resolveGuideUrl, sectionLink } from '../../../manifest'
 import { Guide } from '../../../Guide'
@@ -30,9 +32,9 @@ export async function loadGuideRoute(
     })
   }
 
-  const sectionId = resolved.sectionId
-  const section = await loadSection(sectionId, lang)
-  if (!section) throw notFound()
+  const chapter = await loadChapter(resolved.sectionId, lang)
+  if (!chapter) throw notFound()
+  const { section, content } = chapter
 
   let steamMenus = null
   let nodeIndex: NodeIndex | null = null
@@ -48,7 +50,7 @@ export async function loadGuideRoute(
     }
   }
 
-  return { lang, section, steamMenus, nodeIndex }
+  return { lang, section, content, steamMenus, nodeIndex }
 }
 
 export function GuideLoadErrorPage() {
@@ -69,14 +71,17 @@ export function renderGuidePage(
   loaderData: Awaited<ReturnType<typeof loadGuideRoute>>,
   searchNode: string | undefined,
 ) {
-  const { lang, section, steamMenus, nodeIndex } = loaderData
+  const { lang, section, content, steamMenus, nodeIndex } = loaderData
   return (
-    <Guide
-      lang={lang}
-      section={section}
-      node={searchNode ?? ''}
-      steamMenus={steamMenus}
-      nodeIndex={nodeIndex}
-    />
+    <>
+      <Guide
+        lang={lang}
+        section={section}
+        node={searchNode ?? ''}
+        steamMenus={steamMenus}
+        nodeIndex={nodeIndex}
+      />
+      <ChapterReading chapter={content} />
+    </>
   )
 }

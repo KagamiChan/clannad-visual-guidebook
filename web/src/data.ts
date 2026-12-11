@@ -88,9 +88,9 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
   })
 }
 
-export async function loadSteamMenus(nodeId: string, lang: Lang): Promise<SteamMenus> {
+export function loadMenuTable(lang: Lang): Promise<SteamMenus> {
   const key = LANG_KEY[lang]
-  const table = await cachedLoad(menusCache, key, async () => {
+  return cachedLoad(menusCache, key, async () => {
     const [table, locale, nodeIndex] = await Promise.all([
       menuLoaders['../../data/menus.json'](),
       menuLocaleLoaders['../../data/locales/' + key + '/menus.json'](),
@@ -98,6 +98,10 @@ export async function loadSteamMenus(nodeId: string, lang: Lang): Promise<SteamM
     ])
     return localizeMenus(table, locale.values, nodeIndex)
   })
+}
+
+export async function loadSteamMenus(nodeId: string, lang: Lang): Promise<SteamMenus> {
+  const table = await loadMenuTable(lang)
   const node = table.nodes[nodeId]
   return {
     nodes: node ? { [nodeId]: node } : {},

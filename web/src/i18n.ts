@@ -8,8 +8,8 @@
 // per language and read synchronously through `coreValue`.
 import type * as UiCatalogModule from './paraglide/messages/en.js'
 
-export type Lang = 'zh-CN' | 'en' | 'ja'
-export type LangKey = 'zh' | 'en' | 'ja'
+import type { Lang, LangKey } from './language'
+export { isLang, type Lang, type LangKey } from './language'
 
 export const LANGS: Lang[] = ['zh-CN', 'en', 'ja']
 export const LANG_LABEL: Record<Lang, string> = {
@@ -85,10 +85,6 @@ const coreLoaders = import.meta.glob<LocaleCore>('../../data/locales/*/core.json
 // i18n instance, so concurrent renders for different locales cannot collide.
 const coreResources = new Map<Lang, Promise<Readonly<Record<string, string>>>>()
 const coreValues = new Map<Lang, Readonly<Record<string, string>>>()
-
-export function isLang(value: string | null | undefined): value is Lang {
-  return value === 'zh-CN' || value === 'en' || value === 'ja'
-}
 
 /** Loads (once) the immutable domain core for a locale. */
 export function loadCore(lang: Lang): Promise<Readonly<Record<string, string>>> {
