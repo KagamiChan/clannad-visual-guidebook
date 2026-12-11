@@ -1,5 +1,6 @@
 import { computeLayout } from '../web/src/layout.ts'
 import { visitedCount } from '../web/src/progress.ts'
+import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import type { Section } from '../web/src/types.ts'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -19,6 +20,36 @@ import {
   type ManualFields,
   type RouteFields,
 } from './validate-fields.ts'
+
+test('shared physical menu outcomes do not replace occurrence-specific navigation', () => {
+  const shared: MenuTable = {
+    menus: {
+      '1004:275': {
+        scene: '1004',
+        menuLine: 275,
+        choices: [
+          { serial: '00000010', index: 0, outcome: { kind: 'retry', textId: 'retry' } },
+          { serial: '00000020', index: 1 },
+        ],
+      },
+    },
+    bindings: [
+      { scriptMenuId: '1004:275', parentId: 'first', role: 'live-choice', choiceNodes: ['a', 'b'] },
+      { scriptMenuId: '1004:275', parentId: 'second', role: 'live-choice', choiceNodes: ['c', 'd'] },
+    ],
+    nodes: {},
+  }
+  const [first, second] = boundMenus(shared)
+  assert.deepEqual(first.choices.map((choice) => choice.nodeId), ['a', 'b'])
+  assert.deepEqual(second.choices.map((choice) => choice.nodeId), ['c', 'd'])
+  assert.deepEqual(first.choices[0].outcome, { kind: 'retry', textId: 'retry' })
+  assert.deepEqual(second.choices[0].outcome, first.choices[0].outcome)
+  shared.bindings[1].choiceNodes[0] = null
+  const [unchanged, changed] = boundMenus(shared)
+  assert.equal(unchanged.choices[0].nodeId, 'a')
+  assert.equal(changed.choices[0].nodeId, null)
+  assert.deepEqual(changed.choices[0].outcome, unchanged.choices[0].outcome)
+})
 
 test('visited count deduplicates guide cards and ignores stale and non-card progress', () => {
   const progress = ['p1_box_0_0', '光玉 1', 'Master', 'unknown_0010', 'apr14_10',
