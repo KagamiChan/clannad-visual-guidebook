@@ -22,6 +22,29 @@ export const AFTER_STORY_CLEAR_FLAGS = [1, 2, 3, 4, 5, 6, 9, 12, 13, 15, 30, 31]
 export const PLANNER_CLEAR_FLAGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 30, 31, 32, 33, 43]
 export const plannerClearKey = (flag: number) => 'clear:' + flag
 
+const EXTRA_GLOBAL_TARGET_FLAGS: Record<string, number[]> = {
+  after_story_1860: [35],
+  gunfight_0760: [42, 119],
+  fujibayashi_0490: [113],
+  apr20_0360: [120],
+  apr23_0560: [122],
+}
+
+// Nagisa's Good Ending writes these answers at seen6514.ss:725–738.
+function schoolAnswers(g: number[]) {
+  if (g[1] !== 1 || ![52, 55, 56, 57, 58, 59, 60, 61, 62, 63].every(i => g[i] === 0 || g[i] === 1)) return
+  return {
+    nagisa_1780: g[56] ? 'nagisa_1790' : 'nagisa_1800',
+    apr20_0210: g[55] ? 'apr20_0220' : g[62] ? 'apr20_0230' : null,
+    apr22_0180: g[52] ? 'apr22_0190' : 'apr22_0200',
+    nagisa_0520: g[58] ? 'nagisa_0520' : null,
+    apr22_0310: g[59] ? 'apr22_0320' : 'apr22_0330',
+    apr23_1100: g[57] ? 'apr23_1110' : 'apr23_1120',
+    nagisa_0110: g[60] ? 'nagisa_0120' : g[61] || g[57] ? 'nagisa_0130' : null,
+    nagisa_0930: g[63] ? 'nagisa_0930' : null,
+  }
+}
+
 const MAX_UNPACKED = 64 * 1024 * 1024
 const TPC = hexToBytes(
   '8be55dc3a1e030440085c074095f5e33c05b8be55dc38b450c85c075148b55ec83c220526a00e8f528010083c40889450c8b45e46a006a005053ff1534b143008b451085c074058b4dec89088a45f084c07578a1e03044008b7de88b750c85c075448b1dd0b0430085ff763781ff000004006a0076438b45f88d55fc5268000004005650ff152cb143006a05ffd3a1e030440081ef0000040081c60000040085c074c58b5df853e8f4fbffff8b450c83c4045f5e5b8be55dc38b55f88d4dfc51575652ff152cb14300ebd88b45e883c020506a00e8472801008b7de88945f48bf0a1e030440083c40885c075568b1dd0b0430085ff764981ff000004006a0076',
@@ -191,6 +214,8 @@ export type LocalSave = {
     day: number
     hour: number
     minute: number
+    second: number
+    millisecond: number
   }
   title: string
   scene: string
@@ -207,6 +232,8 @@ export type SaveReport = {
     inspectOnly: boolean
     orbs?: number
     events: string[]
+    schoolHistory?: Record<string, string | null>
+    targets?: { id: string; cleared: boolean }[]
     clears?: { flag: number; cleared: boolean }[]
   }
 }
@@ -378,6 +405,8 @@ function parseLocal(blob: Uint8Array): LocalSave {
       day: savedAt.day,
       hour: savedAt.hour,
       minute: savedAt.minute,
+      second: savedAt.second,
+      millisecond: savedAt.millisecond,
     },
     title: entry.title || strings[2],
     scene: entry.scene,
@@ -415,6 +444,10 @@ export function describeSave(save: ParsedSave): SaveReport {
   const orbs = Number.isInteger(orbValue) && orbValue >= 0 && orbValue <= 13 ? orbValue : undefined
   const achievement = (...values: number[]) =>
     values.includes(1) ? true : values.every(value => value === 0) ? false : undefined
+  const targets = Object.entries(EXTRA_GLOBAL_TARGET_FLAGS).flatMap(([id, flags]) => {
+    if (!flags.every(i => save.G[i] === 0 || save.G[i] === 1)) return []
+    return [{ id, cleared: flags.some(i => save.G[i] === 1) }]
+  })
   const master = achievement(save.G[22], save.G[117])
   const hit64 = achievement(save.G[118])
   const events: string[] = []
@@ -431,7 +464,7 @@ export function describeSave(save: ParsedSave): SaveReport {
       { key: 'master', value: master === undefined ? '—' : String(master) },
       { key: 'hit64', value: hit64 === undefined ? '—' : String(hit64) },
     ],
-    import: { inspectOnly: false, orbs, events, clears },
+    import: { inspectOnly: false, orbs, events, clears, targets, schoolHistory: schoolAnswers(save.G) },
   }
 }
 
@@ -488,6 +521,8 @@ export type SaveSyncSummary = {
   clearedTotal?: number
   schoolClearsCount?: number
   clearsChanged: boolean
+  targetsChanged: boolean
+  verifiedTargets: number
   addedEvents: string[]
   anyChange: boolean
 }
@@ -496,6 +531,7 @@ export function summarizeSaveSync(
   before: readonly string[],
   after: readonly string[],
   imported: SaveReport['import'],
+  schoolBefore?: Record<string, string | null>,
 ): SaveSyncSummary {
   const orbsBefore = countOrbs(before)
   const orbsAfter = imported.orbs
@@ -510,6 +546,8 @@ export function summarizeSaveSync(
     ? flags.filter(flag => verified.get(flag)).length : undefined
   const clearedTotal = total(PLANNER_CLEAR_FLAGS)
   const schoolClearsCount = total(AFTER_STORY_CLEAR_FLAGS)
+  const targetsChanged = imported.targets?.some(({ id }) => before.includes(id) !== after.includes(id)) ?? false
+  const schoolChanged = Object.entries(imported.schoolHistory ?? {}).some(([id, answer]) => schoolBefore?.[id] !== answer)
   const addedEvents = imported.events.filter((event) => !before.includes(event))
   return {
     orbsBefore,
@@ -519,13 +557,16 @@ export function summarizeSaveSync(
     schoolClearsCount,
     clearsChanged,
     addedEvents,
-    anyChange: orbsChanged || clearsChanged || addedEvents.length > 0,
+    targetsChanged,
+    verifiedTargets: imported.targets?.length ?? 0,
+    anyChange: targetsChanged || schoolChanged || orbsChanged || clearsChanged || addedEvents.length > 0,
   }
 }
 
 export function isFreshSave(report: SaveReport): boolean {
   return report.kind === 'global' && report.import.orbs === 0 &&
     report.import.clears?.length === PLANNER_CLEAR_FLAGS.length &&
+    !report.import.targets?.some(entry => entry.cleared) &&
     report.import.clears.every(entry => !entry.cleared) &&
     ['master', 'hit64'].every(key => report.facts.some(fact => fact.key === key && fact.value === 'false'))
 }
@@ -539,13 +580,59 @@ export function applySaveImport(
   // event checkboxes are separate keys and are preserved.
   if (imported.inspectOnly) return [...current]
   const knownClears = new Set(imported.clears?.map(entry => plannerClearKey(entry.flag)))
+  for (const { id } of imported.targets ?? []) knownClears.add(id)
   const retained = current.filter(key => !knownClears.has(key))
   const next = imported.orbs === undefined ? retained : setOrbCount(retained, imported.orbs)
   for (const { flag, cleared } of imported.clears ?? []) {
     if (cleared) next.push(plannerClearKey(flag))
   }
+  for (const { id, cleared } of imported.targets ?? []) if (cleared) next.push(id)
   for (const event of imported.events) {
     if (!next.includes(event)) next.push(event)
   }
   return next
+}
+
+export function slotSectionId(scene: string) {
+  const day = /^seen04(\d{2})$/.exec(scene)?.[1]
+  return day ? 'public/apr-' + day : undefined
+}
+
+export function parseSaveFolder(files: { name: string; bytes: Uint8Array }[]) {
+  let global: SaveReport | undefined
+  let globalName: string | undefined
+  let hasReadSav = false
+  let count = 0
+  const slots = []
+  for (const { name, bytes } of files) {
+    if (!isSaveFileName(name)) continue
+    count++
+    if (name.toLowerCase() === 'read.sav') {
+      hasReadSav = true
+      continue
+    }
+    let parsed
+    try {
+      parsed = parseSaveBuffer(bytes)
+    } catch (error) {
+      if (error instanceof SaveFormatError) continue
+      throw error
+    }
+    if (parsed.kind === 'global') {
+      if (!global || name.toLowerCase() === 'global.sav') {
+        global = describeSave(parsed)
+        globalName = name
+      }
+    } else {
+      const t = parsed.savedAt
+      slots.push({
+        fileName: name, savedAt: formatSavedAt(parsed), title: parsed.title, scene: parsed.scene,
+        slotSectionId: slotSectionId(parsed.scene),
+        timestamp: Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second, t.millisecond),
+      })
+    }
+  }
+  if (!global && !slots.length) throw new SaveFormatError('No supported saves.')
+  slots.sort((a, b) => b.timestamp - a.timestamp)
+  return { global, globalName, slots, count, hasReadSav }
 }

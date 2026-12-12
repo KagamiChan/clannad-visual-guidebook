@@ -159,6 +159,136 @@ async function instrumentArrayBuffer(page: Page): Promise<void> {
   })
 }
 
+async function checkFolder(browser: Browser, url: string) {
+  const root = await mkdtemp(path.join(tmpdir(), 'clannad-folder-'))
+  const dir = path.join(root, 'CLANNAD')
+  const saves = path.join(dir, 'savedata')
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1120 }, reducedMotion: 'reduce' })
+  try {
+    fs.mkdirSync(saves, { recursive: true })
+    fs.writeFileSync(path.join(saves, 'read.sav'), '')
+    fs.writeFileSync(path.join(dir, 'ignore.txt'), 'ignored')
+    await page.goto(url + '/zh/guide/after-story')
+    await page.locator('.node').first().waitFor()
+    await page.locator('.spoiler-btn').click()
+    await openProgress(page)
+    const input = page.locator('.save-import input[webkitdirectory][multiple]')
+    const screens = process.env.CLANNAD_SAVE_SCREENSHOTS
+    if (screens) {
+      fs.mkdirSync(screens, { recursive: true })
+      await page.screenshot({ path: path.join(screens, 'folder-import-idle.png') })
+    }
+    const before = await readProgress(page)
+    await page.evaluate(() => Object.defineProperty(window, 'showDirectoryPicker', { value: undefined, configurable: true }))
+    const chooser = page.waitForEvent('filechooser')
+    await page.getByRole('button', { name: '选择存档文件夹' }).click()
+    await (await chooser).setFiles(dir)
+    await page.locator('.save-error').waitFor()
+    assert.deepEqual(await readProgress(page), before)
+
+    const fields = new Array<number>(123).fill(0)
+    fields[0] = 11
+    for (const flag of [...AFTER_STORY_CLEAR_FLAGS, 35, 42, 113, 120, 122, 56, 62]) fields[flag] = 1
+    fs.writeFileSync(path.join(saves, 'global.sav'), syntheticGlobal(fields))
+    fs.writeFileSync(path.join(saves, '0000.sav'), syntheticSlot(0, 0, 'seen0419'))
+    const recent = syntheticSlot(0, 0, 'seen0420')
+    new DataView(recent.buffer).setInt32(28, 45, true)
+    fs.writeFileSync(path.join(saves, '0001.sav'), recent)
+    await input.setInputFiles(dir)
+    const result = page.locator('.save-result')
+    await result.locator('[data-save-school]').waitFor()
+    await waitOrbValue(page, 11)
+    const progress = await readProgress(page)
+    assert.ok(isSubset(AFTER_STORY_CLEAR_FLAGS.map(flag => 'clear:' + flag), progress))
+    assert.ok(isSubset(['after_story_1860', 'gunfight_0760', 'fujibayashi_0490', 'apr20_0360', 'apr23_0560'], progress))
+    const school = await page.evaluate(() => JSON.parse(localStorage.getItem('clannad:plannerHistory')!).school)
+    assert.equal(Object.keys(school).length, 8)
+    assert.equal(school.nagisa_1780, 'nagisa_1790')
+    assert.equal(school.apr20_0210, 'apr20_0230')
+    assert.equal(await result.locator('[data-save-target]').count(), 5)
+    assert.match(await result.innerText(), /汐 Ending/)
+    assert.match(await result.innerText(), /4 个 .sav 文件.*CLANNAD/)
+    assert.match(await result.innerText(), /read\.sav/)
+    const slots = result.locator('[data-save-slot]')
+    assert.equal(await slots.locator('button').count(), 2)
+    assert.match(await slots.first().innerText(), /seen0420/)
+    if (screens) {
+      await result.evaluate(element => element.scrollIntoView({ block: 'center' }))
+      await page.screenshot({ path: path.join(screens, 'folder-import-result.png') })
+    }
+    await openCompanionTab(page, 'plan')
+    await page.getByRole('button', { name: /^光玉（/ }).click()
+    await page.locator('[data-pick-target=after_story_0630]').click()
+    await page.locator('.planner-panel[data-plan-status=reachable]').waitFor()
+    assert.equal(await page.locator('[data-plan-history=nagisa_1780]').count(), 0)
+    await openProgress(page)
+    await slots.first().locator('button').click()
+    await page.waitForURL(/guide\/public\/apr-20/)
+    await openProgress(page)
+    await page.locator('.save-import input[accept=".sav"]').setInputFiles({
+      name: 'fresh.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(new Array(123).fill(0))),
+    })
+    await waitOrbValue(page, 0)
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('clannad:plannerHistory')!).school), school)
+    assert.ok(!(await readProgress(page)).includes('after_story_1860'))
+
+    // A native read-only parent selection includes savedata, never unrelated subfolders.
+    await page.evaluate(bytes => {
+      const file = new File([new Uint8Array(bytes)], 'global.sav')
+      const entry = { kind: 'file', name: file.name, getFile: async () => file }
+      Object.defineProperty(window, 'showDirectoryPicker', {
+        configurable: true,
+        value: async ({ mode }: { mode: string }) => {
+          if (mode !== 'read') throw new Error('Expected read-only picker')
+          return {
+            name: 'CLANNAD',
+            async *values() {
+              yield { kind: 'directory', name: 'savedata', async *values() { yield entry } }
+              yield { kind: 'directory', name: 'backup', async *values() { yield entry } }
+            },
+          }
+        },
+      })
+    }, Array.from(syntheticGlobal(fields)))
+    await page.getByRole('button', { name: '选择存档文件夹' }).click()
+    await waitOrbValue(page, 11)
+    assert.match(await result.innerText(), /1 个 .sav 文件/)
+    await page.evaluate(() => Object.defineProperty(window, 'showDirectoryPicker', {
+      value: async () => { throw new DOMException('Canceled', 'AbortError') },
+    }))
+    await page.getByRole('button', { name: '选择存档文件夹' }).click()
+    assert.equal(await page.locator('.save-error').count(), 0)
+    assert.match(await result.innerText(), /CLANNAD/)
+
+    const synced = await readProgress(page)
+    await page.locator('.companion-panel').evaluate((panel, bytes) => {
+      const dataTransfer = new DataTransfer()
+      for (let i = 0; i < 4; i++) dataTransfer.items.add(new File([new Uint8Array(bytes)], i + '.sav'))
+      panel.dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer }))
+    }, Array.from(recent))
+    await result.locator('[data-save-slot]').first().waitFor()
+    assert.equal(await slots.count(), 3)
+    assert.deepEqual(await readProgress(page), synced)
+
+    // Exercise Chromium's directory entries with a real folder drop.
+    const client = await page.context().newCDPSession(page)
+    const box = await page.locator('.save-import').boundingBox()
+    assert.ok(box)
+    for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
+      await client.send('Input.dispatchDragEvent', {
+        type, x: box.x + 20, y: box.y + 20,
+        data: { items: [], files: [dir], dragOperationsMask: 1 },
+      })
+    }
+    await result.locator('[data-save-school]').waitFor()
+    assert.equal(await slots.count(), 2)
+    assert.match(await result.innerText(), /4 个 .sav 文件.*CLANNAD/)
+  } finally {
+    await page.close()
+    await rm(root, { recursive: true, force: true })
+  }
+}
+
 async function checkInstalledOfflineSave(url: string) {
   const profile = await mkdtemp(path.join(tmpdir(), 'clannad-offline-save-'))
   try {
@@ -194,7 +324,7 @@ async function checkInstalledOfflineSave(url: string) {
         app.on('request', request => {
           if (request.method() !== 'GET') writes.push(request.url())
         })
-        await app.locator('.save-import input[type=file]').setInputFiles({
+        await app.locator('.save-import input[accept=".sav"]').setInputFiles({
           name: 'offline.sav',
           mimeType: 'application/octet-stream',
           buffer: Buffer.from(syntheticGlobal(fields)),
@@ -227,6 +357,7 @@ try {
   assert.ok(!ssr.includes('data-met="true"'), 'SSR starts without browser progress')
 
   browser = await chromium.launch()
+  await checkFolder(browser, worker.baseUrl)
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     reducedMotion: 'reduce',
@@ -276,7 +407,7 @@ try {
   await page.locator('.node').first().waitFor()
   await seedProgress(page, fileTestManual)
   await openProgress(page)
-  const fileInput = page.locator('.save-import input[type=file]')
+  const fileInput = page.locator('.save-import input[accept=".sav"]')
   assert.equal(await fileInput.getAttribute('accept'), '.sav')
   await instrumentArrayBuffer(page)
 
@@ -293,7 +424,7 @@ try {
   await page.locator('.node').first().waitFor()
   await openProgress(page)
   await instrumentArrayBuffer(page)
-  const wrong = page.locator('.save-import input[type=file]')
+  const wrong = page.locator('.save-import input[accept=".sav"]')
   assert.equal(await page.locator('.save-error').count(), 0)
   await wrong.setInputFiles({
     name: 'global.txt',
@@ -314,7 +445,7 @@ try {
   await openProgress(page)
   for (const [index, bytes] of [syntheticSlot(), syntheticSlot(37, 204)].entries()) {
     const name = '000' + index + '.sav'
-    await page.locator('.save-import input[type=file]').setInputFiles({
+    await page.locator('.save-import input[accept=".sav"]').setInputFiles({
       name,
       mimeType: 'application/octet-stream',
       buffer: Buffer.from(bytes),
@@ -327,7 +458,7 @@ try {
     assert.deepEqual(await readProgress(page), fileTestManual, 'slot inspection changes no progress')
   }
 
-  await page.locator('.save-import input[type=file]').setInputFiles({
+  await page.locator('.save-import input[accept=".sav"]').setInputFiles({
     name: 'day.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticSlot(0, 0, 'seen0421')),
   })
   const slotJump = page.getByRole('button', { name: /Go to April 21/ })
@@ -349,7 +480,7 @@ try {
   lowerG[118] = 1
   const lowerBytes = syntheticGlobal(lowerG)
   const lowerReport = describeSave(parseSaveBuffer(lowerBytes))
-  await page.locator('.save-import input[type=file]').setInputFiles({
+  await page.locator('.save-import input[accept=".sav"]').setInputFiles({
     name: 'lower.sav',
     mimeType: 'application/octet-stream',
     buffer: Buffer.from(lowerBytes),
@@ -425,9 +556,10 @@ try {
   await page.evaluate(() => { document.documentElement.dataset.plannerTestSession = 'current' })
   const readyG = new Array<number>(120).fill(0)
   for (const flag of AFTER_STORY_CLEAR_FLAGS) readyG[flag] = 1
+  readyG[56] = 2 // Exercise manual answers when carryover is invalid.
   readyG[0] = 11
   await openProgress(page)
-  const activeSave = page.locator('.save-import input[type=file]')
+  const activeSave = page.locator('.save-import input[accept=".sav"]')
   await activeSave.setInputFiles({
     name: 'planner-ready.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(readyG)),
   })
@@ -482,7 +614,7 @@ try {
   // Blank global.sav onto empty progress does not falsely report updated route clears.
   await seedProgress(page, [])
   await openProgress(page)
-  await page.locator('.save-import input[type=file]').setInputFiles({
+  await page.locator('.save-import input[accept=".sav"]').setInputFiles({
     name: 'blank.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(new Array<number>(120).fill(0))),
   })
   await page.locator('.save-result[data-file="blank.sav"] [data-save-blank="true"]').waitFor()
@@ -501,7 +633,7 @@ try {
     )
     await openProgress(page)
     const beforeGlobal = await readProgress(page)
-    await page.locator('.save-import input[type=file]').setInputFiles(globalPath)
+    await page.locator('.save-import input[accept=".sav"]').setInputFiles(globalPath)
     const globalResult = page.locator(
       `.save-result[data-kind="global"][data-file="${path.basename(globalPath)}"]`,
     )

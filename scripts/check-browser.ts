@@ -143,10 +143,11 @@ async function checkCompanionProgress(browser: Browser, url: string) {
   await progress.click()
   const flags = new Array<number>(120).fill(0)
   flags[0] = 13
+  flags[56] = 2 // Unknown carryover keeps the manual question available.
   flags[32] = 1
   await button('重置进度').click()
   for (const flag of AFTER_STORY_CLEAR_FLAGS) flags[flag] = 1
-  await panel.locator('.save-import input').setInputFiles({
+  await panel.locator('.save-import input[accept=".sav"]').setInputFiles({
     name: 'replay.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(flags)),
   })
   await panel.locator('.save-result[data-kind=global]').waitFor()
@@ -193,7 +194,7 @@ async function checkCompanionProgress(browser: Browser, url: string) {
   await progress.click()
   flags[0] = 12
   for (const flag of [7, 8, 10, 11, 14, 33]) flags[flag] = 1
-  await panel.locator('.save-import input').setInputFiles({
+  await panel.locator('.save-import input[accept=".sav"]').setInputFiles({
     name: 'all.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(flags)),
   })
   await panel.locator('.save-result[data-file="all.sav"]').waitFor()
@@ -1518,7 +1519,7 @@ try {
   await offlinePage.locator('.offline-guide[data-saved=false][data-offline-state=available]').waitFor()
   const fields = new Array<number>(120).fill(0)
   fields[0] = 6
-  await offlinePage.locator('.save-import input').setInputFiles({
+  await offlinePage.locator('.save-import input[accept=".sav"]').setInputFiles({
     name: 'offline.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(fields)),
   })
   await offlinePage.locator('.save-result[data-kind=global]').waitFor()
