@@ -13,503 +13,714 @@ type LocalizedEndingMeta = Record<LangKey, EndingMetaEntry>
 const ENDING_META: Record<string, LocalizedEndingMeta> = {
   apr23_0560: {
     zh: {
-      safeTag: '4/23 · 春原的新点子分支',
-      spoilerNote: '附和春原的恶作剧提议，直接走向搞笑的「禁断路线」特殊结局。',
+      safeTag: '4/23 · 春原的新点子',
+      spoilerNote: '赞同春原的提议，进入禁断路线结局。',
     },
     en: {
-      safeTag: 'Apr 23 · Sunohara’s new idea branch',
-      spoilerNote: 'Going along with Sunohara’s joke proposal triggers the comedic Forbidden Route gag ending.',
+      safeTag: 'Apr 23 · Sunohara’s idea',
+      spoilerNote: 'Go along with Sunohara’s idea to reach the Forbidden Route Ending.',
     },
     ja: {
-      safeTag: '4/23・春原の思いつき分岐',
-      spoilerNote: '春原の思いつきに同調すると、ギャグ展開の「禁断ルート」特殊エンドへ直行する。',
+      safeTag: '4/23・春原の思いつき',
+      spoilerNote: '春原の提案に乗ると禁断ルートエンドへ。',
     },
   },
   apr26_0140: {
     zh: {
-      safeTag: '4/24 保持距离 · 4/18 独自雕刻的风子选「离开」',
-      spoilerNote: '4月24日对哭泣的渚选择「保持这样」，且此前在4月18日「独自雕刻的风子」选择了「离开」，于26日错失风子线而止步。',
+      safeTag: '4/18 · 转身离开',
+      spoilerNote: '4月18日见风子雕刻时选「转身离开」，4月24日面对渚选「保持这样」。4月26日无法进入风子线，进入渚 Bad Ending。',
     },
     en: {
-      safeTag: 'Apr 24 Keep distance · Apr 18 Fuko carving alone (Leave)',
-      spoilerNote: 'After keeping distance with Nagisa on April 24 (“Stay like this”) and having previously left Fuko carving alone on April 18 (“Leave”), her route closes on April 26.',
+      safeTag: 'Apr 18 · Leave',
+      spoilerNote: 'Choose “Leave” as Fuko carves on April 18 and “Stay like this” with Nagisa on April 24. On April 26 you miss Fuko’s route and reach Nagisa Bad Ending.',
     },
     ja: {
-      safeTag: '4/24 距離を置く・4/18 一人で彫刻する風子（立ち去る）',
-      spoilerNote: '4月24日に渚へ「このまま」を選び、さらに4月18日の「一人で彫刻する風子」で「立ち去る」を選んでいた場合、26日に風子ルートへ入れず終了する。',
+      safeTag: '4/18・立ち去る',
+      spoilerNote: '4月18日に風子の彫刻を見て「立ち去る」、4月24日に渚に「そのままでいる」。4月26日に風子ルートに入れず、渚バッドエンドへ。',
     },
   },
   apr26_0220: {
     zh: {
-      safeTag: '4/26 · 男生幽灵话题（二）分支（没兴趣）',
-      spoilerNote: '24日未与渚深入交往且在26日对幽灵传闻表示没兴趣，直接错失风子线与渚线。',
+      safeTag: '4/26 · 幽灵传闻',
+      spoilerNote: '4月18日看风子雕刻时选「再看一下」，4月24日面对渚选「保持这样」，4月26日选「没兴趣」。错过风子线，进入渚 Bad Ending。',
     },
     en: {
-      safeTag: 'Apr 26 · Boys’ ghost rumor (2) branch (Not interested)',
-      spoilerNote: 'After stepping back from Nagisa on April 24 and ignoring the ghost rumor on April 26, both routes close.',
+      safeTag: 'Apr 26 · Ghost rumor',
+      spoilerNote: "Choose “I'll watch her just a bit more” with Fuko on April 18, “Stay like this” with Nagisa on April 24 and “I'm not interested” on April 26. You miss Fuko’s route and reach Nagisa Bad Ending.",
     },
     ja: {
-      safeTag: '4/26・幽霊の噂（二）分岐（興味ない）',
-      spoilerNote: '24日に渚と距離を置き、26日に幽霊の噂にも興味を示さないと両ルートを逃して終了する。',
+      safeTag: '4/26・幽霊の噂',
+      spoilerNote: '4月18日に風子の彫刻を「もう少し見ている」、4月24日に渚に「そのままでいる」、4月26日に「興味ない」。風子ルートに入れず、渚バッドエンドへ。',
     },
   },
   fujibayashi_0670: {
     zh: {
-      safeTag: '分支 1 · 5月杏线关键抉择失败',
-      spoilerNote: '进入5月后的杏线剧情中，在告白、发长、建议、宝石或亲吻等任一关键节点选错，13日迎来平淡收场。',
+      safeTag: '5/7 · 中庭',
+      spoilerNote: '若走到5月7日，选「转身离开」，或选「冲出去」但未通过4月28日的发型偏好、5月3日的建议、4日的宝石或5日的吻中任一判定，5月13日进入公共 Bad Ending 1。',
     },
     en: {
-      safeTag: 'Branch 1 · Missed a May Kyou route check',
-      spoilerNote: 'Failing any of the May Kyou checks (confession, hair length, Kyou’s suggestion, stone memory, or kiss) ends quietly on May 13.',
+      safeTag: 'May 7 · Courtyard',
+      spoilerNote: 'If you reach May 7, “Walk away” leads to Common Bad Ending 1 on May 13. So does “Run out” if you miss any check on April 28 (hair), May 3 (suggestion), May 4 (gem) or May 5 (kiss).',
     },
     ja: {
-      safeTag: '分岐1・5月の杏ルート重要選択に失敗',
-      spoilerNote: '5月の杏ルートで告白・髪の好み・提案・誕生石・キス等のいずれかを外すと、13日に日常へ戻り終了する。',
+      safeTag: '5/7・中庭',
+      spoilerNote: '5月7日まで進んで「立ち去る」と5月13日に共通バッドエンド1。「飛び出す」でも4月28日の髪型、5月3日の提案、4日の誕生石、5日のキスの条件を一つでも外すと同じ結末に。',
     },
   },
   fujibayashi_0140: {
     zh: {
-      safeTag: '分支 2 · 拒绝椋的主动告白',
-      spoilerNote: '在椋鼓起勇气向朋也告白时选择婉拒，故事停留在未能牵手的遗憾日常。',
+      safeTag: '4/26 · 椋的提问',
+      spoilerNote: '拒绝椋的告白，进入公共 Bad Ending 2。',
     },
     en: {
-      safeTag: 'Branch 2 · Turned down Ryou’s confession',
-      spoilerNote: 'Declining Ryou when she confesses closes the Fujibayashi sister arc early.',
+      safeTag: 'Apr 26 · Ryou’s question',
+      spoilerNote: 'Turn down Ryou’s confession to reach Common Bad Ending 2.',
     },
     ja: {
-      safeTag: '分岐2・椋の告白を断る',
-      spoilerNote: '椋からの告白を断ることで、藤林姉妹ルートが中途で終了する。',
+      safeTag: '4/26・椋への返事',
+      spoilerNote: '椋の告白を断ると共通バッドエンド2へ。',
     },
   },
   fujibayashi_0060: {
     zh: {
-      safeTag: '分支 3 · 校门口约定选择消磨时间',
-      spoilerNote: '4月25日放学后在校门口选择找地方消磨时间，未赴约而错失藤林姐妹后续剧情。',
+      safeTag: '4/25 · 校门口的约定',
+      spoilerNote: '放学后找地方消磨时间，进入公共 Bad Ending 3。',
     },
     en: {
-      safeTag: 'Branch 3 · Killed time instead of waiting at the gate',
-      spoilerNote: 'Choosing to kill time instead of honoring the school-gate meeting skips the Fujibayashi arc.',
+      safeTag: 'Apr 25 · School gate',
+      spoilerNote: 'Choose “Kill time somewhere” after school to reach Common Bad Ending 3.',
     },
     ja: {
-      safeTag: '分岐3・校門の約束で暇をつぶす',
-      spoilerNote: '校門での約束を待たずに暇をつぶす選択をすると、そのまま共通バッドエンドになる。',
+      safeTag: '4/25・校門の約束',
+      spoilerNote: '放課後にどこかで暇をつぶすと共通バッドエンド3へ。',
+    },
+  },
+  fujibayashi_0490: {
+    zh: {
+      safeTag: '5/5 · 椋的分支',
+      spoilerNote: '选短发、坦桑石和亲吻椋，可在5月7日前达成椋 Good Ending。',
+    },
+    en: {
+      safeTag: 'May 5 · Ryou’s branch',
+      spoilerNote: 'Short hair, Tanzanite and kissing Ryou lead to Ryou Good Ending before May 7.',
+    },
+    ja: {
+      safeTag: '5/5・椋の分岐',
+      spoilerNote: 'ショートヘア、タンザナイト、椋とのキスの条件を満たすと5月7日を待たずに椋グッドエンドへ。',
+    },
+  },
+  fujibayashi_0680: {
+    zh: {
+      safeTag: '5/7 · 杏的分支',
+      spoilerNote: '选「冲出去」并通过此前四项判定，获得杏的光玉。',
+    },
+    en: {
+      safeTag: 'May 7 · Kyou’s branch',
+      spoilerNote: 'Choose “Run out” and pass all four earlier checks to earn Kyou’s Light Orb.',
+    },
+    ja: {
+      safeTag: '5/7・杏の分岐',
+      spoilerNote: '「飛び出す」を選び、それまでの条件を四つとも満たすと杏の光の玉を入手。',
     },
   },
   gunfight_0470: {
     zh: {
-      safeTag: '枪战分支 1 · 24日未拒绝杏的便当',
-      spoilerNote: '未触发杏便当退线分支时的公共收尾，日常停留在平静的午后。',
+      safeTag: '4/24 · 便当 A',
+      spoilerNote: '没有拒绝杏下次再做便当的提议，进入公共 Bad Ending 1。',
     },
     en: {
-      safeTag: 'Gunfight Branch 1 · Did not refuse Kyou’s bento on Apr 24',
-      spoilerNote: 'The standard common-route wind-down when you did not refuse Kyou’s bento on April 24.',
+      safeTag: 'Apr 24 · Lunch A',
+      spoilerNote: 'You didn’t decline Kyou’s offer to make another lunch. This leads to Common Bad Ending 1.',
     },
     ja: {
-      safeTag: '銃撃戦分岐1・4/24に杏の弁当を断っていない',
-      spoilerNote: '4月24日に杏の弁当を断っていない場合の通常の共通バッドエンド。',
+      safeTag: '4/24・弁当A',
+      spoilerNote: '杏がまた弁当を作るという申し出を断っていなければ共通バッドエンド1へ。',
     },
   },
   gunfight_0450: {
     zh: {
-      safeTag: '枪战分支 2 · 24日曾拒绝杏的便当',
-      spoilerNote: '4月24日拒绝过杏的便当后进入的另一版公共收尾（带杏的专属收尾演出）。',
+      safeTag: '4/24 · 便当 B',
+      spoilerNote: '拒绝杏下次再做便当的提议，进入有杏出场的公共 Bad Ending 2。',
     },
     en: {
-      safeTag: 'Gunfight Branch 2 · Refused Kyou’s bento on Apr 24',
-      spoilerNote: 'An alternate common-route ending scene featuring Kyou after refusing her bento on April 24.',
+      safeTag: 'Apr 24 · Lunch B',
+      spoilerNote: 'Decline Kyou’s offer to make another lunch to see her scene in Common Bad Ending 2.',
     },
     ja: {
-      safeTag: '銃撃戦分岐2・4/24に杏の弁当を断った',
-      spoilerNote: '4月24日に杏の弁当を断った後に分岐する、杏との演出付き共通バッドエンド。',
+      safeTag: '4/24・弁当B',
+      spoilerNote: '杏がまた弁当を作るという申し出を断ると、杏が登場する共通バッドエンド2へ。',
+    },
+  },
+  gunfight_0760: {
+    zh: {
+      safeTag: '4/28 · 两项招募',
+      spoilerNote: '4月28日阻止春原强拉风子入队，并演戏邀请芳野，4月29日赢得业余棒球赛。',
+    },
+    en: {
+      safeTag: 'Apr 28 · Both recruits',
+      spoilerNote: 'Stop Sunohara from pressuring Fuko and put on an act to recruit Yoshino on April 28 to win on April 29.',
+    },
+    ja: {
+      safeTag: '4/28・勧誘二つ',
+      spoilerNote: '4月28日に春原が風子を無理に誘うのを止め、芝居を打って芳野を誘うと4月29日の試合に勝利。',
     },
   },
   gunfight_0770: {
     zh: {
-      safeTag: '4/28 · 阻止春原但未邀芳野（看着他离去）',
-      spoilerNote: '4月28日阻止了春原强迫风子，但未演戏邀请芳野，业余棒球赛最终以 1 分惜败告终。',
+      safeTag: '4/28 · 春原分支',
+      spoilerNote: '只满足阻止春原的条件，4月29日输 1 分。4月18日转身离开或不邀请风子，4月28日就不会出现阻止春原的选项。4月20日拒绝帮忙则无法邀请芳野。',
     },
     en: {
-      safeTag: 'Apr 28 · Stopped Sunohara, let Yoshino leave',
-      spoilerNote: 'After stopping Sunohara from forcing Fuko onto the team but letting Yoshino leave, the amateur baseball match ends in a 1-run defeat.',
+      safeTag: 'Apr 28 · Sunohara branch',
+      spoilerNote: 'Only the check for stopping Sunohara passes. You lose by one run on April 29. On April 28 the Sunohara choice is skipped if you chose “Leave” on April 18 or declined Fuko. “Refuse” on April 20 skips Yoshino’s invitation.',
     },
     ja: {
-      safeTag: '4/28・春原を止めたが芳野を見送る',
-      spoilerNote: '風子への強要は止めたものの芳野を仲間にできずに試合へ臨み、1点差で惜敗して終わる。',
+      safeTag: '4/28・春原の分岐',
+      spoilerNote: '春原を止める条件だけを満たすと4月29日に1点差で敗れる。4月18日に「立ち去る」を選ぶか風子を誘わなければ、4月28日に春原を止める選択肢は出ない。4月20日に手伝いを断ると芳野を誘えない。',
     },
   },
   gunfight_0780: {
     zh: {
-      safeTag: '4/28 · 放任春原强迫风子（随他去吧）但已邀芳野',
-      spoilerNote: '4月28日放任春原强迫风子入队（选「随他去吧」），即便随后演戏成功邀请芳野加入，业余棒球赛仍以 2 分落败。',
+      safeTag: '4/28 · 芳野分支',
+      spoilerNote: '只满足邀请芳野的条件，4月29日输 2 分。4月18日转身离开或不邀请风子，4月28日就不会出现阻止春原的选项。4月20日拒绝帮忙则无法邀请芳野。',
     },
     en: {
-      safeTag: 'Apr 28 · Let Sunohara force Fuko onto the team (with Yoshino)',
-      spoilerNote: 'Letting Sunohara force Fuko onto the team on April 28 leaves the lineup weakened even after successfully putting on an act to recruit Yoshino, ending in a 2-run defeat.',
+      safeTag: 'Apr 28 · Yoshino branch',
+      spoilerNote: 'Only the Yoshino recruitment check passes. You lose by two runs on April 29. On April 28 the Sunohara choice is skipped if you chose “Leave” on April 18 or declined Fuko. “Refuse” on April 20 skips Yoshino’s invitation.',
     },
     ja: {
-      safeTag: '4/28・風子の強要を放置（放っておく）＋芳野を勧誘',
-      spoilerNote: '4月28日に春原が風子を無理やり誘うのを放置した場合、芝居を打って芳野を仲間にできても試合は2点差の敗北で終わる。',
+      safeTag: '4/28・芳野の分岐',
+      spoilerNote: '芳野を誘う条件だけを満たすと4月29日に2点差で敗れる。4月18日に「立ち去る」を選ぶか風子を誘わなければ、4月28日に春原を止める選択肢は出ない。4月20日に手伝いを断ると芳野を誘えない。',
     },
   },
   gunfight_0830: {
     zh: {
-      safeTag: '4/28 两项均失利 · 4/15 未前往中庭（比赛中断 1）',
-      spoilerNote: '4月28日同时放任春原（随他去吧）且未邀芳野（看着他离去）导致业余棒球赛中断；4月15日午休未前往中庭时播放此版本尾声。',
+      safeTag: '4/15 · 没去中庭',
+      spoilerNote: '4月15日没去中庭，4月28日两项条件均未满足，4月29日比赛中断（版本 1）。4月18日转身离开或不邀请风子，4月28日就不会出现阻止春原的选项。4月20日拒绝帮忙则无法邀请芳野。',
     },
     en: {
-      safeTag: 'Apr 28 Both checks missed · Apr 15 Skipped courtyard (Called off 1)',
-      spoilerNote: 'Failing both April 28 checks (letting Sunohara force Fuko and letting Yoshino leave) causes the amateur baseball game to be called off; skipping the April 15 courtyard encounter plays this epilogue.',
+      safeTag: 'Apr 15 · Skipped courtyard',
+      spoilerNote: 'If you skipped the courtyard on April 15 and neither April 28 check passes, the April 29 game is called off (version 1). On April 28 the Sunohara choice is skipped if you chose “Leave” on April 18 or declined Fuko. “Refuse” on April 20 skips Yoshino’s invitation.',
     },
     ja: {
-      safeTag: '4/28 両条件未達・4/15 中庭へ行かなかった（中断1）',
-      spoilerNote: '4月28日に「放っておく」かつ芳野を見送ると試合が中断となり、4月15日昼休みに中庭へ行かなかった場合はこの結末になる。',
+      safeTag: '4/15・中庭に行かない',
+      spoilerNote: '4月15日に中庭へ行かず、4月28日の条件をどちらも満たさないと4月29日に試合中断（1）。4月18日に「立ち去る」を選ぶか風子を誘わなければ、4月28日に春原を止める選択肢は出ない。4月20日に手伝いを断ると芳野を誘えない。',
     },
   },
   gunfight_0810: {
     zh: {
-      safeTag: '4/28 两项均失利 · 4/15 曾前往中庭（比赛中断 2）',
-      spoilerNote: '4月28日同时放任春原（随他去吧）且未邀芳野（看着他离去）导致业余棒球赛中断；4月15日午休曾前往中庭时播放此另一段尾声。',
+      safeTag: '4/15 · 去了中庭',
+      spoilerNote: '4月15日去了中庭，4月28日两项条件均未满足，4月29日比赛中断（版本 2）。4月18日转身离开或不邀请风子，4月28日就不会出现阻止春原的选项。4月20日拒绝帮忙则无法邀请芳野。',
     },
     en: {
-      safeTag: 'Apr 28 Both checks missed · Apr 15 Visited courtyard (Called off 2)',
-      spoilerNote: 'Failing both April 28 checks (letting Sunohara force Fuko and letting Yoshino leave) causes the amateur baseball game to be called off; visiting the April 15 courtyard encounter plays this alternate epilogue.',
+      safeTag: 'Apr 15 · Visited courtyard',
+      spoilerNote: 'If you went to the courtyard on April 15 and neither April 28 check passes, the April 29 game is called off (version 2). On April 28 the Sunohara choice is skipped if you chose “Leave” on April 18 or declined Fuko. “Refuse” on April 20 skips Yoshino’s invitation.',
     },
     ja: {
-      safeTag: '4/28 両条件未達・4/15 中庭へ行った（中断2）',
-      spoilerNote: '4月28日に「放っておく」かつ芳野を見送ると試合が中断となり、4月15日昼休みに中庭へ行っていた場合は別バージョンの結末になる。',
+      safeTag: '4/15・中庭に行く',
+      spoilerNote: '4月15日に中庭へ行き、4月28日の条件をどちらも満たさないと4月29日に試合中断（2）。4月18日に「立ち去る」を選ぶか風子を誘わなければ、4月28日に春原を止める選択肢は出ない。4月20日に手伝いを断ると芳野を誘えない。',
     },
   },
   kappei_0250: {
     zh: {
-      safeTag: '分支 1 · 4/20 拒绝帮助芳野',
-      spoilerNote: '4月20日未帮芳野干活导致胜平线后段无法拿到关键助力，最终走向带胜平演出的公共 Bad Ending。',
+      safeTag: '4/20 · 芳野的请求',
+      spoilerNote: '没有帮芳野干活，进入公共 Bad Ending 1。',
     },
     en: {
-      safeTag: 'Branch 1 · Refused to help Yoshino on Apr 20',
-      spoilerNote: 'Refusing to help Yoshino on April 20 blocks Kappei’s Good Ending and leads to Kappei’s Bad Ending.',
+      safeTag: 'Apr 20 · Yoshino’s request',
+      spoilerNote: 'Without helping Yoshino on April 20, you reach Common Bad Ending 1.',
     },
     ja: {
-      safeTag: '分岐1・4/20に芳野の手伝いを断った',
-      spoilerNote: '4月20日に芳野を手伝わなかったため勝平グッドエンドの条件を満たせず、勝平側のバッドエンドへ至る。',
+      safeTag: '4/20・芳野の頼み',
+      spoilerNote: '4月20日に芳野を手伝わないと共通バッドエンド1へ。',
     },
   },
   kappei_0260: {
     zh: {
-      safeTag: '分支 2 · 未收留无处可归的胜平',
-      spoilerNote: '面对无处可归的胜平选择放弃帮忙，止步于公共路线夕阳收尾。',
+      safeTag: '分支 2 · 住处',
+      spoilerNote: '放弃帮胜平找住处，进入公共 Bad Ending 2。',
     },
     en: {
-      safeTag: 'Branch 2 · Let Kappei leave with nowhere to stay',
-      spoilerNote: 'Resigning yourself when Kappei has nowhere to stay ends the route prematurely.',
+      safeTag: 'Branch 2 · Lodging',
+      spoilerNote: 'You give up on finding Kappei a place to stay and reach Common Bad Ending 2.',
     },
     ja: {
-      safeTag: '分岐2・行き場のない勝平を諦める',
-      spoilerNote: '行き場のない勝平に対して仕方がないと諦めると、共通バッドエンドへ直行する。',
+      safeTag: '分岐2・宿探し',
+      spoilerNote: '勝平の宿探しを諦めると共通バッドエンド2へ。',
+    },
+  },
+  kappei_0270: {
+    zh: {
+      safeTag: '芳野与住处',
+      spoilerNote: '4月20日帮助芳野，再帮胜平找住处。',
+    },
+    en: {
+      safeTag: 'Yoshino and lodging',
+      spoilerNote: 'Help Yoshino on April 20 and find Kappei a place to stay.',
+    },
+    ja: {
+      safeTag: '芳野と宿探し',
+      spoilerNote: '4月20日に芳野を手伝い、勝平の泊まる場所を探す。',
     },
   },
   kotomi_0890: {
     zh: {
-      safeTag: '4/30 · 危机时选择「看看情况」',
-      spoilerNote: '在琴美陷入慌乱与危机时袖手旁观，未能伸出援手而导致关系戛然而止。',
+      safeTag: '4/30 · 看看情况',
+      spoilerNote: '5月4日先检查4月30日的选择，再看5月3日。「看看情况」在第一项就进入 Bad Ending 1。',
     },
     en: {
-      safeTag: 'Apr 30 · Chose “Watch what happens” in Kotomi’s crisis',
-      spoilerNote: 'Standing back instead of helping Kotomi during her April 30 crisis ends her route immediately.',
+      safeTag: 'Apr 30 · Keep watching',
+      spoilerNote: 'On May 4 the game checks April 30 before May 3. “Keep watching” on April 30 leads to Bad Ending 1 at the first check.',
     },
     ja: {
-      safeTag: '4/30・ことみの危機で「様子を見る」',
-      spoilerNote: '4月30日に危機に陥ったことみを助けず様子を見ると、そのままバッドエンドになる。',
+      safeTag: '4/30・様子を見る',
+      spoilerNote: '5月4日に4月30日、5月3日の順に判定。4月30日に「様子を見る」を選んでいると最初の判定でバッドエンド1へ。',
     },
   },
   kotomi_0900: {
     zh: {
-      safeTag: '5/3 · 对绅士回答「只是普通朋友」',
-      spoilerNote: '面对绅士的询问否认了与琴美的深厚羁绊，错失进一步了解琴美过去的机会。',
+      safeTag: '5/3 · 绅士的提问',
+      spoilerNote: '5月4日通过4月30日的判定后，若5月3日回答「只是普通朋友」，进入 Bad Ending 2。',
     },
     en: {
-      safeTag: 'May 3 · Told the gentleman “Just ordinary friends”',
-      spoilerNote: 'Downplaying your bond with Kotomi when questioned by the gentleman closes her story early.',
+      safeTag: 'May 3 · The gentleman’s question',
+      spoilerNote: "On May 4, after the April 30 check passes, “She's just a friend” on May 3 leads to Bad Ending 2.",
     },
     ja: {
-      safeTag: '5/3・紳士に「ただの友達」と答える',
-      spoilerNote: '紳士の問いにただの友達と答えることで、ことみの過去へ踏み込めず終了する。',
+      safeTag: '5/3・紳士の質問',
+      spoilerNote: '5月4日に4月30日の条件を満たし、5月3日に「ただの友人です」と答えているとバッドエンド2へ。',
     },
   },
   kotomi_0910: {
     zh: {
-      safeTag: '分支 3 · 坚持要两个人约会',
-      spoilerNote: '面对杏一行人突然出现时坚持只要两人独处，未能让琴美融入大家而偏离好结局。',
+      safeTag: '分支 3 · 约会',
+      spoilerNote: '杏等人出现后坚持两人单独约会，进入 Bad Ending 3。',
     },
     en: {
-      safeTag: 'Branch 3 · Insisted on a date for just the two of you',
-      spoilerNote: 'Insisting on excluding Kyou and the others keeps Kotomi isolated and leads to Bad Ending 3.',
+      safeTag: 'Branch 3 · Date',
+      spoilerNote: 'Insist on a date for two when Kyou and the others arrive to reach Bad Ending 3.',
     },
     ja: {
-      safeTag: '分岐3・二人きりのデートにこだわる',
-      spoilerNote: '杏たちが現れた際に二人きりにこだわると、ことみが仲間と打ち解けられず終了する。',
+      safeTag: '分岐3・デート',
+      spoilerNote: '杏たちが来ても二人きりのデートにこだわるとバッドエンド3へ。',
     },
   },
   kotomi_0920: {
     zh: {
-      safeTag: '分支 4 · 将绅士的话直接告诉琴美',
-      spoilerNote: '低好感或未顾及琴美承受力时把绅士的话直接转告，触及创伤导致琴美封闭内心。',
+      safeTag: '分支 4 · 绅士的嘱托',
+      spoilerNote: '选「还是算了」，或选「向她告白」后好感度 +1 仍不超过 5，绅士就会提出嘱托。把他的话告诉琴美，进入 Bad Ending 4。',
     },
     en: {
-      safeTag: 'Branch 4 · Told Kotomi what the gentleman said',
-      spoilerNote: 'Passing on the gentleman’s words directly overwhelms Kotomi and causes her to shut herself away.',
+      safeTag: 'Branch 4 · The request',
+      spoilerNote: "“Don't do it” always opens the gentleman’s request. “Confess” adds 1 first and opens it only at 5 or less. Tell Kotomi what he said to reach Bad Ending 4.",
     },
     ja: {
-      safeTag: '分岐4・紳士の言葉をそのまま伝える',
-      spoilerNote: '紳士の言葉をそのまま伝えた結果、ことみが心を閉ざしてバッドエンドになる。',
+      safeTag: '分岐4・紳士の頼み',
+      spoilerNote: '「やめておく」か、「告白する」で好感度が1上がっても5以下なら紳士の頼みが発生。ことみに伝えるとバッドエンド4へ。',
     },
   },
   kotomi_0930: {
     zh: {
-      safeTag: '分支 5 · 庭院整修中途选择「停手」',
-      spoilerNote: '在一之濑家荒废庭院中半途放弃整理，未能向琴美证明守护她的决心。',
+      safeTag: '分支 5 · 庭院（1）',
+      spoilerNote: '第一次整理庭院时选「停手」，进入 Bad Ending 5。',
     },
     en: {
-      safeTag: 'Branch 5 · Stopped working on the garden midway',
-      spoilerNote: 'Giving up on clearing Kotomi’s overgrown garden breaks the emotional turning point of her route.',
+      safeTag: 'Branch 5 · Garden (1)',
+      spoilerNote: 'The first “Quit” in the garden leads to Bad Ending 5.',
     },
     ja: {
-      safeTag: '分岐5・庭の手入れを途中でやめる',
-      spoilerNote: '荒れた庭の手入れを途中で諦めてしまい、ことみへの想いが届かず終了する。',
+      safeTag: '分岐5・庭（1）',
+      spoilerNote: '庭の手入れで最初の「やめる」を選ぶとバッドエンド5へ。',
     },
   },
   kotomi_0940: {
     zh: {
-      safeTag: '分支 6 · 告知放弃或深夜停手',
-      spoilerNote: '面对伙伴忙碌时说出「只能放弃了」或在深夜执着时停手，未能把琴美带出封闭的家门。',
+      safeTag: '分支 6 · 庭院（2）',
+      spoilerNote: '选“告诉她「只能放弃了」”或稍后在深夜选「停手」，进入 Bad Ending 6。',
     },
     en: {
-      safeTag: 'Branch 6 · Said “We have to give up” or stopped late at night',
-      spoilerNote: 'Telling Kotomi to give up—or stopping your late-night effort—prevents the birthday reconciliation.',
+      safeTag: 'Branch 6 · Garden (2)',
+      spoilerNote: 'Choose “Tell them they have to give up” or the later “Quit” at night to reach Bad Ending 6.',
     },
     ja: {
-      safeTag: '分岐6・「諦めるしかない」と告げる／深夜に手を止める',
-      spoilerNote: '諦めるしかないと告げるか深夜に作業を止めると、最後までことみを救えず終了する。',
+      safeTag: '分岐6・庭（2）',
+      spoilerNote: '「あきらめるしかない」と言うか、深夜に「やめる」を選ぶとバッドエンド6へ。',
+    },
+  },
+  kotomi_0950: {
+    zh: {
+      safeTag: '庭院 · 继续',
+      spoilerNote: '坚持整理庭院，达成琴美 Good Ending 并获得光玉。',
+    },
+    en: {
+      safeTag: 'Garden · Continue',
+      spoilerNote: 'Finish the garden sequence for Kotomi Good Ending and her Light Orb.',
+    },
+    ja: {
+      safeTag: '庭・続行',
+      spoilerNote: '庭の手入れを最後まで続けるとことみグッドエンドで光の玉を入手。',
     },
   },
   nagisa_1330: {
     zh: {
-      safeTag: '4/29 · 26日让渚独自见芽衣分支（28日练习「想想办法」）',
+      safeTag: '4/29 · 渚独自去见芽衣',
+      spoilerNote: '4月26日让渚独自去见芽衣，4月28日练习时选「想想办法」。4月29日许愿还须已达成风子 Good 或 True Ending、持有至少 1 颗光玉且此前未许过愿。',
     },
     en: {
-      safeTag: 'Apr 29 · Sent Nagisa alone on Apr 26 (Apr 28 “Figure out a way around it”)',
+      safeTag: 'Apr 29 · Nagisa goes alone',
+      spoilerNote: 'Send Nagisa to see Mei alone on April 26. Choose “Figure out a way around it” at practice on April 28. The April 29 wish also requires a Fuko Good or True Ending, at least 1 Light Orb held and no previous wish for Fuko.',
     },
     ja: {
-      safeTag: '4/29・26日に渚を一人で行かせた分岐（28日練習「対策を練る」）',
+      safeTag: '4/29・渚が一人で行く',
+      spoilerNote: '4月26日に渚を一人で芽衣に会いに行かせ、4月28日の練習で「対策を練る」。4月29日に願うには風子グッドエンドかトゥルーエンド達成済み、光の玉を1個以上所持、風子のためにまだ願っていないことが必要。',
     },
   },
   nagisa_1360: {
     zh: {
-      safeTag: '4/29 · 26日与渚同行见芽衣分支（27日帮忙店铺＋28日陪芽衣玩）',
+      safeTag: '4/29 · 陪渚去见芽衣',
+      spoilerNote: '4月26日陪渚去见芽衣，4月27日帮忙看店，4月28日让渚陪芽衣玩。4月29日许愿还须已达成风子 Good 或 True Ending、持有至少 1 颗光玉且此前未许过愿。',
     },
     en: {
-      safeTag: 'Apr 29 · Accompanied Nagisa on Apr 26 (Apr 27 bakery + Apr 28 play with Mei)',
+      safeTag: 'Apr 29 · Accompany Nagisa',
+      spoilerNote: 'Go with Nagisa to see Mei on April 26. Help at the bakery on April 27 and have Nagisa play with Mei on April 28. The April 29 wish also requires a Fuko Good or True Ending, at least 1 Light Orb held and no previous wish for Fuko.',
     },
     ja: {
-      safeTag: '4/29・26日に渚と同行した分岐（27日店を手伝う＋28日芽衣と遊ぶ）',
+      safeTag: '4/29・渚と一緒に行く',
+      spoilerNote: '4月26日に渚と芽衣に会いに行き、4月27日に店を手伝い、4月28日に渚に芽衣と遊んでもらう。4月29日に願うには風子グッドエンドかトゥルーエンド達成済み、光の玉を1個以上所持、風子のためにまだ願っていないことが必要。',
     },
   },
   nagisa_1700: {
     zh: {
-      safeTag: '3on3 篮球赛落败 · 4/29 未在古河面包店前遇见公子',
-      spoilerNote: '在 3on3 篮球赛中落败转入幸村分支后，未满足 4月29日在古河面包店前遇见公子的条件，于渚线中段收束为 Bad Ending 1。',
+      safeTag: '4/29 · 面包店 A',
+      spoilerNote: '4月29日下午没在古河面包店前遇见公子，4月30日输掉3对3篮球赛，进入渚 Bad Ending 1。',
     },
     en: {
-      safeTag: 'Lost 3on3 basketball · Apr 29 Missed Kouko at Furukawa Bakery',
-      spoilerNote: 'After losing the 3-on-3 basketball match (entering the Koumura split) and not meeting Kouko in front of Furukawa Bakery on April 29, the route ends in Bad Ending 1.',
+      safeTag: 'Apr 29 · Bakery A',
+      spoilerNote: 'Miss Kouko outside Furukawa Bakery on the afternoon of April 29 and lose the 3-on-3 basketball game on April 30 to reach Nagisa Bad Ending 1.',
     },
     ja: {
-      safeTag: '3on3バスケ敗北・4/29 古河パン前で公子に出会わない',
-      spoilerNote: '3on3バスケに敗れて幸村分岐へ進んだ後、4月29日に古河パン前で公子に出会う条件を満たさないとバッドエンド1となる。',
+      safeTag: '4/29・パン屋A',
+      spoilerNote: '4月29日午後に古河パンの前で公子に会わず、4月30日の3対3バスケに負けると渚バッドエンド1へ。',
+    },
+  },
+  nagisa_1710: {
+    zh: {
+      safeTag: '4/29 · 面包店 B',
+      spoilerNote: '4月29日下午在古河面包店前遇见公子，4月30日输掉3对3篮球赛，进入幸村 Good Ending。',
+    },
+    en: {
+      safeTag: 'Apr 29 · Bakery B',
+      spoilerNote: 'Meet Kouko outside Furukawa Bakery on the afternoon of April 29 and lose the 3-on-3 basketball game on April 30 to reach Koumura Good Ending.',
+    },
+    ja: {
+      safeTag: '4/29・パン屋B',
+      spoilerNote: '4月29日午後に古河パンの前で公子に会い、4月30日の3対3バスケに負けると幸村グッドエンドへ。',
     },
   },
   nagisa_1990: {
     zh: {
-      safeTag: '分支 2 · 指责秋生「你是个不称职的父亲」',
-      spoilerNote: '在真相揭露、秋生动摇时出言指责他，撕裂了与古河家的信任而走向 Bad Ending 2。',
+      safeTag: '分支 2 · 回答秋生',
+      spoilerNote: '对秋生说「你是个不称职的父亲」，进入渚 Bad Ending 2。',
     },
     en: {
-      safeTag: 'Branch 2 · Told Akio he is an unfit father',
-      spoilerNote: 'Blaming Akio when he is shaken shatters trust with the Furukawa family and ends in Bad Ending 2.',
+      safeTag: 'Branch 2 · Reply to Akio',
+      spoilerNote: "Tell Akio “You're a failure as a father” to reach Nagisa Bad Ending 2.",
     },
     ja: {
-      safeTag: '分岐2・秋生を「父親失格」と責める',
-      spoilerNote: '動揺する秋生を責める選択をすると、古河家との絆が壊れてバッドエンド2になる。',
+      safeTag: '分岐2・秋生への返事',
+      spoilerNote: '秋生に「あんたは父親としては失格だ」と言うと渚バッドエンド2へ。',
     },
   },
   nagisa_2000: {
     zh: {
-      safeTag: '分支 3 · 舞台上对哭泣的渚选择「静静看着」',
-      spoilerNote: '学园祭舞台上渚陷入崩溃时没有上前鼓舞，未能陪伴她完成演出。',
+      safeTag: '分支 3 · 学园祭',
+      spoilerNote: '渚在舞台上哭泣时选「静静看着」，进入渚 Bad Ending 3。',
     },
     en: {
-      safeTag: 'Branch 3 · Quietly watched Nagisa crying on stage',
-      spoilerNote: 'Staying silent while Nagisa breaks down on stage leaves the drama club performance unfinished.',
+      safeTag: 'Branch 3 · School festival',
+      spoilerNote: 'Choose “Watch silently” when Nagisa cries on stage to reach Nagisa Bad Ending 3.',
     },
     ja: {
-      safeTag: '分岐3・舞台で泣く渚を「黙って見守る」',
-      spoilerNote: '学園祭の舞台で泣き崩れる渚に声をかけずに見守ると、演劇をやり遂げられず終了する。',
+      safeTag: '分岐3・学園祭',
+      spoilerNote: '舞台で泣く渚を「黙って見ている」と渚バッドエンド3へ。',
+    },
+  },
+  nagisa_2010: {
+    zh: {
+      safeTag: '学园祭 · 大喊',
+      spoilerNote: '渚在舞台上哭泣时选「大喊」，进入渚 Good Ending。',
+    },
+    en: {
+      safeTag: 'Festival · Yell',
+      spoilerNote: 'Choose “Yell” when Nagisa cries on stage to reach Nagisa Good Ending.',
+    },
+    ja: {
+      safeTag: '学園祭・叫ぶ',
+      spoilerNote: '舞台で泣く渚に「叫ぶ」を選ぶと渚グッドエンドへ。',
     },
   },
   yukine_0600: {
     zh: {
-      safeTag: '分支 1 · 消除疲劳咒语叫醒她 / 回答「不是」',
-      spoilerNote: '在资料室咒语场景叫醒有纪宁，或在谈及依靠场所时否定，进入较早的公共 Bad Ending 1。',
+      safeTag: '分支 1 · 消除疲劳的咒语',
+      spoilerNote: '在消除疲劳的咒语中叫醒有纪宁，或稍后回答「不是」，进入公共 Bad Ending 1。',
     },
     en: {
-      safeTag: 'Branch 1 · Woke her during the fatigue spell / answered “No”',
-      spoilerNote: 'Waking Yukine during the fatigue spell or answering “No” about a place to rely on leads to Bad Ending 1.',
+      safeTag: 'Branch 1 · Fatigue spell',
+      spoilerNote: "Wake Yukine during the fatigue spell or answer “It's not all right” later to reach Common Bad Ending 1.",
     },
     ja: {
-      safeTag: '分岐1・疲れを取るおまじないで起こす／「違う」と答える',
-      spoilerNote: 'おまじない中に起こすか、頼れる場所の問いに否定すると共通バッドエンド1になる。',
+      safeTag: '分岐1・疲れを取るおまじない',
+      spoilerNote: 'おまじない中に有紀寧を起こすか、その後「よくない」と答えると共通バッドエンド1へ。',
     },
   },
   yukine_0610: {
     zh: {
-      safeTag: '分支 2 · 复杂心情分支选择「叫醒她」',
-      spoilerNote: '在有纪宁表露复杂心绪的后段场景选择叫醒她，进入另一段收尾的公共 Bad Ending 2。',
+      safeTag: '分支 2 · 复杂的心情',
+      spoilerNote: '在「复杂的心情」叫醒有纪宁，进入公共 Bad Ending 2。',
     },
     en: {
-      safeTag: 'Branch 2 · Woke her during “Complicated feelings”',
-      spoilerNote: 'Waking Yukine during the later “Complicated feelings” scene leads to Bad Ending 2.',
+      safeTag: 'Branch 2 · Mixed feelings',
+      spoilerNote: 'Wake Yukine during “Mixed feelings” to reach Common Bad Ending 2.',
     },
     ja: {
-      safeTag: '分岐2・「複雑な気持ち」で彼女を起こす',
-      spoilerNote: '後半の「複雑な気持ち」の場面で有紀寧を起こすと、共通バッドエンド2へ分岐する。',
+      safeTag: '分岐2・複雑な気持ち',
+      spoilerNote: '「複雑な気持ち」で有紀寧を起こすと共通バッドエンド2へ。',
+    },
+  },
+  yukine_0620: {
+    zh: {
+      safeTag: '复杂的心情 · 继续睡',
+      spoilerNote: '让有纪宁继续睡，进入有纪宁 Good Ending。',
+    },
+    en: {
+      safeTag: 'Mixed feelings · Let her sleep',
+      spoilerNote: 'Let Yukine sleep during “Mixed feelings” to reach her Good Ending.',
+    },
+    ja: {
+      safeTag: '複雑な気持ち・寝かせる',
+      spoilerNote: '「複雑な気持ち」で有紀寧を寝かせておくとグッドエンドへ。',
+    },
+  },
+  fuuko_0140: {
+    zh: {
+      safeTag: '4/26 · 是否帮助风子',
+      spoilerNote: '决定不帮风子，进入公共 Bad Ending。',
+    },
+    en: {
+      safeTag: 'Apr 26 · Helping Fuko',
+      spoilerNote: 'Choose “Not help her” to reach the Common Bad Ending on Fuko’s route.',
+    },
+    ja: {
+      safeTag: '4/26・風子の手伝い',
+      spoilerNote: '風子を手伝わないと共通バッドエンドへ。',
+    },
+  },
+  fuuko_1700: {
+    zh: {
+      safeTag: '夜晚的宿舍（1）· 亲吻',
+      spoilerNote: '4月23日、24日或25日至少在走廊叫住风子一次，4月24日对渚选「保持这样」。5月11日选「接替他背」，再在宿舍亲吻风子。',
+    },
+    en: {
+      safeTag: 'Dorm (1) · Kiss',
+      spoilerNote: 'Call out to Fuko in the hall on April 23, 24 or 25. Choose “Stay like this” with Nagisa on April 24, then “Be THE man” on May 11 and kiss Fuko at the dorm.',
+    },
+    ja: {
+      safeTag: '夜の寮（1）・キス',
+      spoilerNote: '4月23日・24日・25日のいずれかに廊下で風子に声をかけ、4月24日に渚に「そのままでいる」。5月11日に「代わる」を選び、寮で風子にキスする。',
+    },
+  },
+  fuuko_1850: {
+    zh: {
+      safeTag: '5/11 · 背风子与宿舍选项',
+      spoilerNote: '没在走廊叫住过风子、5月11日选「交给大叔」或在宿舍选「快从我身上下来」，都会进入风子 Bad Ending。',
+    },
+    en: {
+      safeTag: 'May 11 · Carry and dorm choices',
+      spoilerNote: 'Missing every hallway call, choosing “Leave it to the old man” on May 11 or choosing “Just get off me already” at the dorm leads to Fuko Bad Ending.',
+    },
+    ja: {
+      safeTag: '5/11・おんぶと寮の選択',
+      spoilerNote: '廊下で一度も声をかけない、5月11日に「オッサンに任せておく」、寮で「とっととどいてくれ」のいずれかで風子バッドエンドへ。',
     },
   },
   fuuko_1860: {
     zh: {
-      safeTag: '好结局 1 · 未与渚交往分支（夜晚的宿舍（一）未亲吻）',
-      spoilerNote: '4月24日选择「保持这样」（未与渚交往）进入「夜晚的宿舍（一）」，选择「可以保持这样吗？」（未亲吻风子）后在走廊叫住风子，迎来风子 Good Ending 1。',
+      safeTag: '4/24 · 保持这样',
+      spoilerNote: '4月23日、24日或25日至少在走廊叫住风子一次。4月24日对渚选「保持这样」，5月11日选「接替他背」，再在宿舍（1）选「可以保持这样吗？」。',
     },
     en: {
-      safeTag: 'Good Ending 1 · Not dating Nagisa (Dorm at Night 1, no kiss)',
-      spoilerNote: 'After choosing “Stay like this” on April 24 (not dating Nagisa), choosing “Can we stay like this?” in Dorm at Night (1) instead of kissing Fuko and calling out in the hall leads to Good Ending 1.',
+      safeTag: 'Apr 24 · Stay like this',
+      spoilerNote: 'Call out to Fuko in the hall at least once on April 23, 24 or 25. Choose “Stay like this” with Nagisa on April 24, “Be THE man” on May 11 and “Can we stay like this?” at the dorm (1).',
     },
     ja: {
-      safeTag: 'グッドエンド1・渚と非交際分岐（夜の寮（一）でキスしない）',
-      spoilerNote: '4月24日に「このまま」を選んで「夜の寮（一）」へ進み、「このままでもいいか？」を選んで廊下で声をかけるとグッドエンド1になる。',
+      safeTag: '4/24・そのままでいる',
+      spoilerNote: '4月23日・24日・25日のいずれかに廊下で風子に声をかける。4月24日に渚に「そのままでいる」、5月11日に「代わる」、夜の寮（1）で「このままでいてもいいか？」を選ぶ。',
     },
   },
   fuuko_1870: {
     zh: {
-      safeTag: '好结局 2 · 与渚交往分支（夜晚的宿舍（二））',
-      spoilerNote: '4月24日选择「抱住她」（与渚交往）进入「夜晚的宿舍（二）」，选择「可以保持这样吗？」并在4月23日或24日走廊叫住风子，迎来风子 Good Ending 2。',
+      safeTag: '4/24 · 抱住她',
+      spoilerNote: '4月23日或24日至少在走廊叫住风子一次。4月24日对渚选「抱住她」，5月11日选「接替他背」，再在宿舍（2）选「可以保持这样吗？」。',
     },
     en: {
-      safeTag: 'Good Ending 2 · Dating Nagisa (Dorm at Night 2)',
-      spoilerNote: 'After choosing “Embrace her” on April 24 (dating Nagisa), choosing “Can we stay like this?” in Dorm at Night (2) and calling out on April 23 or 24 yields Good Ending 2.',
+      safeTag: 'Apr 24 · Embrace her',
+      spoilerNote: 'Call out to Fuko in the hall at least once on April 23 or 24. Choose “Embrace her” with Nagisa on April 24, “Be THE man” on May 11 and “Can we stay like this?” at the dorm (2).',
     },
     ja: {
-      safeTag: 'グッドエンド2・渚と交際分岐（夜の寮（二））',
-      spoilerNote: '4月24日に「抱きしめる」を選んで「夜の寮（二）」へ進み、4月23日または24日に廊下で声をかけるとグッドエンド2になる。',
+      safeTag: '4/24・抱きしめる',
+      spoilerNote: '4月23日か24日に廊下で風子に声をかける。4月24日に渚に「抱きしめる」、5月11日に「代わる」、夜の寮（2）で「このままでいてもいいか？」を選ぶ。',
+    },
+  },
+  misae_0140: {
+    zh: {
+      safeTag: '4/21 · 三次回答',
+      spoilerNote: '三次都答对即可通关。美佐枝的光玉要在之后的智代线中获得。',
+    },
+    en: {
+      safeTag: 'Apr 21 · Three answers',
+      spoilerNote: 'Get all three answers right to clear Misae’s route. Collect her Light Orb later on Tomoyo’s route.',
+    },
+    ja: {
+      safeTag: '4/21・三つの答え',
+      spoilerNote: '三つとも正しく答えると美佐枝ルートクリア。光の玉は後で智代ルートで入手する。',
+    },
+  },
+  misae_0150: {
+    zh: {
+      safeTag: '4/21 · 第三次回答后',
+      spoilerNote: '三次回答中只要有一次答错，第三次回答后就进入公共 Bad Ending。',
+    },
+    en: {
+      safeTag: 'Apr 21 · After answer three',
+      spoilerNote: 'Any wrong answer leads to the Common Bad Ending after the third response on Misae’s route.',
+    },
+    ja: {
+      safeTag: '4/21・三つ目の回答後',
+      spoilerNote: '美佐枝への答えを一つでも間違えると、三つ目の回答後に共通バッドエンドへ。',
     },
   },
   sunohara_0560: {
     zh: {
-      safeTag: '可获得春原兄妹光玉',
-      spoilerNote: '首次完成春原兄妹线时固定进入 Good Ending 1，并解锁春原兄妹光玉。',
+      safeTag: '首次通关春原兄妹线',
+      spoilerNote: '首次通关进入 Good Ending 1，获得春原兄妹的光玉。',
     },
     en: {
-      safeTag: 'Awards Sunohara Siblings Light Orb',
-      spoilerNote: 'Your first clear of the Sunohara Siblings route always reaches Good Ending 1 and awards their Light Orb.',
+      safeTag: 'First Sunohara clear',
+      spoilerNote: 'Your first clear gives Good Ending 1 and the Sunohara siblings’ Light Orb.',
     },
     ja: {
-      safeTag: '春原兄妹の光の玉を入手',
-      spoilerNote: '春原兄妹ルート初回クリア時は必ずグッドエンド1となり、光の玉を入手できる。',
+      safeTag: '春原兄妹ルートの初回クリア',
+      spoilerNote: '初回はグッドエンド1で春原兄妹の光の玉を入手。',
     },
   },
   sunohara_0570: {
     zh: {
-      safeTag: '二周目专属尾声 · 无新增光玉',
-      spoilerNote: '已拿到春原兄妹光玉后再次游玩该线时，尾声切换为二周目专属的 Good Ending 2。',
+      safeTag: '再次通关春原兄妹线',
+      spoilerNote: '再次通关春原兄妹线时进入 Good Ending 2，不再获得光玉。',
     },
     en: {
-      safeTag: 'Alternate epilogue · No extra Light Orb',
-      spoilerNote: 'Replaying after earning the Sunohara Light Orb unlocks the repeat-clear Good Ending 2 epilogue.',
+      safeTag: 'Repeat Sunohara clear',
+      spoilerNote: 'Each subsequent clear gives Good Ending 2 without another Light Orb.',
     },
     ja: {
-      safeTag: '2周目以降の別エピローグ（光の玉なし）',
-      spoilerNote: '春原兄妹の光の玉を取得した後に再度クリアすると、2周目専用のグッドエンド2へ変化する。',
+      safeTag: '春原兄妹ルートの2回目以降のクリア',
+      spoilerNote: '2回目以降はグッドエンド2になり、光の玉は増えない。',
+    },
+  },
+  tomoyo_0470: {
+    zh: {
+      safeTag: '5/5 · 回答与请求',
+      spoilerNote: '5月5日的回答或代替春原答应请求，都可能进入智代 Bad Ending。',
+    },
+    en: {
+      safeTag: 'May 5 · Answer and request',
+      spoilerNote: 'Tomoyo Bad Ending can follow the May 5 answer or accepting the request on Sunohara’s behalf.',
+    },
+    ja: {
+      safeTag: '5/5・返事と頼み',
+      spoilerNote: '5月5日の返事、または春原に代わって頼みを引き受けることで智代バッドエンドに分岐する。',
+    },
+  },
+  tomoyo_0950: {
+    zh: {
+      safeTag: '智代线 · 终盘',
+      spoilerNote: '即使没获得美佐枝的光玉，也能通关智代线。',
+    },
+    en: {
+      safeTag: 'Tomoyo · Late route',
+      spoilerNote: 'You can clear Tomoyo’s route without collecting Misae’s Light Orb.',
+    },
+    ja: {
+      safeTag: '智代ルート終盤',
+      spoilerNote: '美佐枝の光の玉を入手しなくても智代ルートはクリアできる。',
+    },
+  },
+  after_story_0590: {
+    zh: {
+      safeTag: '至少持有 11 颗光玉',
+      spoilerNote: '秋生分支要求当前持有至少 11 颗光玉。',
+    },
+    en: {
+      safeTag: 'At least 11 Light Orbs held',
+      spoilerNote: 'The Akio branch requires you to hold at least 11 Light Orbs at the bakery check.',
+    },
+    ja: {
+      safeTag: '光の玉の所持数11個以上',
+      spoilerNote: '秋生ルートに進むには店番の分岐で光の玉を11個以上持っている必要がある。',
     },
   },
   after_story_1180: {
     zh: {
-      safeTag: '同栖篇 · 探望父亲分支未化解心结',
-      spoilerNote: '在同栖篇拒绝探望父亲或在冲突时挥拳相向，无法跨越父子心结而进入 AFTER STORY Bad Ending。',
+      safeTag: '同栖篇 · 探望父亲',
+      spoilerNote: '不去探望父亲，或探望时选「砸东西」，进入 AFTER STORY Bad Ending。',
     },
     en: {
-      safeTag: 'Cohabitation arc · Father visit branch unresolved',
-      spoilerNote: 'Skipping the visit to Naoyuki or striking him leaves the rift unresolved and triggers AFTER STORY Bad Ending.',
+      safeTag: 'Living Together · Visiting Father',
+      spoilerNote: 'Skip the visit to Naoyuki or choose “Hit something” during the visit to reach AFTER STORY Bad Ending.',
     },
     ja: {
-      safeTag: '同棲編・父親を訪ねる分岐で和解失敗',
-      spoilerNote: '父親を訪ねないか殴りかかる選択をすると、父子の確執が残ったままバッドエンドになる。',
+      safeTag: '同棲編・父親を訪ねる',
+      spoilerNote: '父親を訪ねないか、訪ねたときに「物に当たる」を選ぶとAFTER STORYのバッドエンドへ。',
     },
   },
   after_story_1740: {
     zh: {
-      safeTag: '集齐 13 颗光玉 · 终章真结局',
-      spoilerNote: '集齐全部 13 颗光玉后触发「小镇的奇迹」，跨越悲剧重回坡道与渚、汐重逢的真正大结局。',
+      safeTag: '需持有 13 颗光玉',
+      spoilerNote: '诞生篇判定时正好持有 13 颗光玉且未达成过渚的真结局，直接进入「小镇的奇迹」。再次游玩时须选「呼唤」，选「不呼唤」则进入汐结局。',
     },
     en: {
-      safeTag: 'Requires 13 Light Orbs · Grand True Ending',
-      spoilerNote: 'Collecting all 13 Light Orbs triggers the Miracle of the Town, rewriting tragedy into the true reunion with Nagisa and Ushio.',
+      safeTag: '13 Light Orbs required',
+      spoilerNote: 'Hold exactly 13 Light Orbs at the Birth check. If you haven’t seen Nagisa True Ending, “The town’s miracle” follows automatically. On replay choose “Call out” for that ending. “Say nothing” leads to Ushio Ending.',
     },
     ja: {
-      safeTag: '光の玉13個必須・グランドトゥルーエンド',
-      spoilerNote: '光の玉を13個すべて集めることで「町の奇跡」が起こり、渚と汐と再び歩み出す真の結末へ至る。',
+      safeTag: '光の玉13個が必要',
+      spoilerNote: '誕生編で光の玉をちょうど13個持ち、渚トゥルーエンド未達ならそのまま「町の奇跡」へ。達成後は「呼ぶ」で再びトゥルーエンド、「呼ばない」で汐エンドへ。',
     },
   },
   after_story_1860: {
     zh: {
-      safeTag: 'AFTER STORY 后段隐藏终章分支',
-      spoilerNote: '「汐 Ending」：在未集齐 13 颗光玉的常规一周目 AFTER STORY 末尾，朋也与女儿汐相依为命后在雪地中迎来的泪目结局，亦是通往真结局的前置必经篇章。',
+      safeTag: '终盘 · 光玉判定',
+      spoilerNote: '诞生篇判定时持有不足 13 颗光玉，进入汐结局。达成渚的真结局后再次游玩，即使正好持有 13 颗，选「不呼唤」也会进入汐结局。',
     },
     en: {
-      safeTag: 'AFTER STORY late-game hidden ending branch',
-      spoilerNote: '“Ushio Ending”: The heartbreaking first-clear AFTER STORY ending with Tomoya and his daughter Ushio in the snow—a pivotal step before collecting all 13 Light Orbs for the True Ending.',
+      safeTag: 'Late game · Orb check',
+      spoilerNote: 'Holding fewer than 13 Light Orbs at the Birth check leads to Ushio Ending. After Nagisa True Ending, choosing “Say nothing” on replay leads to Ushio Ending even with exactly 13 Light Orbs.',
     },
     ja: {
-      safeTag: 'AFTER STORY 終盤の隠しエンディング分岐',
-      spoilerNote: '「汐エンド」：光の玉13個未達の通常 AFTER STORY 終盤、朋也と娘・汐の旅路の果てに迎える切ない結末であり、トゥルーエンドへの重要な通過点。',
+      safeTag: '終盤・光の玉の判定',
+      spoilerNote: '誕生編で光の玉の所持数が13個未満なら汐エンドへ。渚トゥルーエンド達成後は、ちょうど13個持っていても「呼ばない」を選ぶと汐エンドへ。',
     },
   },
 }
 
 /** Nodes whose titles reveal late AFTER STORY spoilers when Spoiler Shield is ON. */
 const SPOILER_MASKED_NODES: Record<string, Record<LangKey, string>> = {
-  after_story_1750: {
-    zh: '终盘分支',
-    en: 'Late Branch',
-    ja: '終盤分岐',
-  },
-  after_story_1860: {
-    zh: 'AFTER STORY 隐藏结局（剧透已保护）',
-    en: 'AFTER STORY Hidden Ending (Spoiler Protected)',
-    ja: 'AFTER STORY 隠しエンド（ネタバレ保護中）',
-  },
-  after_story_1760: {
-    zh: 'AFTER STORY 隐藏光玉（剧透已保护）',
-    en: 'AFTER STORY Hidden Light Orb (Spoiler Protected)',
-    ja: 'AFTER STORY 隠し光の玉（ネタバレ保護中）',
-  },
-  after_story_1830: {
-    zh: 'AFTER STORY 后段光玉 A（剧透已保护）',
-    en: 'AFTER STORY Late Light Orb A (Spoiler Protected)',
-    ja: 'AFTER STORY 終盤の光の玉 A（ネタバレ保護中）',
-  },
-  after_story_1840: {
-    zh: 'AFTER STORY 后段光玉 B（剧透已保护）',
-    en: 'AFTER STORY Late Light Orb B (Spoiler Protected)',
-    ja: 'AFTER STORY 終盤の光の玉 B（ネタバレ保護中）',
-  },
+  after_story_1610: { zh: '终盘篇章', en: 'Late Arc', ja: '終盤エピソード' },
+  after_story_1750: { zh: '终盘分支', en: 'Late Branch', ja: '終盤分岐' },
+  after_story_1860: { zh: 'AFTER STORY 隐藏结局', en: 'Hidden Ending', ja: '隠しエンド' },
+  after_story_1760: { zh: '后段光玉 A', en: 'Late Orb A', ja: '後半の光の玉 A' },
+  after_story_1830: { zh: '后段光玉 B', en: 'Late Orb B', ja: '後半の光の玉 B' },
+  after_story_1840: { zh: '后段光玉 C', en: 'Late Orb C', ja: '後半の光の玉 C' },
 }
 
 export function getEndingMeta(nodeId: string, lang: Lang): EndingMetaEntry | undefined {

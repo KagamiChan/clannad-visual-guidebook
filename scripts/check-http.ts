@@ -297,7 +297,7 @@ try {
     },
     {
       prefix: 'en', lang: 'en', cookie: 'ja', accepted: 'zh-CN',
-      choice: 'Heartbeat ☆ High School', condition: 'Locked into Kotomi’s route', variant: 'Give Tomoyo the last shot',
+      choice: 'Heartbeat ☆ High School', condition: 'Committed to Kotomi’s route', variant: 'Give Tomoyo the last shot',
       overview: 'long-form visual novel', headline: 'April 20', timeline: 'Release timeline',
       buy: 'Where to buy CLANNAD', credits: 'Original Staff &amp; Credits',
     },
@@ -351,7 +351,8 @@ try {
         }
         assert.equal(html.match(/href="https:\/\/store\.playstation\.com\/[^"]+\/product\//g)?.length, 4)
         assert.match(html, /global\.sav/)
-        assert.match(html, /G\[0\]/)
+        assert.doesNotMatch(html, /G\[0\]/)
+        assert.match(html, { zh: /当前光玉数/, en: /current Light Orb count/, ja: /光の玉の数/ }[prefix as typeof prefixes[number]])
         assert.match(html, {
           zh: /底座模式最高 1080p，掌机模式最高 720p/,
           en: /up to 1080p when docked and 720p in handheld mode/,

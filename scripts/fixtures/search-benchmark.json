@@ -19,7 +19,7 @@
   {"category":"route/date","lang":"en","query":"Fuko April 30 massage her nose","expected":[["fuuko","fuuko_0800"]],"top":1},
   {"category":"route/date","lang":"ja","query":"4月24日 鼻からジュースを飲ませる","expected":[["public/apr-24","apr24_0700"]],"top":1},
   {"category":"shared","lang":"en","query":"Make her drink juice with her nose","expected":[["public/apr-22","apr22_0770"],["public/apr-23","apr23_1040"],["public/apr-24","apr24_0700"],["public/apr-25","apr25_0220"],["fuuko","fuuko_0200"],["fuuko","fuuko_0500"],["fuuko","fuuko_0680"],["kappei","kappei_0130"]],"top":1},
-  {"category":"shared","lang":"en","query":"24th: Fuko drifts off (4)","expected":[["public/apr-25","apr25_0180"],["kappei","kappei_0090"],["fuuko","fuuko_0160"],["fuuko","fuuko_0430"]],"top":1},
+  {"category":"shared","lang":"en","query":"April 24 recap · Fuko slips into a daydream (4)","expected":[["public/apr-25","apr25_0180"],["kappei","kappei_0090"],["fuuko","fuuko_0160"],["fuuko","fuuko_0430"]],"top":1},
   {"category":"cross-language","lang":"en","query":"伊吹風子 massage her nose","expected":[["fuuko","fuuko_0800"]],"top":3},
   {"category":"cross-language","lang":"zh","query":"Fuko 捏捏鼻子","expected":[["fuuko","fuuko_0800"]],"top":3},
   {"category":"cross-language","lang":"ja","query":"Heartbeat High School","expected":[["public/apr-20","apr20_0360"]],"top":3},
