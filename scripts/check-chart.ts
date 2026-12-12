@@ -145,6 +145,8 @@ try {
             y: element.offsetTop,
             w: element.offsetWidth,
             h: element.offsetHeight,
+            events: element.querySelectorAll('.node-event').length,
+            summary: !!element.querySelector('.event-count'),
             layer: Number(element.getAttribute('data-layer')),
             order: Number(element.getAttribute('data-order')),
             component: Number(element.getAttribute('data-component')),
@@ -168,6 +170,10 @@ try {
           }))
 
           const issues = []
+          for (const card of cards) {
+            if (card.events > 2 || (card.summary && (card.events !== 2 || card.h >= 260)))
+              issues.push({ kind: 'dense-events', detail: card.id + ' height ' + card.h })
+          }
           const byId = new Map(cards.map((card) => [card.id, card]))
 
           for (let i = 0; i < cards.length; i += 1) {
@@ -308,6 +314,14 @@ try {
 
           for (const menu of menuOrders) {
             if (!byId.has(menu.parentId)) continue
+            const expected = [...menu.choices].sort((a, b) => a.index - b.index).map(choice => choice.nodeId)
+            // The exit has no separate option card. Its link goes to the next date.
+            if (menu.parentId === 'fuuko_0190') expected.push('fuuko_0220')
+            const lists = document.querySelectorAll('#' + menu.parentId + ' > div > ol')
+            if (![...lists].some(list => {
+              const links = [...list.querySelectorAll<HTMLAnchorElement>(':scope > li > a:first-child')]
+              return links.length === expected.length && links.every((link, i) => link.hash === '#' + expected[i])
+            })) issues.push({ kind: 'reading-order', detail: menu.parentId })
             if (menu.choices.some((choice) => !byId.has(choice.nodeId))) continue
             const members = menu.choices.map((choice) => byId.get(choice.nodeId)!)
             const first = members[0]!

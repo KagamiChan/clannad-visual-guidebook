@@ -193,6 +193,7 @@ async function checkDiscovery() {
 
   const anchors = new Map<string, string[]>()
   const chapterLinks = new Set<string>()
+  const skipped = new Set<string>()
   for (const path of pagePaths) {
     const descriptions = await Promise.all(prefixes.map(async prefix => {
       const pathname = '/' + prefix + path
@@ -210,6 +211,14 @@ async function checkDiscovery() {
           assert.doesNotMatch(decodeHtml(reading), /Ushio/)
           assert.match(reading, /#after_story_1750">Late Branch<\/a>/)
           assert.match(markdown, /Ushio Ending/)
+        }
+        const qualifier = { zh: '含未触发', en: 'including skipped choices', ja: '未発生を含む' }[prefix]
+        for (const id of ['after_story_0660', 'gunfight_0350', 'nagisa_0730', 'nagisa_1540',
+          'apr23_0990', 'apr24_0650', 'sunohara_0510']) {
+          if (!reading.includes('id="' + id + '"')) continue
+          skipped.add(prefix + '/' + id)
+          assert.ok(reading.split('id="' + id + '"')[1].split('</h2>')[0].includes(qualifier), id)
+          assert.ok(markdown.split('`' + id + '`')[0].split('## ').at(-1)?.includes(qualifier), id)
         }
         assert.equal(markdown, repeat, exportPath + ' deterministic response')
         assert.doesNotMatch(markdown, unresolvedMarkup, exportPath)
@@ -230,6 +239,7 @@ async function checkDiscovery() {
     }))
     assert.equal(new Set(descriptions).size, 3, path + ' localized descriptions')
   }
+  assert.equal(skipped.size, 7 * prefixes.length, 'All skipped answers are qualified in every locale')
   for (const link of chapterLinks) {
     const target = new URL(link)
     assert.equal(target.origin, origin)

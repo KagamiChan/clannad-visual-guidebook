@@ -77,8 +77,9 @@ function GuideDialogDemo({ initialOpen = false, lang }: { initialOpen?: boolean;
   const [open, setOpen] = useState(initialOpen)
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open guide dialog</Button>
-      <GuideDialog open={open} onOpenChange={setOpen} lang={lang} />
+      <GuideDialog open={open} onOpenChange={setOpen} lang={lang}>
+        <Button>Open guide dialog</Button>
+      </GuideDialog>
     </>
   )
 }

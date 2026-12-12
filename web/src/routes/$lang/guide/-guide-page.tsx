@@ -50,10 +50,10 @@ export async function loadGuideRoute(
       nodeIndex = Object.fromEntries(index)
     } else {
       const owner = (await loadNodeIndex(lang)).get(nodeId)
-      if (owner && owner.sectionId !== section.sectionId) {
+      if (!owner || owner.sectionId !== section.sectionId) {
         throw redirect({
-          ...sectionLink(owner.sectionId, lang),
-          search: { node: nodeId },
+          ...sectionLink(owner?.sectionId ?? section.sectionId, lang),
+          search: owner ? { node: nodeId } : {},
           resetScroll: false,
           replace: true,
         })
@@ -91,13 +91,14 @@ function GuidePage({ data, node }: { data: Awaited<ReturnType<typeof loadGuideRo
   useEffect(() => {
     const upgrade = () => {
       const id = location.hash.slice(1)
-      if (section.nodes.some(candidate => candidate.id === id)) {
+      // An explicit query wins over a conflicting fragment. Leave skip links alone.
+      if (id && id !== 'main') {
         // Following a fragment can natively expand <details> before hydration.
         const reading = document.getElementById(id)?.closest('details')
         if (reading) reading.open = false
         void navigate({
           ...sectionLink(section.sectionId, lang),
-          search: { node: id },
+          search: { node: node || id },
           hash: '',
           replace: true,
           resetScroll: false,
@@ -107,7 +108,7 @@ function GuidePage({ data, node }: { data: Awaited<ReturnType<typeof loadGuideRo
     upgrade()
     window.addEventListener('hashchange', upgrade)
     return () => window.removeEventListener('hashchange', upgrade)
-  }, [section, lang, navigate])
+  }, [section, lang, navigate, node])
   return (
     <Guide lang={lang} section={section} chapter={content} node={node ?? ''}
       steamMenus={steamMenus} nodeIndex={nodeIndex} />

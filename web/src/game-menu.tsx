@@ -16,15 +16,13 @@ export function GameMenu({
   menus,
   lang,
   onNavigate,
-  onClose,
-  onRetry,
+  destination,
   mode = 'current',
 }: {
   menus: SteamMenu[]
   lang: Lang
   onNavigate: (nodeId: string) => void
-  onClose: () => void
-  onRetry: () => void
+  destination: (id: string, exit: boolean) => string
   mode?: 'current' | 'referenced'
 }) {
   const current =
@@ -37,11 +35,17 @@ export function GameMenu({
       : []
   if (!menus.length || (mode === 'current' && !current.length && !historical.length)) return null
 
-  function renderMenu(menu: SteamMenu, kindOfMenu: 'current' | 'historical' | 'referenced') {
+  function renderMenu(menu: SteamMenu, kindOfMenu: 'current' | 'historical' | 'referenced', index = 0) {
+    const count = kindOfMenu === 'current' ? current.length : kindOfMenu === 'historical' ? historical.length : 1
+    const active = menu.variants?.find(variant => variant.active)
     const currentMenu = kindOfMenu === 'current'
     const choices = [...menu.choices].sort((a, b) => a.index - b.index)
     return (
       <div className={cn('menu-block', kindOfMenu)} key={menu.scriptMenuId}>
+        {count > 1 && <h4 className="menu-alternative mt-3 border-t pt-2 text-sm font-semibold">
+          {m.ui_alternative({ n: index + 1, total: count }, { locale: lang })}
+        </h4>}
+        {active && <strong className="text-sm text-emerald-800">{active.partner} · {m.ui_variant_active({}, { locale: lang })}</strong>}
         {menu.prompt && (
           <p className="menu-prompt my-2 border-l-2 border-[var(--accent-sky-border)] pl-3 text-sm leading-relaxed text-[var(--ink-primary)]">
             {menu.prompt}
@@ -126,23 +130,13 @@ export function GameMenu({
                         className={actionBtnClass}
                         onClick={() => onNavigate(choice.nodeId!)}
                       >
-                        {m.ui_choice_target({}, { locale: lang })}
+                        {destination(choice.nodeId, kind === 'exit')}
                       </button>
                     )}
-                    {currentMenu && kind === 'retry' && (
-                      <button className={actionBtnClass} onClick={onRetry}>
-                        {m.ui_retry_menu({}, { locale: lang })}
-                      </button>
-                    )}
-                    {currentMenu && kind === 'conditional-retry' && (
-                      <button className={actionBtnClass} onClick={onRetry}>
-                        {m.ui_conditional_retry({}, { locale: lang })}
-                      </button>
-                    )}
-                    {currentMenu && kind === 'exit' && (
-                      <button className={actionBtnClass} onClick={onClose}>
-                        {m.ui_continue_chapter({}, { locale: lang })}
-                      </button>
+                    {currentMenu && (kind === 'retry' || kind === 'conditional-retry') && (
+                      <span className="text-xs text-muted-foreground">
+                        {(kind === 'retry' ? m.ui_retry_menu : m.ui_conditional_retry)({}, { locale: lang })}
+                      </span>
                     )}
                   </span>
                 )}
@@ -162,18 +156,19 @@ export function GameMenu({
               {menu.variantNote ?? m.ui_variant_reference({}, { locale: lang })}
             </p>
             <ul className="mt-1 mb-0 pl-4">
-              {menu.variants.map((variant) => (
-                <li className={variant.active ? 'active' : undefined} key={variant.id}>
-                  <strong className={variant.active ? 'text-[var(--accent-leaf)]' : undefined}>
-                    {variant.partner}
-                    {variant.active ? ' · ' + m.ui_variant_active({}, { locale: lang }) : ''}
-                  </strong>
+              {menu.variants.filter(variant => !variant.active).map((variant) => (
+                <li key={variant.id}>
+                  <strong>{variant.partner}</strong>
                   <ol className="mt-[0.15rem] mb-[0.45rem] pl-[1.1rem]">
                     {[...variant.choices]
                       .sort((a, b) => a.index - b.index)
                       .map((choice) => (
                         <li className="text-[var(--ink-secondary)]" key={choice.serial ?? choice.index}>
-                          {choice.text}
+                          {choice.nodeId ? (
+                            <button className="text-left underline" onClick={() => onNavigate(choice.nodeId!)}>
+                              {choice.text}
+                            </button>
+                          ) : choice.text}
                         </li>
                       ))}
                   </ol>
@@ -210,7 +205,7 @@ export function GameMenu({
           <h3 className="text-[0.84rem] font-semibold tracking-[0.02em] text-[var(--accent-sky-deep)]">
             {m.ui_game_menu_title({}, { locale: lang })}
           </h3>
-          <div className="mt-2">{current.map((menu) => renderMenu(menu, 'current'))}</div>
+          <div className="mt-2">{current.map((menu, i) => renderMenu(menu, 'current', i))}</div>
         </section>
       )}
       {historical.length > 0 && (
@@ -218,7 +213,7 @@ export function GameMenu({
           <summary className="cursor-pointer text-[0.84rem] font-semibold text-[#7a5414]">
             {m.ui_historical_menu_title({}, { locale: lang })}
           </summary>
-          <div className="mt-2">{historical.map((menu) => renderMenu(menu, 'historical'))}</div>
+          <div className="mt-2">{historical.map((menu, i) => renderMenu(menu, 'historical', i))}</div>
         </details>
       )}
     </>
