@@ -206,6 +206,7 @@ async function checkFolder(browser: Browser, url: string) {
     assert.equal(school.nagisa_1780, 'nagisa_1790')
     assert.equal(school.apr20_0210, 'apr20_0230')
     assert.equal(await result.locator('[data-save-target]').count(), 5)
+    assert.match(await result.innerText(), /已同步 5 项结局与事件记录/)
     assert.match(await result.innerText(), /汐 Ending/)
     assert.match(await result.innerText(), /4 个 .sav 文件.*CLANNAD/)
     assert.match(await result.innerText(), /read\.sav/)
@@ -224,10 +225,14 @@ async function checkFolder(browser: Browser, url: string) {
     await openProgress(page)
     await slots.first().locator('button').click()
     await page.waitForURL(/guide\/public\/apr-20/)
+    // The URL changes before the new chapter replaces the previous drawer and its file input.
+    await page.locator('.node.focused[data-node="apr20_0010"]').waitFor()
     await openProgress(page)
     await page.locator('.save-import input[accept=".sav"]').setInputFiles({
       name: 'fresh.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(new Array(123).fill(0))),
     })
+    await result.locator('[data-save-blank="true"]').waitFor()
+    assert.equal(await result.getAttribute('data-file'), 'fresh.sav')
     await waitOrbValue(page, 0)
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('clannad:plannerHistory')!).school), school)
     assert.ok(!(await readProgress(page)).includes('after_story_1860'))
@@ -615,12 +620,12 @@ try {
   await seedProgress(page, [])
   await openProgress(page)
   await page.locator('.save-import input[accept=".sav"]').setInputFiles({
-    name: 'blank.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(new Array<number>(120).fill(0))),
+    name: 'blank.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(new Array<number>(123).fill(0))),
   })
   await page.locator('.save-result[data-file="blank.sav"] [data-save-blank="true"]').waitFor()
   assert.doesNotMatch(
     await page.locator('.save-result[data-file="blank.sav"]').innerText(),
-    /Route clears and awards updated/,
+    /Route clears and awards updated|Synced \d+ ending and event records/,
   )
   await seedProgress(page, ['apr26_0010', 'FakeGF'])
 

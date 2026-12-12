@@ -472,11 +472,11 @@ export function ProgressPanel({
                               )}
                             </>
                           )}
-                          {sync && sync.verifiedTargets > 0 && (
+                          {sync && sync.clearedTargetIds.length > 0 && (
                             <div className="mt-2 text-xs leading-relaxed">
-                              {m.ui_save_targets({ count: sync.verifiedTargets }, locale)}
+                              {m.ui_save_targets({ count: sync.clearedTargetIds.length }, locale)}
                               <div className="mt-1 flex flex-wrap gap-1">
-                                {saveReport.import.targets?.filter(t => t.cleared).map(({ id }) => (
+                                {sync.clearedTargetIds.map(id => (
                                   <Badge key={id} variant="secondary" className="whitespace-normal" data-save-target={id}>{targetLabel?.(id) ?? id}</Badge>
                                 ))}
                               </div>

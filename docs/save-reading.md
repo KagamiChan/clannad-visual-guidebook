@@ -48,9 +48,10 @@ not change planner progress.
 
 ### Additional ending and event targets
 
-Each row replaces the corresponding target mark, including manual checks.
-A verified zero removes a stale mark. Missing or nonbinary inputs leave the
-mark alone. Other targets and visited cards are preserved.
+Each of these five targets shares one mark between planner completion and
+the chart’s visited tick. A verified 1 sets both and a verified 0 clears both,
+even if you marked the card manually. Missing or nonbinary inputs leave the
+mark alone. Other cards keep their visited ticks.
 
 | Global flags | Target | Evidence |
 | --- | --- | --- |
@@ -122,11 +123,13 @@ same localized unsupported-format message as any other unsupported save.
 
 ## Import behaviour
 
-- Visited nodes and separate manual event checkboxes are preserved.
+- The 20 mapped clears and first awards and the five additional ending and
+  event records replace manual values when verified. Only those five cards
+  can lose their visited ticks. Other manual marks are preserved.
 - A valid saved orb count replaces the current count exactly, including a lower
   count after the game spends an orb. An unknown count leaves the count alone.
 - Verified event marks are added only when they are not already checked.
-- Mapped 0/1 planner flags replace their existing values. Unavailable flag values leave the corresponding marks alone.
+- Unavailable flag values leave the corresponding marks alone.
 - A single malformed, unsupported or non-`.sav` file shows a concise localized error
   and makes no progress change.
 - When the held count matches the checked sources minus the Fuko spend
@@ -179,8 +182,8 @@ The browser check imports a synthetic folder, verifies the two recent slots,
 checks the five targets and plans Sanae’s Light Orb using the imported choices.
 It rejects a wrong extension before `File.arrayBuffer`, rejects an
 invalid `.sav`, imports a lower verified count, verifies both orb thresholds and
-the manual/imported event outcomes in all three languages, and never clears
-visited or manual event keys. Two synthetic slots with the same displayed
+the manual/imported event outcomes in all three languages, and checks that
+unrelated visits and event marks survive import. Two synthetic slots with the same displayed
 metadata and different opaque values leave all progress unchanged. When `CLANNAD_SAVE_SAMPLES` is set it also imports
 the real `global.sav`:
 

@@ -523,6 +523,7 @@ export type SaveSyncSummary = {
   clearsChanged: boolean
   targetsChanged: boolean
   verifiedTargets: number
+  clearedTargetIds: string[]
   addedEvents: string[]
   anyChange: boolean
 }
@@ -559,6 +560,7 @@ export function summarizeSaveSync(
     addedEvents,
     targetsChanged,
     verifiedTargets: imported.targets?.length ?? 0,
+    clearedTargetIds: imported.targets?.filter(target => target.cleared).map(target => target.id) ?? [],
     anyChange: targetsChanged || schoolChanged || orbsChanged || clearsChanged || addedEvents.length > 0,
   }
 }
@@ -576,8 +578,8 @@ export function applySaveImport(
   imported: SaveReport['import'],
 ): string[] {
   // A verified G[0] is the current count, so it replaces the count exactly,
-  // including a lower value after the game spends an orb. Visited nodes and
-  // event checkboxes are separate keys and are preserved.
+  // including a lower value after the game spends an orb. The five extra
+  // targets share their completion keys with the chart's visited marks.
   if (imported.inspectOnly) return [...current]
   const knownClears = new Set(imported.clears?.map(entry => plannerClearKey(entry.flag)))
   for (const { id } of imported.targets ?? []) knownClears.add(id)

@@ -118,7 +118,9 @@ assert.equal(decode().schoolHistory, undefined)
 assert.deepEqual(decode().targets, off)
 for (const [flag, id] of [[35, ids[0]], [42, ids[1]], [119, ids[1]], [113, ids[2]], [120, ids[3]], [122, ids[4]]] as const) {
   fields[flag] = 1
-  assert.deepEqual(applySaveImport([], decode()), [id])
+  const imported = decode()
+  assert.deepEqual(applySaveImport([], imported), [id])
+  assert.deepEqual(summarizeSaveSync([], [id], imported).clearedTargetIds, [id])
   fields[flag] = 2
   assert.deepEqual(applySaveImport([id], decode()), [id])
   fields[flag] = 0
@@ -129,6 +131,7 @@ assert.deepEqual(applySaveImport(stale, decode()), retained)
 const targetSync = summarizeSaveSync(stale, retained, decode())
 assert.ok(targetSync.targetsChanged && targetSync.anyChange)
 assert.equal(targetSync.verifiedTargets, 5)
+assert.deepEqual(targetSync.clearedTargetIds, [])
 
 const older = syntheticSlot(0, 0, 'seen0419')
 const newer = syntheticSlot(0, 0, 'seen0420')

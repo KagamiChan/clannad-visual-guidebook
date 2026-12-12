@@ -210,7 +210,7 @@
   "ui_save_import_applied_orbs": "存档当前光玉数：{count} 颗。",
   "ui_save_import_applied_event": "已验证事件：{event}",
   "ui_save_import_inspect_only": "此槽位仅供查看，未更改指南进度。",
-  "ui_save_import_merge_note": "global.sav 会覆盖光玉数、20 项通关与首次奖励记录、5 项结局与事件记录（含手动标记），并同步已验证的学园篇选择。保留访问记录与其他标记。槽位仅供查看。",
+  "ui_save_import_merge_note": "global.sav 会更新光玉数和已验证的学园篇选择，覆盖 20 项通关与首次奖励记录、5 项结局与事件记录（含手动标记）。这 5 张卡片的访问标记也会随之勾选或清除。其他手动标记保留。槽位仅供查看。",
   "ui_save_fact_orbs": "当前光玉数",
   "ui_save_fact_master": "风子大师",
   "ui_save_fact_hit64": "64 连击",
