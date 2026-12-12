@@ -17,7 +17,7 @@ type SourceSection = Omit<NeutralSection, 'nodes' | 'edges'> & {
 const specialScenes = new Set([
   'apr20_0360', 'apr23_0660', 'yukine_0050',
   'sunohara_0130', 'sunohara_0170', 'sunohara_0270', 'sunohara_0370', 'sunohara_0470',
-  'nagisa_1600', 'after_story_1250',
+  'nagisa_1630', 'after_story_1250',
 ])
 
 const dataRoot = new URL('../data/', import.meta.url)
