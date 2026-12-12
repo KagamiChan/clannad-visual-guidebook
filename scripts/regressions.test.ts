@@ -1,9 +1,11 @@
+import { crossing } from './geometry.ts'
+import { presentChapter } from '../web/src/presentation.ts'
 import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
 import { getEndingMeta } from '../web/src/ending-meta.ts'
 import { languageFromPrefix } from '../web/src/language.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
 import { computeLayout } from '../web/src/layout.ts'
-import { localizeMenus, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
+import { localizeMenus, localizeSection, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
 import { visitedCount } from '../web/src/progress.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import type { Section } from '../web/src/types.ts'
@@ -534,6 +536,30 @@ test('labeled multilingual search benchmark', (t) => {
   }
   for (const [category, { count, top1, top3 }] of totals) {
     t.diagnostic(`${category}: top-1 ${top1}/${count}, top-3 ${top3}/${count}`)
+  }
+})
+
+test('crossed ports are rejected even for wires sharing a source or target', () => {
+  const h = { edge: 'a', from: 'start', to: 'end', orient: 'h' as const, fixed: 5, lo: 0, hi: 10 }
+  const v = { ...h, edge: 'b', from: 'other', to: 'next', orient: 'v' as const }
+  assert.equal(crossing(h, v), 'crossing')
+  assert.equal(crossing(h, { ...v, from: h.from }), 'port-crossing')
+  assert.equal(crossing(h, { ...v, to: h.to }), 'port-crossing')
+  assert.equal(crossing(h, { ...v, fixed: h.lo }), 'crossing')
+  assert.equal(crossing(h, { ...v, fixed: h.lo, lo: h.fixed }), undefined)
+})
+
+test('chapter notes follow the visual order without repeats or gaps', () => {
+  const root = new URL('../data/sections/', import.meta.url)
+  for (const file of fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.json'))) {
+    const neutral = JSON.parse(fs.readFileSync(new URL(file, root), 'utf8'))
+    const { values } = readLocale<{ values: Record<string, string> }>('zh', 'sections/' + file)
+    const { section, reading } = presentChapter(localizeSection(neutral, values))
+    const { nodes } = computeLayout(section)
+    const notes = section.nodes.filter(n => n.comment && nodes[n.id]).sort((a, b) =>
+      nodes[a.id].y - nodes[b.id].y || nodes[a.id].x - nodes[b.id].x)
+    assert.deepEqual(notes.map(n => n.comment!.number), notes.map((_, i) => String(i + 1)), file)
+    assert.deepEqual(reading.filter(n => n.comment).map(n => n.id), notes.map(n => n.id), file)
   }
 })
 

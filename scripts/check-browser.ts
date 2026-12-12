@@ -797,7 +797,7 @@ try {
 
   // The May cat condition opens the actual April 20 event in every language.
   for (const [lang, locale, question, yes, no, event] of [
-    ['zh-CN', 'zh', '4月20日是否找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫'],
+    ['zh-CN', 'zh', '4月20日，是否找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫'],
     ['en', 'en', 'April 20: did you find Misae’s cat?', 'Yes', 'No', 'Found Misae’s cat'],
     ['ja', 'ja', '4月20日に美佐枝の猫を見つけたか', 'はい', 'いいえ', '美佐枝の猫を見つけた'],
   ] as const) {

@@ -6,10 +6,9 @@
 //   node scripts/check-chart.ts http://127.0.0.1:4321  # use an existing preview
 //
 // For every run it reads the rendered DOM and verifies card/edge geometry,
-// canonical source/menu order, text containment and minimap interaction
+// Steam menu order, text containment and minimap interaction
 // (mouse click, touch tap, drag and keyboard panning). Exits non-zero with a
 // bounded list of failures.
-import { contractHiddenNodes } from '../web/src/layout.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -133,10 +132,7 @@ try {
         await page.evaluate(() => document.fonts?.ready)
         await page.waitForTimeout(100)
 
-        const sectionEdges = contractHiddenNodes(JSON.parse(
-          fs.readFileSync(path.join(ROOT, 'data/sections', section + '.json'), 'utf8'),
-        )).edges
-        const check = (await page.evaluate(({ menuOrders, sectionEdges }) => {
+        const check = (await page.evaluate(({ menuOrders }) => {
           const canvas = document.querySelector('.canvas')
           if (!canvas) return { error: 'no canvas' }
           const cards = [...document.querySelectorAll<HTMLElement>('.node')].map((element) => ({
@@ -148,7 +144,7 @@ try {
             events: element.querySelectorAll('.node-event').length,
             summary: !!element.querySelector('.event-count'),
             layer: Number(element.getAttribute('data-layer')),
-            order: Number(element.getAttribute('data-order')),
+            note: element.querySelector('.comment')?.textContent?.match(/\d+/)?.[0],
             component: Number(element.getAttribute('data-component')),
             scrollHeight: element.scrollHeight,
             clientHeight: element.clientHeight,
@@ -279,39 +275,11 @@ try {
             }
           }
 
-          // Match the geometry invariant: only siblings sharing the exact same
-          // parent set on the same layer must keep canonical order. The
-          // parent-barycenter pass may reorder unrelated subtrees in a layer.
-          const layerKeys = new Set<string>()
-          const parentsByNode = new Map<string, string[]>()
-          for (const edge of sectionEdges) {
-            const list = parentsByNode.get(edge.to) ?? []
-            if (!list.includes(edge.from)) list.push(edge.from)
-            parentsByNode.set(edge.to, list)
+          const notes = cards.filter(card => card.note).sort((a, b) => a.y - b.y || a.x - b.x)
+          for (const [index, card] of notes.entries()) {
+            if (Number(card.note) !== index + 1) issues.push({ kind: 'note-order', detail: card.id + ' note ' + card.note })
           }
-          const bySiblingGroup = new Map<string, typeof cards>()
-          for (const card of cards) {
-            layerKeys.add(card.component + ':' + card.layer)
-            const pars = ([...(parentsByNode.get(card.id) ?? [])] as string[]).sort().join(',')
-            if (!pars) continue
-            const key = card.component + ':' + card.layer + ':' + pars
-            const list = bySiblingGroup.get(key) ?? []
-            list.push(card)
-            bySiblingGroup.set(key, list)
-          }
-          for (const [key, list] of bySiblingGroup) {
-            list.sort((a: (typeof cards)[number], b: (typeof cards)[number]) => a.x - b.x)
-            for (let index = 1; index < list.length; index += 1) {
-              if (list[index].order < list[index - 1].order)
-                issues.push({
-                  kind: 'order',
-                  detail:
-                    key + ' ' + list[index - 1].id + ' before ' + list[index].id +
-                    ' in x order',
-                })
-            }
-          }
-
+          const layerKeys = new Set(cards.map(card => card.component + ':' + card.layer))
           for (const menu of menuOrders) {
             if (!byId.has(menu.parentId)) continue
             const expected = [...menu.choices].sort((a, b) => a.index - b.index).map(choice => choice.nodeId)
@@ -335,7 +303,7 @@ try {
             for (let index = 1; index < sorted.length; index += 1) {
               const previous = byId.get(sorted[index - 1]!.nodeId)!
               const current = byId.get(sorted[index]!.nodeId)!
-              if (current.x <= previous.x - 0.5)
+              if (current.x <= previous.x)
                 issues.push({
                   kind: 'official-menu-order',
                   detail:
@@ -354,7 +322,7 @@ try {
             layerCount: layerKeys.size,
             issues,
           }
-        }, { menuOrders, sectionEdges })) as ChartCheckResult
+        }, { menuOrders })) as ChartCheckResult
 
         if (check.error) fail(section, lang, viewport.name, 'dom', check.error)
         for (const issue of check.issues || [])

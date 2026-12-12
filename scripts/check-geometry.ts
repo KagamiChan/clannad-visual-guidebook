@@ -7,11 +7,12 @@
 //   - every canonical card and flow edge is placed with finite coordinates
 //   - no card overlaps another card and no edge crosses an unrelated card
 //   - unrelated edge segments never merge into one visual line
-//   - source order is preserved inside each component/layer
+//   - no paths sharing a source or target cross
 //   - live menu choices follow the Steam choice.index order
 //   - cards keep a symmetric 16px canvas inset on both sides
 //
 // Exits non-zero with a bounded list of failures.
+import { crossing, segmentsOf } from './geometry.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -60,22 +61,22 @@ let menuPairs = 0
 function verifyMenuOrder(label: string, lang: string, layout: LayoutResult): void {
   for (const menu of menuOrders) {
     if (!layout.nodes[menu.parentId]) continue
-    const cards = menu.choices.map((choice) => layout.nodes[choice.nodeId])
-    if (cards.some((card) => !card)) continue
-    const first = cards[0]
-    if (cards.some((card) => card.component !== first.component || card.layer !== first.layer)) continue
+    if (menu.choices.some(choice => !layout.nodes[choice.nodeId])) {
+      fail(label, lang, 'menu-order', menu.parentId + ' has a missing choice card')
+      continue
+    }
     menuChecks += 1
     const sorted = [...menu.choices].sort((a, b) => a.index - b.index)
     for (let index = 1; index < sorted.length; index += 1) {
       menuPairs += 1
       const previous = layout.nodes[sorted[index - 1].nodeId]
       const current = layout.nodes[sorted[index].nodeId]
-      if (current.x <= previous.x - 0.5) {
+      if (current.x <= previous.x) {
         fail(
           label,
           lang,
           'menu-order',
-          `${menu.parentId}: ${sorted[index].nodeId} (index ${sorted[index].index}) is left of ${sorted[index - 1].nodeId} (index ${sorted[index - 1].index})`,
+          `${menu.parentId}: ${sorted[index].nodeId} (index ${sorted[index].index}) is not strictly right of ${sorted[index - 1].nodeId} (index ${sorted[index - 1].index})`,
         )
       }
     }
@@ -96,40 +97,8 @@ function intersectSegment(a: Pt, b: Pt, card: PlacedNode): boolean {
   )
 }
 
-function segmentsOf(layout: LayoutResult): Array<{
-  edge: string
-  from: string
-  to: string
-  orient: 'h' | 'v'
-  fixed: number
-  lo: number
-  hi: number
-}> {
-  const out: Array<{
-    edge: string
-    from: string
-    to: string
-    orient: 'h' | 'v'
-    fixed: number
-    lo: number
-    hi: number
-  }> = []
-  for (const route of layout.edges) {
-    for (let index = 1; index < route.points.length; index += 1) {
-      const a = route.points[index - 1]
-      const b = route.points[index]
-      if (Math.abs(a.y - b.y) < 0.01) {
-        out.push({ edge: route.id, from: route.from, to: route.to, orient: 'h', fixed: a.y, lo: Math.min(a.x, b.x), hi: Math.max(a.x, b.x) })
-      } else if (Math.abs(a.x - b.x) < 0.01) {
-        out.push({ edge: route.id, from: route.from, to: route.to, orient: 'v', fixed: a.x, lo: Math.min(a.y, b.y), hi: Math.max(a.y, b.y) })
-      }
-    }
-  }
-  return out
-}
-
 const crossings: Record<string, number> = {}
-const crossingLimit = 150 // Across all sections, per locale.
+const crossingLimit = 50 // Across all sections, per locale.
 const forbiddenCrossings = [
   ['apr20_0160--apr20_0180', 'apr20_0170--apr20_0240'],
   ['apr20_0450--apr20_0800', 'apr20_0440--apr20_0460'],
@@ -224,31 +193,6 @@ function verify(
       fail(label, lang, 'endpoint', `${route.id} does not end on ${route.to} top edge`)
   }
 
-  // Verify canonical left-to-right order is preserved among siblings that share
-  // the exact same parent set on the same layer (while allowing unrelated
-  // subtrees on the same layer to align cleanly under their own parents).
-  const parentsByNode = new Map()
-  for (const edge of drawn) {
-    const list = parentsByNode.get(edge.to) ?? []
-    if (!list.includes(edge.from)) list.push(edge.from)
-    parentsByNode.set(edge.to, list)
-  }
-  const bySiblingGroup = new Map<string, PlacedNode[]>()
-  for (const card of cards) {
-    const pars = [...(parentsByNode.get(card.id) ?? [])].sort().join(',')
-    if (!pars) continue
-    const key = card.component + ':' + card.layer + ':' + pars
-    const list = bySiblingGroup.get(key) ?? []
-    list.push(card)
-    bySiblingGroup.set(key, list)
-  }
-  for (const [key, list] of bySiblingGroup) {
-    list.sort((a, b) => a.x - b.x)
-    for (let index = 1; index < list.length; index += 1) {
-      if (list[index].order < list[index - 1].order)
-        fail(label, lang, 'order', `${key}: ${list[index - 1].id} before ${list[index].id} in x order`)
-    }
-  }
   verifyMenuOrder(label, lang, layout)
 
   // Root ranking: independent roots in one component are bottom-aligned by
@@ -299,11 +243,11 @@ function verify(
       const b = segments[j]
       if (a.edge === b.edge) continue
       if (a.orient !== b.orient) {
-        // Strict interior intersections exclude bends and shared endpoints.
-        if (a.lo < b.fixed && b.fixed < a.hi && b.lo < a.fixed && a.fixed < b.hi) {
+        const kind = crossing(a, b)
+        if (kind) {
           crossings[lang] = (crossings[lang] ?? 0) + 1
-          if (forbiddenCrossings.some(pair => pair.includes(a.edge) && pair.includes(b.edge))) {
-            fail(label, lang, 'crossing', `${a.edge} crosses ${b.edge}`)
+          if (kind === 'port-crossing' || forbiddenCrossings.some(pair => pair.includes(a.edge) && pair.includes(b.edge))) {
+            fail(label, lang, kind, `${a.edge} crosses ${b.edge}`)
           }
         }
         continue

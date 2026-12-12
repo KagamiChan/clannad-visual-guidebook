@@ -1,3 +1,4 @@
+import { computeLayout } from './layout.ts'
 import type { Section } from './types'
 
 export function conditionBranches(data: Section) {
@@ -15,4 +16,21 @@ export function conditionBranches(data: Section) {
     }
   }
   return result
+}
+
+// Preserve the canonical array for Steam option order. Reading and numbering
+// share the chart's visual order, independently of legacy comment numbers.
+export function presentChapter(section: Section) {
+  const { nodes: positions } = computeLayout(section)
+  const reading = section.nodes.filter(n => positions[n.id]).sort((a, b) => {
+    const x = positions[a.id], y = positions[b.id]
+    return x.y - y.y || x.x - y.x
+  })
+  const numbers = new Map(reading.filter(n => n.comment).map((n, i) => [n.id, String(i + 1)]))
+  const nodes = section.nodes.map(node => {
+    const number = numbers.get(node.id)
+    return node.comment && number ? { ...node, comment: { ...node.comment, number } } : node
+  })
+  const byId = new Map(nodes.map(n => [n.id, n]))
+  return { section: { ...section, nodes }, reading: reading.map(n => byId.get(n.id)!) }
 }

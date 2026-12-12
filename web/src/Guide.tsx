@@ -129,7 +129,6 @@ const BADGE_ROUTE_ICON: Record<string, string> = {
   yoshino: 'after-story',
   kouko: 'after-story',
   naoyuki: 'after-story',
-  'naoyuki-minus': 'after-story',
   ushio: 'after-story',
 }
 
