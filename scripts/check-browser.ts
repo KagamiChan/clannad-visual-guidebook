@@ -1095,9 +1095,31 @@ try {
   assert.equal(await birth.innerText(), 'Birth arc')
 
   const probe = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
-  await probe.goto(url + '/en/guide/after-story')
   const field = probe.locator('.search input')
   const options = probe.locator('.results [role=option]')
+  const arcReading = probe.locator('.chapter-reading')
+  const arcHeading = arcReading.locator('#after_story_1610 h2')
+  for (const [lang, original, masked] of [
+    ['zh', '诞生篇', '终盘篇章'],
+    ['ja', '誕生編', '終盤エピソード'],
+    ['en', 'Birth arc', 'Late Arc'],
+  ]) {
+    await probe.goto(url + '/' + lang + '/guide/after-story')
+    for (const [step, revealed] of [false, true, false].entries()) {
+      if (step) await probe.locator('.spoiler-banner button').first().click()
+      const expected = revealed ? original : masked
+      assert.equal(await probe.locator('.spoiler-btn').getAttribute('aria-pressed'), 'true')
+      assert.equal(await arcHeading.textContent(), expected)
+      await field.fill(original)
+      await options.locator('.result-text').filter({ hasText: expected }).first().waitFor()
+      assert.equal(await options.first().locator('.result-text').textContent(), expected)
+      if (!revealed) {
+        assert.ok(!(await arcReading.textContent())?.includes(original))
+        assert.ok(!(await options.allTextContents()).join(' ').includes(original))
+      }
+      await field.press('Escape')
+    }
+  }
   await field.fill('light orb')
   const protectedPreview = options.locator('.result-snippet').filter({ hasText: /Late Orb B/ })
   await protectedPreview.first().waitFor()
@@ -1238,14 +1260,25 @@ try {
   assert.equal(await cards.count(), 2)
   await target.clear()
   assert.equal(new Set(targetLabels).size, targetLabels.length, 'ending targets have distinct labels')
-  for (const [id, recipe] of [
-    ['fuuko_1860', /April 23, 24 or 25.*Stay like this.*May 11.*Can we stay like this\?/],
-    ['fuuko_1870', /April 23 or 24.*Embrace her.*May 11.*Can we stay like this\?/],
+  for (const [id, recipe, safeTag] of [
+    ['fuuko_1860', /April 23, 24 or 25.*Stay like this.*May 11.*Can we stay like this\?/, 'Apr 24 · Stay like this'],
+    ['fuuko_1870', /April 23 or 24.*Embrace her.*May 11.*Can we stay like this\?/, 'Apr 24 · Embrace her'],
     ['after_story_1860', /fewer than 13.*Say nothing.*exactly 13/],
   ] as const) {
+    if (safeTag) {
+      const card = plannerPage.locator('[data-pick-target="' + id + '"]')
+      assert.equal(await plannerPage.locator('.spoiler-btn').getAttribute('aria-pressed'), 'true')
+      assert.equal(await card.getByText(safeTag, { exact: true }).count(), 1)
+      assert.ok((await card.getAttribute('aria-label'))?.endsWith(' · ' + safeTag))
+    }
     await pick(id)
     const reveal = active.getByRole('button', { name: 'Story spoiler · Reveal' })
     await reveal.waitFor()
+    if (safeTag) {
+      const summaryTag = active.locator('div:has(> strong) + p')
+      assert.equal(await summaryTag.textContent(), safeTag)
+      assert.doesNotMatch(await summaryTag.innerText(), /Good Ending|dating Nagisa/i)
+    }
     assert.doesNotMatch(await active.innerText(), recipe)
     await reveal.click()
     assert.match(await active.innerText(), recipe)

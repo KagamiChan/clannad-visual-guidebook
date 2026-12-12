@@ -728,3 +728,14 @@ test('released indexes rank route spellings and the Master achievement in every 
     assert.ok(find('4/20').some(hit => hit.date && hit.dateNodeId))
   }
 })
+
+test('Fuko branch tags identify the April 24 choice without revealing the ending or relationship', () => {
+  for (const [locale, first, second] of [
+    ['zh-CN', '4/24 · 保持这样', '4/24 · 抱住她'],
+    ['en', 'Apr 24 · Stay like this', 'Apr 24 · Embrace her'],
+    ['ja', '4/24・そのままでいる', '4/24・抱きしめる'],
+  ] as const) {
+    assert.equal(getEndingMeta('fuuko_1860', locale)?.safeTag, first)
+    assert.equal(getEndingMeta('fuuko_1870', locale)?.safeTag, second)
+  }
+})
