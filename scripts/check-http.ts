@@ -301,7 +301,7 @@ try {
   for (const { prefix, lang, cookie, accepted, overview, headline, timeline, buy, credits, choice, condition, variant } of [
     {
       prefix: 'zh', lang: 'zh-CN', cookie: 'en', accepted: 'ja',
-      choice: '心跳☆高中', condition: '琴美线完全进入', variant: '最后就交给智代',
+      choice: '心跳☆高中', condition: '完全进入琴美线', variant: '最后就交给智代',
       overview: '长篇视觉小说', headline: '4月20日', timeline: '发行时间线',
       buy: '购买 CLANNAD', credits: '原版制作人员',
     },

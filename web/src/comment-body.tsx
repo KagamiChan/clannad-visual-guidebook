@@ -179,7 +179,7 @@ export function CommentBody({
       {optionGroups.map((g, i) => (
         <section className={sectionClass} key={i}>
           <h3 className={headingClass}>{m.ui_choice_path({}, { locale: lang })}</h3>
-          <p className="choices my-1.5 flex flex-wrap gap-1.5">
+          <p className="choices my-1.5 flex flex-wrap items-center gap-1.5">
             {g.choices.map((choice, j) => {
               // A linked path chip navigates to the canonical option card.
               // Unlinked chips are the manual legend's plain sample text.
@@ -196,34 +196,21 @@ export function CommentBody({
                 target &&
                   'token-ref rounded bg-white/80 px-1 font-medium after:ml-0.5 after:text-xs after:content-["↗"] underline decoration-current/45 underline-offset-2 transition-colors hover:bg-[var(--accent-sky-soft)] hover:decoration-current',
               )
-              const title =
-                choice.style === '+'
-                  ? m.ui_arrow_right({}, { locale: lang })
-                  : choice.style === '-'
-                    ? m.ui_arrow_down({}, { locale: lang })
-                    : ''
-              const body = (
-                <>
-                  <b className="text-[var(--accent-sky)]" aria-hidden="true">
-                    {choice.style === '+' ? '→' : choice.style === '-' ? '↓' : '·'}
-                  </b>
-                  {choice.text}
-                </>
-              )
-              return target ? (
-                <Link
-                  key={j}
-                  resetScroll={false}
-                  {...sectionLink(target.sectionId, lang)}
-                  search={target.node ? { node: target.node } : {}}
-                  className={className}
-                  title={title || undefined}
-                >
-                  {body}
-                </Link>
-              ) : (
-                <span key={j} className={className} title={title}>
-                  {body}
+              return (
+                <span key={j} className="inline-flex min-w-0 items-center gap-1.5">
+                  {j > 0 && <span aria-hidden="true">→</span>}
+                  {target ? (
+                    <Link
+                      resetScroll={false}
+                      {...sectionLink(target.sectionId, lang)}
+                      search={{ node: target.node }}
+                      className={className}
+                    >
+                      {choice.text}
+                    </Link>
+                  ) : (
+                    <span className={className}>{choice.text}</span>
+                  )}
                 </span>
               )
             })}

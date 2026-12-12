@@ -1,4 +1,4 @@
-import { manifest } from './manifest'
+import manifest from '../../data/manifest.json' with { type: 'json' }
 import type { GraphNode, Section } from './types'
 
 export type CommentOptionGroup = NonNullable<GraphNode['comment']>['optionGroups'][number]
@@ -9,22 +9,10 @@ export type OptionAttribution = {
   eventMarksByNode: Map<string, string[]>
   /** Groups whose special-event marks/note belong to the target child card. */
   attributedGroupsByNode: Map<string, CommentOptionGroup[]>
-  /**
-   * Every option group stays visible as clickable path chips on the card that
-   * owns the comment. For attributed groups the event marks are stripped here
-   * so the same events are not shown on both parent and child.
-   */
+  /** Multi-step paths and choices without a unique direct child. */
   pathGroupsByParent: Map<string, CommentOptionGroup[]>
 }
 
-/**
- * Attributes each comment optionGroup's active special-event marks and
- * eventNote to a child `option` node only when the group is a single step
- * naming exactly one direct child. A group with several choices is an ordered
- * path through several cards, so its events stay on its parent instead of
- * implying that the first child is sufficient. The path chips themselves
- * always remain on their owning card, so every target keeps a direct entry.
- */
 export function hasRemainingCommentBody(
   node: GraphNode,
   pathGroups: CommentOptionGroup[],
@@ -71,7 +59,6 @@ export function buildOptionAttribution(data: Section): OptionAttribution {
     if (!c) continue
     const children = outgoing.get(node.id) ?? []
     const groups = c.optionGroups ?? []
-    let attributedAnyGroup = false
 
     for (const group of groups) {
       const marks = EVENT_MARKS.filter((_, i) => Boolean(group.events?.[i]))
@@ -100,14 +87,8 @@ export function buildOptionAttribution(data: Section): OptionAttribution {
       }
 
       if (matchedChildren.size === 1) {
-        attributedAnyGroup = true
         const [child] = matchedChildren
         addGroup(attributedGroupsByNode, child.id, group)
-        addGroup(pathGroupsByParent, node.id, {
-          ...group,
-          events: group.events.map(() => false),
-          eventNote: '',
-        })
         for (const mark of marks) addMark(child.id, mark)
       } else {
         addGroup(pathGroupsByParent, node.id, group)
@@ -115,7 +96,7 @@ export function buildOptionAttribution(data: Section): OptionAttribution {
       }
     }
 
-    if (!attributedAnyGroup && !groups.length && c.events?.some(Boolean)) {
+    if (!groups.length && c.events?.some(Boolean)) {
       for (let i = 0; i < EVENT_MARKS.length; i++) {
         if (c.events[i]) addMark(node.id, EVENT_MARKS[i])
       }

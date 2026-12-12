@@ -1,7 +1,8 @@
 import { crossing } from './geometry.ts'
+import { hasRemainingCommentBody } from '../web/src/option-events.ts'
 import { presentChapter } from '../web/src/presentation.ts'
 import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
-import { getEndingMeta } from '../web/src/ending-meta.ts'
+import { getEndingMeta, maskNodeTitle } from '../web/src/ending-meta.ts'
 import { languageFromPrefix } from '../web/src/language.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
 import { computeLayout, isDrawnEdge } from '../web/src/layout.ts'
@@ -581,12 +582,27 @@ test('chapter notes follow the visual order without repeats or gaps', () => {
   for (const file of fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.json'))) {
     const neutral = JSON.parse(fs.readFileSync(new URL(file, root), 'utf8'))
     const { values } = readLocale<{ values: Record<string, string> }>('zh', 'sections/' + file)
-    const { section, reading } = presentChapter(localizeSection(neutral, values))
+    const { section, reading, attribution } = presentChapter(localizeSection(neutral, values))
     const { nodes } = computeLayout(section)
-    const notes = section.nodes.filter(n => n.comment && nodes[n.id]).sort((a, b) =>
+    const notes = section.nodes.filter(n =>
+      nodes[n.id] && hasRemainingCommentBody(n, attribution.pathGroupsByParent.get(n.id) ?? []),
+    ).sort((a, b) =>
       nodes[a.id].y - nodes[b.id].y || nodes[a.id].x - nodes[b.id].x)
     assert.deepEqual(notes.map(n => n.comment!.number), notes.map((_, i) => String(i + 1)), file)
-    assert.deepEqual(reading.filter(n => n.comment).map(n => n.id), notes.map(n => n.id), file)
+    assert.deepEqual(reading.filter(n => n.comment?.number).map(n => n.id), notes.map(n => n.id), file)
+  }
+})
+
+test('single-choice events move to children without leaving paths or empty footnotes', () => {
+  for (const [day, parent, child] of [['19', 'apr19_0120', 'apr19_0150'], ['24', 'apr24_0780', 'apr24_0790']]) {
+    const file = 'sections/public/apr-' + day + '.json'
+    const neutral = JSON.parse(fs.readFileSync(new URL('../data/' + file, import.meta.url), 'utf8'))
+    const { values } = readLocale<{ values: Record<string, string> }>('zh', file)
+    const { reading, attribution } = presentChapter(localizeSection(neutral, values))
+    assert.equal(attribution.pathGroupsByParent.has(parent), false)
+    assert.ok(attribution.eventMarksByNode.get(child)?.length)
+    assert.equal(attribution.attributedGroupsByNode.get(child)?.[0].eventNote, values['node.' + parent + '.comment.optionNote.0'])
+    assert.equal(Boolean(reading.find(n => n.id === parent)?.comment?.number), day === '24')
   }
 })
 
@@ -676,53 +692,80 @@ test('all 48 endings use uniform casing and script across zh, en, and ja', () =>
     const jaText = indexes.ja[id].text
     assert.doesNotMatch(zhText, /\b(?:GOOD|BAD|TRUE)?\s*ENDING\b/, `zh ${id}: ${zhText}`)
     assert.match(zhText, /(?:Good|Bad|True) Ending|汐 Ending/, `zh ${id}: ${zhText}`)
-    assert.doesNotMatch(enText, /\b(?:GOOD|BAD|TRUE)?\s*ENDING\b|’s\s+(?:Good|Bad|True)\s+Ending|Common Route Bad Ending|Sandlot Baseball|amateur baseball/, `en ${id}: ${enText}`)
+    assert.doesNotMatch(enText, /\b(?:GOOD|BAD|TRUE)?\s*ENDING\b|\b(?:Nagisa|Fuko|Akio|Kappei|Tomoyo|Yukine|Kotomi|Misae|Kyou|Ryou|Koumura) (?:Good|Bad|True) Ending|Common Route Bad Ending|Sandlot Baseball|amateur baseball/, `en ${id}: ${enText}`)
     assert.match(enText, /(?:Good|Bad|True) Ending|Ushio Ending/, `en ${id}: ${enText}`)
     assert.doesNotMatch(jaText, /ending|共通ルート/i, `ja ${id}: ${jaText}`)
     assert.match(jaText, /(?:グッド|バッド|トゥルー)エンド|汐エンド/, `ja ${id}: ${jaText}`)
   }
 })
 
-test('Japanese data, messages, and MDX contain zero 琴美 leaks and uniform Light Orb terms across locales', () => {
-  const walkJson = (dir: URL): string[] =>
-    fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })
-      .map((file) => file.replaceAll('\\', '/'))
-      .filter((file) => file.endsWith('.json') && !file.endsWith('node-index.json'))
+const forbiddenCopy = {
+  zh: /正在走|(?:普通|公共|渚|风子|胜平|智代|美佐枝|有纪宁|琴美|春原|幸村|杏|椋)分支|线路|光之玉|光的玉|“光”|「光」|春园|学院篇|草野球|后日谈|(?:BAD|GOOD|TRUE) ENDING/,
+  en: /\b(?:Kyo|(?:Nagisa|Fuko|Kappei|Tomoyo|Yukine|Kotomi|Misae|Kyou|Ryou|Sunohara|Koumura|[Cc]ommon)(?:’s|'s)? branch|(?:Good|Bad|True) End|orbs? of light|Light orbs?|light orbs?|Kotomi's Affection)\b/,
+  ja: /琴美|「光」|光玉|(?:渚|共通|通常)の分岐|\bEnding\b|アフターストーリー/,
+}
 
-  for (const file of walkJson(new URL('../data/locales/ja/', import.meta.url))) {
-    const raw = fs.readFileSync(new URL(`../data/locales/ja/${file}`, import.meta.url), 'utf8')
-    assert.ok(!raw.includes('琴美'), `ja/${file} contains 琴美`)
-    assert.ok(!raw.includes('「光」'), `ja/${file} contains 「光」`)
+function checkGlossary(lang: keyof typeof forbiddenCopy, text: string, source: string, condition = false) {
+  assert.doesNotMatch(text, forbiddenCopy[lang], source)
+  if (lang === 'en') assert.doesNotMatch(text, /\b(?:sandlot baseball|Fuuko|Yukimura)\b|'s route\b/i, source)
+  const editorial = text.replaceAll('TBS official site (After Story)', '').replaceAll('CLANNAD ~After Story~', '')
+  assert.doesNotMatch(editorial, /\bAfter Story\b/, source)
+  // Compact status badges use single uppercase words. Prose spells out the ending class.
+  if (!source.endsWith(' ui_companion_badge_true') && !source.endsWith(' ui_companion_badge_good')) assert.doesNotMatch(text, /\b(?:TRUE|GOOD)\b/, source)
+  if (!condition) return
+  if (lang === 'zh') assert.doesNotMatch(text, /是否|线(?:完全)?进入$/, source)
+  if (lang === 'en') {
+    assert.doesNotMatch(text, /'/, source)
+    if (/^(?:April 28: )?What sort of girl do you like\?$/.test(text)) return
   }
-  assert.ok(!fs.readFileSync(new URL('../web/messages/ja.json', import.meta.url), 'utf8').includes('琴美'))
-  for (const file of fs.readdirSync(new URL('../web/src/content/', import.meta.url))) {
-    if (file.endsWith('.ja.mdx')) {
-      const raw = fs.readFileSync(new URL(`../web/src/content/${file}`, import.meta.url), 'utf8')
-      assert.ok(!raw.includes('琴美'), `web/src/content/${file} contains 琴美`)
+  assert.doesNotMatch(text, /[?？]\s*$/, source)
+}
+
+test('guide copy follows the trilingual glossary, including condition and masked titles', () => {
+  const content = new URL('../web/src/content/', import.meta.url)
+  const data = new URL('../data/', import.meta.url)
+  for (const lang of searchLocales) {
+    const locale = languageFromPrefix(lang)!
+    const checkValues = (file: string, values: Record<string, string>, conditions = new Set<string>()) => {
+      for (const [key, text] of Object.entries(values)) {
+        checkGlossary(lang, typeof text === 'string' ? text : JSON.stringify(text), file + ' ' + key, conditions.has(key))
+      }
+    }
+    const messages = new URL(`../web/messages/${locale}.json`, import.meta.url)
+    checkValues(messages.pathname, JSON.parse(fs.readFileSync(messages, 'utf8')))
+    for (const file of fs.readdirSync(content)) {
+      if (file.endsWith(`.${locale}.mdx`)) checkGlossary(lang, fs.readFileSync(new URL(file, content), 'utf8'), file)
+    }
+    const root = new URL(`../data/locales/${lang}/`, import.meta.url)
+    for (const file of fs.readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+      if (!file.endsWith('.json') || file === 'menus.json' || file === 'node-index.json') continue
+      const { values } = readLocale<{ values: Record<string, string> }>(lang, file)
+      const conditions = new Set<string>()
+      if (file.startsWith('sections/')) {
+        const section: NeutralSection = JSON.parse(fs.readFileSync(new URL(file, data), 'utf8'))
+        for (const node of section.nodes) {
+          const condition = node.kind === 'condition'
+          if (condition) conditions.add(node.textId)
+          const meta = getEndingMeta(node.id, locale)
+          if (meta) checkValues(node.id, { ...meta })
+          checkGlossary(lang, maskNodeTitle(node.id, '', locale, true), node.id, condition)
+        }
+      }
+      checkValues(lang + '/' + file, values, conditions)
     }
   }
+})
 
-  for (const file of walkJson(new URL('../data/locales/zh/', import.meta.url))) {
-    const raw = fs.readFileSync(new URL(`../data/locales/zh/${file}`, import.meta.url), 'utf8')
-    assert.ok(!raw.includes('“光”') && !raw.includes('「光」'), `zh/${file} contains quoted 光`)
-    assert.doesNotMatch(raw, /春园/, `zh/${file} contains 春园`)
-    assert.ok(!raw.includes('学院篇'), `zh/${file} contains 学院篇 (expected 学园篇)`)
-    assert.ok(!raw.includes('草野球'), `zh/${file} contains 草野球 (expected 业余棒球)`)
+test('glossary rejects editorial variants and preserves the quoted menu prompt', () => {
+  const invalid = {
+    zh: ['正在走渚分支', '普通分支', '公共分支', '胜平分支', '线路', '光之玉', '光的玉', 'BAD ENDING', 'GOOD ENDING', 'TRUE ENDING', '是否进入', '已进入？', '渚线完全进入'],
+    en: ['After Story', 'Kyo', 'Fuuko', 'Yukimura', 'On Nagisa’s branch?', 'Kappei branch', "Fuko's branch", 'Common branch', 'Good End', 'Bad End', 'True End', "On Fuko's route", 'On Fuko’s route?'],
+    ja: ['琴美', '「光」', '光玉', '渚の分岐', '共通の分岐', '通常の分岐', 'Ending', '秋生の光の玉は未取得？', '条件?'],
   }
-  const endingMeta = fs.readFileSync(new URL('../web/src/ending-meta.ts', import.meta.url), 'utf8')
-  assert.ok(!endingMeta.includes('草野球'), 'web/src/ending-meta.ts contains 草野球')
-  assert.ok(!endingMeta.includes('学院篇'), 'web/src/ending-meta.ts contains 学院篇')
-
-  for (const file of walkJson(new URL('../data/locales/en/', import.meta.url))) {
-    const raw = fs.readFileSync(new URL(`../data/locales/en/${file}`, import.meta.url), 'utf8')
-    assert.doesNotMatch(raw, /\borbs? of light\b|\bLight orbs\b|\blight orbs?\b/, `en/${file} has non-canonical Light Orb term`)
-    assert.doesNotMatch(raw, /\bFuuko\b/, `en/${file} contains Fuuko (expected Fuko)`)
-    assert.doesNotMatch(raw, /\bYukimura\b/, `en/${file} contains Yukimura (expected Koumura)`)
-    assert.doesNotMatch(raw, /\bsandlot baseball\b/i, `en/${file} contains sandlot baseball (expected amateur baseball)`)
+  for (const lang of searchLocales) {
+    for (const text of invalid[lang]) assert.throws(() => checkGlossary(lang, text, 'fixture', true), assert.AssertionError, text)
   }
-  const enMessages = fs.readFileSync(new URL('../web/messages/en.json', import.meta.url), 'utf8')
-  assert.doesNotMatch(enMessages, /\borbs? of light\b|\bLight orbs\b|\blight orbs?\b/, 'web/messages/en.json has non-canonical Light Orb term')
-  assert.doesNotMatch(enMessages, /\bFuuko\b|\bYukimura\b|\bsandlot baseball\b/i, 'web/messages/en.json has non-canonical EN term')
+  checkGlossary('en', 'April 28: What sort of girl do you like?', 'menu', true)
 })
 
 test('legacy ending and Light Orb queries remain searchable after terminology normalization', () => {
@@ -737,7 +780,7 @@ test('legacy ending and Light Orb queries remain searchable after terminology no
 test('walkthrough labels distinguish help, progress, and the second half', () => {
   for (const [locale, era, importBadge] of [
     ['zh-CN', '后半篇', '支持从存档读取'],
-    ['en', 'Part II', 'Can import from save'],
+    ['en', 'Part 2', 'Can import from save'],
     ['ja', '後半', 'セーブ読込対応'],
   ]) {
     const raw = fs.readFileSync(new URL(`../web/messages/${locale}.json`, import.meta.url), 'utf8')
@@ -747,11 +790,11 @@ test('walkthrough labels distinguish help, progress, and the second half', () =>
     assert.equal(messages.ui_companion_save_synced_badge, importBadge)
     assert.ok(messages.ui_plan_event_need.includes(messages.ui_companion_tab_progress))
     if (locale === 'en') {
-      assert.equal(messages.ui_site_guide, 'Walkthrough')
-      assert.equal(messages.ui_brand_subtitle, 'Walkthrough')
+      assert.equal(messages.ui_site_guide, 'Guide')
+      assert.equal(messages.ui_brand_subtitle, 'Guide')
       assert.equal(messages.ui_guide_overlay_btn, 'Help')
     }
-    if (locale === 'ja') assert.equal(messages.ui_site_guide, '攻略チャート')
+    if (locale === 'ja') assert.equal(messages.ui_site_guide, '攻略ガイド')
   }
 })
 

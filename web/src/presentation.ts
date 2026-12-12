@@ -1,3 +1,4 @@
+import { buildOptionAttribution, hasRemainingCommentBody } from './option-events.ts'
 import { computeLayout } from './layout.ts'
 import type { Section } from './types'
 
@@ -26,11 +27,13 @@ export function presentChapter(section: Section) {
     const x = positions[a.id], y = positions[b.id]
     return x.y - y.y || x.x - y.x
   })
-  const numbers = new Map(reading.filter(n => n.comment).map((n, i) => [n.id, String(i + 1)]))
+  const attribution = buildOptionAttribution(section)
+  const notes = reading.filter(n => hasRemainingCommentBody(n, attribution.pathGroupsByParent.get(n.id) ?? []))
+  const numbers = new Map(notes.map((n, i) => [n.id, String(i + 1)]))
   const nodes = section.nodes.map(node => {
-    const number = numbers.get(node.id)
-    return node.comment && number ? { ...node, comment: { ...node.comment, number } } : node
+    const number = numbers.get(node.id) ?? ''
+    return node.comment ? { ...node, comment: { ...node.comment, number } } : node
   })
   const byId = new Map(nodes.map(n => [n.id, n]))
-  return { section: { ...section, nodes }, reading: reading.map(n => byId.get(n.id)!) }
+  return { section: { ...section, nodes }, attribution, reading: reading.map(n => byId.get(n.id)!) }
 }

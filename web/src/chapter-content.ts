@@ -6,7 +6,7 @@ import { loadMenuTable, loadNodeIndex, loadSection } from './data'
 import { coreValue, kindLabel, loadUi, m, routeLabel, type Lang } from './i18n'
 import { menuHasVisibleDetails, type SteamMenu } from './localize-guide'
 import { manifest, routeEntry, sectionExists } from './manifest'
-import { buildOptionAttribution } from './option-events'
+import type { OptionAttribution } from './option-events'
 import { canonicalUrl, chapterPath, localizedPath, markdownPath } from './public-pages'
 import type { CommentSelectSegment, GraphNode, Section } from './types'
 
@@ -23,12 +23,13 @@ export async function loadChapter(sectionId: string, lang: Lang) {
   ])
   if (!section) throw new Error('Missing published chapter: ' + sectionId)
   const presented = presentChapter(section)
-  return { section: presented.section, content: buildChapter(presented.section, presented.reading, lang, menus, index) }
+  return { section: presented.section, content: buildChapter(presented.section, presented.reading, presented.attribution, lang, menus, index) }
 }
 
 function buildChapter(
   section: Section,
   reading: GraphNode[],
+  attribution: OptionAttribution,
   lang: Lang,
   table: Awaited<ReturnType<typeof loadMenuTable>>,
   index: Awaited<ReturnType<typeof loadNodeIndex>>,
@@ -39,7 +40,6 @@ function buildChapter(
   const skipped = new Set(section.nodes.filter(showAdditionalSkipBadge).map(node => node.id))
   const qualify = (id: string, title: string) => skipped.has(id)
     ? title + ' · ' + m.ui_includes_skipped({}, locale) : title
-  const attribution = buildOptionAttribution(section)
   const outgoing = new Map<string, { to: string; variant: boolean }[]>()
   for (const { from, to, source } of section.edges) {
     // Retries have their own labeled jumps. Variant-only edges retain separate scope.
@@ -197,8 +197,6 @@ function buildChapter(
       })
     }
     for (const optionGroup of attribution.pathGroupsByParent.get(node.id) ?? []) {
-      if (optionGroup.choices.length === 1 && covered.has(optionGroup.choices[0].ref?.nodeId ?? '')
-          && !optionGroup.events.some(Boolean) && !optionGroup.eventNote) continue
       const choices = optionGroup.choices.map(choice => ({
         parts: choice.ref ? [nodeLink(choice.ref, choice.text)] : plain(choice.text),
       }))
@@ -254,7 +252,7 @@ function buildChapter(
       if (scriptNote) groups.push({ kind: 'scriptNote', label: m.ui_script_note_title({}, locale), items: [item(scriptNote)] })
       const kind = node.jumps.some(jump => jump.kind === 'menuReturn') ? m.ui_chapter_return({}, locale)
         : prior.has(node.id) ? m.ui_condition_branch_of({}, locale) : kindLabel(lang, node.kind)
-      const label = c ? kind + ' · ' + m.ui_note_label({ number: c.number }, locale) : kind
+      const label = c?.number ? kind + ' · ' + m.ui_note_label({ number: c.number }, locale) : kind
       return { id: node.id, title: qualify(node.id, node.text), kind: label, notes, groups }
     }),
   }

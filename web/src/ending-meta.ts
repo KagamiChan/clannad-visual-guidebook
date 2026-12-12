@@ -31,7 +31,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Apr 18 · Leave',
-      spoilerNote: 'Choose “Leave” as Fuko carves on April 18 and “Stay like this” with Nagisa on April 24. On April 26 you miss Fuko’s route and reach Nagisa Bad Ending.',
+      spoilerNote: 'Choose “Leave” as Fuko carves on April 18 and “Stay like this” with Nagisa on April 24. On April 26 you miss Fuko’s route and reach Nagisa’s Bad Ending.',
     },
     ja: {
       safeTag: '4/18・立ち去る',
@@ -45,7 +45,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Apr 26 · Ghost rumor',
-      spoilerNote: "Choose “I'll watch her just a bit more” with Fuko on April 18, “Stay like this” with Nagisa on April 24 and “I'm not interested” on April 26. You miss Fuko’s route and reach Nagisa Bad Ending.",
+      spoilerNote: "Choose “I'll watch her just a bit more” with Fuko on April 18, “Stay like this” with Nagisa on April 24 and “I'm not interested” on April 26. You miss Fuko’s route and reach Nagisa’s Bad Ending.",
     },
     ja: {
       safeTag: '4/26・幽霊の噂',
@@ -100,8 +100,8 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
       spoilerNote: '选短发、坦桑石和亲吻椋，可在5月7日前达成椋 Good Ending。',
     },
     en: {
-      safeTag: 'May 5 · Ryou’s branch',
-      spoilerNote: 'Short hair, Tanzanite and kissing Ryou lead to Ryou Good Ending before May 7.',
+      safeTag: 'May 5 · Ryou’s choice',
+      spoilerNote: 'Short hair, Tanzanite and kissing Ryou lead to Ryou’s Good Ending before May 7.',
     },
     ja: {
       safeTag: '5/5・椋の分岐',
@@ -114,7 +114,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
       spoilerNote: '选「冲出去」并通过此前四项判定，获得杏的光玉。',
     },
     en: {
-      safeTag: 'May 7 · Kyou’s branch',
+      safeTag: 'May 7 · Kyou’s choice',
       spoilerNote: 'Choose “Run out” and pass all four earlier checks to earn Kyou’s Light Orb.',
     },
     ja: {
@@ -166,11 +166,11 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
   },
   gunfight_0770: {
     zh: {
-      safeTag: '4/28 · 春原分支',
+      safeTag: '4/28 · 春原的选择',
       spoilerNote: '只满足阻止春原的条件，4月29日输 1 分。4月18日转身离开或不邀请风子，4月28日就不会出现阻止春原的选项。4月20日拒绝帮忙则无法邀请芳野。',
     },
     en: {
-      safeTag: 'Apr 28 · Sunohara branch',
+      safeTag: 'Apr 28 · Sunohara’s choice',
       spoilerNote: 'Only the check for stopping Sunohara passes. You lose by one run on April 29. On April 28 the Sunohara choice is skipped if you chose “Leave” on April 18 or declined Fuko. “Refuse” on April 20 skips Yoshino’s invitation.',
     },
     ja: {
@@ -184,7 +184,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
       spoilerNote: '只满足邀请芳野的条件，4月29日输 2 分。4月18日转身离开或不邀请风子，4月28日就不会出现阻止春原的选项。4月20日拒绝帮忙则无法邀请芳野。',
     },
     en: {
-      safeTag: 'Apr 28 · Yoshino branch',
+      safeTag: 'Apr 28 · Yoshino’s choice',
       spoilerNote: 'Only the Yoshino recruitment check passes. You lose by two runs on April 29. On April 28 the Sunohara choice is skipped if you chose “Leave” on April 18 or declined Fuko. “Refuse” on April 20 skips Yoshino’s invitation.',
     },
     ja: {
@@ -353,7 +353,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Garden · Continue',
-      spoilerNote: 'Finish the garden sequence for Kotomi Good Ending and her Light Orb.',
+      spoilerNote: 'Finish the garden sequence for Kotomi’s Good Ending and her Light Orb.',
     },
     ja: {
       safeTag: '庭・続行',
@@ -367,7 +367,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Apr 29 · Nagisa goes alone',
-      spoilerNote: 'Send Nagisa to see Mei alone on April 26. Choose “Figure out a way around it” at practice on April 28. The April 29 wish also requires a Fuko Good or True Ending, at least 1 Light Orb held and no previous wish for Fuko.',
+      spoilerNote: 'Send Nagisa to see Mei alone on April 26. Choose “Figure out a way around it” at practice on April 28. The April 29 wish also requires Fuko’s Good or True Ending, at least 1 Light Orb held and no previous wish for Fuko.',
     },
     ja: {
       safeTag: '4/29・渚が一人で行く',
@@ -381,7 +381,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Apr 29 · Accompany Nagisa',
-      spoilerNote: 'Go with Nagisa to see Mei on April 26. Help at the bakery on April 27 and have Nagisa play with Mei on April 28. The April 29 wish also requires a Fuko Good or True Ending, at least 1 Light Orb held and no previous wish for Fuko.',
+      spoilerNote: 'Go with Nagisa to see Mei on April 26. Help at the bakery on April 27 and have Nagisa play with Mei on April 28. The April 29 wish also requires Fuko’s Good or True Ending, at least 1 Light Orb held and no previous wish for Fuko.',
     },
     ja: {
       safeTag: '4/29・渚と一緒に行く',
@@ -395,7 +395,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Apr 29 · Bakery A',
-      spoilerNote: 'Miss Kouko outside Furukawa Bakery on the afternoon of April 29 and lose the 3-on-3 basketball game on April 30 to reach Nagisa Bad Ending 1.',
+      spoilerNote: 'Miss Kouko outside Furukawa Bakery on the afternoon of April 29 and lose the 3-on-3 basketball game on April 30 to reach Nagisa’s Bad Ending 1.',
     },
     ja: {
       safeTag: '4/29・パン屋A',
@@ -409,7 +409,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Apr 29 · Bakery B',
-      spoilerNote: 'Meet Kouko outside Furukawa Bakery on the afternoon of April 29 and lose the 3-on-3 basketball game on April 30 to reach Koumura Good Ending.',
+      spoilerNote: 'Meet Kouko outside Furukawa Bakery on the afternoon of April 29 and lose the 3-on-3 basketball game on April 30 to reach Koumura’s Good Ending.',
     },
     ja: {
       safeTag: '4/29・パン屋B',
@@ -423,7 +423,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Branch 2 · Reply to Akio',
-      spoilerNote: "Tell Akio “You're a failure as a father” to reach Nagisa Bad Ending 2.",
+      spoilerNote: "Tell Akio “You're a failure as a father” to reach Nagisa’s Bad Ending 2.",
     },
     ja: {
       safeTag: '分岐2・秋生への返事',
@@ -437,7 +437,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Branch 3 · School festival',
-      spoilerNote: 'Choose “Watch silently” when Nagisa cries on stage to reach Nagisa Bad Ending 3.',
+      spoilerNote: 'Choose “Watch silently” when Nagisa cries on stage to reach Nagisa’s Bad Ending 3.',
     },
     ja: {
       safeTag: '分岐3・学園祭',
@@ -451,7 +451,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Festival · Yell',
-      spoilerNote: 'Choose “Yell” when Nagisa cries on stage to reach Nagisa Good Ending.',
+      spoilerNote: 'Choose “Yell” when Nagisa cries on stage to reach Nagisa’s Good Ending.',
     },
     ja: {
       safeTag: '学園祭・叫ぶ',
@@ -535,7 +535,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'May 11 · Carry and dorm choices',
-      spoilerNote: 'Missing every hallway call, choosing “Leave it to the old man” on May 11 or choosing “Just get off me already” at the dorm leads to Fuko Bad Ending.',
+      spoilerNote: 'Missing every hallway call, choosing “Leave it to the old man” on May 11 or choosing “Just get off me already” at the dorm leads to Fuko’s Bad Ending.',
     },
     ja: {
       safeTag: '5/11・おんぶと寮の選択',
@@ -633,7 +633,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'May 5 · Answer and request',
-      spoilerNote: 'Tomoyo Bad Ending can follow the May 5 answer or accepting the request on Sunohara’s behalf.',
+      spoilerNote: 'Tomoyo’s Bad Ending can follow the May 5 answer or accepting the request on Sunohara’s behalf.',
     },
     ja: {
       safeTag: '5/5・返事と頼み',
@@ -657,11 +657,11 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
   after_story_0590: {
     zh: {
       safeTag: '至少持有 11 颗光玉',
-      spoilerNote: '秋生分支要求当前持有至少 11 颗光玉。',
+      spoilerNote: '秋生线要求当前持有至少 11 颗光玉。',
     },
     en: {
       safeTag: 'At least 11 Light Orbs held',
-      spoilerNote: 'The Akio branch requires you to hold at least 11 Light Orbs at the bakery check.',
+      spoilerNote: 'Akio’s route requires you to hold at least 11 Light Orbs at the bakery check.',
     },
     ja: {
       safeTag: '光の玉の所持数11個以上',
@@ -689,7 +689,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: '13 Light Orbs required',
-      spoilerNote: 'Hold exactly 13 Light Orbs at the Birth check. If you haven’t seen Nagisa True Ending, “The town’s miracle” follows automatically. On replay choose “Call out” for that ending. “Say nothing” leads to Ushio Ending.',
+      spoilerNote: 'Hold exactly 13 Light Orbs at the Birth check. If you haven’t seen Nagisa’s True Ending, “The town’s miracle” follows automatically. On replay choose “Call out” for that ending. “Say nothing” leads to Ushio Ending.',
     },
     ja: {
       safeTag: '光の玉13個が必要',
@@ -703,7 +703,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     en: {
       safeTag: 'Late game · Orb check',
-      spoilerNote: 'Holding fewer than 13 Light Orbs at the Birth check leads to Ushio Ending. After Nagisa True Ending, choosing “Say nothing” on replay leads to Ushio Ending even with exactly 13 Light Orbs.',
+      spoilerNote: 'Holding fewer than 13 Light Orbs at the Birth check leads to Ushio Ending. After Nagisa’s True Ending, choosing “Say nothing” on replay leads to Ushio Ending even with exactly 13 Light Orbs.',
     },
     ja: {
       safeTag: '終盤・光の玉の判定',
@@ -717,9 +717,9 @@ const SPOILER_MASKED_NODES: Record<string, Record<LangKey, string>> = {
   after_story_1610: { zh: '终盘篇章', en: 'Late Arc', ja: '終盤エピソード' },
   after_story_1750: { zh: '终盘分支', en: 'Late Branch', ja: '終盤分岐' },
   after_story_1860: { zh: 'AFTER STORY 隐藏结局', en: 'Hidden Ending', ja: '隠しエンド' },
-  after_story_1751: { zh: '尚未获得后段光玉 A', en: 'Late Orb A still uncollected?', ja: '後半の光の玉 A は未取得？' },
-  after_story_1811: { zh: '尚未获得后段光玉 B', en: 'Late Orb B still uncollected?', ja: '後半の光の玉 B は未取得？' },
-  after_story_1831: { zh: '尚未获得后段光玉 C', en: 'Late Orb C still uncollected?', ja: '後半の光の玉 C は未取得？' },
+  after_story_1751: { zh: '尚未获得后段光玉 A', en: 'Late Orb A not yet collected', ja: '後半の光の玉 A が未取得か' },
+  after_story_1811: { zh: '尚未获得后段光玉 B', en: 'Late Orb B not yet collected', ja: '後半の光の玉 B が未取得か' },
+  after_story_1831: { zh: '尚未获得后段光玉 C', en: 'Late Orb C not yet collected', ja: '後半の光の玉 C が未取得か' },
   after_story_1760: { zh: '后段光玉 A', en: 'Late Orb A', ja: '後半の光の玉 A' },
   after_story_1830: { zh: '后段光玉 B', en: 'Late Orb B', ja: '後半の光の玉 B' },
   after_story_1840: { zh: '后段光玉 C', en: 'Late Orb C', ja: '後半の光の玉 C' },

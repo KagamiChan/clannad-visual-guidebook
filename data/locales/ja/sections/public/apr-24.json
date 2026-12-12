@@ -21,12 +21,12 @@
     "node.apr24_0820.comment.eventNote": "",
     "node.apr24_0830.text": "する",
     "node.apr24_0840.text": "しない",
-    "node.apr24_0850.text": "勝平ルートに入る",
+    "node.apr24_0850.text": "勝平ルートの条件を満たしたか",
     "node.apr24_0850.comment.summary": "",
     "node.apr24_0850.comment.caution": "",
     "node.apr24_0850.comment.eventNote": "",
     "node.apr24_0860.text": "銃撃戦／草野球ルート確定",
-    "node.apr24_0750.text": "23日、渚を前にして戸惑う",
+    "node.apr24_0750.text": "23日、渚を前にして戸惑ったか",
     "node.apr24_0870.text": "いいえ",
     "node.apr24_0880.text": "はい",
     "node.apr24_0890.text": "勝平ルート確定",
@@ -58,7 +58,7 @@
     "node.apr24_0460.text": "逃げる",
     "node.apr24_0470.text": "引き受ける",
     "node.apr24_0480.text": "春原兄妹ルート確定",
-    "node.apr24_0490.text": "4月21日か22日：春原が有紀寧と知り合う",
+    "node.apr24_0490.text": "4月21日か22日：春原が有紀寧と知り合ったか",
     "node.apr24_0490.comment.summary": "",
     "node.apr24_0490.comment.caution": "",
     "node.apr24_0490.comment.eventNote": "",
@@ -98,8 +98,8 @@
     "node.apr24_0720.aside.0": "「話している相手をすり替える」レベルアップ／達成",
     "node.apr24_0730.text": "抱いている彫刻をすり替える",
     "node.apr24_0730.aside.0": "「抱いている彫刻をすり替える」がレベルアップ",
-    "node.apr24_0740.text": "渚の分岐を進む",
-    "node.apr24_0810.text": "共通の分岐を進む",
+    "node.apr24_0740.text": "渚ルートを続行",
+    "node.apr24_0810.text": "共通ルートを続行",
     "subgraph.group_apr24_0240.label": "春原の冗談（3）",
     "subgraph.group_apr24_0630.label": "風子マスター（4）",
     "subgraph.group_apr24_0310.label": "A",
@@ -108,6 +108,6 @@
     "node.apr24_0850.comment.rule.1": "{2} → {3}。分岐が出なくてもよい。",
     "node.apr24_0850.comment.rule.2": "{4} → {5}",
     "node.apr24_0850.comment.rule.3": "最初と最後は必須。途中の分岐も出たら正しく選ぶ。満たせば「はい」で勝平ルートへ。それ以外は「いいえ」。",
-    "node.apr24_0731.text": "渚ルートを進行中？"
+    "node.apr24_0731.text": "渚ルートに入っているか"
   }
 }
