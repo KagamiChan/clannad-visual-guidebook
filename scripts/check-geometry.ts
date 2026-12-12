@@ -128,6 +128,14 @@ function segmentsOf(layout: LayoutResult): Array<{
   return out
 }
 
+const crossings: Record<string, number> = {}
+const crossingLimit = 150 // Across all sections, per locale.
+const forbiddenCrossings = [
+  ['apr20_0160--apr20_0180', 'apr20_0170--apr20_0240'],
+  ['apr20_0450--apr20_0800', 'apr20_0440--apr20_0460'],
+  ['apr20_0450--apr20_0800', 'apr20_0440--apr20_0470'],
+]
+
 function verify(
   label: string,
   lang: string,
@@ -289,7 +297,17 @@ function verify(
     for (let j = i + 1; j < segments.length; j += 1) {
       const a = segments[i]
       const b = segments[j]
-      if (a.edge === b.edge || a.orient !== b.orient) continue
+      if (a.edge === b.edge) continue
+      if (a.orient !== b.orient) {
+        // Strict interior intersections exclude bends and shared endpoints.
+        if (a.lo < b.fixed && b.fixed < a.hi && b.lo < a.fixed && a.fixed < b.hi) {
+          crossings[lang] = (crossings[lang] ?? 0) + 1
+          if (forbiddenCrossings.some(pair => pair.includes(a.edge) && pair.includes(b.edge))) {
+            fail(label, lang, 'crossing', `${a.edge} crosses ${b.edge}`)
+          }
+        }
+        continue
+      }
       if (Math.abs(a.fixed - b.fixed) > 0.6) continue
       const overlap = Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo)
       if (overlap <= 1) continue
@@ -464,9 +482,16 @@ for (const sectionId of ids) {
   }
 }
 
+for (const lang of LANGS) {
+  if (crossings[lang] > crossingLimit) {
+    fail('all', lang, 'crossing-count', `${crossings[lang]} crossings exceed ${crossingLimit}`)
+  }
+}
+
 const times = timings.sort((a, b) => a - b)
 const pct = (q: number): number => times[Math.min(times.length - 1, Math.floor(times.length * q))] ?? 0
 const summary = {
+  crossings,
   sections: ids.length,
   languages: LANGS,
   runs: timings.length,

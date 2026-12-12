@@ -494,11 +494,14 @@ function routeComponent(
 
 
   const desiredFrom = (useChildren: boolean, preserveMultiParents: boolean) => (id: string) => {
-    if (!useChildren && preserveMultiParents && (children.get(id)?.length ?? 0) >= 2) {
-      return slots.get(id) ?? 0
-    }
     const neighbours = (useChildren ? children.get(id) : parents.get(id)) ?? []
     if (!neighbours.length) return slots.get(id) ?? 0
+    // Keep a fork on its parent's column when it is the only continuation.
+    // Otherwise centering over its children can block a sibling's bypass.
+    if (!useChildren && preserveMultiParents && (children.get(id)?.length ?? 0) >= 2 &&
+        !(neighbours.length === 1 && children.get(neighbours[0])?.length === 1)) {
+      return slots.get(id) ?? 0
+    }
     const li = layer.get(id) ?? 0
     const direct = neighbours.filter((n) => Math.abs((layer.get(n) ?? 0) - li) === 1)
     const active = direct.length ? direct : neighbours
@@ -736,65 +739,44 @@ function routeComponent(
 
   /* -------- Stage 4: rails for multi-layer bypass edges -------- */
 
-  // Track active card slot bounds per layer so long bypass rails route around
-  // intermediate subtrees rather than slicing vertically through the middle.
-  const layerMinSlot = new Map<number, number>()
-  const layerMaxSlot = new Map<number, number>()
-  for (const id of mainIds) {
-    const li = layer.get(id)
-    const s = slots.get(id)
-    if (li === undefined || s === undefined) continue
-    layerMinSlot.set(li, Math.min(layerMinSlot.get(li) ?? Infinity, s))
-    layerMaxSlot.set(li, Math.max(layerMaxSlot.get(li) ?? -Infinity, s))
+  // A pair of paths must cross when their left-to-right order reverses
+  // across a gap. Record both ends of each step, including through rails.
+  // Sibling ports can be reordered after routing, so ignore their shared end.
+  const steps: { route: Route; top: number; bottom: number }[][] = Array.from({ length: maxLayer }, () => [])
+  const addSteps = (route: Route, x: number) => {
+    for (let g = route.fromLayer; g < route.toLayer; g++) {
+      steps[g].push({
+        route,
+        top: g === route.fromLayer ? route.sx : x,
+        bottom: g === route.toLayer - 1 ? route.tx : x,
+      })
+    }
   }
-
-  // Precompute actual 1-layer horizontal edge spans AND vertical stems per gap
-  // so bypass rail scoring counts both intermediate horizontal crossings AND
-  // vertical stems crossed by top/bottom horizontal detour bars.
-  const oneLayerSpansByGap = new Map<number, [number, number][]>()
-  const oneLayerStemsByGap = new Map<number, number[]>()
   for (const route of routes) {
-    if (route.toLayer === route.fromLayer + 1) {
-      if (Math.abs(route.sx - route.tx) > 0.5) {
-        const list = oneLayerSpansByGap.get(route.fromLayer) ?? []
-        list.push([Math.min(route.sx, route.tx), Math.max(route.sx, route.tx)])
-        oneLayerSpansByGap.set(route.fromLayer, list)
-      }
-      const stems = oneLayerStemsByGap.get(route.fromLayer) ?? []
-      stems.push(route.sx)
-      if (Math.abs(route.tx - route.sx) > 0.5) stems.push(route.tx)
-      oneLayerStemsByGap.set(route.fromLayer, stems)
-    }
+    if (route.toLayer === route.fromLayer + 1) addSteps(route, route.sx)
   }
-  const countHorizCrossings = (rx: number, fromL: number, toL: number) => {
+  const crossingCost = (route: Route, x: number) => {
     let count = 0
-    for (let g = fromL; g < toL; g += 1) {
-      const spans = oneLayerSpansByGap.get(g)
-      if (!spans) continue
-      for (const [x1, x2] of spans) {
-        if (rx > x1 + 1 && rx < x2 - 1) count += 1
+    for (let g = route.fromLayer; g < route.toLayer; g++) {
+      const top = g === route.fromLayer ? route.sx : x
+      const bottom = g === route.toLayer - 1 ? route.tx : x
+      for (const other of steps[g]) {
+        if (g === route.fromLayer && other.route.from === route.from) continue
+        if (g === route.toLayer - 1 && other.route.to === route.to) continue
+        if ((top - other.top) * (bottom - other.bottom) < 0) count++
       }
     }
-    return count
-  }
-  const countDetourStemCrossings = (x1: number, x2: number, gap: number) => {
-    const lo = Math.min(x1, x2)
-    const hi = Math.max(x1, x2)
-    if (hi - lo <= 2) return 0
-    const stems = oneLayerStemsByGap.get(gap)
-    if (!stems) return 0
-    let count = 0
-    for (const sx of stems) {
-      if (sx > lo + 1 && sx < hi - 1) count += 1
-    }
-    return count
+    return count * 4000
   }
 
-  const railUsage = new Map<number, { start: number; end: number }[]>()
+  const railUsage = new Map<number, Route[]>()
+  const overlaps = (a: Route, b: Route) => a.fromLayer < b.toLayer && b.fromLayer < a.toLayer
   const directRailSpans: { x: number; start: number; end: number; from: string; to: string }[] = [
     ...usedVerticalSpans,
   ]
   const longRoutes = routes.filter((route) => route.toLayer > route.fromLayer + 1)
+  // Route outer spans first so inner bypasses can nest inside them.
+  longRoutes.sort((a, b) => (b.toLayer - b.fromLayer) - (a.toLayer - a.fromLayer))
   for (const route of longRoutes) {
     const center = (route.sx + route.tx) / 2
     const minEnd = Math.min(route.sx, route.tx)
@@ -822,9 +804,10 @@ function routeComponent(
           route.fromLayer <= s.end &&
           route.toLayer - 1 >= s.start,
       )
-      if (clash) continue
-      const hCross = countHorizCrossings(directX, route.fromLayer, route.toLayer)
-      const score = hCross * 200 - 160
+      if (clash || Array.from(railUsage).some(([boundary, spans]) =>
+        Math.abs(boundaryX(boundary) - directX) < CARD_GAP_X / 2 &&
+        spans.some(s => overlaps(route, s)))) continue
+      const score = crossingCost(route, directX) - 160
       if (score < bestScore) {
         bestScore = score
         bestDirectX = directX
@@ -835,20 +818,18 @@ function routeComponent(
     for (let boundary = -1; boundary <= maxSlot; boundary += 0.5) {
       const rx = boundaryX(boundary)
       if (intersectsPort(rx, CARD_GAP_X / 2) || !isVerticalXClear(rx, route.fromLayer, route.toLayer)) continue
-      const hCross = countHorizCrossings(rx, route.fromLayer, route.toLayer)
+      if (directRailSpans.some(s => Math.abs(s.x - rx) < CARD_GAP_X / 2 &&
+          route.fromLayer <= s.end && route.toLayer - 1 >= s.start)) continue
       const usage = railUsage.get(boundary) ?? []
       let overlap = 0
       for (const span of usage) {
-        if (route.fromLayer <= span.end && route.toLayer - 1 >= span.start) overlap += 1
+        if (overlaps(route, span)) overlap += 1
       }
       const detour = Math.abs(rx - route.sx) + Math.abs(rx - route.tx) - Math.abs(route.sx - route.tx)
-      const topStemCross = countDetourStemCrossings(route.sx, rx, route.fromLayer)
-      const botStemCross = countDetourStemCrossings(rx, route.tx, route.toLayer - 1)
       const outsideEndpoints = rx < minEnd - 1 || rx > maxEnd + 1 ? 1 : 0
-      const overlapPenalty = overlap < 3 ? overlap * 45 : overlap * 500
+      const overlapPenalty = overlap < 4 ? overlap * 45 : overlap * 500
       const score =
-        hCross * 200 +
-        (topStemCross + botStemCross) * 150 +
+        crossingCost(route, rx) +
         overlapPenalty +
         outsideEndpoints * 60 +
         detour * 1.4 +
@@ -872,10 +853,11 @@ function routeComponent(
     } else {
       const chosen = bestBoundary ?? maxSlot
       const usage = railUsage.get(chosen) ?? []
-      usage.push({ start: route.fromLayer, end: route.toLayer - 1 })
+      usage.push(route)
       railUsage.set(chosen, usage)
       route.railBoundary = chosen
     }
+    addSteps(route, bestDirectX ?? boundaryX(bestBoundary ?? maxSlot))
   }
 
   // Interval-colour rail spans that share a gutter boundary.
@@ -884,10 +866,7 @@ function routeComponent(
   // crossings between parallel bypasses).
   const maxLaneByBoundary = new Map<number, number>()
   const gutterIsRight = new Map<number, boolean>()
-  for (const boundary of railUsage.keys()) {
-    const sharing = longRoutes.filter(
-      (r) => r.directRailX === undefined && r.railBoundary === boundary,
-    )
+  for (const [boundary, sharing] of railUsage) {
     const rx = boundaryX(boundary)
     const avgEndpoint = mean(sharing.map((r) => (r.sx + r.tx) / 2))
     gutterIsRight.set(boundary, rx >= avgEndpoint)
@@ -897,16 +876,15 @@ function routeComponent(
         a.fromLayer - b.fromLayer ||
         a.index - b.index,
     )
-    const laneEnds: number[] = []
-    let maxLane = 0
+    const lanes: Route[][] = []
     for (const r of sharing) {
       let lane = 0
-      while (lane < laneEnds.length && laneEnds[lane] >= r.fromLayer) lane += 1
-      laneEnds[lane] = r.toLayer - 1
+      while (lanes[lane]?.some(other => overlaps(r, other))) lane++
+      if (!lanes[lane]) lanes[lane] = []
+      lanes[lane].push(r)
       r.railLane = lane
-      maxLane = Math.max(maxLane, lane)
     }
-    maxLaneByBoundary.set(boundary, maxLane)
+    maxLaneByBoundary.set(boundary, lanes.length - 1)
   }
 
   for (const route of longRoutes) {
@@ -922,6 +900,17 @@ function routeComponent(
   }
   const railXOf = (route: Route) =>
     route.directRailX ?? boundaryX(route.railBoundary ?? 0) + (route.railOffset ?? 0)
+
+  // Depart in actual rail order, just as arrivals use approach order.
+  for (const [node, list] of outgoingByNode) {
+    if (list.length <= 1) continue
+    const departure = (r: Route) => r.toLayer > r.fromLayer + 1 ? railXOf(r) : r.tx
+    list.sort((a, b) => departure(routes[a]) - departure(routes[b]))
+    for (const idx of list) {
+      const r = routes[idx]
+      if (!alignedX.has(idx)) r.sx = rectX(node) + cardWidth / 2 + portOffset(node, idx, true)
+    }
+  }
 
   // Re-sort incoming ports AFTER Stage 4 rail selection using each edge's
   // actual approach X (railX for long edges, sx for 1-layer edges) so long
@@ -1008,53 +997,23 @@ function routeComponent(
     segmentsByGap.set(segment.gap, list)
   }
   for (const [gap, list] of segmentsByGap) {
-    // Direction-aware track ordering:
-    // - Fan-out / departing long rails: put LONGER outer branches on HIGHER
-    //   tracks so inner drops don't cross outer bars.
-    // - Fan-in (converging into a target): sort by distance from target center
-    //   to approach X (innermost rail = Track 0 on top, outermost rail below)
-    //   so nested rails never cross each other even when tx step > railOffset!
-    const isFanOutSeg = (seg: TrackSegment) => {
-      const r = seg.route
-      if (seg !== r.sourceSeg) return false
-      if (r.toLayer > r.fromLayer + 1) return true
-      const outDeg = outgoingByNode.get(r.from)?.length ?? 1
-      const inDeg = incomingByNode.get(r.to)?.length ?? 1
-      return outDeg > inDeg
-    }
-    const fanInDist = (seg: TrackSegment) => {
-      const r = seg.route
-      const approachX = r.toLayer > r.fromLayer + 1 ? railXOf(r) : r.sx
-      const targetCx = rectX(r.to) + cardWidth / 2
-      return Math.abs(approachX - targetCx)
-    }
+    // For rightward moves the rightmost stem must turn first. Mirror
+    // this order for leftward moves to keep nested branches disjoint.
+    const startX = (s: TrackSegment) => s === s.route.targetSeg ? railXOf(s.route) : s.route.sx
     list.sort((a, b) => {
-      const aOut = isFanOutSeg(a)
-      const bOut = isFanOutSeg(b)
-      if (aOut !== bOut) return aOut ? -1 : 1
-      if (aOut) {
-        const spanDiff = b.x2 - b.x1 - (a.x2 - a.x1)
-        if (Math.abs(spanDiff) > 0.5) return spanDiff
-      } else {
-        const distDiff = fanInDist(a) - fanInDist(b)
-        if (Math.abs(distDiff) > 0.5) return distDiff
-      }
-      return a.x1 - b.x1 || a.route.index - b.route.index
+      const leftA = startX(a) === a.x2
+      const leftB = startX(b) === b.x2
+      if (leftA !== leftB) return leftA ? -1 : 1
+      return leftA ? a.x2 - b.x2 : b.x1 - a.x1
     })
-    const occupied: [number, number][][] = []
-    for (const segment of list) {
-      let track = 0
-      while (true) {
-        const intervals = occupied[track] ?? []
-        const clash = intervals.some(
-          ([start, end]) => segment.x1 < end - 0.5 && segment.x2 > start + 0.5,
-        )
-        if (!clash) break
-        track += 1
+    // Reuse a track only when it preserves the order of overlapping bars.
+    for (const [index, segment] of list.entries()) {
+      for (let i = 0; i < index; i++) {
+        const prior = list[i]
+        if (segment.x1 < prior.x2 - 0.5 && segment.x2 > prior.x1 + 0.5) {
+          segment.track = Math.max(segment.track, prior.track + 1)
+        }
       }
-      if (!occupied[track]) occupied[track] = []
-      occupied[track].push([segment.x1, segment.x2])
-      segment.track = track
     }
     segmentsByGap.set(gap, list)
   }
