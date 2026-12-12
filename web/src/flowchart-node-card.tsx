@@ -69,6 +69,16 @@ export type FlowchartNodeCardProps = {
   data?: FlowchartNodeCardData
 }
 
+export const trapOutline = 'outline-2 outline-dashed outline-[#af5163] outline-offset-1'
+
+export function KeyChoiceBadge({ lang, className }: { lang: Lang; className?: string }) {
+  return (
+    <span className={cn('shrink-0 rounded-full bg-[#1d6a49] px-2 py-0.5 text-[11px] font-semibold text-white shadow-xs', className)}>
+      ✓ {m.ui_plan_key_choice({}, { locale: lang })}
+    </span>
+  )
+}
+
 const nodeCardVariants = cva(
   'node absolute flex w-[224px] cursor-pointer flex-col justify-center gap-[5px] overflow-visible rounded-[10px] border px-3 py-[9px] text-left leading-[1.38] shadow-[var(--shadow-card)] z-[1] transition-[transform,box-shadow,border-color,opacity] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-card-hover)] hover:z-[2]',
   {
@@ -247,8 +257,9 @@ export function FlowchartNodeCard({
         dateExit && 'date-exit',
         focused && 'focused !opacity-100',
         filterMatch && !focused && 'ring-2 ring-[#256aa8]/45',
-        (planner === 'path' || planner === 'critical') && 'outline-2 outline-[#31745b] outline-offset-1',
-        planner === 'trap' && 'outline-2 outline-dashed outline-[#af5163] outline-offset-1',
+        planner === 'critical' && 'border-[#1f6b4b] bg-[#eefaf3] ring-2 ring-[#257a55]/40',
+        planner === 'path' && 'outline-2 outline-[#31745b] outline-offset-1',
+        planner === 'trap' && trapOutline,
         visited && 'visited',
         met && 'met',
         Boolean(muted) && !focused && 'muted',
@@ -313,14 +324,8 @@ export function FlowchartNodeCard({
             </span>
           )}
         </span>
-        {(planner === 'critical' || planner === 'trap') && (
-          <span className={cn(
-            'absolute -top-2.5 right-2 rounded-full border bg-white px-1.5 text-[10px] font-semibold shadow-xs',
-            planner === 'critical' ? 'border-[#aacdbd] text-[#235940]' : 'border-[#e8b4bc] text-[#88394c]',
-          )}>
-            {(planner === 'critical' ? m.ui_plan_critical : m.ui_plan_trap)({}, { locale: lang })}
-          </span>
-        )}
+        {planner === 'critical' && <KeyChoiceBadge lang={lang} className="absolute -top-2.5 right-2" />}
+        {planner === 'trap' && <span className="sr-only">{m.ui_plan_trap({}, { locale: lang })}</span>}
         {(badges.length > 0 || events.length > 0 || includesSkipped) && (
           <span className="flex flex-wrap gap-1">
             {includesSkipped && (

@@ -589,7 +589,7 @@ export function Chart({
                   met={isMet}
                   focusSeq={focusSeq}
                   focused={focus === node.id}
-                  planner={overlay?.critical.has(node.id) ? 'critical'
+                  planner={node.kind === 'option' && overlay?.critical.has(node.id) ? 'critical'
                     : overlay?.nodes.has(node.id) ? 'path' : overlay?.traps.has(node.id) ? 'trap' : undefined}
                   filterMatch={isFilterMatched}
                   muted={isMuted ? (overlay ? 'strong' : true) : false}

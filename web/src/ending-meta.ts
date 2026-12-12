@@ -733,10 +733,8 @@ export function getEndingMeta(nodeId: string, lang: Lang): EndingMetaEntry | und
   return ENDING_META[nodeId]?.[localeKey(lang)]
 }
 
-export function isSpoilerMaskedTitle(nodeId: string, spoilerShield: boolean, revealed?: ReadonlySet<string>): boolean {
-  if (!spoilerShield) return false
-  if (revealed?.has(nodeId)) return false
-  return Boolean(SPOILER_MASKED_NODES[nodeId])
+export function isSpoilerMaskedTitle(nodeId: string, spoilerShield: boolean): boolean {
+  return spoilerShield && Boolean(SPOILER_MASKED_NODES[nodeId])
 }
 
 export function maskNodeTitle(
@@ -744,8 +742,7 @@ export function maskNodeTitle(
   originalTitle: string,
   lang: Lang,
   spoilerShield: boolean,
-  revealed?: ReadonlySet<string>,
 ): string {
-  if (!isSpoilerMaskedTitle(nodeId, spoilerShield, revealed)) return originalTitle
+  if (!isSpoilerMaskedTitle(nodeId, spoilerShield)) return originalTitle
   return SPOILER_MASKED_NODES[nodeId][localeKey(lang)]
 }
