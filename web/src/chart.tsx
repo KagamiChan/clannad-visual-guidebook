@@ -17,7 +17,6 @@ import {
 
 type LayoutPath = {
   id: string
-  bypass: boolean
   d: string
   kind?: 'flow'
   from?: string
@@ -66,7 +65,6 @@ function toChartLayout(
   conditionBranchIds: Set<string>,
 ): Layout {
   const nodes: Layout['nodes'] = {}
-  const bypasses = new Set(data.nodes.flatMap(node => node.nextPaths?.slice(1).map(p => p.id) ?? []))
   const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
   for (const node of Object.values(layout.nodes) as PlacedNode[]) {
     nodes[node.id] = {
@@ -86,7 +84,6 @@ function toChartLayout(
     nodes,
     paths: layout.edges.map((edge) => ({
       id: edge.id,
-      bypass: bypasses.has(edge.id),
       d: roundedPath(edge.points),
       kind: edge.kind,
       from: edge.from,
@@ -546,7 +543,7 @@ export function Chart({
                     shapeRendering="geometricPrecision"
                     stroke={onPath ? '#31745b' : trap ? '#af5163' : highlighted ? '#c47f17' : '#89a0b6'}
                     strokeWidth={onPath || trap ? '2.8' : highlighted ? '2.2' : '1.6'}
-                    strokeDasharray={trap ? '5 4' : edge.bypass ? '7 4' : undefined}
+                    strokeDasharray={trap ? '5 4' : undefined}
                     fill="none"
                     markerEnd={`url(#${onPath ? arrowPlanId : trap ? arrowTrapId : highlighted ? arrowActiveId : arrowId})`}
                   />

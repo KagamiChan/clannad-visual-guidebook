@@ -551,21 +551,15 @@ test('crossed ports are rejected even for wires sharing a source or target', () 
 
 test('chapter notes follow the visual order without repeats or gaps', () => {
   const root = new URL('../data/sections/', import.meta.url)
-  const table: MenuTable = JSON.parse(fs.readFileSync(new URL('../data/menus.json', import.meta.url), 'utf8'))
-  const live = new Set(table.bindings.filter(b => b.role === 'live-choice').map(b => b.parentId))
   for (const file of fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.json'))) {
     const neutral = JSON.parse(fs.readFileSync(new URL(file, root), 'utf8'))
     const { values } = readLocale<{ values: Record<string, string> }>('zh', 'sections/' + file)
-    const { section, reading } = presentChapter(localizeSection(neutral, values), live)
+    const { section, reading } = presentChapter(localizeSection(neutral, values))
     const { nodes } = computeLayout(section)
     const notes = section.nodes.filter(n => n.comment && nodes[n.id]).sort((a, b) =>
       nodes[a.id].y - nodes[b.id].y || nodes[a.id].x - nodes[b.id].x)
     assert.deepEqual(notes.map(n => n.comment!.number), notes.map((_, i) => String(i + 1)), file)
     assert.deepEqual(reading.filter(n => n.comment).map(n => n.id), notes.map(n => n.id), file)
-    for (const node of section.nodes) {
-      if (live.has(node.id)) assert.equal(node.nextPaths, undefined)
-      if (node.id === 'after_story_1810') assert.deepEqual(node.nextPaths?.map(p => p.bypass), [false, true, true])
-    }
   }
 })
 

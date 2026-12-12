@@ -106,10 +106,6 @@ export function GuideDialog({
               className="flex flex-wrap gap-x-4 gap-y-2 text-[0.82rem] text-foreground"
               aria-label={m.ui_legend_key_label({}, { locale: lang })}
             >
-              <span className="inline-flex items-center gap-2">
-                <span className="w-8 border-t-2 border-dashed border-slate-400" aria-hidden="true" />
-                {m.ui_bypass_desc({}, locale)}
-              </span>
               {([
                 [m.ui_kinds_jump, m.ui_jump_desc, 'bg-violet-100 text-violet-900'],
                 [m.ui_plan_critical, m.ui_required_desc, 'bg-emerald-100 text-emerald-900'],

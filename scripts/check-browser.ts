@@ -795,15 +795,6 @@ try {
     assert.ok(p61Cards.some((text) => text.includes(ending)), 'P61 terminal missing: ' + ending)
   await setLang('zh-CN')
 
-  await page.goto(url + '/zh/guide/tomoyo?node=tomoyo_0930')
-  await page.locator('.drawer').getByRole('heading', { name: '后续去向' }).waitFor()
-  const primary = page.locator('path[data-from="tomoyo_0930"][data-to="tomoyo_0940"]')
-  const skip = page.locator('path[data-from="tomoyo_0930"][data-to="tomoyo_0950"]')
-  assert.equal(await primary.getAttribute('stroke-dasharray'), null)
-  assert.ok(await skip.getAttribute('stroke-dasharray'))
-  await page.locator('.drawer').getByRole('button', { name: /正常继续.*智代光玉获得/ }).click()
-  await page.locator('[data-node="tomoyo_0940"].focused').waitFor()
-
   // The May cat condition opens the actual April 20 event in every language.
   for (const [lang, locale, question, yes, no, event] of [
     ['zh-CN', 'zh', '4月20日，是否找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫'],

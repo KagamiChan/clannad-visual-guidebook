@@ -40,7 +40,6 @@ export type GraphNode = {
   conditionRef?: { sectionId: string; nodeId: string }
   choiceRef?: ChoiceRef
   includesSkipped?: boolean
-  nextPaths?: { id: string; to: string; bypass: boolean }[]
   terminal?: boolean
   comment?: {
     number: string

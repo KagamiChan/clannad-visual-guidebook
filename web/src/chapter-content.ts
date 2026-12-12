@@ -22,8 +22,7 @@ export async function loadChapter(sectionId: string, lang: Lang) {
     loadUi(lang),
   ])
   if (!section) throw new Error('Missing published chapter: ' + sectionId)
-  const liveMenus = new Set(menus.menus.filter(menu => menu.role === 'live-choice').map(menu => menu.parentId))
-  const presented = presentChapter(section, liveMenus)
+  const presented = presentChapter(section)
   return { section: presented.section, content: buildChapter(presented.section, presented.reading, lang, menus, index) }
 }
 

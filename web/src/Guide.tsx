@@ -1826,18 +1826,6 @@ export function Guide({
             </p>
           )}
 
-          {n.nextPaths && (
-            <section className="my-3 grid gap-1.5 text-sm">
-              <h3 className="m-0 text-sm font-semibold">{m.ui_next_paths({}, locale)}</h3>
-              {n.nextPaths.map(({ id, to, bypass }, index) => (
-                <button key={id} className="rounded-lg border border-sky-200 bg-sky-50 p-2 text-left text-sky-900"
-                  onClick={() => navigateNode(to)}>
-                  {bypass ? m.ui_path_skip({}, locale) : index ? m.ui_path_alternate({}, locale) : m.ui_path_continue({}, locale)} →{' '}
-                  {maskNodeTitle(to, data.nodes.find(target => target.id === to)?.text ?? to, lang, shieldFor(to), revealedSpoilers)}
-                </button>
-              ))}
-            </section>
-          )}
           {selectedMenus.length > 0 && (
             <GameMenu
               menus={selectedMenus}
@@ -1863,7 +1851,7 @@ export function Guide({
                   {m.ui_replay_from({}, locale)} · {nodeIndex.get(target.nodeId)?.text}
                 </button>
               ))}
-              {!n.nextPaths && data.edges.filter(edge => edge.from === n.id && edge.source !== 'retry').map(({ to }) => (
+              {data.edges.filter(edge => edge.from === n.id && edge.source !== 'retry').map(({ to }) => (
                 <button key={to} className="continue rounded-lg border border-sky-200 bg-sky-50 p-2 text-left text-sm text-sky-900"
                   onClick={() => navigateNode(to)}>
                   {destination(to, true)}
