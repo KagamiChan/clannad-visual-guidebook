@@ -47,7 +47,7 @@ type State = {
   checked: bigint
   orbOptions: number[]
 }
-type Visit = { node: PlannerNode; state: State; next?: Visit; edge?: PlannerEdge; missing: Gate[] }
+type Visit = { node: PlannerNode; state: State; next?: Visit; edge?: PlannerEdge; missing: Gate[]; allowed: number[] }
 type Facts = Map<string, Set<string | null>>
 const orbKey = 'orbs'
 const allCounts = Array.from({ length: MAX_ORBS + 1 }, (_, count) => count)
@@ -67,7 +67,7 @@ function addFact(facts: Facts, gate: Gate) {
 const flagBit = (flag: number) => 1n << BigInt(flag)
 const orbMatches = (gate: Extract<PersistentGate, { kind: 'progress' }>, orbs: number) => {
   const r = gate.requirement
-  return r.kind === 'orbs' && ('exact' in r ? orbs === r.exact : orbs >= r.minimum) === gate.matches
+  return r.kind === 'orbs' && ('exact' in r ? orbs === r.exact : 'maximum' in r ? orbs <= r.maximum : orbs >= r.minimum) === gate.matches
 }
 
 export function createPathPlanner(data: PlannerData) {
@@ -80,6 +80,11 @@ export function createPathPlanner(data: PlannerData) {
     reverse.set(edge.to, parents)
   }
 
+  // A skipped menu is meaningful only where the script models a fallback.
+  function branchHistory(edge: PlannerEdge) {
+    return [...(edge.gates ?? []), ...(nodes.get(edge.to)?.gates ?? [])]
+      .filter((gate): gate is HistoryGate => gate.kind === 'history')
+  }
   const targets = new Map(data.targets.map(target => [target.id, target]))
   const sectionOf = (id: string) => data.sections[nodes.get(id)?.section ?? -1]
   const blank = (status: Plan['status'], missing: Gate[] = []): Plan => ({
@@ -201,7 +206,7 @@ export function createPathPlanner(data: PlannerData) {
         if (key.startsWith('r:') || key.startsWith('s:')) {
           const school = key.startsWith('s:')
           const value = valueOf({ key: key.slice(2), kind: 'history', accepts: [], school }, state)
-          if (value === undefined && mode !== 'strict') continue
+          if (value === undefined && (school || mode !== 'strict')) continue
           if (value === undefined || !values.has(value)) return false
         } else if (mode !== 'all') {
           const value = key === orbKey ? String(state.orbs)
@@ -285,39 +290,99 @@ export function createPathPlanner(data: PlannerData) {
       return [id, state.orbs, state.clears, state.checked, state.orbOptions.join(','), ...values].join('|')
     }
 
+    function cost(visit: Visit) {
+      return visit.missing.length + Number(!visit.allowed.includes(orbs))
+    }
+    function prepend(visit: Visit, state: State, missing: Gate[]) {
+      return { ...visit, state, missing: [...missing, ...visit.missing] }
+    }
     function solver(mode: 'strict' | 'history' | 'all') {
       const memo = new Map<string, Visit | null>()
       const inStack = new Set<string>()
       let budget = Infinity
+      // Compare only decisions that can actually prevent the target. Optional
+      // menus on one arm need not exist on the other arm.
+      function criticalChoices(path: Visit) {
+        const choices: string[] = []
+        for (let item: Visit | undefined = path; item; item = item.next) {
+          if (!item.node.menu || !item.next?.node.pick) continue
+          for (const edge of item.node.edges) {
+            if (edge === item.edge) continue
+            const state = permits(edge.gates, item.state, [], mode)
+            if (edge.unresolved || !state || !solve(edge.to, state)) choices.push(edge.to)
+          }
+        }
+        return choices.join('|')
+      }
       function solve(id: string, previous: State): Visit | undefined {
         if (--budget < 0 || !relevant.has(id) || inStack.has(id)) return
         const missing: Gate[] = []
         const node = nodes.get(id)!
         const state = enter(node, previous, missing, mode)
         if (!state || !compatible(id, state, mode)) return
-        if (id === targetId) return { node, state, missing }
+        if (id === targetId) return { node, state, missing, allowed: mode === 'all' ? allCounts.filter(n => state.orbOptions[n] !== -1) : allCounts }
 
         const key = signature(id, state)
         if (memo.has(key)) {
           const cached = memo.get(key)
-          return cached ? { ...cached, state, missing: [...missing, ...cached.missing] } : undefined
+          return cached ? prepend(cached, state, missing) : undefined
         }
         inStack.add(id)
         let result: Visit | undefined
+        const question = after && node.edges.flatMap(branchHistory).find(g => g.school && state.school[g.key] === undefined)
+        const branches: Visit[] = []
         for (const edge of node.edges) {
           if (edge.unresolved || !relevant.has(edge.to)) continue
           const edgeMissing: Gate[] = []
-          const nextState = permits(edge.gates, state, edgeMissing, mode)
+          const gate = question && branchHistory(edge).find(g => g.school && g.key === question.key)
+          const before = gate ? { ...state, school: { ...state.school, [gate.key]: gate.accepts[0] } } : state
+          const nextState = permits(edge.gates, before, edgeMissing, mode)
           if (!nextState) continue
           const next = solve(edge.to, nextState)
-          if (next) {
-            result = { node, state, next, edge, missing: edgeMissing }
-            break
+          if (!next) continue
+          const branch = { node, state, next, edge, missing: [...edgeMissing, ...next.missing], allowed: next.allowed }
+          if (question) branches.push(branch)
+          if (!result || cost(branch) < cost(result) ||
+              (cost(branch) === cost(result) && branch.missing.length < result.missing.length)) {
+            result = branch
+          } else if (!question && mode === 'all' && JSON.stringify(result.missing) === JSON.stringify(branch.missing)) {
+            // Different counter arms can jointly cover an entire interval.
+            result.allowed = [...new Set([...result.allowed, ...branch.allowed])].sort((a, b) => a - b)
+          }
+          if (!question && (!cost(result) || mode === 'history')) break
+          // Stop once the solution meets the necessary conditions' lower
+          // bound and covers every initial count that can still succeed.
+          if (!question && mode === 'all') {
+            const facts = futureFacts(id)!
+            const counts = facts.get(orbKey)
+            const possible = allCounts.filter(n => state.orbOptions[n] !== -1 &&
+              (!counts || counts.has(String(state.orbOptions[n]))))
+            let bound = Number(!possible.includes(orbs))
+            for (const [key, values] of facts) {
+              if (key.startsWith('c:') && !values.has(String(Boolean(state.clears & flagBit(Number(key.slice(2))))))) bound++
+            }
+            if (cost(result) === bound && possible.every(n => result!.allowed.includes(n))) break
+          }
+        }
+        if (question && result) {
+          const common = result.allowed.filter(n => branches.every(branch => branch.allowed.includes(n)))
+          const equivalent = common.length > 0 && branches.length === node.edges.length &&
+            branches.every(branch => JSON.stringify(branch.missing) === JSON.stringify(result!.missing) &&
+              branch.allowed.includes(orbs) === result!.allowed.includes(orbs)) &&
+            new Set(branches.map(criticalChoices)).size === 1
+          if (equivalent) {
+            result.allowed = common
+          } else {
+            if (mode === 'strict') result = undefined
+            else {
+              const gate = branchHistory(result.edge!).find(g => g.school && g.key === question.key)!
+              result = prepend(result, state, [gate])
+            }
           }
         }
         inStack.delete(id)
         if (budget >= 0) memo.set(key, result ?? null)
-        return result ? { ...result, missing: [...missing, ...result.missing] } : undefined
+        return result ? prepend(result, state, missing) : undefined
       }
       return (id: string, state: State, limit = Infinity) => {
         budget = limit
@@ -334,18 +399,14 @@ export function createPathPlanner(data: PlannerData) {
     if (!first) {
       const candidate = solver('history')(start, initial).result ?? solver('all')(start, initial).result
       if (!candidate) return blank('unavailable')
-      const missing = new Map<string, Gate>()
-      let last = candidate
-      for (let item: Visit | undefined = candidate; item; item = item.next) {
-        for (const gate of item.missing) missing.set(JSON.stringify(gate), gate)
-        last = item
-      }
-      const blockers = [...missing.values()]
-      const allowed = allCounts.filter(count => last.state.orbOptions[count] !== -1)
+      const blockers = [...new Map(candidate.missing.map(gate => [JSON.stringify(gate), gate])).values()]
+      const allowed = candidate.allowed
       if (!allowed.includes(orbs)) {
         const minimum = allowed[0]
         const nearest = allowed.reduce((best, count) => Math.abs(count - orbs) < Math.abs(best - orbs) ? count : best)
-        const requirement = allowed.length === MAX_ORBS - minimum + 1 ? { minimum } : { exact: nearest }
+        const maximum = allowed[allowed.length - 1]
+        const requirement = allowed.length === MAX_ORBS - minimum + 1 ? { minimum }
+          : minimum === 0 && allowed.length === maximum + 1 ? { maximum } : { exact: nearest }
         blockers.unshift({ kind: 'progress', matches: true, requirement: { kind: 'orbs', ...requirement } })
       }
       return blank('blocked', blockers)
@@ -428,5 +489,16 @@ export function createPathPlanner(data: PlannerData) {
     }
     return { status: conditions.some(check => !check.modeled) ? 'conditional' : 'reachable', missing: [], path, choices, conditions, overlay }
   }
-  return { plan, sectionOf }
+  function wishForFuko(progress: readonly string[]) {
+    if (progress.includes(plannerClearKey(32))) return
+    if ([33, 10].some(flag => !progress.includes(plannerClearKey(flag)))) return targets.get(data.clears[32])
+  }
+  function allowsSkip(gate: HistoryGate) {
+    return data.nodes.some(node => {
+      const alternatives = node.edges.flatMap(branchHistory).filter(other =>
+        other.key === gate.key && Boolean(other.school) === Boolean(gate.school))
+      return alternatives.includes(gate) && alternatives.some(other => other.accepts.includes(null))
+    })
+  }
+  return { plan, sectionOf, allowsSkip, wishForFuko }
 }

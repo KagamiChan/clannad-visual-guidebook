@@ -26,6 +26,7 @@ export function visitedCount(progress: readonly string[], nodeIndex: ReadonlyMap
 
 export type ProgressRequirement =
   | { kind: 'orbs'; minimum: number }
+  | { kind: 'orbs'; maximum: number }
   | { kind: 'orbs'; exact: number }
   | { kind: 'event'; key: string }
 
@@ -36,7 +37,7 @@ export function requirementMet(
   if (!requirement) return false
   if (requirement.kind === 'event') return progress.includes(requirement.key)
   const orbs = countOrbs(progress)
-  return 'exact' in requirement ? orbs === requirement.exact : orbs >= requirement.minimum
+  return 'exact' in requirement ? orbs === requirement.exact : 'maximum' in requirement ? orbs <= requirement.maximum : orbs >= requirement.minimum
 }
 
 export function metNodeIds(

@@ -8,7 +8,7 @@ import type { PersistentGate } from '../web/src/planner-types.ts'
 import type { NeutralSection } from '../web/src/types.ts'
 import {
   AFTER_STORY_CLEAR_FLAGS, PLANNER_CLEAR_FLAGS, applySaveImport, describeSave,
-  parseSaveBuffer, plannerClearKey, setOrbCount,
+  parseSaveBuffer, plannerClearKey, setOrbCount, setSchoolClears, countOrbs,
 } from '../web/src/save.ts'
 
 const data = generatePlanner()
@@ -68,7 +68,7 @@ test('special events reach the intended scene and preserve their prerequisites',
     const wish = id === 'nagisa_1330' || id === 'nagisa_1360'
     const progress = graduation ? setOrbCount(unlocked, 13) : wish ? setOrbCount([], 1) : []
     if (graduation || wish) assert.equal(planner.plan(id, []).status, 'blocked', id)
-    if (graduation) assert.equal(planner.plan(id, progress).status, 'blocked')
+    if (graduation) assert.equal(planner.plan(id, progress).status, 'reachable')
     const plan = planner.plan(id, progress, graduation
       ? { school: { nagisa_1780: 'nagisa_1790', apr20_0210: 'apr20_0220' } }
       : {})
@@ -387,4 +387,58 @@ test('the April 23 Kappei branch requires the résumé and room choices and allo
     assert.equal(yes.plan('apr23_0012', [], run).status, matches ? 'reachable' : 'unavailable')
     assert.equal(no.plan('apr23_0013', [], run).status, matches ? 'unavailable' : 'reachable')
   }
+})
+
+test('award prerequisites prefer satisfied flags and merge upper-bounded counter arms', () => {
+  const twelve = setOrbCount([...unlocked, ...[7, 8, 11, 14].map(plannerClearKey)], 12)
+  for (const id of ['after_story_1830', 'after_story_1840']) {
+    assert.deepEqual(planner.plan(id, twelve).missing, [{ kind: 'clear', flag: 32, matches: true }])
+  }
+  assert.equal(planner.wishForFuko(twelve)?.id, 'nagisa_1330')
+  assert.equal(planner.wishForFuko([...twelve, 'clear:32']), undefined)
+  assert.equal(planner.wishForFuko([...twelve, 'clear:33', 'clear:10']), undefined)
+  const lowArm = withTarget('after_story_0480').plan('after_story_0480', twelve, { start: 'after_story_0460' })
+  assert.deepEqual(lowArm.missing, [{ kind: 'progress', matches: true, requirement: { kind: 'orbs', maximum: 10 } }])
+  const upper = [{ kind: 'progress', matches: true, requirement: { kind: 'orbs', maximum: 12 } }]
+  const full = setOrbCount([...unlocked, 'clear:8', 'clear:11'], 13)
+  assert.deepEqual(planner.plan('after_story_1860', full).missing, upper)
+  const all = setOrbCount([...twelve, 'clear:32', 'clear:33', 'clear:10'], 13)
+  for (const id of ['after_story_1760', 'after_story_1830', 'after_story_1840']) {
+    assert.deepEqual(planner.plan(id, all, {}, true).missing, upper)
+    assert.equal(planner.plan(id, [...all, 'clear:43'], {}, true).status, 'reachable')
+  }
+  for (const id of ['nagisa_1330', 'nagisa_1360']) {
+    assert.deepEqual(planner.plan(id, all).missing, [{ kind: 'clear', flag: 32, matches: false }])
+    assert.equal(planner.plan(id, all, {}, true).status, 'conditional')
+  }
+})
+
+test('school questions distinguish critical choices from reconverging flavor branches', () => {
+  const full = setOrbCount(unlocked, 13)
+  for (const id of ['after_story_1250', 'after_story_1740', 'after_story_1180', 'after_story_1860']) {
+    // At 13 the repeat choice leading to Ushio only exists after the first True Ending.
+    const progress = id === 'after_story_1860' ? [...full, 'clear:43'] : full
+    const plan = planner.plan(id, progress, { school: {} })
+    assert.equal(plan.status, 'reachable', id)
+    assert.deepEqual(plan.missing, [])
+  }
+  const sanae = { kind: 'history', school: true, key: 'nagisa_1780', accepts: ['nagisa_1790'] }
+  const yoshino = { kind: 'history', school: true, key: 'apr20_0210', accepts: ['apr20_0220'] }
+  assert.deepEqual(planner.plan('after_story_0630', full).missing, [sanae])
+  assert.deepEqual(planner.plan('after_story_0970', full).missing, [yoshino])
+  assert.deepEqual(planner.plan('after_story_1740', setOrbCount(unlocked, 11)).missing, [sanae, yoshino])
+  for (const suffix of ['0580', '1350', '1390', '1420', '1460']) {
+    const gate = data.nodes.find(node => node.id === 'after_story_' + suffix)?.gates?.[0]
+    assert.ok(gate?.kind === 'history')
+    assert.equal(planner.allowsSkip(gate), suffix === '1460')
+  }
+})
+
+test('bulk school clears preserve manual counts and unrelated progress', () => {
+  const sources = new Set(data.targets.flatMap(t => t.kind === 'orb' ? [plannerClearKey(t.flag!)] : []))
+  const manual = setOrbCount(['Master'], 13)
+  const marked = setSchoolClears(manual, true, sources)
+  assert.equal(countOrbs(marked), 13)
+  assert.deepEqual(setSchoolClears(marked, false, sources), manual)
+  assert.equal(countOrbs(setSchoolClears([], true, sources)), 8)
 })

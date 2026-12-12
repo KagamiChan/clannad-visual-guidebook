@@ -330,7 +330,9 @@ try {
   await page.locator('.save-import input[type=file]').setInputFiles({
     name: 'day.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticSlot(0, 0, 'seen0421')),
   })
-  await page.getByRole('button', { name: /Go to April 21/ }).click()
+  const slotJump = page.getByRole('button', { name: /Go to April 21/ })
+  assert.ok(await slotJump.evaluate(el => el.previousSibling?.textContent?.endsWith(' ')))
+  await slotJump.click()
   await page.waitForURL('**/en/guide/public/apr-21?node=apr21_0010')
   assert.deepEqual(await readProgress(page), fileTestManual)
 
@@ -418,6 +420,7 @@ try {
   const planTarget = page.locator('[data-active-target]')
   await page.locator('[data-pick-target=after_story_0590]').click()
   await page.locator('.planner-panel[data-plan-status=blocked]').waitFor()
+  await page.locator('[data-plan-unlock] summary').click()
   await page.locator('[data-plan-pivot=nagisa_2010]').waitFor()
   await page.evaluate(() => { document.documentElement.dataset.plannerTestSession = 'current' })
   const readyG = new Array<number>(120).fill(0)

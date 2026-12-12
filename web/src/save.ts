@@ -462,6 +462,13 @@ export function derivedOrbCount(progress: readonly string[], sources: ReadonlySe
   return Math.max(0, Math.min(MAX_ORBS, count))
 }
 
+export function setSchoolClears(old: string[], marked: boolean, sources: ReadonlySet<string>): string[] {
+  const school = AFTER_STORY_CLEAR_FLAGS.map(plannerClearKey)
+  const next = old.filter(key => !school.includes(key))
+  if (marked) next.push(...school)
+  return countOrbs(old) === derivedOrbCount(old, sources) ? setOrbCount(next, derivedOrbCount(next, sources)) : next
+}
+
 export function toggleProgressMark(old: string[], key: string, sources: ReadonlySet<string>): string[] {
   const next = old.includes(key) ? old.filter(item => item !== key) : [...old, key]
   if (!sources.has(key) && key !== plannerClearKey(32)) return next

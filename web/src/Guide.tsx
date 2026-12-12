@@ -68,7 +68,7 @@ import {
   setOrbCount,
   summarizeSaveSync,
 } from './save'
-import { metNodeIds, visitedCount } from './progress'
+import { metNodeIds } from './progress'
 import {
   companionModuleAtom,
   companionTabAtom,
@@ -172,7 +172,6 @@ export function Guide({
   const [companion, setCompanion] = useAtom(companionModuleAtom)
   const [replayTarget, setReplayTarget] = useAtom(plannerReplayAtom)
   const [target, setTarget] = useAtom(plannerTargetAtom)
-  const showReplay = !!target && replayTarget === target
   const [history, setHistory] = useAtom(plannerHistoryAtom)
   const [overlay, setOverlay] = useAtom(plannerOverlayAtom)
   const [, setChecklist] = useAtom(plannerChecklistAtom)
@@ -302,9 +301,13 @@ export function Guide({
   const [, setLastSync] = useAtom(lastSaveSyncAtom)
 
   const plan = useMemo(
-    () => (target ? companion?.buildActivePlan(target, value, history, showReplay) : undefined),
-    [companion, target, value, history, showReplay],
+    () => (target ? companion?.buildActivePlan(target, value, history, replayTarget === target) : undefined),
+    [companion, target, value, history, replayTarget],
   )
+
+  useEffect(() => {
+    if (replayTarget && (target !== replayTarget || plan?.canReplay === false)) setReplayTarget('')
+  }, [plan?.canReplay, replayTarget, target, setReplayTarget])
 
   const ensureCompanionLoaded = useCallback(() => {
     if (companion) return
@@ -328,12 +331,11 @@ export function Guide({
       if (next !== 'reading' && reading.current) reading.current.open = false
       if (next === 'companion') setMobileBarOpen(false)
       if (next === null) {
-        setSuppressedStep(null)
         setMobileBarOpen(false)
       }
       setPanel(next)
     },
-    [clearSearch, setMobileBarOpen, setPanel, setSuppressedStep],
+    [clearSearch, setMobileBarOpen, setPanel],
   )
 
   useEffect(() => {
@@ -411,6 +413,7 @@ export function Guide({
       if (store.get(saveRequestSeqAtom) !== seq) return
       const parsed = parseSaveBuffer(new Uint8Array(bytes))
       const report = describeSave(parsed)
+      setReplayTarget('')
       let sync: LoadedSaveReport['sync']
       if (!report.import.inspectOnly) {
         setValue(current => {
@@ -469,6 +472,7 @@ export function Guide({
   )
 
   function jumpToNode(section: string, id: string, mode: 'jump' | 'select' = 'jump') {
+    setSuppressedStep(null)
     switchPanel(null)
     if (section === 'guide') {
       setPanel('help')
@@ -721,8 +725,8 @@ export function Guide({
     if (!target) return ''
     const raw =
       nodeIndex.get(target)?.text ||
-      data?.nodes.find((node) => node.id === target)?.text ||
-      target
+      data?.nodes.find((node) => node.id === target)?.text
+    if (!raw) return ''
     return maskNodeTitle(target, raw, lang, spoilerShield)
   }, [target, nodeIndex, data?.nodes, lang, spoilerShield])
 
@@ -957,7 +961,7 @@ export function Guide({
           <span className="companion-label max-[960px]:sr-only">
             {m.ui_companion_title({}, locale)}
           </span>
-          {Boolean(target && overlay) && (
+          {Boolean(target && overlay && plan?.overlay) && (
             <span
               className="companion-active-dot pointer-events-none absolute -top-0.5 -right-0.5 size-2 rounded-full bg-emerald-500 ring-2 ring-white"
               aria-hidden="true"
@@ -1389,7 +1393,7 @@ export function Guide({
               }}
               plan={plan}
               progress={value}
-              visitedCount={visitedCount(value, nodeIndex)}
+              onSchoolClears={replace}
               orbCount={orbCount}
               onOrbCountChange={(next) => replace((old) => setOrbCount(old, next))}
               marks={marks}
@@ -1413,7 +1417,6 @@ export function Guide({
               tab={companionTab}
               onTabChange={setCompanionTab}
               progress={value}
-              visitedCount={visitedCount(value, nodeIndex)}
               orbCount={orbCount}
               onOrbCountChange={(next) => replace((old) => setOrbCount(old, next))}
               marks={marks}
@@ -1461,7 +1464,7 @@ export function Guide({
               </span>
             </button>
           )}
-          {target && n.id !== history.start && companion?.sameEra(n.id, target) && (
+          {target && companion?.canContinue(n.id, target, history, plan) && (
             <button
               type="button"
               data-start-plan
