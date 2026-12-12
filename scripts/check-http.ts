@@ -346,7 +346,7 @@ try {
         assert.ok(html.includes('href="' + path + '/buy"'), path + '/ buy entry link')
       }
       if (section === '/timeline') {
-        for (const date of ['2004-04-28', '2007-10-04', '2008-05-29', '2008-08-28', '2010-05-28', '2015-11-23', '2018-06-14', '2019-07-04', '2019-10-18']) {
+        for (const date of ['2004-04-28', '2004-08-13', '2004-09', '2005-11-25', '2007-04-25', '2007-07-25', '2007-10-04', '2008-05-29', '2008-08-28', '2010-05-28', '2015-11-23', '2018-06-14', '2019-07-04', '2019-10-18', '2020-04-30']) {
           assert.match(html, new RegExp('<time datetime="' + date + '"[\\s>]', 'i'), path + '/timeline date ' + date)
         }
         assert.match(html, /href="https:\/\/www\.prot\.co\.jp\/switch\/clannad\/"/)
@@ -359,7 +359,10 @@ try {
         } else {
           assert.match(html, /href="https:\/\/store-jp\.nintendo\.com\/item\/software\/D70010000016445"/)
         }
-        assert.equal(html.match(/href="https:\/\/store\.playstation\.com\/[^"]+\/product\//g)?.length, 4)
+        assert.equal(html.match(/href="https:\/\/store\.playstation\.com\/[^"]+\/product\//g)?.length, 30)
+        for (const app of ['420100', '462990', '416930']) {
+          assert.ok(html.includes('href="https://store.steampowered.com/app/' + app + '/'))
+        }
         assert.match(html, /global\.sav/)
         assert.doesNotMatch(html, /G\[0\]/)
         assert.match(html, { zh: /当前光玉数/, en: /current Light Orb count/, ja: /光の玉の数/ }[prefix as typeof prefixes[number]])
