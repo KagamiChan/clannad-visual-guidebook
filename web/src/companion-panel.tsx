@@ -162,7 +162,7 @@ function TargetBadge({ kind, lang }: { kind: TargetKind; lang: Lang }) {
   if (kind === 'event') {
     return (
       <span className="inline-flex shrink-0 items-center rounded-md border border-[#bdd9f0] bg-[#eaf4fc] px-1.5 py-px text-[10px] font-bold text-[#1b5386]">
-        ★
+        <span role="img" aria-label={m.ui_plan_event({}, locale)}>★</span>
       </span>
     )
   }

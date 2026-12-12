@@ -78,7 +78,7 @@ export function ChapterReading({ chapter, spoilerShield, detailsRef, maskTitle, 
           </button>
         </header>
         <p className="text-sm">
-          {m.ui_chapter_credit({}, { locale: lang })} · <a href={markdown} className="underline">{m.ui_chapter_markdown({}, { locale: lang })}
+          <a href={markdown} className="underline">{m.ui_chapter_markdown({}, { locale: lang })}
             {spoilerShield && <small> {m.ui_markdown_spoilers({}, { locale: lang })}</small>}
           </a>
         </p>
