@@ -223,23 +223,11 @@
 .cvg-route-gunfight { --ico-stroke: #465b70; --ico-fill: #d16f75; }
 .cvg-route-after-story { --ico-stroke: #9c6c12; --ico-fill: #f6cd50; }
 
-/* Reserve the same space as the walkthrough menu before the wordmark. */
-@media (max-width: 760px) {
-  .site-brand { margin-left: 34px; }
+@media (min-width: 761px) {
+  .app .drawer { top: 92px; }
 }
-@media (max-width: 480px) {
-  .site-brand { margin-left: 26px; }
-}
-@media (max-width: 430px) {
-  .site-brand { margin-left: 23px; }
-}
-@media (max-width: 380px) {
-  .site-brand { margin-left: 21px; }
-  .site-brand svg { display: none; }
-}
-
-@media (min-width: 820px) and (max-width: 1023px) {
-  .mast > nav { display: flex; }
+@media (min-width: 761px) and (width < 960px) {
+  .app .drawer { top: 125px; }
 }
 
 /* Editorial prose typography */
@@ -524,11 +512,11 @@
 @container (max-width: 900px) {
   .planner-target-pill button span { max-width: 8rem; }
 }
-@media (min-width: 360px) and (max-width: 1199px) {
-  .mast .companion-short { display: inline; }
+@media (width < 960px) {
+  .mast .companion-orb-cap { display: none; }
 }
-@media (min-width: 600px) and (max-width: 760px) {
-  .app .mast .search { order: 0; flex: 1; width: auto; }
+@media (min-width: 360px) and (width < 960px) {
+  .mast .companion-short { display: inline; }
 }
 @media (max-width: 639px) {
   .guide-dialog .anatomy-leader { display: none; }
@@ -596,11 +584,6 @@
   color: var(--accent-sky-deep);
 }
 @media (min-width: 761px) and (max-width: 1199px) {
-  .mast .brand > span:first-child > span:last-child { display: none; }
-  .mast .mast-icon-btn { width: 32px; padding: 0; }
-  .mast .mast-icon-btn span { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
-  .mast .companion-btn .companion-label { display: none; }
-  .mast .search { flex: 1; max-width: 300px; }
   .app .chapter { flex-wrap: wrap; padding: 6px 12px; gap: 6px; }
 }
 @media (max-width: 760px) {
@@ -621,18 +604,13 @@
   .app .minimap { bottom: 56px; }
 }
 @media (max-width: 480px) {
-  .app .mast { column-gap: 4px; padding-inline: 8px; }
-  .app .mast .menu { padding-inline: 6px; }
-  .app .mast .companion-btn { padding-inline: 7px; gap: 3px; }
+  .app .mast { column-gap: 4px; }
+  .app .mast .companion-btn { padding-inline: 6px; gap: 3px; }
 }
-@media (max-width: 430px) {
-  .app .mast { column-gap: 3px; padding-inline: 6px; }
-  .app .mast .companion-btn { padding-inline: 6px; }
-  .app .mast .companion-btn .companion-orb-cap { display: none; }
-}
-@media (max-width: 380px) {
-  .app .brand svg { display: none; }
-  .app .mast .menu { padding-inline: 5px; }
+@media (width < 360px) {
+  .app .mast { padding-inline: 4px; column-gap: 3px; }
+  .app .mast .mast-icon-btn { width: 28px; }
+  .app .mast .companion-btn { padding-inline: 5px; }
 }
 .drawer :is(.game-menu, .menu-variants) > summary {
   display: flex;

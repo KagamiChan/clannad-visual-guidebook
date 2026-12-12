@@ -635,10 +635,18 @@ try {
 
   await page.goto(url + '/en/guide/misae?node=missing')
   await page.waitForURL(url + '/en/guide/misae')
+  await page.setViewportSize({ width: 900, height: 768 })
+  await page.locator('.companion-btn').press('Enter')
+  await page.locator('.drawer:focus-within .companion-panel').waitFor()
+  await page.locator('.site-header .menu').click()
+  await page.locator('.nav.open a:focus').waitFor()
+  assert.equal(await page.locator('.drawer').count(), 0)
+  await page.keyboard.press('Escape')
+  await page.locator('.site-header .menu:focus').waitFor()
   await page.goto(url + '/en/guide/misae#tomoyo_0950')
   await page.waitForURL('**/en/guide/tomoyo?node=tomoyo_0950')
   await page.locator('.drawer').waitFor()
-  await page.setViewportSize({ width: 900, height: 768 })
+  await page.setViewportSize({ width: 960, height: 768 })
   await page.locator('.companion-btn').press('Enter')
   await page.locator('.drawer:focus-within .companion-panel').waitFor()
   await page.locator('.sidebar-collapse-btn').click()
@@ -948,7 +956,7 @@ try {
   await page.goto(url + '/zh/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
   const mobile = await page.evaluate(() => {
-    const mast = document.querySelector<HTMLElement>('.mast')
+    const mast = document.querySelector<HTMLElement>('.site-header')
     const brand = document.querySelector<HTMLElement>('.brand')
     const search = document.querySelector<HTMLInputElement>('.search input')
     const skip = document.querySelector<HTMLElement>('.skip-link')
@@ -1026,6 +1034,71 @@ try {
     }
   }
 
+  // Compare the same localized navigation before and after entering a chapter.
+  for (const [lang, guide, events] of [
+    ['zh', '攻略手册', '特殊事件（14）'],
+    ['en', 'Walkthrough', 'Special Events (14)'],
+    ['ja', '攻略チャート', '特殊イベント（14）'],
+  ]) {
+    const navPage = await browser.newPage({ reducedMotion: 'reduce' })
+    for (const [width, height] of [[1024, 768], [390, 844], [320, 640]]) {
+      await navPage.setViewportSize({ width, height })
+      const header = navPage.locator('.site-header')
+      const geometry = () => header.locator('.site-brand, nav a, select').evaluateAll(elements =>
+        elements.map(el => {
+          const { x, y, width, height } = el.getBoundingClientRect()
+          return [el.textContent, el.getAttribute('href'), x, y, width, height]
+        }))
+      await navPage.goto(url + '/' + lang + '/')
+      await navPage.evaluate(() => document.fonts.ready)
+      const home = await geometry()
+      assert.equal(home.length, 6)
+      assert.equal(home[1][0], guide)
+      for (const path of ['timeline', 'guide/public/apr-20']) {
+        await navPage.goto(url + '/' + lang + '/' + path)
+        await header.locator('select:enabled').waitFor()
+        await navPage.evaluate(() => document.fonts.ready)
+        assert.deepEqual(await geometry(), home, lang + ' ' + width + ' ' + path)
+        assert.equal(await header.locator('nav a').count(), 4)
+        assert.equal(await header.locator('.search, .mast-btn').count(), 0)
+        assert.ok(await navPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      }
+      assert.equal(await header.locator('nav a[aria-current=page]').innerText(), guide)
+      assert.ok(await navPage.locator('.mast').evaluate(bar => {
+        const rect = bar.getBoundingClientRect()
+        let right = 0
+        return rect.height === 44 && rect.top === document.querySelector('.site-header')!.getBoundingClientRect().bottom &&
+          rect.bottom <= document.querySelector('.chapter')!.getBoundingClientRect().top &&
+          (innerWidth < 960 || rect.bottom === 92) &&
+          ['.search input', '.spoiler-btn', '.guide-help-btn', '.companion-btn'].every(selector => {
+            const box = bar.querySelector(selector)!.getBoundingClientRect()
+            const fits = box.width > 0 && box.left >= right && box.right <= innerWidth &&
+              box.top >= rect.top && box.bottom <= rect.bottom
+            right = box.right
+            return fits
+          })
+      }), lang + ' toolbar at ' + width)
+    }
+    const reading = navPage.locator('.chapter-reading')
+    await reading.locator('summary').click()
+    assert.doesNotMatch(await reading.innerText(), /KamiKey|KeyFC|2008/)
+    await reading.locator('section > p a small').waitFor()
+    await reading.locator('header button').click()
+    await navPage.evaluate(() => localStorage.setItem('clannad:progress',
+      JSON.stringify(['sunohara_0130', 'fuuko_0850', '64HIT', 'nagisa_1330'])))
+    await navPage.reload()
+    await navPage.locator('.companion-btn').click()
+    await navPage.getByRole('button', { name: events, exact: true }).click()
+    assert.equal(await navPage.locator('[data-pick-target]').count(), 14)
+    await navPage.locator('[data-plan-filter=incomplete]').click()
+    const remaining = await navPage.locator('[data-pick-target]').evaluateAll(items =>
+      items.map(item => item.getAttribute('data-pick-target')))
+    assert.equal(remaining.length, 11)
+    for (const id of ['sunohara_0130', 'tomoyo_0520', 'nagisa_1330']) assert.ok(!remaining.includes(id))
+    for (const id of ['sunohara_0170', 'fuuko_0850', 'nagisa_1360']) assert.ok(remaining.includes(id))
+    await navPage.close()
+  }
+
   // Narrow mobile (320px): clean site navigation and zero horizontal overflow across locales.
   await page.setViewportSize({ width: 320, height: 640 })
   for (const narrowPath of [
@@ -1050,9 +1123,9 @@ try {
       await page.locator('.node').first().waitFor()
       assert.ok(await page.evaluate(() => {
         const mast = document.querySelector('.mast')!
-        const row = (selector: string) => mast.querySelector(selector)!.getBoundingClientRect().top
+        const row = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top
         return document.documentElement.scrollHeight === innerHeight && mast.scrollWidth <= innerWidth &&
-          Math.abs(row('.menu') - row('.companion-btn')) < 3 && row('.search') > row('.menu')
+          Math.abs(row('.search') - row('.companion-btn')) < 3 && row('.search') > row('.menu')
       }), narrowPath + ' fits two header rows and one viewport')
     } else {
       await page.locator('.site-header nav a').first().waitFor()
@@ -1441,8 +1514,8 @@ try {
   }
   await plannerPage.setViewportSize({ width: 1440, height: 900 })
   await changeTarget.click()
-  await plannerPage.getByRole('button', { name: /^Key Events/ }).click()
-  const branches = await plannerPage.locator('[data-pick-target^=nagisa]').allTextContents()
+  await plannerPage.getByRole('button', { name: /^Special Events/ }).click()
+  const branches = await plannerPage.locator('[data-pick-target=nagisa_1330], [data-pick-target=nagisa_1360]').allTextContents()
   assert.equal(new Set(branches).size, 2)
   await pick('fuuko_0850')
   await decisions.first().locator('input').check()

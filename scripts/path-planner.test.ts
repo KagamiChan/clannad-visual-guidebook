@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { generatePlanner } from './generate-planner.ts'
 import { syntheticGlobal, syntheticSlot } from './save-fixture.ts'
 import { createPathPlanner, type RunHistory } from '../web/src/path-planner.ts'
 import type { PersistentGate } from '../web/src/planner-types.ts'
+import type { NeutralSection } from '../web/src/types.ts'
 import {
   AFTER_STORY_CLEAR_FLAGS, PLANNER_CLEAR_FLAGS, applySaveImport, describeSave,
   parseSaveBuffer, plannerClearKey, setOrbCount,
@@ -36,11 +38,54 @@ test('planner catalog is deterministic and distinguishes ending, award, and spen
   for (const [prefix, suffixes] of Object.entries(merged)) {
     for (const suffix of suffixes.split(' ')) {
       const id = prefix + '_' + suffix
-      assert.ok(!data.targets.some(target => target.id === id), id)
+      // Merged scenes may be event destinations, never standalone endings.
+      const targets = data.targets.filter(target => target.id === id)
+      assert.deepEqual(targets, prefix === 'sunohara' ? [{ id, kind: 'event' }] : [], id)
       assert.ok(data.nodes.find(node => node.id === id)?.edges.length, id)
     }
   }
   assert.ok(data.nodes.every(node => node.edges.every(edge => !edge.unresolved)))
+})
+
+test('special events reach the intended scene and preserve their prerequisites', () => {
+  const events = data.targets.filter(target => target.kind === 'event')
+  for (const { id } of events) {
+    const file = new URL(`../data/sections/${planner.sectionOf(id)}.json`, import.meta.url)
+    const section: NeutralSection = JSON.parse(readFileSync(file, 'utf8'))
+    const node = section.nodes.find(node => node.id === id)
+    assert.ok(node, id)
+    assert.notEqual(node.kind, 'condition', id + ' stops before its branch is evaluated')
+  }
+  const scenes = [
+    'apr20_0360', 'apr23_0660', 'yukine_0050',
+    'sunohara_0130', 'sunohara_0170', 'sunohara_0270', 'sunohara_0370', 'sunohara_0470',
+    'nagisa_1330', 'nagisa_1360', 'nagisa_1630', 'after_story_1250',
+  ]
+  assert.deepEqual(events.filter(item => !item.eventKey).map(item => item.id).sort(), scenes.sort())
+  assert.deepEqual(events.filter(item => item.eventKey).map(item => item.eventKey).sort(), ['64HIT', 'Master'])
+  for (const id of scenes) {
+    const graduation = id === 'after_story_1250'
+    const wish = id === 'nagisa_1330' || id === 'nagisa_1360'
+    const progress = graduation ? setOrbCount(unlocked, 13) : wish ? setOrbCount([], 1) : []
+    if (graduation || wish) assert.equal(planner.plan(id, []).status, 'blocked', id)
+    if (graduation) assert.equal(planner.plan(id, progress).status, 'blocked')
+    const plan = planner.plan(id, progress, graduation
+      ? { school: { nagisa_1780: 'nagisa_1790', apr20_0210: 'apr20_0220' } }
+      : {})
+    assert.ok(['reachable', 'conditional'].includes(plan.status), id)
+    assert.equal(plan.path.at(-1), id)
+    assert.deepEqual(plan.missing, [])
+    if (id === 'nagisa_1630') {
+      assert.equal(plan.status, 'conditional')
+      assert.ok(plan.path.includes('nagisa_1410'))
+      assert.deepEqual(plan.path.slice(-3), ['nagisa_1600', 'nagisa_1610', id])
+      assert.ok(plan.conditions.some(check =>
+        check.node === 'nagisa_1600' && check.branch === 'nagisa_1610' && !check.modeled))
+    }
+    if (id.startsWith('sunohara_')) {
+      assert.deepEqual(plan.path.filter(node => node.startsWith('sunohara_') && scenes.includes(node)), [id])
+    }
+  }
 })
 
 test('April 20 game overs cannot bypass the choices leading to forced escape', () => {

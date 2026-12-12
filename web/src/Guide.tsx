@@ -44,7 +44,7 @@ import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SideSheet } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
-import { BrandWordmark } from './brand'
+import { SiteHeader } from './SiteShell'
 import type { Section, GraphNode } from './types'
 import { showAdditionalSkipBadge } from './types'
 import { ChapterReading } from './chapter-reading'
@@ -57,7 +57,6 @@ import { RouteIcon } from './icons'
 import { buildOptionAttribution } from './option-events'
 import './style.css'
 import { LANG_KEY, coreValue, kindLabel, m, routeLabel, type Lang } from './i18n'
-import { LocaleSwitcher } from './locale-switcher'
 import { loadNodeIndex, type SteamMenus } from './data'
 import { loadSearch, resultLimit } from './search'
 import { manifest, sectionExists, sectionLink } from './manifest'
@@ -147,9 +146,6 @@ function jumpTargetTitle(sectionId: string, lang: Lang) {
 
 const assets = manifest.assets!
 const marks = assets.eventMarks ?? []
-
-const mastNavLink =
-  'inline-flex items-center rounded-lg px-2 py-1 text-[0.8rem] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)]'
 
 const LAST_PUBLIC_KEY = 'clannad:lastPublicSection'
 
@@ -304,10 +300,10 @@ export function Guide({
     }
   }, [data.route, data.sectionId])
 
-  // Auto-collapse sidebar temporarily on 761–1120px when a right drawer opens.
+  // Auto-collapse sidebar temporarily on 960–1120px when a right drawer opens.
   useEffect(() => {
     if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(min-width: 761px) and (max-width: 1120px)')
+    const mq = window.matchMedia('(min-width: 960px) and (max-width: 1120px)')
     const sync = () => setIsMediumDesktop(mq.matches)
     sync()
     mq.addEventListener('change', sync)
@@ -829,7 +825,6 @@ export function Guide({
     document.getElementById(searchList + '-' + next)?.scrollIntoView({ block: 'nearest' })
   }
 
-  const langParams = { lang: LANG_KEY[lang] }
   const locale = { locale: lang }
 
   const hasRightDrawer = companionOpen || nodeDrawerOpen
@@ -872,7 +867,7 @@ export function Guide({
 
   useLayoutEffect(() => {
     if (!menu) return
-    const opener = document.querySelector<HTMLElement>('.mast .menu')
+    const opener = document.querySelector<HTMLElement>('.site-header .menu')
     return () => opener?.focus({ preventScroll: true })
   }, [menu])
 
@@ -913,7 +908,7 @@ export function Guide({
   return (
     <div
       className={cn(
-        'app grid h-dvh grid-rows-[56px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(372px,34vw)] guide-mobile:grid-cols-[minmax(0,1fr)] guide-mobile:grid-rows-[auto_minmax(0,1fr)]',
+        'app grid h-dvh grid-rows-[auto_44px_minmax(0,1fr)] has-[.drawer]:min-[761px]:[&>.book]:mr-[min(372px,34vw)] max-[960px]:grid-cols-[minmax(0,1fr)]',
         effectiveSidebarCollapsed
           ? 'grid-cols-[52px_minmax(0,1fr)]'
           : 'grid-cols-[272px_minmax(0,1fr)]',
@@ -927,52 +922,21 @@ export function Guide({
         {m.ui_skip({}, locale)}
       </a>
 
-      {/* Unified Guide Header: 2 rows max on mobile (Row 1: Menu + Brand + 4 compact controls; Row 2: Search) */}
-      <header className="mast relative z-[4] has-[.results]:z-[15] col-span-full flex items-center gap-2.5 border-b border-[var(--border-soft)] bg-[var(--bg-mast)] px-4 pt-[2px] text-[var(--ink-primary)] shadow-[0_1px_8px_rgba(27,43,58,0.05)] backdrop-blur-md guide-mobile:flex-wrap guide-mobile:gap-x-1.5 guide-mobile:gap-y-1.5 guide-mobile:px-2.5 guide-mobile:py-1.5">
-        <div
-          className="spring-hairline pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-          aria-hidden="true"
-        />
+      <SiteHeader lang={lang} menu={
         <Button
           variant="mast"
           size="sm"
-          className="menu hidden guide-mobile:inline-flex guide-mobile:h-8 guide-mobile:px-2 guide-mobile:text-[0.76rem]"
+          className="menu size-8 p-0"
           onClick={() => switchPanel(menu ? null : 'menu')}
           aria-expanded={menu}
           aria-label={m.ui_menu({}, locale)}
         >
           <Menu size={16} strokeWidth={2} aria-hidden="true" />
-          <span className="guide-mobile:sr-only">{m.ui_menu({}, locale)}</span>
         </Button>
-        <Link
-          to="/$lang/"
-          params={langParams}
-          aria-label={m.ui_site_home({}, locale)}
-          className="brand inline-flex shrink-0 items-center whitespace-nowrap text-[var(--ink-primary)] no-underline guide-mobile:mr-auto"
-        >
-          <BrandWordmark
-            subtitle={m.ui_brand_subtitle({}, locale)}
-            className="hidden min-[761px]:inline-flex"
-          />
-          <BrandWordmark compact className="inline-flex min-[761px]:hidden" />
-        </Link>
-        <nav
-          aria-label={m.ui_site_nav({}, locale)}
-          className="hidden items-center gap-0.5 border-l border-[var(--border-soft)] pl-3 lg:flex"
-        >
-          <Link to="/$lang/timeline" params={langParams} className={mastNavLink}>
-            {m.ui_site_timeline({}, locale)}
-          </Link>
-          <Link to="/$lang/buy" params={langParams} className={mastNavLink}>
-            {m.ui_site_buy({}, locale)}
-          </Link>
-          <Link to="/$lang/about" params={langParams} className={mastNavLink}>
-            {m.ui_site_about_nav({}, locale)}
-          </Link>
-        </nav>
-
+      } />
+      <div className="mast relative z-[4] col-span-full flex h-11 items-center gap-2.5 border-b border-[var(--border-soft)] bg-[#fbfdff] px-4 text-[var(--ink-primary)] has-[.results]:z-[15] max-[960px]:gap-1.5 max-[960px]:px-2">
         <div
-          className="search relative ml-auto w-[min(280px,26vw)] max-[1023px]:w-[min(260px,32vw)] guide-mobile:order-10 guide-mobile:ml-0 guide-mobile:w-full guide-mobile:min-w-0 guide-mobile:flex-[1_1_100%]"
+          className="search relative mr-auto min-w-0 max-w-[440px] flex-1"
           role="search"
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) clearSearch()
@@ -982,13 +946,13 @@ export function Guide({
           }}
         >
           <Search
-            className="search-ico pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[var(--ink-muted)]"
+            className="search-ico max-[360px]:hidden pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[var(--ink-muted)]"
             size={14}
             strokeWidth={2}
             aria-hidden="true"
           />
           <input
-            className="h-8 w-full rounded-lg border border-[var(--border-soft)] bg-[#f4f8fc] py-1 pr-7 pl-8 text-[0.83rem] text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-muted)] hover:border-[var(--border-strong)] focus:border-[var(--accent-sky)] focus:bg-white guide-mobile:h-9 guide-mobile:text-[0.84rem]"
+            className="h-8 w-full rounded-lg border border-[var(--border-soft)] bg-[#f4f8fc] py-1 pr-7 pl-8 max-[360px]:pl-1.5 max-[360px]:placeholder-shown:pr-1 text-[0.83rem] text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-muted)] hover:border-[var(--border-strong)] focus:border-[var(--accent-sky)] focus:bg-white max-[960px]:h-9 max-[960px]:text-[0.84rem]"
             ref={searchInput}
             role="combobox"
             aria-autocomplete="list"
@@ -1026,7 +990,7 @@ export function Guide({
             </button>
           )}
           {hasQuery && (
-            <div className="results absolute top-full right-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-1.5 text-[var(--ink-primary)] shadow-[0_16px_40px_rgba(27,43,58,0.16)] guide-mobile:w-full">
+            <div className="results absolute top-full left-0 z-30 mt-1.5 max-h-[65dvh] w-[max(100%,300px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-1.5 text-[var(--ink-primary)] shadow-[0_16px_40px_rgba(27,43,58,0.16)] max-[960px]:w-[calc(100vw-16px)]">
               {!searcher && !searchError ? (
                 <p
                   className="search-status mx-2 my-2.5 text-[0.84rem] text-[var(--ink-muted)]"
@@ -1104,12 +1068,11 @@ export function Guide({
           )}
         </div>
 
-        {/* 4 compact header controls on the right */}
         <Button
           variant="mast"
           size="sm"
           className={cn(
-            'spoiler-btn mast-btn mast-icon-btn whitespace-nowrap guide-mobile:h-8 guide-mobile:w-8 guide-mobile:p-0',
+            'spoiler-btn mast-btn mast-icon-btn whitespace-nowrap max-[960px]:h-8 max-[960px]:w-8 max-[960px]:p-0',
             spoilerShield && 'border-[#9ed0b3] bg-[#effaf3] text-[#1b4f34]',
           )}
           title={
@@ -1135,29 +1098,27 @@ export function Guide({
           ) : (
             <ShieldOff size={15} strokeWidth={2} aria-hidden="true" />
           )}
-          <span className="guide-mobile:sr-only">{m.ui_spoiler_shield({}, locale)}</span>
+          <span className="max-[960px]:sr-only">{m.ui_spoiler_shield({}, locale)}</span>
         </Button>
 
         <GuideDialog open={guideOpen} onOpenChange={open => switchPanel(open ? 'help' : null)} lang={lang}>
           <Button
             variant="mast"
             size="sm"
-            className="guide-help-btn mast-btn mast-icon-btn whitespace-nowrap guide-mobile:h-8 guide-mobile:w-8 guide-mobile:p-0"
+            className="guide-help-btn mast-btn mast-icon-btn whitespace-nowrap max-[960px]:h-8 max-[960px]:w-8 max-[960px]:p-0"
             title={m.ui_guide_overlay_btn({}, locale)}
             aria-expanded={guideOpen}
             aria-haspopup="dialog"
           >
             <CircleHelp size={15} strokeWidth={2} aria-hidden="true" />
-            <span className="guide-mobile:sr-only">{m.ui_guide_overlay_btn({}, locale)}</span>
+            <span className="max-[960px]:sr-only">{m.ui_guide_overlay_btn({}, locale)}</span>
           </Button>
         </GuideDialog>
-
-        <LocaleSwitcher lang={lang} />
 
         <Button
           variant="mast"
           size="sm"
-          className="companion-btn mast-btn relative whitespace-nowrap guide-mobile:h-8 guide-mobile:px-2"
+          className="companion-btn mast-btn relative whitespace-nowrap max-[960px]:h-8 max-[960px]:px-2"
           title={m.ui_companion_title({}, locale)}
           aria-expanded={companionOpen}
           aria-haspopup="dialog"
@@ -1170,7 +1131,7 @@ export function Guide({
             <span className="companion-orb-cap">/13</span>
           </span>
           <span className="companion-short hidden">{m.ui_plan_short({}, locale)}</span>
-          <span className="companion-label guide-mobile:sr-only">
+          <span className="companion-label max-[960px]:sr-only">
             {m.ui_companion_title({}, locale)}
           </span>
           {Boolean(target && overlay) && (
@@ -1180,11 +1141,11 @@ export function Guide({
             />
           )}
         </Button>
-      </header>
+      </div>
 
       {menu && (
         <div
-          className="fixed inset-0 z-[15] hidden bg-[#172635]/35 backdrop-blur-[1px] guide-mobile:block"
+          className="fixed inset-0 z-[15] hidden bg-[#172635]/35 backdrop-blur-[1px] max-[960px]:block"
           aria-hidden="true"
           onClick={() => switchPanel(null)}
         />
@@ -1193,10 +1154,10 @@ export function Guide({
       {/* Left Route Sidebar: full 272px OR collapsed 52px desktop icon mini-rail */}
       <aside ref={navRef}
         className={cn(
-          'nav relative flex flex-col gap-0.5 overflow-x-hidden overflow-y-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] py-3.5 guide-mobile:hidden',
+          'nav relative flex flex-col gap-0.5 overflow-x-hidden overflow-y-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] py-3.5 max-[960px]:hidden',
           showMiniRail ? 'items-center px-1.5' : 'px-2.5',
           menu &&
-            'open guide-mobile:fixed guide-mobile:inset-y-0 guide-mobile:left-0 guide-mobile:z-[20] guide-mobile:flex guide-mobile:w-[min(82vw,286px)] guide-mobile:items-stretch guide-mobile:px-2.5 guide-mobile:shadow-[8px_0_32px_rgba(23,38,53,0.22)]',
+            'open max-[960px]:fixed max-[960px]:inset-y-0 max-[960px]:left-0 max-[960px]:z-[20] max-[960px]:flex max-[960px]:w-[min(82vw,286px)] max-[960px]:items-stretch max-[960px]:px-2.5 max-[960px]:shadow-[8px_0_32px_rgba(23,38,53,0.22)]',
         )}
         aria-label={m.ui_routes({}, locale)}
       >
@@ -1214,7 +1175,7 @@ export function Guide({
           <Button
             variant="ghost"
             size="icon"
-            className="sidebar-collapse-btn hidden h-7 w-7 p-0 text-muted-foreground hover:bg-[#e4edf6] hover:text-[var(--ink-primary)] min-[761px]:inline-flex"
+            className="sidebar-collapse-btn hidden h-7 w-7 p-0 text-muted-foreground hover:bg-[#e4edf6] hover:text-[var(--ink-primary)] min-[960px]:inline-flex"
             aria-expanded={!effectiveSidebarCollapsed}
             aria-label={
               effectiveSidebarCollapsed
@@ -1248,7 +1209,7 @@ export function Guide({
           <Button
             variant="ghost"
             size="icon"
-            className="hidden h-7 w-7 p-0 text-muted-foreground guide-mobile:inline-flex"
+            className="hidden h-7 w-7 p-0 text-muted-foreground max-[960px]:inline-flex"
             aria-label={m.ui_close({}, locale)}
             onClick={() => switchPanel(null)}
           >
@@ -1398,34 +1359,6 @@ export function Guide({
                 </div>
               )
             })}
-            <div className="mt-auto border-t border-[var(--border-soft)] pt-3 lg:hidden">
-              <div className="flex flex-wrap gap-1 px-1">
-                <Link
-                  to="/$lang/timeline"
-                  params={langParams}
-                  className={mastNavLink}
-                  onClick={() => switchPanel(null)}
-                >
-                  {m.ui_site_timeline({}, locale)}
-                </Link>
-                <Link
-                  to="/$lang/buy"
-                  params={langParams}
-                  className={mastNavLink}
-                  onClick={() => switchPanel(null)}
-                >
-                  {m.ui_site_buy({}, locale)}
-                </Link>
-                <Link
-                  to="/$lang/about"
-                  params={langParams}
-                  className={mastNavLink}
-                  onClick={() => switchPanel(null)}
-                >
-                  {m.ui_site_about_nav({}, locale)}
-                </Link>
-              </div>
-            </div>
           </>
         )}
       </aside>
@@ -1434,7 +1367,7 @@ export function Guide({
       {showMiniRail && railPublicOpen && publicRoute && (
         <div
           ref={railPopoverRef}
-          className="rail-public-popover fixed z-[25] w-[200px] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-2 shadow-[0_12px_32px_rgba(27,43,58,0.16)] guide-mobile:hidden"
+          className="rail-public-popover fixed z-[25] w-[200px] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-2 shadow-[0_12px_32px_rgba(27,43,58,0.16)] max-[960px]:hidden"
           role="dialog"
           aria-label={lookup(publicRoute.labelId, publicRoute.label)}
         >

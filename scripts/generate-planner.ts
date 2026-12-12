@@ -13,6 +13,13 @@ type SourceSection = Omit<NeutralSection, 'nodes' | 'edges'> & {
   lightOutcomes?: { cardId: string }[]
 }
 
+// Player-selectable scenes without a persistent achievement or light cost.
+const specialScenes = new Set([
+  'apr20_0360', 'apr23_0660', 'yukine_0050',
+  'sunohara_0130', 'sunohara_0170', 'sunohara_0270', 'sunohara_0370', 'sunohara_0470',
+  'nagisa_1630', 'after_story_1250',
+])
+
 const dataRoot = new URL('../data/', import.meta.url)
 function read<T>(path: string, root: URL): T {
   return JSON.parse(readFileSync(new URL(path, root), 'utf8'))
@@ -122,7 +129,7 @@ export function generatePlanner(root = dataRoot): PlannerData {
       // card instead uses the requirement to select its branch.
       if (node.kind !== 'condition' && event?.kind === 'event') {
         targets.push({ id: node.id, kind: 'event', eventKey: event.key })
-      } else if (lightCosts.has(node.id)) {
+      } else if (lightCosts.has(node.id) || specialScenes.has(node.id)) {
         targets.push({ id: node.id, kind: 'event' })
       }
     }
