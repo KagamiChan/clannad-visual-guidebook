@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useAtomValue } from 'jotai'
 import {
-  AlertCircle, ArrowRight, Check, CheckCircle2, Compass, FileUp, ListChecks,
+  AlertCircle, ArrowRight, Check, CheckCircle2, Compass, FileUp, FolderOpen, ListChecks,
   Minus, Plus, LockKeyhole, RotateCcw, Sparkles, Target, Trash2,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -10,7 +10,8 @@ import { cn } from '@/lib/utils'
 import { coreValue, m, type Lang } from './i18n'
 import { EventIcon } from './icons'
 import { OfflineGuide } from './offline-guide'
-import { AFTER_STORY_CLEAR_FLAGS, plannerClearKey, isFreshSave, type SaveFactKey } from './save'
+import { droppedSaves, inputFolder, pickFolder, type SaveSource } from './save-files'
+import { slotSectionId, AFTER_STORY_CLEAR_FLAGS, plannerClearKey, isFreshSave, type SaveFactKey } from './save'
 import { lastSaveSyncAtom, type CompanionTab } from './state'
 import type { LoadedSaveReport } from './companion-panel'
 
@@ -37,7 +38,7 @@ function saveFactValue(lang: Lang, key: SaveFactKey, value: string): string {
 export function ProgressPanel({
   lang, tab, onTabChange, target, progress, orbCount, onOrbCountChange,
   marks, onToggle, onResetProgress, saveBusy, saveError, saveReport, onImportSave,
-  children, planStatus, slotJump, onNext, orbControls, milestones,
+  children, planStatus, targetLabel, slotJump, onNext, orbControls, milestones,
 }: {
   lang: Lang
   tab: CompanionTab
@@ -52,10 +53,11 @@ export function ProgressPanel({
   saveBusy: boolean
   saveError: boolean
   saveReport: LoadedSaveReport | null
-  onImportSave: (file: File) => void | Promise<void>
+  onImportSave: (source: SaveSource) => void | Promise<void>
   children: ReactNode
   planStatus?: string
-  slotJump?: ReactNode
+  targetLabel?: (id: string) => string
+  slotJump?: (section?: string) => ReactNode
   onNext?: () => void
   orbControls?: ReactNode
   milestones?: ReactNode
@@ -83,11 +85,8 @@ export function ProgressPanel({
   ).length
   const afterStoryUnlocked = schoolClearsCount >= AFTER_STORY_CLEAR_FLAGS.length
 
-  const handleSaveFile = (file: File | undefined) => {
-    if (!file) return
-    onTabChange('progress')
-    void onImportSave(file)
-  }
+  const folderInput = useRef<HTMLInputElement>(null)
+  const folder = saveReport?.folder
 
   return (
     <div
@@ -107,7 +106,9 @@ export function ProgressPanel({
       onDrop={(event) => {
         event.preventDefault()
         setDragging(false)
-        handleSaveFile(event.dataTransfer.files?.[0])
+        if (!event.dataTransfer.types.includes('Files')) return
+        onTabChange('progress')
+        void onImportSave(droppedSaves(event.dataTransfer))
       }}
     >
       {dragging && tab === 'plan' && (
@@ -274,6 +275,31 @@ export function ProgressPanel({
                 )}
               </p>
             )}
+            <Button
+              type="button"
+              variant="default"
+              className="mb-2 w-full gap-1.5"
+              disabled={saveBusy}
+              onClick={() => {
+                if (typeof window.showDirectoryPicker === 'function') void onImportSave(pickFolder())
+                else folderInput.current?.click()
+              }}
+            >
+              <FolderOpen size={16} aria-hidden="true" />
+              {m.ui_save_folder({}, locale)}
+            </Button>
+            <input
+              ref={folderInput}
+              hidden
+              type="file"
+              multiple
+              {...{ webkitdirectory: '' }}
+              onChange={event => {
+                const files = Array.from(event.target.files ?? [])
+                event.target.value = ''
+                if (files.length) void onImportSave(inputFolder(files))
+              }}
+            />
             <label
               className={cn(
                 'relative inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-white px-3 text-[0.84rem] font-medium text-foreground shadow-xs transition-colors hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)]/70 hover:text-[var(--accent-sky-deep)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
@@ -336,13 +362,13 @@ export function ProgressPanel({
                   </Badge>
                 </div>
                 <p className="mt-1.5 mb-0 break-words text-xs text-muted-foreground">
-                  {m.ui_save_import_file({}, locale)}
+                  {folder ? m.ui_save_scanned({ count: folder.count }, locale) : m.ui_save_import_file({}, locale)}
                   {colon}
                   <code className="rounded bg-muted px-1.5 py-px text-[0.74rem] text-foreground">
-                    {saveReport.fileName}
+                    {folder ? folder.name || m.ui_save_selection({}, locale) : saveReport.fileName}
                   </code>
                 </p>
-                <dl className="save-facts my-2.5 grid grid-cols-2 gap-x-2.5 gap-y-1.5 rounded-lg border border-[#e5edf5] bg-[#f8fbfe] px-2.5 py-2 text-xs">
+                <dl className="save-facts empty:hidden my-2.5 grid grid-cols-2 gap-x-2.5 gap-y-1.5 rounded-lg border border-[#e5edf5] bg-[#f8fbfe] px-2.5 py-2 text-xs">
                   {saveReport.facts.map((fact) => (
                     <div
                       key={fact.key}
@@ -366,7 +392,7 @@ export function ProgressPanel({
                   {saveReport.import.inspectOnly ? (
                     <p className="m-0 text-xs leading-relaxed text-muted-foreground">
                       {m.ui_save_import_inspect_only({}, locale)}{' '}
-                      {slotJump}
+                      {!folder && slotJump?.(slotSectionId(saveReport.facts.find(f => f.key === 'scene')?.value ?? ''))}
                     </p>
                   ) : (
                     (() => {
@@ -409,7 +435,7 @@ export function ProgressPanel({
                                 </p>
                               )}
                               <div className="flex flex-wrap gap-1.5">
-                                {saveReport.import.orbs !== undefined && (
+                                {sync?.schoolClearsCount === undefined && saveReport.import.orbs !== undefined && (
                                   <Badge
                                     variant="enter"
                                     className="rounded-md py-1 text-left whitespace-normal"
@@ -446,6 +472,21 @@ export function ProgressPanel({
                               )}
                             </>
                           )}
+                          {sync && sync.clearedTargetIds.length > 0 && (
+                            <div className="mt-2 text-xs leading-relaxed">
+                              {m.ui_save_targets({ count: sync.clearedTargetIds.length }, locale)}
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {sync.clearedTargetIds.map(id => (
+                                  <Badge key={id} variant="secondary" className="whitespace-normal" data-save-target={id}>{targetLabel?.(id) ?? id}</Badge>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          {saveReport.import.schoolHistory && (
+                            <p data-save-school className="mt-2 mb-0 rounded-md bg-emerald-50 px-2 py-1.5 text-xs font-medium text-emerald-900">
+                              {m.ui_save_school({}, locale)}
+                            </p>
+                          )}
                           {onNext && (
                             <Button
                               type="button"
@@ -459,14 +500,26 @@ export function ProgressPanel({
                               <ArrowRight size={13} aria-hidden="true" />
                             </Button>
                           )}
-                          <p className="mt-2 mb-0 text-[0.72rem] leading-relaxed text-muted-foreground">
-                            {m.ui_save_import_merge_note({}, locale)}
-                          </p>
                         </>
                       )
                     })()
                   )}
                 </div>
+                {folder && folder.slots.length > 0 && (
+                  <section className="mt-3 text-xs">
+                    <h5 className="mb-1 font-semibold">{m.ui_save_recent({}, locale)}</h5>
+                    {folder.slots.slice(0, 3).map((slot, i) => (
+                      <div key={i} data-save-slot={slot.fileName} className="border-t border-border py-2 [overflow-wrap:anywhere]">
+                        <div className="flex flex-wrap justify-between gap-1 font-medium tabular-nums">
+                          <span>{slot.savedAt} · {slot.fileName}</span>
+                          {slotJump?.(slot.slotSectionId)}
+                        </div>
+                        <div className="mt-1 text-muted-foreground">{slot.title} · {slot.scene}</div>
+                      </div>
+                    ))}
+                  </section>
+                )}
+                {folder?.hasReadSav && <p className="mt-1 mb-0 text-xs text-muted-foreground">{m.ui_save_read({}, locale)}</p>}
               </div>
             )}
           </section>

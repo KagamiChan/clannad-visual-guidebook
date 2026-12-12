@@ -47,6 +47,7 @@ import { LANG_KEY, coreValue, kindLabel, m, routeLabel, type Lang } from './i18n
 import { loadNodeIndex, type SteamMenus } from './data'
 import { loadSearch, resultLimit } from './search'
 import { manifest, sectionExists, sectionLink } from './manifest'
+import { readSaves, type SaveSource } from './save-files'
 import type { LoadedSaveReport } from './companion-panel'
 import { isSpoilerMaskedTitle, maskNodeTitle } from './ending-meta'
 import { activeOfflineWorker } from './offline-client'
@@ -54,9 +55,6 @@ import { ProgressPanel } from './progress-panel'
 import {
   applySaveImport,
   countOrbs,
-  describeSave,
-  isSaveFileName,
-  parseSaveBuffer,
   setOrbCount,
   summarizeSaveSync,
 } from './save'
@@ -369,43 +367,39 @@ export function Guide({
     [setZoomAtom],
   )
 
-  async function importSave(file: File) {
+  async function importSave(source: SaveSource) {
     const seq = store.get(saveRequestSeqAtom) + 1
     store.set(saveRequestSeqAtom, seq)
-    if (!isSaveFileName(file.name)) {
-      setSaveBusy(false)
-      setSaveReport(null)
-      setSaveError(true)
-      return
-    }
     setSaveBusy(true)
-    setSaveError(false)
-    setSaveReport(null)
     try {
-      const bytes = await file.arrayBuffer()
+      const { report, fileName, folder } = await readSaves(source)
       if (store.get(saveRequestSeqAtom) !== seq) return
-      const parsed = parseSaveBuffer(new Uint8Array(bytes))
-      const report = describeSave(parsed)
-      setReplayTarget('')
+      setSaveError(false)
       let sync: LoadedSaveReport['sync']
       if (!report.import.inspectOnly) {
+        setReplayTarget('')
+        const schoolBefore = store.get(plannerHistoryAtom).school
+        const school = report.import.schoolHistory
+        if (school) setHistory(old => ({ ...old, school }))
         setValue(current => {
           const next = applySaveImport(current, report.import)
-          sync = summarizeSaveSync(current, next, report.import)
+          sync = summarizeSaveSync(current, next, report.import, schoolBefore)
           return next
         })
         if (sync?.orbsAfter !== undefined && sync.schoolClearsCount !== undefined && sync.clearedTotal !== undefined) {
           setLastSync({
-            fileName: file.name,
+            fileName,
             syncedAt: Date.now(),
             orbs: sync.orbsAfter,
             schoolClears: sync.schoolClearsCount,
           })
         }
       }
-      setSaveReport({ ...report, fileName: file.name, sync })
-    } catch {
-      if (store.get(saveRequestSeqAtom) === seq) setSaveError(true)
+      setSaveReport({ ...report, fileName, folder, sync })
+    } catch (error) {
+      if (store.get(saveRequestSeqAtom) !== seq || (error instanceof DOMException && error.name === 'AbortError')) return
+      setSaveReport(null)
+      setSaveError(true)
     } finally {
       if (store.get(saveRequestSeqAtom) === seq) setSaveBusy(false)
     }

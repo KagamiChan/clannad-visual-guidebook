@@ -1,12 +1,17 @@
 # Reading CLANNAD Steam saves
 
-The guide can read a save file in the browser through a normal file picker. The
-file is never uploaded and the original is never modified. Importing replaces
-the current orb count and mapped planner clears and adds verified event marks. It never clears
-a visited node or a manually checked event.
+Select the Steam `savedata` folder or its parent `CLANNAD` in My Progress.
+The guide requests read-only directory access where supported and otherwise
+uses a directory file input. You can also choose a single file, drop several
+files, or drop a folder in browsers that expose directory entries. The guide
+never uploads or modifies saves.
 
-Only files whose name ends in `.sav` (case-insensitive) are sent to the parser.
-Other names show the same localized error without reading the file.
+The scan covers the selected directory and its immediate `savedata/` child.
+Only `.sav` files count, regardless of case. The reader identifies containers
+by content and prefers a valid file named `global.sav` over renamed copies.
+It skips unsupported files and reports an error without changing progress if
+there is neither a valid global save nor a valid slot. A single file with any
+other extension is rejected before reading its contents.
 
 ## Supported files
 
@@ -41,6 +46,45 @@ panel shows which clears and awards are recorded and lets the reader edit them.
 Other achievements, gallery/music/voice unlock tables, and the saved scene do
 not change planner progress.
 
+### Additional ending and event targets
+
+Each of these five targets shares one mark between planner completion and
+the chart’s visited tick. A verified 1 sets both and a verified 0 clears both,
+even if you marked the card manually. Missing or nonbinary inputs leave the
+mark alone. Other cards keep their visited ticks.
+
+| Global flags | Target | Evidence |
+| --- | --- | --- |
+| `G[35]` | `after_story_1860` (Ushio) | `seen6802.ss:8122` |
+| `G[42] OR G[119]` | `gunfight_0760` (Amateur Baseball) | `seen9999.ss:1002,1004` |
+| `G[113]` | `fujibayashi_0490` (Ryou) | `seen3505.ss:1457` |
+| `G[120]` | `apr20_0360` (Heartbeat ☆ High School) | `seen0555.ss:259` |
+| `G[122]` | `apr23_0560` (Forbidden Route) | `seen0666.ss:561` |
+
+### AFTER STORY carryover
+
+Nagisa’s Good Ending stores School Life choices in `G[50..63]`
+(`seen6514.ss:725–738`). AFTER STORY restores them at `seen6800.ss:8–21`.
+Only when `G[1] === 1` and every field below is binary does import replace
+the eight answers in `plannerHistoryAtom.school`. Otherwise the previous
+answers remain intact. A dash represents a skipped choice stored as `null`.
+The first matching set flag wins.
+
+| Question | Set flag and answer | Default |
+| --- | --- | --- |
+| `nagisa_1780` | 56 → `nagisa_1790` | `nagisa_1800` |
+| `apr20_0210` | 55 → `apr20_0220`, 62 → `apr20_0230` | — |
+| `apr22_0180` | 52 → `apr22_0190` | `apr22_0200` |
+| `nagisa_0520` | 58 → `nagisa_0520` | — |
+| `apr22_0310` | 59 → `apr22_0320` | `apr22_0330` |
+| `apr23_1100` | 57 → `apr23_1110` | `apr23_1120` |
+| `nagisa_0110` | 60 → `nagisa_0120`, 61 or 57 → `nagisa_0130` | — |
+| `nagisa_0930` | 63 → `nagisa_0930` | — |
+
+At `seen6800.ss:10748`, helping Yoshino (`F[613]`) or clearing Ushio
+(`G[35]`) opens `after_story_0650`. The planner honors either condition for
+Yoshino’s Light Orb (`after_story_0970`) without rewriting the April 20 answer.
+
 ### Chart outcomes
 
 Chart nodes declare their verified completion conditions in `progressRequirement`.
@@ -58,7 +102,8 @@ mark never removes an edge or makes an unverified branch unreachable.
 
 ### Slot saves (`0000.sav`–`0003.sav` and other local slots)
 
-The report shows the slot's save date, title and scene name. This is reference
+Folder reports list up to three slots, newest first by the embedded timestamp.
+Recognized April scenes offer a jump to the matching chapter. The report shows the slot's save date, title and scene name. This is reference
 information only. The local 256 slot flags are not interpreted, and a slot
 import does not change guide progress. A scene name identifies neither an
 instruction within the scene nor the menu choices that brought the player
@@ -73,17 +118,19 @@ registers alone would not resolve that case.
 ### `read.sav`
 
 `read.sav` stores which dialogue text has been displayed. That is not route or
-event completion, so the guide does not import it. The file is rejected with the
+event completion, so the guide does not import it. Folder scans note its presence without reading its contents. A standalone file is rejected with the
 same localized unsupported-format message as any other unsupported save.
 
 ## Import behaviour
 
-- Visited nodes and manual event checkboxes are preserved.
+- The 20 mapped clears and first awards and the five additional ending and
+  event records replace manual values when verified. Only those five cards
+  can lose their visited ticks. Other manual marks are preserved.
 - A valid saved orb count replaces the current count exactly, including a lower
   count after the game spends an orb. An unknown count leaves the count alone.
 - Verified event marks are added only when they are not already checked.
-- Mapped 0/1 planner flags replace their existing values. Unavailable flag values leave the corresponding marks alone.
-- A malformed, unsupported or non-`.sav` file shows a concise localized error
+- Unavailable flag values leave the corresponding marks alone.
+- A single malformed, unsupported or non-`.sav` file shows a concise localized error
   and makes no progress change.
 - When the held count matches the checked sources minus the Fuko spend
   (bounded to 0–13), editing those marks updates the count. Otherwise the
@@ -131,10 +178,12 @@ Checks against copied samples (the path is outside the repository):
 CLANNAD_SAVE_SAMPLES=/path/to/copied/saves node scripts/check-save.ts
 ```
 
-The browser check rejects a wrong extension before `File.arrayBuffer`, rejects an
+The browser check imports a synthetic folder, verifies the two recent slots,
+checks the five targets and plans Sanae’s Light Orb using the imported choices.
+It rejects a wrong extension before `File.arrayBuffer`, rejects an
 invalid `.sav`, imports a lower verified count, verifies both orb thresholds and
-the manual/imported event outcomes in all three languages, and never clears
-visited or manual event keys. Two synthetic slots with the same displayed
+the manual/imported event outcomes in all three languages, and checks that
+unrelated visits and event marks survive import. Two synthetic slots with the same displayed
 metadata and different opaque values leave all progress unchanged. When `CLANNAD_SAVE_SAMPLES` is set it also imports
 the real `global.sav`:
 

@@ -442,3 +442,15 @@ test('bulk school clears preserve manual counts and unrelated progress', () => {
   assert.deepEqual(setSchoolClears(marked, false, sources), manual)
   assert.equal(countOrbs(setSchoolClears([], true, sources)), 8)
 })
+
+test('Ushio opens Yoshino’s route even without April 20 help', () => {
+  const full = setOrbCount(unlocked, 13)
+  for (const apr20_0210 of ['apr20_0230', null]) {
+    const history = { school: { apr20_0210 } }
+    assert.equal(planner.plan('after_story_0970', full, history).status, 'unavailable')
+    const plan = planner.plan('after_story_0970', [...full, 'after_story_1860'], history)
+    assert.equal(plan.status, 'reachable')
+    assert.ok(plan.path.includes('after_story_0650'))
+    assert.equal(history.school.apr20_0210, apr20_0210)
+  }
+})

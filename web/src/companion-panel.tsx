@@ -21,6 +21,7 @@ import { coreValue, m, routeLabel, type Lang } from './i18n'
 import { LightOrbMark } from './brand'
 import { EventIcon, RouteIcon } from './icons'
 import { manifest, sectionLink } from './manifest'
+import type { SaveSource, readSaves } from './save-files'
 import { ProgressPanel } from './progress-panel'
 import { createPathPlanner, isKeyChoice, type Plan, type RunHistory } from './path-planner'
 import type { Gate, HistoryGate, PlannerTarget } from './planner-types'
@@ -48,6 +49,7 @@ export const plannerClears = plannerData.clears
 
 export type LoadedSaveReport = SaveReport & {
   fileName: string
+  folder?: Awaited<ReturnType<typeof readSaves>>['folder']
   sync?: SaveSyncSummary
 }
 
@@ -239,7 +241,7 @@ export function CompanionPanel({
   saveBusy: boolean
   saveError: boolean
   saveReport: LoadedSaveReport | null
-  onImportSave: (file: File) => void | Promise<void>
+  onImportSave: (source: SaveSource) => void | Promise<void>
   initialNodeIndex?: Map<string, { sectionId: string; text: string }>
 }) {
   const locale = { locale: lang }
@@ -285,14 +287,6 @@ export function CompanionPanel({
     if ([1, 31, 15, 30].some((flag) => plannerClears[flag] === id)) return displayTitle(id)
     return routeLabel(lang, pathPlanner.sectionOf(id))
   }
-  const scene = saveReport?.facts.find((fact) => fact.key === 'scene')?.value
-  const day = scene && /^seen04(\d{2})$/.exec(scene)?.[1]
-  const slotEntry =
-    day &&
-    plannerData.nodes.find(
-      (node) => node.date && pathPlanner.sectionOf(node.id) === 'public/apr-' + day,
-    )
-
   const derivedCount = derivedOrbCount(progress, orbKeys)
   const schoolClearsCount = AFTER_STORY_CLEAR_FLAGS.filter((flag) =>
     progress.includes(plannerClearKey(flag)),
@@ -713,21 +707,15 @@ export function CompanionPanel({
       saveError={saveError}
       saveReport={saveReport}
       onImportSave={onImportSave}
-      slotJump={slotEntry && (
-        <button
-          type="button"
-          className={linkClass}
-          onClick={() =>
-            onJumpStep(pathPlanner.sectionOf(slotEntry.id), slotEntry.id)
-          }
-        >
-          {m.ui_save_jump(
-            { day: chapterTitle(pathPlanner.sectionOf(slotEntry.id)) },
-            locale,
-          )}{' '}
-          →
-        </button>
-      )}
+      targetLabel={displayTitle}
+      slotJump={(section) => {
+        const entry = section && plannerData.nodes.find(node => node.date && pathPlanner.sectionOf(node.id) === section)
+        return entry && (
+          <button type="button" className={linkClass} onClick={() => onJumpStep(section, entry.id)}>
+            {m.ui_save_jump({ day: chapterTitle(section) }, locale)} →
+          </button>
+        )
+      }}
       onNext={() => {
         choose('')
         setCategoryTab('ending')

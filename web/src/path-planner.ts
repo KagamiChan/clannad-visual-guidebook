@@ -390,8 +390,13 @@ export function createPathPlanner(data: PlannerData) {
         return { result, limited: budget < 0 }
       }
     }
+    // seen6800.ss:10748 tests F[613] OR G[35]. Only the planner's branch
+    // evaluation changes after Ushio, never the recorded April 20 answer.
+    const school = after && keys.has('after_story_1860')
+      ? { ...history.school, apr20_0210: 'apr20_0220' }
+      : history.school ?? {}
     const initial = {
-      current: knownStart ? {} : history.current ?? {}, school: history.school ?? {}, orbs, clears,
+      current: knownStart ? {} : history.current ?? {}, school, orbs, clears,
       checked: 0n, orbOptions: allCounts,
     }
     const solve = solver('strict')

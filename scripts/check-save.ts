@@ -17,6 +17,7 @@ import {
   isSaveFileName,
   isFreshSave,
   parseSaveBuffer,
+  parseSaveFolder,
   SaveFormatError,
   setOrbCount,
   summarizeSaveSync,
@@ -81,6 +82,76 @@ assert.equal(isSaveFileName('0000.SAV'), true)
 assert.equal(isSaveFileName('global.sav.txt'), false)
 assert.equal(isSaveFileName('global'), false)
 
+const ids = ['after_story_1860', 'gunfight_0760', 'fujibayashi_0490', 'apr20_0360', 'apr23_0560']
+const off = ids.map(id => ({ id, cleared: false }))
+const fields = new Array<number>(123).fill(0)
+const decode = () => describeSave(parseSaveBuffer(syntheticGlobal(fields))).import
+assert.equal(decode().schoolHistory, undefined)
+fields[1] = 1
+const negative = {
+  nagisa_1780: 'nagisa_1800', apr20_0210: null, apr22_0180: 'apr22_0200', nagisa_0520: null,
+  apr22_0310: 'apr22_0330', apr23_1100: 'apr23_1120', nagisa_0110: null, nagisa_0930: null,
+}
+assert.deepEqual(decode().schoolHistory, negative)
+fields[62] = fields[57] = 1
+assert.equal(decode().schoolHistory?.apr20_0210, 'apr20_0230')
+assert.equal(decode().schoolHistory?.nagisa_0110, 'nagisa_0130')
+fields[57] = 0
+fields[61] = 1
+assert.equal(decode().schoolHistory?.nagisa_0110, 'nagisa_0130')
+fields.fill(1, 50, 64)
+const positive = {
+  nagisa_1780: 'nagisa_1790', apr20_0210: 'apr20_0220', apr22_0180: 'apr22_0190', nagisa_0520: 'nagisa_0520',
+  apr22_0310: 'apr22_0320', apr23_1100: 'apr23_1110', nagisa_0110: 'nagisa_0120', nagisa_0930: 'nagisa_0930',
+}
+assert.deepEqual(decode().schoolHistory, positive)
+const same = applySaveImport([], decode())
+assert.equal(summarizeSaveSync(same, same, decode(), negative).anyChange, true)
+assert.equal(summarizeSaveSync(same, same, decode(), positive).anyChange, false)
+for (const i of [1, 52, 55, 56, 57, 58, 59, 60, 61, 62, 63]) {
+  fields[i] = 2
+  assert.equal(decode().schoolHistory, undefined)
+  fields[i] = 1
+}
+fields[1] = 0
+assert.equal(decode().schoolHistory, undefined)
+assert.deepEqual(decode().targets, off)
+for (const [flag, id] of [[35, ids[0]], [42, ids[1]], [119, ids[1]], [113, ids[2]], [120, ids[3]], [122, ids[4]]] as const) {
+  fields[flag] = 1
+  const imported = decode()
+  assert.deepEqual(applySaveImport([], imported), [id])
+  assert.deepEqual(summarizeSaveSync([], [id], imported).clearedTargetIds, [id])
+  fields[flag] = 2
+  assert.deepEqual(applySaveImport([id], decode()), [id])
+  fields[flag] = 0
+}
+const retained = ['FakeGF', 'apr26_0010', 'tomoyo_0010']
+const stale = [...retained, ...ids]
+assert.deepEqual(applySaveImport(stale, decode()), retained)
+const targetSync = summarizeSaveSync(stale, retained, decode())
+assert.ok(targetSync.targetsChanged && targetSync.anyChange)
+assert.equal(targetSync.verifiedTargets, 5)
+assert.deepEqual(targetSync.clearedTargetIds, [])
+
+const older = syntheticSlot(0, 0, 'seen0419')
+const newer = syntheticSlot(0, 0, 'seen0420')
+new DataView(newer.buffer).setInt32(32, 10, true)
+const read = { name: 'READ.SAV', bytes: new Uint8Array() }
+const ignored = { name: 'extra.txt', bytes: newer }
+const folder = parseSaveFolder([
+  { name: 'backup.sav', bytes: syntheticGlobal([12]) },
+  { name: 'a.sav', bytes: older }, { name: 'b.SAV', bytes: newer },
+  { name: 'GLOBAL.sav', bytes: syntheticGlobal(fields) }, read, ignored,
+])
+assert.equal(folder.count, 5)
+assert.equal(folder.hasReadSav, true)
+assert.deepEqual(folder.global?.import, decode())
+assert.deepEqual(folder.slots.map(slot => slot.fileName), ['b.SAV', 'a.sav'])
+assert.equal(folder.slots[0].slotSectionId, 'public/apr-20')
+assert.equal(parseSaveFolder([{ name: 'slot.sav', bytes: older }]).global, undefined)
+assert.throws(() => parseSaveFolder([]), SaveFormatError)
+assert.throws(() => parseSaveFolder([read, ignored, { ...read, name: 'bad.sav' }]), SaveFormatError)
+
 const syntheticG = new Array(120).fill(0)
 syntheticG[0] = 3
 syntheticG[22] = 1
@@ -97,6 +168,7 @@ const syntheticReport = describeSave(syntheticSave)
 assert.deepEqual(
   syntheticReport.import,
   {
+    schoolHistory: undefined, targets: off.slice(0, 3),
     inspectOnly: false, orbs: 3, events: ['Master', '64HIT'],
     clears: PLANNER_CLEAR_FLAGS.map(flag => ({ flag, cleared: flag === 13 })),
   },
@@ -121,7 +193,7 @@ const zeroReport = describeSave(
 )
 assert.deepEqual(
   zeroReport.import,
-  { inspectOnly: false, orbs: 0, events: [], clears: PLANNER_CLEAR_FLAGS.map(flag => ({ flag, cleared: false })) },
+  { schoolHistory: undefined, targets: off.slice(0, 3), inspectOnly: false, orbs: 0, events: [], clears: PLANNER_CLEAR_FLAGS.map(flag => ({ flag, cleared: false })) },
   'a verified zero is reported as a count, not as unknown',
 )
 assert.deepEqual(
@@ -215,8 +287,12 @@ if (!samples) {
     ],
     'the copied global report matches its decoded G values',
   )
+  const { targets, schoolHistory, ...baseImport } = globalReport.import
+  assert.equal(Object.keys(schoolHistory ?? {}).length, global.G[1] === 1 ? 8 : 0)
+  assert.deepEqual(targets, [global.G[35], global.G[42] || global.G[119], global.G[113], global.G[120], global.G[122]]
+    .map((value, i) => ({ id: ids[i], cleared: value === 1 })))
   assert.deepEqual(
-    globalReport.import,
+    baseImport,
     {
       inspectOnly: false,
       orbs: orbCount,
