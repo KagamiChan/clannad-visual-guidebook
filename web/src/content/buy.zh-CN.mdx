@@ -1,25 +1,27 @@
 # 购买 CLANNAD
 
-<div className="border-y border-[var(--border-soft)] py-3 text-sm leading-relaxed">三个版本均收录主角以外的日语全程语音、高清画面、官方英语文本与团子百科（Dangopedia）。</div>
+<div className="rounded-xl border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/50 px-4 py-3 text-sm leading-relaxed">三个版本均有高清画面和主角以外的日语全程语音。团子百科（Dangopedia）仅在选择英语文本时提供。</div>
 
 <EditionCard id="steam" lang={props.lang}>
   可在 PC 或 Steam Deck 上游玩。通过 Steam 游戏属性切换简体中文与英语，不含日语文本。
 </EditionCard>
 
 <EditionCard id="switch" lang={props.lang}>
-  底座模式最高 1080p，掌机模式最高 720p，支持触屏与单手 Joy-Con 操作。Nintendo eShop 版可随时切换日语与英语文本，不含中文。
+  底座模式最高 1080p，掌机模式最高 720p，支持触屏与单手 Joy-Con 操作。Nintendo eShop 版可随时切换日语与英语文本，不含中文。通过 HDMI 连接兼容设备后，配乐与部分语音支持 5.1 声道环绕声。
 </EditionCard>
 
 <EditionCard id="ps4" lang={props.lang}>
-  支持 1080p 全高清画面与 5.1 声道环绕声。PlayStation Store 数字版与日版实体盘均可切换日语与英语文本，不含中文。
+  支持 1080p 全高清画面，配乐与部分语音支持 5.1 声道环绕声。PlayStation Store 数字版与日版实体盘均可切换日语与英语文本，不含中文。
 </EditionCard>
 
 ## 各版本速览对比
 
+<p className="comparison-hint text-xs text-[var(--ink-muted)] sm:hidden">左右滑动查看完整对比 →</p>
+
 | 平台 | 文本 | .sav 读档 | 适合 |
 | --- | --- | --- | --- |
-| Steam | 简体中文、英语 | 当前中文 Steam 版 | 中文阅读、同步攻略进度 |
-| Nintendo Switch | 日语、英语 | 不支持 | 掌机与单手操作 |
+| Steam | 简体中文、英语 | 当前简体中文 Steam 版 | 中文阅读、同步攻略进度 |
+| Nintendo Switch | 日语、英语 | 不支持 | 掌机与单手操作、HDMI 5.1 声道 |
 | PlayStation 4 | 日语、英语 | 不支持 | 大屏幕与环绕声 |
 
 ## 新玩家常见问题
@@ -28,21 +30,23 @@
 
 - **想要官方简体中文**：选择 **Steam 版**。官方简体中文已于 2019 年 10 月作为免费更新加入；购买后在 Steam 库中右键游戏，进入「属性 → 语言」切换为简体中文即可。Switch 与 PS4 版均不包含中文文本。
 - **想要官方日语原版文本**：在现行数字平台中，选择 **Nintendo Switch 版**或 **PlayStation 4 版**最省心，两者都内置日语与英语双语并可在游戏内随时切换。Steam 商店版目前不官方提供日语文本；早年的日文 PC 版（如《FULL VOICE》或纪念版）仅发行过实体光盘，并未在数字商店上架。
-- **想要官方英语文本**：Steam、Switch 与 PS4 三个平台均收录官方英文翻译与文化注释「Dangopedia」。
+- **想要官方英语文本**：三个版本均收录官方英译，文化注释「Dangopedia」仅在英语模式下提供。
 
 ### 2. Steam 版与 Switch / PS4 版该如何取舍？
 
-如果你习惯在电脑前或 Steam Deck 上阅读、需要简体中文文本，或者希望借助本站的本地 `.sav` 存档读取来核对光玉和特殊事件，优先选择 **Steam 版**。
+想在 PC 或 Steam Deck 上游玩，或使用简体中文阅读，可以选择 **Steam 版**。本站的 `.sav` 存档导入仅支持当前简体中文 Steam 版。
 
-如果你更喜欢靠在沙发或床上阅读这部几十小时的长篇故事，或者希望直接体验原汁原味的日语文本并随时与英文对照，**Nintendo Switch 版**的触屏与单手 Joy-Con 操作会非常舒适；偏好大屏影音与 5.1 声道氛围的玩家也可以考虑 **PlayStation 4 版**（PS5 兼容）。
+喜欢触屏或单手操作，可以选择 **Nintendo Switch 版**。喜欢坐在电视前游玩，也可以选择 **PlayStation 4 版**（兼容 PS5）。两者均可切换日语与英语文本，连接兼容设备后都能以 5.1 声道播放配乐与部分语音。
 
 ### 3. 本站的浏览器 `.sav` 读档功能支持哪些存档？
 
 **浏览器只在本地读取存档，不会上传或改写原文件。**
 
-- **适用版本**：仅支持**当前中文 Steam 版**（SiglusEngine 2.0 存档格式）的 `.sav` 文件；主机版存档格式不同，无法读取。
+- **适用版本**：仅支持**当前简体中文 Steam 版**（SiglusEngine 2.0 存档格式）的 `.sav` 文件；主机版存档格式不同，无法读取。
 - **`global.sav`**：保留已访问节点的标记和已勾选的事件，并补勾存档中已达成的风子大师和智代 64 连击。导入时会更新当前光玉数（`G[0]`），并用存档中的值覆盖「我的攻略」中对应的全部 20 项路线通关与首次奖励标记，包括手动设置的标记。
 - **槽位存档（如 `0000.sav`）**：仅用于查看保存时间、标题与场景名作为参考，不会改动你的攻略进度。`read.sav`（已读文本记录）不包含路线判定，不予导入。
 - **没有 Steam 存档也能完整使用攻略**：无论你游玩哪个平台，流程图浏览、角色筛选、节点搜索以及手动勾选进度与光玉计数都完全可用。
 
-各平台售价、折扣与地区上架情况请以对应官方商店实时页面为准。
+<p className="mt-8 border-t border-[var(--border-soft)] pt-4 text-xs text-[var(--ink-muted)]">各平台售价、折扣与地区上架情况请以对应官方商店实时页面为准。</p>
+
+[准备好开始游玩了？前往攻略手册 →](/zh/guide/public/apr-14)

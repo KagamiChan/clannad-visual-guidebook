@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2, CornerDownRight, ExternalLink } fro
 import type { MDXComponents, MDXContent } from 'mdx/types'
 import { useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { loadNodeIndex } from '../data'
-import { coreValue, loadCore, m, type Lang } from '../i18n'
+import { LANG_KEY, coreValue, loadCore, m, type Lang } from '../i18n'
 import { manifest, sectionLink } from '../manifest'
 import { progressAtom } from '../state'
 import { editions, type Edition, type EditionId, type TextLanguage } from './editions'
@@ -39,7 +39,7 @@ const CATEGORY_LABELS: Record<Lang, Record<TimelineCategory, string>> = {
 
 const CATEGORY_STYLES: Record<TimelineCategory, string> = {
   pc: 'border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)] text-[var(--accent-sky-deep)]',
-  console: 'border-[#b9dec9] bg-[var(--accent-leaf-soft)] text-[var(--accent-leaf)]',
+  console: 'border-[#b9dec9] bg-[var(--accent-leaf-soft)] text-[#1f6140]',
   anime: 'border-[#efc4d1] bg-[var(--accent-sakura-soft)] text-[#8f2f4d]',
   update: 'border-[var(--accent-gold-border)] bg-[var(--accent-gold-soft)] text-[#7d500a]',
 }
@@ -69,21 +69,21 @@ const EDITION_UI: Record<
   'zh-CN': {
     textLabel: '文本语言',
     saveLabel: '本站 .sav 读档',
-    saveSupported: '支持当前中文 Steam 版',
+    saveSupported: '仅支持当前简体中文 Steam 版',
     saveUnsupported: '不支持（主机存档格式）',
     separator: '、',
   },
   en: {
     textLabel: 'Text languages',
     saveLabel: 'Browser .sav reader',
-    saveSupported: 'Current Chinese Steam build',
+    saveSupported: 'Current Simplified Chinese Steam build only',
     saveUnsupported: 'Not supported (console saves)',
     separator: ', ',
   },
   ja: {
     textLabel: 'テキスト言語',
     saveLabel: '.sav 読み込み',
-    saveSupported: '現行の中国語 Steam 版に対応',
+    saveSupported: '現行の簡体字中国語 Steam 版のみ対応',
     saveUnsupported: '非対応（コンシューマー版形式）',
     separator: '・',
   },
@@ -91,21 +91,24 @@ const EDITION_UI: Record<
 
 const EDITORIAL_UI = {
   'zh-CN': {
-    guideCta: '打开攻略流程图',
+    guideCta: '打开攻略手册',
+    buy: '购买指南',
     continuePrefix: '继续上次标记的章节',
-    hint: '初见游玩建议先凭直觉走完第一条路线；攻略流程图包含场景标题、分支条件与各路线结局。',
+    hint: '初次游玩？可以先凭直觉走完一条路线。攻略手册默认开启防剧透保护。',
     caption: '2008 原版徽标归档',
   },
   en: {
     guideCta: 'Open Walkthrough',
-    continuePrefix: 'Continue from last marked chapter',
-    hint: 'First playthrough? Consider playing one route blind—the walkthrough includes scene titles, branch conditions, and endings.',
+    buy: 'Where to Buy',
+    continuePrefix: 'Resume',
+    hint: 'First playthrough? Try a route on your own. Spoiler Shield is on by default.',
     caption: 'Original 2008 emblems',
   },
   ja: {
     guideCta: '攻略チャートを開く',
-    continuePrefix: '前回マークした章から続ける',
-    hint: '初見プレイではまず直感のまま一周目を進めるのがおすすめです。攻略チャートには場面名・分岐条件・各エンディングが含まれます。',
+    buy: '購入ガイド',
+    continuePrefix: '続きから',
+    hint: '初めての方は、まず直感で一周してみませんか。ネタバレ防止は初期状態でオンです。',
     caption: '2008年 原版ロゴアーカイブ',
   },
 }
@@ -119,8 +122,8 @@ function CreditLogos({ lang }: { lang: Lang }) {
   }
 
   return (
-    <figure className="mt-10 rounded-xl border border-[var(--border-soft)] bg-[#f7fafd]/85 px-5 py-4">
-      <div className="credit-logos flex flex-wrap items-center gap-4">
+    <figure className="mt-10 rounded-xl border border-[var(--border-soft)] bg-white px-5 py-4">
+      <div className="credit-logos flex flex-wrap items-center justify-center sm:justify-start gap-4">
         {manifest.assets?.creditLogos?.map(({ key, file }) => (
           <img
             key={key}
@@ -173,7 +176,7 @@ function TimelineList({
       {eras.map((era) => (
         <section key={era.start}>
           <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">{era[lang]}</h2>
-          <ol className="relative my-0 ml-2 list-none space-y-3.5 border-l-2 border-[#d3e4f3] pl-[var(--rail-gap)] [--rail-gap:1.375rem] sm:ml-2.5 sm:space-y-4 sm:[--rail-gap:2rem]">
+          <ol className="relative my-0 ml-2 list-none pl-[var(--rail-gap)] [--rail-gap:1.375rem] sm:ml-2.5 sm:[--rail-gap:2rem]">
             {timeline
               .filter(({ date }) => date >= era.start && date.slice(0, 4) <= era.end)
               .map((milestone) => {
@@ -181,19 +184,8 @@ function TimelineList({
                 const source = 'source' in milestone ? milestone.source : undefined
                 const copy = items[id]
                 return (
-                  <li key={id} className="relative">
-                    <span
-                      aria-hidden="true"
-                      className={`absolute top-[1.15rem] left-[calc(-1*var(--rail-gap)-1px)] flex h-3.5 w-3.5 -translate-x-1/2 items-center justify-center rounded-full border-2 ${id === 'windows' ? 'border-[#d89828] bg-[#fff8e1] shadow-[0_0_0_4px_rgba(241,202,105,0.22)]' : 'border-[var(--accent-sky)] bg-white shadow-[0_0_0_4px_rgba(142,197,240,0.18)]'}`}
-                    >
-                      <span
-                        className={
-                          id === 'windows'
-                            ? 'h-1.5 w-1.5 rounded-full bg-[#c47f17]'
-                            : 'h-1.5 w-1.5 rounded-full bg-[var(--accent-sky)]'
-                        }
-                      />
-                    </span>
+                  <li key={id} className="relative pb-4 last:pb-0">
+                    <span aria-hidden="true" className="timeline-dot" data-category={category} />
                     <div className="rounded-xl border border-[var(--border-soft)] bg-white px-4 py-4 shadow-[var(--shadow-card)] transition-all duration-150 hover:border-[var(--accent-sky-border)] hover:shadow-[var(--shadow-card-hover)] sm:px-5">
                       <div className="flex flex-wrap items-center gap-2">
                         <time
@@ -247,7 +239,7 @@ function EditionCard({ id, lang, children }: { id: EditionId; lang: Lang; childr
 
   return (
     <section className="store-edition my-5 rounded-2xl border border-[var(--border-soft)] bg-white p-5 shadow-[var(--shadow-card)] transition-all duration-150 hover:border-[var(--accent-sky-border)] hover:shadow-[var(--shadow-card-hover)] sm:p-6">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <h2 className="m-0 border-0 p-0 text-[1.14rem] font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
           {edition.platform}
         </h2>
@@ -255,7 +247,7 @@ function EditionCard({ id, lang, children }: { id: EditionId; lang: Lang; childr
           {edition.publisher}
         </span>
         {edition.compatNote && (
-          <span className="ml-auto text-xs text-[var(--ink-muted)]">
+          <span className="text-xs text-[var(--ink-muted)]">
             {edition.compatNote[lang]}
           </span>
         )}
@@ -290,7 +282,7 @@ function EditionCard({ id, lang, children }: { id: EditionId; lang: Lang; childr
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium !no-underline ${region === 'global' ? 'border-transparent bg-[var(--accent-sky)] !text-white hover:bg-[var(--accent-sky-deep)]' : 'border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/70 hover:border-[var(--accent-sky)]'}`}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/70 px-3 py-1.5 text-sm font-medium !no-underline hover:border-[var(--accent-sky)]"
             >
               {label[lang]} <ExternalLink size={12} aria-hidden="true" />
             </a>
@@ -320,7 +312,7 @@ function EditionCard({ id, lang, children }: { id: EditionId; lang: Lang; childr
 
 function ScrollableTable(props: ComponentPropsWithoutRef<'table'>) {
   return (
-    <div className="my-6 overflow-x-auto rounded-xl border border-[var(--border-soft)] bg-white shadow-[var(--shadow-card)]">
+    <div className="editorial-table my-6 overflow-x-auto rounded-xl border border-[var(--border-soft)] bg-white shadow-[var(--shadow-card)]">
       <table {...props} className="max-sm:has-[th:nth-child(4)]:min-w-[520px] sm:min-w-0" />
     </div>
   )
@@ -332,6 +324,11 @@ export const mdxComponents = {
   EditionCard,
   TimelineList,
 } satisfies MDXComponents
+
+const homeAction =
+  'inline-flex h-12 min-w-0 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-[0.9rem] font-medium !no-underline transition-colors'
+const secondaryAction =
+  homeAction + ' border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/70 !text-[var(--accent-sky-deep)] hover:border-[var(--accent-sky)]'
 
 function ContinueLastChapter({ lang }: { lang: Lang }) {
   const progress = useAtomValue(progressAtom)
@@ -365,10 +362,10 @@ function ContinueLastChapter({ lang }: { lang: Lang }) {
   return (
     <Link
       {...sectionLink(resume.sectionId, lang)}
-      className="home-continue-link inline-flex max-w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/70 px-4 py-2 text-center text-[0.86rem] font-medium !text-[var(--accent-sky-deep)] !no-underline transition-colors hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)]"
+      className={secondaryAction + ' home-continue-link'}
     >
       <CornerDownRight size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
-      <span>
+      <span className="truncate">
         {EDITORIAL_UI[lang].continuePrefix} · {resume.title}
       </span>
     </Link>
@@ -387,22 +384,25 @@ export function ContentProse({
   const home = EDITORIAL_UI[lang]
   if (variant === 'home') {
     return (
-      <div className="home-hero-backdrop flex flex-1 items-center justify-center px-4 py-10 sm:px-8 sm:py-14">
-        <article className="site-prose site-prose-home w-full max-w-[660px] rounded-2xl border border-white/85 bg-white/84 px-6 py-8 shadow-[0_18px_48px_rgba(27,43,58,0.08)] backdrop-blur-md sm:px-11 sm:py-10">
+      <div className="home-hero-backdrop flex flex-1 items-center justify-center px-3 py-10 sm:px-8 sm:py-8 lg:py-12">
+        <article className="site-prose site-prose-home w-full max-w-[660px] rounded-2xl border border-white/85 bg-white/88 px-5 py-5 max-sm:flex max-sm:flex-col shadow-[0_18px_48px_rgba(27,43,58,0.08)] backdrop-blur-md sm:px-10 sm:py-8">
           <p className="mb-2 mt-0 text-[0.74rem] font-medium tracking-[0.14em] uppercase text-[var(--ink-muted)]">
             Visual Art&apos;s / Key · 2004
           </p>
           <Content lang={lang} components={mdxComponents} />
-          <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[#e8eff6]/90 pt-6">
+          <div className="home-actions mt-4 flex flex-col gap-2 border-t border-[#e8eff6]/90 pt-4 sm:flex-row sm:gap-3">
             <Link
               {...sectionLink('public/apr-14', lang)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--accent-sky)] bg-[var(--accent-sky)] px-5 py-2.5 text-[0.9rem] font-medium !text-white !no-underline shadow-xs transition-colors hover:border-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-deep)]"
+              className={homeAction + ' border-[var(--accent-sky)] bg-[var(--accent-sky)] !text-white shadow-xs hover:bg-[var(--accent-sky-deep)]'}
             >
               <BookOpen size={16} strokeWidth={2} aria-hidden="true" />
               <span>{home.guideCta}</span>
               <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </Link>
             <ContinueLastChapter lang={lang} />
+            <Link to="/$lang/buy" params={{ lang: LANG_KEY[lang] }} className={secondaryAction}>
+              {home.buy}
+            </Link>
           </div>
           <p className="mt-4 mb-0 text-[0.78rem] leading-relaxed text-[var(--ink-muted)]">
             {home.hint}

@@ -254,11 +254,16 @@ try {
 
   // An unmatched URL can render the root before any localized page has loaded.
   for (const [lang, message] of Object.entries({
-    en: 'Chapter not found', ja: 'この章が見つかりません', zh: '找不到这个章节',
+    en: 'Page not found', ja: 'ページが見つかりません', zh: '找不到这个页面',
   })) {
     const response = await fetch(baseUrl + '/' + lang + '/missing', { redirect: 'manual' })
     assert.equal(response.status, 404)
-    assert.ok((await response.text()).includes('role="alert">' + message), lang + ' localized 404')
+    const html = await response.text()
+    assert.match(html, /class="site-shell [^"]*"[\s\S]*<header[\s\S]*<main id="main"[\s\S]*role="alert"[\s\S]*<footer/)
+    const alert = html.slice(html.indexOf('role="alert"'), html.indexOf('</main>'))
+    assert.ok(alert.includes('>' + message + '</h1>'), lang + ' localized 404')
+    assert.ok(alert.includes('href="/' + lang + '/"'))
+    assert.ok(alert.includes('href="/' + lang + '/guide/public/apr-14"'))
   }
 
   await checkPwa()
@@ -354,6 +359,7 @@ try {
         }[prefix as typeof prefixes[number]])
       }
       if (section === '/about') {
+        assert.doesNotMatch(html, /\*\*/, path + ' rendered About emphasis')
         assert.doesNotMatch(html, /<aside|<code|href="(?:mailto:|http:\/\/)/)
         assert.match(html, /<figcaption/)
         assert.match(html, /class="credit-logos /)
