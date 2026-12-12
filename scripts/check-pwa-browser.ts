@@ -17,10 +17,21 @@ async function waitForWorkerState(check: () => Promise<boolean>, message: string
   }
 }
 
+async function openCompanionTab(page: Page, tab: 'plan' | 'progress') {
+  if ((await page.locator('.drawer .companion-panel').count()) === 0) {
+    await page.locator('.companion-btn').click()
+    await page.locator('.drawer .companion-panel').waitFor()
+  }
+  const tabBtn = page.locator(`[data-companion-tab="${tab}"]`)
+  if ((await tabBtn.getAttribute('aria-selected')) !== 'true') {
+    await tabBtn.click()
+  }
+}
+
 export async function saveOfflineGuide(page: Page, label: string) {
   const section = page.locator('.offline-guide')
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)
-  await page.locator('.progress-btn').click()
+  await openCompanionTab(page, 'progress')
   await section.getByRole('button', { name: label, exact: true }).click()
   await page.locator('.offline-guide progress').waitFor({ state: 'attached' })
   await page.locator('.offline-guide[data-saved=true][data-offline-state=available]').waitFor({ timeout: 120_000 })
@@ -130,7 +141,7 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
     await saveOfflineGuide(page, save)
     if (lang === 'en') await checkInstallability(page, url)
     const name = await inspectPack(page, lang, chapters)
-    await page.locator('.progress-btn').click()
+    await openCompanionTab(page, 'progress')
     const panel = page.locator('.offline-guide')
     await page.locator('.offline-guide[data-offline-state=available]').waitFor()
     assert.ok(await panel.evaluate(section => {
@@ -180,7 +191,7 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
       await page.locator('[data-node=fuuko_0090] .node-main').click()
       await page.locator('.script-note').waitFor()
       await page.locator('.game-menu.referenced .menu-choice').first().waitFor()
-      await page.locator('.planner-btn').click()
+      await openCompanionTab(page, 'plan')
       await page.locator('[data-plan-target]').selectOption('misae_0140')
       await page.locator('.planner-panel[data-plan-status=conditional]').waitFor()
       await page.locator('[data-plan-step=critical] [data-plan-node=misae_0030]').click()
@@ -226,7 +237,7 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
       await page.getByRole('heading', { name: 'オフラインです' }).waitFor()
 
       await page.goto(url + path + start)
-      await page.locator('.progress-btn').click()
+      await openCompanionTab(page, 'progress')
       await panel.getByRole('button', { name: 'Refresh download' }).click()
       await page.locator('.offline-guide[data-saved=true][data-offline-state=error]').waitFor()
       await panel.getByRole('button', { name: 'Clear offline cache' }).click()
@@ -296,7 +307,7 @@ async function checkUpgrade(browser: Browser, url: string) {
       !!await caches.match(entry, { cacheName: oldCache }), { entry, oldCache }), 'the first visit was cached')
     await context.setOffline(true)
     assert.equal((await old.reload())?.status(), 200, 'the first visited chapter is cached without a download')
-    await old.locator('.progress-btn').click()
+    await openCompanionTab(old, 'progress')
     await old.locator('.offline-guide[data-offline-state=available][data-saved=false]').waitFor()
     await context.setOffline(false)
     await old.locator('.drawer .close').click()
@@ -352,7 +363,7 @@ async function checkUpgrade(browser: Browser, url: string) {
     assert.equal(await fresh.evaluate(async path => (await fetch(path)).status, retiredAsset), 200,
       'the retired asset loads from the preserved pack')
 
-    await fresh.locator('.progress-btn').click()
+    await openCompanionTab(fresh, 'progress')
     await fresh.getByRole('button', { name: 'Refresh download' }).click()
     await fresh.locator('.offline-guide[data-saved=true][data-offline-state=error]').waitFor()
     assert.ok(await fresh.evaluate(name => caches.has(name), english), 'failed refresh keeps the inherited download')
@@ -368,7 +379,7 @@ async function checkUpgrade(browser: Browser, url: string) {
     await context.setOffline(true)
     const japaneseChapter = origin + '/ja/guide/fuuko'
     assert.equal((await fresh.goto(japaneseChapter))?.status(), 200)
-    await fresh.locator('.progress-btn').click()
+    await openCompanionTab(fresh, 'progress')
     await fresh.getByRole('button', { name: 'オフラインキャッシュを削除' }).click()
     await fresh.locator('.offline-guide[data-saved=false][data-offline-state=available]').waitFor()
     const afterClear = await fresh.evaluate(() => caches.keys())

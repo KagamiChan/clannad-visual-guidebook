@@ -20,7 +20,7 @@
     "node.apr22_0120.text": "Answering Tomoyo’s question",
     "node.apr22_0120.comment.summary": "",
     "node.apr22_0120.comment.caution": "",
-    "node.apr22_0120.comment.eventNote": "Tomoyo takes part in Yukine's Spell and the gym storage room event. Required for sandlot baseball unless this choice never appears.",
+    "node.apr22_0120.comment.eventNote": "Tomoyo takes part in Yukine's Spell and the gym storage room event. Required for amateur baseball unless this choice never appears.",
     "node.apr22_0130.text": "You are bothering me",
     "node.apr22_0140.text": "No, it's not like that",
     "node.apr22_0570.text": "16th: Why Kyou wasn’t late",
@@ -108,7 +108,7 @@
     "subgraph.group_apr22_0150.label": "A",
     "subgraph.group_apr22_0440.label": "B",
     "subgraph.group_apr22_0690.label": "C",
-    "node.apr22_0120.comment.optionNote.0": "Tomoyo takes part in Yukine's Spell and the gym storage room event. Required for sandlot baseball unless this choice never appears.",
+    "node.apr22_0120.comment.optionNote.0": "Tomoyo takes part in Yukine's Spell and the gym storage room event. Required for amateur baseball unless this choice never appears.",
     "node.apr22_0180.comment.optionNote.0": "Tomoyo may attend graduation",
     "node.apr22_0310.comment.optionNote.0": "Kyou and Ryou attend graduation",
     "node.apr22_0500.comment.select": "If, on the 20th, you chose {1} at {0}, or if this choice never appeared, and at the choice on the 21st you choose {3} at {2}, or if that choice never appeared, yesterday's Yukine scene had no choices. Otherwise, Yukine did not appear yesterday, and yesterday's scene replaces today's branching scene.",
@@ -136,6 +136,6 @@
     "node.apr22_0440.comment.rule.2": "Either meeting counts. Only one can occur. For {8}, see {11}.",
     "node.apr22_0820.comment.rule.0": "{0} requires 4/21 {1} → {2}. If {3} appears on 4/22, choose {4}.",
     "node.apr22_0820.comment.rule.1": "Yes if only the second menu was skipped. No for a wrong answer or a missed first menu.",
-    "node.apr22_0820.comment.rule.2": "Nagisa or Fuko requires {5} → {6}. Otherwise take No. Either route blocks Kappei’s GOOD ENDING."
+    "node.apr22_0820.comment.rule.2": "Nagisa or Fuko requires {5} → {6}. Otherwise take No. Either route blocks Kappei’s Good Ending."
   }
 }

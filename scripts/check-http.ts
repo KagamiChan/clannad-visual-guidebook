@@ -146,7 +146,7 @@ async function checkPwa() {
     assert.deepEqual(pack.assets.filter((asset: string) => /guide-search-/.test(asset))
       .map((asset: string) => asset.match(/guide-search-(\w+)-/)?.[1]), [lang])
     assert.equal(pack.assets.filter((asset: string) => /node-index-/.test(asset)).length, 1)
-    assert.ok(pack.assets.some((asset: string) => /planner-panel-/.test(asset)))
+    assert.ok(pack.assets.some((asset: string) => /companion-panel-/.test(asset)))
     assert.ok(pack.assets.some((asset: string) => /^\/assets\/plex-sans-/.test(asset)))
     assert.deepEqual(pack.assets.filter((asset: string) => asset.endsWith('.woff2')), latin)
     assert.deepEqual(pack.assets.filter((asset: string) => /^\/assets\/plex-(sc|jp)-/.test(asset))
@@ -206,6 +206,11 @@ async function checkDiscovery() {
         const [markdown, repeat] = await Promise.all([
           get(exportPath, undefined, 'markdown'), get(exportPath, conflicting, 'markdown'),
         ])
+        if (sectionId === 'after-story' && prefix === 'en') {
+          assert.doesNotMatch(decodeHtml(reading), /Ushio/)
+          assert.match(reading, /#after_story_1750">Late Branch<\/a>/)
+          assert.match(markdown, /Ushio Ending/)
+        }
         assert.equal(markdown, repeat, exportPath + ' deterministic response')
         assert.doesNotMatch(markdown, unresolvedMarkup, exportPath)
         assert.match(markdown, /2008 KamiKey\/KeyFC.*Lean 4.*Steam build 6751983/)

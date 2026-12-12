@@ -39,7 +39,7 @@ export function NativeSelect({
         size={13}
         strokeWidth={2}
         aria-hidden="true"
-        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground max-[430px]:right-1.5"
       />
     </span>
   )

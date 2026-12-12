@@ -1,6 +1,6 @@
 import { atom } from 'jotai'
-import type { RunHistory } from './path-planner'
 import { atomWithStorage } from 'jotai/utils'
+import type { RunHistory } from './path-planner'
 
 export const ZOOM_MIN = 0.15
 export const ZOOM_MAX = 2
@@ -45,7 +45,7 @@ const zoomStorage = {
   removeItem: removeLocal,
 }
 
-const progressStorage = {
+const stringListStorage = {
   getItem: (key: string, initialValue: string[]): string[] => {
     const stored = readLocal(key)
     if (stored === null) return initialValue
@@ -61,12 +61,29 @@ const progressStorage = {
   removeItem: removeLocal,
 }
 
+const booleanStorage = {
+  getItem: (key: string, initialValue: boolean): boolean => {
+    const stored = readLocal(key)
+    if (stored === 'true') return true
+    if (stored === 'false') return false
+    return initialValue
+  },
+  setItem: (key: string, value: boolean) => writeLocal(key, value ? 'true' : 'false'),
+  removeItem: removeLocal,
+}
+
 // getOnInit stays off so the server and the first client render always start
 // from the same defaults; atomWithStorage reads localStorage after mounting.
 export const zoomAtom = atomWithStorage('clannad:zoom', 1, zoomStorage)
-export const progressAtom = atomWithStorage<string[]>('clannad:progress', [], progressStorage)
+export const progressAtom = atomWithStorage<string[]>('clannad:progress', [], stringListStorage)
+export const spoilerShieldAtom = atomWithStorage<boolean>('clannad:spoilerShield', true, booleanStorage)
+export const routeFiltersAtom = atomWithStorage<string[]>('clannad:routeFilters', [], stringListStorage)
+export const sidebarCollapsedAtom = atomWithStorage<boolean>('clannad:sidebarCollapsed', false, booleanStorage)
 
-export const plannerModuleAtom = atom<typeof import('./planner-panel')>()
+export type CompanionTab = 'plan' | 'progress'
+export const companionTabAtom = atom<CompanionTab>('plan')
+export const companionModuleAtom = atom<typeof import('./companion-panel')>()
+export const plannerReplayAtom = atom(false)
 export const plannerTargetAtom = atom('')
 export const plannerOverlayAtom = atom(true)
 export const plannerHistoryAtom = atom<RunHistory>({})

@@ -108,10 +108,11 @@ export function Chart({
   jumpLabel,
   onConditionRef,
   conditionRefLabel,
-  filter,
+  filters,
   visited,
   met,
   textOf,
+  badgeLabel,
   lang,
   embedded = false,
   overlay,
@@ -127,9 +128,10 @@ export function Chart({
   jumpLabel: (j: GraphNode['jumps'][number]) => string
   onConditionRef?: (ref: { sectionId: string; nodeId: string }) => void
   conditionRefLabel?: (ref: { sectionId: string; nodeId: string }) => string
-  filter: string
+  filters: readonly string[]
   visited: string[]
   met: string[]
+  badgeLabel: (key: string, text: string) => string
   textOf: (node: GraphNode) => string
   lang: Lang
   embedded?: boolean
@@ -199,6 +201,15 @@ export function Chart({
 
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
   const nodeEvents = attribution.eventMarksByNode
+  const activeFilters = useMemo(() => new Set(filters), [filters])
+  const hasFilterMatch = useMemo(
+    () =>
+      activeFilters.size > 0 &&
+      data.nodes.some((node) =>
+        (node.routeBadges ?? []).some((badge) => activeFilters.has(badge.key)),
+      ),
+    [data, activeFilters],
+  )
 
   const conditionBranchIds = useMemo(() => {
     const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
@@ -227,7 +238,7 @@ export function Chart({
             : badge.effect === 'exit'
               ? m.ui_exit({}, { locale: lang })
               : m.ui_untrigger({}, { locale: lang })
-        return prefix + (badge.label || fallback)
+        return prefix + badgeLabel(badge.key, badge.label || fallback)
       })
       const eventLabels = (nodeEvents.get(node.id) ?? []).map(
         (mark) => '★ ' + coreValue(lang, 'event.' + mark + '.label', mark),
@@ -256,7 +267,7 @@ export function Chart({
         actions,
       }
     },
-    [lang, textOf, jumpLabel, conditionRefLabel, nodeEvents, attribution],
+    [lang, textOf, badgeLabel, jumpLabel, conditionRefLabel, nodeEvents, attribution],
   )
 
   const layout = useMemo(() => {
@@ -554,6 +565,15 @@ export function Chart({
                 node,
                 attribution.pathGroupsByParent.get(node.id) ?? [],
               )
+              const isOnPath = Boolean(overlay?.nodes.has(node.id) || overlay?.traps.has(node.id))
+              const isFilterMatched =
+                hasFilterMatch &&
+                (node.routeBadges ?? []).some((badge) => activeFilters.has(badge.key))
+              const isMuted =
+                focus !== node.id &&
+                !isOnPath &&
+                hasFilterMatch &&
+                !isFilterMatched
               return (
                 <FlowchartNodeCard
                   key={node.id}
@@ -569,10 +589,12 @@ export function Chart({
                   focused={focus === node.id}
                   planner={overlay?.critical.has(node.id) ? 'critical'
                     : overlay?.nodes.has(node.id) ? 'path' : overlay?.traps.has(node.id) ? 'trap' : undefined}
-                  muted={
-                    focus !== node.id && !overlay?.nodes.has(node.id) && !overlay?.traps.has(node.id) && !!filter && !(node.routeBadges ?? []).some((badge) => badge.key === filter)
-                  }
-                  badges={node.routeBadges}
+                  filterMatch={isFilterMatched}
+                  muted={isMuted ? (overlay ? 'strong' : true) : false}
+                  badges={node.routeBadges.map((badge) => ({
+                    ...badge,
+                    label: badgeLabel(badge.key, badge.label),
+                  }))}
                   events={nodeEvents.get(node.id)}
                   asideNotes={node.asideNotes}
                   commentNumber={showComment ? node.comment?.number : undefined}
@@ -612,8 +634,9 @@ export function Chart({
         </div>
       </div>
       {!embedded && (
-        <div className="zoom absolute bottom-4 left-4 flex items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-white/92 px-1.5 py-1 text-[0.8rem] shadow-[var(--shadow-float)] backdrop-blur-md guide-mobile:bottom-2.5 guide-mobile:left-2.5 max-[420px]:px-1 max-[420px]:py-0.5 max-[420px]:text-[0.74rem]">
+        <div className="zoom absolute bottom-4 left-4 z-[2] flex items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-white/92 px-1.5 py-1 text-[0.8rem] shadow-[var(--shadow-float)] backdrop-blur-md guide-mobile:bottom-2.5 guide-mobile:left-2.5 max-[420px]:px-1 max-[420px]:py-0.5 max-[420px]:text-[0.74rem]">
           <button
+            type="button"
             className={zoomBtnClass}
             aria-label={m.ui_zoom_out({}, { locale: lang })}
             onClick={() => {
@@ -624,6 +647,7 @@ export function Chart({
             <Minus size={14} strokeWidth={2.2} aria-hidden="true" />
           </button>
           <button
+            type="button"
             className={'zoom-reset tabular-nums ' + zoomBtnClass}
             title="100%"
             onClick={() => changeZoom(1)}
@@ -631,6 +655,7 @@ export function Chart({
             {Math.round(zoom * 100)}%
           </button>
           <button
+            type="button"
             className={zoomBtnClass}
             aria-label={m.ui_zoom_in({}, { locale: lang })}
             onClick={() => {
@@ -640,12 +665,18 @@ export function Chart({
           >
             <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
           </button>
-          <button className={zoomBtnClass + ' min-[641px]:hidden'} aria-pressed={showMap}
-            aria-label={m.ui_minimap_label({}, { locale: lang })} onClick={() => setShowMap(!showMap)}>
+          <button
+            type="button"
+            className={zoomBtnClass + ' min-[641px]:hidden'}
+            aria-pressed={showMap}
+            aria-label={m.ui_minimap_label({}, { locale: lang })}
+            onClick={() => setShowMap(!showMap)}
+          >
             <MapIcon size={14} aria-hidden="true" />
           </button>
           <span className="mx-0.5 h-4 w-px bg-[var(--border-soft)]" aria-hidden="true" />
           <button
+            type="button"
             className={'zoom-fit ' + zoomBtnClass}
             onClick={() => {
               const element = pane.current

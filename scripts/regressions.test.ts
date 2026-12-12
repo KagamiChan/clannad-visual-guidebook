@@ -564,3 +564,88 @@ test('chapter Markdown keeps variants nested and retries attached to their choic
   assert.ok(markdown.includes('1. Take a chance[ — Conditional retry](' + source + '#example_0010)\n2. Leave\n'))
   assert.ok(markdown.includes('- Teammate A\n  1. Pass to A &amp; B\n'))
 })
+
+test('all 48 endings use uniform casing and script across zh, en, and ja', () => {
+  const manifest = JSON.parse(
+    fs.readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'),
+  ) as { routes: { sections: { sectionId: string }[] }[] }
+  const quitIds: string[] = []
+  for (const route of manifest.routes) {
+    for (const { sectionId } of route.sections) {
+      const section = JSON.parse(
+        fs.readFileSync(new URL(`../data/sections/${sectionId}.json`, import.meta.url), 'utf8'),
+      ) as { nodes: { id: string; kind: string }[] }
+      for (const node of section.nodes) {
+        if (node.kind === 'quit') quitIds.push(node.id)
+      }
+    }
+  }
+  assert.equal(quitIds.length, 48)
+  const indexes = {
+    zh: readLocale<Record<string, NodeIndexEntry>>('zh', 'node-index.json'),
+    en: readLocale<Record<string, NodeIndexEntry>>('en', 'node-index.json'),
+    ja: readLocale<Record<string, NodeIndexEntry>>('ja', 'node-index.json'),
+  }
+  for (const id of quitIds) {
+    if (id === 'apr23_0560') continue
+    const zhText = indexes.zh[id].text
+    const enText = indexes.en[id].text
+    const jaText = indexes.ja[id].text
+    assert.doesNotMatch(zhText, /\b(?:GOOD|BAD|TRUE)?\s*ENDING\b/, `zh ${id}: ${zhText}`)
+    assert.match(zhText, /(?:Good|Bad|True) Ending|汐 Ending/, `zh ${id}: ${zhText}`)
+    assert.doesNotMatch(enText, /\b(?:GOOD|BAD|TRUE)?\s*ENDING\b|’s\s+(?:Good|Bad|True)\s+Ending|Common Route Bad Ending|Sandlot Baseball|amateur baseball/, `en ${id}: ${enText}`)
+    assert.match(enText, /(?:Good|Bad|True) Ending|Ushio Ending/, `en ${id}: ${enText}`)
+    assert.doesNotMatch(jaText, /ending|共通ルート/i, `ja ${id}: ${jaText}`)
+    assert.match(jaText, /(?:グッド|バッド|トゥルー)エンド|汐エンド/, `ja ${id}: ${jaText}`)
+  }
+})
+
+test('Japanese data, messages, and MDX contain zero 琴美 leaks and uniform Light Orb terms across locales', () => {
+  const walkJson = (dir: URL): string[] =>
+    fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .map((file) => file.replaceAll('\\', '/'))
+      .filter((file) => file.endsWith('.json') && !file.endsWith('node-index.json'))
+
+  for (const file of walkJson(new URL('../data/locales/ja/', import.meta.url))) {
+    const raw = fs.readFileSync(new URL(`../data/locales/ja/${file}`, import.meta.url), 'utf8')
+    assert.ok(!raw.includes('琴美'), `ja/${file} contains 琴美`)
+    assert.ok(!raw.includes('「光」'), `ja/${file} contains 「光」`)
+  }
+  assert.ok(!fs.readFileSync(new URL('../web/messages/ja.json', import.meta.url), 'utf8').includes('琴美'))
+  for (const file of fs.readdirSync(new URL('../web/src/content/', import.meta.url))) {
+    if (file.endsWith('.ja.mdx')) {
+      const raw = fs.readFileSync(new URL(`../web/src/content/${file}`, import.meta.url), 'utf8')
+      assert.ok(!raw.includes('琴美'), `web/src/content/${file} contains 琴美`)
+    }
+  }
+
+  for (const file of walkJson(new URL('../data/locales/zh/', import.meta.url))) {
+    const raw = fs.readFileSync(new URL(`../data/locales/zh/${file}`, import.meta.url), 'utf8')
+    assert.ok(!raw.includes('“光”') && !raw.includes('「光」'), `zh/${file} contains quoted 光`)
+    assert.ok(!raw.includes('学院篇'), `zh/${file} contains 学院篇 (expected 学园篇)`)
+    assert.ok(!raw.includes('草野球'), `zh/${file} contains 草野球 (expected 业余棒球)`)
+  }
+  const endingMeta = fs.readFileSync(new URL('../web/src/ending-meta.ts', import.meta.url), 'utf8')
+  assert.ok(!endingMeta.includes('草野球'), 'web/src/ending-meta.ts contains 草野球')
+  assert.ok(!endingMeta.includes('学院篇'), 'web/src/ending-meta.ts contains 学院篇')
+
+  for (const file of walkJson(new URL('../data/locales/en/', import.meta.url))) {
+    const raw = fs.readFileSync(new URL(`../data/locales/en/${file}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(raw, /\borbs? of light\b|\bLight orbs\b|\blight orbs?\b/, `en/${file} has non-canonical Light Orb term`)
+    assert.doesNotMatch(raw, /\bFuuko\b/, `en/${file} contains Fuuko (expected Fuko)`)
+    assert.doesNotMatch(raw, /\bYukimura\b/, `en/${file} contains Yukimura (expected Koumura)`)
+    assert.doesNotMatch(raw, /\bsandlot baseball\b/i, `en/${file} contains sandlot baseball (expected amateur baseball)`)
+  }
+  const enMessages = fs.readFileSync(new URL('../web/messages/en.json', import.meta.url), 'utf8')
+  assert.doesNotMatch(enMessages, /\borbs? of light\b|\bLight orbs\b|\blight orbs?\b/, 'web/messages/en.json has non-canonical Light Orb term')
+  assert.doesNotMatch(enMessages, /\bFuuko\b|\bYukimura\b|\bsandlot baseball\b/i, 'web/messages/en.json has non-canonical EN term')
+})
+
+test('legacy ending and Light Orb queries remain searchable after terminology normalization', () => {
+  assert.ok(searchers.en("Nagisa's True Ending").some(d => d.nodeId === 'after_story_1740'))
+  assert.ok(searchers.en('orb of light').some(d => d.nodeId === 'tomoyo_0940'))
+  assert.ok(searchers.ja('BAD ENDING').some(d => d.nodeId === 'tomoyo_0470'))
+  assert.ok(searchers.ja('共通 BAD ENDING').some(d => d.nodeId === 'misae_0150'))
+  assert.ok(searchers.zh('光').some(d => d.nodeId === 'tomoyo_0940'))
+  assert.ok(searchers.ja('「光」').some(d => d.nodeId === 'tomoyo_0940'))
+})

@@ -452,6 +452,45 @@ export function isSaveFileName(name: string): boolean {
   return /\.sav$/i.test(name)
 }
 
+export type SaveSyncSummary = {
+  orbsBefore: number
+  orbsAfter: number
+  orbsChanged: boolean
+  clearedTotal: number
+  schoolClearsCount: number
+  clearsChanged: boolean
+  addedEvents: string[]
+  anyChange: boolean
+}
+
+export function summarizeSaveSync(
+  before: readonly string[],
+  after: readonly string[],
+  imported: SaveReport['import'],
+): SaveSyncSummary {
+  const orbsBefore = countOrbs(before)
+  const orbsAfter = countOrbs(after)
+  const orbsChanged = imported.orbs !== undefined && orbsBefore !== orbsAfter
+  const beforeClears = new Set(PLANNER_CLEAR_FLAGS.filter((flag) => before.includes(plannerClearKey(flag))))
+  const afterClears = new Set(PLANNER_CLEAR_FLAGS.filter((flag) => after.includes(plannerClearKey(flag))))
+  const clearsChanged =
+    beforeClears.size !== afterClears.size ||
+    [...beforeClears].some((flag) => !afterClears.has(flag))
+  const clearedTotal = afterClears.size
+  const schoolClearsCount = AFTER_STORY_CLEAR_FLAGS.filter((flag) => afterClears.has(flag)).length
+  const addedEvents = imported.events.filter((event) => !before.includes(event))
+  return {
+    orbsBefore,
+    orbsAfter,
+    orbsChanged,
+    clearedTotal,
+    schoolClearsCount,
+    clearsChanged,
+    addedEvents,
+    anyChange: orbsChanged || clearsChanged || addedEvents.length > 0,
+  }
+}
+
 export function applySaveImport(
   current: string[],
   imported: SaveReport['import'],
