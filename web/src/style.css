@@ -181,12 +181,6 @@
   background: var(--accent-gold);
   transform: translate(-50%, -50%);
 }
-@media (max-width: 560px) {
-  .anatomy-leader {
-    width: 14px;
-    margin-left: 0;
-  }
-}
 
 /* Vector SVG Duotone Icon System */
 .cvg-icon {
@@ -527,7 +521,19 @@
 }
 
 .app .book { container-type: size; }
-.app .chapter { position: relative; }
+@container (max-width: 900px) {
+  .planner-target-pill button span { max-width: 8rem; }
+}
+@media (min-width: 360px) and (max-width: 1199px) {
+  .mast .companion-short { display: inline; }
+}
+@media (min-width: 600px) and (max-width: 760px) {
+  .app .mast .search { order: 0; flex: 1; width: auto; }
+}
+@media (max-width: 639px) {
+  .guide-dialog .anatomy-leader { display: none; }
+  .guide-dialog .anatomy-row { border-left: 2px solid var(--accent-gold); padding-left: 0.6rem; }
+}
 .chapter-reading > section {
   height: calc(100cqh - 100%);
   padding-inline: max(1.25rem, (100% - 44rem) / 2);
@@ -555,6 +561,10 @@
 .app .viewport { overflow-anchor: none; }
 .app .tools { min-width: 0; max-width: 100%; }
 .app .tools select { max-width: min(13rem, 48vw); }
+@container (max-width: 900px) {
+  .app .tools select { field-sizing: content; max-width: min(9rem, 48vw); }
+  .app .tools { gap: 4px; }
+}
 .site-shell .load-error { margin: 3rem auto; }
 .load-error {
   margin: auto;
@@ -594,13 +604,17 @@
   .app .chapter { flex-wrap: wrap; padding: 6px 12px; gap: 6px; }
 }
 @media (max-width: 760px) {
+  .app:has(.drawer) .zoom,
+  .app:has(.mobile-companion-bar) .planner-target-pill { display: none; }
   .app .viewport { --sheet-space: 29dvh; }
   .app:has(.mobile-companion-bar) .zoom { bottom: 52px; }
   .app:has(.mobile-companion-bar) .minimap { bottom: 100px; }
   .app .chapter-title { display: flex; flex-direction: column; gap: 1px; }
   .app .chapter-title h1 { font-size: 1.04rem; }
   .app .tools { padding: 0; gap: 4px; }
-  .app .tools > button { font-size: 12px; padding-inline: 7px; }
+  .app .tools :is(button, .return-public-link) { font-size: 12px; padding-inline: 7px; }
+  .app .tools .return-public-link { gap: 2px; }
+  .app .tools .char-filter-btn { gap: 3px; }
 }
 @media (max-width: 640px) {
   .app .minimap[data-mobile-open="false"] { display: none; }

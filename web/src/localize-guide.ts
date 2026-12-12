@@ -23,6 +23,7 @@ export type SteamMenuVariant = {
     serial?: string | null
     text: string
     index: number
+    nodeId?: string
     line?: number | null
   }[]
 }
@@ -173,12 +174,16 @@ function localizeMenu(
             serial: choice.serial,
             index: choice.index,
             line: choice.line,
+            // The drawn lineup has option cards. Other lineups join their successors directly.
+            nodeId: variant.active ? menu.choiceNodes[choice.index] ?? undefined
+              : menu.parentId === 'nagisa_1630' ? ['nagisa_1660', 'nagisa_1720'][choice.index] : undefined,
             text: resolveChoiceLabel(values, nodeIndex, choice) ?? '',
           })),
         }))
       : null,
     choices: menu.choices.map((choice) => ({
-      nodeId: choice.nodeId,
+      nodeId: choice.nodeId ?? (menu.parentId === 'fuuko_0190' && choice.outcome?.kind === 'exit'
+        ? 'fuuko_0220' : undefined),
       serial: choice.serial,
       index: choice.index,
       extra: choice.extra,

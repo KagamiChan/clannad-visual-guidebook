@@ -1,3 +1,4 @@
+import { conditionBranches } from './presentation'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { MapIcon, Maximize2, Minus, Plus } from 'lucide-react'
 import type { PathOverlay } from './planner-types'
@@ -211,22 +212,7 @@ export function Chart({
     [data, activeFilters],
   )
 
-  const conditionBranchIds = useMemo(() => {
-    const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
-    const incoming = new Map<string, string[]>()
-    for (const edge of data.edges) {
-      const list = incoming.get(edge.to)
-      if (list) list.push(edge.from)
-      else incoming.set(edge.to, [edge.from])
-    }
-    const result = new Set<string>()
-    for (const [nodeId, parents] of incoming) {
-      if (parents.length > 0 && parents.every((p) => kindById.get(p) === 'condition')) {
-        result.add(nodeId)
-      }
-    }
-    return result
-  }, [data])
+  const conditionBranchIds = useMemo(() => conditionBranches(data), [data])
 
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
@@ -240,9 +226,11 @@ export function Chart({
               : m.ui_untrigger({}, { locale: lang })
         return prefix + badgeLabel(badge.key, badge.label || fallback)
       })
-      const eventLabels = (nodeEvents.get(node.id) ?? []).map(
-        (mark) => '★ ' + coreValue(lang, 'event.' + mark + '.label', mark),
+      const events = nodeEvents.get(node.id) ?? []
+      const eventLabels = events.slice(0, 2).map(
+        (mark) => '★ ' + coreValue(lang, 'event.' + mark + '.label', mark).split(' / ')[0],
       )
+      if (events.length > 2) eventLabels.push(m.ui_event_count({ count: events.length - 2 }, { locale: lang }))
       const skippedLabel = showAdditionalSkipBadge(node)
         ? '○ ' + m.ui_includes_skipped({}, { locale: lang })
         : ''
@@ -262,7 +250,7 @@ export function Chart({
       return {
         meta: '',
         title: textOf(node),
-        badges: [...badges, ...eventLabels, ...(skippedLabel ? [skippedLabel] : [])],
+        badges: [...(skippedLabel ? [skippedLabel] : []), ...badges, ...eventLabels],
         asides,
         actions,
       }
@@ -353,10 +341,22 @@ export function Chart({
     const frame = requestAnimationFrame(center)
     const observer = new ResizeObserver(center)
     observer.observe(el)
-    const drawer = el.closest('.app')?.querySelector('.drawer')
-    if (drawer) observer.observe(drawer)
+    const app = el.closest('.app')
+    let drawer: Element | null = null
+    const observeSheet = () => {
+      const current = app?.querySelector('.drawer') ?? null
+      if (current === drawer) return
+      if (drawer) observer.unobserve(drawer)
+      drawer = current
+      if (drawer) observer.observe(drawer)
+      center()
+    }
+    observeSheet()
+    const sheets = new MutationObserver(observeSheet)
+    if (app) sheets.observe(app, { childList: true })
     return () => {
       cancelAnimationFrame(frame)
+      sheets.disconnect()
       observer.disconnect()
     }
   }, [layout, zoom, embedded, focus, focusSeq, mode, lang])
@@ -437,6 +437,7 @@ export function Chart({
         ref={pane}
         aria-label={m.ui_chart_aria({}, { locale: lang })}
         tabIndex={embedded ? undefined : 0}
+        onFocus={cancelFocus}
         onWheel={cancelFocus}
         onTouchMove={cancelFocus}
         onKeyDown={event => {
@@ -555,7 +556,7 @@ export function Chart({
               const content = contentOf(node)
               const primary = () => {
                 const jump = node.jumps?.find((link) => link.kind !== 'retry')
-                if (jump && !node.comment) onJump(jump)
+                if (jump && isDateExit && node.jumps.length === 1) onJump(jump)
                 else onSelect(node)
               }
               const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
@@ -582,6 +583,7 @@ export function Chart({
                   lang={lang}
                   conditionBranch={conditionBranchIds.has(node.id)}
                   dateExit={isDateExit}
+                  replay={node.jumps.some(jump => jump.kind === 'menuReturn')}
                   includesSkipped={showAdditionalSkipBadge(node)}
                   visited={isVisited}
                   met={isMet}

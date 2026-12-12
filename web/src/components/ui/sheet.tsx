@@ -21,8 +21,19 @@ export function SideSheet({
   children,
   ...props
 }: SideSheetProps) {
+  const sheet = React.useRef<HTMLElement>(null)
+  React.useLayoutEffect(() => {
+    const opener = document.activeElement
+    const element = sheet.current!
+    element.focus({ preventScroll: true })
+    return () => {
+      if (opener instanceof HTMLElement && element.contains(document.activeElement)) {
+        opener.focus({ preventScroll: true })
+      }
+    }
+  }, [])
   return (
-    <aside
+    <aside ref={sheet} tabIndex={-1}
       role="dialog"
       aria-modal="false"
       aria-label={label}

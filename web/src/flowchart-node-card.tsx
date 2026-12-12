@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { cva } from 'class-variance-authority'
 import {
+  RotateCcw,
   ArrowRight,
   ArrowUpRight,
   Award,
@@ -44,6 +45,7 @@ export type FlowchartNodeCardProps = {
   kind: string
   lang: Lang
   conditionBranch?: boolean
+  replay?: boolean
   dateExit?: boolean
   includesSkipped?: boolean
   visited?: boolean
@@ -192,6 +194,7 @@ export function FlowchartNodeCard({
   filterMatch = false,
   muted = false,
   badges = [],
+  replay,
   events = [],
   asideNotes = [],
   commentNumber,
@@ -261,7 +264,8 @@ export function FlowchartNodeCard({
         <span
           className={cn('flex w-full gap-1.5', kind === 'date' ? 'items-center' : 'items-start')}
         >
-          <NodeKindIcon kind={effectiveKind} positiveEnding={isPositiveEnding} />
+          {replay ? <RotateCcw size={13} className="mt-1 shrink-0 text-violet-700" aria-hidden="true" />
+            : <NodeKindIcon kind={effectiveKind} positiveEnding={isPositiveEnding} />}
           <strong
             className={cn(
               'flex-1 text-[14px] leading-[1.38] tracking-[-0.005em] [overflow-wrap:anywhere]',
@@ -361,13 +365,13 @@ export function FlowchartNodeCard({
                 </Badge>
               )
             })}
-            {events.map((mark) => {
+            {events.slice(0, 2).map((mark) => {
               const label = coreValue(lang, 'event.' + mark + '.label', mark)
               return (
                 <span
                   key={mark}
                   className={cn(
-                    'node-event inline-flex items-center gap-1 rounded-full border px-[7px] py-px text-[11px] font-medium leading-[1.35]',
+                    'node-event inline-flex items-center gap-1 rounded-md border px-[7px] py-px text-[11px] font-medium leading-[1.35]',
                     isDarkSurface
                       ? 'border-[#f2cc7b]/40 bg-[#f2cc7b]/18 text-[#fff6e0]'
                       : 'border-[#e7d4a2] bg-[#fff9e8] text-[#634712]',
@@ -375,10 +379,15 @@ export function FlowchartNodeCard({
                   title={label}
                 >
                   <EventIcon mark={mark} active size={13} className="shrink-0" />
-                  <span>{label}</span>
+                  <span>{label.split(' / ')[0]}</span>
                 </span>
               )
             })}
+            {events.length > 2 && (
+              <span className="event-count rounded-md border border-[#e7d4a2] bg-[#fff9e8] px-1.5 py-px text-[11px] font-medium leading-[1.35] text-[#634712]">
+                {m.ui_event_count({ count: events.length - 2 }, { locale: lang })}
+              </span>
+            )}
           </span>
         )}
         {asideNotes.map((note) => (
@@ -426,7 +435,7 @@ export function FlowchartNodeCard({
                   'node-jump inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-[1.35] transition-colors',
                   isDarkSurface
                     ? 'border-[#fff0d6]/34 bg-white/15 text-[#fff6e8] hover:bg-white/25'
-                    : 'border-[#cfdce8] bg-[#eff4f9] text-[#354c64] hover:bg-[#e2ecf5]',
+                    : 'border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100',
                 )}
                 key={jumpIndex}
                 aria-label={m.ui_jump_to_page({ target: jump.label }, { locale: lang })}

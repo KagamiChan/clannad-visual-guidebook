@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -12,7 +13,7 @@ import { atom, useAtom, useStore } from 'jotai'
 import {
   ArrowLeft,
   ArrowUpRight,
-  BookOpen,
+  CircleHelp,
   ChevronRight,
   ChevronUp,
   Circle,
@@ -33,6 +34,7 @@ import {
 import {
   Link,
   useCanGoBack,
+  useLocation,
   useHydrated,
   useNavigate,
   useRouter,
@@ -158,7 +160,8 @@ const focusRequestAtom = atom<{ id: string; seq: number; mode: 'select' | 'jump'
   mode: 'jump',
 })
 
-const suppressNodeDrawerAtom = atom(false)
+const visitedSectionsAtom = atom<Record<number, string>>({})
+const suppressNodeDrawerAtom = atom<{ id: string; index: number } | null>(null)
 const mobileCompanionBarAtom = atom(false)
 
 function highlight(text: string, query: string) {
@@ -198,13 +201,17 @@ export function Guide({
   const router = useRouter()
   const hydrated = useHydrated()
   const canGoBack = useCanGoBack()
-  const canBack = hydrated && canGoBack
+  const locationIndex = useLocation({ select: location => location.state.__TSR_index })
+  const [visitedSections, setVisitedSections] = useAtom(visitedSectionsAtom)
+  useEffect(() => {
+    setVisitedSections(old => ({ ...old, [locationIndex]: data.sectionId }))
+  }, [data.sectionId, locationIndex, setVisitedSections])
 
   const [zoom, setZoomAtom] = useAtom(zoomAtom)
   const [value, setValue] = useAtom(progressAtom)
   const [spoilerShield, setSpoilerShield] = useAtom(spoilerShieldAtom)
   const [storedFilters, setRouteFilters] = useAtom(routeFiltersAtom)
-  const routeFilters = useMemo(() => storedFilters.filter(key =>
+  const routeFilters = useMemo(() => storedFilters.filter(key => key !== 'not-triggered' &&
     coreValue(lang, 'badge.' + key + '.label')), [lang, storedFilters])
   const [sidebarCollapsed, setSidebarCollapsed] = useAtom(sidebarCollapsedAtom)
   const [companionTab, setCompanionTab] = useAtom(companionTabAtom)
@@ -222,7 +229,7 @@ export function Guide({
   const [railPublicOpen, setRailPublicOpen] = useState(false)
   const [isMediumDesktop, setIsMediumDesktop] = useState(false)
   const [lastPublicSection, setLastPublicSection] = useState('')
-  const [suppressNodeDrawer, setSuppressNodeDrawer] = useAtom(suppressNodeDrawerAtom)
+  const [suppressedStep, setSuppressedStep] = useAtom(suppressNodeDrawerAtom)
   const [mobileBarOpen, setMobileBarOpen] = useAtom(mobileCompanionBarAtom)
   const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(() => new Set())
   const [afterBannerDismissed, setAfterBannerDismissed] = useState(false)
@@ -246,18 +253,14 @@ export function Guide({
     lang: Lang
     map: Map<string, { sectionId: string; text: string }>
   } | null>(null)
-  const savedMobileScrollRef = useRef<{ top: number; left: number } | null>(null)
+  const navRef = useRef<HTMLElement>(null)
 
   const [request, setRequest] = useAtom(focusRequestAtom)
   // Keep the previous card stable until the router commits the requested node.
   const [arrival, setArrival] = useState(request)
   if (request.id === focus && arrival !== request) setArrival(request)
 
-  // Common Route is always expanded by default and stays expanded when visiting personal routes.
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
-    public: true,
-    [data.route]: true,
-  }))
+  const [publicOpen, setPublicOpen] = useState(data.route === 'public')
 
   const sectionId = data.sectionId
   useEffect(() => {
@@ -282,9 +285,7 @@ export function Guide({
 
   const activeRouteId = data.route
   useEffect(() => {
-    setOpenGroups((prev) =>
-      prev[activeRouteId] && prev.public ? prev : { ...prev, public: true, [activeRouteId]: true },
-    )
+    setPublicOpen(activeRouteId === 'public')
   }, [activeRouteId])
 
   // Track last visited Common Route day in sessionStorage for "← 返回公共路线".
@@ -426,13 +427,27 @@ export function Guide({
       if (next !== 'reading' && reading.current) reading.current.open = false
       if (next === 'companion') setMobileBarOpen(false)
       if (next === null) {
-        setSuppressNodeDrawer(false)
+        setSuppressedStep(null)
         setMobileBarOpen(false)
       }
       setPanel(next)
     },
-    [clearSearch, setMobileBarOpen, setPanel, setSuppressNodeDrawer],
+    [clearSearch, setMobileBarOpen, setPanel, setSuppressedStep],
   )
+
+  useEffect(() => {
+    const reset = () => switchPanel(null)
+    window.addEventListener('popstate', reset)
+    window.addEventListener('hashchange', reset)
+    return () => {
+      window.removeEventListener('popstate', reset)
+      window.removeEventListener('hashchange', reset)
+    }
+  }, [switchPanel])
+
+  useEffect(() => () => {
+    setPanel(old => old === 'reading' ? null : old)
+  }, [sectionId, setPanel])
 
   const openCompanion = useCallback(
     (tab?: CompanionTab) => {
@@ -559,15 +574,15 @@ export function Guide({
   )
 
   const jumpLabel = useCallback(
-    (j: GraphNode['jumps'][number]) =>
-      (j.kind === 'retry' && data.nodes.find((node) => node.id === j.target.nodeId)?.text) ||
-      jumpTargetTitle(j.target.sectionId, lang),
+    (j: GraphNode['jumps'][number]) => {
+      if (j.kind === 'menuReturn') return m.ui_chapter_return({}, { locale: lang })
+      const retry = j.kind === 'retry' && data.nodes.find(node => node.id === j.target.nodeId)
+      return retry ? retry.text : jumpTargetTitle(j.target.sectionId, lang)
+    },
     [data, lang],
   )
 
   function jumpToNode(section: string, id: string, mode: 'jump' | 'select' = 'jump') {
-    setSuppressNodeDrawer(false)
-    setMobileBarOpen(false)
     switchPanel(null)
     if (section === 'guide') {
       setPanel('help')
@@ -581,13 +596,10 @@ export function Guide({
   function jumpToStep(section: string, id: string) {
     const isMobile =
       typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches
+    setSuppressedStep({ id, index: locationIndex + (section === currentSection && id === focus ? 0 : 1) })
     if (isMobile) {
       setPanel(null)
-      setSuppressNodeDrawer(true)
       setMobileBarOpen(true)
-    } else {
-      // Desktop: keep Companion drawer open while panning & highlighting the card on canvas.
-      setSuppressNodeDrawer(true)
     }
     setRequest((old) => ({ id, seq: old.seq + 1, mode: 'jump' }))
     if (section === currentSection && id === focus) return
@@ -600,31 +612,17 @@ export function Guide({
   }
 
   const n = data.nodes.find((node) => node.id === focus)
-  const nodeDrawerOpen = !panel && !hasQuery && Boolean(n) && !suppressNodeDrawer
+  const atStep = suppressedStep?.id === focus && suppressedStep.index === locationIndex
+  const nodeDrawerOpen = !panel && !hasQuery && Boolean(n) && !atStep
 
   const close = useCallback(() => {
-    const isMobile =
-      typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches
-    if (isMobile) {
-      const viewport = document.querySelector<HTMLElement>('.viewport')
-      if (viewport) {
-        savedMobileScrollRef.current = { top: viewport.scrollTop, left: viewport.scrollLeft }
-      }
-    }
     if (panel) {
       switchPanel(null)
     } else if (focus) {
-      setSuppressNodeDrawer(false)
+      setSuppressedStep(null)
       void navigate({ ...sectionLink(currentSection, lang), search: {}, resetScroll: false })
     }
-    if (isMobile && savedMobileScrollRef.current) {
-      const { top, left } = savedMobileScrollRef.current
-      requestAnimationFrame(() => {
-        const viewport = document.querySelector<HTMLElement>('.viewport')
-        if (viewport) viewport.scrollTo({ top, left, behavior: 'instant' })
-      })
-    }
-  }, [panel, switchPanel, focus, currentSection, lang, navigate, setSuppressNodeDrawer])
+  }, [panel, switchPanel, focus, currentSection, lang, navigate, setSuppressedStep])
 
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
@@ -637,7 +635,7 @@ export function Guide({
         searchInput.current?.select()
       }
       if (e.key === 'Escape' && !guideOpen) {
-        if (e.target instanceof HTMLSelectElement) return
+        if (e.target instanceof HTMLSelectElement && CSS.supports('selector(:open)') && e.target.matches(':open')) return
         if (filterPopoverOpen) {
           setFilterPopoverOpen(false)
           filterButtonRef.current?.focus()
@@ -686,6 +684,8 @@ export function Guide({
   }, [n, data])
   const choiceRef = n?.choiceRef
   const activeConditionRef = n?.conditionRef ?? parentCondition?.conditionRef
+  const sourceOwner = n?.conditionRef ? n : parentCondition
+  const sourceLabel = chapter.nodes.find(node => node.id === sourceOwner?.id)?.groups.find(group => group.kind === 'source')?.label
   const conditionRefLabel = useCallback(
     (ref: { sectionId: string; nodeId: string }) => {
       const prefix = m.ui_condition_source_short({}, { locale: lang })
@@ -698,7 +698,6 @@ export function Guide({
   const attributedOptionGroups = n
     ? (optionAttribution.attributedGroupsByNode.get(n.id) ?? [])
     : []
-  const pathOptionGroups = n ? (optionAttribution.pathGroupsByParent.get(n.id) ?? []) : []
   const met = useMemo(() => metNodeIds(data.nodes, value), [data, value])
   const orbCount = countOrbs(value)
   const branch = manifest.routes.find((r) => r.id === data.route)
@@ -720,11 +719,12 @@ export function Guide({
   }, [data.route, data.title, isSingleSectionRoute, lang, localizedRouteName])
 
   // Cross-page multi-select character filter options (current chapter + any cross-chapter selected keys).
+  const namedBlocks = data.subgraphs.filter(block => block.label && !/^[A-Za-z]$/.test(block.label.trim()))
   const chapterBadgeKeys = useMemo(() => {
     const keys = new Map<string, string>()
     for (const node of data.nodes) {
       for (const badge of node.routeBadges ?? []) {
-        if (badge.key && !keys.has(badge.key)) keys.set(badge.key, badge.label)
+        if (badge.effect !== 'untrigger' && badge.key && !keys.has(badge.key)) keys.set(badge.key, badge.label)
       }
     }
     return keys
@@ -766,6 +766,19 @@ export function Guide({
     () => (n ? (steamMenus?.menus ?? []).filter((menu) => menu.parentId === n.id) : []),
     [n, steamMenus],
   )
+  const order = selectedMenus.flatMap(menu => menu.choices.map(choice => choice.nodeId))
+  const pathOptionGroups = [...(optionAttribution.pathGroupsByParent.get(focus) ?? [])]
+  if (pathOptionGroups.every(group => group.choices.length === 1)) {
+    pathOptionGroups.sort((a, b) => order.indexOf(a.choices[0].ref?.nodeId) - order.indexOf(b.choices[0].ref?.nodeId))
+  }
+  const destination = (id: string, exit: boolean) => {
+    const dest = nodeIndex.get(id)
+    if (!dest) return m.ui_choice_target({}, locale)
+    const title = maskNodeTitle(id, dest.text, lang, shieldFor(id), revealedSpoilers)
+    if (exit) return m.ui_continue_to({}, locale) + ' · ' + title
+    return dest.sectionId === currentSection ? m.ui_choice_target({}, locale)
+      : m.ui_go_to({ target: jumpTargetTitle(dest.sectionId, lang) + ' · ' + title }, locale)
+  }
   const contextMenus = useMemo(() => {
     if (!n || !steamMenus) return []
     const containing = steamMenus.menus.filter((menu) =>
@@ -778,7 +791,7 @@ export function Guide({
     for (const menu of contextMenus) {
       const choice = menu.choices.find((item) => item.nodeId === n.id)
       const kind = choice ? outcomeKind(choice) : ''
-      if (kind === 'retry' || kind === 'conditional-retry') return { menu, kind }
+      if (kind === 'retry' || kind === 'conditional-retry') return { menu, kind, trigger: choice?.outcome?.text }
     }
     return undefined
   }, [n, contextMenus])
@@ -824,6 +837,45 @@ export function Guide({
     hydrated && (sidebarCollapsed || (isMediumDesktop && hasRightDrawer))
   const showMiniRail = effectiveSidebarCollapsed && !menu
 
+  useLayoutEffect(() => {
+    const active = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    active?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    if (menu) active?.focus({ preventScroll: true })
+  }, [currentSection, menu, showMiniRail, publicOpen])
+
+  useLayoutEffect(() => {
+    if (!railPublicOpen || !showMiniRail) return
+    const button = railButtonRef.current!
+    const popover = railPopoverRef.current!
+    const chapter = document.querySelector('.chapter')!
+    const position = () => {
+      const rect = button.getBoundingClientRect()
+      const top = Math.max(rect.bottom, chapter.getBoundingClientRect().bottom) + 6
+      Object.assign(popover.style, { top: top + 'px', left: rect.right + 10 + 'px', maxHeight: 'calc(100dvh - ' + (top + 8) + 'px)' })
+    }
+    const observer = new ResizeObserver(position)
+    observer.observe(chapter)
+    observer.observe(button)
+    position()
+    popover.querySelector('a')?.focus({ preventScroll: true })
+    window.addEventListener('scroll', position, true)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', position, true)
+    }
+  }, [railPublicOpen, showMiniRail])
+
+  const filterVisible = filterPopoverOpen && !!filterPopoverPos
+  useLayoutEffect(() => {
+    if (filterVisible) filterPopoverRef.current?.focus({ preventScroll: true })
+  }, [filterVisible])
+
+  useLayoutEffect(() => {
+    if (!menu) return
+    const opener = document.querySelector<HTMLElement>('.mast .menu')
+    return () => opener?.focus({ preventScroll: true })
+  }, [menu])
+
   const activeTargetTitle = useMemo(() => {
     if (!target) return ''
     const raw =
@@ -835,6 +887,8 @@ export function Guide({
 
   const publicRoute = manifest.routes.find((r) => r.id === 'public')
   const returnPublicSection = lastPublicSection || 'public/apr-14'
+  const canBack = hydrated && canGoBack &&
+    (data.route === 'public' || visitedSections[locationIndex - 1] !== returnPublicSection)
   const returnPublicLabel =
     data.route === 'after-story'
       ? m.ui_return_school({}, locale)
@@ -1084,18 +1138,19 @@ export function Guide({
           <span className="guide-mobile:sr-only">{m.ui_spoiler_shield({}, locale)}</span>
         </Button>
 
-        <Button
-          variant="mast"
-          size="sm"
-          className="guide-help-btn mast-btn mast-icon-btn whitespace-nowrap guide-mobile:h-8 guide-mobile:w-8 guide-mobile:p-0"
-          title={m.ui_guide_overlay_btn({}, locale)}
-          aria-expanded={guideOpen}
-          aria-haspopup="dialog"
-          onClick={() => switchPanel(guideOpen ? null : 'help')}
-        >
-          <BookOpen size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="guide-mobile:sr-only">{m.ui_guide_overlay_btn({}, locale)}</span>
-        </Button>
+        <GuideDialog open={guideOpen} onOpenChange={open => switchPanel(open ? 'help' : null)} lang={lang}>
+          <Button
+            variant="mast"
+            size="sm"
+            className="guide-help-btn mast-btn mast-icon-btn whitespace-nowrap guide-mobile:h-8 guide-mobile:w-8 guide-mobile:p-0"
+            title={m.ui_guide_overlay_btn({}, locale)}
+            aria-expanded={guideOpen}
+            aria-haspopup="dialog"
+          >
+            <CircleHelp size={15} strokeWidth={2} aria-hidden="true" />
+            <span className="guide-mobile:sr-only">{m.ui_guide_overlay_btn({}, locale)}</span>
+          </Button>
+        </GuideDialog>
 
         <LocaleSwitcher lang={lang} />
 
@@ -1114,6 +1169,7 @@ export function Guide({
             <span>{orbCount}</span>
             <span className="companion-orb-cap">/13</span>
           </span>
+          <span className="companion-short hidden">{m.ui_plan_short({}, locale)}</span>
           <span className="companion-label guide-mobile:sr-only">
             {m.ui_companion_title({}, locale)}
           </span>
@@ -1135,7 +1191,7 @@ export function Guide({
       )}
 
       {/* Left Route Sidebar: full 272px OR collapsed 52px desktop icon mini-rail */}
-      <aside
+      <aside ref={navRef}
         className={cn(
           'nav relative flex flex-col gap-0.5 overflow-x-hidden overflow-y-auto border-r border-[var(--border-soft)] bg-[var(--bg-sidebar)] py-3.5 guide-mobile:hidden',
           showMiniRail ? 'items-center px-1.5' : 'px-2.5',
@@ -1175,8 +1231,8 @@ export function Guide({
               if (effectiveSidebarCollapsed) {
                 setSidebarCollapsed(false)
                 if (isMediumDesktop && hasRightDrawer) {
-                  if (companionOpen) switchPanel(null)
-                  else if (nodeDrawerOpen) close()
+                  switchPanel(null)
+                  if (focus) void navigate({ ...sectionLink(currentSection, lang), search: {}, resetScroll: false })
                 }
               } else {
                 setSidebarCollapsed(true)
@@ -1220,7 +1276,7 @@ export function Guide({
                         : 'text-[var(--ink-primary)] hover:bg-[#e8f0f8]',
                     )}
                     resetScroll={false}
-                    onClick={() => setRailPublicOpen(false)}
+                    onClick={() => switchPanel(null)}
                   >
                     <RouteIcon routeId={r.id} size={19} />
                   </Link>
@@ -1251,30 +1307,37 @@ export function Guide({
         ) : (
           /* Full route sidebar */
           <>
-            {manifest.routes.map((r) => {
+            {manifest.routes.map((r, index) => {
               if (r.sections.length === 1) {
                 const isCurrent = r.sections[0].sectionId === currentSection
                 return (
-                  <Link
-                    key={r.id}
-                    {...sectionLink(r.sections[0].sectionId, lang)}
-                    title={lookup(r.labelId, r.label)}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    className={cn(
-                      'flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[0.86rem] no-underline transition-colors',
-                      isCurrent
-                        ? 'bg-[var(--accent-sky-soft)] font-semibold text-[var(--accent-sky-deep)] shadow-[inset_0_0_0_1px_var(--accent-sky-border)]'
-                        : 'font-medium text-[var(--ink-primary)] hover:bg-[#e8f0f8]',
+                  <Fragment key={r.id}>
+                    {(index === 1 || r.id === 'after-story') && (
+                      <h3 className="mt-2 border-t px-2.5 pt-3 pb-1 text-xs font-medium text-muted-foreground">
+                        {(index === 1 ? m.ui_personal_routes : m.ui_part_two)({}, locale)}
+                      </h3>
                     )}
-                    resetScroll={false}
-                    onClick={() => switchPanel(null)}
-                  >
-                    <RouteIcon routeId={r.id} size={18} className="shrink-0" />
-                    <span className="min-w-0">{lookup(r.labelId, r.label)}</span>
-                  </Link>
+                    <Link
+                      {...sectionLink(r.sections[0].sectionId, lang)}
+                      title={lookup(r.labelId, r.label)}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className={cn(
+                        'flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[0.86rem] no-underline transition-colors',
+                        isCurrent
+                          ? 'bg-[var(--accent-sky-soft)] font-semibold text-[var(--accent-sky-deep)] shadow-[inset_0_0_0_1px_var(--accent-sky-border)]'
+                          : 'font-medium text-[var(--ink-primary)] hover:bg-[#e8f0f8]',
+                      )}
+                      resetScroll={false}
+                      onClick={() => switchPanel(null)}
+                    >
+                      <RouteIcon routeId={r.id} size={18} className="shrink-0" />
+                      <span className="min-w-0">{lookup(r.labelId, r.label)}</span>
+                      {r.id === 'gunfight' && <small className="ml-auto shrink-0 text-muted-foreground">{m.ui_side_arc({}, locale)}</small>}
+                    </Link>
+                  </Fragment>
                 )
               }
-              const isGroupOpen = Boolean(openGroups[r.id])
+              const isGroupOpen = publicOpen
               const hasActiveChild = r.id === data.route
               return (
                 <div key={r.id} className="flex flex-col">
@@ -1290,7 +1353,7 @@ export function Guide({
                           ? 'bg-transparent text-[var(--accent-sky-deep)] hover:bg-[#e8f0f8]'
                           : 'bg-transparent text-[var(--ink-primary)] hover:bg-[#e8f0f8]',
                     )}
-                    onClick={() => setOpenGroups((prev) => ({ ...prev, [r.id]: !prev[r.id] }))}
+                    onClick={() => setPublicOpen(old => !old)}
                   >
                     <RouteIcon routeId={r.id} size={18} className="shrink-0" />
                     <span className="min-w-0">{lookup(r.labelId, r.label)}</span>
@@ -1371,7 +1434,7 @@ export function Guide({
       {showMiniRail && railPublicOpen && publicRoute && (
         <div
           ref={railPopoverRef}
-          className="rail-public-popover fixed top-[64px] left-[58px] z-[25] w-[200px] max-h-[calc(100dvh-80px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-2 shadow-[0_12px_32px_rgba(27,43,58,0.16)] guide-mobile:hidden"
+          className="rail-public-popover fixed z-[25] w-[200px] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-2 shadow-[0_12px_32px_rgba(27,43,58,0.16)] guide-mobile:hidden"
           role="dialog"
           aria-label={lookup(publicRoute.labelId, publicRoute.label)}
         >
@@ -1384,7 +1447,10 @@ export function Guide({
               type="button"
               aria-label={m.ui_close({}, locale)}
               className="rounded p-0.5 text-muted-foreground hover:bg-muted"
-              onClick={() => setRailPublicOpen(false)}
+              onClick={() => {
+                setRailPublicOpen(false)
+                railButtonRef.current?.focus()
+              }}
             >
               <X size={13} aria-hidden="true" />
             </button>
@@ -1403,7 +1469,7 @@ export function Guide({
                       : 'text-[var(--ink-secondary)] hover:bg-[#e8f0f8]',
                   )}
                   resetScroll={false}
-                  onClick={() => setRailPublicOpen(false)}
+                  onClick={() => switchPanel(null)}
                 >
                   {lookup('section.' + s.sectionId + '.title', s.sectionId)}
                 </Link>
@@ -1415,159 +1481,165 @@ export function Guide({
 
       <main className="book flex min-h-0 min-w-0 flex-col" id="main">
         {/* Chapter Header — aligned eyebrow, real localized H1, flat clean tools, permanent return button */}
-        <div className="chapter rapeseed-banner flex items-center justify-between gap-3 border-b border-[var(--border-soft)] px-6 py-2.5 guide-mobile:flex-col guide-mobile:items-start guide-mobile:gap-1 guide-mobile:px-2.5 guide-mobile:py-1.5">
-          <div className="chapter-title min-w-0">
-            {chapterEyebrow !== chapterHeading && (
-              <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.75rem] leading-none font-medium tracking-[0.02em] text-[var(--ink-muted)] guide-mobile:text-[11px]">
-                {branch && <RouteIcon routeId={branch.id} size={15} className="shrink-0" />}
-                <span>{chapterEyebrow}</span>
-              </small>
-            )}
-            <h1 className="my-0.5 text-[clamp(1.2rem,2vw,1.55rem)] leading-[1.22] font-semibold tracking-[-0.015em] text-[var(--ink-primary)]">
-              {chapterHeading}
-            </h1>
-          </div>
+        <div className="chapter-header relative shrink-0">
+          <div className="chapter rapeseed-banner flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] px-6 py-2.5 guide-mobile:gap-1 guide-mobile:px-2.5 guide-mobile:py-1.5">
+            <div className="chapter-title min-w-0 shrink-0 max-w-full">
+              {chapterEyebrow !== chapterHeading && (
+                <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.75rem] leading-none font-medium tracking-[0.02em] text-[var(--ink-muted)] guide-mobile:text-[11px]">
+                  {branch && <RouteIcon routeId={branch.id} size={15} className="shrink-0" />}
+                  <span>{chapterEyebrow}</span>
+                </small>
+              )}
+              <h1 className="my-0.5 text-[clamp(1.2rem,2vw,1.55rem)] leading-[1.22] font-semibold tracking-[-0.015em] text-[var(--ink-primary)]">
+                {chapterHeading}
+              </h1>
+            </div>
 
-          <div className="tools flex flex-wrap items-center gap-2">
-            {/* Permanent Return to Common Route / School Life link on personal routes */}
-            {data.route !== 'public' && (
-              <Link
-                {...sectionLink(returnPublicSection, lang)}
-                resetScroll={false}
-                className="return-public-link inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-soft)] bg-white/92 px-2.5 text-xs font-medium text-[var(--ink-secondary)] no-underline shadow-2xs transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)]"
-              >
-                <ArrowLeft size={13} strokeWidth={2} aria-hidden="true" />
-                <span>{returnPublicLabel}</span>
-              </Link>
-            )}
-
-            <ChapterReading
-              key={currentSection}
-              chapter={chapter}
-              spoilerShield={spoilerShield}
-              detailsRef={reading}
-              badgeLabel={badgeLabel}
-              maskTitle={(id, title) =>
-                maskNodeTitle(id, title, lang, shieldFor(id), revealedSpoilers)
-              }
-              onJump={jumpToNode}
-              onToggle={(open) => {
-                if (open) switchPanel('reading')
-                else setPanel((old) => (old === 'reading' ? null : old))
-              }}
-            />
-
-            {/* Independent emerald Target Path status pill */}
-            {overlay && plan?.overlay && target && (
-              <div className="planner-target-pill inline-flex h-8 items-center overflow-hidden rounded-lg border border-[#8fc9ab] bg-[#ebf8f1] text-xs font-semibold text-[#1b5a3c] shadow-2xs">
-                <button
-                  type="button"
-                  className="inline-flex h-full items-center gap-1.5 border-0 bg-transparent px-2.5 text-inherit hover:bg-[#ddf2e6]"
-                  onClick={() => openCompanion('plan')}
+            <div className="tools flex flex-wrap items-center gap-2">
+              {/* Permanent Return to Common Route / School Life link on personal routes */}
+              {data.route !== 'public' && (
+                <Link
+                  {...sectionLink(returnPublicSection, lang)}
+                  resetScroll={false}
+                  onClick={() => switchPanel(null)}
+                  className="return-public-link inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-soft)] bg-white/92 px-2.5 text-xs font-medium text-[var(--ink-secondary)] no-underline shadow-2xs transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)]"
                 >
-                  <Target size={13} strokeWidth={2.2} aria-hidden="true" />
-                  <span className="max-w-[14rem] truncate">
-                    {m.ui_target_path_pill({ target: activeTargetTitle }, locale)}
+                  <ArrowLeft size={13} strokeWidth={2} aria-hidden="true" />
+                  <span className="max-[359px]:sr-only">{returnPublicLabel}</span>
+                  <span className="hidden max-[359px]:inline" aria-hidden="true">
+                    {coreValue(lang, 'section.' + returnPublicSection + '.title', returnPublicLabel)}
                   </span>
-                </button>
-                <button
-                  type="button"
-                  className="planner-clear-overlay inline-flex h-full items-center justify-center border-0 border-l border-[#a8d8be] bg-transparent px-1.5 text-inherit hover:bg-[#d2ecde]"
-                  aria-label={m.ui_plan_clear_overlay({}, locale)}
-                  title={m.ui_plan_clear_overlay({}, locale)}
-                  onClick={() => setOverlay(false)}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              </div>
-            )}
+                </Link>
+              )}
 
-            {canBack && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  router.history.back()
-                  switchPanel(null)
+              <ChapterReading
+                key={currentSection}
+                chapter={chapter}
+                spoilerShield={spoilerShield}
+                detailsRef={reading}
+                badgeLabel={badgeLabel}
+                maskTitle={(id, title) =>
+                  maskNodeTitle(id, title, lang, shieldFor(id), revealedSpoilers)
+                }
+                onJump={jumpToNode}
+                onToggle={(open) => {
+                  if (open) switchPanel('reading')
+                  else setPanel((old) => (old === 'reading' ? null : old))
                 }}
-              >
-                {m.ui_back({}, locale)}
-              </Button>
-            )}
+              />
 
-            {/* Cross-page Multi-Select Character Filter trigger */}
-            {(routeFilterOptions.length > 0 || routeFilters.length > 0) && (
-              <div className="relative max-w-full min-w-0">
+              {/* Independent emerald Target Path status pill */}
+              {overlay && plan?.overlay && target && (
+                <div className="planner-target-pill inline-flex h-8 items-center overflow-hidden rounded-lg border border-[#8fc9ab] bg-[#ebf8f1] text-xs font-semibold text-[#1b5a3c] shadow-2xs">
+                  <button
+                    type="button"
+                    className="inline-flex h-full items-center gap-1.5 border-0 bg-transparent px-2.5 text-inherit hover:bg-[#ddf2e6]"
+                    onClick={() => openCompanion('plan')}
+                  >
+                    <Target size={13} strokeWidth={2.2} aria-hidden="true" />
+                    <span className="max-w-[14rem] truncate">
+                      {m.ui_target_path_pill({ target: activeTargetTitle }, locale)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="planner-clear-overlay inline-flex h-full items-center justify-center border-0 border-l border-[#a8d8be] bg-transparent px-1.5 text-inherit hover:bg-[#d2ecde]"
+                    aria-label={m.ui_plan_clear_overlay({}, locale)}
+                    title={m.ui_plan_clear_overlay({}, locale)}
+                    onClick={() => setOverlay(false)}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              {canBack && (
                 <Button
-                  ref={filterButtonRef}
-                  type="button"
                   variant="outline"
                   size="sm"
-                  disabled={!hydrated}
-                  aria-expanded={filterPopoverOpen}
-                  aria-haspopup="dialog"
-                  className={cn(
-                    'char-filter-btn h-8 max-w-full min-w-0 gap-1.5 text-xs',
-                    routeFilters.length > 0 &&
-                      hasFilterMatchOnPage &&
-                      'border-[var(--accent-sky)] bg-[var(--accent-sky-soft)] text-[var(--accent-sky-deep)]',
-                    routeFilters.length > 0 &&
-                      !hasFilterMatchOnPage &&
-                      'border-[#d9c48c] bg-[#fffaf0] text-[#7a5414]',
-                  )}
-                  onClick={() => setFilterPopoverOpen((old) => !old)}
+                  onClick={() => {
+                    router.history.back()
+                    switchPanel(null)
+                  }}
                 >
-                  <Filter size={13} strokeWidth={2} className="shrink-0" aria-hidden="true" />
-                  <span className="truncate">
-                    {routeFilters.length === 0
-                      ? m.ui_char_filter({}, locale)
-                      : hasFilterMatchOnPage
-                        ? m.ui_char_filter_selected({ count: routeFilters.length }, locale)
-                        : m.ui_char_filter_no_match({ count: routeFilters.length }, locale)}
-                  </span>
+                  {m.ui_back({}, locale)}
                 </Button>
-              </div>
-            )}
+              )}
 
-            {data.subgraphs.length > 0 && (
-              <NativeSelect
-                aria-label={m.ui_jump_block_aria({}, locale)}
-                value=""
-                disabled={!hydrated}
-                onChange={(e) => jumpToNode(data.sectionId, e.target.value)}
-              >
-                <option value="">{m.ui_jump_block({}, locale)}</option>
-                {data.subgraphs.map((b) => (
-                  <option key={b.boardId} value={b.members[0]}>
-                    {b.label || b.boardId}
-                  </option>
-                ))}
-              </NativeSelect>
-            )}
-          </div>
-        </div>
+              {/* Cross-page Multi-Select Character Filter trigger */}
+              {(routeFilterOptions.length > 0 || routeFilters.length > 0) && (
+                <div className="relative max-w-full min-w-0">
+                  <Button
+                    ref={filterButtonRef}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!hydrated}
+                    aria-expanded={filterPopoverOpen}
+                    aria-haspopup="dialog"
+                    className={cn(
+                      'char-filter-btn h-8 max-w-full min-w-0 gap-1.5 text-xs',
+                      routeFilters.length > 0 &&
+                        hasFilterMatchOnPage &&
+                        'border-[var(--accent-sky)] bg-[var(--accent-sky-soft)] text-[var(--accent-sky-deep)]',
+                      routeFilters.length > 0 &&
+                        !hasFilterMatchOnPage &&
+                        'border-[#d9c48c] bg-[#fffaf0] text-[#7a5414]',
+                    )}
+                    onClick={() => setFilterPopoverOpen((old) => !old)}
+                  >
+                    <Filter size={13} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      {routeFilters.length === 0
+                        ? m.ui_char_filter({}, locale)
+                        : hasFilterMatchOnPage
+                          ? m.ui_char_filter_selected({ count: routeFilters.length }, locale)
+                          : m.ui_char_filter_no_match({ count: routeFilters.length }, locale)}
+                    </span>
+                  </Button>
+                </div>
+              )}
 
-        {/* Soft dismissible Spoiler Shield banner on AFTER STORY */}
-        {data.sectionId === 'after-story' &&
-          spoilerShield &&
-          !afterBannerDismissed && (
-            <div
-              className="spoiler-banner flex flex-wrap items-center justify-between gap-2 border-b border-[#d4e3f0] bg-[#f3f8fd] px-6 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:px-3.5"
-              role="region"
-              aria-label={m.ui_spoiler_shield({}, locale)}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Shield size={13} className="shrink-0 text-[var(--accent-sky)]" aria-hidden="true" />
-                <span>{afterChapterRevealed ? 'AFTER STORY' : m.ui_spoiler_banner_after({}, locale)}</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <button
-                  type="button"
-                  className="rounded-md border border-[var(--accent-sky-border)] bg-white px-2 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]"
-                  onClick={() => setAfterChapterRevealed(old => !old)}
+              {namedBlocks.length > 0 && (
+                <NativeSelect
+                  aria-label={m.ui_jump_block_aria({}, locale)}
+                  value=""
+                  disabled={!hydrated}
+                  onChange={(e) => jumpToNode(data.sectionId, e.target.value)}
                 >
-                  {(afterChapterRevealed ? m.ui_spoiler_rehide : m.ui_spoiler_banner_reveal)({}, locale)}
-                </button>
+                  <option value="">{m.ui_jump_block({}, locale)}</option>
+                  {namedBlocks.map((b) => (
+                    <option key={b.boardId} value={b.members[0]}>
+                      {b.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </div>
+          </div>
+
+          {/* Soft dismissible Spoiler Shield banner on AFTER STORY */}
+          {data.sectionId === 'after-story' &&
+            spoilerShield &&
+            !afterBannerDismissed && (
+              <div
+                className="spoiler-banner flex items-start gap-2 border-b border-[#d4e3f0] bg-[#f3f8fd] px-6 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:px-3.5"
+                role="region"
+                aria-label={m.ui_spoiler_shield({}, locale)}
+              >
+                <span className="flex flex-1 flex-wrap items-center justify-between gap-1.5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Shield size={13} className="shrink-0 text-[var(--accent-sky)]" aria-hidden="true" />
+                    <span>{afterChapterRevealed ? 'AFTER STORY' : m.ui_spoiler_banner_after({}, locale)}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded-md border border-[var(--accent-sky-border)] bg-white px-2 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]"
+                    onClick={() => setAfterChapterRevealed(old => !old)}
+                  >
+                    {(afterChapterRevealed ? m.ui_spoiler_rehide : m.ui_spoiler_banner_reveal)({}, locale)}
+                  </button>
+                </span>
                 <button
                   type="button"
                   hidden={afterChapterRevealed}
@@ -1577,10 +1649,9 @@ export function Guide({
                 >
                   <X size={13} aria-hidden="true" />
                 </button>
-              </span>
-            </div>
-          )}
-
+              </div>
+            )}
+        </div>
         <Chart
           key={data.sectionId}
           data={data}
@@ -1608,6 +1679,7 @@ export function Guide({
       {filterPopoverOpen && filterPopoverPos && (
         <div
           ref={filterPopoverRef}
+          tabIndex={-1}
           role="dialog"
           aria-label={m.ui_char_filter({}, locale)}
           style={{
@@ -1632,6 +1704,9 @@ export function Guide({
             )}
           </div>
           <div className="flex flex-wrap gap-1.5">
+            {routeFilters.some(key => !chapterBadgeKeys.has(key)) && (
+              <p className="w-full text-xs text-muted-foreground">{m.ui_other_chips({}, locale)}</p>
+            )}
             {routeFilterOptions.map(([key, label]) => {
               const selected = routeFilters.includes(key)
               const presentOnPage = chapterBadgeKeys.has(key)
@@ -1660,7 +1735,7 @@ export function Guide({
       )}
 
       {/* Mobile Slim Bottom Bar when Companion collapsed after clicking a step */}
-      {mobileBarOpen && !panel && !nodeDrawerOpen && target && (
+      {mobileBarOpen && atStep && !panel && !nodeDrawerOpen && target && (
         <div className="mobile-companion-bar fixed inset-x-0 bottom-0 z-[12] hidden items-center justify-between gap-2 border-t border-[var(--border-strong)] bg-white/96 px-3.5 py-2.5 shadow-[0_-6px_22px_rgba(27,43,58,0.12)] backdrop-blur-md guide-mobile:flex">
           <button
             type="button"
@@ -1819,6 +1894,40 @@ export function Guide({
             </p>
           )}
 
+          {selectedMenus.length > 0 && (
+            <GameMenu
+              menus={selectedMenus}
+              lang={lang}
+              onNavigate={navigateNode}
+              destination={destination}
+            />
+          )}
+          {referencedMenus.length > 0 && (
+            <GameMenu
+              mode="referenced"
+              menus={referencedMenus}
+              lang={lang}
+              onNavigate={navigateNode}
+              destination={destination}
+            />
+          )}
+          {n.jumps.some(jump => jump.kind !== 'transition') && (
+            <div className="my-3 grid gap-2">
+              {n.jumps.filter(jump => jump.kind === 'menuReturn').map(({ target }) => (
+                <button key={target.nodeId} className="replay rounded-lg border border-violet-200 bg-violet-50 p-2 text-left text-sm text-violet-900"
+                  onClick={() => jumpToNode(target.sectionId, target.nodeId)}>
+                  {m.ui_replay_from({}, locale)} · {nodeIndex.get(target.nodeId)?.text}
+                </button>
+              ))}
+              {data.edges.filter(edge => edge.from === n.id && edge.source !== 'retry').map(({ to }) => (
+                <button key={to} className="continue rounded-lg border border-sky-200 bg-sky-50 p-2 text-left text-sm text-sky-900"
+                  onClick={() => navigateNode(to)}>
+                  {destination(to, true)}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Ending differentiation metadata + Spoiler Shield veil */}
           {(nodeEndingMeta || nodeSpoilerMasked) && (
             <div className="ending-meta-box mb-2.5 space-y-1.5 rounded-xl border border-[var(--border-soft)] bg-[#f8fbfe] px-3 py-2">
@@ -1868,15 +1977,16 @@ export function Guide({
               className="my-2 h-auto whitespace-normal text-left"
               onClick={() => jumpToNode(choiceRef.sectionId, choiceRef.nodeId)}
             >
-              {m.ui_choice_target({}, locale)} ·{' '}
-              {nodeIndex.get(choiceRef.nodeId)?.text || choiceRef.nodeId}
+              {m.ui_condition_source({}, locale)} · {jumpTargetTitle(choiceRef.sectionId, lang)} ·{' '}
+              {maskNodeTitle(choiceRef.nodeId, nodeIndex.get(choiceRef.nodeId)?.text || choiceRef.nodeId,
+                lang, shieldFor(choiceRef.nodeId), revealedSpoilers)}
               <ArrowUpRight size={14} aria-hidden="true" />
             </Button>
           )}
-          {activeConditionRef && (
+          {activeConditionRef && activeConditionRef.nodeId !== choiceRef?.nodeId && (
             <div className="my-2.5 rounded-xl border border-[#e7d196] bg-[#fffcf2] px-3 py-2.5">
               <div className="mb-1 text-[0.72rem] font-semibold tracking-[0.03em] text-[#8a5d14]">
-                {m.ui_condition_source({}, locale)}
+                {sourceLabel ?? m.ui_condition_source({}, locale)}
               </div>
               <button
                 type="button"
@@ -1886,8 +1996,9 @@ export function Guide({
                 }
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate">
-                    {nodeIndex.get(activeConditionRef.nodeId)?.text || activeConditionRef.nodeId}
+                  <span className="block whitespace-normal">
+                    {maskNodeTitle(activeConditionRef.nodeId, nodeIndex.get(activeConditionRef.nodeId)?.text || activeConditionRef.nodeId,
+                      lang, shieldFor(activeConditionRef.nodeId), revealedSpoilers)}
                   </span>
                   <span className="block text-[0.74rem] font-normal text-[#7a643b]">
                     {jumpTargetTitle(activeConditionRef.sectionId, lang)}
@@ -1963,18 +2074,18 @@ export function Guide({
             >
               {parentRetry.kind === 'conditional-retry'
                 ? m.ui_conditional_retry({}, locale)
-                : m.ui_retry_menu({}, locale)}
+                : m.ui_retry_menu({}, locale)} · {parentRetry.trigger}
             </button>
           )}
           {scriptNoteText && (
-            <section className="script-note my-3.5 rounded-r-xl border-l-[3px] border-[var(--accent-gold)] bg-[#fffbf0] px-3.5 py-2.5">
-              <h3 className="mb-1 flex flex-wrap items-baseline gap-1.5 text-[0.88rem] font-semibold text-[#7a5414]">
+            <details open={!selectedMenus.length && !referencedMenus.length} className="script-note my-3.5 rounded-r-xl border-l-[3px] border-[var(--accent-gold)] bg-[#fffbf0] px-3.5 py-2.5">
+              <summary className="cursor-pointer text-sm font-semibold text-[#7a5414]">
                 {m.ui_script_note_title({}, locale)}
-              </h3>
+              </summary>
               <p className="m-0 text-[0.86rem] leading-[1.6] whitespace-pre-line text-[#4e3f22]">
                 {scriptNoteText}
               </p>
-            </section>
+            </details>
           )}
           {c && <CommentBody comment={c} lang={lang} optionGroups={pathOptionGroups} />}
           {attributedOptionGroups.length > 0 && (
@@ -1988,7 +2099,7 @@ export function Guide({
               <span>{note}</span>
             </p>
           ))}
-          {n.jumps.map((j, i) => {
+          {n.jumps.filter(j => j.kind !== 'menuReturn' && j.target.nodeId !== parentRetry?.menu.parentId).map((j, i) => {
             const secName = jumpTargetTitle(j.target.sectionId, lang)
             const nodeText = nodeIndex.get(j.target.nodeId)?.text || ''
             const jumpTarget =
@@ -1999,29 +2110,11 @@ export function Guide({
                 key={i}
                 onClick={() => jumpToNode(j.target.sectionId, j.target.nodeId)}
               >
-                {m.ui_go_to({ target: jumpTarget }, locale)}
+                {j.kind === 'retry' ? m.ui_replay_from({}, locale) + ' · ' + jumpTarget
+                  : m.ui_continue_to({}, locale) + ' · ' + jumpTarget}
               </button>
             )
           })}
-          {selectedMenus.length > 0 && (
-            <GameMenu
-              menus={selectedMenus}
-              lang={lang}
-              onNavigate={navigateNode}
-              onClose={close}
-              onRetry={() => jumpToNode(data.sectionId, n.id)}
-            />
-          )}
-          {referencedMenus.length > 0 && (
-            <GameMenu
-              mode="referenced"
-              menus={referencedMenus}
-              lang={lang}
-              onNavigate={navigateNode}
-              onClose={close}
-              onRetry={() => jumpToNode(data.sectionId, n.id)}
-            />
-          )}
           {!referencedMenus.length && !!selectedSteam?.menuRefs?.length && (
             <p className="referenced-missing my-3 rounded-lg border border-dashed border-[#dcc99c] bg-[#fffcf2] px-2.5 py-2 text-[0.78rem] text-[#6d5426]">
               {m.ui_referenced_menu_missing({}, locale)}{' '}
@@ -2031,11 +2124,6 @@ export function Guide({
         </SideSheet>
       )}
 
-      <GuideDialog
-        open={guideOpen}
-        onOpenChange={(open) => switchPanel(open ? 'help' : null)}
-        lang={lang}
-      />
     </div>
   )
 }

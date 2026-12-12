@@ -250,6 +250,34 @@ function searchableCopy(doc: SearchDoc): string {
   return [doc.text, ...(doc.fields ?? []).map(field => field.text)].join('\n')
 }
 
+test('Steam exits and final-shot lineups keep distinct destinations and indexed hints', () => {
+  const table: MenuTable = JSON.parse(fs.readFileSync(new URL('../data/menus.json', import.meta.url), 'utf8'))
+  const section: TemplateSection = JSON.parse(fs.readFileSync(new URL('../data/sections/nagisa.json', import.meta.url), 'utf8'))
+  const hint = section.nodes.find(node => node.id === 'nagisa_1600')!.comment!
+  for (const lang of searchLocales) {
+    const index = readLocale<Record<string, NodeIndexEntry>>(lang, 'node-index.json')
+    const values = readLocale<{ values: Record<string, string> }>(lang, 'menus.json').values
+    const { menus } = localizeMenus(table, values, new Map(Object.entries(index)))
+    const exits = menus.flatMap(menu => menu.choices.filter(c => c.outcome?.kind === 'exit').map(c => c.nodeId))
+    assert.deepEqual(exits, ['fuuko_0220', 'fuuko_0540'])
+    const variants = menus.find(menu => menu.parentId === 'nagisa_1630')!.variants!
+    assert.equal(variants.length, 5)
+    for (const variant of variants) {
+      assert.deepEqual(variant.choices.map(choice => choice.nodeId), variant.active
+        ? ['nagisa_1640', 'nagisa_1650'] : ['nagisa_1660', 'nagisa_1720'])
+    }
+    const copy = readLocale<{ values: Record<string, string> }>(lang, 'sections/nagisa.json').values
+    const text = copy[hint.selectId!].replace(/\{(\d+)\}/g, (_, i) => {
+      const ref = hint.selectRefs![Number(i)]
+      assert.equal(ref.kind, 'node')
+      return index[ref.nodeId].text
+    })
+    const first = text.indexOf(index.nagisa_1640.text)
+    assert.ok(first >= 0 && text.indexOf(index.nagisa_1650.text) > first)
+    assert.doesNotMatch(text, /\?\./)
+  }
+})
+
 test('all bound menus show choices and shared conditions are searchable in each locale', () => {
   const table: MenuTable = JSON.parse(fs.readFileSync(new URL('../data/menus.json', import.meta.url), 'utf8'))
   for (const lang of searchLocales) {
