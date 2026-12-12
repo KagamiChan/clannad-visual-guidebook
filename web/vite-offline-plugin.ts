@@ -66,7 +66,7 @@ export function guideOffline(): Plugin {
             }
           }
           return [key, {
-            pages: chapterIds.map(id => '/' + key + '/guide/' + id),
+            pages: [...chapterIds, 'intro'].map(id => '/' + key + '/guide/' + id),
             markdown: chapterIds.map(id => '/' + key + '/guide-markdown/' + id),
             assets: [...publicAssets, ...[...assets].sort().map(file => '/' + file)],
           }]

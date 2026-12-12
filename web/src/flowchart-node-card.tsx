@@ -53,8 +53,6 @@ export type FlowchartNodeCardProps = {
   focused?: boolean
   focusSeq?: number
   planner?: 'path' | 'critical' | 'trap'
-  filterMatch?: boolean
-  muted?: boolean | 'strong'
   badges?: FlowchartNodeBadge[]
   events?: string[]
   asideNotes?: string[]
@@ -102,11 +100,6 @@ const nodeCardVariants = cva(
         true: 'border-[#66aa84] shadow-[inset_0_0_0_1px_rgba(43,122,82,0.14),var(--shadow-card)]',
         false: '',
       },
-      muted: {
-        true: 'opacity-[0.36]',
-        strong: 'opacity-[0.30]',
-        false: '',
-      },
     },
     compoundVariants: [
       { kind: 'option', visited: true, class: 'bg-[#f3fbf6]' },
@@ -118,7 +111,6 @@ const nodeCardVariants = cva(
       kind: 'option',
       dateExit: false,
       visited: false,
-      muted: false,
     },
   },
 )
@@ -201,8 +193,6 @@ export function FlowchartNodeCard({
   focused = false,
   focusSeq,
   planner,
-  filterMatch = false,
-  muted = false,
   badges = [],
   replay,
   events = [],
@@ -233,7 +223,6 @@ export function FlowchartNodeCard({
       data-card-kind={cardKind}
       data-node={data?.node}
       data-planner-node={planner}
-      data-filter-match={filterMatch ? 'true' : undefined}
       data-layer={data?.layer}
       data-order={data?.order}
       data-component={data?.component}
@@ -249,20 +238,17 @@ export function FlowchartNodeCard({
           kind: cardKind,
           dateExit: kind === 'date' && dateExit,
           visited,
-          muted: focused ? false : muted,
         }),
         isPositiveEnding &&
           'border-[#1b5245] [--strip:#f2c85b] bg-[linear-gradient(135deg,#256b5b_0%,#1b5245_100%)] text-[#fffef8] shadow-[0_3px_12px_rgba(27,82,69,0.24)]',
         kind,
         dateExit && 'date-exit',
         focused && 'focused !opacity-100',
-        filterMatch && !focused && 'ring-2 ring-[#256aa8]/45',
         planner === 'critical' && 'border-[#1f6b4b] bg-[#eefaf3] ring-2 ring-[#257a55]/40',
         planner === 'path' && 'outline-2 outline-[#31745b] outline-offset-1',
         planner === 'trap' && trapOutline,
         visited && 'visited',
         met && 'met',
-        Boolean(muted) && !focused && 'muted',
       )}
       style={style}
     >

@@ -161,27 +161,6 @@
   background-size: 22px 22px;
 }
 
-/* GuideDialog card anatomy leader line + dot */
-.anatomy-leader {
-  position: relative;
-  flex: none;
-  width: 28px;
-  height: 1.5px;
-  background: var(--accent-gold);
-  margin-left: -4px;
-}
-.anatomy-leader::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent-gold);
-  transform: translate(-50%, -50%);
-}
-
 /* Vector SVG Duotone Icon System */
 .cvg-icon {
   flex: none;
@@ -518,10 +497,6 @@
 @media (min-width: 360px) and (width < 960px) {
   .mast .companion-short { display: inline; }
 }
-@media (max-width: 639px) {
-  .guide-dialog .anatomy-leader { display: none; }
-  .guide-dialog .anatomy-row { border-left: 2px solid var(--accent-gold); padding-left: 0.6rem; }
-}
 .chapter-reading > section {
   height: calc(100cqh - 100%);
   padding-inline: max(1.25rem, (100% - 44rem) / 2);
@@ -531,7 +506,7 @@
 .chapter-reading > section a { color: var(--accent-sky-deep); text-underline-offset: 3px; }
 .chapter-reading li:target { background: var(--accent-gold-soft); }
 .book:has(.chapter-reading[open]) .chart-shell { visibility: hidden; }
-.app summary::-webkit-details-marker, .guide-dialog summary::-webkit-details-marker { display: none; }
+.app summary::-webkit-details-marker { display: none; }
 .mast-btn[aria-expanded="true"],
 .chapter-reading[open] summary {
   background: var(--accent-sky-soft);
@@ -597,7 +572,6 @@
   .app .tools { padding: 0; gap: 4px; }
   .app .tools :is(button, .return-public-link) { font-size: 12px; padding-inline: 7px; }
   .app .tools .return-public-link { gap: 2px; }
-  .app .tools .char-filter-btn { gap: 3px; }
 }
 @media (max-width: 640px) {
   .app .minimap[data-mobile-open="false"] { display: none; }

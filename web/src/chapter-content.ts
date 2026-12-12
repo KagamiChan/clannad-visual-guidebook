@@ -249,7 +249,7 @@ function buildChapter(
         items: [{ parts: c.cautionSegments ? commentParts(c.cautionSegments) : plain(c.caution) }],
       })
       const scriptNote = table.nodes[node.id]?.scriptNote
-      if (scriptNote) groups.push({ kind: 'scriptNote', label: m.ui_script_note_title({}, locale), items: [item(scriptNote)] })
+      if (scriptNote) groups.push({ kind: 'scriptNote', label: '', items: [item(scriptNote)] })
       const kind = node.jumps.some(jump => jump.kind === 'menuReturn') ? m.ui_chapter_return({}, locale)
         : prior.has(node.id) ? m.ui_condition_branch_of({}, locale) : kindLabel(lang, node.kind)
       const label = c?.number ? kind + ' · ' + m.ui_note_label({ number: c.number }, locale) : kind
