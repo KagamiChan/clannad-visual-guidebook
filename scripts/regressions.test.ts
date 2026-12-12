@@ -1,4 +1,6 @@
 import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
+import { getEndingMeta } from '../web/src/ending-meta.ts'
+import { languageFromPrefix } from '../web/src/language.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
 import { computeLayout } from '../web/src/layout.ts'
 import { localizeMenus, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
@@ -669,6 +671,19 @@ test('walkthrough labels distinguish help, progress, and the second half', () =>
       assert.equal(messages.ui_guide_overlay_btn, 'Help')
     }
     if (locale === 'ja') assert.equal(messages.ui_site_guide, '攻略チャート')
+  }
+})
+
+test('the Living Together bad ending quotes the exact live and historical menu choice', () => {
+  for (const lang of searchLocales) {
+    const { values } = readLocale<{ values: Record<string, string> }>(lang, 'sections/after-story.json')
+    const choice = values['node.after_story_1150.text']
+    assert.equal(choice, values['node.after_story_0830.text'])
+    const locale = languageFromPrefix(lang)
+    assert.ok(locale)
+    const note = getEndingMeta('after_story_1180', locale)?.spoilerNote
+    const quoted = lang === 'en' ? `“${choice}”` : `「${choice}」`
+    assert.ok(note?.includes(quoted), `${lang} ending note must quote ${quoted}`)
   }
 })
 

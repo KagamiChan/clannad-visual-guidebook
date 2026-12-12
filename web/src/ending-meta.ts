@@ -1,5 +1,4 @@
-import { LANG_KEY, type Lang } from './i18n'
-import type { LangKey } from './language'
+import type { Lang, LangKey } from './language'
 
 export type EndingMetaEntry = {
   /** Spoiler-free trigger/branch distinction shown in Target Picker & Node Drawer. */
@@ -672,7 +671,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
   after_story_1180: {
     zh: {
       safeTag: '同栖篇 · 探望父亲',
-      spoilerNote: '不去探望父亲，或探望时选「砸东西」，进入 AFTER STORY Bad Ending。',
+      spoilerNote: '不去探望父亲，或探望时选「打上去」，把怒气发泄在墙或窗玻璃上，都会进入 AFTER STORY Bad Ending。',
     },
     en: {
       safeTag: 'Living Together · Visiting Father',
@@ -680,7 +679,7 @@ const ENDING_META: Record<string, LocalizedEndingMeta> = {
     },
     ja: {
       safeTag: '同棲編・父親を訪ねる',
-      spoilerNote: '父親を訪ねないか、訪ねたときに「物に当たる」を選ぶとAFTER STORYのバッドエンドへ。',
+      spoilerNote: '父親を訪ねない場合や、訪ねたときに「殴りつける」を選んで壁や窓ガラスに怒りをぶつけた場合は、AFTER STORYのバッドエンドへ。',
     },
   },
   after_story_1740: {
@@ -723,8 +722,12 @@ const SPOILER_MASKED_NODES: Record<string, Record<LangKey, string>> = {
   after_story_1840: { zh: '后段光玉 C', en: 'Late Orb C', ja: '後半の光の玉 C' },
 }
 
+function localeKey(lang: Lang): LangKey {
+  return lang === 'zh-CN' ? 'zh' : lang
+}
+
 export function getEndingMeta(nodeId: string, lang: Lang): EndingMetaEntry | undefined {
-  return ENDING_META[nodeId]?.[LANG_KEY[lang]]
+  return ENDING_META[nodeId]?.[localeKey(lang)]
 }
 
 export function isSpoilerMaskedTitle(nodeId: string, spoilerShield: boolean, revealed?: ReadonlySet<string>): boolean {
@@ -741,5 +744,5 @@ export function maskNodeTitle(
   revealed?: ReadonlySet<string>,
 ): string {
   if (!isSpoilerMaskedTitle(nodeId, spoilerShield, revealed)) return originalTitle
-  return SPOILER_MASKED_NODES[nodeId][LANG_KEY[lang]]
+  return SPOILER_MASKED_NODES[nodeId][localeKey(lang)]
 }
