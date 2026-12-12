@@ -641,8 +641,10 @@ export function CompanionPanel({
           : m.ui_plan_ready({ count }, locale)
 
   const persistent = activePlan?.missing.filter((g) => g.kind !== 'history') ?? []
-  const unlock = persistent.some(g => g.kind === 'clear' && g.matches && AFTER_STORY_CLEAR_SET.has(g.flag))
-  const otherRequirements = persistent.filter(g => g.kind !== 'clear' || !g.matches || !AFTER_STORY_CLEAR_SET.has(g.flag))
+  const otherRequirements = isAfterTarget
+    ? persistent.filter(g => g.kind !== 'clear' || !g.matches || !AFTER_STORY_CLEAR_SET.has(g.flag))
+    : persistent
+  const unlock = otherRequirements.length < persistent.length
   const questions = persistent.length
     ? []
     : (activePlan?.missing.filter((g) => g.kind === 'history') ?? [])
