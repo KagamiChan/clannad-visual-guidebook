@@ -17,7 +17,6 @@ import {
   ChevronRight,
   ChevronUp,
   Circle,
-  Eye,
   Filter,
   Menu,
   Minus,
@@ -226,9 +225,6 @@ export function Guide({
   const [lastPublicSection, setLastPublicSection] = useState('')
   const [suppressedStep, setSuppressedStep] = useAtom(suppressNodeDrawerAtom)
   const [mobileBarOpen, setMobileBarOpen] = useAtom(mobileCompanionBarAtom)
-  const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(() => new Set())
-  const [afterBannerDismissed, setAfterBannerDismissed] = useState(false)
-  const [afterChapterRevealed, setAfterChapterRevealed] = useState(false)
   const [companionError, setCompanionError] = useState(false)
 
   const menu = panel === 'menu'
@@ -540,36 +536,18 @@ export function Guide({
     [lang],
   )
 
-  const revealAfter = data.sectionId === 'after-story' && afterChapterRevealed
-  useEffect(() => {
-    if (data.sectionId !== 'after-story') setAfterChapterRevealed(false)
-  }, [data.sectionId])
-  const effectiveSpoilerShield = spoilerShield && !revealAfter
-  const shieldFor = useCallback((id: string) =>
-    spoilerShield && !(revealAfter && data.nodes.some(node => node.id === id)),
-  [spoilerShield, revealAfter, data.nodes])
-
   const badgeLabel = useCallback(
     (key: string, text: string) =>
-      key === 'ushio' && effectiveSpoilerShield
+      key === 'ushio' && spoilerShield
         ? m.ui_spoiler_hidden_character({}, { locale: lang })
         : text,
-    [effectiveSpoilerShield, lang],
+    [spoilerShield, lang],
   )
-
-  const revealSpoiler = useCallback((id: string) => {
-    setRevealedSpoilers((prev) => {
-      if (prev.has(id)) return prev
-      const next = new Set(prev)
-      next.add(id)
-      return next
-    })
-  }, [])
 
   const localizedText = useCallback(
     (node: GraphNode) =>
-      maskNodeTitle(node.id, node.text, lang, effectiveSpoilerShield, revealedSpoilers),
-    [lang, effectiveSpoilerShield, revealedSpoilers],
+      maskNodeTitle(node.id, node.text, lang, spoilerShield),
+    [lang, spoilerShield],
   )
 
   const jumpLabel = useCallback(
@@ -773,7 +751,7 @@ export function Guide({
   const destination = (id: string, exit: boolean) => {
     const dest = nodeIndex.get(id)
     if (!dest) return m.ui_choice_target({}, locale)
-    const title = maskNodeTitle(id, dest.text, lang, shieldFor(id), revealedSpoilers)
+    const title = maskNodeTitle(id, dest.text, lang, spoilerShield)
     if (exit) return m.ui_continue_to({}, locale) + ' · ' + title
     return dest.sectionId === currentSection ? m.ui_choice_target({}, locale)
       : m.ui_go_to({ target: jumpTargetTitle(dest.sectionId, lang) + ' · ' + title }, locale)
@@ -880,8 +858,8 @@ export function Guide({
       nodeIndex.get(target)?.text ||
       data.nodes.find((node) => node.id === target)?.text ||
       target
-    return maskNodeTitle(target, raw, lang, shieldFor(target), revealedSpoilers)
-  }, [target, nodeIndex, data.nodes, lang, shieldFor, revealedSpoilers])
+    return maskNodeTitle(target, raw, lang, spoilerShield)
+  }, [target, nodeIndex, data.nodes, lang, spoilerShield])
 
   const publicRoute = manifest.routes.find((r) => r.id === 'public')
   const returnPublicSection = lastPublicSection || 'public/apr-14'
@@ -898,16 +876,6 @@ export function Guide({
         : m.ui_return_public({}, locale)
 
   const nodeEndingMeta = n ? getEndingMeta(n.id, lang) : undefined
-  const nodeSpoilerMasked = n
-    ? isSpoilerMaskedTitle(n.id, effectiveSpoilerShield, revealedSpoilers)
-    : false
-  const nodeSpoilerNoteMasked = Boolean(
-    n &&
-      nodeEndingMeta?.spoilerNote &&
-      effectiveSpoilerShield &&
-      !revealedSpoilers.has(n.id),
-  )
-
   return (
     <div
       className={cn(
@@ -1025,11 +993,11 @@ export function Guide({
               )}
               <div id={searchList} role="listbox" aria-label={m.ui_search_label({}, locale)}>
                 {results.map((r, index) => {
-                  const masked = isSpoilerMaskedTitle(r.nodeId, shieldFor(r.nodeId), revealedSpoilers)
+                  const masked = isSpoilerMaskedTitle(r.nodeId, spoilerShield)
                   const safeTitle = (id: string | undefined, text?: string) =>
-                    id && text ? maskNodeTitle(id, text, lang, shieldFor(id), revealedSpoilers) : text
+                    id && text ? maskNodeTitle(id, text, lang, spoilerShield) : text
                   const titleText = safeTitle(r.nodeId, r.text)!
-                  const snippet = r.sourceBadgeKey === 'ushio' && shieldFor(r.nodeId)
+                  const snippet = r.sourceBadgeKey === 'ushio' && spoilerShield
                     ? m.ui_spoiler_hidden_character({}, locale)
                     : safeTitle(r.sourceNodeId, r.snippet)
                   return (
@@ -1085,16 +1053,7 @@ export function Guide({
           }
           aria-pressed={spoilerShield}
           aria-label={m.ui_spoiler_shield({}, locale)}
-          onClick={() => {
-            setSpoilerShield((old) => {
-              const next = !old
-              if (next) {
-                setRevealedSpoilers(new Set())
-                setAfterChapterRevealed(false)
-              }
-              return next
-            })
-          }}
+          onClick={() => setSpoilerShield(old => !old)}
         >
           {spoilerShield ? (
             <Shield size={15} strokeWidth={2} aria-hidden="true" />
@@ -1455,7 +1414,7 @@ export function Guide({
                 detailsRef={reading}
                 badgeLabel={badgeLabel}
                 maskTitle={(id, title) =>
-                  maskNodeTitle(id, title, lang, shieldFor(id), revealedSpoilers)
+                  maskNodeTitle(id, title, lang, spoilerShield)
                 }
                 onJump={jumpToNode}
                 onToggle={(open) => {
@@ -1554,39 +1513,27 @@ export function Guide({
             </div>
           </div>
 
-          {/* Soft dismissible Spoiler Shield banner on AFTER STORY */}
-          {data.sectionId === 'after-story' &&
-            spoilerShield &&
-            !afterBannerDismissed && (
-              <div
-                className="spoiler-banner flex items-start gap-2 border-b border-[#d4e3f0] bg-[#f3f8fd] px-6 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:px-3.5"
-                role="region"
-                aria-label={m.ui_spoiler_shield({}, locale)}
-              >
-                <span className="flex flex-1 flex-wrap items-center justify-between gap-1.5">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Shield size={13} className="shrink-0 text-[var(--accent-sky)]" aria-hidden="true" />
-                    <span>{afterChapterRevealed ? 'AFTER STORY' : m.ui_spoiler_banner_after({}, locale)}</span>
-                  </span>
-                  <button
-                    type="button"
-                    className="rounded-md border border-[var(--accent-sky-border)] bg-white px-2 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]"
-                    onClick={() => setAfterChapterRevealed(old => !old)}
-                  >
-                    {(afterChapterRevealed ? m.ui_spoiler_rehide : m.ui_spoiler_banner_reveal)({}, locale)}
-                  </button>
+          {data.sectionId === 'after-story' && spoilerShield && (
+            <div
+              className="spoiler-banner flex items-start gap-2 border-b border-[#d4e3f0] bg-[#f3f8fd] px-6 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:px-3.5"
+              role="region"
+              aria-label={m.ui_spoiler_shield({}, locale)}
+            >
+              <span className="flex flex-1 flex-wrap items-center justify-between gap-1.5">
+                <span className="inline-flex items-center gap-1.5">
+                  <Shield size={13} className="shrink-0 text-[var(--accent-sky)]" aria-hidden="true" />
+                  <span>{m.ui_spoiler_banner_after({}, locale)}</span>
                 </span>
                 <button
                   type="button"
-                  hidden={afterChapterRevealed}
-                  aria-label={m.ui_spoiler_banner_dismiss({}, locale)}
-                  className="rounded p-0.5 text-muted-foreground hover:bg-white/70"
-                  onClick={() => setAfterBannerDismissed(true)}
+                  className="rounded-md border border-[var(--accent-sky-border)] bg-white px-2 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]"
+                  onClick={() => setSpoilerShield(false)}
                 >
-                  <X size={13} aria-hidden="true" />
+                  {m.ui_spoiler_turn_off({}, locale)}
                 </button>
-              </div>
-            )}
+              </span>
+            </div>
+          )}
         </div>
         <Chart
           key={data.sectionId}
@@ -1717,7 +1664,6 @@ export function Guide({
               onTarget={(id) => {
                 if (id !== target) setReplayTarget('')
                 setTarget(id)
-                setOverlay(true)
               }}
               plan={plan}
               progress={value}
@@ -1733,9 +1679,6 @@ export function Guide({
               overlay={overlay}
               onOverlay={setOverlay}
               spoilerShield={spoilerShield}
-              revealAfter={revealAfter}
-              revealedSpoilers={revealedSpoilers}
-              onRevealSpoiler={revealSpoiler}
               saveBusy={saveBusy}
               saveError={saveError}
               saveReport={saveReport}
@@ -1865,29 +1808,17 @@ export function Guide({
           )}
 
           {/* Ending differentiation metadata + Spoiler Shield veil */}
-          {(nodeEndingMeta || nodeSpoilerMasked) && (
+          {nodeEndingMeta && (
             <div className="ending-meta-box mb-2.5 space-y-1.5 rounded-xl border border-[var(--border-soft)] bg-[#f8fbfe] px-3 py-2">
-              {nodeEndingMeta?.safeTag && (
+              {nodeEndingMeta.safeTag && (
                 <p className="m-0 text-xs font-medium text-[var(--ink-primary)]">
                   {nodeEndingMeta.safeTag}
                 </p>
               )}
-              {(nodeSpoilerMasked || nodeSpoilerNoteMasked) ? (
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#c7d5e4] bg-white px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--accent-sky)] hover:text-[var(--accent-sky-deep)]"
-                  onClick={() => revealSpoiler(n.id)}
-                >
-                  <Shield size={12} aria-hidden="true" />
-                  <span>{m.ui_spoiler_peek({}, locale)}</span>
-                  <Eye size={12} aria-hidden="true" />
-                </button>
-              ) : (
-                nodeEndingMeta?.spoilerNote && (
-                  <p className="m-0 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                    {nodeEndingMeta.spoilerNote}
-                  </p>
-                )
+              {!spoilerShield && nodeEndingMeta.spoilerNote && (
+                <p className="m-0 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  {nodeEndingMeta.spoilerNote}
+                </p>
               )}
             </div>
           )}
@@ -1915,7 +1846,7 @@ export function Guide({
             >
               {m.ui_condition_source({}, locale)} · {jumpTargetTitle(choiceRef.sectionId, lang)} ·{' '}
               {maskNodeTitle(choiceRef.nodeId, nodeIndex.get(choiceRef.nodeId)?.text || choiceRef.nodeId,
-                lang, shieldFor(choiceRef.nodeId), revealedSpoilers)}
+                lang, spoilerShield)}
               <ArrowUpRight size={14} aria-hidden="true" />
             </Button>
           )}
@@ -1934,7 +1865,7 @@ export function Guide({
                 <span className="min-w-0 flex-1">
                   <span className="block whitespace-normal">
                     {maskNodeTitle(activeConditionRef.nodeId, nodeIndex.get(activeConditionRef.nodeId)?.text || activeConditionRef.nodeId,
-                      lang, shieldFor(activeConditionRef.nodeId), revealedSpoilers)}
+                      lang, spoilerShield)}
                   </span>
                   <span className="block text-[0.74rem] font-normal text-[#7a643b]">
                     {jumpTargetTitle(activeConditionRef.sectionId, lang)}

@@ -105,7 +105,6 @@ function CompanionSheetDemo({
   )
   const [history, setHistory] = useState<RunHistory>({})
   const [overlay, setOverlay] = useState(true)
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set())
   const replay = useAtomValue(plannerReplayAtom) === target
   const plan = useMemo(
     () => (target ? buildActivePlan(target, progress, history, replay) : undefined),
@@ -137,14 +136,6 @@ function CompanionSheetDemo({
           overlay={overlay}
           onOverlay={setOverlay}
           spoilerShield={true}
-          revealedSpoilers={revealed}
-          onRevealSpoiler={(id) =>
-            setRevealed((old) => {
-              const next = new Set(old)
-              next.add(id)
-              return next
-            })
-          }
           saveBusy={false}
           saveError={saveError}
           saveReport={saveReport}

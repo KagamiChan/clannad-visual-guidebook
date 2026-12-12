@@ -2,7 +2,7 @@ import { crossing } from './geometry.ts'
 import { hasRemainingCommentBody } from '../web/src/option-events.ts'
 import { presentChapter } from '../web/src/presentation.ts'
 import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
-import { getEndingMeta, maskNodeTitle } from '../web/src/ending-meta.ts'
+import { getEndingMeta, isSpoilerMaskedTitle, maskNodeTitle } from '../web/src/ending-meta.ts'
 import { languageFromPrefix } from '../web/src/language.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
 import { computeLayout, isDrawnEdge } from '../web/src/layout.ts'
@@ -850,6 +850,20 @@ test('released indexes rank route spellings and the Master achievement in every 
     assert.equal(badge?.sourceBadgeKey, 'ushio')
     assert.ok(find('AFTERSTORY').some(hit => hit.parent && hit.parentNodeId))
     assert.ok(find('4/20').some(hit => hit.date && hit.dateNodeId))
+  }
+})
+
+test('the global spoiler shield masks and restores late titles in every locale', () => {
+  for (const [lang, original, masked] of [
+    ['zh-CN', '诞生篇', '终盘篇章'],
+    ['en', 'Birth arc', 'Late Arc'],
+    ['ja', '誕生編', '終盤エピソード'],
+  ] as const) {
+    for (const shield of [true, false, true]) {
+      assert.equal(isSpoilerMaskedTitle('after_story_1610', shield), shield)
+      assert.equal(maskNodeTitle('after_story_1610', original, lang, shield), shield ? masked : original)
+      assert.equal(maskNodeTitle('apr15_0010', 'April 15', lang, shield), 'April 15')
+    }
   }
 })
 

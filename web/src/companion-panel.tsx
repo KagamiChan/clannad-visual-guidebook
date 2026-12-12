@@ -10,21 +10,21 @@ import {
   EyeOff,
   ListChecks,
   LockKeyhole,
-  Shield,
   Sparkles,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { cn } from '@/lib/utils'
 import { loadNodeIndex } from './data'
-import { getEndingMeta, isSpoilerMaskedTitle, maskNodeTitle } from './ending-meta'
+import { getEndingMeta, maskNodeTitle } from './ending-meta'
 import { coreValue, m, routeLabel, type Lang } from './i18n'
-import { RouteIcon } from './icons'
+import { LightOrbMark } from './brand'
+import { EventIcon, RouteIcon } from './icons'
 import { manifest, sectionLink } from './manifest'
 import { visitedCount as countVisits } from './progress'
 import { ProgressPanel } from './progress-panel'
 import { createPathPlanner, isKeyChoice, type Plan, type RunHistory } from './path-planner'
-import type { Gate, HistoryGate, PlannerTarget, TargetKind } from './planner-types'
+import type { Gate, HistoryGate, PlannerTarget } from './planner-types'
 import {
   AFTER_STORY_CLEAR_FLAGS,
   PLANNER_CLEAR_FLAGS,
@@ -130,7 +130,23 @@ function groupOf(target: PlannerTarget): TargetGroup {
   return target.kind === 'orb' || target.kind === 'event' ? target.kind : 'ending'
 }
 
-function TargetBadge({ kind, lang }: { kind: TargetKind; lang: Lang }) {
+const eventMarks: Record<string, string> = {
+  tomoyo_0520: '64HIT',
+  apr23_0660: 'Spell',
+  yukine_0050: 'Spell',
+  sunohara_0130: 'FakeGF',
+  sunohara_0170: 'FakeGF',
+  sunohara_0270: 'FakeGF',
+  sunohara_0370: 'FakeGF',
+  sunohara_0470: 'FakeGF',
+  fuuko_0850: 'Master',
+  nagisa_1330: 'Master',
+  nagisa_1360: 'Master',
+  nagisa_1630: 'Basketball',
+  after_story_1250: 'Graduation',
+}
+
+function TargetBadge({ target: { kind, id }, lang }: { target: PlannerTarget; lang: Lang }) {
   const locale = { locale: lang }
   if (kind === 'true') {
     return (
@@ -154,16 +170,13 @@ function TargetBadge({ kind, lang }: { kind: TargetKind; lang: Lang }) {
     )
   }
   if (kind === 'orb') {
-    return (
-      <span className="inline-flex shrink-0 items-center rounded-md border border-[#e7cb85] bg-[#fff9e8] px-1.5 py-px text-[10px] font-bold text-[#9c6510]">
-        ✦
-      </span>
-    )
+    return <LightOrbMark size={18} className="shrink-0" />
   }
   if (kind === 'event') {
+    const mark = eventMarks[id]
     return (
-      <span className="inline-flex shrink-0 items-center rounded-md border border-[#bdd9f0] bg-[#eaf4fc] px-1.5 py-px text-[10px] font-bold text-[#1b5386]">
-        <span role="img" aria-label={m.ui_plan_event({}, locale)}>★</span>
+      <span role="img" aria-label={m.ui_plan_event({}, locale)} className="inline-flex shrink-0 items-center justify-center rounded-md border border-[#bdd9f0] bg-[#eaf4fc] p-0.5 text-[#1b5386]">
+        {mark ? <EventIcon mark={mark} size={16} /> : <Sparkles size={13} aria-hidden="true" />}
       </span>
     )
   }
@@ -195,9 +208,6 @@ export function CompanionPanel({
   overlay,
   onOverlay,
   spoilerShield,
-  revealAfter = false,
-  revealedSpoilers,
-  onRevealSpoiler,
   saveBusy,
   saveError,
   saveReport,
@@ -224,9 +234,6 @@ export function CompanionPanel({
   overlay: boolean
   onOverlay: (show: boolean) => void
   spoilerShield: boolean
-  revealAfter?: boolean
-  revealedSpoilers: ReadonlySet<string>
-  onRevealSpoiler: (id: string) => void
   saveBusy: boolean
   saveError: boolean
   saveReport: LoadedSaveReport | null
@@ -265,10 +272,7 @@ export function CompanionPanel({
   }, [lang, initialNodeIndex])
 
   const rawText = (id: string) => (index && index.get(id)?.text) || id
-  const shieldFor = (id: string) =>
-    spoilerShield && !(revealAfter && pathPlanner.sectionOf(id) === 'after-story')
-  const displayTitle = (id: string) =>
-    maskNodeTitle(id, rawText(id), lang, shieldFor(id), revealedSpoilers)
+  const displayTitle = (id: string) => maskNodeTitle(id, rawText(id), lang, spoilerShield)
   const chapterTitle = (section: string) =>
     section.includes('/')
       ? coreValue(lang, 'section.' + section + '.title', section)
@@ -312,8 +316,12 @@ export function CompanionPanel({
     setQuery('')
     setFilter('all')
     setChecked([])
+    onHistory(history.school ? { school: history.school } : {})
     onTarget(id)
-    if (id) onTabChange('plan')
+    if (id) {
+      onOverlay(true)
+      onTabChange('plan')
+    }
   }
 
   const endingTargets = useMemo(
@@ -472,10 +480,7 @@ export function CompanionPanel({
         type="button"
         aria-label={m.ui_plan_pivot({ target: displayTitle(id) }, locale)}
         className="shrink-0 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-900 transition-colors hover:bg-sky-200"
-        onClick={() => {
-          onHistory({ school: history.school })
-          choose(id)
-        }}
+        onClick={() => choose(id)}
         data-plan-pivot={id}
       >
         {(isOrb ? m.ui_companion_get_orb : m.ui_plan_action)({}, locale)} →
@@ -629,13 +634,6 @@ export function CompanionPanel({
     Object.entries(history[scope] ?? {}).map(([key, answer]) => ({ scope, key, answer })),
   )
   const targetMeta = chosen ? getEndingMeta(chosen.id, lang) : undefined
-  const targetSpoilerMasked = chosen
-    ? isSpoilerMaskedTitle(chosen.id, shieldFor(chosen.id), revealedSpoilers)
-    : false
-  const targetNoteMasked = Boolean(
-    chosen && targetMeta?.spoilerNote && shieldFor(chosen.id) && !revealedSpoilers.has(chosen.id),
-  )
-
   const isAfterTarget = chosen ? pathPlanner.sectionOf(chosen.id) === 'after-story' : false
   const startLabel = history.start
     ? displayTitle(history.start)
@@ -651,21 +649,11 @@ export function CompanionPanel({
     event: m.ui_companion_events_tab_count({ count: eventTargets.length }, locale),
   }
 
-  const [showSources, setShowSources] = useState(false)
-  const maskedOrbs = orbTargets.some(item =>
-    isSpoilerMaskedTitle(item.id, shieldFor(item.id), revealedSpoilers),
-  )
-  const orbLabel = (id: string) =>
-    showSources && isSpoilerMaskedTitle(id, shieldFor(id), revealedSpoilers) ? rawText(id) : sourceLabel(id)
-
   return (
     <ProgressPanel
       lang={lang}
       tab={tab}
-      onTabChange={(next) => {
-        if (next !== 'progress') setShowSources(false)
-        onTabChange(next)
-      }}
+      onTabChange={onTabChange}
       target={chosen?.id}
       planStatus={activePlan?.status}
       progress={progress}
@@ -695,7 +683,6 @@ export function CompanionPanel({
         </button>
       )}
       onNext={() => {
-        onHistory({})
         choose('')
         setCategoryTab('ending')
         onTabChange('plan')
@@ -730,12 +717,6 @@ export function CompanionPanel({
                 />
                 <span>{m.ui_companion_orb_list_toggle({}, locale)}</span>
               </summary>
-              {maskedOrbs && (
-                <button type="button" className={cn(linkClass, 'mt-2 text-xs')}
-                  aria-pressed={showSources} onClick={() => setShowSources(old => !old)}>
-                  {(showSources ? m.ui_orb_hide : m.ui_orb_reveal)({}, locale)}
-                </button>
-              )}
               {[false, true].map((after) => {
                 const sources = orbTargets.filter(
                   (item) => (pathPlanner.sectionOf(item.id) === 'after-story') === after,
@@ -771,7 +752,7 @@ export function CompanionPanel({
                                   obtained && 'text-emerald-800',
                                 )}
                               >
-                                {orbLabel(item.id)}
+                                {sourceLabel(item.id)}
                                 <small className="mt-0.5 block text-[11px] text-muted-foreground">
                                   {chapterTitle(pathPlanner.sectionOf(item.id))}
                                 </small>
@@ -781,7 +762,7 @@ export function CompanionPanel({
                               <button
                                 type="button"
                                 aria-label={m.ui_companion_get_orb_aria(
-                                  { target: orbLabel(item.id) },
+                                  { target: sourceLabel(item.id) },
                                   locale,
                                 )}
                                 className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-900 hover:bg-sky-200"
@@ -1071,7 +1052,7 @@ export function CompanionPanel({
                             >
                               <span className="min-w-0 flex-1">
                                 <span className="flex items-center gap-1.5">
-                                  <TargetBadge kind={item.kind} lang={lang} />
+                                  <TargetBadge target={item} lang={lang} />
                                   <span className="min-w-0 text-[0.82rem] font-medium text-[var(--ink-primary)] [overflow-wrap:anywhere]">
                                     {sourceLabel(item.id)}
                                   </span>
@@ -1110,9 +1091,9 @@ export function CompanionPanel({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <TargetBadge kind={chosen.kind} lang={lang} />
+                      <TargetBadge target={chosen} lang={lang} />
                       <strong className="text-[0.88rem] text-[var(--ink-primary)] [overflow-wrap:anywhere]">
-                        {displayTitle(chosen.id)}
+                        {sourceLabel(chosen.id)}
                       </strong>
                     </div>
                     {targetMeta?.safeTag && (
@@ -1149,18 +1130,7 @@ export function CompanionPanel({
                     {(overlay ? m.ui_plan_overlay_shown : m.ui_plan_overlay)({}, locale)}
                   </button>
                 )}
-                {(targetSpoilerMasked || targetNoteMasked) && (
-                  <button
-                    type="button"
-                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#c7d5e4] bg-white px-2.5 py-1 text-[0.74rem] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-sky)] hover:text-[var(--accent-sky-deep)]"
-                    onClick={() => onRevealSpoiler(chosen.id)}
-                  >
-                    <Shield size={12} aria-hidden="true" />
-                    <span>{m.ui_spoiler_peek({}, locale)}</span>
-                    <Eye size={12} aria-hidden="true" />
-                  </button>
-                )}
-                {targetMeta?.spoilerNote && !targetNoteMasked && (
+                {targetMeta?.spoilerNote && !spoilerShield && (
                   <p className="mt-1.5 mb-0 rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-1.5 text-[0.76rem] leading-relaxed text-[var(--ink-secondary)]">
                     {targetMeta.spoilerNote}
                   </p>
