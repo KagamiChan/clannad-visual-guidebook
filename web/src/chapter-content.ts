@@ -1,5 +1,5 @@
 import { getEndingMeta } from './ending-meta'
-import { conditionBranches } from './presentation'
+import { conditionBranches, presentChapter } from './presentation'
 import { showAdditionalSkipBadge } from './types'
 import type { ChapterContent, ChapterGroup, ChapterItem, ChapterPart } from './chapter-types'
 import { loadMenuTable, loadNodeIndex, loadSection } from './data'
@@ -22,11 +22,14 @@ export async function loadChapter(sectionId: string, lang: Lang) {
     loadUi(lang),
   ])
   if (!section) throw new Error('Missing published chapter: ' + sectionId)
-  return { section, content: buildChapter(section, lang, menus, index) }
+  const liveMenus = new Set(menus.menus.filter(menu => menu.role === 'live-choice').map(menu => menu.parentId))
+  const presented = presentChapter(section, liveMenus)
+  return { section: presented.section, content: buildChapter(presented.section, presented.reading, lang, menus, index) }
 }
 
 function buildChapter(
   section: Section,
+  reading: GraphNode[],
   lang: Lang,
   table: Awaited<ReturnType<typeof loadMenuTable>>,
   index: Awaited<ReturnType<typeof loadNodeIndex>>,
@@ -229,7 +232,7 @@ function buildChapter(
     route: routeLabel(lang, section.route),
     source: canonicalUrl(lang, chapterPath(sectionId)),
     markdown: localizedPath(lang, markdownPath(sectionId)),
-    nodes: section.nodes.filter(node => node.visibility !== 'hidden').map(node => {
+    nodes: reading.map(node => {
       const c = node.comment
       const notes = [...(node.asideNotes ?? []), c?.summary].filter((text): text is string => !!text).map(plain)
       const groups = groupsFor(node)
@@ -252,7 +255,8 @@ function buildChapter(
       if (scriptNote) groups.push({ kind: 'scriptNote', label: m.ui_script_note_title({}, locale), items: [item(scriptNote)] })
       const kind = node.jumps.some(jump => jump.kind === 'menuReturn') ? m.ui_chapter_return({}, locale)
         : prior.has(node.id) ? m.ui_condition_branch_of({}, locale) : kindLabel(lang, node.kind)
-      return { id: node.id, title: qualify(node.id, node.text), kind, notes, groups }
+      const label = c ? kind + ' · ' + m.ui_note_label({ number: c.number }, locale) : kind
+      return { id: node.id, title: qualify(node.id, node.text), kind: label, notes, groups }
     }),
   }
 }
