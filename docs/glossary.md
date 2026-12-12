@@ -15,9 +15,8 @@ When quoting a Steam choice or its single-line prompt, preserve the exact wordin
 | 同栖篇 | Living Together | 同棲編 |
 | 幻想世界 | Illusionary World | 幻想世界 |
 | 禁断路线 | Forbidden Route | 禁断ルート |
-| 后半篇 | Part 2 | 後半 |
 
-The last row groups routes in the sidebar only. Name the game arcs directly on cards and in prose. Always capitalize AFTER STORY. Avoid `After Story`, `后日谈` and `アフターストーリー` for the game arc.
+Name the game arcs directly on cards and in prose. Always capitalize AFTER STORY. Avoid `After Story`, `后日谈` and `アフターストーリー` for the game arc.
 
 ## 3. Routes and local branches
 

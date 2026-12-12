@@ -103,7 +103,6 @@ export const progressAtom = atom(
   },
 )
 export const spoilerShieldAtom = atomWithStorage<boolean>('clannad:spoilerShield', true, booleanStorage)
-export const routeFiltersAtom = atomWithStorage<string[]>('clannad:routeFilters', [], stringListStorage)
 export const sidebarCollapsedAtom = atomWithStorage<boolean>('clannad:sidebarCollapsed', false, booleanStorage)
 
 export type CompanionTab = 'plan' | 'progress'

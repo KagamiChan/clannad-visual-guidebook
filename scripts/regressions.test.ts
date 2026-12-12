@@ -777,16 +777,17 @@ test('legacy ending and Light Orb queries remain searchable after terminology no
   assert.ok(searchers.ja('「光」').some(d => d.nodeId === 'tomoyo_0940'))
 })
 
-test('walkthrough labels distinguish help, progress, and the second half', () => {
-  for (const [locale, era, importBadge] of [
-    ['zh-CN', '后半篇', '支持从存档读取'],
-    ['en', 'Part 2', 'Can import from save'],
-    ['ja', '後半', 'セーブ読込対応'],
+test('walkthrough labels distinguish help and progress without obsolete arc labels', () => {
+  for (const [locale, importBadge] of [
+    ['zh-CN', '支持从存档读取'],
+    ['en', 'Can import from save'],
+    ['ja', 'セーブ読込対応'],
   ]) {
     const raw = fs.readFileSync(new URL(`../web/messages/${locale}.json`, import.meta.url), 'utf8')
     assert.doesNotMatch(raw, /角標|春园|卡片卡片|G\[0\]|Epilogue|后日谈|後日談|page payload|マイ攻略|マイ進捗/)
     const messages = JSON.parse(raw)
-    assert.equal(messages.ui_route_era_after, era)
+    assert.equal(messages.ui_route_era_after, undefined)
+    assert.equal(messages.ui_part_two, undefined)
     assert.equal(messages.ui_companion_save_synced_badge, importBadge)
     assert.ok(messages.ui_plan_event_need.includes(messages.ui_companion_tab_progress))
     if (locale === 'en') {

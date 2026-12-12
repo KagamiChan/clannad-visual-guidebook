@@ -14,10 +14,9 @@ import {
   ArrowLeft,
   ArrowUpRight,
   CircleHelp,
-  ChevronRight,
+  BookOpen,
   ChevronUp,
   Circle,
-  Filter,
   Menu,
   Minus,
   PanelLeftClose,
@@ -32,15 +31,12 @@ import {
 } from 'lucide-react'
 import {
   Link,
-  useCanGoBack,
   useLocation,
   useHydrated,
   useNavigate,
-  useRouter,
 } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
 import { SideSheet } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import { SiteHeader } from './SiteShell'
@@ -51,7 +47,7 @@ import type { ChapterContent } from './chapter-types'
 import { Chart } from './chart'
 import { CommentBody, OptionEventSection } from './comment-body'
 import { GameMenu, outcomeKind } from './game-menu'
-import { GuideDialog } from './guide-dialog'
+import { GuideDialog, GuideIntro } from './guide-dialog'
 import { RouteIcon } from './icons'
 import { buildOptionAttribution } from './option-events'
 import './style.css'
@@ -89,7 +85,6 @@ import {
   plannerReplayAtom,
   plannerTargetAtom,
   progressAtom,
-  routeFiltersAtom,
   sidebarCollapsedAtom,
   spoilerShieldAtom,
   ZOOM_MAX,
@@ -112,29 +107,6 @@ const sectionLookup = new Map(
   ),
 )
 
-const BADGE_ROUTE_ICON: Record<string, string> = {
-  misae: 'misae',
-  tomoyo: 'tomoyo',
-  yukine: 'yukine',
-  kyou: 'fujibayashi',
-  ryou: 'fujibayashi',
-  kappei: 'kappei',
-  mei: 'sunohara',
-  kotomi: 'kotomi',
-  fuko: 'fuuko',
-  nagisa: 'nagisa',
-  koumura: 'nagisa',
-  akio: 'after-story',
-  yoshino: 'after-story',
-  kouko: 'after-story',
-  naoyuki: 'after-story',
-  ushio: 'after-story',
-}
-
-function badgeRouteIcon(key: string): string {
-  return BADGE_ROUTE_ICON[key] ?? 'public'
-}
-
 function jumpTargetTitle(sectionId: string, lang: Lang) {
   const info = sectionLookup.get(sectionId)
   if (!info) return sectionId
@@ -154,7 +126,6 @@ const focusRequestAtom = atom<{ id: string; seq: number; mode: 'select' | 'jump'
   mode: 'jump',
 })
 
-const visitedSectionsAtom = atom<Record<number, string>>({})
 const suppressNodeDrawerAtom = atom<{ id: string; index: number } | null>(null)
 const mobileCompanionBarAtom = atom(false)
 
@@ -180,33 +151,22 @@ export function Guide({
   chapter,
   lang,
   section: data,
-  node: focus,
+  node: focus = '',
   steamMenus,
   nodeIndex: nodeIndexData,
 }: {
   lang: Lang
-  chapter: ChapterContent
-  section: Section
-  node: string
+  node?: string
   steamMenus?: SteamMenus | null
   nodeIndex?: NodeIndex | null
-}) {
+} & ({ chapter: ChapterContent; section: Section } | { chapter?: never; section?: never })) {
   const navigate = useNavigate()
-  const router = useRouter()
   const hydrated = useHydrated()
-  const canGoBack = useCanGoBack()
   const locationIndex = useLocation({ select: location => location.state.__TSR_index })
-  const [visitedSections, setVisitedSections] = useAtom(visitedSectionsAtom)
-  useEffect(() => {
-    setVisitedSections(old => ({ ...old, [locationIndex]: data.sectionId }))
-  }, [data.sectionId, locationIndex, setVisitedSections])
 
   const [zoom, setZoomAtom] = useAtom(zoomAtom)
   const [value, setValue] = useAtom(progressAtom)
   const [spoilerShield, setSpoilerShield] = useAtom(spoilerShieldAtom)
-  const [storedFilters, setRouteFilters] = useAtom(routeFiltersAtom)
-  const routeFilters = useMemo(() => storedFilters.filter(key => key !== 'not-triggered' &&
-    coreValue(lang, 'badge.' + key + '.label')), [lang, storedFilters])
   const [sidebarCollapsed, setSidebarCollapsed] = useAtom(sidebarCollapsedAtom)
   const [companionTab, setCompanionTab] = useAtom(companionTabAtom)
   const [companion, setCompanion] = useAtom(companionModuleAtom)
@@ -219,7 +179,6 @@ export function Guide({
 
   const [search, setSearch] = useState('')
   const [panel, setPanel] = useAtom(guidePanelAtom)
-  const [filterPopoverOpen, setFilterPopoverOpen] = useState(false)
   const [railPublicOpen, setRailPublicOpen] = useState(false)
   const [isMediumDesktop, setIsMediumDesktop] = useState(false)
   const [lastPublicSection, setLastPublicSection] = useState('')
@@ -231,15 +190,8 @@ export function Guide({
   const companionOpen = panel === 'companion'
   const guideOpen = panel === 'help'
   const reading = useRef<HTMLDetailsElement>(null)
-  const filterButtonRef = useRef<HTMLButtonElement>(null)
-  const filterPopoverRef = useRef<HTMLDivElement>(null)
   const railButtonRef = useRef<HTMLButtonElement>(null)
   const railPopoverRef = useRef<HTMLDivElement>(null)
-  const [filterPopoverPos, setFilterPopoverPos] = useState<{
-    top: number
-    left: number
-    width: number
-  } | null>(null)
   const [loadedNodeIndex, setLoadedNodeIndex] = useState<{
     lang: Lang
     map: Map<string, { sectionId: string; text: string }>
@@ -251,9 +203,7 @@ export function Guide({
   const [arrival, setArrival] = useState(request)
   if (request.id === focus && arrival !== request) setArrival(request)
 
-  const [publicOpen, setPublicOpen] = useState(data.route === 'public')
-
-  const sectionId = data.sectionId
+  const sectionId = data?.sectionId ?? 'intro'
   useEffect(() => {
     let current = true
     const key = LANG_KEY[lang]
@@ -274,18 +224,13 @@ export function Guide({
     }
   }, [lang, sectionId])
 
-  const activeRouteId = data.route
-  useEffect(() => {
-    setPublicOpen(activeRouteId === 'public')
-  }, [activeRouteId])
-
   // Track last visited Common Route day in sessionStorage for "← 返回公共路线".
   useEffect(() => {
     if (typeof window === 'undefined') return
     try {
-      if (data.route === 'public') {
-        window.sessionStorage.setItem(LAST_PUBLIC_KEY, data.sectionId)
-        setLastPublicSection(data.sectionId)
+      if (data?.route === 'public') {
+        window.sessionStorage.setItem(LAST_PUBLIC_KEY, sectionId)
+        setLastPublicSection(sectionId)
       } else {
         const stored = window.sessionStorage.getItem(LAST_PUBLIC_KEY)
         setLastPublicSection(stored?.startsWith('public/') && sectionExists(stored) ? stored : '')
@@ -293,7 +238,7 @@ export function Guide({
     } catch {
       // Ignore storage access errors.
     }
-  }, [data.route, data.sectionId])
+  }, [data?.route, sectionId])
 
   // Auto-collapse sidebar temporarily on 960–1120px when a right drawer opens.
   useEffect(() => {
@@ -305,21 +250,12 @@ export function Guide({
     return () => mq.removeEventListener('change', sync)
   }, [])
 
-  // Close popovers on outside click.
+  // Close the mini-rail day picker on outside click.
   useEffect(() => {
-    if (!filterPopoverOpen && !railPublicOpen) return
+    if (!railPublicOpen) return
     const onPointerDown = (event: PointerEvent) => {
       const targetNode = event.target as Node | null
       if (
-        filterPopoverOpen &&
-        filterPopoverRef.current &&
-        !filterPopoverRef.current.contains(targetNode) &&
-        !filterButtonRef.current?.contains(targetNode)
-      ) {
-        setFilterPopoverOpen(false)
-      }
-      if (
-        railPublicOpen &&
         railPopoverRef.current &&
         !railPopoverRef.current.contains(targetNode) &&
         !railButtonRef.current?.contains(targetNode)
@@ -329,32 +265,7 @@ export function Guide({
     }
     window.addEventListener('pointerdown', onPointerDown)
     return () => window.removeEventListener('pointerdown', onPointerDown)
-  }, [filterPopoverOpen, railPublicOpen])
-
-  // Position the character filter popover relative to the viewport so it is never
-  // clipped on mobile or trapped inside .book's container-type stacking context.
-  useLayoutEffect(() => {
-    if (!filterPopoverOpen) {
-      setFilterPopoverPos(null)
-      return
-    }
-    const updatePosition = () => {
-      const button = filterButtonRef.current
-      if (!button) return
-      const rect = button.getBoundingClientRect()
-      const width = Math.min(280, window.innerWidth - 16)
-      const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))
-      const top = Math.min(rect.bottom + 6, window.innerHeight - 120)
-      setFilterPopoverPos({ top, left, width })
-    }
-    updatePosition()
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('scroll', updatePosition, true)
-    return () => {
-      window.removeEventListener('resize', updatePosition)
-      window.removeEventListener('scroll', updatePosition, true)
-    }
-  }, [filterPopoverOpen])
+  }, [railPublicOpen])
 
   // Lazy-load node index whenever an active planner target needs a title and the
   // route loader did not include nodeIndex (no ?node= query parameter).
@@ -413,7 +324,6 @@ export function Guide({
   const switchPanel = useCallback(
     (next: Panel) => {
       clearSearch()
-      setFilterPopoverOpen(false)
       setRailPublicOpen(false)
       if (next !== 'reading' && reading.current) reading.current.open = false
       if (next === 'companion') setMobileBarOpen(false)
@@ -525,7 +435,6 @@ export function Guide({
     }
   }
 
-  const currentSection = data.sectionId
   const nodeIndex = useMemo(() => {
     if (nodeIndexData) return new Map(Object.entries(nodeIndexData))
     if (loadedNodeIndex?.lang === lang) return loadedNodeIndex.map
@@ -553,7 +462,7 @@ export function Guide({
   const jumpLabel = useCallback(
     (j: GraphNode['jumps'][number]) => {
       if (j.kind === 'menuReturn') return m.ui_chapter_return({}, { locale: lang })
-      const retry = j.kind === 'retry' && data.nodes.find(node => node.id === j.target.nodeId)
+      const retry = j.kind === 'retry' && data?.nodes.find(node => node.id === j.target.nodeId)
       return retry ? retry.text : jumpTargetTitle(j.target.sectionId, lang)
     },
     [data, lang],
@@ -566,20 +475,20 @@ export function Guide({
       return
     }
     setRequest((old) => ({ id, seq: old.seq + 1, mode }))
-    if (section === currentSection && id === focus) return
+    if (section === sectionId && id === focus) return
     void navigate({ ...sectionLink(section, lang), search: { node: id }, resetScroll: false })
   }
 
   function jumpToStep(section: string, id: string) {
     const isMobile =
       typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches
-    setSuppressedStep({ id, index: locationIndex + (section === currentSection && id === focus ? 0 : 1) })
+    setSuppressedStep({ id, index: locationIndex + (section === sectionId && id === focus ? 0 : 1) })
     if (isMobile) {
       setPanel(null)
       setMobileBarOpen(true)
     }
     setRequest((old) => ({ id, seq: old.seq + 1, mode: 'jump' }))
-    if (section === currentSection && id === focus) return
+    if (section === sectionId && id === focus) return
     void navigate({ ...sectionLink(section, lang), search: { node: id }, resetScroll: false })
   }
 
@@ -588,7 +497,7 @@ export function Guide({
     if (dest) jumpToNode(dest.sectionId, nodeId)
   }
 
-  const n = data.nodes.find((node) => node.id === focus)
+  const n = data?.nodes.find((node) => node.id === focus)
   const atStep = suppressedStep?.id === focus && suppressedStep.index === locationIndex
   const nodeDrawerOpen = !panel && !hasQuery && Boolean(n) && !atStep
 
@@ -597,26 +506,22 @@ export function Guide({
       switchPanel(null)
     } else if (focus) {
       setSuppressedStep(null)
-      void navigate({ ...sectionLink(currentSection, lang), search: {}, resetScroll: false })
+      void navigate({ ...sectionLink(sectionId, lang), search: {}, resetScroll: false })
     }
-  }, [panel, switchPanel, focus, currentSection, lang, navigate, setSuppressedStep])
+  }, [panel, switchPanel, focus, sectionId, lang, navigate, setSuppressedStep])
 
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.isComposing || e.defaultPrevented) return
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k' && !guideOpen) {
         e.preventDefault()
-        setFilterPopoverOpen(false)
         setRailPublicOpen(false)
         searchInput.current?.focus()
         searchInput.current?.select()
       }
       if (e.key === 'Escape' && !guideOpen) {
         if (e.target instanceof HTMLSelectElement && CSS.supports('selector(:open)') && e.target.matches(':open')) return
-        if (filterPopoverOpen) {
-          setFilterPopoverOpen(false)
-          filterButtonRef.current?.focus()
-        } else if (railPublicOpen) {
+        if (railPublicOpen) {
           setRailPublicOpen(false)
           railButtonRef.current?.focus()
         } else if (hasQuery) clearSearch()
@@ -632,7 +537,6 @@ export function Guide({
     panel,
     nodeDrawerOpen,
     hasQuery,
-    filterPopoverOpen,
     railPublicOpen,
   ])
 
@@ -653,7 +557,7 @@ export function Guide({
 
   const c = n?.comment
   const parentCondition = useMemo(() => {
-    if (!n) return undefined
+    if (!n || !data) return undefined
     const parents = data.edges.filter((edge) => edge.to === n.id).map((edge) => edge.from)
     if (parents.length !== 1) return undefined
     const parent = data.nodes.find((node) => node.id === parents[0])
@@ -662,72 +566,38 @@ export function Guide({
   const choiceRef = n?.choiceRef
   const activeConditionRef = n?.conditionRef ?? parentCondition?.conditionRef
   const sourceOwner = n?.conditionRef ? n : parentCondition
-  const sourceLabel = chapter.nodes.find(node => node.id === sourceOwner?.id)?.groups.find(group => group.kind === 'source')?.label
+  const sourceLabel = chapter?.nodes.find(node => node.id === sourceOwner?.id)?.groups.find(group => group.kind === 'source')?.label
   const conditionRefLabel = useCallback(
     (ref: { sectionId: string; nodeId: string }) => {
       const prefix = m.ui_condition_source_short({}, { locale: lang })
-      if (ref.sectionId === data.sectionId) return prefix
+      if (ref.sectionId === sectionId) return prefix
       return prefix + ' · ' + jumpTargetTitle(ref.sectionId, lang)
     },
-    [data, lang],
+    [sectionId, lang],
   )
-  const optionAttribution = useMemo(() => buildOptionAttribution(data), [data])
+  const optionAttribution = useMemo(() => data && buildOptionAttribution(data), [data])
   const attributedOptionGroups = n
-    ? (optionAttribution.attributedGroupsByNode.get(n.id) ?? [])
+    ? (optionAttribution?.attributedGroupsByNode.get(n.id) ?? [])
     : []
-  const met = useMemo(() => metNodeIds(data.nodes, value), [data, value])
+  const met = useMemo(() => metNodeIds(data?.nodes ?? [], value), [data, value])
   const orbCount = countOrbs(value)
-  const branch = manifest.routes.find((r) => r.id === data.route)
+  const branch = manifest.routes.find((r) => r.id === data?.route)
 
   // Chapter header typography: real route name as H1 on single-section personal routes
   // with calibrated localized era/date eyebrow; zero English subtitle on non-EN locales.
   const isSingleSectionRoute = Boolean(branch && branch.sections.length === 1)
-  const localizedRouteName = routeLabel(lang, data.route)
-  const chapterHeading = isSingleSectionRoute ? localizedRouteName : data.title
+  const localizedRouteName = data ? routeLabel(lang, data.route) : ''
+  const chapterHeading = isSingleSectionRoute ? localizedRouteName : data?.title
   const chapterEyebrow = useMemo(() => {
     const loc = { locale: lang }
-    if (data.route === 'after-story') return m.ui_route_era_after({}, loc)
+    if (data?.route === 'after-story') return localizedRouteName
     if (isSingleSectionRoute) {
       const era = m.ui_route_era_school({}, loc)
-      if (data.title && data.title !== localizedRouteName) return `${era} · ${data.title}`
+      if (data?.title && data.title !== localizedRouteName) return `${era} · ${data.title}`
       return era
     }
     return localizedRouteName
-  }, [data.route, data.title, isSingleSectionRoute, lang, localizedRouteName])
-
-  // Cross-page multi-select character filter options (current chapter + any cross-chapter selected keys).
-  const namedBlocks = data.subgraphs.filter(block => block.label && !/^[A-Za-z]$/.test(block.label.trim()))
-  const chapterBadgeKeys = useMemo(() => {
-    const keys = new Map<string, string>()
-    for (const node of data.nodes) {
-      for (const badge of node.routeBadges ?? []) {
-        if (badge.effect !== 'untrigger' && badge.key && !keys.has(badge.key)) keys.set(badge.key, badge.label)
-      }
-    }
-    return keys
-  }, [data])
-
-  const routeFilterOptions = useMemo(() => {
-    const merged = new Map(chapterBadgeKeys)
-    for (const key of routeFilters) {
-      if (!merged.has(key)) merged.set(key, coreValue(lang, 'badge.' + key + '.label', key))
-    }
-    for (const [key, text] of merged) merged.set(key, badgeLabel(key, text))
-    return [...merged.entries()].sort((a, b) => a[1].localeCompare(b[1], lang))
-  }, [chapterBadgeKeys, routeFilters, lang, badgeLabel])
-
-  const hasFilterMatchOnPage = useMemo(
-    () =>
-      routeFilters.length > 0 &&
-      routeFilters.some((key) => chapterBadgeKeys.has(key)),
-    [routeFilters, chapterBadgeKeys],
-  )
-
-  const toggleRouteFilter = (key: string) => {
-    setRouteFilters(
-      routeFilters.includes(key) ? routeFilters.filter((item) => item !== key) : [...routeFilters, key],
-    )
-  }
+  }, [data?.route, data?.title, isSingleSectionRoute, lang, localizedRouteName])
 
   const selectedSteam = n ? steamMenus?.nodes[n.id] : undefined
   const scriptNoteText = selectedSteam?.scriptNote || ''
@@ -744,7 +614,7 @@ export function Guide({
     [n, steamMenus],
   )
   const order = selectedMenus.flatMap(menu => menu.choices.map(choice => choice.nodeId))
-  const pathOptionGroups = [...(optionAttribution.pathGroupsByParent.get(focus) ?? [])]
+  const pathOptionGroups = [...(optionAttribution?.pathGroupsByParent.get(focus) ?? [])]
   if (pathOptionGroups.every(group => group.choices.length === 1)) {
     pathOptionGroups.sort((a, b) => order.indexOf(a.choices[0].ref?.nodeId) - order.indexOf(b.choices[0].ref?.nodeId))
   }
@@ -753,7 +623,7 @@ export function Guide({
     if (!dest) return m.ui_choice_target({}, locale)
     const title = maskNodeTitle(id, dest.text, lang, spoilerShield)
     if (exit) return m.ui_continue_to({}, locale) + ' · ' + title
-    return dest.sectionId === currentSection ? m.ui_choice_target({}, locale)
+    return dest.sectionId === sectionId ? m.ui_choice_target({}, locale)
       : m.ui_go_to({ target: jumpTargetTitle(dest.sectionId, lang) + ' · ' + title }, locale)
   }
   const contextMenus = useMemo(() => {
@@ -817,7 +687,7 @@ export function Guide({
     const active = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
     active?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
     if (menu) active?.focus({ preventScroll: true })
-  }, [currentSection, menu, showMiniRail, publicOpen])
+  }, [sectionId, menu, showMiniRail])
 
   useLayoutEffect(() => {
     if (!railPublicOpen || !showMiniRail) return
@@ -841,11 +711,6 @@ export function Guide({
     }
   }, [railPublicOpen, showMiniRail])
 
-  const filterVisible = filterPopoverOpen && !!filterPopoverPos
-  useLayoutEffect(() => {
-    if (filterVisible) filterPopoverRef.current?.focus({ preventScroll: true })
-  }, [filterVisible])
-
   useLayoutEffect(() => {
     if (!menu) return
     const opener = document.querySelector<HTMLElement>('.site-header .menu')
@@ -856,17 +721,15 @@ export function Guide({
     if (!target) return ''
     const raw =
       nodeIndex.get(target)?.text ||
-      data.nodes.find((node) => node.id === target)?.text ||
+      data?.nodes.find((node) => node.id === target)?.text ||
       target
     return maskNodeTitle(target, raw, lang, spoilerShield)
-  }, [target, nodeIndex, data.nodes, lang, spoilerShield])
+  }, [target, nodeIndex, data?.nodes, lang, spoilerShield])
 
   const publicRoute = manifest.routes.find((r) => r.id === 'public')
   const returnPublicSection = lastPublicSection || 'public/apr-14'
-  const canBack = hydrated && canGoBack &&
-    (data.route === 'public' || visitedSections[locationIndex - 1] !== returnPublicSection)
   const returnPublicLabel =
-    data.route === 'after-story'
+    data?.route === 'after-story'
       ? m.ui_return_school({}, locale)
       : lastPublicSection
         ? m.ui_return_public_day(
@@ -935,11 +798,9 @@ export function Guide({
             placeholder={m.ui_search_placeholder({}, locale)}
             value={search}
             onFocus={() => {
-              setFilterPopoverOpen(false)
               setRailPublicOpen(false)
             }}
             onChange={(e) => {
-              setFilterPopoverOpen(false)
               setRailPublicOpen(false)
               if (panel) switchPanel(null)
               setSearch(e.target.value)
@@ -1155,7 +1016,7 @@ export function Guide({
                 setSidebarCollapsed(false)
                 if (isMediumDesktop && hasRightDrawer) {
                   switchPanel(null)
-                  if (focus) void navigate({ ...sectionLink(currentSection, lang), search: {}, resetScroll: false })
+                  if (focus) void navigate({ ...sectionLink(sectionId, lang), search: {}, resetScroll: false })
                 }
               } else {
                 setSidebarCollapsed(true)
@@ -1178,12 +1039,27 @@ export function Guide({
             <X size={16} strokeWidth={2} aria-hidden="true" />
           </Button>
         </div>
-
+        <Link
+          to="/$lang/guide/intro"
+          params={{ lang: LANG_KEY[lang] }}
+          title={m.ui_intro({}, locale)}
+          aria-current={!data ? 'page' : undefined}
+          onClick={() => switchPanel(null)}
+          className={cn(
+            'flex shrink-0 items-center gap-2.5 rounded-lg text-sm font-medium no-underline hover:bg-[#e8f0f8]',
+            showMiniRail ? 'size-9 justify-center' : 'px-2.5 py-2',
+            !data && 'bg-[var(--accent-sky-soft)] font-semibold text-[var(--accent-sky-deep)]',
+          )}
+        >
+          <BookOpen size={18} aria-hidden="true" />
+          <span className={showMiniRail ? 'sr-only' : undefined}>{m.ui_intro({}, locale)}</span>
+        </Link>
+        <hr className="my-1.5 w-full border-[var(--border-soft)]" />
         {showMiniRail ? (
           /* 52px desktop icon mini-rail */
           <div className="flex w-full flex-col items-center gap-1">
             {manifest.routes.map((r) => {
-              const isCurrentRoute = r.id === data.route
+              const isCurrentRoute = r.id === data?.route
               if (r.sections.length === 1) {
                 return (
                   <Link
@@ -1232,13 +1108,11 @@ export function Guide({
           <>
             {manifest.routes.map((r, index) => {
               if (r.sections.length === 1) {
-                const isCurrent = r.sections[0].sectionId === currentSection
+                const isCurrent = r.sections[0].sectionId === sectionId
                 return (
                   <Fragment key={r.id}>
                     {(index === 1 || r.id === 'after-story') && (
-                      <h3 className="mt-2 border-t px-2.5 pt-3 pb-1 text-xs font-medium text-muted-foreground">
-                        {(index === 1 ? m.ui_personal_routes : m.ui_part_two)({}, locale)}
-                      </h3>
+                      <hr className="my-1.5 border-[var(--border-soft)]" />
                     )}
                     <Link
                       {...sectionLink(r.sections[0].sectionId, lang)}
@@ -1255,69 +1129,39 @@ export function Guide({
                     >
                       <RouteIcon routeId={r.id} size={18} className="shrink-0" />
                       <span className="min-w-0">{lookup(r.labelId, r.label)}</span>
-                      {r.id === 'gunfight' && <small className="ml-auto shrink-0 text-muted-foreground">{m.ui_side_arc({}, locale)}</small>}
                     </Link>
                   </Fragment>
                 )
               }
-              const isGroupOpen = publicOpen
-              const hasActiveChild = r.id === data.route
               return (
                 <div key={r.id} className="flex flex-col">
-                  <button
-                    type="button"
-                    aria-expanded={isGroupOpen}
-                    title={lookup(r.labelId, r.label)}
-                    className={cn(
-                      'flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 px-2.5 py-[7px] text-left text-[0.86rem] font-semibold transition-colors',
-                      hasActiveChild && !isGroupOpen
-                        ? 'bg-[var(--accent-sky-soft)] text-[var(--accent-sky-deep)] shadow-[inset_0_0_0_1px_var(--accent-sky-border)]'
-                        : hasActiveChild
-                          ? 'bg-transparent text-[var(--accent-sky-deep)] hover:bg-[#e8f0f8]'
-                          : 'bg-transparent text-[var(--ink-primary)] hover:bg-[#e8f0f8]',
-                    )}
-                    onClick={() => setPublicOpen(old => !old)}
-                  >
-                    <RouteIcon routeId={r.id} size={18} className="shrink-0" />
-                    <span className="min-w-0">{lookup(r.labelId, r.label)}</span>
-                    <span className="ml-auto rounded-full bg-[#e4edf6] px-1.5 py-px text-[10px] font-medium text-[var(--ink-secondary)]">
-                      {r.sections.length}
-                    </span>
-                    <ChevronRight
-                      size={14}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                      className={cn(
-                        'shrink-0 text-[var(--ink-muted)] transition-transform duration-150',
-                        isGroupOpen && 'rotate-90',
-                      )}
-                    />
-                  </button>
-                  {isGroupOpen && (
-                    <div className="my-1 ml-[18px] flex flex-col gap-0.5 border-l border-[#d1dfec] pl-2.5">
-                      {r.sections.map((s) => {
-                        const isCurrent = s.sectionId === currentSection
-                        return (
-                          <Link
-                            key={s.sectionId}
-                            {...sectionLink(s.sectionId, lang)}
-                            title={lookup('section.' + s.sectionId + '.title', s.sectionId)}
-                            aria-current={isCurrent ? 'page' : undefined}
-                            className={cn(
-                              'block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.83rem] no-underline transition-colors',
-                              isCurrent
-                                ? 'bg-[var(--accent-sky-soft)] font-semibold text-[var(--accent-sky-deep)] shadow-[inset_0_0_0_1px_var(--accent-sky-border)]'
-                                : 'text-[var(--ink-secondary)] hover:bg-[#e8f0f8]',
-                            )}
-                            resetScroll={false}
-                            onClick={() => switchPanel(null)}
-                          >
-                            {lookup('section.' + s.sectionId + '.title', s.sectionId)}
-                          </Link>
-                        )
-                      })}
-                    </div>
-                  )}
+                  <h3 className="flex items-center gap-2.5 px-2.5 py-1.5 text-sm font-semibold">
+                    <RouteIcon routeId={r.id} size={18} />
+                    {lookup(r.labelId, r.label)}
+                  </h3>
+                  <div className="ml-[18px] flex flex-col gap-0.5 border-l border-[#d1dfec] pl-2.5">
+                    {r.sections.map((s) => {
+                      const isCurrent = s.sectionId === sectionId
+                      return (
+                        <Link
+                          key={s.sectionId}
+                          {...sectionLink(s.sectionId, lang)}
+                          title={lookup('section.' + s.sectionId + '.title', s.sectionId)}
+                          aria-current={isCurrent ? 'page' : undefined}
+                          className={cn(
+                            'block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[0.83rem] no-underline transition-colors',
+                            isCurrent
+                              ? 'bg-[var(--accent-sky-soft)] font-semibold text-[var(--accent-sky-deep)] shadow-[inset_0_0_0_1px_var(--accent-sky-border)]'
+                              : 'text-[var(--ink-secondary)] hover:bg-[#e8f0f8]',
+                          )}
+                          resetScroll={false}
+                          onClick={() => switchPanel(null)}
+                        >
+                          {lookup('section.' + s.sectionId + '.title', s.sectionId)}
+                        </Link>
+                      )
+                    })}
+                  </div>
                 </div>
               )
             })}
@@ -1352,7 +1196,7 @@ export function Guide({
           </div>
           <div className="flex flex-col gap-0.5">
             {publicRoute.sections.map((s) => {
-              const isCurrent = s.sectionId === currentSection
+              const isCurrent = s.sectionId === sectionId
               return (
                 <Link
                   key={s.sectionId}
@@ -1375,247 +1219,125 @@ export function Guide({
       )}
 
       <main className="book flex min-h-0 min-w-0 flex-col" id="main">
-        {/* Chapter Header — aligned eyebrow, real localized H1, flat clean tools, permanent return button */}
-        <div className="chapter-header relative shrink-0">
-          <div className="chapter rapeseed-banner flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] px-6 py-2.5 guide-mobile:gap-1 guide-mobile:px-2.5 guide-mobile:py-1.5">
-            <div className="chapter-title min-w-0 shrink-0 max-w-full">
-              {chapterEyebrow !== chapterHeading && (
-                <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.75rem] leading-none font-medium tracking-[0.02em] text-[var(--ink-muted)] guide-mobile:text-[11px]">
-                  {branch && <RouteIcon routeId={branch.id} size={15} className="shrink-0" />}
-                  <span>{chapterEyebrow}</span>
-                </small>
-              )}
-              <h1 className="my-0.5 text-[clamp(1.2rem,2vw,1.55rem)] leading-[1.22] font-semibold tracking-[-0.015em] text-[var(--ink-primary)]">
-                {chapterHeading}
-              </h1>
-            </div>
+        {data && chapter ? <>
+          <div className="chapter-header relative shrink-0">
+            <div className="chapter rapeseed-banner flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] px-6 py-2.5 guide-mobile:gap-1 guide-mobile:px-2.5 guide-mobile:py-1.5">
+              <div className="chapter-title min-w-0 shrink-0 max-w-full">
+                {chapterEyebrow !== chapterHeading && (
+                  <small className="chapter-eyebrow inline-flex items-center gap-1.5 text-[0.75rem] leading-none font-medium tracking-[0.02em] text-[var(--ink-muted)] guide-mobile:text-[11px]">
+                    {branch && <RouteIcon routeId={branch.id} size={15} className="shrink-0" />}
+                    <span>{chapterEyebrow}</span>
+                  </small>
+                )}
+                <h1 className="my-0.5 text-[clamp(1.2rem,2vw,1.55rem)] leading-[1.22] font-semibold tracking-[-0.015em] text-[var(--ink-primary)]">
+                  {chapterHeading}
+                </h1>
+              </div>
 
-            <div className="tools flex flex-wrap items-center gap-2">
-              {/* Permanent Return to Common Route / School Life link on personal routes */}
-              {data.route !== 'public' && (
-                <Link
-                  {...sectionLink(returnPublicSection, lang)}
-                  resetScroll={false}
-                  onClick={() => switchPanel(null)}
-                  className="return-public-link inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-soft)] bg-white/92 px-2.5 text-xs font-medium text-[var(--ink-secondary)] no-underline shadow-2xs transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)]"
-                >
-                  <ArrowLeft size={13} strokeWidth={2} aria-hidden="true" />
-                  <span className="max-[359px]:sr-only">{returnPublicLabel}</span>
-                  <span className="hidden max-[359px]:inline" aria-hidden="true">
-                    {coreValue(lang, 'section.' + returnPublicSection + '.title', returnPublicLabel)}
-                  </span>
-                </Link>
-              )}
-
-              <ChapterReading
-                key={currentSection}
-                chapter={chapter}
-                spoilerShield={spoilerShield}
-                detailsRef={reading}
-                badgeLabel={badgeLabel}
-                maskTitle={(id, title) =>
-                  maskNodeTitle(id, title, lang, spoilerShield)
-                }
-                onJump={jumpToNode}
-                onToggle={(open) => {
-                  if (open) switchPanel('reading')
-                  else setPanel((old) => (old === 'reading' ? null : old))
-                }}
-              />
-
-              {/* Independent emerald Target Path status pill */}
-              {overlay && plan?.overlay && target && (
-                <div className="planner-target-pill inline-flex h-8 items-center overflow-hidden rounded-lg border border-[#8fc9ab] bg-[#ebf8f1] text-xs font-semibold text-[#1b5a3c] shadow-2xs">
-                  <button
-                    type="button"
-                    className="inline-flex h-full items-center gap-1.5 border-0 bg-transparent px-2.5 text-inherit hover:bg-[#ddf2e6]"
-                    onClick={() => openCompanion('plan')}
+              <div className="tools flex flex-wrap items-center gap-2">
+                {/* Permanent Return to Common Route / School Life link on personal routes */}
+                {data.route !== 'public' && (
+                  <Link
+                    {...sectionLink(returnPublicSection, lang)}
+                    resetScroll={false}
+                    onClick={() => switchPanel(null)}
+                    className="return-public-link inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-soft)] bg-white/92 px-2.5 text-xs font-medium text-[var(--ink-secondary)] no-underline shadow-2xs transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)]"
                   >
-                    <Target size={13} strokeWidth={2.2} aria-hidden="true" />
-                    <span className="max-w-[14rem] truncate">
-                      {m.ui_target_path_pill({ target: activeTargetTitle }, locale)}
+                    <ArrowLeft size={13} strokeWidth={2} aria-hidden="true" />
+                    <span className="max-[359px]:sr-only">{returnPublicLabel}</span>
+                    <span className="hidden max-[359px]:inline" aria-hidden="true">
+                      {coreValue(lang, 'section.' + returnPublicSection + '.title', returnPublicLabel)}
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="planner-clear-overlay inline-flex h-full items-center justify-center border-0 border-l border-[#a8d8be] bg-transparent px-1.5 text-inherit hover:bg-[#d2ecde]"
-                    aria-label={m.ui_plan_clear_overlay({}, locale)}
-                    title={m.ui_plan_clear_overlay({}, locale)}
-                    onClick={() => setOverlay(false)}
-                  >
-                    <X size={13} aria-hidden="true" />
-                  </button>
-                </div>
-              )}
+                  </Link>
+                )}
 
-              {canBack && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    router.history.back()
-                    switchPanel(null)
+                <ChapterReading
+                  key={sectionId}
+                  chapter={chapter}
+                  spoilerShield={spoilerShield}
+                  detailsRef={reading}
+                  badgeLabel={badgeLabel}
+                  maskTitle={(id, title) =>
+                    maskNodeTitle(id, title, lang, spoilerShield)
+                  }
+                  onJump={jumpToNode}
+                  onToggle={(open) => {
+                    if (open) switchPanel('reading')
+                    else setPanel((old) => (old === 'reading' ? null : old))
                   }}
-                >
-                  {m.ui_back({}, locale)}
-                </Button>
-              )}
+                />
 
-              {/* Cross-page Multi-Select Character Filter trigger */}
-              {(routeFilterOptions.length > 0 || routeFilters.length > 0) && (
-                <div className="relative max-w-full min-w-0">
-                  <Button
-                    ref={filterButtonRef}
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!hydrated}
-                    aria-expanded={filterPopoverOpen}
-                    aria-haspopup="dialog"
-                    className={cn(
-                      'char-filter-btn h-8 max-w-full min-w-0 gap-1.5 text-xs',
-                      routeFilters.length > 0 &&
-                        hasFilterMatchOnPage &&
-                        'border-[var(--accent-sky)] bg-[var(--accent-sky-soft)] text-[var(--accent-sky-deep)]',
-                      routeFilters.length > 0 &&
-                        !hasFilterMatchOnPage &&
-                        'border-[#d9c48c] bg-[#fffaf0] text-[#7a5414]',
-                    )}
-                    onClick={() => setFilterPopoverOpen((old) => !old)}
-                  >
-                    <Filter size={13} strokeWidth={2} className="shrink-0" aria-hidden="true" />
-                    <span className="truncate">
-                      {routeFilters.length === 0
-                        ? m.ui_char_filter({}, locale)
-                        : hasFilterMatchOnPage
-                          ? m.ui_char_filter_selected({ count: routeFilters.length }, locale)
-                          : m.ui_char_filter_no_match({ count: routeFilters.length }, locale)}
-                    </span>
-                  </Button>
-                </div>
-              )}
-
-              {namedBlocks.length > 0 && (
-                <NativeSelect
-                  aria-label={m.ui_jump_block_aria({}, locale)}
-                  value=""
-                  disabled={!hydrated}
-                  onChange={(e) => jumpToNode(data.sectionId, e.target.value)}
-                >
-                  <option value="">{m.ui_jump_block({}, locale)}</option>
-                  {namedBlocks.map((b) => (
-                    <option key={b.boardId} value={b.members[0]}>
-                      {b.label}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
+                {/* Independent emerald Target Path status pill */}
+                {overlay && plan?.overlay && target && (
+                  <div className="planner-target-pill inline-flex h-8 items-center overflow-hidden rounded-lg border border-[#8fc9ab] bg-[#ebf8f1] text-xs font-semibold text-[#1b5a3c] shadow-2xs">
+                    <button
+                      type="button"
+                      className="inline-flex h-full items-center gap-1.5 border-0 bg-transparent px-2.5 text-inherit hover:bg-[#ddf2e6]"
+                      onClick={() => openCompanion('plan')}
+                    >
+                      <Target size={13} strokeWidth={2.2} aria-hidden="true" />
+                      <span className="max-w-[14rem] truncate">
+                        {m.ui_target_path_pill({ target: activeTargetTitle }, locale)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="planner-clear-overlay inline-flex h-full items-center justify-center border-0 border-l border-[#a8d8be] bg-transparent px-1.5 text-inherit hover:bg-[#d2ecde]"
+                      aria-label={m.ui_plan_clear_overlay({}, locale)}
+                      title={m.ui_plan_clear_overlay({}, locale)}
+                      onClick={() => setOverlay(false)}
+                    >
+                      <X size={13} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
 
-          {data.sectionId === 'after-story' && spoilerShield && (
-            <div
-              className="spoiler-banner flex items-start gap-2 border-b border-[#d4e3f0] bg-[#f3f8fd] px-6 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:px-3.5"
-              role="region"
-              aria-label={m.ui_spoiler_shield({}, locale)}
-            >
-              <span className="flex flex-1 flex-wrap items-center justify-between gap-1.5">
-                <span className="inline-flex items-center gap-1.5">
-                  <Shield size={13} className="shrink-0 text-[var(--accent-sky)]" aria-hidden="true" />
-                  <span>{m.ui_spoiler_banner_after({}, locale)}</span>
-                </span>
-                <button
-                  type="button"
-                  className="rounded-md border border-[var(--accent-sky-border)] bg-white px-2 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]"
-                  onClick={() => setSpoilerShield(false)}
-                >
-                  {m.ui_spoiler_turn_off({}, locale)}
-                </button>
-              </span>
-            </div>
-          )}
-        </div>
-        <Chart
-          key={data.sectionId}
-          data={data}
-          focus={focus}
-          focusSeq={arrival.seq}
-          mode={arrival.id === focus ? arrival.mode : 'jump'}
-          zoom={zoom}
-          onZoomChange={setZoom}
-          onSelect={(node: GraphNode) => jumpToNode(data.sectionId, node.id, 'select')}
-          filters={routeFilters}
-          visited={value}
-          met={met}
-          onJump={(j) => jumpToNode(j.target.sectionId, j.target.nodeId)}
-          jumpLabel={jumpLabel}
-          onConditionRef={(ref) => jumpToNode(ref.sectionId, ref.nodeId)}
-          conditionRefLabel={conditionRefLabel}
-          badgeLabel={badgeLabel}
-          textOf={localizedText}
-          lang={lang}
-          overlay={overlay ? plan?.overlay : undefined}
-        />
-      </main>
-
-      {/* Viewport-clamped Character Filter popover (outside .book to escape container-type stacking context) */}
-      {filterPopoverOpen && filterPopoverPos && (
-        <div
-          ref={filterPopoverRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-label={m.ui_char_filter({}, locale)}
-          style={{
-            top: filterPopoverPos.top,
-            left: filterPopoverPos.left,
-            width: filterPopoverPos.width,
-          }}
-          className="char-filter-popover fixed z-[30] max-h-[calc(100dvh-120px)] overflow-auto rounded-xl border border-[var(--border-strong)] bg-white p-2.5 shadow-[0_14px_34px_rgba(27,43,58,0.16)]"
-        >
-          <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-1.5">
-            <span className="text-xs font-semibold text-[var(--ink-primary)]">
-              {m.ui_char_filter({}, locale)}
-            </span>
-            {routeFilters.length > 0 && (
-              <button
-                type="button"
-                className="char-filter-clear rounded px-1.5 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]"
-                onClick={() => setRouteFilters([])}
+            {sectionId === 'after-story' && spoilerShield && (
+              <div
+                className="spoiler-banner flex items-start gap-2 border-b border-[#d4e3f0] bg-[#f3f8fd] px-6 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:px-3.5"
+                role="region"
+                aria-label={m.ui_spoiler_shield({}, locale)}
               >
-                {m.ui_char_filter_clear({}, locale)}
-              </button>
+                <span className="flex flex-1 flex-wrap items-center justify-between gap-1.5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Shield size={13} className="shrink-0 text-[var(--accent-sky)]" aria-hidden="true" />
+                    <span>{m.ui_spoiler_banner_after({}, locale)}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded-md border border-[var(--accent-sky-border)] bg-white px-2 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]"
+                    onClick={() => setSpoilerShield(false)}
+                  >
+                    {m.ui_spoiler_turn_off({}, locale)}
+                  </button>
+                </span>
+              </div>
             )}
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {routeFilters.some(key => !chapterBadgeKeys.has(key)) && (
-              <p className="w-full text-xs text-muted-foreground">{m.ui_other_chips({}, locale)}</p>
-            )}
-            {routeFilterOptions.map(([key, label]) => {
-              const selected = routeFilters.includes(key)
-              const presentOnPage = chapterBadgeKeys.has(key)
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  data-filter-key={key}
-                  aria-pressed={selected}
-                  onClick={() => toggleRouteFilter(key)}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
-                    selected
-                      ? 'border-[var(--accent-sky)] bg-[var(--accent-sky-soft)] text-[var(--accent-sky-deep)]'
-                      : 'border-[var(--border-soft)] bg-white text-[var(--ink-secondary)] hover:border-[var(--accent-sky-border)] hover:bg-[#f6fafe]',
-                    !presentOnPage && 'border-dashed opacity-75',
-                  )}
-                >
-                  <RouteIcon routeId={badgeRouteIcon(key)} size={13} className="shrink-0" />
-                  <span>{label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
+          <Chart
+            key={sectionId}
+            data={data}
+            focus={focus}
+            focusSeq={arrival.seq}
+            mode={arrival.id === focus ? arrival.mode : 'jump'}
+            zoom={zoom}
+            onZoomChange={setZoom}
+            onSelect={(node: GraphNode) => jumpToNode(sectionId, node.id, 'select')}
+            visited={value}
+            met={met}
+            onJump={(j) => jumpToNode(j.target.sectionId, j.target.nodeId)}
+            jumpLabel={jumpLabel}
+            onConditionRef={(ref) => jumpToNode(ref.sectionId, ref.nodeId)}
+            conditionRefLabel={conditionRefLabel}
+            badgeLabel={badgeLabel}
+            textOf={localizedText}
+            lang={lang}
+            overlay={overlay ? plan?.overlay : undefined}
+          />
+        </> : <GuideIntro lang={lang} />}
+      </main>
 
       {/* Mobile Slim Bottom Bar when Companion collapsed after clicking a step */}
       {mobileBarOpen && atStep && !panel && !nodeDrawerOpen && target && (
@@ -1798,7 +1520,7 @@ export function Guide({
                   {m.ui_replay_from({}, locale)} · {nodeIndex.get(target.nodeId)?.text}
                 </button>
               ))}
-              {data.edges.filter(edge => edge.from === n.id && edge.source !== 'retry').map(({ to }) => (
+              {data?.edges.filter(edge => edge.from === n.id && edge.source !== 'retry').map(({ to }) => (
                 <button key={to} className="continue rounded-lg border border-sky-200 bg-sky-50 p-2 text-left text-sm text-sky-900"
                   onClick={() => navigateNode(to)}>
                   {destination(to, true)}
@@ -1831,7 +1553,7 @@ export function Guide({
               <button
                 type="button"
                 className="cursor-pointer border-0 bg-transparent p-0 text-left text-[0.82rem] font-medium text-[#755016] underline decoration-[#e0bf73] underline-offset-2 hover:text-[#4e340c]"
-                onClick={() => jumpToNode(data.sectionId, parentCondition.id)}
+                onClick={() => jumpToNode(sectionId, parentCondition.id)}
               >
                 {localizedText(parentCondition)}
               </button>
@@ -1937,24 +1659,19 @@ export function Guide({
           {parentRetry && (
             <button
               className="retry-parent my-2 inline-flex items-center rounded-lg border border-[var(--border-soft)] bg-white px-3 py-1.5 text-sm text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[var(--accent-sky-soft)]"
-              onClick={() => jumpToNode(data.sectionId, parentRetry.menu.parentId)}
+              onClick={() => jumpToNode(sectionId, parentRetry.menu.parentId)}
             >
               {parentRetry.kind === 'conditional-retry'
                 ? m.ui_conditional_retry({}, locale)
                 : m.ui_retry_menu({}, locale)} · {parentRetry.trigger}
             </button>
           )}
-          {scriptNoteText && (
-            <details open={!selectedMenus.length && !referencedMenus.length} className="script-note my-3.5 rounded-r-xl border-l-[3px] border-[var(--accent-gold)] bg-[#fffbf0] px-3.5 py-2.5">
-              <summary className="cursor-pointer text-sm font-semibold text-[#7a5414]">
-                {m.ui_script_note_title({}, locale)}
-              </summary>
-              <p className="m-0 text-[0.86rem] leading-[1.6] whitespace-pre-line text-[#4e3f22]">
-                {scriptNoteText}
-              </p>
-            </details>
-          )}
           {c?.number && <CommentBody comment={c} lang={lang} optionGroups={pathOptionGroups} />}
+          {scriptNoteText && (
+            <p className="script-note mb-2.5 text-[0.88rem] leading-relaxed whitespace-pre-line text-[var(--ink-secondary)]">
+              {scriptNoteText}
+            </p>
+          )}
           {attributedOptionGroups.length > 0 && (
             <OptionEventSection groups={attributedOptionGroups} lang={lang} />
           )}

@@ -95,7 +95,6 @@ export const States: Story = {
           { label: 'met', props: { met: true } },
           { label: 'met + visited', props: { met: true, visited: true } },
           { label: 'focused', props: { focused: true } },
-          { label: 'muted', props: { muted: true } },
         ].map((state) => (
           <div key={state.label} style={{ display: 'grid', gap: 6 }}>
             <code style={{ fontSize: 11, color: 'var(--ink-muted)' }}>{state.label}</code>
@@ -103,7 +102,7 @@ export const States: Story = {
               <SampleCard
                 lang={lang}
                 kind="selection"
-                title="Visited or filtered node"
+                title="Card state"
                 {...state.props}
               />
             </CardFrame>

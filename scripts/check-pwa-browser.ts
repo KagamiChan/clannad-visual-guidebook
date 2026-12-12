@@ -93,7 +93,7 @@ async function inspectPack(page: Page, lang: string, ids: string[]) {
     return { groups, names, pages, markdown, indexes }
   }, lang)
   assert.equal(payload.names.length, 1, lang + ' has exactly one complete pack')
-  assert.deepEqual(payload.pages.sort(), ids.map(id => '/' + lang + '/guide/' + id).sort())
+  assert.deepEqual(payload.pages.sort(), [...ids, 'intro'].map(id => '/' + lang + '/guide/' + id).sort())
   assert.deepEqual(payload.markdown.sort(), ids.map(id => '/' + lang + '/guide-markdown/' + id).sort())
   assert.equal(payload.indexes.length, 1)
   assert.ok(payload.indexes[0].includes('search-' + lang + '-'))
@@ -165,6 +165,9 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
 
     const fonts = lang === 'en' ? [] : await loadOptionalFont(page, lang)
     await context.setOffline(true)
+    const intro = await page.goto(url + path + 'intro')
+    assert.equal(intro?.fromServiceWorker(), true)
+    assert.equal(await page.locator('.event-legend li').count(), 8)
     if (fonts.length) {
       const statuses = await page.evaluate(urls => Promise.all(urls.map(async url => (await fetch(url)).status)), fonts)
       assert.deepEqual(statuses, [200, 503], lang + ' cached font loads and the missing font returns a clean offline response')

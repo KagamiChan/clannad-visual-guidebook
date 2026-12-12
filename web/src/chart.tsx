@@ -109,7 +109,6 @@ export function Chart({
   jumpLabel,
   onConditionRef,
   conditionRefLabel,
-  filters,
   visited,
   met,
   textOf,
@@ -129,7 +128,6 @@ export function Chart({
   jumpLabel: (j: GraphNode['jumps'][number]) => string
   onConditionRef?: (ref: { sectionId: string; nodeId: string }) => void
   conditionRefLabel?: (ref: { sectionId: string; nodeId: string }) => string
-  filters: readonly string[]
   visited: string[]
   met: string[]
   badgeLabel: (key: string, text: string) => string
@@ -202,16 +200,6 @@ export function Chart({
 
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
   const nodeEvents = attribution.eventMarksByNode
-  const activeFilters = useMemo(() => new Set(filters), [filters])
-  const hasFilterMatch = useMemo(
-    () =>
-      activeFilters.size > 0 &&
-      data.nodes.some((node) =>
-        (node.routeBadges ?? []).some((badge) => activeFilters.has(badge.key)),
-      ),
-    [data, activeFilters],
-  )
-
   const conditionBranchIds = useMemo(() => conditionBranches(data), [data])
 
   const contentOf = useCallback(
@@ -566,15 +554,6 @@ export function Chart({
                 node,
                 attribution.pathGroupsByParent.get(node.id) ?? [],
               )
-              const isOnPath = Boolean(overlay?.nodes.has(node.id) || overlay?.traps.has(node.id))
-              const isFilterMatched =
-                hasFilterMatch &&
-                (node.routeBadges ?? []).some((badge) => activeFilters.has(badge.key))
-              const isMuted =
-                focus !== node.id &&
-                !isOnPath &&
-                hasFilterMatch &&
-                !isFilterMatched
               return (
                 <FlowchartNodeCard
                   key={node.id}
@@ -591,8 +570,6 @@ export function Chart({
                   focused={focus === node.id}
                   planner={node.kind === 'option' && overlay?.critical.has(node.id) ? 'critical'
                     : overlay?.nodes.has(node.id) ? 'path' : overlay?.traps.has(node.id) ? 'trap' : undefined}
-                  filterMatch={isFilterMatched}
-                  muted={isMuted ? (overlay ? 'strong' : true) : false}
                   badges={node.routeBadges.map((badge) => ({
                     ...badge,
                     label: badgeLabel(badge.key, badge.label),

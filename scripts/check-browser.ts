@@ -147,17 +147,10 @@ try {
 
   await page.goto(url + '/zh/guide/public/apr-14')
   await page.locator('.node').first().waitFor()
-  assert.equal(
-    await page.locator('.nav button[aria-expanded]:not(.sidebar-collapse-btn)').count(),
-    1,
-    'Common route group',
-  )
-  assert.equal(await page.locator('.nav > a').count(), 11, 'Single-section routes')
-  assert.equal(
-    await page.locator('.nav button[aria-expanded="true"]:not(.sidebar-collapse-btn)').count(),
-    1,
-    'Current route group is open',
-  )
+  assert.equal(await page.locator('.nav button[aria-expanded]:not(.sidebar-collapse-btn)').count(), 0)
+  assert.equal(await page.locator('.nav > a').count(), 12, 'Introduction and single-section routes')
+  assert.equal(await page.locator('.nav a[href*="/guide/public/"]').count(), 13)
+  assert.equal(await page.locator('.nav a').first().innerText(), '前言')
   assert.ok((await page.locator('.node').count()) > 0)
   assert.ok((await page.locator('.chapter h1').innerText()).length > 0)
 
@@ -187,44 +180,21 @@ try {
     await firstPaint.goto(url + '/zh/guide/public/apr-20', { waitUntil: 'commit' })
     await firstPaint.locator('.node').first().waitFor()
     assert.ok(await firstPaint.locator('.lang select').isDisabled(), 'Language waits for hydration')
-    assert.ok(
-      await firstPaint.locator('.char-filter-btn').isDisabled(),
-      'Chart filters wait for hydration',
-    )
     releaseScripts()
     await firstPaint.waitForFunction(() =>
-      !document.querySelector<HTMLSelectElement>('.lang select')?.disabled &&
-      !document.querySelector<HTMLButtonElement>('.char-filter-btn')?.disabled,
+      !document.querySelector<HTMLSelectElement>('.lang select')?.disabled,
     )
     assert.ok(await firstPaint.locator('.lang select').isEnabled(), 'Language activates on hydration')
-    assert.ok(
-      await firstPaint.locator('.char-filter-btn').isEnabled(),
-      'Chart filters activate on hydration',
-    )
-    await firstPaint.locator('.char-filter-btn').click()
-    await firstPaint.locator('.char-filter-popover [data-filter-key]').first().click()
-    await firstPaint.locator('.node.muted').first().waitFor()
-    const mutedAtFirstPaint = await firstPaint.locator('.node.muted').count()
-    assert.ok(mutedAtFirstPaint > 0, 'Character filter works after hydration')
     await firstPaint.locator('.lang select').selectOption('en')
     await firstPaint.locator('.chapter h1').filter({ hasText: 'April 20' }).waitFor()
-    assert.equal(
-      await firstPaint.locator('.node.muted').count(),
-      mutedAtFirstPaint,
-      'Character filter survives a language switch',
-    )
     await firstPaintContext.close()
   }
 
-  // The back control is router-reactive and absent for a first-time visitor.
-  const backButton = page.locator('.tools button').filter({ hasText: '返回上一处' })
-  assert.equal(await backButton.count(), 0, 'First visit must not offer browser back')
+  // Browser history still returns to the previous chapter.
   await page.locator('.nav a').filter({ hasText: '4月21日' }).click()
   await page.locator('.chapter h1').filter({ hasText: '4月21日' }).waitFor()
-  await backButton.waitFor()
-  await backButton.click()
+  await page.goBack()
   await page.locator('.chapter h1').filter({ hasText: '4月14日' }).waitFor()
-  assert.equal(await backButton.count(), 0, 'Back state must update after returning')
 
   // Hydration is active: a search performed immediately after the cards
   // appear opens a drawer without waiting for a client-side data fetch.
@@ -269,21 +239,9 @@ try {
   await page.getByLabel('当前光玉数', { exact: true }).fill('1')
   await page.locator('.drawer .close').click()
 
-  // Board/subgraph navigation.
-  await page.goto(url + '/zh/guide/public/apr-20')
-  await page.locator('.chapter h1').filter({ hasText: '4月20日' }).waitFor()
-  await page.getByLabel('跳转到区块').selectOption({ index: 1 })
-  await page.waitForFunction(() => new URL(location.href).searchParams.has('node'))
-  assert.match(new URL(page.url()).searchParams.get('node') ?? '', /^apr20_/)
-  if (await page.locator('.drawer .close').count()) await page.locator('.drawer .close').click()
-
   await page.goto(url + '/zh/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
-  await page.locator('.char-filter-btn').click()
-  await page.locator('.char-filter-popover [data-filter-key]').first().click()
-  await page.locator('.node.muted').first().waitFor()
-  await page.locator('.char-filter-clear').click()
-  await page.locator('.char-filter-btn').click()
+  assert.equal(await page.locator('.tools > :not(.chapter-reading)').count(), 0)
   await page.getByRole('button', { name: '全图', exact: true }).click()
   await page.screenshot({ path: path.join(os.tmpdir(), 'cvg-ssr-chart.png') })
 
@@ -376,20 +334,36 @@ try {
     await drawer.locator('.close').click()
   }
 
-  // Guide overlay: node swatches, event icons, 1:1 flowchart card anatomy, accessible from anywhere.
+  // The quick reference supports keyboard navigation and links to the full legend.
   await page.locator('.guide-help-btn').click()
   await page.locator('.guide-dialog').waitFor({ state: 'visible' })
-  assert.equal(await page.locator('.guide-dialog .event-legend svg').count(), 8)
-  assert.equal(await page.locator('.guide-dialog .anatomy-row').count(), 3)
-  const legend = page.locator('.guide-dialog').getByLabel('角标与箭头图例')
+  const dialog = page.locator('.guide-dialog')
+  const tabs = dialog.getByRole('tab')
+  assert.equal(await tabs.count(), 3)
+  assert.equal(await dialog.locator('details').count(), 0)
+  await tabs.first().press('ArrowRight')
+  assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true')
+  const legend = dialog.getByRole('tabpanel')
   const keyBadge = legend.getByText('✓ 关键选项', { exact: true })
   assert.equal(await keyBadge.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(29, 106, 73)')
   assert.match(await legend.innerText(), /其他可行选项/)
   const trapCue = legend.getByText('避免', { exact: true })
   assert.equal(await trapCue.evaluate(el => getComputedStyle(el).outlineStyle), 'dashed')
   assert.equal(await trapCue.evaluate(el => getComputedStyle(el).outlineColor), 'rgb(175, 81, 99)')
-  await page.getByLabel('关闭使用指南').click()
+  await page.keyboard.press('End')
+  assert.equal(await dialog.locator('.node.visited').count(), 1)
+  assert.equal(await dialog.locator('ol li').count(), 3)
+  await page.keyboard.press('Home')
+  assert.equal(await tabs.first().getAttribute('aria-selected'), 'true')
+  await dialog.getByRole('link').click()
   await page.locator('.guide-dialog').waitFor({ state: 'hidden' })
+  await page.waitForURL(url + '/zh/guide/intro')
+  assert.equal(await page.locator('.nav a[aria-current=page]').innerText(), '前言')
+  assert.equal(await page.locator('.event-legend svg').count(), 8)
+  await setLang('en')
+  await page.waitForURL(url + '/en/guide/intro')
+  await page.locator('.guide-intro a').click()
+  await page.waitForURL(url + '/en/guide/public/apr-14')
 
   // About page: credits and authentic historical logos.
   await page.goto(url + '/zh/about')
@@ -478,11 +452,12 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('node'), 'apr16_0410')
   await page.locator('.drawer .close').click()
 
-  // The toolbar opens each basketball block inside Nagisa's chart.
+  // Both basketball blocks remain reachable without the block selector.
   await page.goto(url + '/zh/guide/nagisa')
-  const blocks = page.locator('select').filter({ has: page.locator('option[value="nagisa_0300"]') })
+  assert.equal(await page.locator('.tools select').count(), 0)
+  assert.equal(await page.locator('.nav a[href*="/guide/public/"]').count(), 13)
   for (const entry of ['nagisa_0300', 'nagisa_1420']) {
-    await blocks.selectOption(entry)
+    await page.goto(url + '/zh/guide/nagisa?node=' + entry)
     await page.locator(`[data-node="${entry}"].focused`).waitFor()
     assert.equal(new URL(page.url()).searchParams.get('node'), entry)
     await page.locator('.drawer .close').click()
@@ -623,8 +598,12 @@ try {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.locator('.guide-help-btn').click()
   await page.locator('.guide-dialog').waitFor()
-  assert.equal(await page.locator('.quick-start li').count(), 4)
-  assert.equal(await page.locator('.anatomy-leader:visible').count(), 0)
+  for (const tab of await tabs.all()) {
+    await tab.click()
+    assert.ok(await dialog.getByRole('tabpanel').evaluate(el =>
+      el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight))
+  }
+  assert.equal(await dialog.locator('ol li').count(), 3)
   await page.keyboard.press('Escape')
   await page.locator('.guide-help-btn:focus').waitFor()
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -652,11 +631,7 @@ try {
   await page.locator('.return-public-link').click()
   await page.locator('.chapter-reading:not([open])').waitFor()
   await page.goto(url + '/en/guide/public/apr-18')
-  await page.locator('.char-filter-btn').press('Enter')
-  await page.locator('.char-filter-popover:focus').waitFor()
-  assert.equal(await page.locator('[data-filter-key=not-triggered]').count(), 0)
-  await page.keyboard.press('Escape')
-  await page.locator('.char-filter-btn:focus').waitFor()
+  assert.equal(await page.locator('.tools > :not(.chapter-reading)').count(), 0)
   await page.locator('.chapter-reading summary').click()
   await page.locator('#apr18_0290 a[href$="#apr18_0310"]').first().click()
   await page.locator('.chapter-reading[open] #apr18_0310:focus').waitFor()
@@ -725,7 +700,7 @@ try {
   await page.goto(url + '/zh/guide/fuuko?node=fuuko_0090')
   await page.locator('.node').first().waitFor()
   await page.locator('.script-note').waitFor()
-  await page.locator('.script-note summary').click()
+  assert.equal(await page.locator('p.script-note:visible').count(), 1)
   assert.match(await page.locator('.script-note').innerText(), /4月24日/)
   assert.equal(await page.locator('.game-menu.current').count(), 0)
   assert.equal(await page.locator('.game-menu.referenced').count(), 1)
@@ -884,21 +859,6 @@ try {
   await waitChecked('伪女友事件')
   assert.ok(await page.getByLabel('伪女友事件', { exact: true }).isChecked())
   await page.locator('.drawer .close').click()
-
-  // Character filter is persisted across chapters & locales by semantic badge key, not translated text.
-  await page.goto(url + '/zh/guide/public/apr-20')
-  await page.locator('.node').first().waitFor()
-  await page.locator('.char-filter-btn').click()
-  await page.locator('.char-filter-popover [data-filter-key="tomoyo"]').click()
-  const mutedZh = await page.locator('.node.muted').count()
-  assert.ok(mutedZh > 0, 'Selected character must mute unrelated cards')
-  await page.locator('.char-filter-btn').click()
-  await setLang('en')
-  assert.equal(await page.locator('.node.muted').count(), mutedZh, 'Character filter survives language switch')
-  await setLang('zh-CN')
-  await page.locator('.char-filter-btn').click()
-  await page.locator('.char-filter-clear').click()
-  await page.locator('.char-filter-btn').click()
 
   async function assertCentered(id: string) {
     await page.locator('.node.focused[data-node="' + id + '"]').waitFor()
@@ -1255,6 +1215,8 @@ try {
     ['en', 'Birth arc', 'Late Arc'],
   ]) {
     await probe.goto(url + '/' + lang + '/guide/after-story')
+    assert.equal(await probe.locator('.chapter h1').innerText(), 'AFTER STORY')
+    assert.equal(await probe.locator('.chapter-eyebrow').count(), 0)
     await probe.locator('.lang select:enabled').waitFor()
     for (const [step, revealed] of [false, true, false].entries()) {
       if (step === 1) await probe.locator('.spoiler-banner button').click()

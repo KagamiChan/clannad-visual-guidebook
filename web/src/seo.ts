@@ -93,3 +93,9 @@ export function chapterHead({ loaderData }: { loaderData?: { lang: Lang; section
     ],
   }
 }
+
+export function introHead({ match }: { match: { context: { lang: Lang } } }) {
+  const locale = { locale: match.context.lang }
+  return metadata(locale.locale, '/guide/intro', m.ui_intro({}, locale) + ' · CLANNAD',
+    m.ui_intro_description({}, locale), 'article')
+}

@@ -21,6 +21,7 @@ import { Route as LangSiteAboutRouteImport } from './routes/$lang/_site/about'
 import { Route as LangSiteBuyRouteImport } from './routes/$lang/_site/buy'
 import { Route as LangSiteTimelineRouteImport } from './routes/$lang/_site/timeline'
 import { Route as LangGuideMarkdownSplatRouteImport } from './routes/$lang/guide-markdown/$'
+import { Route as LangGuideIntroRouteImport } from './routes/$lang/guide/intro'
 import { Route as LangGuideRouteIndexRouteImport } from './routes/$lang/guide/$route/index'
 import { Route as LangGuideRoutePageRouteImport } from './routes/$lang/guide/$route/$page'
 
@@ -83,6 +84,11 @@ const LangGuideMarkdownSplatRoute = LangGuideMarkdownSplatRouteImport.update({
   path: '/guide-markdown/$',
   getParentRoute: () => LangRoute,
 } as any)
+const LangGuideIntroRoute = LangGuideIntroRouteImport.update({
+  id: '/guide/intro',
+  path: '/guide/intro',
+  getParentRoute: () => LangRoute,
+} as any)
 const LangGuideRouteIndexRoute = LangGuideRouteIndexRouteImport.update({
   id: '/guide/$route/',
   path: '/guide/$route/',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/$lang/buy': typeof LangSiteBuyRoute
   '/$lang/timeline': typeof LangSiteTimelineRoute
   '/$lang/guide-markdown/$': typeof LangGuideMarkdownSplatRoute
+  '/$lang/guide/intro': typeof LangGuideIntroRoute
   '/$lang/': typeof LangSiteIndexRoute
   '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
   '/$lang/guide/$route/': typeof LangGuideRouteIndexRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/$lang/buy': typeof LangSiteBuyRoute
   '/$lang/timeline': typeof LangSiteTimelineRoute
   '/$lang/guide-markdown/$': typeof LangGuideMarkdownSplatRoute
+  '/$lang/guide/intro': typeof LangGuideIntroRoute
   '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
   '/$lang/guide/$route': typeof LangGuideRouteIndexRoute
 }
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/$lang/_site/buy': typeof LangSiteBuyRoute
   '/$lang/_site/timeline': typeof LangSiteTimelineRoute
   '/$lang/guide-markdown/$': typeof LangGuideMarkdownSplatRoute
+  '/$lang/guide/intro': typeof LangGuideIntroRoute
   '/$lang/_site/': typeof LangSiteIndexRoute
   '/$lang/guide/$route/$page': typeof LangGuideRoutePageRoute
   '/$lang/guide/$route/': typeof LangGuideRouteIndexRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/$lang/buy'
     | '/$lang/timeline'
     | '/$lang/guide-markdown/$'
+    | '/$lang/guide/intro'
     | '/$lang/'
     | '/$lang/guide/$route/$page'
     | '/$lang/guide/$route/'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/$lang/buy'
     | '/$lang/timeline'
     | '/$lang/guide-markdown/$'
+    | '/$lang/guide/intro'
     | '/$lang/guide/$route/$page'
     | '/$lang/guide/$route'
   id:
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/$lang/_site/buy'
     | '/$lang/_site/timeline'
     | '/$lang/guide-markdown/$'
+    | '/$lang/guide/intro'
     | '/$lang/_site/'
     | '/$lang/guide/$route/$page'
     | '/$lang/guide/$route/'
@@ -283,6 +295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangGuideMarkdownSplatRouteImport
       parentRoute: typeof LangRoute
     }
+    '/$lang/guide/intro': {
+      id: '/$lang/guide/intro'
+      path: '/guide/intro'
+      fullPath: '/$lang/guide/intro'
+      preLoaderRoute: typeof LangGuideIntroRouteImport
+      parentRoute: typeof LangRoute
+    }
     '/$lang/guide/$route/': {
       id: '/$lang/guide/$route/'
       path: '/guide/$route'
@@ -321,6 +340,7 @@ const LangSiteRouteWithChildren = LangSiteRoute._addFileChildren(
 interface LangRouteChildren {
   LangSiteRoute: typeof LangSiteRouteWithChildren
   LangGuideMarkdownSplatRoute: typeof LangGuideMarkdownSplatRoute
+  LangGuideIntroRoute: typeof LangGuideIntroRoute
   LangGuideRoutePageRoute: typeof LangGuideRoutePageRoute
   LangGuideRouteIndexRoute: typeof LangGuideRouteIndexRoute
 }
@@ -328,6 +348,7 @@ interface LangRouteChildren {
 const LangRouteChildren: LangRouteChildren = {
   LangSiteRoute: LangSiteRouteWithChildren,
   LangGuideMarkdownSplatRoute: LangGuideMarkdownSplatRoute,
+  LangGuideIntroRoute: LangGuideIntroRoute,
   LangGuideRoutePageRoute: LangGuideRoutePageRoute,
   LangGuideRouteIndexRoute: LangGuideRouteIndexRoute,
 }

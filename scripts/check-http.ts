@@ -17,7 +17,7 @@ const origin = 'https://clannad.moe'
 const chapterIds = manifest.routes.flatMap(route => route.sections.map(section => section.sectionId))
 const languageTags = { zh: 'zh-Hans', en: 'en', ja: 'ja', 'x-default': 'zh-Hans' }
 const prefixes = ['zh', 'en', 'ja'] as const
-const pagePaths = ['/', '/about', '/buy', '/timeline', ...chapterIds.map(id => '/guide/' + id)]
+const pagePaths = ['/', '/about', '/buy', '/timeline', '/guide/intro', ...chapterIds.map(id => '/guide/' + id)]
 const unresolvedMarkup = /\{(?:\d+|route)\}|(?:<|&lt;)\/?(?:red|blue)(?:>|&gt;)/
 const types = {
   html: /^text\/html(?:;|$)/i,
@@ -141,7 +141,7 @@ async function checkPwa() {
   assert.ok(latin.length > 0)
   for (const lang of prefixes) {
     const pack = config.guides[lang]
-    assert.deepEqual(pack.pages, chapterIds.map(id => '/' + lang + '/guide/' + id))
+    assert.deepEqual(pack.pages, [...chapterIds, 'intro'].map(id => '/' + lang + '/guide/' + id))
     assert.deepEqual(pack.markdown, chapterIds.map(id => '/' + lang + '/guide-markdown/' + id))
     assert.deepEqual(pack.assets.filter((asset: string) => /guide-search-/.test(asset))
       .map((asset: string) => asset.match(/guide-search-(\w+)-/)?.[1]), [lang])
@@ -199,7 +199,11 @@ async function checkDiscovery() {
       const pathname = '/' + prefix + path
       const html = await get(pathname)
       const description = checkHead(html, prefix, path)
-      if (path.startsWith('/guide/')) {
+      if (path === '/guide/intro') {
+        assert.match(html, /<h1[^>]*>(前言|Introduction|はじめに)<\/h1>/)
+        assert.ok(html.includes('href="/' + prefix + '/guide/public/apr-14"'))
+        assert.ok(html.includes('event-legend'))
+      } else if (path.startsWith('/guide/')) {
         const sectionId = path.slice('/guide/'.length)
         const exportPath = '/' + prefix + '/guide-markdown/' + sectionId
         const reading = chapterReading(html)

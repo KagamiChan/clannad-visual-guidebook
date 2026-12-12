@@ -6,7 +6,7 @@ import { markdownLink } from './chapter-markdown'
 export function renderSitemap() {
   const escapeXml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;')
-  const paths = [...Object.values(editorialPages), ...chapterIds.map(chapterPath)]
+  const paths = [...Object.values(editorialPages), '/guide/intro', ...chapterIds.map(chapterPath)]
   const entries = LANGS.flatMap(lang => paths.map(path => {
     const alternates = languageAlternates(path).map(({ hreflang, href }) =>
       '    <xhtml:link rel="alternate" hreflang="' + hreflang + '" href="' + escapeXml(href) + '" />')
@@ -23,14 +23,15 @@ export function renderSitemap() {
 
 export async function renderLlms() {
   const labels = {
-    'zh-CN': { home: '首页', timeline: '发行时间线', buy: '购买指南', about: '关于与署名' },
-    en: { home: 'Home', timeline: 'Release timeline', buy: 'Buying guide', about: 'About and credits' },
-    ja: { home: 'ホーム', timeline: '発売年表', buy: '購入案内', about: 'サイトとクレジット' },
+    'zh-CN': { intro: '前言', home: '首页', timeline: '发行时间线', buy: '购买指南', about: '关于与署名' },
+    en: { intro: 'Introduction', home: 'Home', timeline: 'Release timeline', buy: 'Buying guide', about: 'About and credits' },
+    ja: { intro: 'はじめに', home: 'ホーム', timeline: '発売年表', buy: '購入案内', about: 'サイトとクレジット' },
   }
   const locales = await Promise.all(LANGS.map(async lang => {
     const core = await loadCore(lang)
     const pages = Object.entries(editorialPages).map(([key, path]) =>
       markdownLink(labels[lang][key as keyof typeof editorialPages], canonicalUrl(lang, path)))
+    pages.push(markdownLink(labels[lang].intro, canonicalUrl(lang, '/guide/intro')))
     const chapters = manifest.routes.flatMap(route => route.sections.map(({ sectionId }) => {
       const name = [core[route.labelId ?? ''] ?? route.id, core['section.' + sectionId + '.title'] ?? sectionId]
       const title = [...new Set(name)].join(' · ')
