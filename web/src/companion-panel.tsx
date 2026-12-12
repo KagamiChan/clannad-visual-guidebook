@@ -277,15 +277,8 @@ export function CompanionPanel({
     section.includes('/')
       ? coreValue(lang, 'section.' + section + '.title', section)
       : routeLabel(lang, section)
-  const sourceLabel = (id: string) => {
-    if (id === plannerClears[31]) return m.ui_plan_misae_orb({}, locale)
-    if (id === plannerClears[15]) return m.ui_plan_koumura_orb({}, locale)
-    if (id === plannerClears[30]) return m.ui_plan_yukine_orb({}, locale)
-    return displayTitle(id)
-  }
   const schoolLabel = (id: string) => {
-    if (id === plannerClears[1]) return displayTitle(id)
-    if ([31, 15, 30].some((flag) => plannerClears[flag] === id)) return sourceLabel(id)
+    if ([1, 31, 15, 30].some((flag) => plannerClears[flag] === id)) return displayTitle(id)
     return routeLabel(lang, pathPlanner.sectionOf(id))
   }
   const scene = saveReport?.facts.find((fact) => fact.key === 'scene')?.value
@@ -339,17 +332,17 @@ export function CompanionPanel({
     if (filter === 'bad' && item.kind !== 'bad') return false
     if (filter === 'incomplete' && isTargetCompleted(item)) return false
     return [
-      sourceLabel(item.id),
+      displayTitle(item.id),
       chapterTitle(pathPlanner.sectionOf(item.id)),
       getEndingMeta(item.id, lang)?.safeTag,
     ].some((label) => label?.toLocaleLowerCase(lang).includes(query.trim().toLocaleLowerCase(lang)))
   })
   function pickerLabel(id: string) {
     const tag = getEndingMeta(id, lang)?.safeTag
-    const label = sourceLabel(id) + (tag ? ' · ' + tag : '')
+    const label = displayTitle(id) + (tag ? ' · ' + tag : '')
     const duplicates = targetsInGroup.filter(
       (item) =>
-        sourceLabel(item.id) === sourceLabel(id) && getEndingMeta(item.id, lang)?.safeTag === tag,
+        displayTitle(item.id) === displayTitle(id) && getEndingMeta(item.id, lang)?.safeTag === tag,
     )
     return duplicates.length < 2
       ? label
@@ -752,7 +745,7 @@ export function CompanionPanel({
                                   obtained && 'text-emerald-800',
                                 )}
                               >
-                                {sourceLabel(item.id)}
+                                {displayTitle(item.id)}
                                 <small className="mt-0.5 block text-[11px] text-muted-foreground">
                                   {chapterTitle(pathPlanner.sectionOf(item.id))}
                                 </small>
@@ -762,7 +755,7 @@ export function CompanionPanel({
                               <button
                                 type="button"
                                 aria-label={m.ui_companion_get_orb_aria(
-                                  { target: sourceLabel(item.id) },
+                                  { target: displayTitle(item.id) },
                                   locale,
                                 )}
                                 className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-900 hover:bg-sky-200"
@@ -1006,7 +999,7 @@ export function CompanionPanel({
                                   ? '✦ ' + m.ui_companion_go_true({}, locale)
                                   : smartRecommendations.mode === 'school'
                                     ? schoolLabel(item.id)
-                                    : sourceLabel(item.id)}
+                                    : displayTitle(item.id)}
                               </span>
                             </span>
                             <ArrowRight
@@ -1054,7 +1047,7 @@ export function CompanionPanel({
                                 <span className="flex items-center gap-1.5">
                                   <TargetBadge target={item} lang={lang} />
                                   <span className="min-w-0 text-[0.82rem] font-medium text-[var(--ink-primary)] [overflow-wrap:anywhere]">
-                                    {sourceLabel(item.id)}
+                                    {displayTitle(item.id)}
                                   </span>
                                 </span>
                                 {meta?.safeTag && (
@@ -1093,7 +1086,7 @@ export function CompanionPanel({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <TargetBadge target={chosen} lang={lang} />
                       <strong className="text-[0.88rem] text-[var(--ink-primary)] [overflow-wrap:anywhere]">
-                        {sourceLabel(chosen.id)}
+                        {displayTitle(chosen.id)}
                       </strong>
                     </div>
                     {targetMeta?.safeTag && (
