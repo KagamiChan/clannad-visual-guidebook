@@ -16,11 +16,11 @@ import { crossing, segmentsOf } from './geometry.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import fs from 'node:fs'
 import path from 'node:path'
-import { computeLayout, contractHiddenNodes, isDrawnEdge, measureCardHeight } from '../web/src/layout.ts'
+import { hasTitleIcon, computeLayout, contractHiddenNodes, isDrawnEdge, measureCardHeight } from '../web/src/layout.ts'
 import type { CardContent, LayoutResult, PlacedNode } from '../web/src/layout.ts'
 import type { GraphNode, NeutralSection, Pt, Section } from '../web/src/types.ts'
 import { showAdditionalSkipBadge } from '../web/src/types.ts'
-import { localizeComment } from '../web/src/localize-guide.ts'
+import { liveChoiceNodes, optionStyle, localizeComment } from '../web/src/localize-guide.ts'
 
 const ROOT = process.cwd()
 const LANGS = ['zh', 'en', 'ja']
@@ -288,6 +288,8 @@ function verify(
   }
 }
 
+const choices = liveChoiceNodes(menuTable)
+
 function cardContent(values: Record<string, string>): (node: GraphNode) => CardContent {
   return (node: GraphNode) => {
     const boardLabel = (node as GraphNode & { boardLabel?: string }).boardLabel
@@ -296,6 +298,7 @@ function cardContent(values: Record<string, string>): (node: GraphNode) => CardC
       values['ui.kinds.' + node.kind] ?? node.kind
     return {
       meta: meta + (node.boardId ? ' · ' + (board || node.boardId) : ''),
+      hasIcon: hasTitleIcon(node),
       title: node.text,
       badges: [
         ...(node.routeBadges ?? []).map((badge) => {
@@ -342,6 +345,7 @@ function localize(
       const nodeText = get(node.textId) || nodeTexts[node.id]?.text || ''
       return {
         ...node,
+        optionStyle: node.kind === 'option' ? optionStyle(section, node.id, choices) : undefined,
         text: nodeText,
         asideNotes: node.asideNoteIds.map((id) => get(id)).filter(Boolean),
         routeBadges: node.routeBadges.map((badge) => ({

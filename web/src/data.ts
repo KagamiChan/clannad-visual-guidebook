@@ -2,7 +2,7 @@ import type { MenuTable } from './menu-table'
 import type { NeutralComment, NeutralSection, Section } from './types'
 import type { Lang, LangKey } from './i18n'
 import { LANG_KEY, loadCore } from './i18n'
-import { localizeMenus, localizeSection, routeTextResolver, type SteamMenus } from './localize-guide'
+import { liveChoiceNodes, localizeMenus, localizeSection, routeTextResolver, type SteamMenus } from './localize-guide'
 
 export type { SteamMenu, SteamMenus, SteamOutcome } from './localize-guide'
 
@@ -63,7 +63,9 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
   const localeLoader = sectionLocaleLoaders[localeKey(lang, sectionId)]
   if (!key || !localeLoader) return Promise.resolve(undefined)
   return cachedLoad(sectionCache, cacheKey, async () => {
-    const [section, locale] = await Promise.all([sectionLoaders[key](), localeLoader()])
+    const [section, locale, table] = await Promise.all([
+      sectionLoaders[key](), localeLoader(), menuLoaders['../../data/menus.json'](),
+    ])
     const comments = section.nodes
       .map((node) => node.comment)
       .filter((comment): comment is NeutralComment => !!comment)
@@ -90,6 +92,7 @@ export function loadSection(sectionId: string, lang: Lang): Promise<Section | un
       return [id, rules] as const
     })))
     return localizeSection(section, locale.values, {
+      choices: liveChoiceNodes(table),
       sharedRules,
       nodeIndex,
       core,

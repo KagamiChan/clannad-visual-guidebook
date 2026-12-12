@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { cva } from 'class-variance-authority'
 import {
+  Sparkles,
   RotateCcw,
   ArrowRight,
   ArrowUpRight,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { LightOrbMark } from './brand'
 import { EventIcon } from './icons'
 import { coreValue, m, type Lang } from './i18n'
 
@@ -82,6 +84,8 @@ const nodeCardVariants = cva(
   {
     variants: {
       kind: {
+        event: 'border-slate-300 bg-slate-50 text-slate-700',
+        orb: 'border-[#e6c373] [--strip:#e3a426] bg-[#fff8e5] text-[#754911]',
         option: 'border-[#d4e0ea] [--strip:#4a9a70] bg-white',
         selection: 'border-[#b5d4ea] [--strip:#256aa8] bg-[#f4f9fe]',
         condition: 'border-[1.5px] border-dashed border-[#ddb054] bg-[#fffcf2]',
@@ -116,6 +120,8 @@ const nodeCardVariants = cva(
 )
 
 type NodeCardKind =
+  | 'event'
+  | 'orb'
   | 'option'
   | 'selection'
   | 'condition'
@@ -126,6 +132,8 @@ type NodeCardKind =
   | 'jump'
 
 const KNOWN_KINDS = new Set<string>([
+  'event',
+  'orb',
   'option',
   'selection',
   'condition',
@@ -152,6 +160,10 @@ function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?:
     'aria-hidden': true as const,
   }
   switch (kind) {
+    case 'event':
+      return <Sparkles {...props} className="mt-[3px] shrink-0 text-slate-500" />
+    case 'orb':
+      return <LightOrbMark size={16} className="mt-px" />
     case 'selection':
       return <GitBranch {...props} />
     case 'condition':

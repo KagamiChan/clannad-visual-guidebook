@@ -5,8 +5,8 @@ import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
 import { getEndingMeta, isSpoilerMaskedTitle, maskNodeTitle } from '../web/src/ending-meta.ts'
 import { languageFromPrefix } from '../web/src/language.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
-import { computeLayout, isDrawnEdge } from '../web/src/layout.ts'
-import { localizeMenus, localizeSection, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
+import { computeLayout, defaultCardContent, measureCardHeight, isDrawnEdge } from '../web/src/layout.ts'
+import { liveChoiceNodes, localizeMenus, localizeSection, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
 import { visitedCount } from '../web/src/progress.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import type { NeutralSection, Section } from '../web/src/types.ts'
@@ -575,6 +575,33 @@ test('crossed ports are rejected even for wires sharing a source or target', () 
   assert.equal(crossing(h, { ...v, to: h.to }), 'port-crossing')
   assert.equal(crossing(h, { ...v, fixed: h.lo }), 'crossing')
   assert.equal(crossing(h, { ...v, fixed: h.lo, lo: h.fixed }), undefined)
+})
+
+test('Tomoyo combo events fit one line at 14px with space for the actual title icon', () => {
+  const section: NeutralSection = JSON.parse(fs.readFileSync(new URL('../data/sections/tomoyo.json', import.meta.url), 'utf8'))
+  const choices = liveChoiceNodes(menuTable)
+  const { values } = readLocale<{ values: Record<string, string> }>('zh', 'sections/tomoyo.json')
+  const { nodes } = localizeSection(section, values, { choices })
+  for (const id of ['tomoyo_0760', 'tomoyo_0720']) {
+    const node = nodes.find(node => node.id === id)!
+    assert.equal(node.optionStyle, 'event')
+    const content = defaultCardContent(node)
+    assert.equal(content.hasIcon, true)
+    assert.equal(measureCardHeight(content), 43)
+  }
+  const card = { meta: '', title: '字'.repeat(13), badges: [], actions: [], asides: [] }
+  assert.equal(measureCardHeight(card), 43)
+  assert.ok(measureCardHeight({ ...card, hasIcon: true }) > 43)
+  assert.equal(nodes.find(n => n.id === 'tomoyo_0940')?.optionStyle, 'orb')
+})
+
+test('orb spending is an automatic event and never an award or a player choice', () => {
+  const section: NeutralSection = JSON.parse(fs.readFileSync(new URL('../data/sections/nagisa.json', import.meta.url), 'utf8'))
+  const { values } = readLocale<{ values: Record<string, string> }>('zh', 'sections/nagisa.json')
+  const { nodes } = localizeSection(section, values, { choices: liveChoiceNodes(menuTable) })
+  for (const id of ['nagisa_1330', 'nagisa_1360']) {
+    assert.equal(nodes.find(node => node.id === id)?.optionStyle, 'event')
+  }
 })
 
 test('chapter notes follow the visual order without repeats or gaps', () => {

@@ -379,7 +379,8 @@ try {
   await input.fill('寻找范围的确定（一）')
   const firstResult = page.getByRole('option', { name: /寻找范围的确定（一）/ })
   await firstResult.first().click()
-  await page.getByRole('heading', { name: '寻找范围的确定' }).waitFor()
+  await page.getByRole('heading', { name: '寻找范围的确定（一）', exact: true }).waitFor()
+  await page.locator('.drawer header').getByText('寻找范围的确定', { exact: true }).waitFor()
   assert.equal(new URL(page.url()).searchParams.get('node'), 'nagisa_0300')
   assert.deepEqual(searchIndexRequests, ['zh'], 'First search loads only the active locale')
   assert.equal(await page.locator('.eventflags').count(), 2)
@@ -398,17 +399,15 @@ try {
   })
   assert.deepEqual(brokenIcons, [], 'Icon images must decode')
 
-  // Progress survives reloads and stays in the current storage format.
-  await page.getByLabel('已访问这张卡片').check()
+  // Existing progress still renders, but the detail drawer cannot edit it.
   const visitedUrl = page.url()
-  await page.waitForFunction(
-    () => (JSON.parse(localStorage.getItem('clannad:progress') || '[]')).length > 0,
-  )
+  assert.equal(await page.locator('.drawer input[type=checkbox]').count(), 0)
+  await page.evaluate(() => localStorage.setItem('clannad:progress', JSON.stringify(['nagisa_0300', 'apr20_0360'])))
   await page.reload()
-  await page.getByLabel('已访问这张卡片').waitFor()
+  await page.locator('.drawer-title').waitFor()
+  await page.locator('[data-node=nagisa_0300].visited').waitFor()
   assert.equal(page.url(), visitedUrl)
-  await waitChecked('已访问这张卡片')
-  assert.ok(await page.getByLabel('已访问这张卡片').isChecked())
+  assert.equal(await page.locator('.drawer input[type=checkbox]').count(), 0)
   await page.locator('.drawer .close').click()
   await page.locator('.companion-btn').click()
   await page.locator('[data-companion-tab="progress"]').click()
@@ -463,7 +462,7 @@ try {
   ]
   for (const [path, heading, labels, note] of multiStepCases) {
     await page.goto(url + path)
-    await page.getByRole('heading', { name: heading }).waitFor()
+    await page.locator('.drawer header').filter({ hasText: heading }).waitFor()
     assert.deepEqual(await page.locator('.drawer a.choice').allInnerTexts(), labels, heading)
     assert.equal(await page.locator('.drawer [title*="原版箭头"], .drawer .choice[title]').count(), 0)
     const chain = await page.locator('.drawer .choices').innerText()
@@ -516,6 +515,7 @@ try {
   const dialog = page.locator('.guide-dialog')
   const tabs = dialog.getByRole('tab')
   assert.equal(await tabs.count(), 3)
+  for (const name of ['选项', '剧情事件', '光玉']) await dialog.getByText(name, { exact: true }).waitFor()
   assert.equal(await dialog.locator('details').count(), 0)
   await tabs.first().press('ArrowRight')
   assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true')
@@ -589,7 +589,7 @@ try {
 
   // Corrected manuscript copy, option arrows and direct chip navigation.
   await page.goto(url + '/zh/guide/public/apr-17?node=apr17_0450')
-  await page.getByRole('heading', { name: '与风子相遇（风子线未进入版）' }).waitFor()
+  await page.locator('.drawer header').getByText('与风子相遇（风子线未进入版）').waitFor()
   const errataChoices = page.locator('.drawer .choice')
   assert.deepEqual(await page.locator('.drawer .choices [aria-hidden]').allInnerTexts(), ['→', '→'])
   assert.deepEqual(
@@ -621,7 +621,7 @@ try {
 
   // A cross-section direct choice token still lands on its canonical card.
   await page.goto(url + '/zh/guide/public/apr-17?node=apr17_0360')
-  await page.getByRole('heading', { name: '与风子相遇（风子线已进入版）' }).waitFor()
+  await page.locator('.drawer header').getByText('与风子相遇（风子线已进入版）').waitFor()
   await page.locator('.drawer .token-ref').filter({ hasText: '古河重新创立话剧社' }).first().click()
   await page.getByRole('heading', { name: '古河重新创立话剧社' }).waitFor()
   assert.match(page.url(), /\/zh\/guide\/public\/apr-16(\?|$)/)
@@ -656,11 +656,12 @@ try {
   }
   await page.goto(url + '/zh/guide/public/apr-20?node=apr20_0360')
   await page.locator('.node').first().waitFor()
-  await page.getByLabel('已访问这张卡片').check()
+  await page.locator('[data-node=apr20_0360].visited').waitFor()
   await setLang('en')
   assert.equal(page.url(), url + '/en/guide/public/apr-20?node=apr20_0360')
-  await waitChecked('Visited this card')
-  assert.ok(await page.getByLabel('Visited this card').isChecked())
+  await page.locator('.drawer-title').waitFor()
+  await page.locator('[data-node=apr20_0360].visited').waitFor()
+  assert.equal(await page.locator('.drawer input[type=checkbox]').count(), 0)
   assert.match(await page.locator('.chapter h1').innerText(), /April 20/)
   await page.locator('.drawer .close').click()
   const enSearch = page.getByRole('combobox', { name: 'Search the guide' })
@@ -698,9 +699,9 @@ try {
   await setLang('ja')
   assert.match(await page.locator('.chapter h1').innerText(), /4月20日/)
   await page.locator('[data-node="apr20_0360"] .node-main').click()
-  await page.getByLabel('このカードを訪問済み').waitFor()
-  await waitChecked('このカードを訪問済み')
-  assert.ok(await page.getByLabel('このカードを訪問済み').isChecked())
+  await page.locator('.drawer-title').waitFor()
+  await page.locator('[data-node=apr20_0360].visited').waitFor()
+  assert.equal(await page.locator('.drawer input[type=checkbox]').count(), 0)
   await page.locator('.drawer .close').click()
   const jaSearch = page.getByRole('combobox', { name: '攻略を検索' })
   for (const query of ['風子', '鼻を揉む']) {
@@ -941,6 +942,17 @@ try {
   ])
     assert.ok(p61Cards.some((text) => text.includes(ending)), 'P61 terminal missing: ' + ending)
   await setLang('zh-CN')
+
+  await page.goto(url + '/zh/guide/tomoyo')
+  await page.locator('.lang select:enabled').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  for (const id of ['tomoyo_0720', 'tomoyo_0760']) {
+    const card = page.locator('[data-node=' + id + ']')
+    assert.equal(await card.getAttribute('data-card-kind'), 'event')
+    assert.equal(await card.evaluate(el => (el as HTMLElement).offsetHeight), 43)
+  }
+  assert.equal(await page.locator('[data-node=tomoyo_0940]').getAttribute('data-card-kind'), 'orb')
+  assert.equal(await page.locator('[data-node=tomoyo_0880]').getAttribute('data-card-kind'), 'option')
 
   // The May cat condition opens the actual April 20 event in every language.
   for (const [lang, locale, question, yes, no, event] of [

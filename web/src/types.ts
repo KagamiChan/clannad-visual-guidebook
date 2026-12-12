@@ -27,6 +27,7 @@ export type CommentRule = {
   textId: string
 }
 export type GraphNode = {
+  optionStyle?: 'event' | 'orb'
   visibility?: 'visible' | 'hidden'
   id: string
   kind: string
@@ -113,6 +114,8 @@ export type NeutralNode = Omit<GraphNode, 'text' | 'asideNotes' | 'routeBadges' 
   comment?: NeutralComment
 }
 export type NeutralSection = Omit<Section, 'title' | 'nodes' | 'subgraphs'> & {
+  clearAwards?: { cardId: string; flag: number; scene: string; line: number }[]
+  lightOutcomes?: { cardId: string }[]
   schemaVersion: number
   nodes: NeutralNode[]
   subgraphs: { boardId: string; members: string[]; labelId: string }[]

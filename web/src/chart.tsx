@@ -10,6 +10,7 @@ import { buildOptionAttribution, hasRemainingCommentBody } from './option-events
 import {
   computeLayout,
   roundedPath,
+  hasTitleIcon,
   type CardContent,
   type PlacedNode,
   type TextMeasure,
@@ -53,6 +54,8 @@ const KIND_FILL: Record<string, string> = {
   block: '#e5ddf5',
   selection: '#d8ebf9',
   option: '#e7f4ec',
+  event: '#e2e8f0',
+  orb: '#fce3a0',
 }
 
 function minimapFill(kind: string): string {
@@ -65,7 +68,7 @@ function toChartLayout(
   conditionBranchIds: Set<string>,
 ): Layout {
   const nodes: Layout['nodes'] = {}
-  const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
+  const kindById = new Map(data.nodes.map((node) => [node.id, node.optionStyle ?? node.kind]))
   for (const node of Object.values(layout.nodes) as PlacedNode[]) {
     nodes[node.id] = {
       x: node.x,
@@ -200,7 +203,11 @@ export function Chart({
 
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
   const nodeEvents = attribution.eventMarksByNode
-  const conditionBranchIds = useMemo(() => conditionBranches(data), [data])
+  const conditionBranchIds = useMemo(() => {
+    const branches = conditionBranches(data)
+    for (const node of data.nodes) if (node.kind === 'option') branches.delete(node.id)
+    return branches
+  }, [data])
 
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
@@ -237,13 +244,14 @@ export function Chart({
       ]
       return {
         meta: '',
+        hasIcon: hasTitleIcon(node) || conditionBranchIds.has(node.id),
         title: textOf(node),
         badges: [...(skippedLabel ? [skippedLabel] : []), ...badges, ...eventLabels],
         asides,
         actions,
       }
     },
-    [lang, textOf, badgeLabel, jumpLabel, conditionRefLabel, nodeEvents, attribution],
+    [lang, textOf, badgeLabel, jumpLabel, conditionRefLabel, nodeEvents, attribution, conditionBranchIds],
   )
 
   const layout = useMemo(() => {
@@ -558,7 +566,7 @@ export function Chart({
                 <FlowchartNodeCard
                   key={node.id}
                   title={content.title}
-                  kind={node.kind}
+                  kind={node.optionStyle ?? node.kind}
                   lang={lang}
                   conditionBranch={conditionBranchIds.has(node.id)}
                   dateExit={isDateExit}
@@ -568,7 +576,7 @@ export function Chart({
                   met={isMet}
                   focusSeq={focusSeq}
                   focused={focus === node.id}
-                  planner={node.kind === 'option' && overlay?.critical.has(node.id) ? 'critical'
+                  planner={node.kind === 'option' && !node.optionStyle && overlay?.critical.has(node.id) ? 'critical'
                     : overlay?.nodes.has(node.id) ? 'path' : overlay?.traps.has(node.id) ? 'trap' : undefined}
                   badges={node.routeBadges.map((badge) => ({
                     ...badge,

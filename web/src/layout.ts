@@ -32,7 +32,13 @@ export const SHELF_WIDTH = 2200
 
 export type TextMeasure = (text: string, fontPx: number, weight: number) => number
 
+export function hasTitleIcon(node: GraphNode) {
+  return !!node.optionStyle || ['date', 'selection', 'condition', 'quit'].includes(node.kind)
+    || node.jumps.some(jump => jump.kind === 'menuReturn')
+}
+
 export interface CardContent {
+  hasIcon?: boolean
   meta: string
   title: string
   badges: string[]
@@ -191,8 +197,8 @@ export function measureCardHeight(
   const inner = width - CARD_PAD_X * 2 - 6 // left accent bar + borders
 
   const metaLines = content.meta ? measureLines(content.meta, 11, inner, measure).length : 0
-  const titleInner = Math.max(80, inner - 18) // room for micro kind icon / exit arrow
-  const titleLines = Math.max(1, measureLines(content.title ?? '', 15, titleInner, measure, 600).length)
+  const titleInner = Math.max(80, inner - (content.hasIcon ? 18 : 0)) // room for micro kind icon / exit arrow
+  const titleLines = Math.max(1, measureLines(content.title ?? '', 14, titleInner, measure, 600).length)
   const asides = (content.asides ?? []).map(
     (text) => measureLines(text, 11, inner, measure).length,
   )
@@ -262,6 +268,7 @@ export function defaultCardContent(node: GraphNode): CardContent {
   const isDateExit = node.kind === 'date' && node.dateRole === 'exit'
   return {
     meta: '',
+    hasIcon: hasTitleIcon(node),
     title: node.text ?? '',
     badges: (node.routeBadges ?? []).map((badge) => {
       const label = badge.label || badge.effect

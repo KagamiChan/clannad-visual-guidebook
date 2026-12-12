@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useId, useState } from 'react'
-import { BadgeCheck, Check, Circle, MessageSquareText, Minus, Plus, RotateCcw } from 'lucide-react'
+import { BadgeCheck, Check, Circle, Sparkles, MessageSquareText, Minus, Plus, RotateCcw } from 'lucide-react'
+import { LightOrbMark } from './brand'
 import { FlowchartNodeCard, KeyChoiceBadge, trapOutline } from './flowchart-node-card'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -16,15 +17,17 @@ function CardTypes({ lang }: { lang: Lang }) {
         [m.ui_kinds_date, m.ui_guide_node_date, 'rounded-full bg-[#22496e] text-white'],
         [m.ui_kinds_selection, m.ui_guide_node_selection, 'border-l-4 border-l-[#256aa8] bg-[#f4f9fe]'],
         [m.ui_kinds_option, m.ui_guide_node_option, 'border-l-4 border-l-[#4a9a70] bg-white'],
+        [m.ui_kinds_event, m.ui_guide_node_event, 'border-slate-300 bg-slate-50 text-slate-700', <Sparkles size={13} aria-hidden />],
+        [m.ui_kinds_orb, m.ui_guide_node_orb, 'border-[#e6c373] bg-[#fff8e5] text-[#754911]', <LightOrbMark size={16} />],
         [m.ui_kinds_condition, m.ui_guide_node_condition, 'border-dashed border-[#ddb054] bg-[#fffcf2]'],
         [m.ui_condition_branch_of, m.ui_prior_desc, 'border-[#e4d5b0] bg-[#fcfaf2] text-[#4d4026]'],
         [m.ui_kinds_jump, m.ui_jump_desc, 'border-l-4 border-l-[#7b5ea8] bg-[#f8f5fd]'],
         [m.ui_positive_ending, m.ui_positive_desc, 'border-l-4 border-l-[#f2c85b] bg-[#1b5245] text-white'],
         [m.ui_guide_negative, m.ui_guide_node_quit, 'border-l-4 border-l-[#eab062] bg-[#602535] text-white'],
-      ] as const).map(([name, description, color]) => (
+      ] as const).map(([name, description, color, icon]) => (
         <div key={color}>
-          <dt className={'w-fit rounded-lg border border-border px-2 py-1 text-xs font-semibold shadow-xs ' + color}>
-            {name({}, locale)}
+          <dt className={'flex w-fit items-center gap-1 rounded-lg border border-border px-2 py-1 text-xs font-semibold shadow-xs ' + color}>
+            {icon}{name({}, locale)}
           </dt>
           <dd className="mt-1 text-muted-foreground">{description({}, locale)}</dd>
         </div>
