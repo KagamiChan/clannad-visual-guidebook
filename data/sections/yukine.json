@@ -266,6 +266,78 @@
       "asideNoteIds": []
     },
     {
+      "id": "yukine_0581",
+      "kind": "condition",
+      "textId": "node.yukine_0581.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen5430.ss",
+          "line": 6221,
+          "predicate": {
+            "scene": "seen5430.ss",
+            "line": 6230,
+            "taken": true
+          }
+        }
+      ],
+      "conditionBasis": "sourceGuard"
+    },
+    {
+      "id": "yukine_0582",
+      "kind": "selection",
+      "textId": "node.yukine_0582.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen5430.ss",
+          "line": 6221,
+          "branch": true,
+          "predicate": {
+            "scene": "seen5430.ss",
+            "line": 6230,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "yukine_0583",
+      "kind": "selection",
+      "textId": "node.yukine_0583.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen5430.ss",
+          "line": 6221,
+          "branch": false,
+          "predicate": {
+            "scene": "seen5430.ss",
+            "line": 6230,
+            "taken": true
+          }
+        }
+      ]
+    },
+    {
       "id": "yukine_0590",
       "kind": "option",
       "textId": "node.yukine_0590.text",
@@ -1265,12 +1337,6 @@
       "source": "direct"
     },
     {
-      "id": "yukine_0580--yukine_0590",
-      "from": "yukine_0580",
-      "to": "yukine_0590",
-      "source": "direct"
-    },
-    {
       "id": "yukine_0570--yukine_0610",
       "from": "yukine_0570",
       "to": "yukine_0610",
@@ -1291,12 +1357,6 @@
       "id": "yukine_0040--yukine_0490",
       "from": "yukine_0040",
       "to": "yukine_0490",
-      "source": "direct"
-    },
-    {
-      "id": "yukine_0580--yukine_0620",
-      "from": "yukine_0580",
-      "to": "yukine_0620",
       "source": "direct"
     },
     {
@@ -1633,6 +1693,36 @@
       "id": "yukine_0480--yukine_0490",
       "from": "yukine_0480",
       "to": "yukine_0490",
+      "source": "direct"
+    },
+    {
+      "id": "yukine_0580--yukine_0581",
+      "from": "yukine_0580",
+      "to": "yukine_0581",
+      "source": "direct"
+    },
+    {
+      "id": "yukine_0581--yukine_0582",
+      "from": "yukine_0581",
+      "to": "yukine_0582",
+      "source": "direct"
+    },
+    {
+      "id": "yukine_0582--yukine_0590",
+      "from": "yukine_0582",
+      "to": "yukine_0590",
+      "source": "direct"
+    },
+    {
+      "id": "yukine_0581--yukine_0583",
+      "from": "yukine_0581",
+      "to": "yukine_0583",
+      "source": "direct"
+    },
+    {
+      "id": "yukine_0583--yukine_0620",
+      "from": "yukine_0583",
+      "to": "yukine_0620",
       "source": "direct"
     }
   ],

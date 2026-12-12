@@ -2221,8 +2221,32 @@
       ]
     },
     {
+      "id": "apr24_0731",
+      "kind": "condition",
+      "textId": "node.apr24_0731.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen1004.ss",
+          "line": 1493,
+          "predicate": {
+            "scene": "seen0424.ss",
+            "line": 32,
+            "taken": true
+          }
+        }
+      ],
+      "conditionBasis": "sourceGuard"
+    },
+    {
       "id": "apr24_0740",
-      "kind": "option",
+      "kind": "selection",
       "textId": "node.apr24_0740.text",
       "jumps": [],
       "clicks": {
@@ -2235,17 +2259,18 @@
         {
           "scene": "seen1004.ss",
           "line": 1493,
-          "scope": {
+          "predicate": {
             "scene": "seen0424.ss",
             "line": 32,
             "taken": true
-          }
+          },
+          "branch": true
         }
       ]
     },
     {
       "id": "apr24_0810",
-      "kind": "option",
+      "kind": "selection",
       "textId": "node.apr24_0810.text",
       "jumps": [],
       "clicks": {
@@ -2258,11 +2283,12 @@
         {
           "scene": "seen1004.ss",
           "line": 1493,
-          "scope": {
+          "predicate": {
             "scene": "seen0424.ss",
             "line": 32,
-            "taken": false
-          }
+            "taken": true
+          },
+          "branch": false
         }
       ]
     }
@@ -2891,45 +2917,9 @@
       "source": "wire_network"
     },
     {
-      "id": "apr24_0650--apr24_0740",
-      "from": "apr24_0650",
-      "to": "apr24_0740",
-      "source": "direct"
-    },
-    {
       "id": "apr24_0740--apr24_0750",
       "from": "apr24_0740",
       "to": "apr24_0750",
-      "source": "direct"
-    },
-    {
-      "id": "apr24_0680--apr24_0740",
-      "from": "apr24_0680",
-      "to": "apr24_0740",
-      "source": "direct"
-    },
-    {
-      "id": "apr24_0700--apr24_0740",
-      "from": "apr24_0700",
-      "to": "apr24_0740",
-      "source": "direct"
-    },
-    {
-      "id": "apr24_0710--apr24_0740",
-      "from": "apr24_0710",
-      "to": "apr24_0740",
-      "source": "direct"
-    },
-    {
-      "id": "apr24_0720--apr24_0740",
-      "from": "apr24_0720",
-      "to": "apr24_0740",
-      "source": "direct"
-    },
-    {
-      "id": "apr24_0730--apr24_0740",
-      "from": "apr24_0730",
-      "to": "apr24_0740",
       "source": "direct"
     },
     {
@@ -2951,44 +2941,56 @@
       "source": "direct"
     },
     {
-      "id": "apr24_0650--apr24_0810",
-      "from": "apr24_0650",
-      "to": "apr24_0810",
-      "source": "direct"
-    },
-    {
       "id": "apr24_0810--apr24_0820",
       "from": "apr24_0810",
       "to": "apr24_0820",
       "source": "direct"
     },
     {
-      "id": "apr24_0680--apr24_0810",
+      "id": "apr24_0650--apr24_0731",
+      "from": "apr24_0650",
+      "to": "apr24_0731",
+      "source": "direct"
+    },
+    {
+      "id": "apr24_0680--apr24_0731",
       "from": "apr24_0680",
-      "to": "apr24_0810",
+      "to": "apr24_0731",
       "source": "direct"
     },
     {
-      "id": "apr24_0700--apr24_0810",
+      "id": "apr24_0700--apr24_0731",
       "from": "apr24_0700",
-      "to": "apr24_0810",
+      "to": "apr24_0731",
       "source": "direct"
     },
     {
-      "id": "apr24_0710--apr24_0810",
+      "id": "apr24_0710--apr24_0731",
       "from": "apr24_0710",
-      "to": "apr24_0810",
+      "to": "apr24_0731",
       "source": "direct"
     },
     {
-      "id": "apr24_0720--apr24_0810",
+      "id": "apr24_0720--apr24_0731",
       "from": "apr24_0720",
-      "to": "apr24_0810",
+      "to": "apr24_0731",
       "source": "direct"
     },
     {
-      "id": "apr24_0730--apr24_0810",
+      "id": "apr24_0730--apr24_0731",
       "from": "apr24_0730",
+      "to": "apr24_0731",
+      "source": "direct"
+    },
+    {
+      "id": "apr24_0731--apr24_0740",
+      "from": "apr24_0731",
+      "to": "apr24_0740",
+      "source": "direct"
+    },
+    {
+      "id": "apr24_0731--apr24_0810",
+      "from": "apr24_0731",
       "to": "apr24_0810",
       "source": "direct"
     }

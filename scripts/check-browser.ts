@@ -1233,6 +1233,16 @@ try {
   const branchLink = page.locator('.chapter-reading #after_story_1720 a[href$="#after_story_1750"]')
   assert.equal(await branchLink.textContent(), 'Late Branch')
   await page.locator('.drawer .close').click()
+  for (const [id, letter] of [['1751', 'A'], ['1811', 'B'], ['1831', 'C']]) {
+    const gate = 'after_story_' + id
+    await page.goto(url + '/en/guide/after-story?node=' + gate)
+    await page.locator('.drawer').waitFor()
+    for (const area of [page.locator('.node[data-node=' + gate + ']'), page.locator('.drawer'), page.locator('.chapter-reading #' + gate)]) {
+      assert.match(await area.textContent() ?? '', new RegExp('Late Orb ' + letter))
+      assert.doesNotMatch(await area.textContent() ?? '', /(?:Naoyuki|Fuko|Kouko)’s Light Orb/)
+    }
+    await page.locator('.drawer .close').click()
+  }
   await page.locator('.spoiler-btn').click()
   assert.match(await badgeCard.innerText(), /Ushio/)
   assert.equal(await branchLink.textContent(), 'Ushio')
@@ -1268,7 +1278,7 @@ try {
   await field.fill('light orb')
   const protectedPreview = options.locator('.result-snippet').filter({ hasText: /Late Orb B/ })
   await protectedPreview.first().waitFor()
-  assert.doesNotMatch((await options.allTextContents()).join(' '), /Obtain Fuko’s Light Orb|Ushio/)
+  assert.doesNotMatch((await options.allTextContents()).join(' '), /(?:Naoyuki|Fuko|Kouko)’s Light Orb|Ushio/)
   assert.equal(await options.locator('mark').first().evaluate(el => getComputedStyle(el).color), 'rgb(27, 43, 58)')
   await field.fill('Ushio')
   await options.locator('.result-snippet').filter({ hasText: 'Name hidden for spoilers' }).first().waitFor()

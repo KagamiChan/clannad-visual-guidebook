@@ -856,6 +856,74 @@
       ]
     },
     {
+      "id": "kotomi_0441",
+      "kind": "condition",
+      "textId": "node.kotomi_0441.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4503.ss",
+          "line": 164
+        }
+      ],
+      "conditionRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0410"
+      }
+    },
+    {
+      "id": "kotomi_0442",
+      "kind": "selection",
+      "textId": "node.kotomi_0442.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4503.ss",
+          "line": 164,
+          "branch": true
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0430"
+      }
+    },
+    {
+      "id": "kotomi_0443",
+      "kind": "selection",
+      "textId": "node.kotomi_0443.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4503.ss",
+          "line": 164,
+          "branch": false
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "kotomi",
+        "nodeId": "kotomi_0420"
+      }
+    },
+    {
       "id": "kotomi_0450",
       "kind": "selection",
       "textId": "node.kotomi_0450.text",
@@ -2196,12 +2264,6 @@
       "source": "direct"
     },
     {
-      "id": "kotomi_0440--kotomi_0450",
-      "from": "kotomi_0440",
-      "to": "kotomi_0450",
-      "source": "direct"
-    },
-    {
       "id": "kotomi_0450--kotomi_0470",
       "from": "kotomi_0450",
       "to": "kotomi_0470",
@@ -2532,12 +2594,6 @@
       "source": "direct"
     },
     {
-      "id": "kotomi_0440--kotomi_0480",
-      "from": "kotomi_0440",
-      "to": "kotomi_0480",
-      "source": "direct"
-    },
-    {
       "id": "kotomi_0460--kotomi_0480",
       "from": "kotomi_0460",
       "to": "kotomi_0480",
@@ -2654,6 +2710,36 @@
       "id": "kotomi_0520--kotomi_0540",
       "from": "kotomi_0520",
       "to": "kotomi_0540",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0440--kotomi_0441",
+      "from": "kotomi_0440",
+      "to": "kotomi_0441",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0441--kotomi_0442",
+      "from": "kotomi_0441",
+      "to": "kotomi_0442",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0442--kotomi_0450",
+      "from": "kotomi_0442",
+      "to": "kotomi_0450",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0441--kotomi_0443",
+      "from": "kotomi_0441",
+      "to": "kotomi_0443",
+      "source": "direct"
+    },
+    {
+      "id": "kotomi_0443--kotomi_0480",
+      "from": "kotomi_0443",
+      "to": "kotomi_0480",
       "source": "direct"
     }
   ],

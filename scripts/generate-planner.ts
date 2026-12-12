@@ -27,12 +27,26 @@ function read<T>(path: string, root: URL): T {
 
 // These guards have no persistent binding on their branch cards. The
 // source coordinates tie the bindings to the same-build script checks.
-const clearTests: Record<string, [flag: number, scene: string, line: number]> = {
+const clearTests: Record<string, [flag: number, scene: string, line: number, uncollected?: boolean]> = {
+  tomoyo_0931: [3, 'seen2514.ss', 2666, true],
+  sunohara_0541: [9, 'seen7400.ss', 15128, true],
+  yukine_0581: [30, 'seen5430.ss', 6230, true],
+  nagisa_1671: [15, 'seen7300.ss', 648, true],
+  after_story_0541: [7, 'seen7200.ss', 2369, true],
+  after_story_0621: [8, 'seen7000.ss', 2088, true],
+  after_story_0961: [11, 'seen7100.ss', 4932, true],
+  after_story_1751: [14, 'seen6802.ss', 4028, true],
+  after_story_1811: [33, 'seen6802.ss', 5622, true],
+  after_story_1831: [10, 'seen6802.ss', 5755, true],
   tomoyo_0900: [13, 'seen2511.ss', 1647],
   tomoyo_0800: [15, 'seen2511.ss', 1026],
   after_story_1650: [43, 'seen6803.ss', 46],
   after_story_1770: [32, 'seen6802.ss', 4372],
 }
+
+// The same Nagisa flag selects the route after both shared Fuko scenes
+// and at the start of April 25. A skipped lunch menu leaves it unset.
+const nagisaBranch = new Set(['apr23_1061', 'apr24_0731', 'apr25_0011'])
 
 // A few old conditionRef cards paraphrase the answer instead of carrying a
 // choiceRef. Use an explicit binding when the canonical answer is ambiguous.
@@ -172,10 +186,24 @@ export function generatePlanner(root = dataRoot): PlannerData {
       }
       const yes = label(child.id) === 'Yes'
       if (!yes && label(child.id) !== 'No') throw Error('Expected a yes/no branch at ' + child.id)
-      if (priorClear && !parent.scriptPoints?.some(p => p.scene === priorClear[1] && p.line === priorClear[2])) {
+      if (priorClear && !parent.scriptPoints?.some(p => {
+        const guard = p.predicate ?? p
+        return guard.scene === priorClear[1] && guard.line === priorClear[2]
+      })) {
         throw Error('Persistent guard moved at ' + parent.id)
       }
-      add(requirement ? { kind: 'progress', requirement, matches: yes } : clear(priorClear[0], yes))
+      add(requirement ? { kind: 'progress', requirement, matches: yes } : clear(priorClear[0], priorClear[3] ? !yes : yes))
+      return
+    }
+    if (nagisaBranch.has(parent.id) || parent.id === 'apr21_0371' || parent.id === 'apr21_0521') {
+      const taken = child.scriptPoints![0].branch
+      if (nagisaBranch.has(parent.id)) {
+        add(history(child, taken ? 'apr21_0070' : 'apr21_0060', !taken))
+      } else if (parent.id === 'apr21_0371') {
+        add(observation(child, 'apr21_0030', !!taken))
+      } else {
+        add(history(child, taken ? 'apr20_0230' : 'apr20_0220', !!taken))
+      }
       return
     }
     if (!parent.conditionRef) {
@@ -216,24 +244,27 @@ export function generatePlanner(root = dataRoot): PlannerData {
       const endsRun = endings.has(node.id) || node.terminal
       const successors = endsRun ? [] : [...(links.get(node.id) ?? []),
         ...node.jumps.filter(jump => jump.kind === 'transition').map(jump => jump.target.nodeId)]
-      const edges = [...new Set(successors)].map(to => {
+      const edges = [...new Set(successors)].flatMap((to): PlannerEdge[] => {
         const child = sourceNodes.get(to)
         if (!child) throw Error('Unknown planner successor ' + to)
+        // F320 reaches 2 at 7600:785 only after returning the résumé,
+        // keeping the route open at 3422:733, and declining at 0422:914.
+        // Each failed prerequisite independently permits the same No arm.
+        if (node.id === 'apr23_0011') {
+          if (child.scriptPoints![0].branch) return [{ to, gates: [
+            history(child, 'apr21_0200', false),
+            history(child, 'apr22_0610', true),
+            history(child, 'apr22_0870', false),
+          ] }]
+          return [
+            history(child, 'apr21_0210', true),
+            history(child, 'apr22_0620', false),
+            history(child, 'apr22_0860', true),
+          ].map(gate => ({ to, gates: [gate] }))
+        }
         const edge: PlannerEdge = { to }
         if (node.kind === 'condition') applyCondition(node, child, edge)
-        // A direct continuation past an award is its repeat-clear branch.
-        for (const sibling of successors) {
-          let cursor = sibling
-          const passed = new Set<string>()
-          while (cursor !== to && awards.has(cursor) && !lightCosts.has(cursor) && !passed.has(cursor)) {
-            passed.add(cursor)
-            const next = links.get(cursor)
-            if (next?.length !== 1) break
-            cursor = next[0]
-          }
-          if (cursor === to && passed.size) (edge.gates ??= []).push(clear(awards.get(sibling)!.flag))
-        }
-        return edge
+        return [edge]
       })
       const out: PlannerNode = { id: node.id, section: sectionOf.get(node.id)!, edges }
       if (node.dateRole && node.dateRole !== 'exit') out.date = true
@@ -264,8 +295,6 @@ export function generatePlanner(root = dataRoot): PlannerData {
         if (cost) gates.push({ kind: 'progress', requirement: { kind: 'orbs', minimum: 1 }, matches: true })
         out.award = { flag: award.flag, orbs: cost ? -1 : 1 }
       }
-      // Unlike the usual bypass, the siblings have a separate repeat ending.
-      if (node.id === 'sunohara_0570') gates.push(clear(9))
       const earned = Object.entries(clears).find(([, id]) => id === node.id)
       if (!award && earned) out.award = { flag: Number(earned[0]), orbs: 0 }
       if (gates.length) out.gates = gates

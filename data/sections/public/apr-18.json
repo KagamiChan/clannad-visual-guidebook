@@ -1191,6 +1191,15 @@
             "line": 550,
             "taken": true
           }
+        },
+        {
+          "scene": "seen2418.ss",
+          "line": 757,
+          "predicate": {
+            "scene": "seen0418.ss",
+            "line": 550,
+            "taken": true
+          }
         }
       ]
     },
@@ -1236,6 +1245,16 @@
             "taken": false
           },
           "stage": 1,
+          "predicate": {
+            "scene": "seen0418.ss",
+            "line": 550,
+            "taken": true
+          },
+          "branch": true
+        },
+        {
+          "scene": "seen2418.ss",
+          "line": 757,
           "predicate": {
             "scene": "seen0418.ss",
             "line": 550,
@@ -1293,6 +1312,16 @@
             "taken": false
           },
           "stage": 1,
+          "predicate": {
+            "scene": "seen0418.ss",
+            "line": 550,
+            "taken": true
+          },
+          "branch": false
+        },
+        {
+          "scene": "seen2418.ss",
+          "line": 757,
           "predicate": {
             "scene": "seen0418.ss",
             "line": 550,
@@ -3027,15 +3056,9 @@
       "source": "continuation"
     },
     {
-      "id": "apr18_0690--apr18_0810",
+      "id": "apr18_0690--apr18_0700",
       "from": "apr18_0690",
-      "to": "apr18_0810",
-      "source": "direct"
-    },
-    {
-      "id": "apr18_0690--apr18_0730",
-      "from": "apr18_0690",
-      "to": "apr18_0730",
+      "to": "apr18_0700",
       "source": "direct"
     }
   ],

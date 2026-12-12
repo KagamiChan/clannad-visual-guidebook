@@ -192,6 +192,63 @@
       "asideNoteIds": []
     },
     {
+      "id": "sunohara_0541",
+      "kind": "condition",
+      "textId": "node.sunohara_0541.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 15128
+        }
+      ],
+      "conditionBasis": "sourceGuard"
+    },
+    {
+      "id": "sunohara_0542",
+      "kind": "selection",
+      "textId": "node.sunohara_0542.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 15128,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "sunohara_0543",
+      "kind": "selection",
+      "textId": "node.sunohara_0543.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7400.ss",
+          "line": 15128,
+          "branch": false
+        }
+      ]
+    },
+    {
       "id": "sunohara_0550",
       "kind": "option",
       "textId": "node.sunohara_0550.text",
@@ -241,8 +298,12 @@
       "scriptPoints": [
         {
           "scene": "seen7400.ss",
-          "line": 15128,
-          "branch": false
+          "line": 15143,
+          "scope": {
+            "scene": "seen7400.ss",
+            "line": 15128,
+            "taken": false
+          }
         }
       ]
     },
@@ -1553,18 +1614,6 @@
       "source": "direct"
     },
     {
-      "id": "sunohara_0510--sunohara_0550",
-      "from": "sunohara_0510",
-      "to": "sunohara_0550",
-      "source": "direct"
-    },
-    {
-      "id": "sunohara_0510--sunohara_0570",
-      "from": "sunohara_0510",
-      "to": "sunohara_0570",
-      "source": "direct"
-    },
-    {
       "id": "sunohara_0520--sunohara_0540",
       "from": "sunohara_0520",
       "to": "sunohara_0540",
@@ -1574,30 +1623,6 @@
       "id": "sunohara_0520--sunohara_0530",
       "from": "sunohara_0520",
       "to": "sunohara_0530",
-      "source": "direct"
-    },
-    {
-      "id": "sunohara_0540--sunohara_0550",
-      "from": "sunohara_0540",
-      "to": "sunohara_0550",
-      "source": "direct"
-    },
-    {
-      "id": "sunohara_0540--sunohara_0570",
-      "from": "sunohara_0540",
-      "to": "sunohara_0570",
-      "source": "direct"
-    },
-    {
-      "id": "sunohara_0530--sunohara_0550",
-      "from": "sunohara_0530",
-      "to": "sunohara_0550",
-      "source": "direct"
-    },
-    {
-      "id": "sunohara_0530--sunohara_0570",
-      "from": "sunohara_0530",
-      "to": "sunohara_0570",
       "source": "direct"
     },
     {
@@ -1964,6 +1989,48 @@
       "id": "sunohara_0470--sunohara_0480",
       "from": "sunohara_0470",
       "to": "sunohara_0480",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0510--sunohara_0541",
+      "from": "sunohara_0510",
+      "to": "sunohara_0541",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0530--sunohara_0541",
+      "from": "sunohara_0530",
+      "to": "sunohara_0541",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0540--sunohara_0541",
+      "from": "sunohara_0540",
+      "to": "sunohara_0541",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0541--sunohara_0542",
+      "from": "sunohara_0541",
+      "to": "sunohara_0542",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0542--sunohara_0550",
+      "from": "sunohara_0542",
+      "to": "sunohara_0550",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0541--sunohara_0543",
+      "from": "sunohara_0541",
+      "to": "sunohara_0543",
+      "source": "direct"
+    },
+    {
+      "id": "sunohara_0543--sunohara_0570",
+      "from": "sunohara_0543",
+      "to": "sunohara_0570",
       "source": "direct"
     }
   ],

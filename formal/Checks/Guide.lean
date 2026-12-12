@@ -620,8 +620,12 @@ def savedSchoolTest (sections : Array Guide.Section) (table : Guide.Menus)
   let missing := missingObserved p c chapters db
   unless missing.isEmpty do throw (IO.userError s!"missing school successors: {missing.map (·.id)}")
   let chapter := (chapters.find? (·.sectionId == "after-story")).get!
-  for (src,dst) in [("after_story_0610","after_story_0640"),("after_story_1750","after_story_1770"),
-      ("after_story_1810","after_story_1850"), ("after_story_1250","after_story_1260")] do
+  for (src,dst) in [("after_story_0610","after_story_0621"),("after_story_0621","after_story_0623"),
+      ("after_story_0623","after_story_0640"),("after_story_1750","after_story_1751"),
+      ("after_story_1751","after_story_1753"),("after_story_1753","after_story_1770"),
+      ("after_story_1810","after_story_1811"),("after_story_1811","after_story_1813"),
+      ("after_story_1813","after_story_1831"),("after_story_1831","after_story_1833"),
+      ("after_story_1833","after_story_1850"),("after_story_1250","after_story_1260")] do
     discard <| IO.ofExcept (edgeFromTrace p c chapter db src dst)
     let cut := {chapter with edges := chapter.edges.filter fun e => !(e.fromId == src && e.to == dst)}
     unless (missingObserved p c #[cut] db).any (fun f => f.id == src ++ " → " ++ dst) do
@@ -639,7 +643,8 @@ def successorTest (sections : Array Guide.Section) (table : Guide.Menus)
   for (src,dst) in [("tomoyo_0260","tomoyo_0270"),("tomoyo_0270","tomoyo_0280"),
       ("tomoyo_0270","tomoyo_0290"),("tomoyo_0280","tomoyo_0300"),("tomoyo_0290","tomoyo_0330"),
       ("kotomi_0220","kotomi_0230"),("kotomi_0220","kotomi_0240"),("kotomi_0070","kotomi_0170"),
-      ("kotomi_0210","kotomi_0250"),("apr21_0090","apr21_0190"),("apr21_0230","apr21_0270"),("apr21_0460","apr21_0620"),
+      ("kotomi_0210","kotomi_0250"),("apr21_0090","apr21_0190"),("apr21_0230","apr21_0270"),
+      ("apr21_0460","apr21_0521"),("apr21_0521","apr21_0523"),("apr21_0523","apr21_0620"),
       ("apr18_0790","apr18_0810"),("apr19_0130","apr19_0370"),("apr19_0140","apr19_0370")] do
     let ch := (chapters.find? (·.sectionId == c.sectionsByNode[src]!)).get!
     let (cert,_) ← IO.ofExcept ((edgeFromTrace p c ch db src dst).mapError (fun why => s!"{src} → {dst}: {why}"))
@@ -660,8 +665,8 @@ def successorTest (sections : Array Guide.Section) (table : Guide.Menus)
   for f in differences do IO.println s!"{f.kind}: {f.id}"
   unless differences.isEmpty do throw (IO.userError "unexpected direct successors in route replay")
   let removed := chapters.map fun ch => {ch with edges := ch.edges.filter fun e =>
-    !(e.fromId == "apr21_0460" && e.to == "apr21_0620")}
-  unless (missingObserved p c removed db).map (·.id) == #["apr21_0460 → apr21_0620"] do
+    !(e.fromId == "apr21_0523" && e.to == "apr21_0620")}
+  unless (missingObserved p c removed db).map (·.id) == #["apr21_0523 → apr21_0620"] do
     throw (IO.userError "deleting the Yoshino bypass did not reproduce the missing successor")
 
 /-- Count physical visits in the last run of a checked prefix. -/

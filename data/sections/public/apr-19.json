@@ -557,6 +557,33 @@
       ]
     },
     {
+      "id": "apr19_0381",
+      "kind": "condition",
+      "textId": "node.apr19_0381.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen4419.ss",
+          "line": 69,
+          "scope": {
+            "scene": "seen0419.ss",
+            "line": 533,
+            "taken": true
+          }
+        }
+      ],
+      "conditionRef": {
+        "sectionId": "public/apr-17",
+        "nodeId": "apr17_0260"
+      }
+    },
+    {
       "id": "apr19_0390",
       "kind": "selection",
       "textId": "node.apr19_0390.text",
@@ -1473,18 +1500,6 @@
       "source": "direct"
     },
     {
-      "id": "apr19_0380--apr19_0400",
-      "from": "apr19_0380",
-      "to": "apr19_0400",
-      "source": "direct"
-    },
-    {
-      "id": "apr19_0380--apr19_0410",
-      "from": "apr19_0380",
-      "to": "apr19_0410",
-      "source": "direct"
-    },
-    {
       "id": "apr19_0390--apr19_0480",
       "from": "apr19_0390",
       "to": "apr19_0480",
@@ -1728,6 +1743,24 @@
       "id": "apr19_0360--apr19_0370",
       "from": "apr19_0360",
       "to": "apr19_0370",
+      "source": "direct"
+    },
+    {
+      "id": "apr19_0380--apr19_0381",
+      "from": "apr19_0380",
+      "to": "apr19_0381",
+      "source": "direct"
+    },
+    {
+      "id": "apr19_0381--apr19_0400",
+      "from": "apr19_0381",
+      "to": "apr19_0400",
+      "source": "direct"
+    },
+    {
+      "id": "apr19_0381--apr19_0410",
+      "from": "apr19_0381",
+      "to": "apr19_0410",
       "source": "direct"
     }
   ],

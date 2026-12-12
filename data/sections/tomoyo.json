@@ -1212,6 +1212,63 @@
       ]
     },
     {
+      "id": "tomoyo_0931",
+      "kind": "condition",
+      "textId": "node.tomoyo_0931.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2514.ss",
+          "line": 2666
+        }
+      ],
+      "conditionBasis": "sourceGuard"
+    },
+    {
+      "id": "tomoyo_0932",
+      "kind": "selection",
+      "textId": "node.tomoyo_0932.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2514.ss",
+          "line": 2666,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "tomoyo_0933",
+      "kind": "selection",
+      "textId": "node.tomoyo_0933.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen2514.ss",
+          "line": 2666,
+          "branch": false
+        }
+      ]
+    },
+    {
       "id": "tomoyo_0940",
       "kind": "option",
       "textId": "node.tomoyo_0940.text",
@@ -2311,18 +2368,6 @@
       "source": "direct"
     },
     {
-      "id": "tomoyo_0860--tomoyo_0940",
-      "from": "tomoyo_0860",
-      "to": "tomoyo_0940",
-      "source": "direct"
-    },
-    {
-      "id": "tomoyo_0860--tomoyo_0950",
-      "from": "tomoyo_0860",
-      "to": "tomoyo_0950",
-      "source": "restored"
-    },
-    {
       "id": "tomoyo_0870--tomoyo_0880",
       "from": "tomoyo_0870",
       "to": "tomoyo_0880",
@@ -2341,18 +2386,6 @@
       "source": "direct"
     },
     {
-      "id": "tomoyo_0890--tomoyo_0940",
-      "from": "tomoyo_0890",
-      "to": "tomoyo_0940",
-      "source": "direct"
-    },
-    {
-      "id": "tomoyo_0890--tomoyo_0950",
-      "from": "tomoyo_0890",
-      "to": "tomoyo_0950",
-      "source": "restored"
-    },
-    {
       "id": "tomoyo_0900--tomoyo_0910",
       "from": "tomoyo_0900",
       "to": "tomoyo_0910",
@@ -2369,30 +2402,6 @@
       "from": "tomoyo_0910",
       "to": "tomoyo_0930",
       "source": "direct"
-    },
-    {
-      "id": "tomoyo_0920--tomoyo_0940",
-      "from": "tomoyo_0920",
-      "to": "tomoyo_0940",
-      "source": "direct"
-    },
-    {
-      "id": "tomoyo_0920--tomoyo_0950",
-      "from": "tomoyo_0920",
-      "to": "tomoyo_0950",
-      "source": "restored"
-    },
-    {
-      "id": "tomoyo_0930--tomoyo_0940",
-      "from": "tomoyo_0930",
-      "to": "tomoyo_0940",
-      "source": "direct"
-    },
-    {
-      "id": "tomoyo_0930--tomoyo_0950",
-      "from": "tomoyo_0930",
-      "to": "tomoyo_0950",
-      "source": "restored"
     },
     {
       "id": "tomoyo_0940--tomoyo_0950",
@@ -2734,6 +2743,54 @@
       "id": "tomoyo_0830--tomoyo_0840",
       "from": "tomoyo_0830",
       "to": "tomoyo_0840",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0860--tomoyo_0931",
+      "from": "tomoyo_0860",
+      "to": "tomoyo_0931",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0890--tomoyo_0931",
+      "from": "tomoyo_0890",
+      "to": "tomoyo_0931",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0920--tomoyo_0931",
+      "from": "tomoyo_0920",
+      "to": "tomoyo_0931",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0930--tomoyo_0931",
+      "from": "tomoyo_0930",
+      "to": "tomoyo_0931",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0931--tomoyo_0932",
+      "from": "tomoyo_0931",
+      "to": "tomoyo_0932",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0932--tomoyo_0940",
+      "from": "tomoyo_0932",
+      "to": "tomoyo_0940",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0931--tomoyo_0933",
+      "from": "tomoyo_0931",
+      "to": "tomoyo_0933",
+      "source": "direct"
+    },
+    {
+      "id": "tomoyo_0933--tomoyo_0950",
+      "from": "tomoyo_0933",
+      "to": "tomoyo_0950",
       "source": "direct"
     }
   ],

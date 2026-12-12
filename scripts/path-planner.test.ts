@@ -22,7 +22,7 @@ function withTarget(id: string) {
 test('planner catalog is deterministic and distinguishes ending, award, and spend cards', () => {
   assert.deepEqual(generatePlanner(), data)
   assert.equal(data.sections.length, 24)
-  assert.equal(data.nodes.length, 1861)
+  assert.equal(data.nodes.length, 1914)
   assert.deepEqual(Object.keys(data.clears).map(Number), PLANNER_CLEAR_FLAGS)
   assert.equal(data.targets.filter(target => target.kind === 'orb').length, 14)
   assert.equal(data.targets.filter(target => ['good', 'true', 'bad', 'ending'].includes(target.kind)).length, 48)
@@ -307,9 +307,68 @@ test('first and repeat awards follow different paths, with prerequisite pivots b
   const earned = [plannerClearKey(9)]
   assert.equal(planner.plan('sunohara_0560', earned, history).status, 'blocked')
   assert.deepEqual(planner.plan('sunohara_0560', earned, history, true).path, first.path)
-  assert.deepEqual(planner.plan('sunohara_0570', earned, history, true).path, ['sunohara_0510', 'sunohara_0570'])
+  assert.deepEqual(planner.plan('sunohara_0570', earned, history, true).path, ['sunohara_0510', 'sunohara_0541', 'sunohara_0543', 'sunohara_0570'])
   assert.deepEqual(repeat.missing, [{ kind: 'clear', flag: 9, matches: true }])
   assert.ok(data.targets.some(target => target.id === data.clears[9] && target.kind === 'orb'))
   assert.deepEqual(planner.plan('sunohara_0570', [plannerClearKey(9)], history).path,
-    ['sunohara_0510', 'sunohara_0570'])
+    ['sunohara_0510', 'sunohara_0541', 'sunohara_0543', 'sunohara_0570'])
+})
+
+test('every ending, light and special event has a plan with its prerequisites', () => {
+  const school = {
+    nagisa_1780: 'nagisa_1790', apr20_0210: 'apr20_0220', apr22_0180: 'apr22_0190',
+    nagisa_0520: 'nagisa_0520', apr22_0310: 'apr22_0320', apr23_1100: 'apr23_1110',
+    nagisa_0110: 'nagisa_0120',
+  }
+  assert.equal(data.targets.length, 48 + 14 + 14)
+  for (const { id } of data.targets) {
+    const after = planner.sectionOf(id) === 'after-story'
+    const progress = after ? [...unlocked] : []
+    if (id === 'tomoyo_0930') progress.push(plannerClearKey(13))
+    if (id === 'sunohara_0570') progress.push(plannerClearKey(9))
+    if (['after_story_1830', 'after_story_1840'].includes(id)) progress.push(plannerClearKey(32))
+    const orbs = ['after_story_0560', 'after_story_0590', 'after_story_1740'].includes(id) ? 11 : after ? 8 : 1
+    const plan = planner.plan(id, setOrbCount(progress, orbs), { school })
+    assert.equal(plan.path.at(-1), id, id + ': ' + plan.status)
+  }
+})
+
+test('first and repeat clears follow opposite arms at each light gate', () => {
+  for (const [gate, award, next] of [
+    ['tomoyo_0931', 'tomoyo_0940', 'tomoyo_0950'],
+    ['yukine_0581', 'yukine_0590', 'yukine_0620'],
+    ['nagisa_1671', 'nagisa_1690', 'nagisa_1710'],
+    ['after_story_0541', 'after_story_0560', 'after_story_0590'],
+    ['after_story_0621', 'after_story_0630', 'after_story_0640'],
+    ['after_story_0961', 'after_story_0970', 'after_story_0980'],
+    ['after_story_1751', 'after_story_1760', 'after_story_1770'],
+    ['after_story_1811', 'after_story_1830', 'after_story_1831'],
+    ['after_story_1831', 'after_story_1840', 'after_story_1850'],
+  ]) {
+    const flag = data.targets.find(t => t.id === award)!.flag!
+    const base = gate.startsWith('after_story') ? unlocked : []
+    const run = withTarget(next)
+    const first = run.plan(next, base, { start: gate })
+    const repeat = run.plan(next, [...base, plannerClearKey(flag)], { start: gate })
+    assert.equal(first.path.at(-1), next)
+    assert.equal(repeat.path.at(-1), next)
+    assert.ok(first.path.includes(award), gate)
+    assert.ok(!repeat.path.includes(award), gate)
+    assert.notEqual(first.path[1], repeat.path[1], gate)
+  }
+})
+
+test('the April 23 Kappei branch requires the résumé and room choices and allows a skipped Botan menu', () => {
+  const start = 'apr23_0010'
+  const yes = withTarget('apr23_0012')
+  const no = withTarget('apr23_0013')
+  const choices = { apr21_0180: 'apr21_0200', apr22_0600: 'apr22_0610', apr22_0850: 'apr22_0870' }
+  for (const [override, matches] of [
+    [{}, true], [{ apr22_0600: null }, true], [{ apr22_0600: 'apr22_0620' }, false],
+    [{ apr21_0180: null }, false], [{ apr22_0850: 'apr22_0860' }, false],
+  ] as const) {
+    const run = { start, current: { ...choices, ...override } }
+    assert.equal(yes.plan('apr23_0012', [], run).status, matches ? 'reachable' : 'unavailable')
+    assert.equal(no.plan('apr23_0013', [], run).status, matches ? 'unavailable' : 'reachable')
+  }
 })
