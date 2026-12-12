@@ -41,7 +41,7 @@ import {
   type SaveReport,
   type SaveSyncSummary,
 } from './save'
-import { plannerChecklistAtom, type CompanionTab } from './state'
+import { plannerChecklistAtom, plannerReplayAtom, type CompanionTab } from './state'
 import plannerData from 'virtual:guide-planner-data.js'
 
 export const pathPlanner = createPathPlanner(plannerData)
@@ -75,6 +75,24 @@ const TARGET_CLEAR_FLAG: Record<string, number> = {
   kappei_0270: 12,
   nagisa_1710: 15,
   nagisa_1360: 32,
+}
+
+function completionKeys(target: PlannerTarget) {
+  const keys = target.eventKey ? [target.eventKey] : []
+  for (const flag of [target.flag, TARGET_CLEAR_FLAG[target.id]]) {
+    if (flag !== undefined) keys.push(plannerClearKey(flag))
+  }
+  for (const [flag, id] of Object.entries(plannerClears)) {
+    if (id === target.id) keys.push(plannerClearKey(Number(flag)))
+  }
+  return keys
+}
+
+export function buildActivePlan(id: string, progress: string[], history: RunHistory, replay: boolean) {
+  const target = replay && plannerTargets.find((item) => item.id === id)
+  if (!target) return pathPlanner.plan(id, progress, history)
+  const keys = completionKeys(target)
+  return pathPlanner.plan(id, progress.filter((key) => !keys.includes(key)), history)
 }
 
 const selectClass = 'w-full min-w-0'
@@ -154,7 +172,7 @@ export function CompanionPanel({
   focus,
   target,
   onTarget,
-  plan,
+  plan: activePlan,
   progress,
   visitedCount,
   orbCount,
@@ -218,7 +236,7 @@ export function CompanionPanel({
   const [categoryTab, setCategoryTab] = useState<TargetGroup>('ending')
   const [checked, setChecked] = useAtom(plannerChecklistAtom)
   const [dragging, setDragging] = useState(false)
-  const [showReplay, setShowReplay] = useState(false)
+  const [showReplay, setShowReplay] = useAtom(plannerReplayAtom)
   const [confirmReset, setConfirmReset] = useState(false)
 
   const index = labels?.lang === lang ? labels.index : initialNodeIndex
@@ -239,10 +257,6 @@ export function CompanionPanel({
     }
   }, [lang, initialNodeIndex])
 
-  useEffect(() => {
-    setShowReplay(false)
-  }, [target])
-
   const lookup = (id: string, fallback: string) => coreValue(lang, id, fallback)
   const rawText = (id: string) => (index && index.get(id)?.text) || id
   const displayTitle = (id: string) =>
@@ -256,15 +270,7 @@ export function CompanionPanel({
   const afterStoryUnlocked = schoolClearsCount >= AFTER_STORY_CLEAR_FLAGS.length
 
   const isTargetCompleted = useCallback(
-    (item: PlannerTarget) => {
-      if (item.eventKey && progress.includes(item.eventKey)) return true
-      if (item.flag !== undefined && progress.includes(plannerClearKey(item.flag))) return true
-      const mappedFlag = TARGET_CLEAR_FLAG[item.id]
-      if (mappedFlag !== undefined && progress.includes(plannerClearKey(mappedFlag))) return true
-      return Object.entries(plannerData.clears).some(
-        ([flag, id]) => id === item.id && progress.includes(plannerClearKey(Number(flag))),
-      )
-    },
+    (item: PlannerTarget) => completionKeys(item).some((key) => progress.includes(key)),
     [progress],
   )
 
@@ -275,7 +281,6 @@ export function CompanionPanel({
     const item = plannerTargets.find((entry) => entry.id === id)
     if (item) setCategoryTab(groupOf(item))
     setChecked([])
-    setShowReplay(false)
     onTarget(id)
     if (id) onTabChange('plan')
   }
@@ -497,23 +502,6 @@ export function CompanionPanel({
     )
   }
 
-  // If the target is already achieved and the player toggles "View replay route",
-  // compute a replay plan ignoring the target's own clear/event flag.
-  const replayPlan = useMemo(() => {
-    if (!showReplay || !chosen) return undefined
-    const stripped = progress.filter((key) => {
-      if (chosen.eventKey && key === chosen.eventKey) return false
-      if (chosen.flag !== undefined && key === plannerClearKey(chosen.flag)) return false
-      const mappedFlag = TARGET_CLEAR_FLAG[chosen.id]
-      if (mappedFlag !== undefined && key === plannerClearKey(mappedFlag)) return false
-      const mapped = Object.entries(plannerData.clears).find(([, id]) => id === chosen.id)
-      if (mapped && key === plannerClearKey(Number(mapped[0]))) return false
-      return true
-    })
-    return pathPlanner.plan(chosen.id, stripped, history)
-  }, [showReplay, chosen, progress, history])
-
-  const activePlan = showReplay && replayPlan ? replayPlan : plan
   const decisions =
     activePlan?.choices.filter(
       (step) => step.kind === 'critical' || (step.kind === 'recommended' && step.traps.length > 0),
@@ -598,7 +586,7 @@ export function CompanionPanel({
   }
 
   const achieved =
-    Boolean(chosen) && (plan?.status === 'collected' || (chosen ? isTargetCompleted(chosen) : false))
+    Boolean(chosen) && (activePlan?.status === 'collected' || (chosen ? isTargetCompleted(chosen) : false))
   const effectiveAchieved = achieved && !showReplay
   const ready = activePlan?.status === 'reachable'
   const conditional = activePlan?.status === 'conditional'
@@ -1182,9 +1170,11 @@ export function CompanionPanel({
                   {!effectiveAchieved && (ready || conditional) && count > 0 && (
                     <section className="grid gap-2" aria-label={m.ui_plan_choices({}, locale)}>
                       {renderChecklist()}
-                      <p className="m-0 text-xs text-muted-foreground">
-                        {m.ui_plan_unlisted({}, locale)}
-                      </p>
+                      {ready && (
+                        <p className="m-0 text-xs text-muted-foreground">
+                          {m.ui_plan_unlisted({}, locale)}
+                        </p>
+                      )}
                     </section>
                   )}
 

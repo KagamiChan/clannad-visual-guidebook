@@ -112,6 +112,7 @@ export function Chart({
   visited,
   met,
   textOf,
+  badgeLabel,
   lang,
   embedded = false,
   overlay,
@@ -130,6 +131,7 @@ export function Chart({
   filters: readonly string[]
   visited: string[]
   met: string[]
+  badgeLabel: (key: string, text: string) => string
   textOf: (node: GraphNode) => string
   lang: Lang
   embedded?: boolean
@@ -236,7 +238,7 @@ export function Chart({
             : badge.effect === 'exit'
               ? m.ui_exit({}, { locale: lang })
               : m.ui_untrigger({}, { locale: lang })
-        return prefix + (badge.label || fallback)
+        return prefix + badgeLabel(badge.key, badge.label || fallback)
       })
       const eventLabels = (nodeEvents.get(node.id) ?? []).map(
         (mark) => '★ ' + coreValue(lang, 'event.' + mark + '.label', mark),
@@ -265,7 +267,7 @@ export function Chart({
         actions,
       }
     },
-    [lang, textOf, jumpLabel, conditionRefLabel, nodeEvents, attribution],
+    [lang, textOf, badgeLabel, jumpLabel, conditionRefLabel, nodeEvents, attribution],
   )
 
   const layout = useMemo(() => {
@@ -589,7 +591,10 @@ export function Chart({
                     : overlay?.nodes.has(node.id) ? 'path' : overlay?.traps.has(node.id) ? 'trap' : undefined}
                   filterMatch={isFilterMatched}
                   muted={isMuted ? (overlay ? 'strong' : true) : false}
-                  badges={node.routeBadges}
+                  badges={node.routeBadges.map((badge) => ({
+                    ...badge,
+                    label: badgeLabel(badge.key, badge.label),
+                  }))}
                   events={nodeEvents.get(node.id)}
                   asideNotes={node.asideNotes}
                   commentNumber={showComment ? node.comment?.number : undefined}

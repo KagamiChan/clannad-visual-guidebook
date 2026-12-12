@@ -79,6 +79,7 @@ import {
   plannerChecklistAtom,
   plannerHistoryAtom,
   plannerOverlayAtom,
+  plannerReplayAtom,
   plannerTargetAtom,
   progressAtom,
   routeFiltersAtom,
@@ -203,6 +204,7 @@ export function Guide({
   const [sidebarCollapsed, setSidebarCollapsed] = useAtom(sidebarCollapsedAtom)
   const [companionTab, setCompanionTab] = useAtom(companionTabAtom)
   const [companion, setCompanion] = useAtom(companionModuleAtom)
+  const [showReplay, setShowReplay] = useAtom(plannerReplayAtom)
   const [target, setTarget] = useAtom(plannerTargetAtom)
   const [history, setHistory] = useAtom(plannerHistoryAtom)
   const [overlay, setOverlay] = useAtom(plannerOverlayAtom)
@@ -390,8 +392,8 @@ export function Guide({
   const [saveBusy, setSaveBusy] = useState(false)
 
   const plan = useMemo(
-    () => (target ? companion?.pathPlanner.plan(target, value, history) : undefined),
-    [companion, target, value, history],
+    () => (target ? companion?.buildActivePlan(target, value, history, showReplay) : undefined),
+    [companion, target, value, history, showReplay],
   )
 
   const ensureCompanionLoaded = useCallback(() => {
@@ -500,6 +502,14 @@ export function Guide({
 
   const effectiveSpoilerShield =
     spoilerShield && !(data.sectionId === 'after-story' && afterChapterRevealed)
+
+  const badgeLabel = useCallback(
+    (key: string, text: string) =>
+      key === 'ushio' && effectiveSpoilerShield
+        ? m.ui_spoiler_hidden_character({}, { locale: lang })
+        : text,
+    [effectiveSpoilerShield, lang],
+  )
 
   const revealSpoiler = useCallback((id: string) => {
     setRevealedSpoilers((prev) => {
@@ -693,11 +703,9 @@ export function Guide({
     for (const key of routeFilters) {
       if (!merged.has(key)) merged.set(key, coreValue(lang, 'badge.' + key + '.label', key))
     }
-    if (effectiveSpoilerShield && merged.has('ushio')) {
-      merged.set('ushio', m.ui_spoiler_hidden_character({}, { locale: lang }))
-    }
+    for (const [key, text] of merged) merged.set(key, badgeLabel(key, text))
     return [...merged.entries()].sort((a, b) => a[1].localeCompare(b[1], lang))
-  }, [chapterBadgeKeys, routeFilters, lang, effectiveSpoilerShield])
+  }, [chapterBadgeKeys, routeFilters, lang, badgeLabel])
 
   const hasFilterMatchOnPage = useMemo(
     () =>
@@ -1428,10 +1436,9 @@ export function Guide({
               key={currentSection}
               chapter={chapter}
               detailsRef={reading}
+              badgeLabel={badgeLabel}
               maskTitle={(id, title) =>
-                hydrated
-                  ? maskNodeTitle(id, title, lang, effectiveSpoilerShield, revealedSpoilers)
-                  : title
+                maskNodeTitle(id, title, lang, effectiveSpoilerShield, revealedSpoilers)
               }
               onJump={jumpToNode}
               onToggle={(open) => {
@@ -1580,6 +1587,7 @@ export function Guide({
           jumpLabel={jumpLabel}
           onConditionRef={(ref) => jumpToNode(ref.sectionId, ref.nodeId)}
           conditionRefLabel={conditionRefLabel}
+          badgeLabel={badgeLabel}
           textOf={localizedText}
           lang={lang}
           overlay={overlay ? plan?.overlay : undefined}
@@ -1686,6 +1694,7 @@ export function Guide({
               focus={focus}
               target={target}
               onTarget={(id) => {
+                if (id !== target) setShowReplay(false)
                 setTarget(id)
                 setOverlay(true)
               }}
@@ -1921,7 +1930,7 @@ export function Guide({
                     ) : (
                       <Circle size={8} strokeWidth={2.4} aria-hidden="true" />
                     )}
-                    <span>{badge.label || effect}</span>
+                    <span>{badgeLabel(badge.key, badge.label || effect)}</span>
                   </Badge>
                 )
               })}

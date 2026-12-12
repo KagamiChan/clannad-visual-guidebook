@@ -3,13 +3,15 @@ import { BookText } from 'lucide-react'
 import { m } from './i18n'
 import { siteOrigin } from './public-pages'
 
-function Parts({ parts }: { parts: ChapterPart[] }) {
-  return parts.map(({ href, text }, index) =>
-    href ? <a key={index} className="underline" href={href.slice(siteOrigin.length)}>{text}</a> : text,
+type PartLabel = (part: ChapterPart) => string
+
+function Parts({ parts, label }: { parts: ChapterPart[]; label: PartLabel }) {
+  return parts.map((part, index) =>
+    part.href ? <a key={index} className="underline" href={part.href.slice(siteOrigin.length)}>{label(part)}</a> : label(part),
   )
 }
 
-function Group({ group }: { group: ChapterGroup }) {
+function Group({ group, label }: { group: ChapterGroup; label: PartLabel }) {
   const List = group.ordered ? 'ol' : 'ul'
   return (
     <div className="my-2">
@@ -18,8 +20,8 @@ function Group({ group }: { group: ChapterGroup }) {
       <List className={group.ordered ? 'list-decimal pl-6' : 'list-disc pl-6'}>
         {group.items.map(({ parts, groups }, index) => (
           <li key={index}>
-            <Parts parts={parts} />
-            {groups?.map((child, childIndex) => <Group key={childIndex} group={child} />)}
+            <Parts parts={parts} label={label} />
+            {groups?.map((child, childIndex) => <Group key={childIndex} group={child} label={label} />)}
           </li>
         ))}
       </List>
@@ -27,13 +29,18 @@ function Group({ group }: { group: ChapterGroup }) {
   )
 }
 
-export function ChapterReading({ chapter, detailsRef, maskTitle, onToggle, onJump }: {
+export function ChapterReading({ chapter, detailsRef, maskTitle, badgeLabel, onToggle, onJump }: {
   chapter: ChapterContent
   detailsRef: React.Ref<HTMLDetailsElement>
-  maskTitle?: (nodeId: string, title: string) => string
+  badgeLabel: (key: string, text: string) => string
+  maskTitle: (nodeId: string, title: string) => string
   onToggle: (open: boolean) => void
   onJump: (section: string, nodeId: string) => void
 }) {
+  const label: PartLabel = ({ nodeId, badgeKey, text }) => {
+    if (nodeId) return maskTitle(nodeId, text)
+    return badgeKey ? badgeLabel(badgeKey, text) : text
+  }
   const { lang, title, route, nodes, markdown } = chapter
   return (
     <details className="chapter-reading group" ref={detailsRef} onToggle={event => onToggle(event.currentTarget.open)}
@@ -62,10 +69,10 @@ export function ChapterReading({ chapter, detailsRef, maskTitle, onToggle, onJum
             <li key={node.id} id={node.id} className="border-t border-[var(--border-soft)] py-3">
               <p className="text-xs text-muted-foreground">{node.kind}</p>
               <h2 className="font-semibold text-[var(--accent-sky-deep)]">
-                <a href={'#' + node.id}>{maskTitle ? maskTitle(node.id, node.title) : node.title}</a>
+                <a href={'#' + node.id}>{maskTitle(node.id, node.title)}</a>
               </h2>
-              {node.notes.map((parts, index) => <p key={index} className="my-2"><Parts parts={parts} /></p>)}
-              {node.groups.map((group, index) => <Group key={index} group={group} />)}
+              {node.notes.map((parts, index) => <p key={index} className="my-2"><Parts parts={parts} label={label} /></p>)}
+              {node.groups.map((group, index) => <Group key={index} group={group} label={label} />)}
             </li>
           ))}
         </ol>

@@ -49,6 +49,7 @@ function buildChapter(
 
   function nodeLink(target: { sectionId: string; nodeId: string }, text?: string): ChapterPart {
     return {
+      nodeId: target.nodeId,
       text: text ?? index.get(target.nodeId)?.text ?? target.nodeId,
       href: canonicalUrl(lang, chapterPath(target.sectionId)) + '#' + encodeURIComponent(target.nodeId),
     }
@@ -150,7 +151,9 @@ function buildChapter(
         label: m.ui_routes({}, locale),
         items: node.routeBadges.map(badge => {
           const label = badgeLabels[badge.effect as keyof typeof badgeLabels]
-          return item(label ? badge.label + ' · ' + label({}, locale) : badge.label)
+          const parts: ChapterPart[] = [{ text: badge.label, badgeKey: badge.key }]
+          if (label) parts.push({ text: ' · ' + label({}, locale) })
+          return { parts }
         }),
       })
     }

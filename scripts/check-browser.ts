@@ -1044,6 +1044,24 @@ try {
     }
   }
 
+  await page.goto(url + '/en/guide/after-story?node=after_story_0810')
+  const badgeCard = page.locator('.node[data-node=after_story_0810]')
+  await badgeCard.waitFor()
+  await page.locator('.drawer').waitFor()
+  assert.equal(await page.locator('.spoiler-btn').getAttribute('aria-pressed'), 'true')
+  for (const area of [badgeCard, page.locator('.drawer'), page.locator('.chapter-reading')]) {
+    assert.match(await area.textContent() ?? '', /Hidden Character/)
+  }
+  const shielded = page.locator('.node, .drawer, .chapter-reading')
+  assert.doesNotMatch((await shielded.allTextContents()).join(' '), /Ushio|汐/)
+  assert.equal(await shielded.locator('[title*="Ushio"]').count(), 0)
+  const branchLink = page.locator('.chapter-reading #after_story_1720 a[href$="#after_story_1750"]')
+  assert.equal(await branchLink.textContent(), 'Late Branch')
+  await page.locator('.drawer .close').click()
+  await page.locator('.spoiler-btn').click()
+  assert.match(await badgeCard.innerText(), /Ushio/)
+  assert.equal(await branchLink.textContent(), 'Ushio')
+
   // Companion drawer (planner + progress) loads on demand and the overlay survives a cross-chapter jump.
   const plannerPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const bundles: string[] = []
@@ -1075,6 +1093,8 @@ try {
   assert.equal(await decisions.count(), 9)
   const conditionalLabel = 'Follow these 9 choices (additional route conditions apply)'
   assert.equal(await banner.innerText(), conditionalLabel)
+  const freeNote = plannerPage.getByText('Unlisted choices do not affect this target', { exact: false })
+  assert.equal(await freeNote.count(), 0)
   assert.equal(await plannerPage.locator('[data-plan-history]').count(), 0)
   const step = plannerPage.locator('[data-plan-step=critical] [data-plan-node=misae_0030]')
   const plannerLabels = JSON.parse(readFileSync(new URL('../data/locales/en/node-index.json', import.meta.url), 'utf8'))
@@ -1148,6 +1168,17 @@ try {
   await target.selectOption('fuuko_0850')
   assert.match(await banner.innerText(), /^Achieved/)
   assert.equal(await decisions.count(), 0)
+  await plannerPage.setViewportSize({ width: 390, height: 844 })
+  await plannerPage.getByRole('button', { name: 'View replay route' }).click()
+  await plannerPage.getByRole('checkbox', { name: 'Show path on chart' }).check()
+  const replayStep = plannerPage.locator('[data-plan-step=critical] [data-plan-node]').first()
+  const replayId = await replayStep.getAttribute('data-plan-node')
+  await replayStep.click()
+  await plannerPage.locator('.node.focused[data-node="' + replayId + '"][data-planner-node=critical]').waitFor()
+  await pathEdge.waitFor({ state: 'attached' })
+  await plannerPage.locator('.mobile-companion-bar button').first().click()
+  await plannerPage.getByRole('button', { name: 'Hide replay route' }).waitFor()
+  await plannerPage.setViewportSize({ width: 1440, height: 900 })
   // The same target needs no earlier route checks when starting inside Misae's chapter.
   await plannerPage.goto(url + '/en/guide/misae?node=misae_0060')
   await plannerPage.locator('.companion-btn').click()
@@ -1155,6 +1186,7 @@ try {
   await plannerPage.locator('[data-plan-from-card]').click()
   await plannerPage.locator('.planner-panel[data-plan-status=reachable]').waitFor()
   assert.equal(await banner.innerText(), 'Follow these 2 key choices to reach this target')
+  assert.equal(await freeNote.count(), 1)
   assert.equal(await notes.count(), 0)
   await target.selectOption('misae_0150')
   const recommended = plannerPage.locator('[data-plan-step=recommended]')

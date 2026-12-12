@@ -83,6 +83,7 @@ export const sidebarCollapsedAtom = atomWithStorage<boolean>('clannad:sidebarCol
 export type CompanionTab = 'plan' | 'progress'
 export const companionTabAtom = atom<CompanionTab>('plan')
 export const companionModuleAtom = atom<typeof import('./companion-panel')>()
+export const plannerReplayAtom = atom(false)
 export const plannerTargetAtom = atom('')
 export const plannerOverlayAtom = atom(true)
 export const plannerHistoryAtom = atom<RunHistory>({})

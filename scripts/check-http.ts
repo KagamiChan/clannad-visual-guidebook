@@ -206,6 +206,11 @@ async function checkDiscovery() {
         const [markdown, repeat] = await Promise.all([
           get(exportPath, undefined, 'markdown'), get(exportPath, conflicting, 'markdown'),
         ])
+        if (sectionId === 'after-story' && prefix === 'en') {
+          assert.doesNotMatch(decodeHtml(reading), /Ushio/)
+          assert.match(reading, /#after_story_1750">Late Branch<\/a>/)
+          assert.match(markdown, /Ushio Ending/)
+        }
         assert.equal(markdown, repeat, exportPath + ' deterministic response')
         assert.doesNotMatch(markdown, unresolvedMarkup, exportPath)
         assert.match(markdown, /2008 KamiKey\/KeyFC.*Lean 4.*Steam build 6751983/)
