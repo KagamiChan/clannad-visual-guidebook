@@ -20,6 +20,10 @@ export type ChoiceStep = {
   traps: string[]
 }
 
+export function isKeyChoice(step: ChoiceStep) {
+  return step.kind === 'critical' || step.traps.length > 0 || step.unresolvedAlternatives
+}
+
 export type Plan = {
   status: 'reachable' | 'conditional' | 'blocked' | 'unavailable' | 'collected'
   missing: Gate[]
@@ -417,12 +421,10 @@ export function createPathPlanner(data: PlannerData) {
           if (follow.edge?.basis && !follow.edge.modeled || follow.next?.node.pick) break
         }
       }
-      const kind = traps.length === options.length ? 'critical' : free.length === options.length ? 'free' : 'recommended'
-      if (kind === 'critical') {
-        overlay.critical.add(node.id)
-        overlay.critical.add(next.node.id)
-      }
-      choices.push({ menu: node.id, choice: next.node.id, date, kind, free, traps, unresolvedAlternatives })
+      const kind: ChoiceStep['kind'] = traps.length === options.length ? 'critical' : free.length === options.length ? 'free' : 'recommended'
+      const step = { menu: node.id, choice: next.node.id, date, kind, free, traps, unresolvedAlternatives }
+      if (isKeyChoice(step)) overlay.critical.add(step.choice)
+      choices.push(step)
     }
     return { status: conditions.some(check => !check.modeled) ? 'conditional' : 'reachable', missing: [], path, choices, conditions, overlay }
   }

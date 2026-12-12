@@ -247,7 +247,8 @@ export function FlowchartNodeCard({
         dateExit && 'date-exit',
         focused && 'focused !opacity-100',
         filterMatch && !focused && 'ring-2 ring-[#256aa8]/45',
-        (planner === 'path' || planner === 'critical') && 'outline-2 outline-[#31745b] outline-offset-1',
+        planner === 'critical' && 'border-[#1f6b4b] bg-[#eefaf3] ring-2 ring-[#257a55]/40',
+        planner === 'path' && 'outline-2 outline-[#31745b] outline-offset-1',
         planner === 'trap' && 'outline-2 outline-dashed outline-[#af5163] outline-offset-1',
         visited && 'visited',
         met && 'met',
@@ -313,12 +314,9 @@ export function FlowchartNodeCard({
             </span>
           )}
         </span>
-        {(planner === 'critical' || planner === 'trap') && (
-          <span className={cn(
-            'absolute -top-2.5 right-2 rounded-full border bg-white px-1.5 text-[10px] font-semibold shadow-xs',
-            planner === 'critical' ? 'border-[#aacdbd] text-[#235940]' : 'border-[#e8b4bc] text-[#88394c]',
-          )}>
-            {(planner === 'critical' ? m.ui_plan_critical : m.ui_plan_trap)({}, { locale: lang })}
+        {planner === 'critical' && (
+          <span className="absolute -top-2.5 right-2 rounded-full bg-[#1d6a49] px-2 py-0.5 text-[11px] font-semibold text-white shadow-xs">
+            ✓ {m.ui_plan_key_choice({}, { locale: lang })}
           </span>
         )}
         {(badges.length > 0 || events.length > 0 || includesSkipped) && (

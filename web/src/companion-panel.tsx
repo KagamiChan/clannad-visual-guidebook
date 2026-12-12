@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Eye,
+  EyeOff,
   ListChecks,
   LockKeyhole,
   Shield,
@@ -22,7 +23,7 @@ import { RouteIcon } from './icons'
 import { manifest, sectionLink } from './manifest'
 import { visitedCount as countVisits } from './progress'
 import { ProgressPanel } from './progress-panel'
-import { createPathPlanner, type Plan, type RunHistory } from './path-planner'
+import { createPathPlanner, isKeyChoice, type Plan, type RunHistory } from './path-planner'
 import type { Gate, HistoryGate, PlannerTarget, TargetKind } from './planner-types'
 import {
   AFTER_STORY_CLEAR_FLAGS,
@@ -538,10 +539,7 @@ export function CompanionPanel({
     )
   }
 
-  const decisions =
-    activePlan?.choices.filter(
-      (step) => step.kind === 'critical' || step.traps.length > 0 || step.unresolvedAlternatives,
-    ) ?? []
+  const decisions = activePlan?.choices.filter(isKeyChoice) ?? []
 
   const tick = (id: string) => (showReplay ? 'replay:' : '') + target + ':' + id
   function renderChecklist() {
@@ -585,34 +583,7 @@ export function CompanionPanel({
                   <p className="m-0 text-xs font-medium text-muted-foreground">
                     {displayTitle(step.menu)}
                   </p>
-                  <div className="flex items-baseline gap-1.5">
-                    <strong
-                      className={cn(
-                        'shrink-0 rounded px-1.5 py-px text-[11px] font-semibold',
-                        step.kind === 'critical'
-                          ? 'bg-emerald-50 text-emerald-800'
-                          : 'bg-sky-50 text-sky-800',
-                      )}
-                    >
-                      {(step.kind === 'critical' ? m.ui_plan_critical : m.ui_plan_recommended)(
-                        {},
-                        locale,
-                      )}
-                    </strong>
-                    {jump(step.choice)}
-                  </div>
-                  {step.traps.length > 0 && (
-                    <div className="flex items-baseline gap-1.5 text-xs">
-                      <strong className="shrink-0 rounded bg-rose-50 px-1.5 py-px text-[11px] font-semibold text-rose-800">
-                        ✕ {m.ui_plan_trap({}, locale)}
-                      </strong>
-                      <ul className="min-w-0 space-y-0.5 [&_a]:text-rose-900 [&_a]:decoration-rose-200">
-                        {step.traps.map((id) => (
-                          <li key={id}>{jump(id)}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  {jump(step.choice)}
                 </div>
               </li>
             ))}
@@ -1161,6 +1132,23 @@ export function CompanionPanel({
                     {m.ui_companion_change_target({}, locale)}
                   </Button>
                 </div>
+                {!effectiveAchieved && activePlan.overlay && (
+                  <button
+                    type="button"
+                    data-planner-overlay-toggle
+                    aria-pressed={overlay}
+                    className={cn(
+                      'mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors',
+                      overlay
+                        ? 'border-[#8fc9ab] bg-[#ebf8f1] text-[#1b5a3c] hover:bg-[#ddf2e6]'
+                        : 'border-[var(--border-strong)] bg-white text-[var(--ink-secondary)] hover:border-[#8fc9ab]',
+                    )}
+                    onClick={() => onOverlay(!overlay)}
+                  >
+                    {overlay ? <Eye size={15} aria-hidden="true" /> : <EyeOff size={15} aria-hidden="true" />}
+                    {(overlay ? m.ui_plan_overlay_shown : m.ui_plan_overlay)({}, locale)}
+                  </button>
+                )}
                 {(targetSpoilerMasked || targetNoteMasked) && (
                   <button
                     type="button"
@@ -1358,19 +1346,6 @@ export function CompanionPanel({
                     ))}
                   </ul>
                 </details>
-              )}
-
-              {/* Overlay toggle */}
-              {!effectiveAchieved && activePlan.overlay && (
-                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)]">
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-[var(--accent-sky)]"
-                    checked={overlay}
-                    onChange={(event) => onOverlay(event.target.checked)}
-                  />
-                  <span>{m.ui_plan_overlay({}, locale)}</span>
-                </label>
               )}
             </>
           )}

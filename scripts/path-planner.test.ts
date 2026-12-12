@@ -106,6 +106,22 @@ test('April 20 game overs cannot bypass the choices leading to forced escape', (
   assert.ok(plan.choices.every(step => step.kind === 'critical'))
 })
 
+test('Fuko True Ending marks key options and keeps their prompts on the path', () => {
+  const { status, choices, overlay } = planner.plan('fuuko_1700', [])
+  assert.equal(status, 'conditional')
+  assert.ok(overlay)
+  const decisions = choices.filter(step => step.kind === 'critical' || step.traps.length || step.unresolvedAlternatives)
+  assert.ok(overlay.critical.has('apr23_0550'))
+  assert.deepEqual(overlay.critical, new Set(decisions.map(step => step.choice)))
+  assert.ok(decisions.every(step => overlay.nodes.has(step.menu)))
+})
+
+test('a mixed menu marks the chosen option even with a free alternative', () => {
+  const { overlay } = planner.plan('misae_0150', [], { start: 'misae_0060' })
+  assert.deepEqual(overlay?.critical, new Set(['misae_0130']))
+  assert.deepEqual(overlay?.traps, new Set(['misae_0110']))
+})
+
 test('plans a personal route and retains its common-day entry, traps and flavor choices', () => {
   const plan = planner.plan('misae_0140', [])
   assert.equal(plan.status, 'conditional')

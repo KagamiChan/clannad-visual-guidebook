@@ -447,7 +447,11 @@ export function Guide({
   const openCompanion = useCallback(
     (tab?: CompanionTab) => {
       if (tab) setCompanionTab(tab)
-      if (companionOpen && (!tab || tab === companionTab)) {
+      if (companionOpen && tab && tab === companionTab) {
+        document.querySelector('.companion-panel')?.parentElement?.scrollTo(0, 0)
+        return
+      }
+      if (companionOpen && !tab) {
         switchPanel(null)
         return
       }

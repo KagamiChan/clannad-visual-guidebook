@@ -221,7 +221,8 @@
   "ui_plan_orb": "Light Orbs",
   "ui_plan_event": "Special Event",
   "ui_plan_loading": "Loading planner…",
-  "ui_plan_overlay": "Show path on chart",
+  "ui_plan_overlay": "Show on flowchart",
+  "ui_plan_overlay_shown": "Shown on flowchart",
   "ui_plan_ready": [
     {
       "declarations": [
@@ -259,7 +260,7 @@
   "ui_plan_blocked": "Prerequisites",
   "ui_plan_collected": "Achieved",
   "ui_plan_critical": "Required",
-  "ui_plan_recommended": "Recommended",
+  "ui_plan_key_choice": "Key choice",
   "ui_plan_trap": "Avoid",
   "ui_plan_orbs_min": [
     {
