@@ -81,7 +81,6 @@ function CompanionSheetDemo({
   lang,
   initialTab = 'plan',
   initialTarget = '',
-  visitedCount = 42,
   initialOrbs = 6,
   initialProgress = ['Master'],
   saveError = false,
@@ -91,7 +90,6 @@ function CompanionSheetDemo({
   lang: Lang
   initialTab?: CompanionTab
   initialTarget?: string
-  visitedCount?: number
   initialOrbs?: number
   initialProgress?: string[]
   saveError?: boolean
@@ -124,7 +122,7 @@ function CompanionSheetDemo({
           onTarget={setTarget}
           plan={plan}
           progress={progress}
-          visitedCount={visitedCount}
+          onSchoolClears={setProgress}
           orbCount={orbCount}
           onOrbCountChange={(next) => setProgress((old) => setOrbCount(old, next))}
           marks={marks}
@@ -177,7 +175,6 @@ export const GlobalSaveImported: Story = {
     <CompanionSheetDemo
       lang={storyLocale(globals)}
       initialTab="progress"
-      visitedCount={88}
       initialOrbs={13}
       initialProgress={['Master', '64HIT']}
       saveReport={GLOBAL_REPORT}
@@ -191,7 +188,6 @@ export const BlankGlobalSave: Story = {
     <CompanionSheetDemo
       lang={storyLocale(globals)}
       initialTab="progress"
-      visitedCount={0}
       initialOrbs={0}
       initialProgress={[]}
       saveReport={BLANK_GLOBAL_REPORT}
@@ -205,7 +201,6 @@ export const SlotSaveInspected: Story = {
     <CompanionSheetDemo
       lang={storyLocale(globals)}
       initialTab="progress"
-      visitedCount={12}
       initialOrbs={4}
       initialProgress={[]}
       saveReport={SLOT_REPORT}
@@ -219,7 +214,6 @@ export const InvalidSaveError: Story = {
     <CompanionSheetDemo
       lang={storyLocale(globals)}
       initialTab="progress"
-      visitedCount={5}
       initialOrbs={2}
       initialProgress={[]}
       saveError={true}

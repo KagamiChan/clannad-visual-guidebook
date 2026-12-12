@@ -35,7 +35,7 @@ function saveFactValue(lang: Lang, key: SaveFactKey, value: string): string {
 }
 
 export function ProgressPanel({
-  lang, tab, onTabChange, target, progress, visitedCount, orbCount, onOrbCountChange,
+  lang, tab, onTabChange, target, progress, orbCount, onOrbCountChange,
   marks, onToggle, onResetProgress, saveBusy, saveError, saveReport, onImportSave,
   children, planStatus, slotJump, onNext, orbControls, milestones,
 }: {
@@ -44,7 +44,6 @@ export function ProgressPanel({
   onTabChange: (next: CompanionTab) => void
   target?: string
   progress: string[]
-  visitedCount: number
   orbCount: number
   onOrbCountChange: (next: number) => void
   marks: string[]
@@ -75,6 +74,9 @@ export function ProgressPanel({
   const progressTabRef = useRef<HTMLButtonElement>(null)
   const [dragging, setDragging] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  useEffect(() => {
+    setConfirmReset(false)
+  }, [tab, saveReport])
   const lookup = (id: string, fallback: string) => coreValue(lang, id, fallback)
   const schoolClearsCount = AFTER_STORY_CLEAR_FLAGS.filter((flag) =>
     progress.includes(plannerClearKey(flag)),
@@ -95,6 +97,7 @@ export function ProgressPanel({
         dragging && 'rounded-xl ring-2 ring-[var(--accent-gold)] ring-offset-2',
       )}
       onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes('Files')) return
         event.preventDefault()
         setDragging(true)
       }}
@@ -146,7 +149,7 @@ export function ProgressPanel({
       )}
 
       {/* Two primary tabs */}
-      <div className="sticky top-0 z-[2] -mx-1 bg-white px-1 py-1">
+      <div className="sticky top-0 z-[2] -mx-5 bg-white px-5 py-1 guide-mobile:-mx-3 guide-mobile:px-3">
         <div
           role="tablist"
           aria-label={m.ui_companion_title({}, locale)}
@@ -362,7 +365,7 @@ export function ProgressPanel({
                   </h5>
                   {saveReport.import.inspectOnly ? (
                     <p className="m-0 text-xs leading-relaxed text-muted-foreground">
-                      {m.ui_save_import_inspect_only({}, locale)}
+                      {m.ui_save_import_inspect_only({}, locale)}{' '}
                       {slotJump}
                     </p>
                   ) : (
@@ -606,15 +609,9 @@ export function ProgressPanel({
             </div>
           </section>
 
-          {/* Visited count & Reset with confirmation */}
+          {/* Reset with confirmation */}
           <section className="space-y-2 border-t border-[var(--border-soft)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="m-0 inline-block rounded-full border border-[var(--accent-sky-border)]/70 bg-[var(--accent-sky-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)]">
-                {m.ui_progress_count(
-                  { count: visitedCount },
-                  locale,
-                )}
-              </p>
               {!confirmReset && (
                 <Button
                   type="button"

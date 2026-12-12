@@ -21,13 +21,13 @@ import { coreValue, m, routeLabel, type Lang } from './i18n'
 import { LightOrbMark } from './brand'
 import { EventIcon, RouteIcon } from './icons'
 import { manifest, sectionLink } from './manifest'
-import { visitedCount as countVisits } from './progress'
 import { ProgressPanel } from './progress-panel'
 import { createPathPlanner, isKeyChoice, type Plan, type RunHistory } from './path-planner'
 import type { Gate, HistoryGate, PlannerTarget } from './planner-types'
 import {
   AFTER_STORY_CLEAR_FLAGS,
   PLANNER_CLEAR_FLAGS,
+  setSchoolClears,
   countOrbs,
   derivedOrbCount,
   toggleProgressMark,
@@ -58,10 +58,6 @@ const sectionsByRoute = new Map(
   manifest.routes.map((route) => [route.id, new Set(route.sections.map((s) => s.sectionId))]),
 )
 const AFTER_STORY_CLEAR_SET = new Set(AFTER_STORY_CLEAR_FLAGS)
-const AFTER_STORY_MILESTONE_FLAGS = PLANNER_CLEAR_FLAGS.filter(
-  (flag) => flag !== 32 && !AFTER_STORY_CLEAR_SET.has(flag),
-)
-
 /** Maps Good Ending / event targets whose Steam clear flag lives on their orb or sibling node. */
 const TARGET_CLEAR_FLAG: Record<string, number> = {
   tomoyo_0950: 3,
@@ -93,11 +89,20 @@ const orbKeys = new Set(
   ),
 )
 
+const milestones = PLANNER_CLEAR_FLAGS.filter(flag =>
+  flag !== 32 && !AFTER_STORY_CLEAR_SET.has(flag) && !orbKeys.has(plannerClearKey(flag)),
+)
+
 export function toggleProgress(old: string[], key: string) {
   return toggleProgressMark(old, key, orbKeys)
 }
 
-export function sameEra(id: string, target: string) {
+export function canContinue(focus: string, target: string, history: RunHistory, plan?: Plan) {
+  const root = pathPlanner.sectionOf(target) === 'after-story' ? plannerData.roots.after : plannerData.roots.school
+  return plan?.status !== 'collected' && focus !== root && focus !== history.start && sameEra(focus, target)
+}
+
+function sameEra(id: string, target: string) {
   const from = pathPlanner.sectionOf(id)
   const to = pathPlanner.sectionOf(target)
   return Boolean(from && to && (from === 'after-story') === (to === 'after-story'))
@@ -110,16 +115,13 @@ export function buildActivePlan(
   replay: boolean,
 ) {
   const target = plannerTargets.find((item) => item.id === id)
-  if (!replay && target && completionKeys(target).some((key) => progress.includes(key))) {
-    return {
-      status: 'collected',
-      missing: [],
-      path: [],
-      choices: [],
-      conditions: [],
-    } satisfies Plan
-  }
-  return pathPlanner.plan(id, progress, history, replay)
+  const achieved = target && completionKeys(target).some((key) => progress.includes(key))
+  const normal: Plan = achieved
+    ? { status: 'collected', missing: [], path: [], choices: [], conditions: [] }
+    : pathPlanner.plan(id, progress, history)
+  const canReplay = Boolean(achieved || normal.missing.some(g => g.kind === 'clear' && !g.matches))
+  const plan = replay && canReplay ? pathPlanner.plan(id, progress, history, true) : normal
+  return { ...plan, canReplay }
 }
 
 const selectClass = 'w-full min-w-0'
@@ -196,7 +198,7 @@ export function CompanionPanel({
   onTarget,
   plan: activePlan,
   progress,
-  visitedCount,
+  onSchoolClears,
   orbCount,
   onOrbCountChange,
   marks,
@@ -220,9 +222,9 @@ export function CompanionPanel({
   focus: string
   target: string
   onTarget: (id: string) => void
-  plan?: Plan
+  plan?: Plan & { canReplay: boolean }
   progress: string[]
-  visitedCount: number
+  onSchoolClears: (update: (old: string[]) => string[]) => void
   orbCount: number
   onOrbCountChange: (next: number) => void
   marks: string[]
@@ -251,7 +253,9 @@ export function CompanionPanel({
   const [categoryTab, setCategoryTab] = useState<TargetGroup>('ending')
   const [checked, setChecked] = useAtom(plannerChecklistAtom)
   const [replayTarget, setReplayTarget] = useAtom(plannerReplayAtom)
-  const showReplay = replayTarget === target && !!target
+  const canReplay = activePlan?.canReplay
+  const showReplay = canReplay && replayTarget === target
+  const markSchool = (marked: boolean) => onSchoolClears(old => setSchoolClears(old, marked, orbKeys))
 
   const index = labels?.lang === lang ? labels.index : initialNodeIndex
   useEffect(() => {
@@ -308,7 +312,6 @@ export function CompanionPanel({
     else if (chosen) setCategoryTab(groupOf(chosen))
     setQuery('')
     setFilter('all')
-    setChecked([])
     onHistory(history.school ? { school: history.school } : {})
     onTarget(id)
     if (id) {
@@ -327,12 +330,15 @@ export function CompanionPanel({
   const targetsInGroup =
     group === 'orb' ? orbTargets : group === 'event' ? eventTargets : endingTargets
 
+  const routeOf = (id: string) => manifest.routes.find(r =>
+    sectionsByRoute.get(r.id)?.has(pathPlanner.sectionOf(id)))?.id ?? 'public'
   const visibleTargets = targetsInGroup.filter((item) => {
     if (filter === 'good' && item.kind !== 'good' && item.kind !== 'true') return false
     if (filter === 'bad' && item.kind !== 'bad') return false
     if (filter === 'incomplete' && isTargetCompleted(item)) return false
     return [
       displayTitle(item.id),
+      routeLabel(lang, routeOf(item.id)),
       chapterTitle(pathPlanner.sectionOf(item.id)),
       getEndingMeta(item.id, lang)?.safeTag,
     ].some((label) => label?.toLocaleLowerCase(lang).includes(query.trim().toLocaleLowerCase(lang)))
@@ -378,10 +384,13 @@ export function CompanionPanel({
       const remainingOrbs = orbTargets.filter(
         (item) => item.flag !== undefined && !progress.includes(plannerClearKey(item.flag)),
       )
+      const items = remainingOrbs.filter(feasibleOrb).slice(0, 3)
+      const wish = pathPlanner.wishForFuko(progress)
+      if (!items.length && wish) items.push(wish)
       return {
         mode: 'orbs' as const,
         left: 13 - orbCount,
-        items: remainingOrbs.filter(feasibleOrb).slice(0, 3),
+        items,
       }
     }
     if (!progress.includes(plannerClearKey(43))) {
@@ -420,9 +429,19 @@ export function CompanionPanel({
     )
   }
 
-  function historyInput({ key, school, accepts }: HistoryGate) {
+  function historyInput(gate: HistoryGate) {
+    const { key, school, accepts } = gate
     const scope = school ? 'school' : 'current'
     const options = plannerData.questions[key]
+    const possible = (answer: string | null) => {
+      const trial = pathPlanner.plan(target, progress, {
+        ...history, [scope]: { ...history[scope], [key]: answer },
+      }, showReplay)
+      return trial.status !== 'unavailable' && trial.missing.every(g => g.kind === 'history')
+    }
+    const skip = pathPlanner.allowsSkip(gate) && possible(null)
+    const required = !(options ?? [key]).some(id => !accepts.includes(id) && possible(id)) &&
+      (!skip || accepts.includes(null))
     const needed = accepts.map((id) =>
       id === null
         ? (options ? m.ui_plan_history_skip : m.ui_plan_history_no)({}, locale)
@@ -433,9 +452,9 @@ export function CompanionPanel({
     return (
       <label className="block space-y-1" key={scope + ':' + key}>
         <span className="block font-semibold [overflow-wrap:anywhere]">{displayTitle(key)}</span>
-        <small className="block text-emerald-800">
+        {required && <small className="block text-emerald-800">
           {m.ui_plan_critical({}, locale)} · {needed.join(' / ')}
-        </small>
+        </small>}
         <NativeSelect
           className={selectClass}
           wrapperClassName={selectClass}
@@ -459,26 +478,27 @@ export function CompanionPanel({
           ) : (
             <option value={key}>{m.ui_plan_history_yes({}, locale)}</option>
           )}
-          <option value="skip">
+          {skip && <option value="skip">
             {(options ? m.ui_plan_history_skip : m.ui_plan_history_no)({}, locale)}
-          </option>
+          </option>}
         </NativeSelect>
       </label>
     )
   }
 
+  const pivot = (id: string, isOrb = false) => (
+    <button
+      type="button"
+      aria-label={m.ui_plan_pivot({ target: displayTitle(id) }, locale)}
+      className="shrink-0 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-900 transition-colors hover:bg-sky-200"
+      onClick={() => choose(id)}
+      data-plan-pivot={id}
+    >
+      {(isOrb ? m.ui_companion_get_orb : m.ui_plan_action)({}, locale)} →
+    </button>
+  )
+
   function missingRequirement(gate: Exclude<Gate, { kind: 'history' }>) {
-    const pivot = (id: string, isOrb = false) => (
-      <button
-        type="button"
-        aria-label={m.ui_plan_pivot({ target: displayTitle(id) }, locale)}
-        className="shrink-0 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-900 transition-colors hover:bg-sky-200"
-        onClick={() => choose(id)}
-        data-plan-pivot={id}
-      >
-        {(isOrb ? m.ui_companion_get_orb : m.ui_plan_action)({}, locale)} →
-      </button>
-    )
     if (gate.kind === 'clear') {
       const id = plannerData.clears[gate.flag]
       const targetItem = plannerTargets.find((item) => item.id === id)
@@ -513,7 +533,7 @@ export function CompanionPanel({
         </div>
       )
     }
-    const count = 'minimum' in req ? req.minimum : req.exact
+    const count = 'minimum' in req ? req.minimum : 'maximum' in req ? req.maximum : req.exact
     const held = countOrbs(progress)
     const suggestion =
       count <= held
@@ -526,13 +546,14 @@ export function CompanionPanel({
                 item.flag !== undefined &&
                 !progress.includes(plannerClearKey(item.flag)),
             )
-            .find(feasibleOrb)
+            .find(feasibleOrb) ?? pathPlanner.wishForFuko(progress)
     return (
       <>
         <span>
-          {('minimum' in req ? m.ui_plan_orbs_min : m.ui_plan_orbs_exact)({ count, held }, locale)}
+          {('minimum' in req ? m.ui_plan_orbs_min : 'maximum' in req ? m.ui_plan_need_orbs_max : m.ui_plan_orbs_exact)({ count, held }, locale)}
         </span>
-        {suggestion && pivot(suggestion.id, true)}
+        {suggestion?.kind === 'event' && <span>{m.ui_plan_wish({}, locale)}</span>}
+        {suggestion && pivot(suggestion.id, suggestion.kind === 'orb')}
       </>
     )
   }
@@ -591,6 +612,7 @@ export function CompanionPanel({
     })
   }
 
+  const isAfterTarget = chosen ? pathPlanner.sectionOf(chosen.id) === 'after-story' : false
   const achieved =
     Boolean(chosen) &&
     (activePlan?.status === 'collected' || (chosen ? isTargetCompleted(chosen) : false))
@@ -611,23 +633,26 @@ export function CompanionPanel({
         : m.ui_plan_conditional({ count }, locale)
       : !ready
         ? activePlan?.status === 'unavailable'
-          ? m.ui_plan_restart({}, locale)
+          ? (isAfterTarget && (!history.start || history.start === plannerData.roots.after) && Object.keys(history.school ?? {}).length
+              ? m.ui_plan_school_conflict : m.ui_plan_restart)({}, locale)
           : m.ui_plan_blocked({}, locale)
         : count === 0
           ? m.ui_plan_none({}, locale)
           : m.ui_plan_ready({ count }, locale)
 
   const persistent = activePlan?.missing.filter((g) => g.kind !== 'history') ?? []
+  const unlock = persistent.some(g => g.kind === 'clear' && g.matches && AFTER_STORY_CLEAR_SET.has(g.flag))
+  const otherRequirements = persistent.filter(g => g.kind !== 'clear' || !g.matches || !AFTER_STORY_CLEAR_SET.has(g.flag))
   const questions = persistent.length
     ? []
     : (activePlan?.missing.filter((g) => g.kind === 'history') ?? [])
   const notes = activePlan?.conditions.filter((check) => !check.modeled) ?? []
-  const canContinue = focus !== history.start && sameEra(focus, target)
-  const answers = (['current', 'school'] as const).flatMap((scope) =>
+  const continueHere = canContinue(focus, target, history, activePlan)
+  const scopes: ('current' | 'school')[] = isAfterTarget ? ['current', 'school'] : ['current']
+  const answers = scopes.flatMap((scope) =>
     Object.entries(history[scope] ?? {}).map(([key, answer]) => ({ scope, key, answer })),
   )
   const targetMeta = chosen ? getEndingMeta(chosen.id, lang) : undefined
-  const isAfterTarget = chosen ? pathPlanner.sectionOf(chosen.id) === 'after-story' : false
   const startLabel = history.start
     ? displayTitle(history.start)
     : isAfterTarget
@@ -636,6 +661,33 @@ export function CompanionPanel({
 
   const detailsClass = 'group rounded-xl border border-[var(--border-soft)] bg-[#f8fbfe] p-3'
 
+  function clearCheckbox(flag: number) {
+    const id = plannerData.clears[flag]
+    const key = plannerClearKey(flag)
+    const active = progress.includes(key)
+    return (
+      <label
+        key={flag}
+        className={cn(
+          'flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 transition-colors',
+          active
+            ? 'border-[#9ed0b3] bg-[#effaf3] text-[#1b4f34]'
+            : 'border-transparent bg-white hover:border-[var(--border-soft)]',
+        )}
+      >
+        <input
+          type="checkbox"
+          checked={active}
+          data-plan-clear={flag}
+          className="size-3.5 shrink-0 accent-[var(--accent-sky)]"
+          onChange={() => onToggle(key)}
+        />
+        <span className="min-w-0 [overflow-wrap:anywhere]">{AFTER_STORY_CLEAR_SET.has(flag) ? schoolLabel(id) : displayTitle(id)}</span>
+      </label>
+    )
+  }
+
+  const idle = !query && filter === 'all' && group === 'ending'
   const categoryTitles: Record<TargetGroup, string> = {
     ending: m.ui_companion_endings_tab_count({ count: endingTargets.length }, locale),
     orb: m.ui_companion_orbs_tab_count({ count: orbTargets.length }, locale),
@@ -650,7 +702,6 @@ export function CompanionPanel({
       target={chosen?.id}
       planStatus={activePlan?.status}
       progress={progress}
-      visitedCount={index ? countVisits(progress, index) : visitedCount}
       orbCount={orbCount}
       onOrbCountChange={onOrbCountChange}
       marks={marks}
@@ -682,14 +733,25 @@ export function CompanionPanel({
       }}
       orbControls={
         <>
+          {orbCount >= 9 && schoolClearsCount < schoolOrder.length && (
+            <div className="mt-2 text-xs text-[var(--ink-secondary)]">
+              {m.ui_plan_school_tip({}, locale)}{' '}
+              <button type="button" className={linkClass} onClick={() => markSchool(true)}>
+                {m.ui_plan_sync_school({}, locale)}
+              </button>
+            </div>
+          )}
           {orbCount !== derivedCount && (
-            <button
-              type="button"
-              className={cn(linkClass, 'mt-1 text-xs')}
-              onClick={() => onOrbCountChange(derivedCount)}
-            >
-              {m.ui_plan_sync_orbs({ count: derivedCount }, locale)}
-            </button>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-[var(--ink-secondary)]">
+              <span>{m.ui_plan_manual({ derived: derivedCount }, locale)}</span>
+              <button
+                type="button"
+                className={cn(linkClass, 'mt-1 text-xs')}
+                onClick={() => onOrbCountChange(derivedCount)}
+              >
+                {m.ui_plan_sync_orbs({ count: derivedCount }, locale)}
+              </button>
+            </div>
           )}
           <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs">
             <input
@@ -789,31 +851,11 @@ export function CompanionPanel({
               </span>
             </summary>
             <div className="mt-2 grid gap-1 text-xs">
-              {schoolOrder.map((flag) => {
-                const id = plannerData.clears[flag]
-                const key = plannerClearKey(flag)
-                const active = progress.includes(key)
-                return (
-                  <label
-                    key={flag}
-                    className={cn(
-                      'flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 transition-colors',
-                      active
-                        ? 'border-[#9ed0b3] bg-[#effaf3] text-[#1b4f34]'
-                        : 'border-transparent bg-white hover:border-[var(--border-soft)]',
-                    )}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={active}
-                      data-plan-clear={flag}
-                      className="size-3.5 shrink-0 accent-[var(--accent-sky)]"
-                      onChange={() => onToggle(key)}
-                    />
-                    <span className="min-w-0 [overflow-wrap:anywhere]">{schoolLabel(id)}</span>
-                  </label>
-                )
-              })}
+              <button type="button" className={cn(linkClass, 'justify-self-start py-1')}
+                onClick={() => markSchool(schoolClearsCount < schoolOrder.length)}>
+                {(schoolClearsCount < schoolOrder.length ? m.ui_plan_mark_school : m.ui_plan_clear_school)({}, locale)}
+              </button>
+              {schoolOrder.map(clearCheckbox)}
             </div>
           </details>
 
@@ -827,31 +869,7 @@ export function CompanionPanel({
               <span>{m.ui_companion_after_clears_title({}, locale)}</span>
             </summary>
             <div className="mt-2 grid gap-1 text-xs">
-              {AFTER_STORY_MILESTONE_FLAGS.map((flag) => {
-                const id = plannerData.clears[flag]
-                const key = plannerClearKey(flag)
-                const active = progress.includes(key)
-                return (
-                  <label
-                    key={flag}
-                    className={cn(
-                      'flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 transition-colors',
-                      active
-                        ? 'border-[#9ed0b3] bg-[#effaf3] text-[#1b4f34]'
-                        : 'border-transparent bg-white hover:border-[var(--border-soft)]',
-                    )}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={active}
-                      data-plan-clear={flag}
-                      className="size-3.5 shrink-0 accent-[var(--accent-sky)]"
-                      onChange={() => onToggle(key)}
-                    />
-                    <span className="min-w-0 [overflow-wrap:anywhere]">{displayTitle(id)}</span>
-                  </label>
-                )
-              })}
+              {milestones.map(clearCheckbox)}
             </div>
           </details>
         </section>
@@ -926,19 +944,17 @@ export function CompanionPanel({
               {!visibleTargets.length && (
                 <p role="status">{m.ui_plan_no_results({}, locale)}</p>
               )}
-              {orbCount < 13 && orbTargets.every(isTargetCompleted) && (
+              {idle && orbCount < 13 && orbTargets.every(isTargetCompleted) && (
                 <p role="status" className="rounded-lg bg-amber-50 p-2 text-amber-900">
                   {m.ui_plan_mismatch({}, locale)}
                 </p>
               )}
-              {smartRecommendations.mode === 'orbs' &&
+              {idle && smartRecommendations.mode === 'orbs' &&
                 !smartRecommendations.items.length &&
                 !orbTargets.every(isTargetCompleted) && (
                   <p role="status">{m.ui_plan_no_orb({}, locale)}</p>
                 )}
-              {!query &&
-                filter === 'all' &&
-                group === 'ending' &&
+              {idle &&
                 smartRecommendations.items.length > 0 && (
                   <section
                     className={cn(
@@ -973,11 +989,11 @@ export function CompanionPanel({
                       </span>
                     </h3>
                     <div className="grid gap-1.5">
+                      {smartRecommendations.items[0]?.id === plannerClears[32] && (
+                        <p className="m-0 text-xs">{m.ui_plan_wish({}, locale)}</p>
+                      )}
                       {smartRecommendations.items.map((item) => {
-                        const routeId =
-                          manifest.routes.find((r) =>
-                            sectionsByRoute.get(r.id)?.has(pathPlanner.sectionOf(item.id)),
-                          )?.id ?? 'public'
+                        const routeId = routeOf(item.id)
                         const isTrue = smartRecommendations.mode === 'true'
                         return (
                           <button
@@ -1106,6 +1122,12 @@ export function CompanionPanel({
                     {m.ui_companion_change_target({}, locale)}
                   </Button>
                 </div>
+                {completionKeys(chosen).includes(chosen.id) && (
+                  <button type="button" data-plan-completion aria-pressed={achieved}
+                    className={cn(linkClass, 'mt-2 text-xs')} onClick={() => onToggle(chosen.id)}>
+                    {(achieved ? m.ui_plan_undo_done : m.ui_plan_mark_done)({}, locale)}
+                  </button>
+                )}
                 {!effectiveAchieved && activePlan.overlay && (
                   <button
                     type="button"
@@ -1146,7 +1168,7 @@ export function CompanionPanel({
               >
                 <StatusIcon size={16} className="shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1">{statusText}</span>
-                {achieved && (
+                {canReplay && (
                   <button
                     type="button"
                     className="shrink-0 rounded-md border border-current/25 bg-white px-2 py-0.5 text-[0.72rem] font-medium text-inherit hover:underline"
@@ -1162,7 +1184,7 @@ export function CompanionPanel({
 
               {!effectiveAchieved &&
                 (activePlan.status !== 'blocked' ||
-                  canContinue ||
+                  continueHere ||
                   history.start ||
                   answers.length > 0) && (
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:py-1">
@@ -1171,7 +1193,7 @@ export function CompanionPanel({
                       {colon}
                       {startLabel}
                     </span>
-                    {canContinue && (
+                    {continueHere && (
                       <button
                         type="button"
                         data-plan-from-card
@@ -1186,7 +1208,7 @@ export function CompanionPanel({
                         type="button"
                         data-plan-from-title
                         className={linkClass}
-                        onClick={() => onHistory({})}
+                        onClick={() => onHistory({ school: history.school })}
                       >
                         {(isAfterTarget ? m.ui_plan_from_after : m.ui_plan_from_title)(
                           {},
@@ -1198,7 +1220,7 @@ export function CompanionPanel({
                       <button
                         type="button"
                         className={linkClass}
-                        onClick={() => onHistory({ start: history.start })}
+                        onClick={() => onHistory({ start: history.start, school: isAfterTarget ? undefined : history.school })}
                       >
                         {m.ui_plan_history_reset({}, locale)}
                       </button>
@@ -1207,12 +1229,32 @@ export function CompanionPanel({
                 )}
 
               {/* Missing prerequisites */}
-              {!effectiveAchieved && persistent.length > 0 && (
+              {unlock && (
+                <section data-plan-unlock className="space-y-2 rounded-xl border border-[#e7cb85] bg-[#fffcf2] p-3 text-xs">
+                  <h3 className="m-0 font-semibold">{m.ui_plan_unlock_title({ done: schoolClearsCount }, locale)}</h3>
+                  <Button type="button" size="sm" className="h-auto w-full whitespace-normal py-2 text-xs" onClick={() => markSchool(true)}>
+                    {m.ui_plan_unlock_after_story({}, locale)}
+                  </Button>
+                  <details>
+                    <summary className="cursor-pointer py-1 font-medium">{m.ui_plan_remaining({}, locale)}</summary>
+                    <ul className="divide-y divide-amber-200/70">
+                      {schoolOrder.filter(flag => !progress.includes(plannerClearKey(flag))).map(flag => {
+                        const id = plannerClears[flag]
+                        return <li key={flag} className="flex items-center justify-between gap-2 py-2">
+                          <span>{schoolLabel(id)}</span>
+                          {pivot(id)}
+                        </li>
+                      })}
+                    </ul>
+                  </details>
+                </section>
+              )}
+              {!effectiveAchieved && otherRequirements.length > 0 && (
                 <ul
                   className="divide-y divide-amber-200/70 rounded-xl border border-[#e7cb85] bg-[#fffcf2] px-3 py-1 text-xs"
                   aria-label={m.ui_plan_blocked({}, locale)}
                 >
-                  {persistent.map((gate) => (
+                  {otherRequirements.map((gate) => (
                     <li
                       className="flex items-center justify-between gap-2 py-2"
                       key={JSON.stringify(gate)}
