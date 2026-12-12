@@ -7,7 +7,7 @@ import {
   Minus,
   Plus,
 } from 'lucide-react'
-import { FlowchartNodeCard } from './flowchart-node-card'
+import { FlowchartNodeCard, KeyChoiceBadge, trapOutline } from './flowchart-node-card'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EventIcon } from './icons'
@@ -106,10 +106,18 @@ export function GuideDialog({
               className="flex flex-wrap gap-x-4 gap-y-2 text-[0.82rem] text-foreground"
               aria-label={m.ui_legend_key_label({}, { locale: lang })}
             >
+              <span className="inline-flex items-center gap-2">
+                <KeyChoiceBadge lang={lang} />
+                {m.ui_key_choice_desc({}, locale)}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <span className={'mx-0.5 shrink-0 rounded-md bg-white px-2 py-1 text-xs ' + trapOutline}>
+                  {m.ui_plan_trap({}, locale)}
+                </span>
+                {m.ui_avoid_desc({}, locale)}
+              </span>
               {([
                 [m.ui_kinds_jump, m.ui_jump_desc, 'bg-violet-100 text-violet-900'],
-                [m.ui_plan_critical, m.ui_required_desc, 'bg-emerald-100 text-emerald-900'],
-                [m.ui_plan_trap, m.ui_avoid_desc, 'bg-rose-100 text-rose-900'],
                 [m.ui_condition_source_short, m.ui_source_desc, 'bg-amber-100 text-amber-900', ' ↗'],
                 [m.ui_includes_skipped, m.ui_skipped_desc, 'bg-slate-100 text-slate-800'],
               ] as const).map(([label, description, tone, arrow]) => (

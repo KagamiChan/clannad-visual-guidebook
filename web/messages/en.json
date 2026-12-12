@@ -397,8 +397,8 @@
   "ui_positive_desc": "A successful route ending",
   "ui_prior_desc": "Depends on an earlier choice or event",
   "ui_jump_desc": "Follow a link to another card",
-  "ui_required_desc": "Needed for your target",
-  "ui_avoid_desc": "Closes the planned route",
+  "ui_key_choice_desc": "The plan follows this choice. Other choices may also work.",
+  "ui_avoid_desc": "This choice takes you away from your current target.",
   "ui_source_desc": "Review the original choice or event",
   "ui_skipped_desc": "Also applies if the menu never appeared",
   "ui_anatomy_sample_opt1": "Stay like this"

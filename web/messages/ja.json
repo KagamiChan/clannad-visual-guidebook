@@ -325,8 +325,8 @@
   "ui_positive_desc": "ルートの達成",
   "ui_prior_desc": "以前の選択やイベントによる分岐",
   "ui_jump_desc": "別のカードへ移動",
-  "ui_required_desc": "目標達成に必要な選択",
-  "ui_avoid_desc": "目標ルートから外れる選択",
+  "ui_key_choice_desc": "現在のルートで選ぶ選択肢です。他の選択肢でも進める場合があります。",
+  "ui_avoid_desc": "この選択肢を選ぶと現在の目標ルートから外れます。",
   "ui_source_desc": "元の選択やイベントを確認",
   "ui_skipped_desc": "メニューが出なかった場合もこの分岐へ",
   "ui_anatomy_sample_opt1": "そのままでいる"
