@@ -99,16 +99,23 @@ try {
   }), 'English titles use a loaded IBM Plex Sans italic face')
   async function checkTimeline() {
     assert.deepEqual(await page.locator('.release-timeline ol').evaluateAll(lists =>
-      lists.map(list => list.querySelectorAll('time').length)), [9, 6])
+      lists.map(list => list.querySelectorAll('time').length)), [22, 8])
     const offsets = await page.locator('.release-timeline li > span').evaluateAll(dots =>
       dots.map(dot => {
         const rail = dot.closest('ol')!
         const rect = dot.getBoundingClientRect()
         return rect.left + rect.width / 2 - rail.getBoundingClientRect().left - rail.clientLeft / 2
       }))
-    assert.equal(offsets.length, 15)
+    assert.equal(offsets.length, 30)
     assert.ok(offsets.every(offset => Math.abs(offset) <= 1), 'Timeline dots centered on rail')
   }
+  await checkTimeline()
+  const filters = page.locator('.release-timeline button')
+  await page.getByRole('button', { name: 'Drama & Music', exact: true }).press('Enter')
+  assert.equal(await page.locator('.release-timeline time').count(), 4)
+  assert.equal(await page.locator('.release-timeline ol').count(), 1)
+  assert.equal(await page.locator('.release-timeline [aria-pressed="true"]').innerText(), 'Drama & Music')
+  await filters.first().click()
   await checkTimeline()
   await setLang('ja')
   await page.getByRole('heading', { level: 1, name: '発売年表' }).waitFor()

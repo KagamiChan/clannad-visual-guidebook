@@ -8,7 +8,7 @@ import { LANG_KEY, coreValue, loadCore, m, type Lang } from '../i18n'
 import { manifest, sectionLink } from '../manifest'
 import { maskNodeTitle } from '../ending-meta'
 import { companionTabAtom, guidePanelAtom, lastSaveSyncAtom, plannerTargetAtom, progressAtom, spoilerShieldAtom } from '../state'
-import { editions, type Edition, type EditionId, type TextLanguage } from './editions'
+import { companions, editions, type Edition, type EditionId, type TextLanguage } from './editions'
 import { timeline, type TimelineCategory, type TimelineId } from './timeline'
 
 const miscLogos = import.meta.glob<string>('../assets/guidebook/Ori/Misc/Misc_Logo_*.png', {
@@ -22,23 +22,31 @@ const CATEGORY_LABELS: Record<Lang, Record<TimelineCategory, string>> = {
     pc: 'PC 版',
     console: '主机版',
     anime: '动画',
+    audio: '广播剧与音乐',
+    print: '小说与漫画',
     update: '官方更新',
   },
   en: {
     pc: 'PC',
     console: 'Console',
     anime: 'Anime',
+    audio: 'Drama & Music',
+    print: 'Novels & Manga',
     update: 'Update',
   },
   ja: {
     pc: 'PC',
     console: 'コンシューマー',
     anime: 'アニメ',
+    audio: 'ドラマ・音楽',
+    print: '小説・漫画',
     update: '公式アップデート',
   },
 }
 
 const CATEGORY_STYLES: Record<TimelineCategory, string> = {
+  audio: 'border-[#d7c7eb] bg-[#f5effc] text-[#64478b]',
+  print: 'border-[#eac9ae] bg-[#fff3e9] text-[#844622]',
   pc: 'border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)] text-[var(--accent-sky-deep)]',
   console: 'border-[#b9dec9] bg-[var(--accent-leaf-soft)] text-[#1f6140]',
   anime: 'border-[#efc4d1] bg-[var(--accent-sakura-soft)] text-[#8f2f4d]',
@@ -149,10 +157,10 @@ const eras = [
     ja: '2004–2010 · 原作・アニメ展開期',
   },
   {
-    start: '2011', end: '2019',
-    'zh-CN': '2011–2019 · 高清与全球化时代',
-    en: '2011–2019 · HD & Global Era',
-    ja: '2011–2019 · HD・グローバル展開期',
+    start: '2011', end: '2020',
+    'zh-CN': '2011–2020 · 高清与全球化时代',
+    en: '2011–2020 · HD & Global Era',
+    ja: '2011–2020 · HD・グローバル展開期',
   },
 ]
 
@@ -162,6 +170,14 @@ export type TimelineItemCopy = {
   sourceLabel?: string
 }
 
+const filterLabels = {
+  all: { 'zh-CN': '全部', en: 'All', ja: 'すべて' },
+  games: { 'zh-CN': '游戏', en: 'Games', ja: 'ゲーム' },
+  group: { 'zh-CN': '按类别筛选', en: 'Filter by category', ja: 'ジャンルで絞り込む' },
+}
+
+const filters = ['all', 'games', 'anime', 'audio', 'print'] as const
+
 function TimelineList({
   lang,
   items,
@@ -170,17 +186,37 @@ function TimelineList({
   items: Record<TimelineId, TimelineItemCopy>
 }) {
   const format = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' })
+  const issueMonth = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', timeZone: 'UTC' })
   const categoryLabels = CATEGORY_LABELS[lang]
+  const [filter, setFilter] = useState<(typeof filters)[number]>('all')
+  const visible = timeline.filter(({ category }) => {
+    const group = category === 'pc' || category === 'console' || category === 'update' ? 'games' : category
+    return filter === 'all' || filter === group
+  })
 
   return (
     <div className="release-timeline my-8 space-y-10">
-      {eras.map((era) => (
-        <section key={era.start}>
-          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">{era[lang]}</h2>
-          <ol className="relative my-0 ml-2 list-none pl-[var(--rail-gap)] [--rail-gap:1.375rem] sm:ml-2.5 sm:[--rail-gap:2rem]">
-            {timeline
-              .filter(({ date }) => date >= era.start && date.slice(0, 4) <= era.end)
-              .map((milestone) => {
+      <div role="group" aria-label={filterLabels.group[lang]} className="flex flex-wrap gap-2 [@media(scripting:none)]:hidden">
+        {filters.map(key => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={filter === key}
+            onClick={() => setFilter(key)}
+            className="min-h-9 cursor-pointer rounded-full border border-[var(--border-soft)] bg-white px-3 text-sm font-medium text-[var(--ink-secondary)] hover:border-[var(--accent-sky)] aria-pressed:border-[var(--accent-sky-deep)] aria-pressed:bg-[var(--accent-sky-deep)] aria-pressed:text-white"
+          >
+            {key === 'all' || key === 'games' ? filterLabels[key][lang] : categoryLabels[key]}
+          </button>
+        ))}
+      </div>
+      {eras.map(era => {
+        const releases = visible.filter(({ date }) => date >= era.start && date.slice(0, 4) <= era.end)
+        if (!releases.length) return null
+        return (
+          <section key={era.start}>
+            <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">{era[lang]}</h2>
+            <ol className="relative my-0 ml-2 list-none pl-[var(--rail-gap)] [--rail-gap:1.375rem] sm:ml-2.5 sm:[--rail-gap:2rem]">
+              {releases.map((milestone) => {
                 const { id, date, category } = milestone
                 const source = 'source' in milestone ? milestone.source : undefined
                 const copy = items[id]
@@ -193,7 +229,7 @@ function TimelineList({
                           dateTime={date}
                           className="text-[0.8rem] font-medium tabular-nums tracking-[0.02em] text-[var(--ink-muted)]"
                         >
-                          {format.format(new Date(date))}
+                          {(date.length === 7 ? issueMonth : format).format(new Date(date))}
                         </time>
                         <span
                           className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[0.72rem] font-medium ${CATEGORY_STYLES[category]}`}
@@ -224,16 +260,40 @@ function TimelineList({
                   </li>
                 )
               })}
-          </ol>
-        </section>
-      ))}
+            </ol>
+          </section>
+        )
+      })}
     </div>
+  )
+}
+
+const companionHeading: Record<Lang, string> = {
+  'zh-CN': 'Steam 番外篇、衍生游戏与原声带',
+  en: 'Side stories, spin-offs and music on Steam',
+  ja: 'Steam の外伝・スピンオフ・サウンドトラック',
+}
+
+function RelatedReleases({ lang }: { lang: Lang }) {
+  return (
+    <section>
+      <h2>{companionHeading[lang]}</h2>
+      <div className="divide-y divide-[var(--border-soft)] rounded-xl border border-[var(--border-soft)] bg-white px-4">
+        {companions.map(({ title, url }) => (
+          <a key={url} href={url} target="_blank" rel="noopener noreferrer"
+            className="flex items-center justify-between gap-3 py-3 text-sm font-medium !no-underline">
+            {title}<ExternalLink size={14} className="shrink-0" aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    </section>
   )
 }
 
 function EditionCard({ id, lang, children }: { id: EditionId; lang: Lang; children: ReactNode }) {
   const edition: Edition = editions[id]
   const ui = EDITION_UI[lang]
+  const regions = new Intl.DisplayNames(lang, { type: 'region', style: 'short' })
   const languagesText = edition.textLanguages
     .map((code) => TEXT_LANG_LABELS[lang][code])
     .join(ui.separator)
@@ -276,16 +336,16 @@ function EditionCard({ id, lang, children }: { id: EditionId; lang: Lang; childr
         </div>
       </dl>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0f4f8] pt-3.5">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex min-w-0 flex-wrap gap-1.5">
           {edition.stores.map(({ region, url, label }) => (
             <a
               key={region}
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/70 px-3 py-1.5 text-sm font-medium !no-underline hover:border-[var(--accent-sky)]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/70 px-2.5 py-1.5 text-[0.82rem] font-medium !no-underline hover:border-[var(--accent-sky)]"
             >
-              {label[lang]} <ExternalLink size={12} aria-hidden="true" />
+              {label?.[lang] ?? regions.of(region)} {label && <ExternalLink size={12} aria-hidden="true" />}
             </a>
           ))}
         </div>
@@ -323,6 +383,7 @@ export const mdxComponents = {
   table: ScrollableTable,
   CreditLogos,
   EditionCard,
+  RelatedReleases,
   TimelineList,
 } satisfies MDXComponents
 
