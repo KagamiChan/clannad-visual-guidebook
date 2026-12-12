@@ -38,7 +38,8 @@ import {
   PLANNER_CLEAR_FLAGS,
   countOrbs,
   isFreshSave,
-  setOrbCount,
+  derivedOrbCount,
+  toggleProgressMark,
   plannerClearKey,
   type SaveFactKey,
   type SaveReport,
@@ -105,10 +106,7 @@ const orbKeys = new Set(
 )
 
 export function toggleProgress(old: string[], key: string) {
-  const remove = old.includes(key)
-  const next = remove ? old.filter((k) => k !== key) : [...old, key]
-  const delta = orbKeys.has(key) ? 1 : key === plannerClearKey(32) ? -1 : 0
-  return delta ? setOrbCount(next, countOrbs(old) + (remove ? -delta : delta)) : next
+  return toggleProgressMark(old, key, orbKeys)
 }
 
 export function sameEra(id: string, target: string) {
@@ -333,6 +331,7 @@ export function CompanionPanel({
       (node) => node.date && pathPlanner.sectionOf(node.id) === 'public/apr-' + day,
     )
 
+  const derivedCount = derivedOrbCount(progress, orbKeys)
   const schoolClearsCount = AFTER_STORY_CLEAR_FLAGS.filter((flag) =>
     progress.includes(plannerClearKey(flag)),
   ).length
@@ -913,8 +912,8 @@ export function CompanionPanel({
                               : key === 'incomplete'
                                 ? m.ui_plan_incomplete({}, locale)
                                 : key === 'good'
-                                  ? 'Good/True'
-                                  : 'Bad'}
+                                  ? m.ui_plan_filter_positive({}, locale)
+                                  : m.ui_plan_filter_bad({}, locale)}
                           </button>
                         ),
                     )}
@@ -1675,6 +1674,15 @@ export function CompanionPanel({
             >
               {m.ui_light_orbs_count_hint({}, locale)}
             </p>
+            {orbCount !== derivedCount && (
+              <button
+                type="button"
+                className={cn(linkClass, 'mt-1 text-xs')}
+                onClick={() => onOrbCountChange(derivedCount)}
+              >
+                {m.ui_plan_sync_orbs({ count: derivedCount }, locale)}
+              </button>
+            )}
             <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs">
               <input
                 type="checkbox"

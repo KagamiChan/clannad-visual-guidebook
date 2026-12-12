@@ -240,11 +240,29 @@ test('save reports update confirmed orbs and clears without treating visits or s
   assert.equal(planner.plan('tomoyo_0940', progress).status, 'collected')
 })
 
+test('replay simulates only the requested first award and preserves other prerequisites', () => {
+  const progress = [plannerClearKey(3), plannerClearKey(31), plannerClearKey(13)]
+  for (const id of ['tomoyo_0940', 'tomoyo_0930']) {
+    assert.equal(planner.plan(id, progress).status, 'collected')
+    const replay = planner.plan(id, progress, {}, true)
+    assert.ok(replay.status === 'reachable' || replay.status === 'conditional')
+    assert.equal(replay.path.at(-1), id)
+  }
+  const missingMisae = planner.plan('tomoyo_0930', [plannerClearKey(31)], {}, true)
+  assert.equal(missingMisae.status, 'blocked')
+  assert.deepEqual(missingMisae.missing, [{ kind: 'clear', flag: 13, matches: true }])
+  assert.deepEqual(progress, ['clear:3', 'clear:31', 'clear:13'])
+})
+
 test('first and repeat awards follow different paths, with prerequisite pivots backed by the catalog', () => {
   const history = { start: 'sunohara_0510', current: { apr20_0210: null } }
   const first = planner.plan('sunohara_0560', [], history)
   const repeat = planner.plan('sunohara_0570', [], history)
   assert.ok(first.path.includes('sunohara_0550'))
+  const earned = [plannerClearKey(9)]
+  assert.equal(planner.plan('sunohara_0560', earned, history).status, 'blocked')
+  assert.deepEqual(planner.plan('sunohara_0560', earned, history, true).path, first.path)
+  assert.deepEqual(planner.plan('sunohara_0570', earned, history, true).path, ['sunohara_0510', 'sunohara_0570'])
   assert.deepEqual(repeat.missing, [{ kind: 'clear', flag: 9, matches: true }])
   assert.ok(data.targets.some(target => target.id === data.clears[9] && target.kind === 'orb'))
   assert.deepEqual(planner.plan('sunohara_0570', [plannerClearKey(9)], history).path,

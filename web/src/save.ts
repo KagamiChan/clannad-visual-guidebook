@@ -456,6 +456,20 @@ export function setOrbCount(progress: readonly string[], count: number): string[
   return next
 }
 
+export function derivedOrbCount(progress: readonly string[], sources: ReadonlySet<string>): number {
+  let count = progress.includes(plannerClearKey(32)) ? -1 : 0
+  for (const key of sources) if (progress.includes(key)) count++
+  return Math.max(0, Math.min(MAX_ORBS, count))
+}
+
+export function toggleProgressMark(old: string[], key: string, sources: ReadonlySet<string>): string[] {
+  const next = old.includes(key) ? old.filter(item => item !== key) : [...old, key]
+  if (!sources.has(key) && key !== plannerClearKey(32)) return next
+  // A different held count may come from a save or a manual adjustment.
+  if (countOrbs(old) !== derivedOrbCount(old, sources)) return next
+  return setOrbCount(next, derivedOrbCount(next, sources))
+}
+
 export function isSaveFileName(name: string): boolean {
   return /\.sav$/i.test(name)
 }

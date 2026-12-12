@@ -87,6 +87,18 @@ export function createPathPlanner(data: PlannerData) {
     if (!target) return blank('unavailable')
     const orbs = countOrbs(progress)
     const keys = new Set(progress)
+    if (replay) {
+      // Some first endings can only be entered through their award card.
+      // Simulate just that first award, retaining repeat-route flags such as 43.
+      const parents = reverse.get(targetId)
+      const node = nodes.get(targetId)
+      const awardNode = node?.award ? node : parents?.length === 1 ? nodes.get(parents[0]) : undefined
+      const flag = awardNode?.award?.flag
+      if (flag !== undefined && awardNode?.gates?.some(gate =>
+        gate.kind === 'clear' && gate.flag === flag && !gate.matches)) {
+        keys.delete(plannerClearKey(flag))
+      }
+    }
     if (!replay && target.eventKey && keys.has(target.eventKey)) return blank('collected')
     const clears = Object.keys(data.clears).reduce((bits, flag) =>
       keys.has(plannerClearKey(Number(flag))) ? bits | flagBit(Number(flag)) : bits, 0n)
