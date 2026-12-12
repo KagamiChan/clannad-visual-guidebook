@@ -1807,7 +1807,7 @@ export function Guide({
           )}
           <small className="drawer-eyebrow inline-flex items-center gap-1.5 text-[0.76rem] font-medium text-[var(--ink-muted)]">
             <span>{chapterHeading}</span>
-            {c && (
+            {c?.number && (
               <>
                 <span aria-hidden="true">/</span>
                 <span>{m.ui_note_label({ number: c.number }, locale)}</span>
@@ -2019,7 +2019,7 @@ export function Guide({
               </p>
             </details>
           )}
-          {c && <CommentBody comment={c} lang={lang} optionGroups={pathOptionGroups} />}
+          {c?.number && <CommentBody comment={c} lang={lang} optionGroups={pathOptionGroups} />}
           {attributedOptionGroups.length > 0 && (
             <OptionEventSection groups={attributedOptionGroups} lang={lang} />
           )}

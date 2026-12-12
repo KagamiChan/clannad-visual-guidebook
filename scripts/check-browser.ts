@@ -304,7 +304,7 @@ try {
   await page.locator('.results [role=option]').first().click()
   await page.locator('.choice').first().waitFor()
   assert.equal(await page.locator('.drawer .choice').count(), 4)
-  assert.deepEqual(await page.locator('.drawer .choice b').allInnerTexts(), ['→', '↓', '→', '↓'])
+  assert.deepEqual(await page.locator('.drawer .choices [aria-hidden]').allInnerTexts(), ['→', '→'])
   assert.equal(await page.locator('.drawer .eventflags').count(), 2)
   assert.match(await page.locator('.drawer').innerText(), /智代有条件参与毕业典礼/)
   await page.locator('.drawer .close').click()
@@ -330,14 +330,10 @@ try {
   for (const [path, heading, labels, note] of multiStepCases) {
     await page.goto(url + path)
     await page.getByRole('heading', { name: heading }).waitFor()
-    assert.deepEqual(await page.locator('.drawer .choice b').allInnerTexts(), ['→', '↓'], heading)
-    assert.deepEqual(
-      (await page.locator('.drawer .choice').allInnerTexts()).map((text) =>
-        text.replace(/^[→↓]\s*/, ''),
-      ),
-      labels,
-      heading,
-    )
+    assert.deepEqual(await page.locator('.drawer a.choice').allInnerTexts(), labels, heading)
+    assert.equal(await page.locator('.drawer [title*="原版箭头"], .drawer .choice[title]').count(), 0)
+    const chain = await page.locator('.drawer .choices').innerText()
+    assert.equal(chain.replace(/\s/g, ''), labels.join('→'), heading)
     assert.equal(await page.locator('.drawer .eventflags').count(), 1, heading)
     assert.match(await page.locator('.drawer').innerText(), new RegExp(note), heading)
     await page.locator('.drawer .close').click()
@@ -351,37 +347,34 @@ try {
     'The first step alone must not carry the path badges',
   )
 
-  // A linked one-step path keeps its clickable chip on the owning card while
-  // its event badge and note follow the child card; neither side repeats the
-  // other's UI.
-  await page.goto(url + '/zh/guide/public/apr-19?node=apr19_0120')
-  await page.getByRole('heading', { name: '快下雨的放学后' }).waitFor()
-  const attributedChoice = page.locator('.drawer a.choice')
-  assert.equal(await attributedChoice.count(), 1, 'A one-step path stays clickable on its owner')
-  assert.equal(
-    (await attributedChoice.innerText()).replace(/^↓\s*/, ''),
-    '去旧教学楼',
-    'The path chip uses the canonical child label',
-  )
-  assert.equal(
-    await page.locator('.drawer .eventflags').count(),
-    0,
-    'Attributed events do not repeat on the parent',
-  )
-  await attributedChoice.click()
-  await page.getByRole('heading', { name: '去旧教学楼' }).waitFor()
-  assert.equal(new URL(page.url()).searchParams.get('node'), 'apr19_0150')
-  assert.equal(
-    await page.locator('.drawer a.choice').count(),
-    0,
-    'The child does not repeat the parent path chip',
-  )
-  assert.equal(
-    await page.locator('.drawer .eventflags').count(),
-    1,
-    'The child card carries the attributed event',
-  )
-  await page.locator('.drawer .close').click()
+  // A single-step event belongs exclusively to the child, even if the parent has other notes.
+  for (const [chapter, parent, child, title, choice, note] of [
+    ['apr-24', 'apr24_0780', 'apr24_0790', '朋也面对哭泣的渚', '保持这样', '若触发此选项，达成风子大师须选此项（未触发同样可行）'],
+    ['apr-19', 'apr19_0120', 'apr19_0150', '快下雨的放学后', '去旧教学楼', '有纪宁参与 64 连击'],
+  ]) {
+    await page.goto(url + '/zh/guide/public/' + chapter)
+    const owner = page.locator(`[data-node="${parent}"]`)
+    await owner.locator('.node-main').click()
+    await page.getByRole('heading', { name: title, exact: true }).waitFor()
+    const drawer = page.locator('.drawer')
+    assert.equal(await drawer.locator('.choices, .eventflags, [title*="原版箭头"]').count(), 0)
+    assert.doesNotMatch(await drawer.innerText(), /选项路径/)
+    if (parent === 'apr24_0780') {
+      assert.match(await drawer.innerText(), /未触发此选项同样满足条件/)
+    } else {
+      assert.equal(await owner.locator('.node-actions .comment').count(), 0)
+      assert.doesNotMatch(await drawer.locator('.drawer-eyebrow').innerText(), /注释/)
+    }
+    await drawer.locator('.close').click()
+    const target = page.locator(`[data-node="${child}"]`)
+    assert.ok(await target.locator('.node-event').count())
+    await target.locator('.node-main').click()
+    await page.getByRole('heading', { name: choice, exact: true }).waitFor()
+    assert.equal(await drawer.locator('.choices, [title*="原版箭头"]').count(), 0)
+    assert.equal(await drawer.locator('.eventflags').count(), 1)
+    assert.ok((await drawer.locator('.eventflags').innerText()).includes(note))
+    await drawer.locator('.close').click()
+  }
 
   // Guide overlay: node swatches, event icons, 1:1 flowchart card anatomy, accessible from anywhere.
   await page.locator('.guide-help-btn').click()
@@ -441,9 +434,9 @@ try {
   await page.goto(url + '/zh/guide/public/apr-17?node=apr17_0450')
   await page.getByRole('heading', { name: '与风子相遇（风子线未进入版）' }).waitFor()
   const errataChoices = page.locator('.drawer .choice')
-  assert.deepEqual(await errataChoices.locator('b').allInnerTexts(), ['→', '→', '↓'])
+  assert.deepEqual(await page.locator('.drawer .choices [aria-hidden]').allInnerTexts(), ['→', '→'])
   assert.deepEqual(
-    (await errataChoices.allInnerTexts()).map((text) => text.replace(/[→↓]\s*/, '')),
+    await errataChoices.allInnerTexts(),
     ['在校内玩', '睡一会', '打个招呼试试'],
   )
   const errataLinks = page.locator('.drawer a.choice')
@@ -456,16 +449,12 @@ try {
   )
   await setLang('en')
   assert.deepEqual(
-    (await page.locator('.drawer a.choice').allInnerTexts()).map((text) =>
-      text.replace(/[→↓]\s*/, ''),
-    ),
+    await page.locator('.drawer a.choice').allInnerTexts(),
     ['Waste time inside school', 'Sleep', 'Try talking to her'],
   )
   await setLang('ja')
   assert.deepEqual(
-    (await page.locator('.drawer a.choice').allInnerTexts()).map((text) =>
-      text.replace(/[→↓]\s*/, ''),
-    ),
+    await page.locator('.drawer a.choice').allInnerTexts(),
     ['校内で暇を潰す', '寝ていく', '話しかけてみる'],
   )
   await setLang('zh-CN')
@@ -797,8 +786,8 @@ try {
 
   // The May cat condition opens the actual April 20 event in every language.
   for (const [lang, locale, question, yes, no, event] of [
-    ['zh-CN', 'zh', '4月20日，是否找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫'],
-    ['en', 'en', 'April 20: did you find Misae’s cat?', 'Yes', 'No', 'Found Misae’s cat'],
+    ['zh-CN', 'zh', '4月20日，找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫'],
+    ['en', 'en', 'April 20: found Misae’s cat', 'Yes', 'No', 'Found Misae’s cat'],
     ['ja', 'ja', '4月20日に美佐枝の猫を見つけたか', 'はい', 'いいえ', '美佐枝の猫を見つけた'],
   ] as const) {
     await page.goto(url + '/' + locale + '/guide/tomoyo?node=tomoyo_0840')
@@ -1037,8 +1026,8 @@ try {
   // Compare the same localized navigation before and after entering a chapter.
   for (const [lang, guide, events] of [
     ['zh', '攻略手册', '特殊事件（14）'],
-    ['en', 'Walkthrough', 'Special Events (14)'],
-    ['ja', '攻略チャート', '特殊イベント（14）'],
+    ['en', 'Guide', 'Special Events (14)'],
+    ['ja', '攻略ガイド', '特殊イベント（14）'],
   ]) {
     const navPage = await browser.newPage({ reducedMotion: 'reduce' })
     for (const [width, height] of [[1024, 768], [390, 844], [320, 640]]) {
@@ -1313,11 +1302,11 @@ try {
   const orbList = probe.locator('details').filter({ has: probe.locator('[data-orb-source]') })
   await orbList.locator('summary').click()
   assert.equal(await orbList.locator('[data-orb-source]').count(), 14)
-  assert.doesNotMatch(await orbList.innerText(), /Obtain Fuko’s Light Orb/)
+  assert.doesNotMatch(await orbList.innerText(), /Fuko’s Light Orb/)
   await orbList.getByRole('button', { name: /Hidden by Spoiler Shield/ }).click()
-  assert.match(await orbList.innerText(), /Obtain Fuko’s Light Orb/)
+  assert.match(await orbList.innerText(), /Fuko’s Light Orb/)
   await orbList.getByRole('button', { name: 'Hide orb sources' }).click()
-  assert.doesNotMatch(await orbList.innerText(), /Obtain Fuko’s Light Orb/)
+  assert.doesNotMatch(await orbList.innerText(), /Fuko’s Light Orb/)
   await probe.close()
 
   const offlinePage = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })

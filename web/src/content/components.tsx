@@ -107,14 +107,14 @@ const EDITORIAL_UI = {
     caption: '2008 原版徽标归档',
   },
   en: {
-    guideCta: 'Open Walkthrough',
+    guideCta: 'Open Guide',
     buy: 'Where to Buy',
     continuePrefix: 'Resume',
     hint: 'First playthrough? Try a route on your own. Spoiler Shield is on by default.',
     caption: 'Original 2008 emblems',
   },
   ja: {
-    guideCta: '攻略チャートを開く',
+    guideCta: '攻略ガイドを開く',
     buy: '購入ガイド',
     continuePrefix: '続きから',
     hint: '初めての方は、まず直感で一周してみませんか。ネタバレ防止は初期状態でオンです。',
