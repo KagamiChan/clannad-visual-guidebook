@@ -16,7 +16,7 @@ export function SiteShell({ lang, children }: { lang: Lang; children: ReactNode 
   const params = { lang: LANG_KEY[lang] }
   const locale = { locale: lang }
   const isHome = useLocation({ select: ({ pathname }) => pathname === '/' + params.lang + '/' })
-  const guideLabel = lang === 'ja' ? '攻略チャート' : m.ui_site_guide({}, locale)
+  const guideLabel = m.ui_site_guide({}, locale)
   return (
     <div className="site-shell flex min-h-dvh flex-col bg-[var(--bg-page)]">
       <a

@@ -1,4 +1,6 @@
 import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
+import { getEndingMeta } from '../web/src/ending-meta.ts'
+import { languageFromPrefix } from '../web/src/language.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
 import { computeLayout } from '../web/src/layout.ts'
 import { localizeMenus, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
@@ -622,6 +624,7 @@ test('Japanese data, messages, and MDX contain zero 琴美 leaks and uniform Lig
   for (const file of walkJson(new URL('../data/locales/zh/', import.meta.url))) {
     const raw = fs.readFileSync(new URL(`../data/locales/zh/${file}`, import.meta.url), 'utf8')
     assert.ok(!raw.includes('“光”') && !raw.includes('「光」'), `zh/${file} contains quoted 光`)
+    assert.doesNotMatch(raw, /春园/, `zh/${file} contains 春园`)
     assert.ok(!raw.includes('学院篇'), `zh/${file} contains 学院篇 (expected 学园篇)`)
     assert.ok(!raw.includes('草野球'), `zh/${file} contains 草野球 (expected 业余棒球)`)
   }
@@ -648,4 +651,63 @@ test('legacy ending and Light Orb queries remain searchable after terminology no
   assert.ok(searchers.ja('共通 BAD ENDING').some(d => d.nodeId === 'misae_0150'))
   assert.ok(searchers.zh('光').some(d => d.nodeId === 'tomoyo_0940'))
   assert.ok(searchers.ja('「光」').some(d => d.nodeId === 'tomoyo_0940'))
+})
+
+test('walkthrough labels distinguish help, progress, and the second half', () => {
+  for (const [locale, era, importBadge] of [
+    ['zh-CN', '后半篇', '支持从存档读取'],
+    ['en', 'Part II', 'Can import from save'],
+    ['ja', '後半', 'セーブ読込対応'],
+  ]) {
+    const raw = fs.readFileSync(new URL(`../web/messages/${locale}.json`, import.meta.url), 'utf8')
+    assert.doesNotMatch(raw, /角標|春园|卡片卡片|G\[0\]|Epilogue|后日谈|後日談|page payload|マイ攻略|マイ進捗/)
+    const messages = JSON.parse(raw)
+    assert.equal(messages.ui_route_era_after, era)
+    assert.equal(messages.ui_companion_save_synced_badge, importBadge)
+    assert.ok(messages.ui_plan_event_need.includes(messages.ui_companion_tab_progress))
+    if (locale === 'en') {
+      assert.equal(messages.ui_site_guide, 'Walkthrough')
+      assert.equal(messages.ui_brand_subtitle, 'Walkthrough')
+      assert.equal(messages.ui_guide_overlay_btn, 'Help')
+    }
+    if (locale === 'ja') assert.equal(messages.ui_site_guide, '攻略チャート')
+  }
+})
+
+test('the Living Together bad ending quotes the exact live and historical menu choice', () => {
+  for (const lang of searchLocales) {
+    const { values } = readLocale<{ values: Record<string, string> }>(lang, 'sections/after-story.json')
+    const choice = values['node.after_story_1150.text']
+    assert.equal(choice, values['node.after_story_0830.text'])
+    const locale = languageFromPrefix(lang)
+    assert.ok(locale)
+    const note = getEndingMeta('after_story_1180', locale)?.spoilerNote
+    const quoted = lang === 'en' ? `“${choice}”` : `「${choice}」`
+    assert.ok(note?.includes(quoted), `${lang} ending note must quote ${quoted}`)
+  }
+})
+
+test('localized route notes retain the correct choices, actors and historical dates', () => {
+  for (const [lang, cafeteria, spell, nagisa, tomoyo, date, confess, decline] of [
+    ['zh', '抓紧去食堂', '「做」', '渚', '智代', '4月29日', '向她告白', '还是算了'],
+    ['en', 'Hurry to the cafeteria', 'Try the spell', 'Nagisa', 'Tomoyo', 'April 29', 'Confess', "Don't do it"],
+    ['ja', '急いで学食へ', '「やる」', '渚', '智代', '4月29日', '告白する', 'やめておく'],
+  ]) {
+    const values = (file: string) => readLocale<{ values: Record<string, string> }>(lang, file + '.json').values
+    const april = values('sections/public/apr-23')
+    for (const field of ['eventNote', 'optionNote.0']) {
+      const note = april['node.apr23_0630.comment.' + field]
+      for (const word of [cafeteria, spell, nagisa, tomoyo]) assert.ok(note.includes(word), note)
+    }
+    const menus = values('menus')
+    for (const id of ['kotomi_0630', 'kotomi_0650']) {
+      const note = menus['node.' + id + '.scriptNote']
+      for (const word of [confess, decline, '1', '6', '5']) assert.ok(note.includes(word), note)
+    }
+    assert.ok(values('sections/nagisa')['node.nagisa_1660.comment.rule.2'].includes(date))
+    const hits = values('sections/tomoyo')['node.tomoyo_0760.text']
+    assert.ok(hits.indexOf(nagisa) >= 0 && hits.indexOf(tomoyo) > hits.indexOf(nagisa) && hits.includes('8'))
+  }
+  const menus = readLocale<{ values: Record<string, string> }>('zh', 'menus.json').values
+  assert.match(menus['node.apr23_0240.scriptNote'], /若逃跑，或遇到杏/)
 })

@@ -41,7 +41,7 @@ interface Language {
 const LANGS: Language[] = [
   { prefix: 'zh', orbLabel: '当前光玉数', met: '游玩进度已确认' },
   { prefix: 'en', orbLabel: 'Current Light Orbs', met: 'Confirmed by your progress' },
-  { prefix: 'ja', orbLabel: '現在の光の玉数', met: 'プレイ記録で確認済み' },
+  { prefix: 'ja', orbLabel: '現在の光の玉の数', met: 'プレイ記録で確認済み' },
 ]
 const FULL_ORBS = Array.from({ length: 13 }, (_, index) => '光玉 ' + (index + 1))
 

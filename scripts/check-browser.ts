@@ -245,16 +245,16 @@ try {
   assert.deepEqual(brokenIcons, [], 'Icon images must decode')
 
   // Progress survives reloads and stays in the current storage format.
-  await page.getByLabel('已走过这个节点').check()
+  await page.getByLabel('已访问这张卡片').check()
   const visitedUrl = page.url()
   await page.waitForFunction(
     () => (JSON.parse(localStorage.getItem('clannad:progress') || '[]')).length > 0,
   )
   await page.reload()
-  await page.getByLabel('已走过这个节点').waitFor()
+  await page.getByLabel('已访问这张卡片').waitFor()
   assert.equal(page.url(), visitedUrl)
-  await waitChecked('已走过这个节点')
-  assert.ok(await page.getByLabel('已走过这个节点').isChecked())
+  await waitChecked('已访问这张卡片')
+  assert.ok(await page.getByLabel('已访问这张卡片').isChecked())
   await page.locator('.drawer .close').click()
   await page.locator('.companion-btn').click()
   await page.locator('[data-companion-tab="progress"]').click()
@@ -315,7 +315,7 @@ try {
 
   // The other multi-step groups named in review keep the same complete path.
   const multiStepCases: Array<[string, string, string[], string]> = [
-    ['/zh/guide/public/apr-15?node=apr15_0110', '庭院中孤单的少女', ['前往中庭', '继续听下去'], '64HIT'],
+    ['/zh/guide/public/apr-15?node=apr15_0110', '庭院中孤单的少女', ['前往中庭', '继续听下去'], '64 连击'],
     ['/zh/guide/public/apr-15?node=apr15_0170', '校门前的骚动，平息骚动的神秘女生', ['看热闹', '兴趣十足'], '业余棒球'],
     ['/zh/guide/nagisa?node=nagisa_0450', '考虑邀请智代', ['能行的', '最后疯狂一次'], '智代参与毕业典礼'],
   ]
@@ -411,7 +411,7 @@ try {
   await page.getByRole('heading', { name: '为风子许愿的条件' }).waitFor()
   await page.locator('.drawer .close').click()
   await page.goto(url + '/zh/guide/nagisa?node=nagisa_1360')
-  await page.getByRole('heading', { name: '风子光玉消失事件' }).waitFor()
+  await page.getByRole('heading', { name: '为风子许愿消耗光玉' }).waitFor()
   await page.locator('.drawer .close').click()
   await page.goto(url + '/zh/guide/public/apr-26')
   await page.locator('.node').first().waitFor()
@@ -501,11 +501,11 @@ try {
   }
   await page.goto(url + '/zh/guide/public/apr-20?node=apr20_0360')
   await page.locator('.node').first().waitFor()
-  await page.getByLabel('已走过这个节点').check()
+  await page.getByLabel('已访问这张卡片').check()
   await setLang('en')
   assert.equal(page.url(), url + '/en/guide/public/apr-20?node=apr20_0360')
-  await waitChecked('Visited this node')
-  assert.ok(await page.getByLabel('Visited this node').isChecked())
+  await waitChecked('Visited this card')
+  assert.ok(await page.getByLabel('Visited this card').isChecked())
   assert.match(await page.locator('.chapter h1').innerText(), /April 20/)
   await page.locator('.drawer .close').click()
   const enSearch = page.getByRole('combobox', { name: 'Search the guide' })
@@ -543,9 +543,9 @@ try {
   await setLang('ja')
   assert.match(await page.locator('.chapter h1').innerText(), /4月20日/)
   await page.locator('[data-node="apr20_0360"] .node-main').click()
-  await page.getByLabel('このノードを訪問済み').waitFor()
-  await waitChecked('このノードを訪問済み')
-  assert.ok(await page.getByLabel('このノードを訪問済み').isChecked())
+  await page.getByLabel('このカードを訪問済み').waitFor()
+  await waitChecked('このカードを訪問済み')
+  assert.ok(await page.getByLabel('このカードを訪問済み').isChecked())
   await page.locator('.drawer .close').click()
   const jaSearch = page.getByRole('combobox', { name: '攻略を検索' })
   for (const query of ['風子', '鼻を揉む']) {
@@ -576,7 +576,7 @@ try {
       assert.equal(await reader.locator('html').getAttribute('lang'), 'en')
       await reader.getByText('Read the chapter as text', { exact: true }).click()
       const reading = reader.locator('.chapter-reading')
-      await reading.getByRole('heading', { name: 'Locked into Kotomi’s route' }).waitFor()
+      await reading.getByRole('heading', { name: 'Committed to Kotomi’s route' }).waitFor()
       const transition = reading.locator('a[href="/en/guide/kotomi#kotomi_0010"]')
       await transition.click()
       await reader.waitForURL('**/en/guide/kotomi#kotomi_0010')
@@ -717,7 +717,7 @@ try {
 
   // The May cat condition opens the actual April 20 event in every language.
   for (const [lang, locale, question, yes, no, event] of [
-    ['zh-CN', 'zh', '4 月 20 日是否找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫'],
+    ['zh-CN', 'zh', '4月20日是否找到了美佐枝的猫', '是', '否', '找到了美佐枝的猫'],
     ['en', 'en', 'April 20: did you find Misae’s cat?', 'Yes', 'No', 'Found Misae’s cat'],
     ['ja', 'ja', '4月20日に美佐枝の猫を見つけたか', 'はい', 'いいえ', '美佐枝の猫を見つけた'],
   ] as const) {
@@ -745,9 +745,8 @@ try {
       readFileSync(new URL('../data/locales/' + locale + '/node-index.json', import.meta.url), 'utf8'),
     ) as Record<string, { sectionId: string; text: string }>
     const expectedIds = [
-      ...(lang === 'en'
-        ? ['apr18_0870', 'apr18_0860', 'apr20_0160', 'apr20_0120', 'apr20_0190', 'apr20_0180', 'apr20_0200', 'apr20_0230', 'apr20_0210']
-        : ['apr18_0860', 'apr18_0870', 'apr20_0120', 'apr20_0160', 'apr20_0180', 'apr20_0190', 'apr20_0200', 'apr20_0210', 'apr20_0230']),
+      'apr18_0860', 'apr18_0870', 'apr20_0120', 'apr20_0160', 'apr20_0180',
+      'apr20_0190', 'apr20_0200', 'apr20_0210', 'apr20_0230',
       'tomoyo_0880',
     ]
     assert.deepEqual(
@@ -1078,17 +1077,21 @@ try {
   await page.locator('.drawer').waitFor()
   assert.equal(await page.locator('.spoiler-btn').getAttribute('aria-pressed'), 'true')
   for (const area of [badgeCard, page.locator('.drawer'), page.locator('.chapter-reading')]) {
-    assert.match(await area.textContent() ?? '', /Hidden Character/)
+    assert.match(await area.textContent() ?? '', /Name hidden for spoilers/)
   }
   const shielded = page.locator('.node, .drawer, .chapter-reading')
   assert.doesNotMatch((await shielded.allTextContents()).join(' '), /Ushio|汐/)
   assert.equal(await shielded.locator('[title*="Ushio"]').count(), 0)
+  const birth = page.locator('[data-node="after_story_1610"] .node-main strong')
+  assert.equal(await birth.innerText(), 'Late Arc')
+  assert.doesNotMatch((await shielded.allTextContents()).join(' '), /Birth arc/)
   const branchLink = page.locator('.chapter-reading #after_story_1720 a[href$="#after_story_1750"]')
   assert.equal(await branchLink.textContent(), 'Late Branch')
   await page.locator('.drawer .close').click()
   await page.locator('.spoiler-btn').click()
   assert.match(await badgeCard.innerText(), /Ushio/)
   assert.equal(await branchLink.textContent(), 'Ushio')
+  assert.equal(await birth.innerText(), 'Birth arc')
 
   // Companion drawer (planner + progress) loads on demand and the overlay survives a cross-chapter jump.
   const plannerPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
@@ -1119,13 +1122,27 @@ try {
   assert.equal(await cards.count(), 2)
   await target.clear()
   assert.equal(new Set(targetLabels).size, targetLabels.length, 'ending targets have distinct labels')
+  for (const [id, recipe] of [
+    ['fuuko_1860', /April 23, 24 or 25.*Stay like this.*May 11.*Can we stay like this\?/],
+    ['fuuko_1870', /April 23 or 24.*Embrace her.*May 11.*Can we stay like this\?/],
+    ['after_story_1860', /fewer than 13.*Say nothing.*exactly 13/],
+  ] as const) {
+    await pick(id)
+    const reveal = active.getByRole('button', { name: 'Story spoiler · Reveal' })
+    await reveal.waitFor()
+    assert.doesNotMatch(await active.innerText(), recipe)
+    await reveal.click()
+    assert.match(await active.innerText(), recipe)
+    if (id.startsWith('fuuko_')) assert.match(await active.innerText(), /Be THE man/)
+    await changeTarget.click()
+  }
   await pick('tomoyo_0470')
   await plannerPage.locator('[data-plan-step] [data-plan-node=apr15_0120]').waitFor()
   await changeTarget.click()
   await pick('after_story_0590')
   await plannerPage.locator('.planner-panel[data-plan-status=blocked]').waitFor()
   const banner = plannerPage.locator('.planner-panel [role=status]')
-  assert.equal(await banner.innerText(), 'Prerequisites needed')
+  assert.equal(await banner.innerText(), 'Prerequisites')
   assert.equal(await plannerPage.locator('[data-plan-history], [data-plan-step]').count(), 0)
   await plannerPage.locator('[data-plan-pivot=nagisa_2010]').waitFor()
   await plannerPage.locator('[data-plan-pivot=misae_0140]').click()
@@ -1255,7 +1272,7 @@ try {
   await plannerPage.locator('.node.focused[data-node=misae_0130]').waitFor()
   await plannerPage.locator('[data-plan-from-title]').click()
   await plannerPage.setViewportSize({ width: 320, height: 640 })
-  for (const [locale, title] of [['en', 'My Guide'], ['zh', '我的攻略'], ['ja', 'マイ攻略']]) {
+  for (const [locale, title] of [['en', 'My Guide'], ['zh', '我的攻略'], ['ja', '攻略ナビ']]) {
     await plannerPage.goto(url + '/' + locale + '/guide/public/apr-14')
     await plannerPage.locator('.companion-btn').click()
     await changeTarget.click()
