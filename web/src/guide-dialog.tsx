@@ -1,84 +1,44 @@
 import { Link } from '@tanstack/react-router'
-import { useId, useState } from 'react'
-import { BadgeCheck, Check, Circle, MessageSquareText, Minus, Plus, RotateCcw } from 'lucide-react'
-import { FlowchartNodeCard, KeyChoiceBadge, trapOutline } from './flowchart-node-card'
-import { Badge } from '@/components/ui/badge'
+import { useId, useState, type ReactNode } from 'react'
+import {
+  EventBadge, FlowchartNodeCard, JumpPill, KeyChoiceBadge, NotePill,
+  ProgressMark, ReplayMark, RouteEffectBadge, SourcePill, TrapBadge,
+} from './flowchart-node-card'
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EventIcon } from './icons'
 import { coreValue, LANG_KEY, m, type Lang } from './i18n'
 import { manifest, sectionLink } from './manifest'
 
-function CardTypes({ lang }: { lang: Lang }) {
-  const locale = { locale: lang }
-  return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-xs sm:text-sm">
-      {([
-        [m.ui_kinds_date, m.ui_guide_node_date, 'rounded-full bg-[#22496e] text-white'],
-        [m.ui_kinds_selection, m.ui_guide_node_selection, 'border-l-4 border-l-[#256aa8] bg-[#f4f9fe]'],
-        [m.ui_kinds_option, m.ui_guide_node_option, 'border-l-4 border-l-[#4a9a70] bg-white'],
-        [m.ui_kinds_condition, m.ui_guide_node_condition, 'border-dashed border-[#ddb054] bg-[#fffcf2]'],
-        [m.ui_condition_branch_of, m.ui_prior_desc, 'border-[#e4d5b0] bg-[#fcfaf2] text-[#4d4026]'],
-        [m.ui_kinds_jump, m.ui_jump_desc, 'border-l-4 border-l-[#7b5ea8] bg-[#f8f5fd]'],
-        [m.ui_positive_ending, m.ui_positive_desc, 'border-l-4 border-l-[#f2c85b] bg-[#1b5245] text-white'],
-        [m.ui_guide_negative, m.ui_guide_node_quit, 'border-l-4 border-l-[#eab062] bg-[#602535] text-white'],
-      ] as const).map(([name, description, color]) => (
-        <div key={color}>
-          <dt className={'w-fit rounded-lg border border-border px-2 py-1 text-xs font-semibold shadow-xs ' + color}>
-            {name({}, locale)}
-          </dt>
-          <dd className="mt-1 text-muted-foreground">{description({}, locale)}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-function BadgeLegend({ lang }: { lang: Lang }) {
-  const locale = { locale: lang }
-  const entries = [
-    [<Badge variant="enter"><Plus size={12} />{m.ui_badge_enter({}, locale)}</Badge>, m.ui_badge_enter_desc],
-    [<Badge variant="exit"><Minus size={12} />{m.ui_badge_exit({}, locale)}</Badge>, m.ui_badge_exit_desc],
-    [<KeyChoiceBadge lang={lang} />, m.ui_key_choice_desc],
-    [<span className={'mx-0.5 shrink-0 rounded-md bg-white px-2 py-1 text-xs ' + trapOutline}>
-      {m.ui_plan_trap({}, locale)}
-    </span>, m.ui_avoid_desc],
-    [<Badge variant="untrigger"><Circle size={8} />{m.ui_badge_untrigger({}, locale)}</Badge>, m.ui_badge_untrigger_desc],
-    [<Badge variant="untrigger" className="whitespace-normal">{m.ui_includes_skipped({}, locale)}</Badge>, m.ui_skipped_desc],
-    [<Badge className="bg-amber-100 text-amber-900">{m.ui_condition_source_short({}, locale)} ↗</Badge>, m.ui_source_desc],
-    [<Badge className="bg-violet-100 text-violet-900">{m.ui_kinds_jump({}, locale)}</Badge>, m.ui_jump_desc],
-    [<Badge variant="note"><MessageSquareText size={12} />{m.ui_note_short({}, locale)}</Badge>, m.ui_guide_note_desc],
-    [<Badge className="bg-amber-50 text-amber-900"><EventIcon mark="Basketball" active size={13} />
-      {coreValue(lang, 'event.Basketball.label', 'Basketball')}</Badge>, m.ui_guide_event_pill_desc],
-  ] as const
-  return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-muted-foreground sm:gap-y-3">
-      {entries.map(([badge, describe]) => (
-        <div key={describe({}, locale)} className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
-          {badge}
-          <span>{describe({}, locale)}</span>
-        </div>
-      ))}
-      <div className="flex items-center gap-1"><Check size={16} className="text-green-700" />{m.ui_visited({}, locale).replace(/^✓\s*/, '')}</div>
-      <div className="flex items-center gap-1"><BadgeCheck size={16} className="shrink-0 rounded-full bg-amber-100 text-amber-800" />{m.ui_progress_met({}, locale)}</div>
-      <div className="col-span-2 flex items-center gap-1"><RotateCcw size={15} className="text-violet-700" />{m.ui_chapter_return({}, locale)}</div>
-    </div>
-  )
-}
+const preview = {
+  style: { position: 'relative', width: '100%', cursor: 'default' },
+  onPrimary: () => {},
+} as const
 
 function CardExample({ lang }: { lang: Lang }) {
   const locale = { locale: lang }
   return (
-    <div className="grid items-center gap-5 sm:grid-cols-[2fr_3fr]">
-      <div inert>
-        <FlowchartNodeCard lang={lang} kind="selection" visited commentNumber="8"
-          title={m.ui_anatomy_sample_branch({}, locale)} events={['Basketball']}
-          badges={[{ effect: 'enter', label: m.ui_anatomy_sample_badge({}, locale) }]}
-          onPrimary={() => {}} style={{ position: 'relative', width: '100%', cursor: 'default' }} />
+    <div className="grid items-center gap-6 sm:grid-cols-2 sm:gap-8">
+      <div inert className="chart-canvas-bg rounded-2xl border border-[var(--border-soft)] px-3 py-7 sm:py-10">
+        <div className="mx-auto max-w-[224px]">
+          <FlowchartNodeCard {...preview} lang={lang} kind="selection" commentNumber="8"
+            title={m.ui_anatomy_sample_branch({}, locale)} events={['Basketball']}
+            badges={[{ effect: 'enter', label: m.ui_anatomy_sample_badge({}, locale) }]} />
+        </div>
+        <svg className="h-11 w-full" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden>
+          <path d="M150 0V20 M72 40V26Q72 20 78 20H222Q228 20 228 26V40"
+            fill="none" stroke="#89a0b6" strokeWidth="1.5" />
+          <path d="M68 37h8l-4 7z M224 37h8l-4 7z" fill="#89a0b6" />
+        </svg>
+        <div className="grid grid-cols-2 gap-3">
+          {[m.ui_anatomy_sample_opt1, m.ui_anatomy_sample_opt2].map(option => (
+            <FlowchartNodeCard {...preview} key={option({}, locale)} lang={lang} kind="option" title={option({}, locale)} />
+          ))}
+        </div>
       </div>
-      <ol className="grid gap-3 text-sm">
+      <ol className="grid gap-5 text-sm leading-relaxed text-[var(--ink-secondary)]">
         {[m.ui_anatomy_header, m.ui_anatomy_call_badge, m.ui_anatomy_drawer].map((line, index) => (
-          <li key={index} className="flex gap-2">
-            <span className="text-base leading-5 text-sky-800">{'①②③'[index]}</span>
+          <li key={index} className="flex gap-3">
+            <span className="text-xl leading-6 text-sky-800">{'①②③'[index]}</span>
             {line({}, locale)}
           </li>
         ))}
@@ -87,7 +47,92 @@ function CardExample({ lang }: { lang: Lang }) {
   )
 }
 
-export function GuideIntro({ lang }: { lang: Lang }) {
+function CardTypes({ lang }: { lang: Lang }) {
+  const locale = { locale: lang }
+  const types = [
+    ['date', m.ui_kinds_date, m.ui_guide_node_date],
+    ['selection', m.ui_kinds_selection, m.ui_guide_node_selection],
+    ['option', m.ui_kinds_option, m.ui_guide_node_option],
+    ['event', m.ui_kinds_event, m.ui_guide_node_event],
+    ['orb', m.ui_kinds_orb, m.ui_guide_node_orb],
+    ['condition', m.ui_kinds_condition, m.ui_guide_node_condition],
+    ['condition_branch', m.ui_condition_branch_of, m.ui_prior_desc],
+    ['jump', m.ui_kinds_jump, m.ui_jump_desc],
+    ['quit', m.ui_positive_ending, m.ui_positive_desc, true],
+    ['quit', m.ui_guide_negative, m.ui_guide_node_quit, false],
+  ] as const
+  return (
+    <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      {types.map(([kind, name, description, positiveEnding]) => (
+        <div key={name({}, locale)} className="min-w-0">
+          <dt>
+            <span className="sr-only">{name({}, locale)}</span>
+            <div inert>
+              <FlowchartNodeCard {...preview} lang={lang} kind={kind} title={name({}, locale)}
+                positiveEnding={positiveEnding} />
+            </div>
+          </dt>
+          <dd className="mt-1 px-1 text-[13px] leading-5 text-muted-foreground">{description({}, locale)}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function BadgeGroup({ title, rows }: { title: string; rows: [ReactNode, string][] }) {
+  return (
+    <section>
+      <h3 className="mb-3 text-sm font-semibold text-sky-900">{title}</h3>
+      <dl className="grid grid-cols-[minmax(5.5rem,max-content)_1fr] items-center gap-x-3 gap-y-1.5 text-[13px] leading-snug">
+        {rows.map(([sample, description]) => (
+          <div key={description} className="contents">
+            <dt className="flex min-h-6 max-w-[8rem] items-center justify-start">{sample}</dt>
+            <dd className="text-[var(--ink-secondary)]">{description}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+function BadgeLegend({ lang }: { lang: Lang }) {
+  const locale = { locale: lang }
+  return (
+    <div className="grid gap-4">
+      <div className="grid gap-6 sm:grid-cols-2">
+        <BadgeGroup title={m.ui_guide_routes_title({}, locale)} rows={[
+          [<RouteEffectBadge lang={lang} effect="enter" />, m.ui_badge_enter_desc({}, locale)],
+          [<RouteEffectBadge lang={lang} effect="exit" />, m.ui_badge_exit_desc({}, locale)],
+          [<KeyChoiceBadge lang={lang} />, m.ui_key_choice_desc({}, locale)],
+          [<TrapBadge lang={lang} />, m.ui_avoid_desc({}, locale)],
+          [<RouteEffectBadge lang={lang} effect="untrigger" />, m.ui_badge_untrigger_desc({}, locale)],
+          [<RouteEffectBadge lang={lang} effect="skipped" />, m.ui_skipped_desc({}, locale)],
+        ]} />
+        <BadgeGroup title={m.ui_guide_status_title({}, locale)} rows={[
+          [<SourcePill lang={lang} label={m.ui_condition_source_short({}, locale)} />, m.ui_source_desc({}, locale)],
+          [<JumpPill lang={lang} label={m.ui_kinds_jump({}, locale)} />, m.ui_jump_desc({}, locale)],
+          [<NotePill lang={lang} />, m.ui_guide_note_desc({}, locale)],
+          [<EventBadge lang={lang} mark="Basketball" />, m.ui_guide_event_pill_desc({}, locale)],
+          [<ProgressMark lang={lang} />, m.ui_progress_met({}, locale)],
+          [<ReplayMark />, m.ui_chapter_return({}, locale)],
+        ]} />
+      </div>
+      <section className="border-t border-[var(--border-soft)] pt-3">
+        <h3 className="mb-3 text-sm font-semibold text-sky-900">{m.ui_guide_events_title({}, locale)}</h3>
+        <ul className="event-legend grid gap-2 text-[13px] leading-snug sm:grid-cols-2">
+          {manifest.assets?.eventMarks?.map(mark => (
+            <li key={mark} className="flex items-center gap-2.5 rounded-lg border border-[var(--border-soft)] bg-slate-50 px-3 py-1.5">
+              <EventIcon mark={mark} active size={18} className="shrink-0" />
+              {coreValue(lang, 'event.' + mark + '.legendLabel', mark)}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+}
+
+export function GuideIntro({ lang, onNavigate }: { lang: Lang; onNavigate?: () => void }) {
   const locale = { locale: lang }
   return (
     <article className="guide-intro overflow-auto bg-white text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -101,31 +146,24 @@ export function GuideIntro({ lang }: { lang: Lang }) {
           <p className="mt-2">{m.ui_intro_orbs({}, locale)}</p>
         </section>
         <section className="border-t border-[var(--border-soft)] pt-5">
-          <h2>{m.ui_guide_nodes_title({}, locale)}</h2>
+          <h2>{m.ui_guide_example({}, locale)}</h2>
           <p className="mb-4">{m.ui_quick_menu({}, locale)} {m.ui_quick_shield({}, locale)}</p>
+          <CardExample lang={lang} />
+        </section>
+        <section>
+          <h2>{m.ui_guide_nodes_title({}, locale)}</h2>
           <CardTypes lang={lang} />
         </section>
         <section>
           <h2>{m.ui_guide_badges_title({}, locale)}</h2>
           <BadgeLegend lang={lang} />
         </section>
-        <section>
-          <h2>{m.ui_guide_events_title({}, locale)}</h2>
-          <ul className="event-legend grid gap-2 sm:grid-cols-2">
-            {manifest.assets?.eventMarks?.map(mark => (
-              <li key={mark} className="flex items-center gap-2 rounded-lg border border-[var(--border-soft)] bg-slate-50 px-3 py-2">
-                <EventIcon mark={mark} active size={20} />
-                {coreValue(lang, 'event.' + mark + '.legendLabel', mark)}
-              </li>
-            ))}
-          </ul>
-        </section>
         <section className="border-t border-[var(--border-soft)] pt-5">
           <h2>{m.ui_companion_title({}, locale)}</h2>
           <p>{m.ui_quick_plan({}, locale)}</p>
           <p className="mt-2">{m.ui_quick_save({}, locale)}</p>
         </section>
-        <Link className="w-fit rounded-lg bg-sky-800 px-4 py-2.5 font-semibold text-white no-underline hover:bg-sky-900"
+        <Link onClick={onNavigate} className="w-fit rounded-lg bg-sky-800 px-4 py-2.5 font-semibold text-white no-underline hover:bg-sky-900"
           {...sectionLink('public/apr-14', lang)}>{m.ui_intro_start({}, locale)} →</Link>
       </div>
     </article>
@@ -141,14 +179,18 @@ export function GuideDialog({ children, open, onOpenChange, lang }: {
   const locale = { locale: lang }
   const [active, setActive] = useState(0)
   const id = useId()
-  const tabs = [m.ui_guide_nodes_title, m.ui_guide_badges_title, m.ui_guide_example]
+  const tabs = [
+    [m.ui_guide_example, CardExample],
+    [m.ui_guide_nodes_title, CardTypes],
+    [m.ui_guide_badges_title, BadgeLegend],
+  ] as const
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="guide-dialog" aria-describedby={undefined} closeLabel={m.ui_guide_overlay_close({}, locale)}>
+      <DialogContent className="guide-dialog w-[min(780px,calc(100vw-2rem))]" aria-describedby={undefined} closeLabel={m.ui_guide_overlay_close({}, locale)}>
         <DialogHeader><DialogTitle>{m.ui_manual_title({}, locale)}</DialogTitle></DialogHeader>
         <div role="tablist" aria-label={m.ui_manual_title({}, locale)} className="flex border-b border-border px-2">
-          {tabs.map((label, index) => (
+          {tabs.map(([label], index) => (
             <button key={index} type="button" role="tab" id={id + 'tab' + index}
               aria-controls={id + 'panel' + index} aria-selected={active === index}
               tabIndex={active === index ? 0 : -1}
@@ -169,10 +211,10 @@ export function GuideDialog({ children, open, onOpenChange, lang }: {
             >{label({}, locale)}</button>
           ))}
         </div>
-        {[CardTypes, BadgeLegend, CardExample].map((Panel, index) => (
+        {tabs.map(([, Panel], index) => (
           <div key={index} role="tabpanel" id={id + 'panel' + index} aria-labelledby={id + 'tab' + index}
-            hidden={index !== active} tabIndex={0} className="overflow-auto p-3 sm:p-5">
-            {index === active && <Panel lang={lang} />}
+            hidden={index !== active} tabIndex={0} className="h-[min(476px,65dvh)] min-h-0 overflow-auto overscroll-contain p-4 sm:px-6">
+            {index === active && <div className="grid min-h-full content-center"><Panel lang={lang} /></div>}
           </div>
         ))}
         <a href={'/' + LANG_KEY[lang] + '/guide/intro'} onClick={() => onOpenChange(false)}

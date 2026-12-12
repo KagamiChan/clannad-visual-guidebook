@@ -52,6 +52,17 @@ function text(values: Record<string, string>, id: string, fallback = ''): string
   return values[id] ?? fallback
 }
 
+export function liveChoiceNodes(table: MenuTable) {
+  return new Set(table.bindings.filter(binding => binding.role === 'live-choice')
+    .flatMap(binding => binding.choiceNodes))
+}
+
+export function optionStyle(section: NeutralSection, id: string, choices: ReadonlySet<string | null>) {
+  if (choices.has(id)) return undefined
+  return section.clearAwards?.some(award => award.cardId === id) &&
+    !section.lightOutcomes?.some(cost => cost.cardId === id) ? 'orb' : 'event'
+}
+
 export type CommentContext = {
   nodeIndex?: ReadonlyMap<string, { text: string }>
   routeText?: (routeId: string) => string
@@ -106,7 +117,7 @@ export function localizeComment(
 export function localizeSection(
   section: NeutralSection,
   values: Record<string, string>,
-  context: CommentContext = {},
+  context: CommentContext & { choices?: ReadonlySet<string | null> } = {},
 ): Section {
   const core = context.core ?? {}
   return {
@@ -122,6 +133,8 @@ export function localizeSection(
         : text(values, node.textId)
       return {
         ...node,
+        optionStyle: node.kind === 'option' && context.choices
+          ? optionStyle(section, node.id, context.choices) : undefined,
         text: nodeText,
         asideNotes: node.asideNoteIds.map((id) => text(values, id)).filter(Boolean),
         routeBadges: node.routeBadges.map((badge) => ({

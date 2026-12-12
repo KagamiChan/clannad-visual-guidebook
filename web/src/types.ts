@@ -26,7 +26,10 @@ export type CommentRule = {
   date?: string
   textId: string
 }
+export type RouteEffect = 'enter' | 'exit' | 'untrigger'
+
 export type GraphNode = {
+  optionStyle?: 'event' | 'orb'
   visibility?: 'visible' | 'hidden'
   id: string
   kind: string
@@ -35,7 +38,7 @@ export type GraphNode = {
   dateRole?: string
   boardId?: string
   asideNotes?: string[]
-  routeBadges: { side: string; key: string; label: string; effect: string }[]
+  routeBadges: { side: string; key: string; label: string; effect: RouteEffect }[]
   jumps: (GuideJump & { target: { sectionId: string; nodeId: string } })[]
   conditionRef?: { sectionId: string; nodeId: string }
   choiceRef?: ChoiceRef
@@ -108,11 +111,13 @@ export type NeutralNode = Omit<GraphNode, 'text' | 'asideNotes' | 'routeBadges' 
     predicate?: { scene: string; line: number; taken: boolean }
     scope?: { scene: string; line: number; taken: boolean }
   }[]
-  routeBadges: { side: string; effect: string; key: string }[]
+  routeBadges: { side: string; effect: RouteEffect; key: string }[]
   asideNoteIds: string[]
   comment?: NeutralComment
 }
 export type NeutralSection = Omit<Section, 'title' | 'nodes' | 'subgraphs'> & {
+  clearAwards?: { cardId: string; flag: number; scene: string; line: number }[]
+  lightOutcomes?: { cardId: string }[]
   schemaVersion: number
   nodes: NeutralNode[]
   subgraphs: { boardId: string; members: string[]; labelId: string }[]

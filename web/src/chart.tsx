@@ -1,4 +1,4 @@
-import { conditionBranches } from './presentation'
+import { displayKinds } from './presentation'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { MapIcon, Maximize2, Minus, Plus } from 'lucide-react'
 import type { PathOverlay } from './planner-types'
@@ -10,6 +10,7 @@ import { buildOptionAttribution, hasRemainingCommentBody } from './option-events
 import {
   computeLayout,
   roundedPath,
+  hasTitleIcon,
   type CardContent,
   type PlacedNode,
   type TextMeasure,
@@ -35,7 +36,7 @@ type Layout = {
       layer?: number
       order?: number
       component?: number
-      kind?: string
+      kind: string
     }
   >
   paths: LayoutPath[]
@@ -53,6 +54,8 @@ const KIND_FILL: Record<string, string> = {
   block: '#e5ddf5',
   selection: '#d8ebf9',
   option: '#e7f4ec',
+  event: '#e2e8f0',
+  orb: '#fce3a0',
 }
 
 function minimapFill(kind: string): string {
@@ -61,11 +64,9 @@ function minimapFill(kind: string): string {
 
 function toChartLayout(
   layout: ReturnType<typeof computeLayout>,
-  data: Section,
-  conditionBranchIds: Set<string>,
+  kindById: ReadonlyMap<string, string>,
 ): Layout {
   const nodes: Layout['nodes'] = {}
-  const kindById = new Map(data.nodes.map((node) => [node.id, node.kind]))
   for (const node of Object.values(layout.nodes) as PlacedNode[]) {
     nodes[node.id] = {
       x: node.x,
@@ -75,7 +76,7 @@ function toChartLayout(
       layer: node.layer,
       order: node.order,
       component: node.component,
-      kind: conditionBranchIds.has(node.id) ? 'condition_branch' : kindById.get(node.id),
+      kind: kindById.get(node.id)!,
     }
   }
   return {
@@ -200,7 +201,7 @@ export function Chart({
 
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
   const nodeEvents = attribution.eventMarksByNode
-  const conditionBranchIds = useMemo(() => conditionBranches(data), [data])
+  const kindById = useMemo(() => displayKinds(data), [data])
 
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
@@ -237,13 +238,14 @@ export function Chart({
       ]
       return {
         meta: '',
+        hasIcon: hasTitleIcon(node) || kindById.get(node.id) === 'condition_branch',
         title: textOf(node),
         badges: [...(skippedLabel ? [skippedLabel] : []), ...badges, ...eventLabels],
         asides,
         actions,
       }
     },
-    [lang, textOf, badgeLabel, jumpLabel, conditionRefLabel, nodeEvents, attribution],
+    [lang, textOf, badgeLabel, jumpLabel, conditionRefLabel, nodeEvents, attribution, kindById],
   )
 
   const layout = useMemo(() => {
@@ -253,14 +255,13 @@ export function Chart({
           contentOf,
           measureText,
         }),
-        data,
-        conditionBranchIds,
+        kindById,
       )
     } catch (cause) {
       console.error('custom layout failed', cause)
       return null
     }
-  }, [data, contentOf, measureText, conditionBranchIds])
+  }, [data, contentOf, measureText, kindById])
 
   const [showMap, setShowMap] = useState(false)
   const pendingFocus = useRef<{ id: string; smooth: boolean; select: boolean } | null>(null)
@@ -558,9 +559,8 @@ export function Chart({
                 <FlowchartNodeCard
                   key={node.id}
                   title={content.title}
-                  kind={node.kind}
+                  kind={point.kind}
                   lang={lang}
-                  conditionBranch={conditionBranchIds.has(node.id)}
                   dateExit={isDateExit}
                   replay={node.jumps.some(jump => jump.kind === 'menuReturn')}
                   includesSkipped={showAdditionalSkipBadge(node)}
@@ -568,7 +568,7 @@ export function Chart({
                   met={isMet}
                   focusSeq={focusSeq}
                   focused={focus === node.id}
-                  planner={node.kind === 'option' && overlay?.critical.has(node.id) ? 'critical'
+                  planner={node.kind === 'option' && !node.optionStyle && overlay?.critical.has(node.id) ? 'critical'
                     : overlay?.nodes.has(node.id) ? 'path' : overlay?.traps.has(node.id) ? 'trap' : undefined}
                   badges={node.routeBadges.map((badge) => ({
                     ...badge,

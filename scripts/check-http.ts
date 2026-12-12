@@ -211,6 +211,17 @@ async function checkDiscovery() {
         const [markdown, repeat] = await Promise.all([
           get(exportPath, undefined, 'markdown'), get(exportPath, conflicting, 'markdown'),
         ])
+        if (sectionId === 'tomoyo') {
+          const labels = {
+            tomoyo_0720: { zh: '剧情事件', en: 'Story Event', ja: 'ストーリーイベント' },
+            tomoyo_0940: { zh: '光玉', en: 'Light Orb', ja: '光の玉' },
+          }
+          for (const [id, names] of Object.entries(labels)) {
+            const label = names[prefix]
+            assert.ok(reading.split('id="' + id + '"')[1].split('</p>')[0].includes('>' + label), pathname + '#' + id)
+            assert.ok(markdown.includes('`' + id + '` · ' + label + ' · '), exportPath + '#' + id)
+          }
+        }
         if (sectionId === 'after-story' && prefix === 'en') {
           assert.doesNotMatch(decodeHtml(reading), /Ushio/)
           assert.match(reading, /#after_story_1750">Late Branch<\/a>/)

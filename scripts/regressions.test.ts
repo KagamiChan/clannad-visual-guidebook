@@ -1,12 +1,12 @@
 import { crossing } from './geometry.ts'
 import { hasRemainingCommentBody } from '../web/src/option-events.ts'
-import { presentChapter } from '../web/src/presentation.ts'
+import { displayKinds, presentChapter } from '../web/src/presentation.ts'
 import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
 import { getEndingMeta, isSpoilerMaskedTitle, maskNodeTitle } from '../web/src/ending-meta.ts'
 import { languageFromPrefix } from '../web/src/language.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
-import { computeLayout, isDrawnEdge } from '../web/src/layout.ts'
-import { localizeMenus, localizeSection, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
+import { computeLayout, defaultCardContent, measureCardHeight, isDrawnEdge } from '../web/src/layout.ts'
+import { liveChoiceNodes, localizeMenus, localizeSection, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
 import { visitedCount } from '../web/src/progress.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
 import type { NeutralSection, Section } from '../web/src/types.ts'
@@ -575,6 +575,47 @@ test('crossed ports are rejected even for wires sharing a source or target', () 
   assert.equal(crossing(h, { ...v, to: h.to }), 'port-crossing')
   assert.equal(crossing(h, { ...v, fixed: h.lo }), 'crossing')
   assert.equal(crossing(h, { ...v, fixed: h.lo, lo: h.fixed }), undefined)
+})
+
+test('condition results retain branch styling unless they award a Light Orb', () => {
+  const file = 'sections/public/apr-14.json'
+  const neutral = JSON.parse(fs.readFileSync(new URL('../data/' + file, import.meta.url), 'utf8'))
+  const { values } = readLocale<{ values: Record<string, string> }>('zh', file)
+  const section = localizeSection(neutral, values, { choices: liveChoiceNodes(menuTable) })
+  const kinds = displayKinds(section)
+  for (const id of ['apr14_0060', 'apr14_0070']) assert.equal(kinds.get(id), 'condition_branch')
+  section.nodes.find(node => node.id === 'apr14_0060')!.optionStyle = 'orb'
+  assert.equal(displayKinds(section).get('apr14_0060'), 'orb')
+})
+
+test('Tomoyo combo events fit one line at 14px with space for the actual title icon', () => {
+  const section: NeutralSection = JSON.parse(fs.readFileSync(new URL('../data/sections/tomoyo.json', import.meta.url), 'utf8'))
+  const choices = liveChoiceNodes(menuTable)
+  const { values } = readLocale<{ values: Record<string, string> }>('zh', 'sections/tomoyo.json')
+  const localized = localizeSection(section, values, { choices })
+  const { nodes } = localized
+  const kinds = displayKinds(localized)
+  for (const id of ['tomoyo_0760', 'tomoyo_0720']) {
+    const node = nodes.find(node => node.id === id)!
+    assert.equal(kinds.get(id), 'event')
+    const content = defaultCardContent(node)
+    assert.equal(content.hasIcon, true)
+    assert.equal(measureCardHeight(content), 43)
+  }
+  const card = { meta: '', title: '字'.repeat(13), badges: [], actions: [], asides: [] }
+  assert.equal(measureCardHeight(card), 43)
+  assert.ok(measureCardHeight({ ...card, hasIcon: true }) > 43)
+  assert.equal(kinds.get('tomoyo_0940'), 'orb')
+  assert.equal(kinds.get('tomoyo_0880'), 'option')
+})
+
+test('orb spending is an automatic event and never an award or a player choice', () => {
+  const section: NeutralSection = JSON.parse(fs.readFileSync(new URL('../data/sections/nagisa.json', import.meta.url), 'utf8'))
+  const { values } = readLocale<{ values: Record<string, string> }>('zh', 'sections/nagisa.json')
+  const { nodes } = localizeSection(section, values, { choices: liveChoiceNodes(menuTable) })
+  for (const id of ['nagisa_1330', 'nagisa_1360']) {
+    assert.equal(nodes.find(node => node.id === id)?.optionStyle, 'event')
+  }
 })
 
 test('chapter notes follow the visual order without repeats or gaps', () => {

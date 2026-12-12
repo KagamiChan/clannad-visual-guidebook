@@ -379,7 +379,8 @@ try {
   await input.fill('寻找范围的确定（一）')
   const firstResult = page.getByRole('option', { name: /寻找范围的确定（一）/ })
   await firstResult.first().click()
-  await page.getByRole('heading', { name: '寻找范围的确定' }).waitFor()
+  await page.getByRole('heading', { name: '寻找范围的确定（一）', exact: true }).waitFor()
+  await page.locator('.drawer header').getByText('寻找范围的确定', { exact: true }).waitFor()
   assert.equal(new URL(page.url()).searchParams.get('node'), 'nagisa_0300')
   assert.deepEqual(searchIndexRequests, ['zh'], 'First search loads only the active locale')
   assert.equal(await page.locator('.eventflags').count(), 2)
@@ -398,17 +399,15 @@ try {
   })
   assert.deepEqual(brokenIcons, [], 'Icon images must decode')
 
-  // Progress survives reloads and stays in the current storage format.
-  await page.getByLabel('已访问这张卡片').check()
+  // Existing progress still renders, but the detail drawer cannot edit it.
   const visitedUrl = page.url()
-  await page.waitForFunction(
-    () => (JSON.parse(localStorage.getItem('clannad:progress') || '[]')).length > 0,
-  )
+  assert.equal(await page.locator('.drawer input[type=checkbox]').count(), 0)
+  await page.evaluate(() => localStorage.setItem('clannad:progress', JSON.stringify(['nagisa_0300', 'apr20_0360'])))
   await page.reload()
-  await page.getByLabel('已访问这张卡片').waitFor()
+  await page.locator('.drawer-title').waitFor()
+  await page.locator('[data-node=nagisa_0300].visited').waitFor()
   assert.equal(page.url(), visitedUrl)
-  await waitChecked('已访问这张卡片')
-  assert.ok(await page.getByLabel('已访问这张卡片').isChecked())
+  assert.equal(await page.locator('.drawer input[type=checkbox]').count(), 0)
   await page.locator('.drawer .close').click()
   await page.locator('.companion-btn').click()
   await page.locator('[data-companion-tab="progress"]').click()
@@ -445,7 +444,7 @@ try {
   const p56Parent = page.locator('[data-node="nagisa_0300"]')
   await p56Parent.waitFor()
   assert.equal(
-    await p56Parent.locator('.node-actions .comment').count(),
+    await p56Parent.locator('.node-actions button.comment').count(),
     1,
     'A multi-step path keeps its note on the parent',
   )
@@ -463,7 +462,7 @@ try {
   ]
   for (const [path, heading, labels, note] of multiStepCases) {
     await page.goto(url + path)
-    await page.getByRole('heading', { name: heading }).waitFor()
+    await page.locator('.drawer header').filter({ hasText: heading }).waitFor()
     assert.deepEqual(await page.locator('.drawer a.choice').allInnerTexts(), labels, heading)
     assert.equal(await page.locator('.drawer [title*="原版箭头"], .drawer .choice[title]').count(), 0)
     const chain = await page.locator('.drawer .choices').innerText()
@@ -515,10 +514,26 @@ try {
   await page.locator('.guide-dialog').waitFor({ state: 'visible' })
   const dialog = page.locator('.guide-dialog')
   const tabs = dialog.getByRole('tab')
-  assert.equal(await tabs.count(), 3)
-  assert.equal(await dialog.locator('details').count(), 0)
+  assert.deepEqual(await tabs.allInnerTexts(), ['卡片示例', '卡片类型', '角标与标记'])
+  assert.equal(await dialog.locator('details, .node.visited').count(), 0)
+  assert.equal(await dialog.locator('ol li').count(), 3)
+  assert.equal(await dialog.locator('.node.selection .node-event').count(), 1)
+  assert.equal(await dialog.locator('.node.option').count(), 2)
+  const dialogHeight = await dialog.evaluate(el => el.clientHeight)
   await tabs.first().press('ArrowRight')
   assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true')
+  assert.deepEqual(await dialog.locator('.node').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-card-kind'))),
+    ['date', 'selection', 'option', 'event', 'orb', 'condition', 'condition_branch', 'jump', 'quit', 'quit'])
+  assert.equal(await dialog.locator('.quit .lucide-award, .quit .lucide-flag').count(), 2)
+  for (const name of ['选项', '剧情事件', '光玉']) await dialog.locator('.node').getByText(name, { exact: true }).waitFor()
+  assert.equal(await dialog.evaluate(el => el.clientHeight), dialogHeight)
+  await page.keyboard.press('End')
+  await dialog.getByText('✓ 关键选项').waitFor()
+  assert.equal(await dialog.locator('span.node-source, span.node-jump, span.comment').count(), 3)
+  assert.equal(await dialog.getByRole('tabpanel').locator('button').count(), 0)
+  assert.equal(await dialog.locator('.event-legend li').count(), 8)
+  assert.doesNotMatch(await dialog.innerText(), /已走过/)
+  assert.equal(await dialog.evaluate(el => el.clientHeight), dialogHeight)
   const legend = dialog.getByRole('tabpanel')
   const keyBadge = legend.getByText('✓ 关键选项', { exact: true })
   assert.equal(await keyBadge.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(29, 106, 73)')
@@ -526,9 +541,6 @@ try {
   const trapCue = legend.getByText('避免', { exact: true })
   assert.equal(await trapCue.evaluate(el => getComputedStyle(el).outlineStyle), 'dashed')
   assert.equal(await trapCue.evaluate(el => getComputedStyle(el).outlineColor), 'rgb(175, 81, 99)')
-  await page.keyboard.press('End')
-  assert.equal(await dialog.locator('.node.visited').count(), 1)
-  assert.equal(await dialog.locator('ol li').count(), 3)
   await page.keyboard.press('Home')
   assert.equal(await tabs.first().getAttribute('aria-selected'), 'true')
   await dialog.getByRole('link').click()
@@ -538,8 +550,12 @@ try {
   assert.equal(await page.locator('.event-legend svg').count(), 8)
   await setLang('en')
   await page.waitForURL(url + '/en/guide/intro')
+  await page.locator('.companion-btn').click()
+  await page.locator('.drawer .companion-panel').waitFor()
   await page.locator('.guide-intro a').click()
   await page.waitForURL(url + '/en/guide/public/apr-14')
+
+  await page.locator('.drawer').waitFor({ state: 'detached' })
 
   // About page: credits and authentic historical logos.
   await page.goto(url + '/zh/about')
@@ -581,15 +597,15 @@ try {
   assert.equal(await page.locator('.drawer .jump').count(), 0)
   await page.locator('.drawer .close').click()
   const nagisaEntry = page.locator('[data-node="apr26_0200"]')
-  assert.equal(await nagisaEntry.locator('.node-actions .node-jump').count(), 1)
+  assert.equal(await nagisaEntry.locator('.node-actions button.node-jump').count(), 1)
   assert.match(
-    (await nagisaEntry.locator('.node-actions .node-jump').getAttribute('aria-label')) ?? '',
+    (await nagisaEntry.locator('.node-actions button.node-jump').getAttribute('aria-label')) ?? '',
     /古河\s*渚/,
   )
 
   // Corrected manuscript copy, option arrows and direct chip navigation.
   await page.goto(url + '/zh/guide/public/apr-17?node=apr17_0450')
-  await page.getByRole('heading', { name: '与风子相遇（风子线未进入版）' }).waitFor()
+  await page.locator('.drawer header').getByText('与风子相遇（风子线未进入版）').waitFor()
   const errataChoices = page.locator('.drawer .choice')
   assert.deepEqual(await page.locator('.drawer .choices [aria-hidden]').allInnerTexts(), ['→', '→'])
   assert.deepEqual(
@@ -621,7 +637,7 @@ try {
 
   // A cross-section direct choice token still lands on its canonical card.
   await page.goto(url + '/zh/guide/public/apr-17?node=apr17_0360')
-  await page.getByRole('heading', { name: '与风子相遇（风子线已进入版）' }).waitFor()
+  await page.locator('.drawer header').getByText('与风子相遇（风子线已进入版）').waitFor()
   await page.locator('.drawer .token-ref').filter({ hasText: '古河重新创立话剧社' }).first().click()
   await page.getByRole('heading', { name: '古河重新创立话剧社' }).waitFor()
   assert.match(page.url(), /\/zh\/guide\/public\/apr-16(\?|$)/)
@@ -656,11 +672,12 @@ try {
   }
   await page.goto(url + '/zh/guide/public/apr-20?node=apr20_0360')
   await page.locator('.node').first().waitFor()
-  await page.getByLabel('已访问这张卡片').check()
+  await page.locator('[data-node=apr20_0360].visited').waitFor()
   await setLang('en')
   assert.equal(page.url(), url + '/en/guide/public/apr-20?node=apr20_0360')
-  await waitChecked('Visited this card')
-  assert.ok(await page.getByLabel('Visited this card').isChecked())
+  await page.locator('.drawer-title').waitFor()
+  await page.locator('[data-node=apr20_0360].visited').waitFor()
+  assert.equal(await page.locator('.drawer input[type=checkbox]').count(), 0)
   assert.match(await page.locator('.chapter h1').innerText(), /April 20/)
   await page.locator('.drawer .close').click()
   const enSearch = page.getByRole('combobox', { name: 'Search the guide' })
@@ -698,9 +715,9 @@ try {
   await setLang('ja')
   assert.match(await page.locator('.chapter h1').innerText(), /4月20日/)
   await page.locator('[data-node="apr20_0360"] .node-main').click()
-  await page.getByLabel('このカードを訪問済み').waitFor()
-  await waitChecked('このカードを訪問済み')
-  assert.ok(await page.getByLabel('このカードを訪問済み').isChecked())
+  await page.locator('.drawer-title').waitFor()
+  await page.locator('[data-node=apr20_0360].visited').waitFor()
+  assert.equal(await page.locator('.drawer input[type=checkbox]').count(), 0)
   await page.locator('.drawer .close').click()
   const jaSearch = page.getByRole('combobox', { name: '攻略を検索' })
   for (const query of ['風子', '鼻を揉む']) {
@@ -744,6 +761,9 @@ try {
   // Ordinary menus without special outcomes still show the cue and choice jumps.
   await page.goto(url + '/zh/guide/public/apr-14?node=apr14_0020')
   await page.locator('.game-menu.current .menu-prompt').waitFor()
+  for (const id of ['apr14_0060', 'apr14_0070']) {
+    assert.equal(await page.locator('[data-node=' + id + ']').getAttribute('data-card-kind'), 'condition_branch')
+  }
   const currentChoices = page.locator('.game-menu.current .menu-actions button')
   assert.equal(await currentChoices.count(), 2)
   await currentChoices.first().click()
@@ -776,10 +796,14 @@ try {
   await page.locator('.guide-dialog').waitFor()
   for (const tab of await tabs.all()) {
     await tab.click()
-    assert.ok(await dialog.getByRole('tabpanel').evaluate(el =>
-      el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight))
+    assert.ok(await dialog.getByRole('tabpanel').evaluate(el => {
+      el.scrollTop = el.scrollHeight
+      return el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + el.scrollTop + 1 &&
+        [...el.querySelectorAll('.node, dt, dd, li')].every(item =>
+          item.scrollWidth <= item.clientWidth + 1 && item.scrollHeight <= item.clientHeight + 1)
+    }), 'Every mobile legend row fits and the last one is reachable')
   }
-  assert.equal(await dialog.locator('ol li').count(), 3)
+  assert.equal(await dialog.locator('.event-legend li').count(), 8)
   await page.keyboard.press('Escape')
   await page.locator('.guide-help-btn:focus').waitFor()
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -941,6 +965,17 @@ try {
   ])
     assert.ok(p61Cards.some((text) => text.includes(ending)), 'P61 terminal missing: ' + ending)
   await setLang('zh-CN')
+
+  await page.goto(url + '/zh/guide/tomoyo')
+  await page.locator('.lang select:enabled').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  for (const id of ['tomoyo_0720', 'tomoyo_0760']) {
+    const card = page.locator('[data-node=' + id + ']')
+    assert.equal(await card.getAttribute('data-card-kind'), 'event')
+    assert.equal(await card.evaluate(el => (el as HTMLElement).offsetHeight), 43)
+  }
+  assert.equal(await page.locator('[data-node=tomoyo_0940]').getAttribute('data-card-kind'), 'orb')
+  assert.equal(await page.locator('[data-node=tomoyo_0880]').getAttribute('data-card-kind'), 'option')
 
   // The May cat condition opens the actual April 20 event in every language.
   for (const [lang, locale, question, yes, no, event] of [

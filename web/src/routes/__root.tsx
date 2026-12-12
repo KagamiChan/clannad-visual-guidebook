@@ -35,8 +35,8 @@ export const Route = createRootRoute({
 
 const rootCopy = {
   'zh-CN': { missing: '找不到这个页面', error: '页面加载失败', home: '返回首页', guide: '打开攻略手册' },
-  en: { missing: 'Page not found', error: 'Could not load this page', home: 'Back to Home', guide: 'Open Walkthrough' },
-  ja: { missing: 'ページが見つかりません', error: 'ページを読み込めませんでした', home: 'ホームへ戻る', guide: '攻略チャートを開く' },
+  en: { missing: 'Page not found', error: 'Could not load this page', home: 'Back to Home', guide: 'Open Guide' },
+  ja: { missing: 'ページが見つかりません', error: 'ページを読み込めませんでした', home: 'ホームへ戻る', guide: '攻略ガイドを開く' },
 }
 
 function RootMessage({ missing = false }: { missing?: boolean }) {
