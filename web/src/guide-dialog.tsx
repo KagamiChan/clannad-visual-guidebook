@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { useId, useState, type ReactNode } from 'react'
-import { ArrowUpRight, Circle, MessageSquareText, Minus, Plus, RotateCcw } from 'lucide-react'
-import { EventBadge, FlowchartNodeCard, KeyChoiceBadge, ProgressMark } from './flowchart-node-card'
-import { Badge } from '@/components/ui/badge'
+import {
+  EventBadge, FlowchartNodeCard, JumpPill, KeyChoiceBadge, NotePill,
+  ProgressMark, ReplayMark, RouteEffectBadge, SourcePill, TrapBadge,
+} from './flowchart-node-card'
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EventIcon } from './icons'
 import { coreValue, LANG_KEY, m, type Lang } from './i18n'
@@ -100,22 +101,20 @@ function BadgeLegend({ lang }: { lang: Lang }) {
     <div className="grid gap-4">
       <div className="grid gap-6 sm:grid-cols-2">
         <BadgeGroup title={m.ui_guide_routes_title({}, locale)} rows={[
-          [<Badge variant="enter"><Plus size={10} />{m.ui_badge_enter({}, locale)}</Badge>, m.ui_badge_enter_desc({}, locale)],
-          [<Badge variant="exit"><Minus size={10} />{m.ui_badge_exit({}, locale)}</Badge>, m.ui_badge_exit_desc({}, locale)],
+          [<RouteEffectBadge lang={lang} effect="enter" />, m.ui_badge_enter_desc({}, locale)],
+          [<RouteEffectBadge lang={lang} effect="exit" />, m.ui_badge_exit_desc({}, locale)],
           [<KeyChoiceBadge lang={lang} />, m.ui_key_choice_desc({}, locale)],
-          [<span className="mx-1 min-w-16 rounded-md bg-white px-2 py-0.5 text-center text-xs font-medium text-[#91394b] outline-2 outline-dashed outline-[#af5163] outline-offset-1">
-            {m.ui_plan_trap({}, locale)}
-          </span>, m.ui_avoid_desc({}, locale)],
-          [<Badge variant="untrigger"><Circle size={8} />{m.ui_badge_untrigger({}, locale)}</Badge>, m.ui_badge_untrigger_desc({}, locale)],
-          [<Badge variant="untrigger" className="whitespace-normal"><Circle size={8} />{m.ui_includes_skipped({}, locale)}</Badge>, m.ui_skipped_desc({}, locale)],
+          [<TrapBadge lang={lang} />, m.ui_avoid_desc({}, locale)],
+          [<RouteEffectBadge lang={lang} effect="untrigger" />, m.ui_badge_untrigger_desc({}, locale)],
+          [<RouteEffectBadge lang={lang} effect="skipped" />, m.ui_skipped_desc({}, locale)],
         ]} />
         <BadgeGroup title={m.ui_guide_status_title({}, locale)} rows={[
-          [<Badge className="border-[#e5cd90] bg-[#fdf4db] text-[#7a5110]">{m.ui_condition_source_short({}, locale)}<ArrowUpRight size={11} /></Badge>, m.ui_source_desc({}, locale)],
-          [<Badge className="border-violet-200 bg-violet-50 text-violet-900">{m.ui_kinds_jump({}, locale)}<ArrowUpRight size={11} /></Badge>, m.ui_jump_desc({}, locale)],
-          [<Badge variant="note"><MessageSquareText size={11} />{m.ui_note_short({}, locale)}</Badge>, m.ui_guide_note_desc({}, locale)],
+          [<SourcePill lang={lang} label={m.ui_condition_source_short({}, locale)} />, m.ui_source_desc({}, locale)],
+          [<JumpPill lang={lang} label={m.ui_kinds_jump({}, locale)} />, m.ui_jump_desc({}, locale)],
+          [<NotePill lang={lang} />, m.ui_guide_note_desc({}, locale)],
           [<EventBadge lang={lang} mark="Basketball" />, m.ui_guide_event_pill_desc({}, locale)],
           [<ProgressMark lang={lang} />, m.ui_progress_met({}, locale)],
-          [<RotateCcw size={13} className="text-violet-700" />, m.ui_chapter_return({}, locale)],
+          [<ReplayMark />, m.ui_chapter_return({}, locale)],
         ]} />
       </div>
       <section className="border-t border-[var(--border-soft)] pt-3">

@@ -444,7 +444,7 @@ try {
   const p56Parent = page.locator('[data-node="nagisa_0300"]')
   await p56Parent.waitFor()
   assert.equal(
-    await p56Parent.locator('.node-actions .comment').count(),
+    await p56Parent.locator('.node-actions button.comment').count(),
     1,
     'A multi-step path keeps its note on the parent',
   )
@@ -529,6 +529,8 @@ try {
   assert.equal(await dialog.evaluate(el => el.clientHeight), dialogHeight)
   await page.keyboard.press('End')
   await dialog.getByText('✓ 关键选项').waitFor()
+  assert.equal(await dialog.locator('span.node-source, span.node-jump, span.comment').count(), 3)
+  assert.equal(await dialog.getByRole('tabpanel').locator('button').count(), 0)
   assert.equal(await dialog.locator('.event-legend li').count(), 8)
   assert.doesNotMatch(await dialog.innerText(), /已走过/)
   assert.equal(await dialog.evaluate(el => el.clientHeight), dialogHeight)
@@ -595,9 +597,9 @@ try {
   assert.equal(await page.locator('.drawer .jump').count(), 0)
   await page.locator('.drawer .close').click()
   const nagisaEntry = page.locator('[data-node="apr26_0200"]')
-  assert.equal(await nagisaEntry.locator('.node-actions .node-jump').count(), 1)
+  assert.equal(await nagisaEntry.locator('.node-actions button.node-jump').count(), 1)
   assert.match(
-    (await nagisaEntry.locator('.node-actions .node-jump').getAttribute('aria-label')) ?? '',
+    (await nagisaEntry.locator('.node-actions button.node-jump').getAttribute('aria-label')) ?? '',
     /古河\s*渚/,
   )
 

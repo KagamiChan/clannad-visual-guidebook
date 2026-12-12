@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { ArrowUpRight, Circle, Minus, Plus } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { RouteEffectBadge } from './flowchart-node-card'
 import { CommentBody, OptionEventSection } from './comment-body'
 import { GameMenu, outcomeKind } from './game-menu'
 import { getEndingMeta, maskNodeTitle } from './ending-meta'
@@ -132,24 +133,11 @@ export function NodeDetailPanel({
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">{c.title}</p>
         )}
         <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
-          {showAdditionalSkipBadge(n) && (
-            <Badge variant="untrigger" title={m.ui_includes_skipped({}, locale)}>
-              <Circle size={8} strokeWidth={2.4} aria-hidden />
-              {m.ui_includes_skipped({}, locale)}
-            </Badge>
-          )}
-          {n.routeBadges.map((badge, index) => {
-            const variant = badge.effect === 'enter' || badge.effect === 'exit' ? badge.effect : 'untrigger'
-            const Icon = { enter: Plus, exit: Minus, untrigger: Circle }[variant]
-            const fallback = { enter: m.ui_enter, exit: m.ui_exit, untrigger: m.ui_untrigger }[variant]
-            return (
-              <Badge key={index} variant={variant}>
-                <Icon size={variant === 'untrigger' ? 8 : 10} strokeWidth={2.6} aria-hidden />
-                {badge.key === 'ushio' && spoilerShield
-                  ? m.ui_spoiler_hidden_character({}, locale) : badge.label || fallback({}, locale)}
-              </Badge>
-            )
-          })}
+          {showAdditionalSkipBadge(n) && <RouteEffectBadge lang={lang} effect="skipped" />}
+          {n.routeBadges.map((badge, index) => (
+            <RouteEffectBadge key={index} lang={lang} effect={badge.effect}
+              label={badge.key === 'ushio' && spoilerShield ? m.ui_spoiler_hidden_character({}, locale) : badge.label} />
+          ))}
           {ending?.safeTag && <Badge className="whitespace-normal">{ending.safeTag}</Badge>}
         </div>
       </header>

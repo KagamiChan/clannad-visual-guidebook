@@ -7,7 +7,7 @@ import { jumpTargetTitle, NodeDetailPanel } from '../node-detail-panel'
 import { storyLocale } from './story-locale'
 
 const examples = {
-  LiveChoiceWithNote: 'apr19_0120',
+  LiveChoiceWithNote: 'apr24_0780',
   OptionWithEventBadges: 'apr19_0150',
   ConditionWithStructuredRules: 'kotomi_0650',
   ConditionBranchWithSource: 'kotomi_0200',
