@@ -1,25 +1,27 @@
 # Where to buy CLANNAD
 
-<div className="border-y border-[var(--border-soft)] py-3 text-sm leading-relaxed">All three editions include full Japanese voice acting except for the protagonist, HD visuals, official English text, and the Dangopedia glossary.</div>
+<div className="rounded-xl border border-[var(--accent-sky-border)] bg-[var(--accent-sky-soft)]/50 px-4 py-3 text-sm leading-relaxed">All three editions offer HD visuals and Japanese voices for everyone except the protagonist. Only the English text includes the Dangopedia glossary.</div>
 
 <EditionCard id="steam" lang={props.lang}>
   Play on PC or Steam Deck. Switch between Simplified Chinese and English in Steam’s language settings. Japanese text is unavailable.
 </EditionCard>
 
 <EditionCard id="switch" lang={props.lang}>
-  Play at up to 1080p when docked and 720p in handheld mode, with touch or single Joy-Con controls. The Nintendo eShop edition lets you switch between Japanese and English text, with no Chinese option.
+  Play at up to 1080p when docked and 720p in handheld mode, with touch or single Joy-Con controls. The Nintendo eShop edition lets you switch between Japanese and English text, with no Chinese option. With compatible HDMI equipment, music and selected voices play in 5.1 surround.
 </EditionCard>
 
 <EditionCard id="ps4" lang={props.lang}>
-  Enjoy 1080p visuals and 5.1 surround sound. Both the PlayStation Store download and the Japanese disc let you switch between Japanese and English text. Neither includes Chinese.
+  Enjoy 1080p visuals and 5.1 surround sound for music and selected voices. Both the PlayStation Store download and the Japanese disc let you switch between Japanese and English text. Neither includes Chinese.
 </EditionCard>
 
 ## At-a-glance comparison
 
+<p className="comparison-hint text-xs text-[var(--ink-muted)] sm:hidden">Swipe horizontally to compare →</p>
+
 | Platform | Text | .sav reader | Best for |
 | --- | --- | --- | --- |
-| Steam | Simplified Chinese, English | Current Chinese build | Reading in Chinese or importing progress |
-| Nintendo Switch | Japanese, English | No | Handheld and one-handed play |
+| Steam | Simplified Chinese, English | Current Simplified Chinese build | Reading in Chinese or importing progress |
+| Nintendo Switch | Japanese, English | No | Handheld and one-handed play, 5.1 via HDMI |
 | PlayStation 4 | Japanese, English | No | TV and surround sound |
 
 ## Practical questions for new players
@@ -28,21 +30,23 @@
 
 - **Simplified Chinese text**: Choose **Steam**. Official Simplified Chinese was added in the October 2019 update (select it under Steam Library → Properties → Languages). Neither Switch nor PS4 includes Chinese text.
 - **Japanese text**: On modern hardware, choose **Nintendo Switch** or **PlayStation 4**. Both let you switch seamlessly between Japanese and English text at any time. The official Steam store build does not include Japanese text, and older Japanese PC editions (*Full Voice* / *Memorial Edition*) were physical-only releases not sold on digital PC storefronts.
-- **English text**: All three platforms—Steam, Switch, and PS4—include the official English translation and the Dangopedia glossary.
+- **English text**: All three editions include the official English translation. Dangopedia is available only in English.
 
 ### 2. Steam vs. Nintendo Switch or PlayStation 4—which should I pick?
 
-Pick **Steam** if you want Simplified Chinese text, prefer reading on PC or Steam Deck, or want to import your `.sav` progress into this site's walkthrough.
+Choose **Steam** for PC or Steam Deck, or to read in Simplified Chinese. To import `.sav` progress into the walkthrough, use the **current Simplified Chinese Steam build**.
 
-Pick **Nintendo Switch** if you want to settle in with a long visual novel in handheld mode—touchscreen support and one-handed Joy-Con controls make a 60+ hour read remarkably relaxed—or if you want official Japanese text alongside English. Pick **PlayStation 4** (also playable on PS5) if you prefer reading on a living-room TV with 1080p visuals and 5.1ch surround sound.
+Choose **Nintendo Switch** for touch controls and one-handed play, or **PlayStation 4** for the living room (also playable on PS5). Both offer Japanese and English text and 5.1 surround for music and selected voices on compatible equipment.
 
 ### 3. How does this site's browser `.sav` save reader work?
 
 **Your browser reads saves locally without uploading or changing the original files.**
 
-- **Supported build**: Only `.sav` files from the **current Chinese Steam build** (SiglusEngine save version 2.0) are supported. Console saves use different formats and cannot be imported.
-- **`global.sav`** keeps your visited-node marks and event checks, adding Fuko Master and Tomoyo’s 64-hit combo if earned. It updates the Light Orb count (`G[0]`) and overwrites all 20 mapped route-clear and first-award flags in My Guide with the values from the save, even if you set those flags manually.
+- **Supported build**: Only `.sav` files from the **current Simplified Chinese Steam build** (SiglusEngine save version 2.0) are supported. Console saves use different formats and cannot be imported.
+- **`global.sav`**: Keeps your visited-node marks and event checks, adding Fuko Master and Tomoyo’s 64-hit combo if earned. It updates the Light Orb count (`G[0]`) and overwrites all 20 mapped route-clear and first-award flags in My Guide with the values from the save, even if you set those flags manually.
 - **Slot saves (such as `0000.sav`)**: Displays the save timestamp, title, and scene name for reference only without changing your guide progress. `read.sav` tracks seen text rather than route state and is not imported.
 - **Works fully without save import**: Regardless of platform or language, the interactive flowcharts, Character Filter, search, and manual node/orb tracking all work identically without importing a save.
 
-Please check each official storefront for current regional availability and pricing.
+<p className="mt-8 border-t border-[var(--border-soft)] pt-4 text-xs text-[var(--ink-muted)]">Please check each official storefront for current regional availability and pricing.</p>
+
+[Ready to play? Open Walkthrough →](/en/guide/public/apr-14)

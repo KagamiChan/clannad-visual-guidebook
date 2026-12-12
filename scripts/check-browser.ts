@@ -70,6 +70,15 @@ try {
     }, label)
   }
 
+  // Unprefixed 404s need the default catalog on both sides of hydration.
+  const missingPage = await browser.newPage()
+  missingPage.on('pageerror', error => errors.push(error.message))
+  assert.equal((await missingPage.goto(url + '/nonexistent-page'))?.status(), 404)
+  await missingPage.locator('.site-header select:enabled').waitFor()
+  assert.equal(await missingPage.locator('main [role="alert"] h1').innerText(), '找不到这个页面')
+  assert.equal(await missingPage.locator('.site-shell footer').count(), 1)
+  await missingPage.close()
+
   // The site shell renders MDX pages and switches locale without changing sections.
   await page.goto(url)
   assert.equal(new URL(page.url()).pathname, '/en/')
@@ -82,6 +91,11 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight))
   await page.locator('header').getByRole('link', { name: 'Timeline', exact: true }).click()
   await page.getByRole('heading', { level: 1, name: 'Release timeline' }).waitFor()
+  assert.ok(await page.locator('article em').first().evaluate(async title => {
+    await document.fonts.ready
+    return getComputedStyle(title).fontStyle === 'italic' && [...document.fonts].some(face =>
+      face.family.replace(/["']/g, '') === 'IBM Plex Sans' && face.style === 'italic' && face.status === 'loaded')
+  }), 'English titles use a loaded IBM Plex Sans italic face')
   async function checkTimeline() {
     assert.deepEqual(await page.locator('.release-timeline ol').evaluateAll(lists =>
       lists.map(list => list.querySelectorAll('time').length)), [9, 6])
@@ -102,6 +116,9 @@ try {
   await page.getByRole('heading', { level: 1, name: 'CLANNAD の購入' }).waitFor()
   assert.equal(await page.locator('.store-edition').count(), 3)
   assert.equal(await page.locator('.edition-specs').count(), 3)
+  const japaneseOrder = ['Nintendo Switch', 'PlayStation 4', 'Steam']
+  assert.deepEqual(await page.locator('.store-edition h2').allInnerTexts(), japaneseOrder)
+  assert.deepEqual(await page.locator('tbody td:first-child').allInnerTexts(), japaneseOrder)
   assert.equal(await page.locator('.site-shell footer').count(), 1)
   assert.equal(await page.locator('.chart-shell').count(), 0)
   assert.equal((await page.context().cookies()).find((cookie) => cookie.name === 'clannad:lang')?.value, 'ja')
@@ -970,6 +987,17 @@ try {
       await page.locator('.site-header nav a').first().waitFor()
       await page.evaluate(() => document.fonts.ready)
       if (narrowPath.endsWith('/timeline')) await checkTimeline()
+      if (narrowPath.endsWith('/')) {
+        assert.ok(await page.locator('.home-actions a').first().evaluate(link => {
+          const rect = link.getBoundingClientRect()
+          return rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight
+        }), narrowPath + ' walkthrough action above the fold')
+      }
+      if (narrowPath.endsWith('/buy')) {
+        assert.ok(await page.locator('.comparison-hint').isVisible())
+        assert.match(await page.locator('th').nth(2).innerText(), /\.sav/)
+      }
+      if (narrowPath === '/ja/about') assert.doesNotMatch(await page.locator('article').innerText(), /\*\*/)
       assert.ok(await page.locator('.site-header').evaluate(header => {
         const nav = header.querySelector('nav')!
         return header.clientHeight <= 100 && nav.scrollWidth <= nav.clientWidth

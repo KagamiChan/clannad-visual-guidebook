@@ -1,10 +1,12 @@
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 import { Provider } from 'jotai'
-import { useEffect, type ReactNode } from 'react'
-import { LANG_KEY, loadUi, m, type Lang } from '../i18n'
+import { use, useEffect, type ReactNode } from 'react'
+import { LANG_KEY, loadUi, m } from '../i18n'
 import { DEFAULT_LANG, languageFromPath } from '../language'
 import { plexSansUrl } from '../fonts'
 import { activeOfflineWorker } from '../offline-client'
+import { SiteShell } from '../SiteShell'
+import { BrandWordmark } from '../brand'
 import '../style.css'
 
 export const Route = createRootRoute({
@@ -31,31 +33,47 @@ export const Route = createRootRoute({
   errorComponent: () => <RootMessage />,
 })
 
-const rootFallbacks = {
-  'zh-CN': { ui_not_found: '找不到这个章节', ui_load_failed: '载入失败' },
-  en: { ui_not_found: 'Chapter not found', ui_load_failed: 'Could not load the chapter' },
-  ja: { ui_not_found: 'この章が見つかりません', ui_load_failed: '読み込みに失敗しました' },
-}
-
-function rootMessageText(locale: Lang, key: 'ui_not_found' | 'ui_load_failed') {
-  try {
-    return m[key]({}, { locale })
-  } catch {
-    // The root boundary also handles failures to load the UI catalog itself.
-    return rootFallbacks[locale][key]
-  }
+const rootCopy = {
+  'zh-CN': { missing: '找不到这个页面', error: '页面加载失败', home: '返回首页', guide: '打开攻略手册' },
+  en: { missing: 'Page not found', error: 'Could not load this page', home: 'Back to Home', guide: 'Open Walkthrough' },
+  ja: { missing: 'ページが見つかりません', error: 'ページを読み込めませんでした', home: 'ホームへ戻る', guide: '攻略チャートを開く' },
 }
 
 function RootMessage({ missing = false }: { missing?: boolean }) {
-  const locale = useLocation({ select: ({ pathname }) => languageFromPath(pathname) ?? DEFAULT_LANG })
-  return (
-    <main className="book">
-      <div className="load-error" role="alert">
-        {rootMessageText(locale, missing ? 'ui_not_found' : 'ui_load_failed')}{' '}
-        <a href={`/${LANG_KEY[locale]}/`}>CLANNAD</a>
+  const lang = useLocation({ select: ({ pathname }) => languageFromPath(pathname) })
+  const locale = lang ?? DEFAULT_LANG
+  // The client entry preloads catalogs only for URLs with a language prefix.
+  if (missing && !lang && typeof window !== 'undefined') use(loadUi(locale))
+  const copy = rootCopy[locale]
+  const home = `/${LANG_KEY[locale]}/`
+  const card = (
+    <div className="flex flex-1 items-center justify-center px-4">
+      <div className="load-error w-full max-w-md" role="alert">
+        {missing && <span className="tracking-widest text-[var(--ink-muted)]">404</span>}
+        <h1 className="text-xl font-medium text-[var(--ink-primary)]">{missing ? copy.missing : copy.error}</h1>
+        <div className="mt-2 flex flex-wrap justify-center gap-2 font-medium">
+          <a className="rounded-lg bg-[var(--accent-sky)] px-4 py-2 text-white hover:bg-[var(--accent-sky-deep)]" href={home}>
+            {copy.home}
+          </a>
+          <a className="rounded-lg border border-[var(--accent-sky-border)] px-4 py-2 text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]" href={home + 'guide/public/apr-14'}>
+            {copy.guide}
+          </a>
+        </div>
       </div>
-    </main>
+    </div>
   )
+  try {
+    // The root boundary can run before the shell's UI catalog is available.
+    m.ui_site_home({}, { locale })
+  } catch {
+    return (
+      <div className="site-shell flex min-h-dvh flex-col">
+        <header className="border-b border-[var(--border-soft)] p-4"><a href={home}><BrandWordmark /></a></header>
+        <main id="main" className="flex flex-1">{card}</main>
+      </div>
+    )
+  }
+  return <SiteShell lang={locale}>{card}</SiteShell>
 }
 
 function RootComponent() {
