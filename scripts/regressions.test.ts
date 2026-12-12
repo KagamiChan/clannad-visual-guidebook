@@ -4,11 +4,11 @@ import { renderChapterMarkdown } from '../web/src/chapter-markdown.ts'
 import { getEndingMeta } from '../web/src/ending-meta.ts'
 import { languageFromPrefix } from '../web/src/language.ts'
 import type { ChapterContent } from '../web/src/chapter-types.ts'
-import { computeLayout } from '../web/src/layout.ts'
+import { computeLayout, isDrawnEdge } from '../web/src/layout.ts'
 import { localizeMenus, localizeSection, menuHasVisibleDetails } from '../web/src/localize-guide.ts'
 import { visitedCount } from '../web/src/progress.ts'
 import { boundMenus, type MenuTable } from '../web/src/menu-table.ts'
-import type { Section } from '../web/src/types.ts'
+import type { NeutralSection, Section } from '../web/src/types.ts'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
@@ -539,6 +539,33 @@ test('labeled multilingual search benchmark', (t) => {
   }
 })
 
+const menuTable: MenuTable = JSON.parse(fs.readFileSync(new URL('../data/menus.json', import.meta.url), 'utf8'))
+const liveChoices = new Set(boundMenus(menuTable).filter(menu => menu.role === 'live-choice').map(menu => menu.parentId))
+
+function assertExplicitDecisions(section: NeutralSection) {
+  const decisions = new Set(section.nodes.filter(node => node.kind === 'condition').map(node => node.id))
+  const seen = new Set<string>()
+  for (const edge of section.edges) {
+    if (!isDrawnEdge(edge) || decisions.has(edge.from) || liveChoices.has(edge.from)) continue
+    assert.ok(!seen.has(edge.from), `${edge.from} needs a condition or live choice before splitting`)
+    seen.add(edge.from)
+  }
+}
+
+test('only conditions and live choices can split the drawn flow', () => {
+  const root = new URL('../data/sections/', import.meta.url)
+  for (const file of fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.json'))) {
+    const section: NeutralSection = JSON.parse(fs.readFileSync(new URL(file, root), 'utf8'))
+    assertExplicitDecisions(section)
+  }
+})
+
+test('a restored second wire from a date card is rejected', () => {
+  const section: NeutralSection = JSON.parse(fs.readFileSync(new URL('../data/sections/public/apr-23.json', import.meta.url), 'utf8'))
+  section.edges.push({ id: 'apr23_0010--apr23_0080', from: 'apr23_0010', to: 'apr23_0080', source: 'restored' })
+  assert.throws(() => assertExplicitDecisions(section), /apr23_0010 needs a condition/)
+})
+
 test('crossed ports are rejected even for wires sharing a source or target', () => {
   const h = { edge: 'a', from: 'start', to: 'end', orient: 'h' as const, fixed: 5, lo: 0, hi: 10 }
   const v = { ...h, edge: 'b', from: 'other', to: 'next', orient: 'v' as const }
@@ -774,8 +801,8 @@ test('released indexes rank route spellings and the Master achievement in every 
     }
     assert.equal(find('Master')[0]?.nodeId, 'fuuko_0850')
     const orb = find({ zh: '光玉', ja: '光の玉', en: 'light orb' }[lang])
-    assert.equal(orb.slice(0, 60).find(hit => hit.nodeId === 'after_story_1810')?.sourceNodeId, 'after_story_1830')
-    assert.equal(find('光玉').find(hit => hit.nodeId === 'after_story_1810')?.sourceNodeId, 'after_story_1830')
+    assert.equal(orb.slice(0, 60).find(hit => hit.nodeId === 'after_story_1812')?.sourceNodeId, 'after_story_1830')
+    assert.equal(find('光玉').find(hit => hit.nodeId === 'after_story_1812')?.sourceNodeId, 'after_story_1830')
     const badge = find(lang === 'en' ? 'Ushio' : '汐').find(hit => hit.nodeId === 'after_story_0800')
     assert.equal(badge?.sourceBadgeKey, 'ushio')
     assert.ok(find('AFTERSTORY').some(hit => hit.parent && hit.parentNodeId))

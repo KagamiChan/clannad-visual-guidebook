@@ -105,6 +105,7 @@ export type NeutralNode = Omit<GraphNode, 'text' | 'asideNotes' | 'routeBadges' 
     scene: string
     line: number
     branch?: boolean
+    predicate?: { scene: string; line: number; taken: boolean }
     scope?: { scene: string; line: number; taken: boolean }
   }[]
   routeBadges: { side: string; effect: string; key: string }[]

@@ -65,7 +65,7 @@ def tomoyoCatTest (p : Program) (c : Catalog) : IO Unit := do
       throw (fail "the player's Yes/No cards disagree with the script guard")
     paths := paths.push path
     let arm := if found then "tomoyo_0850" else "tomoyo_0860"
-    let targets := if found then #["tomoyo_0870"] else #["tomoyo_0940","tomoyo_0950"]
+    let targets := if found then #["tomoyo_0870"] else #["tomoyo_0931"]
     let some next := path.step p .advance | throw (fail "guard transition rejected")
     path := next
     let mut reached := false

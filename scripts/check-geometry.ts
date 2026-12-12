@@ -98,7 +98,7 @@ function intersectSegment(a: Pt, b: Pt, card: PlacedNode): boolean {
 }
 
 const crossings: Record<string, number> = {}
-const crossingLimit = 50 // Across all sections, per locale.
+const crossingLimit = 22 // Across all sections, per locale.
 const forbiddenCrossings = [
   ['apr20_0160--apr20_0180', 'apr20_0170--apr20_0240'],
   ['apr20_0450--apr20_0800', 'apr20_0440--apr20_0460'],

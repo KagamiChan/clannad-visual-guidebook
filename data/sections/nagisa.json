@@ -1927,6 +1927,74 @@
       ]
     },
     {
+      "id": "nagisa_1361",
+      "kind": "condition",
+      "textId": "node.nagisa_1361.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6729.ss",
+          "line": 470
+        }
+      ],
+      "conditionRef": {
+        "sectionId": "nagisa",
+        "nodeId": "nagisa_1070"
+      }
+    },
+    {
+      "id": "nagisa_1362",
+      "kind": "selection",
+      "textId": "node.nagisa_1362.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6729.ss",
+          "line": 470,
+          "branch": false
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "nagisa",
+        "nodeId": "nagisa_1080"
+      }
+    },
+    {
+      "id": "nagisa_1363",
+      "kind": "selection",
+      "textId": "node.nagisa_1363.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen6729.ss",
+          "line": 470,
+          "branch": true
+        }
+      ],
+      "choiceRef": {
+        "sectionId": "nagisa",
+        "nodeId": "nagisa_1090"
+      }
+    },
+    {
       "id": "nagisa_1370",
       "kind": "selection",
       "textId": "node.nagisa_1370.text",
@@ -2488,6 +2556,63 @@
             "taken": false
           },
           "branch": true
+        }
+      ]
+    },
+    {
+      "id": "nagisa_1671",
+      "kind": "condition",
+      "textId": "node.nagisa_1671.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7300.ss",
+          "line": 648
+        }
+      ],
+      "conditionBasis": "sourceGuard"
+    },
+    {
+      "id": "nagisa_1672",
+      "kind": "selection",
+      "textId": "node.nagisa_1672.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7300.ss",
+          "line": 648,
+          "branch": true
+        }
+      ]
+    },
+    {
+      "id": "nagisa_1673",
+      "kind": "selection",
+      "textId": "node.nagisa_1673.text",
+      "jumps": [],
+      "clicks": {
+        "box": 0,
+        "line": 0
+      },
+      "routeBadges": [],
+      "asideNoteIds": [],
+      "scriptPoints": [
+        {
+          "scene": "seen7300.ss",
+          "line": 648,
+          "branch": false
         }
       ]
     },
@@ -5501,18 +5626,6 @@
       "source": "direct"
     },
     {
-      "id": "nagisa_1350--nagisa_1370",
-      "from": "nagisa_1350",
-      "to": "nagisa_1370",
-      "source": "direct"
-    },
-    {
-      "id": "nagisa_1360--nagisa_1370",
-      "from": "nagisa_1360",
-      "to": "nagisa_1370",
-      "source": "direct"
-    },
-    {
       "id": "nagisa_1370--nagisa_1380",
       "from": "nagisa_1370",
       "to": "nagisa_1380",
@@ -5582,12 +5695,6 @@
       "id": "nagisa_1660--nagisa_1670",
       "from": "nagisa_1660",
       "to": "nagisa_1670",
-      "source": "direct"
-    },
-    {
-      "id": "nagisa_1670--nagisa_1690",
-      "from": "nagisa_1670",
-      "to": "nagisa_1690",
       "source": "direct"
     },
     {
@@ -5931,12 +6038,6 @@
       "source": "direct"
     },
     {
-      "id": "nagisa_1670--nagisa_1710",
-      "source": "restored",
-      "from": "nagisa_1670",
-      "to": "nagisa_1710"
-    },
-    {
       "id": "nagisa_1630--nagisa_1660",
       "source": "variant",
       "from": "nagisa_1630",
@@ -5947,18 +6048,6 @@
       "source": "variant",
       "from": "nagisa_1630",
       "to": "nagisa_1720"
-    },
-    {
-      "id": "nagisa_1350--nagisa_1400",
-      "source": "restored",
-      "from": "nagisa_1350",
-      "to": "nagisa_1400"
-    },
-    {
-      "id": "nagisa_1360--nagisa_1400",
-      "source": "restored",
-      "from": "nagisa_1360",
-      "to": "nagisa_1400"
     },
     {
       "id": "nagisa_0290--nagisa_0300",
@@ -6618,6 +6707,72 @@
       "id": "nagisa_0940--nagisa_0950",
       "from": "nagisa_0940",
       "to": "nagisa_0950",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1670--nagisa_1671",
+      "from": "nagisa_1670",
+      "to": "nagisa_1671",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1671--nagisa_1672",
+      "from": "nagisa_1671",
+      "to": "nagisa_1672",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1672--nagisa_1690",
+      "from": "nagisa_1672",
+      "to": "nagisa_1690",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1671--nagisa_1673",
+      "from": "nagisa_1671",
+      "to": "nagisa_1673",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1673--nagisa_1710",
+      "from": "nagisa_1673",
+      "to": "nagisa_1710",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1350--nagisa_1361",
+      "from": "nagisa_1350",
+      "to": "nagisa_1361",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1360--nagisa_1361",
+      "from": "nagisa_1360",
+      "to": "nagisa_1361",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1361--nagisa_1362",
+      "from": "nagisa_1361",
+      "to": "nagisa_1362",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1362--nagisa_1370",
+      "from": "nagisa_1362",
+      "to": "nagisa_1370",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1361--nagisa_1363",
+      "from": "nagisa_1361",
+      "to": "nagisa_1363",
+      "source": "direct"
+    },
+    {
+      "id": "nagisa_1363--nagisa_1400",
+      "from": "nagisa_1363",
+      "to": "nagisa_1400",
       "source": "direct"
     }
   ],
