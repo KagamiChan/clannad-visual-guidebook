@@ -192,7 +192,7 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
       await page.locator('.script-note').waitFor()
       await page.locator('.game-menu.referenced .menu-choice').first().waitFor()
       await openCompanionTab(page, 'plan')
-      await page.locator('[data-plan-target]').selectOption('misae_0140')
+      await page.locator('[data-pick-target=misae_0140]').click()
       await page.locator('.planner-panel[data-plan-status=conditional]').waitFor()
       await page.locator('[data-plan-step=critical] [data-plan-node=misae_0030]').click()
       await page.waitForURL('**/en/guide/misae?node=misae_0030')

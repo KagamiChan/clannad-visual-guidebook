@@ -8,7 +8,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react'
-import { atom, useAtom } from 'jotai'
+import { atom, useAtom, useStore } from 'jotai'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -58,7 +58,7 @@ import { LANG_KEY, coreValue, kindLabel, m, routeLabel, type Lang } from './i18n
 import { LocaleSwitcher } from './locale-switcher'
 import { loadNodeIndex, type SteamMenus } from './data'
 import { loadSearch, resultLimit } from './search'
-import { manifest, sectionLink } from './manifest'
+import { manifest, sectionExists, sectionLink } from './manifest'
 import type { LoadedSaveReport } from './companion-panel'
 import { getEndingMeta, isSpoilerMaskedTitle, maskNodeTitle } from './ending-meta'
 import { activeOfflineWorker } from './offline-client'
@@ -76,6 +76,13 @@ import { metNodeIds, visitedCount } from './progress'
 import {
   companionModuleAtom,
   companionTabAtom,
+  guidePanelAtom,
+  type Panel,
+  lastSaveSyncAtom,
+  saveRequestSeqAtom,
+  saveReportAtom,
+  saveBusyAtom,
+  saveErrorAtom,
   plannerChecklistAtom,
   plannerHistoryAtom,
   plannerOverlayAtom,
@@ -151,10 +158,6 @@ const focusRequestAtom = atom<{ id: string; seq: number; mode: 'select' | 'jump'
   mode: 'jump',
 })
 
-type Panel = 'menu' | 'companion' | 'help' | 'reading' | null
-
-// Keep drawer coexistence state across the two guide routes ($route and $route/$page).
-const guidePanelAtom = atom<Panel>(null)
 const suppressNodeDrawerAtom = atom(false)
 const mobileCompanionBarAtom = atom(false)
 
@@ -200,12 +203,15 @@ export function Guide({
   const [zoom, setZoomAtom] = useAtom(zoomAtom)
   const [value, setValue] = useAtom(progressAtom)
   const [spoilerShield, setSpoilerShield] = useAtom(spoilerShieldAtom)
-  const [routeFilters, setRouteFilters] = useAtom(routeFiltersAtom)
+  const [storedFilters, setRouteFilters] = useAtom(routeFiltersAtom)
+  const routeFilters = useMemo(() => storedFilters.filter(key =>
+    coreValue(lang, 'badge.' + key + '.label')), [lang, storedFilters])
   const [sidebarCollapsed, setSidebarCollapsed] = useAtom(sidebarCollapsedAtom)
   const [companionTab, setCompanionTab] = useAtom(companionTabAtom)
   const [companion, setCompanion] = useAtom(companionModuleAtom)
-  const [showReplay, setShowReplay] = useAtom(plannerReplayAtom)
+  const [replayTarget, setReplayTarget] = useAtom(plannerReplayAtom)
   const [target, setTarget] = useAtom(plannerTargetAtom)
+  const showReplay = !!target && replayTarget === target
   const [history, setHistory] = useAtom(plannerHistoryAtom)
   const [overlay, setOverlay] = useAtom(plannerOverlayAtom)
   const [, setChecklist] = useAtom(plannerChecklistAtom)
@@ -231,8 +237,6 @@ export function Guide({
   const filterPopoverRef = useRef<HTMLDivElement>(null)
   const railButtonRef = useRef<HTMLButtonElement>(null)
   const railPopoverRef = useRef<HTMLDivElement>(null)
-  const valueRef = useRef(value)
-  valueRef.current = value
   const [filterPopoverPos, setFilterPopoverPos] = useState<{
     top: number
     left: number
@@ -292,7 +296,7 @@ export function Guide({
         setLastPublicSection(data.sectionId)
       } else {
         const stored = window.sessionStorage.getItem(LAST_PUBLIC_KEY)
-        if (stored && stored.startsWith('public/')) setLastPublicSection(stored)
+        setLastPublicSection(stored?.startsWith('public/') && sectionExists(stored) ? stored : '')
       }
     } catch {
       // Ignore storage access errors.
@@ -387,9 +391,11 @@ export function Guide({
   const hasQuery = !!search.trim()
   const searcher = searchCache[lang]
 
-  const [saveReport, setSaveReport] = useState<LoadedSaveReport | null>(null)
-  const [saveError, setSaveError] = useState(false)
-  const [saveBusy, setSaveBusy] = useState(false)
+  const store = useStore()
+  const [saveReport, setSaveReport] = useAtom(saveReportAtom)
+  const [saveError, setSaveError] = useAtom(saveErrorAtom)
+  const [saveBusy, setSaveBusy] = useAtom(saveBusyAtom)
+  const [, setLastSync] = useAtom(lastSaveSyncAtom)
 
   const plan = useMemo(
     () => (target ? companion?.buildActivePlan(target, value, history, showReplay) : undefined),
@@ -401,6 +407,10 @@ export function Guide({
     setCompanionError(false)
     void import('./companion-panel').then(setCompanion, () => setCompanionError(true))
   }, [companion, setCompanion])
+
+  useEffect(() => {
+    if (target || companionOpen) ensureCompanionLoaded()
+  }, [target, companionOpen, ensureCompanionLoaded])
 
   const clearSearch = useCallback(() => {
     setSearch('')
@@ -432,9 +442,8 @@ export function Guide({
         return
       }
       switchPanel('companion')
-      ensureCompanionLoaded()
     },
-    [companionOpen, companionTab, setCompanionTab, switchPanel, ensureCompanionLoaded],
+    [companionOpen, companionTab, setCompanionTab, switchPanel],
   )
 
   function toggle(key: string) {
@@ -446,6 +455,10 @@ export function Guide({
   }
 
   function resetAllProgress() {
+    store.set(saveRequestSeqAtom, seq => seq + 1)
+    setSaveBusy(false)
+    setLastSync(null)
+    setReplayTarget('')
     setValue([])
     setHistory({})
     setChecklist([])
@@ -462,6 +475,8 @@ export function Guide({
   )
 
   async function importSave(file: File) {
+    const seq = store.get(saveRequestSeqAtom) + 1
+    store.set(saveRequestSeqAtom, seq)
     if (!isSaveFileName(file.name)) {
       setSaveBusy(false)
       setSaveReport(null)
@@ -472,20 +487,31 @@ export function Guide({
     setSaveError(false)
     setSaveReport(null)
     try {
-      const parsed = parseSaveBuffer(new Uint8Array(await file.arrayBuffer()))
+      const bytes = await file.arrayBuffer()
+      if (store.get(saveRequestSeqAtom) !== seq) return
+      const parsed = parseSaveBuffer(new Uint8Array(bytes))
       const report = describeSave(parsed)
-      let sync: LoadedSaveReport['sync'] = undefined
+      let sync: LoadedSaveReport['sync']
       if (!report.import.inspectOnly) {
-        const before = valueRef.current
-        const nextProgress = applySaveImport(before, report.import)
-        sync = summarizeSaveSync(before, nextProgress, report.import)
-        setValue((current) => applySaveImport(current, report.import))
+        setValue(current => {
+          const next = applySaveImport(current, report.import)
+          sync = summarizeSaveSync(current, next, report.import)
+          return next
+        })
+        if (sync?.orbsAfter !== undefined && sync.schoolClearsCount !== undefined && sync.clearedTotal !== undefined) {
+          setLastSync({
+            fileName: file.name,
+            syncedAt: Date.now(),
+            orbs: sync.orbsAfter,
+            schoolClears: sync.schoolClearsCount,
+          })
+        }
       }
       setSaveReport({ ...report, fileName: file.name, sync })
     } catch {
-      setSaveError(true)
+      if (store.get(saveRequestSeqAtom) === seq) setSaveError(true)
     } finally {
-      setSaveBusy(false)
+      if (store.get(saveRequestSeqAtom) === seq) setSaveBusy(false)
     }
   }
 
@@ -715,8 +741,8 @@ export function Guide({
   )
 
   const toggleRouteFilter = (key: string) => {
-    setRouteFilters((prev) =>
-      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+    setRouteFilters(
+      routeFilters.includes(key) ? routeFilters.filter((item) => item !== key) : [...routeFilters, key],
     )
   }
 
@@ -1694,7 +1720,7 @@ export function Guide({
               focus={focus}
               target={target}
               onTarget={(id) => {
-                if (id !== target) setShowReplay(false)
+                if (id !== target) setReplayTarget('')
                 setTarget(id)
                 setOverlay(true)
               }}
@@ -1704,7 +1730,7 @@ export function Guide({
               orbCount={orbCount}
               onOrbCountChange={(next) => replace((old) => setOrbCount(old, next))}
               marks={marks}
-              onToggle={toggle}
+              onToggle={(key) => setValue(old => companion.toggleProgress(old, key))}
               onResetProgress={resetAllProgress}
               history={history}
               onHistory={setHistory}
@@ -1789,9 +1815,22 @@ export function Guide({
               onClick={() => openCompanion('plan')}
             >
               <ArrowLeft size={13} strokeWidth={2.2} className="shrink-0" aria-hidden="true" />
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 {m.ui_companion_back_to_plan({ target: activeTargetTitle }, locale)}
               </span>
+            </button>
+          )}
+          {target && n.id !== history.start && companion?.sameEra(n.id, target) && (
+            <button
+              type="button"
+              data-start-plan
+              className="mb-3 block rounded-lg border border-sky-200 px-3 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-50"
+              onClick={() => {
+                setHistory({ start: n.id, school: history.school })
+                openCompanion('plan')
+              }}
+            >
+              {m.ui_plan_start_here({}, locale)}
             </button>
           )}
           <small className="drawer-eyebrow inline-flex items-center gap-1.5 text-[0.76rem] font-medium text-[var(--ink-muted)]">

@@ -28,6 +28,7 @@ import { saveOfflineGuide } from './check-pwa-browser.ts'
 declare global {
   interface Window {
     __arrayBufferCalls: number
+    releaseSaveRead: () => void
   }
 }
 
@@ -243,6 +244,18 @@ try {
 
   await page.goto(worker.baseUrl + '/zh/guide/public/apr-20')
   await page.locator('.node').first().waitFor()
+  await openProgress(page)
+  await page.locator('[data-orb-source]').first().evaluate(input => input.closest('details')!.open = true)
+  const sources = page.locator('[data-orb-source]')
+  assert.equal(await sources.count(), 14)
+  await sources.first().check()
+  await waitOrbValue(page, 1)
+  await page.locator('[data-plan-clear="32"]').check()
+  await waitOrbValue(page, 0)
+  await page.locator('[data-plan-clear="32"]').uncheck()
+  await waitOrbValue(page, 1)
+  await sources.first().uncheck()
+  await waitOrbValue(page, 0)
   const manual = ['apr26_0010', ...FULL_ORBS, 'Master', '64HIT', 'FakeGF']
   await seedProgress(page, manual)
 
@@ -314,10 +327,20 @@ try {
     assert.deepEqual(await readProgress(page), fileTestManual, 'slot inspection changes no progress')
   }
 
+  await page.locator('.save-import input[type=file]').setInputFiles({
+    name: 'day.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticSlot(0, 0, 'seen0421')),
+  })
+  await page.getByRole('button', { name: /Go to April 21/ }).click()
+  await page.waitForURL('**/en/guide/public/apr-21?node=apr21_0010')
+  assert.deepEqual(await readProgress(page), fileTestManual)
+
   // A verified current count replaces the manual total, including lowering it.
   await page.reload()
   await page.locator('.node').first().waitFor()
   await openProgress(page)
+  const second = await context.newPage()
+  await second.goto(worker.baseUrl + '/en/guide/public/apr-14')
+  await openProgress(second)
   const lowerG = new Array(120).fill(0)
   lowerG[0] = 4
   lowerG[22] = 1
@@ -333,6 +356,20 @@ try {
   await lowerResult.waitFor()
   await assertFacts(lowerResult, lowerReport)
   await waitOrbValue(page, 4)
+  await waitOrbValue(second, 4)
+  await second.locator('[data-plan-clear="32"]').check()
+  await waitOrbValue(page, 3)
+  await second.locator('[data-plan-clear="32"]').uncheck()
+  await waitOrbValue(page, 4)
+  await second.close()
+  const orbInput = page.locator('.orb-count input')
+  await orbInput.clear()
+  assert.equal(countOrbs(await readProgress(page)), 4)
+  await orbInput.blur()
+  await waitOrbValue(page, 4)
+  await page.reload()
+  await openProgress(page)
+  assert.match(await page.locator('[data-last-sync]').innerText(), /lower.sav/)
   const afterLower = await readProgress(page)
   assert.equal(countOrbs(afterLower), 4, 'lower verified count replaces the total')
   assert.ok(isSubset(['apr26_0010', 'FakeGF', 'Master', '64HIT'], afterLower))
@@ -368,8 +405,8 @@ try {
   // in the same document. A lower save removes its overlay immediately.
   await gotoSection(page, worker.baseUrl, 'after-story', LANGS[1], 13)
   await openCompanionTab(page, 'plan')
-  const planTarget = page.locator('[data-plan-target]')
-  await planTarget.selectOption('after_story_0590')
+  const planTarget = page.locator('[data-active-target]')
+  await page.locator('[data-pick-target=after_story_0590]').click()
   await page.locator('.planner-panel[data-plan-status=blocked]').waitFor()
   await page.locator('[data-plan-pivot=nagisa_2010]').waitFor()
   await page.evaluate(() => { document.documentElement.dataset.plannerTestSession = 'current' })
@@ -396,8 +433,38 @@ try {
   assert.equal(await page.locator('[data-planner-node]').count(), 0)
   await openCompanionTab(page, 'plan')
   await page.locator('.planner-panel[data-plan-status=blocked]').waitFor()
-  assert.equal(await planTarget.inputValue(), 'after_story_0590')
+  assert.equal(await planTarget.getAttribute('data-active-target'), 'after_story_0590')
   assert.equal(await page.locator('html').getAttribute('data-planner-test-session'), 'current')
+
+  await openProgress(page)
+  await page.getByRole('button', { name: 'Recommend next route from save' }).click()
+  await page.locator('[data-smart-next=orbs]').waitFor()
+  assert.equal(await page.locator('[data-recommend-target=after_story_0560]').count(), 0)
+  await page.locator('[data-recommend-target=after_story_0630]').click()
+  const question = page.locator('[data-plan-history=nagisa_1780]')
+  await question.selectOption('nagisa_1790')
+  await page.locator('[data-answer=nagisa_1780]').click()
+  await question.waitFor()
+  await openProgress(page)
+  await page.evaluate(() => {
+    const read = File.prototype.arrayBuffer
+    File.prototype.arrayBuffer = async function () {
+      const bytes = await read.call(this)
+      await new Promise<void>(resolve => { window.releaseSaveRead = resolve })
+      File.prototype.arrayBuffer = read
+      return bytes
+    }
+  })
+  await activeSave.setInputFiles({
+    name: 'delayed.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(readyG)),
+  })
+  await page.waitForFunction(() => Boolean(window.releaseSaveRead))
+  await page.getByRole('button', { name: 'Reset progress' }).click()
+  await page.getByRole('button', { name: 'Confirm reset' }).click()
+  await waitOrbValue(page, 0)
+  await page.evaluate(() => window.releaseSaveRead())
+  assert.deepEqual(await readProgress(page), [], 'reset invalidates pending file reads')
+  assert.equal(await page.locator('.save-result').count(), 0)
 
   // Blank global.sav onto empty progress does not falsely report updated route clears.
   await seedProgress(page, [])

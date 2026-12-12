@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { useAtomValue } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { ArrowRight, BookOpen, CheckCircle2, CornerDownRight, ExternalLink } from 'lucide-react'
 import type { MDXComponents, MDXContent } from 'mdx/types'
 import { useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { loadNodeIndex } from '../data'
 import { LANG_KEY, coreValue, loadCore, m, type Lang } from '../i18n'
 import { manifest, sectionLink } from '../manifest'
-import { progressAtom } from '../state'
+import { maskNodeTitle } from '../ending-meta'
+import { companionTabAtom, guidePanelAtom, lastSaveSyncAtom, plannerTargetAtom, progressAtom, spoilerShieldAtom } from '../state'
 import { editions, type Edition, type EditionId, type TextLanguage } from './editions'
 import { timeline, type TimelineCategory, type TimelineId } from './timeline'
 
@@ -332,22 +333,38 @@ const secondaryAction =
 
 function ContinueLastChapter({ lang }: { lang: Lang }) {
   const progress = useAtomValue(progressAtom)
-  const [resume, setResume] = useState<{ sectionId: string; title: string } | null>(null)
+  const target = useAtomValue(plannerTargetAtom)
+  const setPanel = useSetAtom(guidePanelAtom)
+  const setTab = useSetAtom(companionTabAtom)
+  const synced = useAtomValue(lastSaveSyncAtom)
+  const shield = useAtomValue(spoilerShieldAtom)
+  const [resume, setResume] = useState<{ sectionId: string; title: string; openPlan?: boolean } | null>(null)
 
   useEffect(() => {
     setResume(null)
-    if (!progress.length) return
+    if (!progress.length && !target && !synced) return
     let active = true
     Promise.all([loadNodeIndex(lang), loadCore(lang)])
       .then(([index]) => {
         if (!active) return
+        const planned = index.get(target)
         const last = [...progress].reverse().find((id) => index.has(id))
-        const sectionId = last && index.get(last)?.sectionId
-        if (sectionId)
+        const sectionId = (last && index.get(last)?.sectionId) || 'public/apr-14'
+        if (planned) {
           setResume({
             sectionId,
-            title: coreValue(lang, 'section.' + sectionId + '.title', sectionId),
+            openPlan: true,
+            title: m.ui_plan_resume({ target: maskNodeTitle(target, planned.text, lang, shield) }, { locale: lang }),
           })
+        } else if (last || synced) {
+          setResume({
+            sectionId,
+            openPlan: !last,
+            title: last
+              ? EDITORIAL_UI[lang].continuePrefix + ' · ' + coreValue(lang, 'section.' + sectionId + '.title', sectionId)
+              : m.ui_companion_title({}, { locale: lang }) + ' · ' + synced?.fileName,
+          })
+        }
       })
       .catch(() => {
         if (active) setResume(null)
@@ -355,18 +372,24 @@ function ContinueLastChapter({ lang }: { lang: Lang }) {
     return () => {
       active = false
     }
-  }, [lang, progress])
+  }, [lang, progress, target, synced, shield])
 
   if (!resume) return null
 
   return (
     <Link
       {...sectionLink(resume.sectionId, lang)}
+      onClick={event => {
+        if (resume.openPlan && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+          setTab('plan')
+          setPanel('companion')
+        }
+      }}
       className={secondaryAction + ' home-continue-link'}
     >
       <CornerDownRight size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
       <span className="truncate">
-        {EDITORIAL_UI[lang].continuePrefix} · {resume.title}
+        {resume.title}
       </span>
     </Link>
   )

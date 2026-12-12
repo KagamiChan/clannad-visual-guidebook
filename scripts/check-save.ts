@@ -15,6 +15,7 @@ import {
   PLANNER_CLEAR_FLAGS,
   plannerClearKey,
   isSaveFileName,
+  isFreshSave,
   parseSaveBuffer,
   SaveFormatError,
   setOrbCount,
@@ -111,6 +112,22 @@ assert.deepEqual(
   [],
   'a verified zero import clears the current count',
 )
+const overlapping = syntheticGlobal([9])
+overlapping[66] ^= 1
+assert.throws(() => parseSaveBuffer(overlapping), SaveFormatError)
+assert.equal(countOrbs([...Array(13).fill('光玉 1'), 'orb:1', 'orb:2', '光玉 01', '光玉 14', 'orb:0', '光玉 x']), 2)
+assert.ok(isFreshSave(zeroReport))
+for (const values of [[], [99], [0]]) {
+  const report = describeSave(parseSaveBuffer(syntheticGlobal(values)))
+  assert.equal(isFreshSave(report), false)
+  assert.deepEqual(report.facts.map(fact => fact.value), [values[0] === 0 ? '0' : '—', '—', '—'])
+  const before = [...existing, 'clear:13']
+  const sync = summarizeSaveSync(before, applySaveImport(before, report.import), report.import)
+  assert.equal(sync.orbsAfter, values[0] === 0 ? 0 : undefined)
+  assert.equal(sync.schoolClearsCount, undefined)
+  assert.equal(sync.clearedTotal, undefined)
+  assert.equal(sync.clearsChanged, false)
+}
 const blankSync = summarizeSaveSync([], applySaveImport([], zeroReport.import), zeroReport.import)
 assert.equal(blankSync.anyChange, false, 'blank global.sav onto empty progress reports no changes')
 assert.equal(blankSync.clearedTotal, 0, 'blank global.sav has zero cleared flags')

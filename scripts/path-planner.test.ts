@@ -79,6 +79,24 @@ test('plans a personal route and retains its common-day entry, traps and flavor 
   assert.ok(planner.plan('gunfight_0830', []).path.includes('apr15_0130'), 'skipping the courtyard conversation takes the supported false arm')
 })
 
+test('Tomoyo cannot skip the courtyard conversation even when alternatives are expensive', () => {
+  const step = planner.plan('tomoyo_0470', []).choices.find(step => step.menu === 'apr15_0110')
+  assert.equal(step?.choice, 'apr15_0120')
+  assert.ok(step.unresolvedAlternatives || step.traps.includes('apr15_0130'))
+  assert.notEqual(step.kind, 'free')
+  const forced = createPathPlanner({ ...data, nodes: data.nodes.map(node =>
+    node.id === 'apr15_0110' ? { ...node, edges: node.edges.filter(edge => edge.to === 'apr15_0130') } : node) })
+  assert.equal(forced.plan('tomoyo_0470', []).status, 'unavailable')
+})
+
+test('a current After Story card can resolve unknown school history but never bypass unlocks', () => {
+  const progress = setOrbCount(unlocked, 8)
+  const history = { start: 'after_story_0620' }
+  assert.equal(planner.plan('after_story_0630', progress).status, 'blocked')
+  assert.equal(planner.plan('after_story_0630', progress, history).status, 'reachable')
+  assert.equal(planner.plan('after_story_0630', setOrbCount([], 8), history).status, 'blocked')
+})
+
 test('April 24 distinguishes both earlier choices and the skipped menu after a merge', () => {
   const start = 'apr24_0080'
   const plain = withTarget('apr24_0110')
@@ -147,6 +165,10 @@ test('True End requires exactly 13 at the birth arc and offers a choice only on 
   assert.ok(first.path.includes('after_story_1660'))
   assert.ok(!first.path.includes('after_story_1690'))
   const repeat = planner.plan(target, [...progress, plannerClearKey(43)], { start })
+  const replay = planner.plan(target, setOrbCount(PLANNER_CLEAR_FLAGS.map(plannerClearKey), 13), { start }, true)
+  assert.ok(replay.path.includes('after_story_1670'))
+  assert.ok(!replay.path.includes('after_story_1660'))
+  assert.ok(replay.choices.some(step => step.choice === 'after_story_1690'))
   assert.ok(repeat.path.includes('after_story_1670'))
   assert.ok(repeat.choices.some(step => step.choice === 'after_story_1690' && step.traps.includes('after_story_1700')))
 })

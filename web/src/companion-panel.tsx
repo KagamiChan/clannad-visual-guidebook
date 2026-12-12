@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useAtom } from 'jotai'
+import { useAtom, useAtomValue } from 'jotai'
 import {
   AlertCircle,
   ArrowRight,
@@ -29,6 +29,7 @@ import { getEndingMeta, isSpoilerMaskedTitle, maskNodeTitle } from './ending-met
 import { coreValue, m, routeLabel, type Lang } from './i18n'
 import { EventIcon, RouteIcon } from './icons'
 import { manifest, sectionLink } from './manifest'
+import { visitedCount as countVisits } from './progress'
 import { OfflineGuide } from './offline-guide'
 import { createPathPlanner, type Plan, type RunHistory } from './path-planner'
 import type { Gate, HistoryGate, PlannerTarget, TargetKind } from './planner-types'
@@ -36,12 +37,19 @@ import {
   AFTER_STORY_CLEAR_FLAGS,
   PLANNER_CLEAR_FLAGS,
   countOrbs,
+  isFreshSave,
+  setOrbCount,
   plannerClearKey,
   type SaveFactKey,
   type SaveReport,
   type SaveSyncSummary,
 } from './save'
-import { plannerChecklistAtom, plannerReplayAtom, type CompanionTab } from './state'
+import {
+  lastSaveSyncAtom,
+  plannerChecklistAtom,
+  plannerReplayAtom,
+  type CompanionTab,
+} from './state'
 import plannerData from 'virtual:guide-planner-data.js'
 
 export const pathPlanner = createPathPlanner(plannerData)
@@ -61,7 +69,7 @@ const sectionsByRoute = new Map(
 )
 const AFTER_STORY_CLEAR_SET = new Set(AFTER_STORY_CLEAR_FLAGS)
 const AFTER_STORY_MILESTONE_FLAGS = PLANNER_CLEAR_FLAGS.filter(
-  (flag) => !AFTER_STORY_CLEAR_SET.has(flag),
+  (flag) => flag !== 32 && !AFTER_STORY_CLEAR_SET.has(flag),
 )
 const SAVE_SYNCED_EVENTS = new Set(['Master', '64HIT'])
 
@@ -74,10 +82,11 @@ const TARGET_CLEAR_FLAG: Record<string, number> = {
   sunohara_0560: 9,
   kappei_0270: 12,
   nagisa_1710: 15,
-  nagisa_1360: 32,
 }
 
 function completionKeys(target: PlannerTarget) {
+  // The shared spend flag cannot establish which of the two branches was played.
+  if (target.kind === 'event' && !target.eventKey) return [target.id]
   const keys = target.eventKey ? [target.eventKey] : []
   for (const flag of [target.flag, TARGET_CLEAR_FLAG[target.id]]) {
     if (flag !== undefined) keys.push(plannerClearKey(flag))
@@ -85,14 +94,46 @@ function completionKeys(target: PlannerTarget) {
   for (const [flag, id] of Object.entries(plannerClears)) {
     if (id === target.id) keys.push(plannerClearKey(Number(flag)))
   }
-  return keys
+  return keys.length ? keys : [target.id]
 }
 
-export function buildActivePlan(id: string, progress: string[], history: RunHistory, replay: boolean) {
-  const target = replay && plannerTargets.find((item) => item.id === id)
-  if (!target) return pathPlanner.plan(id, progress, history)
-  const keys = completionKeys(target)
-  return pathPlanner.plan(id, progress.filter((key) => !keys.includes(key)), history)
+const schoolOrder = [13, 31, 3, 5, 4, 6, 30, 12, 9, 2, 15, 1]
+const orbKeys = new Set(
+  plannerTargets.flatMap((item) =>
+    item.kind === 'orb' && item.flag !== undefined ? [plannerClearKey(item.flag)] : [],
+  ),
+)
+
+export function toggleProgress(old: string[], key: string) {
+  const remove = old.includes(key)
+  const next = remove ? old.filter((k) => k !== key) : [...old, key]
+  const delta = orbKeys.has(key) ? 1 : key === plannerClearKey(32) ? -1 : 0
+  return delta ? setOrbCount(next, countOrbs(old) + (remove ? -delta : delta)) : next
+}
+
+export function sameEra(id: string, target: string) {
+  const from = pathPlanner.sectionOf(id)
+  const to = pathPlanner.sectionOf(target)
+  return Boolean(from && to && (from === 'after-story') === (to === 'after-story'))
+}
+
+export function buildActivePlan(
+  id: string,
+  progress: string[],
+  history: RunHistory,
+  replay: boolean,
+) {
+  const target = plannerTargets.find((item) => item.id === id)
+  if (!replay && target && completionKeys(target).some((key) => progress.includes(key))) {
+    return {
+      status: 'collected',
+      missing: [],
+      path: [],
+      choices: [],
+      conditions: [],
+    } satisfies Plan
+  }
+  return pathPlanner.plan(id, progress, history, replay)
 }
 
 const selectClass = 'w-full min-w-0'
@@ -224,7 +265,14 @@ export function CompanionPanel({
 }) {
   const locale = { locale: lang }
   const colon = lang === 'en' ? ': ' : '：'
-  const selectId = useId()
+  const lastSync = useAtomValue(lastSaveSyncAtom)
+  const [draft, setDraft] = useState<string>()
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<'all' | 'good' | 'bad' | 'incomplete'>('all')
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    panel.current?.parentElement?.scrollTo(0, 0)
+  }, [target, tab])
   const orbInputId = useId()
   const tabListId = useId()
   const planTabRef = useRef<HTMLButtonElement>(null)
@@ -236,7 +284,8 @@ export function CompanionPanel({
   const [categoryTab, setCategoryTab] = useState<TargetGroup>('ending')
   const [checked, setChecked] = useAtom(plannerChecklistAtom)
   const [dragging, setDragging] = useState(false)
-  const [showReplay, setShowReplay] = useAtom(plannerReplayAtom)
+  const [replayTarget, setReplayTarget] = useAtom(plannerReplayAtom)
+  const showReplay = replayTarget === target && !!target
   const [confirmReset, setConfirmReset] = useState(false)
 
   const index = labels?.lang === lang ? labels.index : initialNodeIndex
@@ -262,7 +311,27 @@ export function CompanionPanel({
   const displayTitle = (id: string) =>
     maskNodeTitle(id, rawText(id), lang, spoilerShield, revealedSpoilers)
   const chapterTitle = (section: string) =>
-    coreValue(lang, 'section.' + section + '.title', section)
+    section.includes('/')
+      ? coreValue(lang, 'section.' + section + '.title', section)
+      : routeLabel(lang, section)
+  const sourceLabel = (id: string) => {
+    if (id === plannerClears[31]) return m.ui_plan_misae_orb({}, locale)
+    if (id === plannerClears[15]) return m.ui_plan_koumura_orb({}, locale)
+    if (id === plannerClears[30]) return m.ui_plan_yukine_orb({}, locale)
+    return displayTitle(id)
+  }
+  const schoolLabel = (id: string) => {
+    if (id === plannerClears[1]) return displayTitle(id)
+    if ([31, 15, 30].some((flag) => plannerClears[flag] === id)) return sourceLabel(id)
+    return routeLabel(lang, pathPlanner.sectionOf(id))
+  }
+  const scene = saveReport?.facts.find((fact) => fact.key === 'scene')?.value
+  const day = scene && /^seen04(\d{2})$/.exec(scene)?.[1]
+  const slotEntry =
+    day &&
+    plannerData.nodes.find(
+      (node) => node.date && pathPlanner.sectionOf(node.id) === 'public/apr-' + day,
+    )
 
   const schoolClearsCount = AFTER_STORY_CLEAR_FLAGS.filter((flag) =>
     progress.includes(plannerClearKey(flag)),
@@ -280,13 +349,16 @@ export function CompanionPanel({
   const choose = (id: string) => {
     const item = plannerTargets.find((entry) => entry.id === id)
     if (item) setCategoryTab(groupOf(item))
+    else if (chosen) setCategoryTab(groupOf(chosen))
+    setQuery('')
+    setFilter('all')
     setChecked([])
     onTarget(id)
     if (id) onTabChange('plan')
   }
 
   const handleSaveFile = (file: File | undefined) => {
-    if (!file || saveBusy) return
+    if (!file) return
     onTabChange('progress')
     void onImportSave(file)
   }
@@ -301,25 +373,44 @@ export function CompanionPanel({
   const targetsInGroup =
     group === 'orb' ? orbTargets : group === 'event' ? eventTargets : endingTargets
 
-  function optionLabel(id: string) {
-    const label = displayTitle(id)
-    const meta = getEndingMeta(id, lang)
-    const duplicates = targetsInGroup.filter((item) => displayTitle(item.id) === label)
-    if (duplicates.length < 2) return meta ? `${label} · ${meta.safeTag}` : label
-    const section = pathPlanner.sectionOf(id)
-    const local = duplicates.filter((item) => pathPlanner.sectionOf(item.id) === section)
-    const suffix =
-      local.length > 1 ? ' (' + (local.findIndex((item) => item.id === id) + 1) + ')' : ''
-    return meta
-      ? `${label} · ${meta.safeTag}`
-      : `${label} · ${chapterTitle(section)}${suffix}`
+  const visibleTargets = targetsInGroup.filter((item) => {
+    if (filter === 'good' && item.kind !== 'good' && item.kind !== 'true') return false
+    if (filter === 'bad' && item.kind !== 'bad') return false
+    if (filter === 'incomplete' && isTargetCompleted(item)) return false
+    return [
+      sourceLabel(item.id),
+      chapterTitle(pathPlanner.sectionOf(item.id)),
+      getEndingMeta(item.id, lang)?.safeTag,
+    ].some((label) => label?.toLocaleLowerCase(lang).includes(query.trim().toLocaleLowerCase(lang)))
+  })
+  function pickerLabel(id: string) {
+    const tag = getEndingMeta(id, lang)?.safeTag
+    const label = sourceLabel(id) + (tag ? ' · ' + tag : '')
+    const duplicates = targetsInGroup.filter(
+      (item) =>
+        sourceLabel(item.id) === sourceLabel(id) && getEndingMeta(item.id, lang)?.safeTag === tag,
+    )
+    return duplicates.length < 2
+      ? label
+      : label +
+          ' · ' +
+          chapterTitle(pathPlanner.sectionOf(id)) +
+          ' (' +
+          (duplicates.findIndex((item) => item.id === id) + 1) +
+          ')'
   }
+
+  const feasibleOrb = useCallback(
+    (item: PlannerTarget) => {
+      const plan = pathPlanner.plan(item.id, progress, { school: history.school })
+      return plan.status !== 'unavailable' && plan.missing.every((gate) => gate.kind === 'history')
+    },
+    [progress, history.school],
+  )
 
   const smartRecommendations = useMemo(() => {
     if (schoolClearsCount < AFTER_STORY_CLEAR_FLAGS.length) {
-      const missingFlags = AFTER_STORY_CLEAR_FLAGS.filter(
-        (flag) => !progress.includes(plannerClearKey(flag)),
-      )
+      const missingFlags = schoolOrder.filter((flag) => !progress.includes(plannerClearKey(flag)))
       const items = missingFlags
         .map((flag) => plannerTargets.find((t) => t.id === plannerData.clears[flag]))
         .filter((item): item is PlannerTarget => Boolean(item))
@@ -336,7 +427,7 @@ export function CompanionPanel({
       return {
         mode: 'orbs' as const,
         left: 13 - orbCount,
-        items: remainingOrbs.slice(0, 3),
+        items: remainingOrbs.filter(feasibleOrb).slice(0, 3),
       }
     }
     if (!progress.includes(plannerClearKey(43))) {
@@ -352,7 +443,7 @@ export function CompanionPanel({
       .filter((item): item is PlannerTarget => Boolean(item && !isTargetCompleted(item)))
       .slice(0, 3)
     return { mode: 'explore' as const, left: 0, items: explore }
-  }, [schoolClearsCount, orbCount, progress, orbTargets, isTargetCompleted])
+  }, [schoolClearsCount, orbCount, progress, orbTargets, isTargetCompleted, feasibleOrb])
 
   const jump = (id: string) => {
     const section = pathPlanner.sectionOf(id)
@@ -484,14 +575,7 @@ export function CompanionPanel({
                 item.flag !== undefined &&
                 !progress.includes(plannerClearKey(item.flag)),
             )
-            .find((item) => {
-              if (pathPlanner.sectionOf(item.id) !== 'after-story') return true
-              const prerequisite = pathPlanner.plan(item.id, progress, { school: history.school })
-              return (
-                prerequisite.status !== 'unavailable' &&
-                prerequisite.missing.every((dependency) => dependency.kind === 'history')
-              )
-            })
+            .find(feasibleOrb)
     return (
       <>
         <span>
@@ -504,9 +588,10 @@ export function CompanionPanel({
 
   const decisions =
     activePlan?.choices.filter(
-      (step) => step.kind === 'critical' || (step.kind === 'recommended' && step.traps.length > 0),
+      (step) => step.kind === 'critical' || step.traps.length > 0 || step.unresolvedAlternatives,
     ) ?? []
 
+  const tick = (id: string) => (showReplay ? 'replay:' : '') + target + ':' + id
   function renderChecklist() {
     const groups = new Map<string, Plan['choices']>()
     for (const step of decisions) {
@@ -534,13 +619,13 @@ export function CompanionPanel({
                 <input
                   type="checkbox"
                   aria-label={m.ui_plan_complete({}, locale) + ' ' + displayTitle(step.menu)}
-                  checked={checked.includes(step.choice)}
+                  checked={checked.includes(tick(step.choice))}
                   className="mt-0.5 size-4 shrink-0 accent-[var(--accent-sky)]"
                   onChange={(event) =>
                     setChecked(
                       event.target.checked
-                        ? [...checked, step.choice]
-                        : checked.filter((id) => id !== step.choice),
+                        ? [...checked, tick(step.choice)]
+                        : checked.filter((id) => id !== tick(step.choice)),
                     )
                   }
                 />
@@ -586,7 +671,8 @@ export function CompanionPanel({
   }
 
   const achieved =
-    Boolean(chosen) && (activePlan?.status === 'collected' || (chosen ? isTargetCompleted(chosen) : false))
+    Boolean(chosen) &&
+    (activePlan?.status === 'collected' || (chosen ? isTargetCompleted(chosen) : false))
   const effectiveAchieved = achieved && !showReplay
   const ready = activePlan?.status === 'reachable'
   const conditional = activePlan?.status === 'conditional'
@@ -615,12 +701,10 @@ export function CompanionPanel({
     ? []
     : (activePlan?.missing.filter((g) => g.kind === 'history') ?? [])
   const notes = activePlan?.conditions.filter((check) => !check.modeled) ?? []
-  const canContinue =
-    Boolean(focus) &&
-    focus !== history.start &&
-    Boolean(pathPlanner.sectionOf(focus)) &&
-    Boolean(activePlan?.path.includes(focus)) &&
-    focus !== target
+  const canContinue = focus !== history.start && sameEra(focus, target)
+  const answers = (['current', 'school'] as const).flatMap((scope) =>
+    Object.entries(history[scope] ?? {}).map(([key, answer]) => ({ scope, key, answer })),
+  )
   const targetMeta = chosen ? getEndingMeta(chosen.id, lang) : undefined
   const targetSpoilerMasked = chosen
     ? isSpoilerMaskedTitle(chosen.id, spoilerShield, revealedSpoilers)
@@ -646,13 +730,14 @@ export function CompanionPanel({
 
   return (
     <div
+      ref={panel}
       className={cn(
-        'companion-panel flex min-h-full min-w-0 flex-col gap-3 text-[0.84rem] transition-colors',
+        'companion-panel flex min-h-full min-w-0 flex-col gap-2 pt-2 text-[0.84rem] guide-mobile:gap-1 guide-mobile:pt-0 transition-colors',
         dragging && 'rounded-xl ring-2 ring-[var(--accent-gold)] ring-offset-2',
       )}
       onDragOver={(event) => {
         event.preventDefault()
-        if (!saveBusy) setDragging(true)
+        setDragging(true)
       }}
       onDragLeave={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
@@ -663,56 +748,46 @@ export function CompanionPanel({
         handleSaveFile(event.dataTransfer.files?.[0])
       }}
     >
-      {/* Shared compact 64px summary bar across both tabs */}
-      <div className="companion-summary flex min-h-[56px] items-center justify-between gap-2 rounded-xl border border-[var(--border-soft)] bg-[linear-gradient(135deg,#fffef9_0%,#f4f9fe_100%)] px-3 py-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span
-            className="inline-flex items-center gap-1 text-[0.8rem] font-semibold tabular-nums text-[#9c6510]"
-            data-summary-orbs={orbCount}
-          >
-            <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
-            <span>
-              {orbCount}/13
+      {dragging && tab === 'plan' && (
+        <p className="sticky top-0 z-10 bg-amber-50 p-2 text-xs text-amber-950">
+          {m.ui_save_import_hint({}, locale)} {m.ui_save_import_merge_note({}, locale)}
+        </p>
+      )}
+      {!(chosen && tab === 'plan') && (
+        <div className="companion-summary flex min-h-10 items-center justify-between gap-2 rounded-xl border border-[var(--border-soft)] bg-[linear-gradient(135deg,#fffef9_0%,#f4f9fe_100%)] px-3 py-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span
+              className="inline-flex items-center gap-1 text-[0.8rem] font-semibold tabular-nums text-[#9c6510]"
+              data-summary-orbs={orbCount}
+            >
+              <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
+              <span>{orbCount}/13</span>
             </span>
-          </span>
-          <span className="text-[var(--border-strong)]" aria-hidden="true">
-            ·
-          </span>
-          {afterStoryUnlocked ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#e7cb85] bg-[#fdf3d7] px-2 py-0.5 text-[0.72rem] font-semibold text-[#8a580e]">
-              <Check size={11} strokeWidth={2.6} aria-hidden="true" />
-              <span>{m.ui_companion_after_unlocked({}, locale)}</span>
+            <span className="text-[var(--border-strong)]" aria-hidden="true">
+              ·
             </span>
-          ) : (
-            <span className="text-[0.78rem] font-medium tabular-nums text-[var(--ink-secondary)]">
-              {m.ui_companion_school_progress({ count: schoolClearsCount }, locale)}
-            </span>
+            {afterStoryUnlocked ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#e7cb85] bg-[#fdf3d7] px-2 py-0.5 text-[0.72rem] font-semibold text-[#8a580e]">
+                <Check size={11} strokeWidth={2.6} aria-hidden="true" />
+                <span>{m.ui_companion_after_unlocked({}, locale)}</span>
+              </span>
+            ) : (
+              <span className="text-[0.78rem] font-medium tabular-nums text-[var(--ink-secondary)]">
+                {m.ui_companion_school_progress({ count: schoolClearsCount }, locale)}
+              </span>
+            )}
+          </div>
+          {tab === 'plan' && (
+            <Button size="sm" variant="outline" onClick={() => onTabChange('progress')}>
+              <FileUp size={13} aria-hidden="true" />
+              {m.ui_companion_import_save({}, locale)}
+            </Button>
           )}
         </div>
-        <label
-          className={cn(
-            'inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-white px-2 text-[0.74rem] font-medium text-[var(--ink-primary)] shadow-2xs transition-colors hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)] hover:text-[var(--accent-sky-deep)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
-            saveBusy && 'pointer-events-none opacity-55',
-          )}
-        >
-          <FileUp size={13} strokeWidth={2} aria-hidden="true" />
-          <span>{m.ui_companion_import_save({}, locale)}</span>
-          <input
-            type="file"
-            accept=".sav"
-            className="sr-only"
-            disabled={saveBusy}
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              event.target.value = ''
-              handleSaveFile(file)
-            }}
-          />
-        </label>
-      </div>
+      )}
 
       {/* Two primary tabs */}
-      <div className="sticky top-0 z-[2] -mx-1 bg-white/98 px-1 py-1 backdrop-blur-sm">
+      <div className="sticky top-0 z-[2] -mx-1 bg-white px-1 py-1">
         <div
           role="tablist"
           aria-label={m.ui_companion_title({}, locale)}
@@ -780,7 +855,8 @@ export function CompanionPanel({
           role="tabpanel"
           id={`${tabListId}-panel-plan`}
           aria-labelledby={`${tabListId}-tab-plan`}
-          className="planner-panel min-w-0 space-y-3"
+          className="planner-panel min-w-0 space-y-2 guide-mobile:space-y-1"
+          data-active-target={chosen?.id}
           data-plan-status={activePlan?.status ?? 'idle'}
         >
           {!index ? (
@@ -789,141 +865,161 @@ export function CompanionPanel({
             </p>
           ) : (
             <>
-              {/* Category pills & quick select */}
-              <div className="space-y-2">
-                <div className="flex flex-wrap gap-1">
-                  {targetGroups.map((key) => (
-                    <Button
-                      key={key}
-                      variant={group === key ? 'default' : 'outline'}
-                      size="sm"
-                      type="button"
-                      className="h-7 px-2.5 text-xs"
-                      aria-pressed={group === key}
-                      onClick={() => {
-                        if (group !== key) {
-                          choose('')
-                          setCategoryTab(key)
-                        }
-                      }}
-                    >
-                      {categoryTitles[key]}
-                    </Button>
-                  ))}
-                </div>
-                <div className="grid gap-1">
-                  <label htmlFor={selectId} className="sr-only">
-                    {m.ui_plan_pick({}, locale)}
-                  </label>
-                  <NativeSelect
-                    id={selectId}
-                    className={selectClass}
-                    wrapperClassName={selectClass}
-                    value={target}
+              {!chosen && (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap gap-1">
+                    {targetGroups.map((key) => (
+                      <Button
+                        key={key}
+                        variant={group === key ? 'default' : 'outline'}
+                        size="sm"
+                        type="button"
+                        className="h-7 px-2 text-xs"
+                        aria-pressed={group === key}
+                        onClick={() => {
+                          if (group !== key) {
+                            choose('')
+                            setCategoryTab(key)
+                          }
+                        }}
+                      >
+                        {categoryTitles[key]}
+                      </Button>
+                    ))}
+                  </div>
+                  <input
+                    type="search"
                     data-plan-target
-                    onChange={(event) => choose(event.target.value)}
-                  >
-                    <option value="">{m.ui_plan_pick({}, locale)}</option>
-                    {manifest.routes.map((route) => {
-                      const items = targetsInGroup.filter((item) =>
-                        sectionsByRoute.get(route.id)?.has(pathPlanner.sectionOf(item.id)),
-                      )
-                      return (
-                        items.length > 0 && (
-                          <optgroup key={route.id} label={routeLabel(lang, route.id)}>
-                            {items.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {optionLabel(item.id)}
-                              </option>
-                            ))}
-                          </optgroup>
-                        )
-                      )
-                    })}
-                  </NativeSelect>
+                    value={query}
+                    aria-label={m.ui_plan_search({}, locale)}
+                    placeholder={m.ui_plan_search({}, locale)}
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-1.5 text-base"
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                  <div className="flex flex-wrap gap-1">
+                    {(['all', 'good', 'bad', 'incomplete'] as const).map(
+                      (key) =>
+                        (group === 'ending' || key === 'all' || key === 'incomplete') && (
+                          <button
+                            type="button"
+                            key={key}
+                            data-plan-filter={key}
+                            aria-pressed={filter === key}
+                            onClick={() => setFilter(key)}
+                            className="rounded-full border px-2 py-1 text-xs aria-pressed:border-sky-300 aria-pressed:bg-sky-50 aria-pressed:text-sky-900"
+                          >
+                            {key === 'all'
+                              ? m.ui_plan_all({}, locale)
+                              : key === 'incomplete'
+                                ? m.ui_plan_incomplete({}, locale)
+                                : key === 'good'
+                                  ? 'Good/True'
+                                  : 'Bad'}
+                          </button>
+                        ),
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* IDLE STATE: Smart Next Steps + Categorized Visual Target Picker */}
               {!chosen && (
                 <>
-                  {smartRecommendations.items.length > 0 && (
-                    <section
-                      className={cn(
-                        'space-y-2 rounded-xl border p-3',
-                        smartRecommendations.mode === 'true'
-                          ? 'border-[#e7cb85] bg-[linear-gradient(135deg,#fffcf0_0%,#fdf3d7_100%)]'
-                          : 'border-[var(--accent-sky-border)]/75 bg-[#f5fafe]',
-                      )}
-                      data-smart-next={smartRecommendations.mode}
-                    >
-                      <h3 className="m-0 flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-primary)]">
-                        <Sparkles
-                          size={13}
-                          className={
-                            smartRecommendations.mode === 'true'
-                              ? 'text-[#b57312]'
-                              : 'text-[var(--accent-sky)]'
-                          }
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {smartRecommendations.mode === 'school'
-                            ? m.ui_companion_next_school(
-                                { left: smartRecommendations.left },
-                                locale,
-                              )
-                            : smartRecommendations.mode === 'orbs'
-                              ? m.ui_companion_next_orbs({}, locale)
-                              : smartRecommendations.mode === 'true'
-                                ? m.ui_companion_next_true({}, locale)
-                                : m.ui_companion_next_explore({}, locale)}
-                        </span>
-                      </h3>
-                      <div className="grid gap-1.5">
-                        {smartRecommendations.items.map((item) => {
-                          const routeId =
-                            manifest.routes.find((r) =>
-                              sectionsByRoute.get(r.id)?.has(pathPlanner.sectionOf(item.id)),
-                            )?.id ?? 'public'
-                          const isTrue = smartRecommendations.mode === 'true'
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              data-recommend-target={item.id}
-                              onClick={() => choose(item.id)}
-                              className={cn(
-                                'flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors',
-                                isTrue
-                                  ? 'border-[#dfb355] bg-white/90 font-semibold text-[#7a4b09] hover:bg-white'
-                                  : 'border-[var(--border-soft)] bg-white text-[var(--ink-primary)] hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)]/50',
-                              )}
-                            >
-                              <span className="flex min-w-0 items-center gap-2">
-                                <RouteIcon routeId={routeId} size={16} className="shrink-0" />
-                                <span className="min-w-0 truncate text-[0.82rem] font-medium">
-                                  {isTrue
-                                    ? '✦ ' + m.ui_companion_go_true({}, locale)
-                                    : displayTitle(item.id)}
-                                </span>
-                              </span>
-                              <ArrowRight
-                                size={14}
-                                className="shrink-0 text-[var(--accent-sky)]"
-                                aria-hidden="true"
-                              />
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </section>
+                  {!visibleTargets.length && (
+                    <p role="status">{m.ui_plan_no_results({}, locale)}</p>
                   )}
+                  {orbCount < 13 && orbTargets.every(isTargetCompleted) && (
+                    <p role="status" className="rounded-lg bg-amber-50 p-2 text-amber-900">
+                      {m.ui_plan_mismatch({}, locale)}
+                    </p>
+                  )}
+                  {smartRecommendations.mode === 'orbs' &&
+                    !smartRecommendations.items.length &&
+                    !orbTargets.every(isTargetCompleted) && (
+                      <p role="status">{m.ui_plan_no_orb({}, locale)}</p>
+                    )}
+                  {!query &&
+                    filter === 'all' &&
+                    group === 'ending' &&
+                    smartRecommendations.items.length > 0 && (
+                      <section
+                        className={cn(
+                          'space-y-2 rounded-xl border p-3',
+                          smartRecommendations.mode === 'true'
+                            ? 'border-[#e7cb85] bg-[linear-gradient(135deg,#fffcf0_0%,#fdf3d7_100%)]'
+                            : 'border-[var(--accent-sky-border)]/75 bg-[#f5fafe]',
+                        )}
+                        data-smart-next={smartRecommendations.mode}
+                      >
+                        <h3 className="m-0 flex items-start gap-1.5 text-xs font-semibold text-[var(--ink-primary)] [&>svg]:mt-0.5 [&>svg]:shrink-0">
+                          <Sparkles
+                            size={13}
+                            className={
+                              smartRecommendations.mode === 'true'
+                                ? 'text-[#b57312]'
+                                : 'text-[var(--accent-sky)]'
+                            }
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {smartRecommendations.mode === 'school'
+                              ? m.ui_companion_next_school(
+                                  { left: smartRecommendations.left },
+                                  locale,
+                                )
+                              : smartRecommendations.mode === 'orbs'
+                                ? m.ui_companion_next_orbs({}, locale)
+                                : smartRecommendations.mode === 'true'
+                                  ? m.ui_companion_next_true({}, locale)
+                                  : m.ui_companion_next_explore({}, locale)}
+                          </span>
+                        </h3>
+                        <div className="grid gap-1.5">
+                          {smartRecommendations.items.map((item) => {
+                            const routeId =
+                              manifest.routes.find((r) =>
+                                sectionsByRoute.get(r.id)?.has(pathPlanner.sectionOf(item.id)),
+                              )?.id ?? 'public'
+                            const isTrue = smartRecommendations.mode === 'true'
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                data-recommend-target={item.id}
+                                onClick={() => choose(item.id)}
+                                className={cn(
+                                  'flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors',
+                                  isTrue
+                                    ? 'border-[#dfb355] bg-white/90 font-semibold text-[#7a4b09] hover:bg-white'
+                                    : 'border-[var(--border-soft)] bg-white text-[var(--ink-primary)] hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)]/50',
+                                )}
+                              >
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <RouteIcon routeId={routeId} size={16} className="shrink-0" />
+                                  <span className="min-w-0 truncate text-[0.82rem] font-medium">
+                                    {isTrue
+                                      ? '✦ ' + m.ui_companion_go_true({}, locale)
+                                      : smartRecommendations.mode === 'school'
+                                        ? schoolLabel(item.id)
+                                        : sourceLabel(item.id)}
+                                  </span>
+                                </span>
+                                <ArrowRight
+                                  size={14}
+                                  className="shrink-0 text-[var(--accent-sky)]"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </section>
+                    )}
 
                   {/* Visual route-grouped categorized Target Picker */}
                   <div className="space-y-3" data-target-picker={group}>
                     {manifest.routes.map((route) => {
-                      const items = targetsInGroup.filter((item) =>
+                      const items = visibleTargets.filter((item) =>
                         sectionsByRoute.get(route.id)?.has(pathPlanner.sectionOf(item.id)),
                       )
                       if (!items.length) return null
@@ -941,6 +1037,10 @@ export function CompanionPanel({
                                 <button
                                   key={item.id}
                                   type="button"
+                                  aria-label={
+                                    pickerLabel(item.id) +
+                                    (done ? ' · ' + m.ui_plan_collected({}, locale) : '')
+                                  }
                                   data-pick-target={item.id}
                                   onClick={() => choose(item.id)}
                                   className="flex w-full items-start justify-between gap-2 rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-1.5 text-left transition-colors hover:border-[var(--accent-sky-border)] hover:bg-[#f6fafe]"
@@ -949,7 +1049,7 @@ export function CompanionPanel({
                                     <span className="flex items-center gap-1.5">
                                       <TargetBadge kind={item.kind} lang={lang} />
                                       <span className="min-w-0 text-[0.82rem] font-medium text-[var(--ink-primary)] [overflow-wrap:anywhere]">
-                                        {displayTitle(item.id)}
+                                        {sourceLabel(item.id)}
                                       </span>
                                     </span>
                                     {meta?.safeTag && (
@@ -982,7 +1082,7 @@ export function CompanionPanel({
               {chosen && activePlan && (
                 <>
                   {/* Target summary strip */}
-                  <div className="rounded-xl border border-[var(--border-soft)] bg-[#f8fbfe] p-2.5">
+                  <div className="rounded-xl border border-[var(--border-soft)] bg-[#f8fbfe] p-2.5 guide-mobile:py-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -998,6 +1098,7 @@ export function CompanionPanel({
                         )}
                       </div>
                       <Button
+                        data-change-target
                         type="button"
                         variant="ghost"
                         size="sm"
@@ -1029,7 +1130,7 @@ export function CompanionPanel({
                   <div
                     role="status"
                     className={cn(
-                      'flex items-center gap-2 rounded-xl px-3 py-2 text-[0.82rem] font-semibold',
+                      'flex items-center gap-2 rounded-xl px-3 py-2 text-[0.82rem] font-semibold guide-mobile:px-2 guide-mobile:py-1 guide-mobile:text-xs',
                       effectiveAchieved
                         ? 'bg-emerald-50 text-emerald-900'
                         : ready
@@ -1044,8 +1145,8 @@ export function CompanionPanel({
                     {achieved && (
                       <button
                         type="button"
-                        className="shrink-0 rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[0.72rem] font-medium text-emerald-800 hover:bg-emerald-100/60"
-                        onClick={() => setShowReplay((old) => !old)}
+                        className="shrink-0 rounded-md border border-current/25 bg-white px-2 py-0.5 text-[0.72rem] font-medium text-inherit hover:underline"
+                        onClick={() => setReplayTarget(showReplay ? '' : target)}
                       >
                         {(showReplay ? m.ui_companion_hide_replay : m.ui_companion_view_replay)(
                           {},
@@ -1055,48 +1156,51 @@ export function CompanionPanel({
                     )}
                   </div>
 
-                  {/* Compact start switcher */}
-                  {!effectiveAchieved && (
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-1.5 text-xs text-[var(--ink-secondary)]">
-                      <span className="font-medium">
-                        {m.ui_companion_start_label({}, locale)}
-                        {colon}
-                        {startLabel}
-                      </span>
-                      {canContinue && (
-                        <button
-                          type="button"
-                          data-plan-from-card
-                          className={linkClass}
-                          onClick={() => onHistory({ school: history.school, start: focus })}
-                        >
-                          {m.ui_plan_from_card({}, locale)}
-                        </button>
-                      )}
-                      {history.start && (
-                        <button
-                          type="button"
-                          data-plan-from-title
-                          className={linkClass}
-                          onClick={() => onHistory({ school: history.school })}
-                        >
-                          {(isAfterTarget ? m.ui_plan_from_after : m.ui_plan_from_title)(
-                            {},
-                            locale,
-                          )}
-                        </button>
-                      )}
-                      {(history.current || history.school) && (
-                        <button
-                          type="button"
-                          className={linkClass}
-                          onClick={() => onHistory({ start: history.start })}
-                        >
-                          {m.ui_plan_history_reset({}, locale)}
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  {!effectiveAchieved &&
+                    (activePlan.status !== 'blocked' ||
+                      canContinue ||
+                      history.start ||
+                      answers.length > 0) && (
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:py-1">
+                        <span className="font-medium">
+                          {m.ui_companion_start_label({}, locale)}
+                          {colon}
+                          {startLabel}
+                        </span>
+                        {canContinue && (
+                          <button
+                            type="button"
+                            data-plan-from-card
+                            className={linkClass}
+                            onClick={() => onHistory({ school: history.school, start: focus })}
+                          >
+                            {m.ui_plan_from_card({}, locale)}
+                          </button>
+                        )}
+                        {history.start && (
+                          <button
+                            type="button"
+                            data-plan-from-title
+                            className={linkClass}
+                            onClick={() => onHistory({})}
+                          >
+                            {(isAfterTarget ? m.ui_plan_from_after : m.ui_plan_from_title)(
+                              {},
+                              locale,
+                            )}
+                          </button>
+                        )}
+                        {answers.length > 0 && (
+                          <button
+                            type="button"
+                            className={linkClass}
+                            onClick={() => onHistory({ start: history.start })}
+                          >
+                            {m.ui_plan_history_reset({}, locale)}
+                          </button>
+                        )}
+                      </div>
+                    )}
 
                   {/* Missing prerequisites */}
                   {!effectiveAchieved && persistent.length > 0 && (
@@ -1115,32 +1219,32 @@ export function CompanionPanel({
                     </ul>
                   )}
 
-                  {/* Unavailable quick recovery buttons */}
-                  {!effectiveAchieved && activePlan.status === 'unavailable' && (
-                    <div className="flex flex-wrap gap-2">
-                      {history.start && (
-                        <Button
+                  {!effectiveAchieved && answers.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {answers.map(({ scope, key, answer }) => (
+                        <button
+                          key={scope + key}
                           type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => onHistory({ school: history.school })}
+                          data-answer={key}
+                          className="rounded-lg bg-sky-50 px-2 py-1 text-left text-xs text-sky-900"
+                          onClick={() => {
+                            const remaining = { ...history[scope] }
+                            delete remaining[key]
+                            onHistory({ ...history, [scope]: remaining })
+                          }}
                         >
-                          {(isAfterTarget ? m.ui_plan_from_after : m.ui_plan_from_title)(
-                            {},
-                            locale,
-                          )}
-                        </Button>
-                      )}
-                      {(history.current || history.school) && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => onHistory({})}
-                        >
-                          {m.ui_plan_history_reset({}, locale)}
-                        </Button>
-                      )}
+                          {chapterTitle(pathPlanner.sectionOf(key))} · {displayTitle(key)}
+                          {colon}
+                          {answer === null
+                            ? (plannerData.questions[key]
+                                ? m.ui_plan_history_skip
+                                : m.ui_plan_history_no)({}, locale)
+                            : answer === key
+                              ? m.ui_plan_history_yes({}, locale)
+                              : displayTitle(answer)}{' '}
+                          ×
+                        </button>
+                      ))}
                     </div>
                   )}
 
@@ -1166,15 +1270,18 @@ export function CompanionPanel({
                       )
                     })}
 
-                  {/* Action-only checklist (critical + recommended with traps; free hidden) */}
+                  {/* Keep unresolved choices visible alongside known traps. */}
                   {!effectiveAchieved && (ready || conditional) && count > 0 && (
                     <section className="grid gap-2" aria-label={m.ui_plan_choices({}, locale)}>
                       {renderChecklist()}
-                      {ready && (
-                        <p className="m-0 text-xs text-muted-foreground">
-                          {m.ui_plan_unlisted({}, locale)}
-                        </p>
-                      )}
+                      {ready &&
+                        activePlan.choices.every(
+                          (step) => step.kind === 'free' || decisions.includes(step),
+                        ) && (
+                          <p className="m-0 text-xs text-muted-foreground">
+                            {m.ui_plan_unlisted({}, locale)}
+                          </p>
+                        )}
                     </section>
                   )}
 
@@ -1201,7 +1308,7 @@ export function CompanionPanel({
                   )}
 
                   {/* Overlay toggle */}
-                  {activePlan.overlay && (
+                  {!effectiveAchieved && activePlan.overlay && (
                     <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-soft)] bg-white px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)]">
                       <input
                         type="checkbox"
@@ -1240,6 +1347,34 @@ export function CompanionPanel({
             <p className="m-0 mb-2.5 text-xs leading-relaxed text-muted-foreground">
               {m.ui_save_import_hint({}, locale)}
             </p>
+            <p className="mb-2 text-xs leading-relaxed text-amber-950" data-save-warning>
+              {m.ui_save_import_merge_note({}, locale)}
+            </p>
+            <details className="mb-2 text-xs">
+              <summary className="cursor-pointer font-semibold text-sky-900">
+                {m.ui_save_location({}, locale)}
+              </summary>
+              <code className="block py-1 [overflow-wrap:anywhere]">
+                Windows · steamapps/common/CLANNAD/savedata/global.sav
+              </code>
+              {m.ui_save_deck({}, locale)}
+            </details>
+            {lastSync && !saveReport && (
+              <p className="mb-2 text-xs text-emerald-900 [overflow-wrap:anywhere]" data-last-sync>
+                {m.ui_save_last(
+                  {
+                    file: lastSync.fileName,
+                    date: new Date(lastSync.syncedAt).toLocaleString(lang),
+                  },
+                  locale,
+                )}
+                <br />
+                {m.ui_companion_save_summary(
+                  { orbs: lastSync.orbs, school: lastSync.schoolClears },
+                  locale,
+                )}
+              </p>
+            )}
             <label
               className={cn(
                 'relative inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-white px-3 text-[0.84rem] font-medium text-foreground shadow-xs transition-colors hover:border-[var(--accent-sky)] hover:bg-[var(--accent-sky-soft)]/70 hover:text-[var(--accent-sky-deep)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
@@ -1276,7 +1411,12 @@ export function CompanionPanel({
                 className="save-error mt-2.5 mb-0 flex items-start gap-1.5 rounded-lg border border-[#efc4cf] bg-[#fff3f6] px-2.5 py-2 text-xs leading-snug text-[#9c2a46]"
                 role="alert"
               >
-                <AlertCircle size={14} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <AlertCircle
+                  size={14}
+                  strokeWidth={2}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{m.ui_save_import_error({}, locale)}</span>
               </p>
             )}
@@ -1327,19 +1467,27 @@ export function CompanionPanel({
                   {saveReport.import.inspectOnly ? (
                     <p className="m-0 text-xs leading-relaxed text-muted-foreground">
                       {m.ui_save_import_inspect_only({}, locale)}
+                      {slotEntry && (
+                        <button
+                          type="button"
+                          className={linkClass}
+                          onClick={() =>
+                            onJumpStep(pathPlanner.sectionOf(slotEntry.id), slotEntry.id)
+                          }
+                        >
+                          {m.ui_save_jump(
+                            { day: chapterTitle(pathPlanner.sectionOf(slotEntry.id)) },
+                            locale,
+                          )}{' '}
+                          →
+                        </button>
+                      )}
                     </p>
                   ) : (
                     (() => {
                       const sync = saveReport.sync
-                      const isBlankGlobal =
-                        sync !== undefined &&
-                        !sync.anyChange &&
-                        sync.orbsAfter === 0 &&
-                        sync.clearedTotal === 0 &&
-                        saveReport.import.events.length === 0
-                      const clearsUpdated = sync
-                        ? sync.clearsChanged || sync.clearedTotal > 0
-                        : Boolean(saveReport.import.clears?.some((entry) => entry.cleared))
+                      const isBlankGlobal = isFreshSave(saveReport)
+                      const clearsUpdated = sync?.clearsChanged
                       return (
                         <>
                           {isBlankGlobal ? (
@@ -1351,22 +1499,30 @@ export function CompanionPanel({
                             </p>
                           ) : (
                             <>
-                              <p className="mt-0 mb-2 flex items-start gap-1.5 rounded-lg border border-[#b4dfc5] bg-[#effaf3] px-2.5 py-1.5 text-xs font-medium text-[#1b4f34]">
-                                <CheckCircle2
-                                  size={14}
-                                  className="mt-0.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span>
-                                  {m.ui_companion_save_summary(
-                                    {
-                                      orbs: sync?.orbsAfter ?? orbCount,
-                                      school: sync?.schoolClearsCount ?? schoolClearsCount,
-                                    },
-                                    locale,
-                                  )}
-                                </span>
-                              </p>
+                              {sync?.orbsAfter === undefined ||
+                              sync.schoolClearsCount === undefined ||
+                              sync.clearedTotal === undefined ? (
+                                <p className="text-xs text-amber-900">
+                                  {m.ui_save_partial({}, locale)}
+                                </p>
+                              ) : (
+                                <p className="mt-0 mb-2 flex items-start gap-1.5 rounded-lg border border-[#b4dfc5] bg-[#effaf3] px-2.5 py-1.5 text-xs font-medium text-[#1b4f34]">
+                                  <CheckCircle2
+                                    size={14}
+                                    className="mt-0.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    {m.ui_companion_save_summary(
+                                      {
+                                        orbs: sync.orbsAfter,
+                                        school: sync.schoolClearsCount,
+                                      },
+                                      locale,
+                                    )}
+                                  </span>
+                                </p>
+                              )}
                               <div className="flex flex-wrap gap-1.5">
                                 {saveReport.import.orbs !== undefined && (
                                   <Badge
@@ -1411,7 +1567,9 @@ export function CompanionPanel({
                             variant="outline"
                             className="mt-2.5 w-full justify-center gap-1.5 text-xs"
                             onClick={() => {
+                              onHistory({})
                               choose('')
+                              setCategoryTab('ending')
                               onTabChange('plan')
                             }}
                           >
@@ -1471,13 +1629,18 @@ export function CompanionPanel({
                   min={0}
                   max={13}
                   step={1}
-                  value={orbCount}
+                  value={draft ?? String(orbCount)}
+                  onBlur={() => setDraft(undefined)}
                   className="h-7 w-14 rounded-md border border-border bg-white px-1.5 text-center font-semibold tabular-nums text-foreground [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   aria-label={m.ui_light_orbs_count_label({}, locale)}
                   aria-describedby="orb-count-hint"
                   onChange={(event) => {
-                    const next = Number(event.currentTarget.value)
-                    if (Number.isFinite(next)) onOrbCountChange(next)
+                    const value = event.currentTarget.value
+                    const next = Number(value)
+                    if (value && Number.isInteger(next) && next >= 0 && next <= 13) {
+                      setDraft(undefined)
+                      onOrbCountChange(next)
+                    } else setDraft(value)
                   }}
                 />
                 <Button
@@ -1512,6 +1675,15 @@ export function CompanionPanel({
             >
               {m.ui_light_orbs_count_hint({}, locale)}
             </p>
+            <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                data-plan-clear={32}
+                checked={progress.includes(plannerClearKey(32))}
+                onChange={() => onToggle(plannerClearKey(32))}
+              />
+              {m.ui_plan_spent({}, locale)}
+            </label>
             {index && (
               <details className={cn(detailsClass, 'mt-2.5')} open={false}>
                 <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-[var(--ink-primary)]">
@@ -1522,55 +1694,72 @@ export function CompanionPanel({
                   />
                   <span>{m.ui_companion_orb_list_toggle({}, locale)}</span>
                 </summary>
-                <ul className="mt-2 divide-y divide-border text-xs">
-                  {orbTargets.map((item) => {
-                    const key = item.flag !== undefined ? plannerClearKey(item.flag) : ''
-                    const obtained = Boolean(key && progress.includes(key))
-                    return (
-                      <li
-                        key={item.id}
-                        className="flex items-center justify-between gap-2 py-1.5"
-                      >
-                        <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
-                          {key && (
-                            <input
-                              type="checkbox"
-                              checked={obtained}
-                              className="size-3.5 shrink-0 accent-[var(--accent-sky)]"
-                              onChange={() => onToggle(key)}
-                            />
-                          )}
-                          <span
-                            className={cn(
-                              'min-w-0 [overflow-wrap:anywhere]',
-                              obtained && 'text-muted-foreground line-through',
-                            )}
-                          >
-                            {displayTitle(item.id)}
-                          </span>
-                        </label>
-                        {!obtained && (
-                          <button
-                            type="button"
-                            aria-label={m.ui_companion_get_orb_aria(
-                              { target: displayTitle(item.id) },
-                              locale,
-                            )}
-                            className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-900 hover:bg-sky-200"
-                            onClick={() => choose(item.id)}
-                          >
-                            {m.ui_companion_get_orb({}, locale)} →
-                          </button>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
+                {[false, true].map((after) => {
+                  const sources = orbTargets.filter(
+                    (item) => (pathPlanner.sectionOf(item.id) === 'after-story') === after,
+                  )
+                  return (
+                    <div key={String(after)} className="mt-3 text-xs">
+                      <h4 className="font-semibold text-sky-900">
+                        {after ? 'AFTER STORY' : m.ui_route_era_school({}, locale)} (
+                        {sources.length})
+                      </h4>
+                      <ul className="divide-y divide-border">
+                        {sources.map((item) => {
+                          const key = item.flag !== undefined ? plannerClearKey(item.flag) : ''
+                          const obtained = Boolean(key && progress.includes(key))
+                          return (
+                            <li
+                              key={item.id}
+                              className="flex items-center justify-between gap-2 py-1.5"
+                            >
+                              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                                {key && (
+                                  <input
+                                    type="checkbox"
+                                    data-orb-source={item.flag}
+                                    checked={obtained}
+                                    className="size-3.5 shrink-0 accent-[var(--accent-sky)]"
+                                    onChange={() => onToggle(key)}
+                                  />
+                                )}
+                                <span
+                                  className={cn(
+                                    'min-w-0 [overflow-wrap:anywhere]',
+                                    obtained && 'text-emerald-800',
+                                  )}
+                                >
+                                  {sourceLabel(item.id)}
+                                  <small className="mt-0.5 block text-[11px] text-muted-foreground">
+                                    {chapterTitle(pathPlanner.sectionOf(item.id))}
+                                  </small>
+                                </span>
+                              </label>
+                              {!obtained && (
+                                <button
+                                  type="button"
+                                  aria-label={m.ui_companion_get_orb_aria(
+                                    { target: sourceLabel(item.id) },
+                                    locale,
+                                  )}
+                                  className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-900 hover:bg-sky-200"
+                                  onClick={() => choose(item.id)}
+                                >
+                                  {m.ui_companion_get_orb({}, locale)} →
+                                </button>
+                              )}
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </div>
+                  )
+                })}
               </details>
             )}
           </section>
 
-          {/* 20 Verified Route Clear Flags (School Life 12 + After Story 8) */}
+          {/* School Life unlocks and AFTER STORY milestones */}
           {index && (
             <section className="space-y-3 border-t border-[var(--border-soft)] pt-4">
               <details className={detailsClass} open={false}>
@@ -1585,7 +1774,7 @@ export function CompanionPanel({
                   </span>
                 </summary>
                 <div className="mt-2 grid gap-1 text-xs">
-                  {AFTER_STORY_CLEAR_FLAGS.map((flag) => {
+                  {schoolOrder.map((flag) => {
                     const id = plannerData.clears[flag]
                     const key = plannerClearKey(flag)
                     const active = progress.includes(key)
@@ -1606,7 +1795,7 @@ export function CompanionPanel({
                           className="size-3.5 shrink-0 accent-[var(--accent-sky)]"
                           onChange={() => onToggle(key)}
                         />
-                        <span className="min-w-0 [overflow-wrap:anywhere]">{displayTitle(id)}</span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{schoolLabel(id)}</span>
                       </label>
                     )
                   })}
@@ -1687,7 +1876,9 @@ export function CompanionPanel({
                       onChange={() => onToggle(mark)}
                     />
                     <EventIcon mark={mark} active={active} size={19} />
-                    <span className="min-w-0 flex-1">{lookup('event.' + mark + '.label', mark)}</span>
+                    <span className="min-w-0 flex-1">
+                      {lookup('event.' + mark + '.label', mark)}
+                    </span>
                     {synced && (
                       <span className="shrink-0 rounded-full border border-[var(--accent-sky-border)]/70 bg-[var(--accent-sky-soft)] px-1.5 py-px text-[10px] font-medium text-[var(--accent-sky-deep)]">
                         {m.ui_companion_save_synced_badge({}, locale)}
@@ -1703,7 +1894,10 @@ export function CompanionPanel({
           <section className="space-y-2 border-t border-[var(--border-soft)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="m-0 inline-block rounded-full border border-[var(--accent-sky-border)]/70 bg-[var(--accent-sky-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)]">
-                {m.ui_progress_count({ count: visitedCount }, locale)}
+                {m.ui_progress_count(
+                  { count: index ? countVisits(progress, index) : visitedCount },
+                  locale,
+                )}
               </p>
               {!confirmReset && (
                 <Button

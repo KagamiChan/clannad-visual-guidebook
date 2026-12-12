@@ -36,7 +36,7 @@ export function SideSheet({
         <span className="h-1 w-10 rounded-full bg-[#c5d3e0]" />
       </div>
       <SheetHeader label={label} closeLabel={closeLabel} onClose={onClose} />
-      <div className="min-h-0 flex-1 overflow-auto overscroll-contain px-5 pt-3 pb-8 guide-mobile:px-3">{children}</div>
+      <div className="min-h-0 flex-1 overflow-auto overscroll-contain px-5 [&:not(:has(>.companion-panel))]:pt-3 pb-8 guide-mobile:px-3">{children}</div>
     </aside>
   )
 }
