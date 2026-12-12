@@ -761,6 +761,9 @@ try {
   // Ordinary menus without special outcomes still show the cue and choice jumps.
   await page.goto(url + '/zh/guide/public/apr-14?node=apr14_0020')
   await page.locator('.game-menu.current .menu-prompt').waitFor()
+  for (const id of ['apr14_0060', 'apr14_0070']) {
+    assert.equal(await page.locator('[data-node=' + id + ']').getAttribute('data-card-kind'), 'condition_branch')
+  }
   const currentChoices = page.locator('.game-menu.current .menu-actions button')
   assert.equal(await currentChoices.count(), 2)
   await currentChoices.first().click()

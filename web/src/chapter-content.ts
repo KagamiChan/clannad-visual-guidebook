@@ -1,5 +1,5 @@
 import { getEndingMeta } from './ending-meta'
-import { conditionBranches, presentChapter } from './presentation'
+import { displayKinds, presentChapter } from './presentation'
 import { showAdditionalSkipBadge } from './types'
 import type { ChapterContent, ChapterGroup, ChapterItem, ChapterPart } from './chapter-types'
 import { loadMenuTable, loadNodeIndex, loadSection } from './data'
@@ -36,7 +36,7 @@ function buildChapter(
 ): ChapterContent {
   const locale = { locale: lang }
   const { sectionId } = section
-  const prior = conditionBranches(section)
+  const kindById = displayKinds(section)
   const skipped = new Set(section.nodes.filter(showAdditionalSkipBadge).map(node => node.id))
   const qualify = (id: string, title: string) => skipped.has(id)
     ? title + ' · ' + m.ui_includes_skipped({}, locale) : title
@@ -251,7 +251,7 @@ function buildChapter(
       const scriptNote = table.nodes[node.id]?.scriptNote
       if (scriptNote) groups.push({ kind: 'scriptNote', label: m.ui_script_note({}, locale), items: [item(scriptNote)] })
       const kind = node.jumps.some(jump => jump.kind === 'menuReturn') ? m.ui_chapter_return({}, locale)
-        : prior.has(node.id) ? m.ui_condition_branch_of({}, locale) : kindLabel(lang, node.kind)
+        : kindLabel(lang, kindById.get(node.id)!)
       const label = c?.number ? kind + ' · ' + m.ui_note_label({ number: c.number }, locale) : kind
       return { id: node.id, title: qualify(node.id, node.text), kind: label, notes, groups }
     }),

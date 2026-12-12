@@ -48,7 +48,6 @@ export type FlowchartNodeCardProps = {
   kind: string
   lang: Lang
   positiveEnding?: boolean
-  conditionBranch?: boolean
   replay?: boolean
   dateExit?: boolean
   includesSkipped?: boolean
@@ -321,7 +320,6 @@ export function FlowchartNodeCard({
   kind,
   lang,
   positiveEnding,
-  conditionBranch = false,
   dateExit = false,
   includesSkipped = false,
   visited = false,
@@ -349,9 +347,8 @@ export function FlowchartNodeCard({
     kind === 'quit' && (positiveEnding ?? (
       !/\bbad\b|バッド/i.test(title) &&
       /\b(good|true|ending)\b|グッドエンド|トゥルーエンド|エンド$|隠しエンド|隐藏结局/i.test(title)))
-  const effectiveKind = conditionBranch ? 'condition_branch' : kind
-  const cardKind: NodeCardKind = KNOWN_KINDS.has(effectiveKind)
-    ? (effectiveKind as NodeCardKind)
+  const cardKind: NodeCardKind = KNOWN_KINDS.has(kind)
+    ? (kind as NodeCardKind)
     : 'option'
 
   return (
@@ -398,11 +395,11 @@ export function FlowchartNodeCard({
           className={cn('flex w-full gap-1.5', kind === 'date' ? 'items-center' : 'items-start')}
         >
           {replay ? <ReplayMark className="mt-1" />
-            : <NodeKindIcon kind={effectiveKind} positiveEnding={isPositiveEnding} />}
+            : <NodeKindIcon kind={kind} positiveEnding={isPositiveEnding} />}
           <strong
             className={cn(
               'flex-1 text-[14px] leading-[1.38] tracking-[-0.005em] [overflow-wrap:anywhere]',
-              conditionBranch ? 'font-medium' : 'font-semibold',
+              kind === 'condition_branch' ? 'font-medium' : 'font-semibold',
             )}
           >
             {title}

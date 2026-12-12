@@ -1,4 +1,4 @@
-import { conditionBranches } from './presentation'
+import { displayKinds } from './presentation'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { MapIcon, Maximize2, Minus, Plus } from 'lucide-react'
 import type { PathOverlay } from './planner-types'
@@ -36,7 +36,7 @@ type Layout = {
       layer?: number
       order?: number
       component?: number
-      kind?: string
+      kind: string
     }
   >
   paths: LayoutPath[]
@@ -64,11 +64,9 @@ function minimapFill(kind: string): string {
 
 function toChartLayout(
   layout: ReturnType<typeof computeLayout>,
-  data: Section,
-  conditionBranchIds: Set<string>,
+  kindById: ReadonlyMap<string, string>,
 ): Layout {
   const nodes: Layout['nodes'] = {}
-  const kindById = new Map(data.nodes.map((node) => [node.id, node.optionStyle ?? node.kind]))
   for (const node of Object.values(layout.nodes) as PlacedNode[]) {
     nodes[node.id] = {
       x: node.x,
@@ -78,7 +76,7 @@ function toChartLayout(
       layer: node.layer,
       order: node.order,
       component: node.component,
-      kind: conditionBranchIds.has(node.id) ? 'condition_branch' : kindById.get(node.id),
+      kind: kindById.get(node.id)!,
     }
   }
   return {
@@ -203,11 +201,7 @@ export function Chart({
 
   const attribution = useMemo(() => buildOptionAttribution(data), [data])
   const nodeEvents = attribution.eventMarksByNode
-  const conditionBranchIds = useMemo(() => {
-    const branches = conditionBranches(data)
-    for (const node of data.nodes) if (node.kind === 'option') branches.delete(node.id)
-    return branches
-  }, [data])
+  const kindById = useMemo(() => displayKinds(data), [data])
 
   const contentOf = useCallback(
     (node: GraphNode): CardContent => {
@@ -244,14 +238,14 @@ export function Chart({
       ]
       return {
         meta: '',
-        hasIcon: hasTitleIcon(node) || conditionBranchIds.has(node.id),
+        hasIcon: hasTitleIcon(node) || kindById.get(node.id) === 'condition_branch',
         title: textOf(node),
         badges: [...(skippedLabel ? [skippedLabel] : []), ...badges, ...eventLabels],
         asides,
         actions,
       }
     },
-    [lang, textOf, badgeLabel, jumpLabel, conditionRefLabel, nodeEvents, attribution, conditionBranchIds],
+    [lang, textOf, badgeLabel, jumpLabel, conditionRefLabel, nodeEvents, attribution, kindById],
   )
 
   const layout = useMemo(() => {
@@ -261,14 +255,13 @@ export function Chart({
           contentOf,
           measureText,
         }),
-        data,
-        conditionBranchIds,
+        kindById,
       )
     } catch (cause) {
       console.error('custom layout failed', cause)
       return null
     }
-  }, [data, contentOf, measureText, conditionBranchIds])
+  }, [data, contentOf, measureText, kindById])
 
   const [showMap, setShowMap] = useState(false)
   const pendingFocus = useRef<{ id: string; smooth: boolean; select: boolean } | null>(null)
@@ -566,9 +559,8 @@ export function Chart({
                 <FlowchartNodeCard
                   key={node.id}
                   title={content.title}
-                  kind={node.optionStyle ?? node.kind}
+                  kind={point.kind}
                   lang={lang}
-                  conditionBranch={conditionBranchIds.has(node.id)}
                   dateExit={isDateExit}
                   replay={node.jumps.some(jump => jump.kind === 'menuReturn')}
                   includesSkipped={showAdditionalSkipBadge(node)}

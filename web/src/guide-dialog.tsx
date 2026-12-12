@@ -69,7 +69,7 @@ function CardTypes({ lang }: { lang: Lang }) {
             <span className="sr-only">{name({}, locale)}</span>
             <div inert>
               <FlowchartNodeCard {...preview} lang={lang} kind={kind} title={name({}, locale)}
-                conditionBranch={kind === 'condition_branch'} positiveEnding={positiveEnding} />
+                positiveEnding={positiveEnding} />
             </div>
           </dt>
           <dd className="mt-1 px-1 text-[13px] leading-5 text-muted-foreground">{description({}, locale)}</dd>
