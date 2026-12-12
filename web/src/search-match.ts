@@ -2,7 +2,14 @@ import type { SearchDoc, SearchIndex } from './search-types.ts'
 
 export const resultLimit = 60
 
-export type SearchResult = SearchDoc & {
+export type SourcedDoc = SearchDoc & {
+  parentNodeId?: string
+  dateNodeId?: string
+}
+
+export type SearchResult = SourcedDoc & {
+  sourceNodeId?: string
+  sourceBadgeKey?: string
   routeLabel: string
   sectionTitle: string
   snippet?: string
@@ -17,6 +24,7 @@ const digitBoundary = /(?<=\p{L})(?=\d)|(?<=\d)(?=\p{L})/gu
 
 export function normalizeSearch(text: string): string {
   return text.normalize('NFKC').toLowerCase()
+    .replaceAll('ū', 'u').replaceAll('ō', 'o')
     .replace(/[’‘']/g, '')
     .replace(/[ァ-ヶ]/g, kana => String.fromCharCode(kana.charCodeAt(0) - 0x60))
     .replace(/[^\p{L}\p{N}ー]+/gu, ' ')
@@ -52,9 +60,9 @@ function phraseAt(text: string, query: string): number {
   return -1
 }
 
-type Field = { normalized: string; original: string }
+type Field = { normalized: string; original: string; source?: string }
 type PreparedDoc = {
-  doc: SearchDoc
+  doc: SourcedDoc
   primary: Field[]
   forms: Field[]
   body: Field[]
@@ -75,7 +83,7 @@ type Query = {
   qualified: boolean
   fuzzy: boolean
 }
-type Match = { rank: number; score: number; original?: string; term?: string }
+type Match = { rank: number; score: number; original?: string; source?: string; term?: string }
 
 function asQuery(text: string, qualified = false): Query {
   const normalized = normalizeSearch(text)
@@ -137,7 +145,7 @@ function typoMatch(query: Query, text: string): boolean {
 
 function matchFields(fields: Field[], query: Query, tier: number, option = false): Match | undefined {
   let best: Match | undefined
-  for (const { normalized, original } of fields) {
+  for (const { normalized, original, source } of fields) {
     const at = phraseAt(normalized, query.text)
     if (at < 0) continue
     const quality = normalized === query.text ? 0 : at === 0 ? 1 : 2
@@ -147,7 +155,7 @@ function matchFields(fields: Field[], query: Query, tier: number, option = false
       if (query.negative && !negative) continue
       if (!query.negative && negative) rank += 2
     }
-    const match = { rank, score: at * 2 + normalized.length - query.text.length, original, term: query.text }
+    const match = { rank, score: at * 2 + normalized.length - query.text.length, original, source, term: query.text }
     if (!best || match.rank < best.rank || (match.rank === best.rank && match.score < best.score)) best = match
   }
   return best
@@ -155,6 +163,10 @@ function matchFields(fields: Field[], query: Query, tier: number, option = false
 
 function searchCard(item: PreparedDoc, query: Query): Match | undefined {
   const primary = matchFields(item.primary, query, 0, item.doc.kind === 'option')
+  if (primary?.rank === 0) return primary
+  if (item.doc.forms?.some((form, i) => form.kind === 'alias' && item.forms[i].normalized === query.text)) {
+    return { rank: 1, score: 0 }
+  }
   if (primary) return primary
   const form = matchFields(item.forms, query, 2, item.doc.kind === 'option')
   if (form) return form
@@ -168,7 +180,7 @@ function searchCard(item: PreparedDoc, query: Query): Match | undefined {
   const fields = [...item.primary, ...item.forms, ...item.body]
   if (query.parts.every(part => fields.some(field => phraseAt(field.normalized, part) >= 0))) {
     const field = fields.find(field => query.parts.some(part => phraseAt(field.normalized, part) >= 0))!
-    return { rank: 8, score: 0, original: field.original, term: query.parts[0] }
+    return { rank: 8, score: 0, original: field.original, source: field.source, term: query.parts[0] }
   }
 }
 
@@ -208,7 +220,7 @@ export function createSearcher(index: SearchIndex): (query: string) => SearchRes
     const body: Field[] = []
     for (const item of doc.fields ?? []) {
       const target = item.kind === 'choice' || item.kind === 'title' ? primary : body
-      target.push(field(item.text))
+      target.push({ ...field(item.text), source: item.source })
     }
     const section = sections.get(doc.sectionId)!
     return {
@@ -244,7 +256,7 @@ export function createSearcher(index: SearchIndex): (query: string) => SearchRes
     if (ranked.length < 3) {
       for (const { item, query, context } of fuzzy) {
         const match = [...item.primary, ...item.forms].find(field => typoMatch(query, field.normalized))
-        if (match) ranked.push({ item, context, match: { rank: 10, score: match.normalized.length, original: match.original } })
+        if (match) ranked.push({ item, context, match: { rank: 10, score: match.normalized.length, original: match.original, source: match.source } })
       }
     }
     return ranked
@@ -254,6 +266,9 @@ export function createSearcher(index: SearchIndex): (query: string) => SearchRes
         const { title, route } = sections.get(doc.sectionId)!
         return {
           ...doc, sectionTitle: title, routeLabel: route,
+          sourceNodeId: match.source?.includes('/') && !match.source.includes('@')
+            ? match.source.split('/').at(-1) : doc.nodeId,
+          sourceBadgeKey: match.source?.startsWith('badge.') ? match.source.slice(6) : undefined,
           snippet: match.original && match.original !== doc.text ? preview(match.original, match.term ?? '') : undefined,
         }
       })

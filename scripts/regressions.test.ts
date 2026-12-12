@@ -711,3 +711,31 @@ test('localized route notes retain the correct choices, actors and historical da
   const menus = readLocale<{ values: Record<string, string> }>('zh', 'menus.json').values
   assert.match(menus['node.apr23_0240.scriptNote'], /若逃跑，或遇到杏/)
 })
+
+test('released indexes rank route spellings and the Master achievement in every locale', () => {
+  for (const lang of searchLocales) {
+    const find = createSearcher(JSON.parse(serializeSearchIndex(searchIndexes[lang])))
+    for (const [query, section] of [['AFTERSTORY', 'after-story'], ['Fūko', 'fuuko'], ['Ryo', 'fujibayashi']]) {
+      assert.equal(find(query)[0]?.sectionId, section, lang + ': ' + query)
+    }
+    assert.equal(find('Master')[0]?.nodeId, 'fuuko_0850')
+    const orb = find({ zh: '光玉', ja: '光の玉', en: 'light orb' }[lang])
+    assert.equal(orb.slice(0, 60).find(hit => hit.nodeId === 'after_story_1810')?.sourceNodeId, 'after_story_1830')
+    assert.equal(find('光玉').find(hit => hit.nodeId === 'after_story_1810')?.sourceNodeId, 'after_story_1830')
+    const badge = find(lang === 'en' ? 'Ushio' : '汐').find(hit => hit.nodeId === 'after_story_0800')
+    assert.equal(badge?.sourceBadgeKey, 'ushio')
+    assert.ok(find('AFTERSTORY').some(hit => hit.parent && hit.parentNodeId))
+    assert.ok(find('4/20').some(hit => hit.date && hit.dateNodeId))
+  }
+})
+
+test('Fuko branch tags identify the April 24 choice without revealing the ending or relationship', () => {
+  for (const [locale, first, second] of [
+    ['zh-CN', '4/24 · 保持这样', '4/24 · 抱住她'],
+    ['en', 'Apr 24 · Stay like this', 'Apr 24 · Embrace her'],
+    ['ja', '4/24・そのままでいる', '4/24・抱きしめる'],
+  ] as const) {
+    assert.equal(getEndingMeta('fuuko_1860', locale)?.safeTag, first)
+    assert.equal(getEndingMeta('fuuko_1870', locale)?.safeTag, second)
+  }
+})

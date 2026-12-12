@@ -1,3 +1,4 @@
+import { syntheticGlobal } from './save-fixture.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import os from 'node:os'
@@ -1093,6 +1094,143 @@ try {
   assert.equal(await branchLink.textContent(), 'Ushio')
   assert.equal(await birth.innerText(), 'Birth arc')
 
+  const probe = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
+  const field = probe.locator('.search input')
+  const options = probe.locator('.results [role=option]')
+  const arcReading = probe.locator('.chapter-reading')
+  const arcHeading = arcReading.locator('#after_story_1610 h2')
+  for (const [lang, original, masked] of [
+    ['zh', '诞生篇', '终盘篇章'],
+    ['ja', '誕生編', '終盤エピソード'],
+    ['en', 'Birth arc', 'Late Arc'],
+  ]) {
+    await probe.goto(url + '/' + lang + '/guide/after-story')
+    for (const [step, revealed] of [false, true, false].entries()) {
+      if (step) await probe.locator('.spoiler-banner button').first().click()
+      const expected = revealed ? original : masked
+      assert.equal(await probe.locator('.spoiler-btn').getAttribute('aria-pressed'), 'true')
+      assert.equal(await arcHeading.textContent(), expected)
+      await field.fill(original)
+      await options.locator('.result-text').filter({ hasText: expected }).first().waitFor()
+      assert.equal(await options.first().locator('.result-text').textContent(), expected)
+      if (!revealed) {
+        assert.ok(!(await arcReading.textContent())?.includes(original))
+        assert.ok(!(await options.allTextContents()).join(' ').includes(original))
+      }
+      await field.press('Escape')
+    }
+  }
+  await field.fill('light orb')
+  const protectedPreview = options.locator('.result-snippet').filter({ hasText: /Late Orb B/ })
+  await protectedPreview.first().waitFor()
+  assert.doesNotMatch((await options.allTextContents()).join(' '), /Obtain Fuko’s Light Orb|Ushio/)
+  assert.equal(await options.locator('mark').first().evaluate(el => getComputedStyle(el).color), 'rgb(27, 43, 58)')
+  await field.fill('Ushio')
+  await options.locator('.result-snippet').filter({ hasText: 'Name hidden for spoilers' }).first().waitFor()
+  assert.doesNotMatch((await options.allTextContents()).join(' '), /Ushio|汐/)
+  for (const query of ['AFTERSTORY', 'Fūko', 'Ryo', 'Master']) {
+    await field.fill(query)
+    await options.first().waitFor()
+  }
+  await field.press('ArrowDown')
+  assert.ok(await field.getAttribute('aria-activedescendant'))
+  await probe.locator('.lang select').selectOption('ja')
+  await probe.waitForURL('**/ja/guide/after-story')
+  await options.filter({ hasText: '風子マスター' }).first().waitFor()
+  assert.equal(await field.getAttribute('aria-activedescendant'), null)
+  await field.press('Escape')
+  await probe.locator('.lang select').selectOption('en')
+  await probe.waitForURL('**/en/guide/after-story')
+  const reveal = probe.getByRole('button', { name: 'Temporarily show spoilers for this chapter' })
+  const rehide = probe.getByRole('button', { name: 'Re-hide chapter spoilers' })
+  await reveal.click()
+  await rehide.waitFor()
+  await probe.locator('.companion-btn').click()
+  await probe.locator('[data-pick-target=fuuko_1860]').click()
+  await probe.getByText('Story spoiler · Reveal').waitFor()
+  assert.doesNotMatch(await probe.locator('.planner-panel').innerText(), /Call out to Fuko in the hall/)
+  await probe.locator('.drawer .close').click()
+  await rehide.click()
+  await reveal.waitFor()
+  assert.doesNotMatch(await probe.locator('.chapter-reading').textContent() ?? '', /Ushio/)
+  await probe.locator('.companion-btn').click()
+  await probe.locator('[data-companion-tab=progress]').click()
+  const orbList = probe.locator('details').filter({ has: probe.locator('[data-orb-source]') })
+  await orbList.locator('summary').click()
+  assert.equal(await orbList.locator('[data-orb-source]').count(), 14)
+  assert.doesNotMatch(await orbList.innerText(), /Obtain Fuko’s Light Orb/)
+  await orbList.getByRole('button', { name: /Hidden by Spoiler Shield/ }).click()
+  assert.match(await orbList.innerText(), /Obtain Fuko’s Light Orb/)
+  await orbList.getByRole('button', { name: 'Hide orb sources' }).click()
+  assert.doesNotMatch(await orbList.innerText(), /Obtain Fuko’s Light Orb/)
+  await probe.close()
+
+  const offlinePage = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
+  const plannerRequests: string[] = []
+  offlinePage.on('request', request => {
+    if (/companion-panel-|guide-planner-data/.test(request.url())) plannerRequests.push(request.url())
+  })
+  await offlinePage.goto(url + '/en/guide/misae')
+  await offlinePage.waitForFunction(() => !!navigator.serviceWorker.controller)
+  assert.deepEqual(plannerRequests, [])
+  await offlinePage.context().setOffline(true)
+  await offlinePage.locator('.companion-btn').click()
+  const retry = offlinePage.getByRole('button', { name: 'Retry', exact: true })
+  await retry.waitFor()
+  const planTab = offlinePage.locator('[data-companion-tab=plan]')
+  const progressTab = offlinePage.locator('[data-companion-tab=progress]')
+  await planTab.press('ArrowRight')
+  assert.equal(await progressTab.evaluate(el => document.activeElement === el), true)
+  await offlinePage.locator('.orb-count button').last().click()
+  assert.equal(await offlinePage.locator('.orb-count input').inputValue(), '1')
+  const events = offlinePage.locator('.progress-panel .check input')
+  assert.equal(await events.count(), 8)
+  await events.first().check()
+  await offlinePage.getByText('0 cards visited').waitFor()
+  await offlinePage.locator('.offline-guide[data-saved=false][data-offline-state=available]').waitFor()
+  const fields = new Array<number>(120).fill(0)
+  fields[0] = 6
+  await offlinePage.locator('.save-import input').setInputFiles({
+    name: 'offline.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(syntheticGlobal(fields)),
+  })
+  await offlinePage.locator('.save-result[data-kind=global]').waitFor()
+  assert.equal(await offlinePage.locator('.orb-count input').inputValue(), '6')
+  await progressTab.press('Home')
+  await offlinePage.context().setOffline(false)
+  await retry.click()
+  await offlinePage.locator('[data-plan-target]').waitFor()
+  // A stalled status port must not leave progress controls bound to the previous locale.
+  await offlinePage.clock.install()
+  await offlinePage.evaluate(() => {
+    const post = ServiceWorker.prototype.postMessage
+    ServiceWorker.prototype.postMessage = function (message, transfer) {
+      if (message.type === 'status') {
+        const port = (transfer as MessagePort[])[0]
+        if (message.lang === 'en') port.postMessage({ type: 'status', lang: 'en', savedAt: 42 })
+        else {
+          ServiceWorker.prototype.postMessage = post
+          port.postMessage({ type: 'status', lang: 'en', savedAt: 42 })
+          setTimeout(() => port.postMessage({ type: 'progress', lang: 'ja', completed: 1, total: 2 }), 20_000)
+        }
+        return
+      }
+      post.call(this, message, transfer as StructuredSerializeOptions)
+    }
+  })
+  await progressTab.click()
+  await offlinePage.locator('.offline-guide[data-saved=true]').waitFor()
+  await offlinePage.locator('.lang select').selectOption('ja')
+  await offlinePage.locator('.offline-guide[data-saved=false][data-offline-state=loading]').waitFor()
+  await offlinePage.clock.fastForward(20_000)
+  await offlinePage.locator('.offline-guide progress').waitFor()
+  await offlinePage.clock.fastForward(15_000)
+  assert.equal(await offlinePage.locator('.offline-guide').getAttribute('data-offline-state'), 'busy')
+  await offlinePage.clock.fastForward(16_000)
+  await offlinePage.locator('.offline-guide[data-offline-state=error]').waitFor()
+  await offlinePage.evaluate(() => window.dispatchEvent(new Event('online')))
+  await offlinePage.locator('.offline-guide[data-offline-state=available][data-saved=false]').waitFor()
+  await offlinePage.close()
+
   // Companion drawer (planner + progress) loads on demand and the overlay survives a cross-chapter jump.
   const plannerPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const bundles: string[] = []
@@ -1122,14 +1260,25 @@ try {
   assert.equal(await cards.count(), 2)
   await target.clear()
   assert.equal(new Set(targetLabels).size, targetLabels.length, 'ending targets have distinct labels')
-  for (const [id, recipe] of [
-    ['fuuko_1860', /April 23, 24 or 25.*Stay like this.*May 11.*Can we stay like this\?/],
-    ['fuuko_1870', /April 23 or 24.*Embrace her.*May 11.*Can we stay like this\?/],
+  for (const [id, recipe, safeTag] of [
+    ['fuuko_1860', /April 23, 24 or 25.*Stay like this.*May 11.*Can we stay like this\?/, 'Apr 24 · Stay like this'],
+    ['fuuko_1870', /April 23 or 24.*Embrace her.*May 11.*Can we stay like this\?/, 'Apr 24 · Embrace her'],
     ['after_story_1860', /fewer than 13.*Say nothing.*exactly 13/],
   ] as const) {
+    if (safeTag) {
+      const card = plannerPage.locator('[data-pick-target="' + id + '"]')
+      assert.equal(await plannerPage.locator('.spoiler-btn').getAttribute('aria-pressed'), 'true')
+      assert.equal(await card.getByText(safeTag, { exact: true }).count(), 1)
+      assert.ok((await card.getAttribute('aria-label'))?.endsWith(' · ' + safeTag))
+    }
     await pick(id)
     const reveal = active.getByRole('button', { name: 'Story spoiler · Reveal' })
     await reveal.waitFor()
+    if (safeTag) {
+      const summaryTag = active.locator('div:has(> strong) + p')
+      assert.equal(await summaryTag.textContent(), safeTag)
+      assert.doesNotMatch(await summaryTag.innerText(), /Good Ending|dating Nagisa/i)
+    }
     assert.doesNotMatch(await active.innerText(), recipe)
     await reveal.click()
     assert.match(await active.innerText(), recipe)

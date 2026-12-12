@@ -114,10 +114,15 @@ async function fallback() {
     : new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
 }
 
+async function availablePack(lang) {
+  const pack = await readPack(lang)
+  return pack && await caches.has(packName(lang, pack)) ? pack : null
+}
+
 async function startOffline() {
   let latest
   for (const lang of languages) {
-    const pack = await readPack(lang)
+    const pack = await availablePack(lang)
     if (pack && (!latest || pack.savedAt > latest.savedAt)) latest = { ...pack, lang }
   }
   return latest ? Response.redirect(absolute(config.guides[latest.lang].pages[0])) : fallback()
@@ -158,8 +163,10 @@ async function networkFirst(request, lang, kind, finish = complete) {
   const url = new URL(request.url)
   let chapter
   if (lang && kind === 'document' && request.mode === 'navigate') {
-    if (url.searchParams.has('node') && url.pathname.startsWith('/' + lang + '/guide/')) {
-      chapter = absolute(url.pathname)
+    // Only normalize the cache lookup. The client restores node from the original URL.
+    const path = url.pathname.replace(/\/+$/, '')
+    if (config.guides[lang].pages.includes(path) && absolute(path) !== request.url) {
+      chapter = absolute(path)
     }
   }
   // The complete download has all the chunks needed for its documents.
@@ -291,7 +298,7 @@ self.addEventListener('message', event => {
     const preceding = operation?.run.catch(() => {}) ?? Promise.resolve()
     const run = preceding.then(() => type === 'save'
       ? saveGuide(lang, (completed, total) => {
-        for (const listener of ports) listener.postMessage({ type: 'progress', completed, total })
+        for (const listener of ports) listener.postMessage({ type: 'progress', lang, completed, total })
       })
       : clearGuide(lang))
     operation = { type, ports, run }
@@ -300,11 +307,11 @@ self.addEventListener('message', event => {
   operation?.ports.add(port)
   event.waitUntil((async () => {
     try {
-      const status = await (operation?.run ?? readPack(lang))
-      port.postMessage({ type: 'status', savedAt: status?.savedAt ?? null })
+      const status = await (operation?.run ?? availablePack(lang))
+      port.postMessage({ type: 'status', lang, savedAt: status?.savedAt ?? null })
     } catch {
-      const status = await readPack(lang).catch(() => null)
-      port.postMessage({ type: 'error', savedAt: status?.savedAt ?? null })
+      const status = await availablePack(lang).catch(() => null)
+      port.postMessage({ type: 'error', lang, savedAt: status?.savedAt ?? null })
     } finally {
       port.close()
       if (operations.get(lang) === operation) operations.delete(lang)

@@ -1,3 +1,4 @@
+import type { SourcedDoc } from '../web/src/search-match.ts'
 import { readFileSync } from 'node:fs'
 import { selectSegmentText } from '../web/src/comment-template.ts'
 import { localizeMenus, localizeSection, routeTextResolver, type SteamMenu } from '../web/src/localize-guide.ts'
@@ -119,7 +120,7 @@ function loadSource(lang: SearchLocale, sections: NeutralSection[]): LocaleSourc
 const unique = (values: string[]) => [...new Set(values)]
 const refKey = (ref: Omit<NodeRef, 'kind'>) => ref.sectionId + '/' + ref.nodeId
 
-function sectionDates(section: ReturnType<typeof localizeSection>): Map<string, string> {
+function sectionDates(section: ReturnType<typeof localizeSection>) {
   const anchors = new Map(section.nodes.filter(node => node.kind === 'date')
     .map(node => [node.id, /\p{N}/u.test(node.text) ? node.text : '']))
   const parents = new Map<string, string[]>()
@@ -128,7 +129,7 @@ function sectionDates(section: ReturnType<typeof localizeSection>): Map<string, 
     incoming.push(from)
     parents.set(to, incoming)
   }
-  const result = new Map<string, string>()
+  const result = new Map<string, { date: string; dateNodeId: string }>()
   for (const { id } of section.nodes) {
     const seen = new Set<string>()
     let layer = [id]
@@ -136,7 +137,7 @@ function sectionDates(section: ReturnType<typeof localizeSection>): Map<string, 
       const dates = new Set(layer.filter(node => anchors.has(node)).map(node => anchors.get(node)!))
       if (dates.size) {
         const date = dates.values().next().value
-        if (dates.size === 1 && date) result.set(id, date)
+        if (dates.size === 1 && date) result.set(id, { date, dateNodeId: layer.find(node => anchors.get(node) === date)! })
         break
       }
       for (const node of layer) seen.add(node)
@@ -274,7 +275,7 @@ export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
   for (const lang of searchLocales) {
     const source = sources[lang]
     const sectionInfo: Record<string, SearchSection> = {}
-    const docs = new Map<string, SearchDoc>()
+    const docs = new Map<string, SourcedDoc>()
     const sections = neutralSections.map(section => {
       try {
         return localizeSection(section, source.sections.get(section.sectionId)!, {
@@ -295,7 +296,7 @@ export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
       const dates = sectionDates(section)
       for (const node of section.nodes) {
         if (node.visibility === 'hidden') continue
-        docs.set(node.id, { sectionId, nodeId: node.id, text: node.text, kind: node.kind, date: dates.get(node.id) })
+        docs.set(node.id, { sectionId, nodeId: node.id, text: node.text, kind: node.kind, ...dates.get(node.id) })
       }
     }
 
@@ -346,7 +347,10 @@ export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
         const child = docs.get(to)
         if (!parent || !child) continue
         if (child.kind === 'option') {
-          if (parent.kind === 'selection' || parent.kind === 'condition') child.parent ??= parent.text
+          if (!child.parent && (parent.kind === 'selection' || parent.kind === 'condition')) {
+            child.parent = parent.text
+            child.parentNodeId = parent.nodeId
+          }
           const key = child.sectionId + '/' + child.nodeId
           addField(parent, 'successor', child.text, key)
           // Keep Chinese successor labels from the public guide in every locale.
@@ -396,15 +400,6 @@ export function generateSearchIndexes(): Record<SearchLocale, SearchIndex> {
   return indexes
 }
 
-/** Serialize the browser index. Provenance stays available to build-time checks. */
 export function serializeSearchIndex(index: SearchIndex): string {
-  return JSON.stringify({
-    ...index,
-    docs: index.docs.map(doc => ({
-      ...doc,
-      fields: doc.fields?.filter((field, i, fields) =>
-        fields.findIndex(other => field.kind === other.kind && field.text === other.text) === i,
-      ).map(({ kind, text }) => ({ kind, text })),
-    })),
-  })
+  return JSON.stringify(index)
 }

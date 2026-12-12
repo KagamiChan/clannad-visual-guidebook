@@ -62,7 +62,7 @@ import { manifest, sectionExists, sectionLink } from './manifest'
 import type { LoadedSaveReport } from './companion-panel'
 import { getEndingMeta, isSpoilerMaskedTitle, maskNodeTitle } from './ending-meta'
 import { activeOfflineWorker } from './offline-client'
-import { OfflineGuide } from './offline-guide'
+import { ProgressPanel } from './progress-panel'
 import {
   applySaveImport,
   countOrbs,
@@ -170,7 +170,7 @@ function highlight(text: string, query: string) {
     .split(new RegExp('(' + terms.join('|') + ')', 'gi'))
     .map((part, i) =>
       i % 2 ? (
-        <mark className="bg-amber-100 text-inherit" key={i}>
+        <mark className="rounded-[2px] bg-amber-200/85 px-0.5 font-semibold text-[#1b2b3a]" key={i}>
           {part}
         </mark>
       ) : (
@@ -386,6 +386,7 @@ export function Guide({
   >({})
   const [failedSearchLang, setFailedSearchLang] = useState<Lang>()
   const [activeResult, setActiveResult] = useState(-1)
+  useEffect(() => setActiveResult(-1), [lang, search])
   const searchInput = useRef<HTMLInputElement>(null)
   const searchList = useId()
   const hasQuery = !!search.trim()
@@ -414,7 +415,6 @@ export function Guide({
 
   const clearSearch = useCallback(() => {
     setSearch('')
-    setActiveResult(-1)
     setFailedSearchLang(undefined)
   }, [])
 
@@ -526,8 +526,14 @@ export function Guide({
     [lang],
   )
 
-  const effectiveSpoilerShield =
-    spoilerShield && !(data.sectionId === 'after-story' && afterChapterRevealed)
+  const revealAfter = data.sectionId === 'after-story' && afterChapterRevealed
+  useEffect(() => {
+    if (data.sectionId !== 'after-story') setAfterChapterRevealed(false)
+  }, [data.sectionId])
+  const effectiveSpoilerShield = spoilerShield && !revealAfter
+  const shieldFor = useCallback((id: string) =>
+    spoilerShield && !(revealAfter && data.nodes.some(node => node.id === id)),
+  [spoilerShield, revealAfter, data.nodes])
 
   const badgeLabel = useCallback(
     (key: string, text: string) =>
@@ -805,7 +811,7 @@ export function Guide({
         ? (activeResult + 1) % results.length
         : activeResult <= 0
           ? results.length - 1
-          : activeResult - 1
+          : Math.min(activeResult - 1, results.length - 1)
     setActiveResult(next)
     document.getElementById(searchList + '-' + next)?.scrollIntoView({ block: 'nearest' })
   }
@@ -824,8 +830,8 @@ export function Guide({
       nodeIndex.get(target)?.text ||
       data.nodes.find((node) => node.id === target)?.text ||
       target
-    return maskNodeTitle(target, raw, lang, effectiveSpoilerShield, revealedSpoilers)
-  }, [target, nodeIndex, data.nodes, lang, effectiveSpoilerShield, revealedSpoilers])
+    return maskNodeTitle(target, raw, lang, shieldFor(target), revealedSpoilers)
+  }, [target, nodeIndex, data.nodes, lang, shieldFor, revealedSpoilers])
 
   const publicRoute = manifest.routes.find((r) => r.id === 'public')
   const returnPublicSection = lastPublicSection || 'public/apr-14'
@@ -948,7 +954,6 @@ export function Guide({
               setRailPublicOpen(false)
               if (panel) switchPanel(null)
               setSearch(e.target.value)
-              setActiveResult(-1)
               if (!e.target.value.trim()) setFailedSearchLang(undefined)
             }}
             onKeyDown={searchKeyDown}
@@ -999,35 +1004,13 @@ export function Guide({
               )}
               <div id={searchList} role="listbox" aria-label={m.ui_search_label({}, locale)}>
                 {results.map((r, index) => {
-                  const masked = isSpoilerMaskedTitle(
-                    r.nodeId,
-                    effectiveSpoilerShield,
-                    revealedSpoilers,
-                  )
-                  const titleText = maskNodeTitle(
-                    r.nodeId,
-                    r.text,
-                    lang,
-                    effectiveSpoilerShield,
-                    revealedSpoilers,
-                  )
-                  const maskContextPart = (part?: string) => {
-                    if (!part) return part
-                    if (
-                      effectiveSpoilerShield &&
-                      r.sectionId === 'after-story' &&
-                      (part === '汐' || part === 'Ushio')
-                    ) {
-                      return maskNodeTitle(
-                        'after_story_1750',
-                        part,
-                        lang,
-                        effectiveSpoilerShield,
-                        revealedSpoilers,
-                      )
-                    }
-                    return part
-                  }
+                  const masked = isSpoilerMaskedTitle(r.nodeId, shieldFor(r.nodeId), revealedSpoilers)
+                  const safeTitle = (id: string | undefined, text?: string) =>
+                    id && text ? maskNodeTitle(id, text, lang, shieldFor(id), revealedSpoilers) : text
+                  const titleText = safeTitle(r.nodeId, r.text)!
+                  const snippet = r.sourceBadgeKey === 'ushio' && shieldFor(r.nodeId)
+                    ? m.ui_spoiler_hidden_character({}, locale)
+                    : safeTitle(r.sourceNodeId, r.snippet)
                   return (
                     <button
                       key={r.sectionId + '/' + r.nodeId}
@@ -1048,15 +1031,15 @@ export function Guide({
                         </span>
                         {[
                           r.routeLabel,
-                          maskContextPart(r.date ?? r.sectionTitle),
-                          maskContextPart(r.parent),
+                          safeTitle(r.dateNodeId, r.date ?? r.sectionTitle),
+                          safeTitle(r.parentNodeId, r.parent),
                         ]
                           .filter((part, idx, ctx) => part && ctx.indexOf(part) === idx)
                           .join(' · ')}
                       </small>
-                      {r.snippet && !masked && (
+                      {snippet && !masked && (
                         <span className="result-snippet mt-0.5 line-clamp-2 text-[0.76rem] text-[var(--ink-secondary)]">
-                          {highlight(r.snippet, search)}
+                          {highlight(snippet, search)}
                         </span>
                       )}
                     </button>
@@ -1461,10 +1444,11 @@ export function Guide({
             <ChapterReading
               key={currentSection}
               chapter={chapter}
+              spoilerShield={spoilerShield}
               detailsRef={reading}
               badgeLabel={badgeLabel}
               maskTitle={(id, title) =>
-                maskNodeTitle(id, title, lang, effectiveSpoilerShield, revealedSpoilers)
+                maskNodeTitle(id, title, lang, shieldFor(id), revealedSpoilers)
               }
               onJump={jumpToNode}
               onToggle={(open) => {
@@ -1566,8 +1550,7 @@ export function Guide({
         {/* Soft dismissible Spoiler Shield banner on AFTER STORY */}
         {data.sectionId === 'after-story' &&
           spoilerShield &&
-          !afterBannerDismissed &&
-          !afterChapterRevealed && (
+          !afterBannerDismissed && (
             <div
               className="spoiler-banner flex flex-wrap items-center justify-between gap-2 border-b border-[#d4e3f0] bg-[#f3f8fd] px-6 py-1.5 text-xs text-[var(--ink-secondary)] guide-mobile:px-3.5"
               role="region"
@@ -1575,18 +1558,19 @@ export function Guide({
             >
               <span className="inline-flex items-center gap-1.5">
                 <Shield size={13} className="shrink-0 text-[var(--accent-sky)]" aria-hidden="true" />
-                <span>{m.ui_spoiler_banner_after({}, locale)}</span>
+                <span>{afterChapterRevealed ? 'AFTER STORY' : m.ui_spoiler_banner_after({}, locale)}</span>
               </span>
               <span className="inline-flex items-center gap-2">
                 <button
                   type="button"
                   className="rounded-md border border-[var(--accent-sky-border)] bg-white px-2 py-0.5 text-xs font-medium text-[var(--accent-sky-deep)] hover:bg-[var(--accent-sky-soft)]"
-                  onClick={() => setAfterChapterRevealed(true)}
+                  onClick={() => setAfterChapterRevealed(old => !old)}
                 >
-                  {m.ui_spoiler_banner_reveal({}, locale)}
+                  {(afterChapterRevealed ? m.ui_spoiler_rehide : m.ui_spoiler_banner_reveal)({}, locale)}
                 </button>
                 <button
                   type="button"
+                  hidden={afterChapterRevealed}
                   aria-label={m.ui_spoiler_banner_dismiss({}, locale)}
                   className="rounded p-0.5 text-muted-foreground hover:bg-white/70"
                   onClick={() => setAfterBannerDismissed(true)}
@@ -1737,7 +1721,8 @@ export function Guide({
               onJumpStep={jumpToStep}
               overlay={overlay}
               onOverlay={setOverlay}
-              spoilerShield={effectiveSpoilerShield}
+              spoilerShield={spoilerShield}
+              revealAfter={revealAfter}
               revealedSpoilers={revealedSpoilers}
               onRevealSpoiler={revealSpoiler}
               saveBusy={saveBusy}
@@ -1746,56 +1731,36 @@ export function Guide({
               onImportSave={importSave}
               initialNodeIndex={nodeIndex.size > 0 ? nodeIndex : undefined}
             />
-          ) : companionError ? (
-            <div className="companion-panel flex min-h-full min-w-0 flex-col gap-3 text-[0.84rem]">
-              <div
-                role="tablist"
-                aria-label={m.ui_companion_title({}, locale)}
-                className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-soft)] bg-[#f4f8fc] p-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  data-companion-tab="plan"
-                  aria-selected={companionTab === 'plan'}
-                  onClick={() => setCompanionTab('plan')}
-                  className={cn(
-                    'inline-flex items-center justify-center rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all',
-                    companionTab === 'plan'
-                      ? 'bg-white text-[var(--accent-sky-deep)] shadow-[0_1px_3px_rgba(27,43,58,0.1)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
-                  )}
-                >
-                  {m.ui_companion_tab_plan({}, locale)}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  data-companion-tab="progress"
-                  aria-selected={companionTab === 'progress'}
-                  onClick={() => setCompanionTab('progress')}
-                  className={cn(
-                    'inline-flex items-center justify-center rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all',
-                    companionTab === 'progress'
-                      ? 'bg-white text-[var(--accent-sky-deep)] shadow-[0_1px_3px_rgba(27,43,58,0.1)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
-                  )}
-                >
-                  {m.ui_companion_tab_progress({}, locale)}
-                </button>
-              </div>
-              {companionTab === 'plan' ? (
-                <p role="alert" className="m-0 text-xs text-rose-800">
-                  {m.ui_load_failed({}, locale)}
-                </p>
-              ) : (
-                <div className="progress-panel flex flex-col gap-4">
-                  <OfflineGuide lang={lang} />
-                </div>
-              )}
-            </div>
           ) : (
-            <p role="status">{m.ui_plan_loading({}, locale)}</p>
+            <ProgressPanel
+              lang={lang}
+              tab={companionTab}
+              onTabChange={setCompanionTab}
+              progress={value}
+              visitedCount={visitedCount(value, nodeIndex)}
+              orbCount={orbCount}
+              onOrbCountChange={(next) => replace((old) => setOrbCount(old, next))}
+              marks={marks}
+              onToggle={toggle}
+              onResetProgress={resetAllProgress}
+              saveBusy={saveBusy}
+              saveError={saveError}
+              saveReport={saveReport}
+              onImportSave={importSave}
+            >
+              {companionError ? (
+                <>
+                  <p role="alert" className="m-0 text-xs text-rose-800">
+                    {m.ui_planner_offline({}, locale)}
+                  </p>
+                  <Button type="button" variant="outline" size="sm" onClick={ensureCompanionLoaded}>
+                    {m.ui_planner_retry({}, locale)}
+                  </Button>
+                </>
+              ) : (
+                <p role="status">{m.ui_plan_loading({}, locale)}</p>
+              )}
+            </ProgressPanel>
           )}
         </SideSheet>
       )}

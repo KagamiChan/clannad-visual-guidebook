@@ -29,8 +29,9 @@ function Group({ group, label }: { group: ChapterGroup; label: PartLabel }) {
   )
 }
 
-export function ChapterReading({ chapter, detailsRef, maskTitle, badgeLabel, onToggle, onJump }: {
+export function ChapterReading({ chapter, spoilerShield, detailsRef, maskTitle, badgeLabel, onToggle, onJump }: {
   chapter: ChapterContent
+  spoilerShield: boolean
   detailsRef: React.Ref<HTMLDetailsElement>
   badgeLabel: (key: string, text: string) => string
   maskTitle: (nodeId: string, title: string) => string
@@ -62,7 +63,9 @@ export function ChapterReading({ chapter, detailsRef, maskTitle, badgeLabel, onT
       <section aria-label={title} className="absolute inset-x-0 top-full z-[5] overflow-auto bg-white px-5 py-4 leading-relaxed text-[var(--ink-secondary)] [overflow-wrap:anywhere]">
         <p className="text-lg font-semibold">{route === title ? title : route + ' · ' + title}</p>
         <p className="text-sm">
-          {m.ui_chapter_credit({}, { locale: lang })} · <a href={markdown} className="underline">{m.ui_chapter_markdown({}, { locale: lang })}</a>
+          {m.ui_chapter_credit({}, { locale: lang })} · <a href={markdown} className="underline">{m.ui_chapter_markdown({}, { locale: lang })}
+            {spoilerShield && <small> {m.ui_markdown_spoilers({}, { locale: lang })}</small>}
+          </a>
         </p>
         <ol className="mt-4 list-none">
           {nodes.map(node => (

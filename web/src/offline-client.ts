@@ -40,10 +40,26 @@ export function contactOfflineWorker(
   onMessage: (response: Status | Progress) => void,
 ) {
   const channel = new MessageChannel()
-  channel.port1.onmessage = (event: MessageEvent<Status | Progress>) => {
-    if (event.data.type !== 'progress') channel.port1.close()
+  let timer: ReturnType<typeof setTimeout>
+  const disconnect = () => {
+    clearTimeout(timer)
+    channel.port1.close()
+  }
+  const renew = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      disconnect()
+      onMessage({ type: 'error', savedAt: null })
+    }, 30_000)
+  }
+  channel.port1.onmessage = (event: MessageEvent<(Status | Progress) & { lang?: LangKey }>) => {
+    // A previous build may still control this page. Its dedicated port is locale-specific.
+    if (event.data.lang && event.data.lang !== lang) return
+    if (event.data.type === 'progress') renew()
+    else disconnect()
     onMessage(event.data)
   }
   worker.postMessage({ type, lang }, [channel.port2])
-  return () => channel.port1.close()
+  renew()
+  return disconnect
 }
