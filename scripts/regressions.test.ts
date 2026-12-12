@@ -700,7 +700,7 @@ test('all 48 endings use uniform casing and script across zh, en, and ja', () =>
 })
 
 const forbiddenCopy = {
-  zh: /正在走|(?:普通|公共|渚|风子|胜平|智代|美佐枝|有纪宁|琴美|春原|幸村|杏|椋)分支|线路|光之玉|光的玉|“光”|「光」|春园|学院篇|草野球|后日谈|(?:BAD|GOOD|TRUE) ENDING/,
+  zh: /正在走|(?:普通|公共|渚|风子|胜平|智代|美佐枝|有纪宁|琴美|春原|幸村|杏|椋)分支|线路|光玉获得|光之玉|光的玉|“光”|「光」|春园|学院篇|草野球|后日谈|(?:BAD|GOOD|TRUE) ENDING/,
   en: /\b(?:Kyo|(?:Nagisa|Fuko|Kappei|Tomoyo|Yukine|Kotomi|Misae|Kyou|Ryou|Sunohara|Koumura|[Cc]ommon)(?:’s|'s)? branch|(?:Good|Bad|True) End|orbs? of light|Light orbs?|light orbs?|Kotomi's Affection)\b/,
   ja: /琴美|「光」|光玉|(?:渚|共通|通常)の分岐|\bEnding\b|アフターストーリー/,
 }
@@ -758,7 +758,7 @@ test('guide copy follows the trilingual glossary, including condition and masked
 
 test('glossary rejects editorial variants and preserves the quoted menu prompt', () => {
   const invalid = {
-    zh: ['正在走渚分支', '普通分支', '公共分支', '胜平分支', '线路', '光之玉', '光的玉', 'BAD ENDING', 'GOOD ENDING', 'TRUE ENDING', '是否进入', '已进入？', '渚线完全进入'],
+    zh: ['正在走渚分支', '普通分支', '公共分支', '胜平分支', '线路', '光玉获得', '光之玉', '光的玉', 'BAD ENDING', 'GOOD ENDING', 'TRUE ENDING', '是否进入', '已进入？', '渚线完全进入'],
     en: ['After Story', 'Kyo', 'Fuuko', 'Yukimura', 'On Nagisa’s branch?', 'Kappei branch', "Fuko's branch", 'Common branch', 'Good End', 'Bad End', 'True End', "On Fuko's route", 'On Fuko’s route?'],
     ja: ['琴美', '「光」', '光玉', '渚の分岐', '共通の分岐', '通常の分岐', 'Ending', '秋生の光の玉は未取得？', '条件?'],
   }

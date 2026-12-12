@@ -349,7 +349,7 @@ try {
 
   // A single-step event belongs exclusively to the child, even if the parent has other notes.
   for (const [chapter, parent, child, title, choice, note] of [
-    ['apr-24', 'apr24_0780', 'apr24_0790', '朋也面对哭泣的渚', '保持这样', '风子大师达成必选'],
+    ['apr-24', 'apr24_0780', 'apr24_0790', '朋也面对哭泣的渚', '保持这样', '若触发此选项，达成风子大师须选此项（未触发同样可行）'],
     ['apr-19', 'apr19_0120', 'apr19_0150', '快下雨的放学后', '去旧教学楼', '有纪宁参与 64 连击'],
   ]) {
     await page.goto(url + '/zh/guide/public/' + chapter)
@@ -359,7 +359,9 @@ try {
     const drawer = page.locator('.drawer')
     assert.equal(await drawer.locator('.choices, .eventflags, [title*="原版箭头"]').count(), 0)
     assert.doesNotMatch(await drawer.innerText(), /选项路径/)
-    if (parent === 'apr19_0120') {
+    if (parent === 'apr24_0780') {
+      assert.match(await drawer.innerText(), /未触发此选项同样满足条件/)
+    } else {
       assert.equal(await owner.locator('.node-actions .comment').count(), 0)
       assert.doesNotMatch(await drawer.locator('.drawer-eyebrow').innerText(), /注释/)
     }
@@ -1300,11 +1302,11 @@ try {
   const orbList = probe.locator('details').filter({ has: probe.locator('[data-orb-source]') })
   await orbList.locator('summary').click()
   assert.equal(await orbList.locator('[data-orb-source]').count(), 14)
-  assert.doesNotMatch(await orbList.innerText(), /Fuko’s Light Orb collected/)
+  assert.doesNotMatch(await orbList.innerText(), /Fuko’s Light Orb/)
   await orbList.getByRole('button', { name: /Hidden by Spoiler Shield/ }).click()
-  assert.match(await orbList.innerText(), /Fuko’s Light Orb collected/)
+  assert.match(await orbList.innerText(), /Fuko’s Light Orb/)
   await orbList.getByRole('button', { name: 'Hide orb sources' }).click()
-  assert.doesNotMatch(await orbList.innerText(), /Fuko’s Light Orb collected/)
+  assert.doesNotMatch(await orbList.innerText(), /Fuko’s Light Orb/)
   await probe.close()
 
   const offlinePage = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })

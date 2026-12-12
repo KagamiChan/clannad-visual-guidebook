@@ -89,6 +89,8 @@ Write `ことみ` in Japanese. Reserve `琴美` for Chinese. Use `Kyou`, `Fuko` 
 | 公共 Bad Ending | Common Bad Ending | 共通バッドエンド |
 | AFTER STORY Bad Ending | AFTER STORY Bad Ending | AFTER STORY バッドエンド |
 
+All 14 award cards name the Light Orb itself. Use `美佐枝的光玉` / `Misae’s Light Orb` / `美佐枝の光の玉` for a single character and `春原兄妹的光玉` / `Sunohara siblings’ Light Orb` / `春原兄妹の光の玉` for the siblings. Omit acquisition verbs such as `获得`, `Obtain`, `collected`, `を入手` and `を獲得`. Condition cards still describe collection status as specified in section 7.
+
 Capitalize the collectible name. Avoid Chinese `光之玉` and `光的玉` and Japanese `光玉` and `「光」`. Substitute the character name in the samples above and separate a numeric suffix with one space. Spell out the ending class in prose. Avoid all-caps classes, standalone `TRUE` or `GOOD`, shortened `Good End`, `Bad End` or `True End`, and English `Ending` in Japanese.
 
 ## 6. Special events
@@ -167,7 +169,7 @@ Use verb-first Chinese for route state and transitions. Avoid `是否`, `正在�
 
 `pnpm test` runs the glossary checks in `scripts/regressions.test.ts`. They scan locale values, UI messages, localized MDX, ending tags and notes, and spoiler-masked titles. Steam menus are excluded. A separate search regression compares the generated card labels with each node index.
 
-- Chinese checks reject `正在走`, route names followed by `分支` (ordinary, common, 渚, 风子, 胜平, 智代, 美佐枝, 有纪宁, 琴美, 春原, 幸村, 杏 or 椋), `线路`, the orb variants above, quoted `光`, `春园`, `学院篇`, `草野球`, `后日谈` and uppercase ending classes. Conditions also reject `是否`, `线进入` and `线完全进入` at the end of a label.
+- Chinese checks reject `正在走`, route names followed by `分支` (ordinary, common, 渚, 风子, 胜平, 智代, 美佐枝, 有纪宁, 琴美, 春原, 幸村, 杏 or 椋), `线路`, `光玉获得`, the orb variants above, quoted `光`, `春园`, `学院篇`, `草野球`, `后日谈` and uppercase ending classes. Conditions also reject `是否`, `线进入` and `线完全进入` at the end of a label.
 - English checks reject the three misspellings, character or common branches (including possessives), short ending classes, `Kotomi's Affection`, `sandlot baseball`, `orb of light` and incorrectly capitalized Light Orbs. Route possessives and condition titles reject straight apostrophes.
 - Japanese checks reject `琴美`, `「光」`, `光玉`, `渚の分岐`, `共通の分岐`, `通常の分岐`, `Ending` and `アフターストーリー`.
 - All three reject mixed-case `After Story` outside the published title and TBS credit, standalone uppercase `TRUE` and `GOOD` in prose and trailing question marks on conditions. The English prompt “What sort of girl do you like?” may include the April 28 date prefix. Negative fixtures exercise the prohibited forms.
