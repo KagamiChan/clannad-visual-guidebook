@@ -15,10 +15,12 @@ import {
   PLANNER_CLEAR_FLAGS,
   plannerClearKey,
   isSaveFileName,
+  isFreshSave,
   parseSaveBuffer,
   SaveFormatError,
   setOrbCount,
   summarizeSaveSync,
+  toggleProgressMark,
 } from '../web/src/save.ts'
 import type { NeutralSection } from '../web/src/types.ts'
 import { syntheticGlobal, syntheticSlot } from './save-fixture.ts'
@@ -58,6 +60,22 @@ assert.deepEqual(
   ['apr26_0010', 'Master', 'FakeGF', ...fullOrbs],
   'manual adjustment keeps visited and event keys',
 )
+const sources = new Set([3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15, 30, 31, 33].map(plannerClearKey))
+const toggle = (progress: string[], flag: number) => toggleProgressMark(progress, plannerClearKey(flag), sources)
+const spentAtZero = toggle([], 32)
+assert.equal(countOrbs(spentAtZero), 0)
+assert.deepEqual(toggle(spentAtZero, 32), [], 'undoing a spend at zero cannot grant an orb')
+const thirteen = setOrbCount([...sources].slice(0, 13), 13)
+const fourteen = toggle(thirteen, 33)
+assert.ok(fourteen.includes('clear:33'))
+assert.equal(countOrbs(fourteen), 13)
+assert.deepEqual(toggle(fourteen, 33), thirteen, 'undoing the fourteenth source keeps all thirteen held orbs')
+assert.equal(countOrbs(toggle(fourteen, 32)), 13, 'fourteen sources minus one spend still yields thirteen')
+const adjusted = setOrbCount(['Master'], 5)
+const retrospective = toggle(adjusted, 3)
+assert.equal(countOrbs(retrospective), 5, 'recording an earlier award preserves a manually entered count')
+assert.ok(retrospective.includes('clear:3'))
+assert.deepEqual(toggle(retrospective, 3), adjusted)
 assert.equal(isSaveFileName('global.sav'), true)
 assert.equal(isSaveFileName('0000.SAV'), true)
 assert.equal(isSaveFileName('global.sav.txt'), false)
@@ -111,6 +129,22 @@ assert.deepEqual(
   [],
   'a verified zero import clears the current count',
 )
+const overlapping = syntheticGlobal([9])
+overlapping[66] ^= 1
+assert.throws(() => parseSaveBuffer(overlapping), SaveFormatError)
+assert.equal(countOrbs([...Array(13).fill('光玉 1'), 'orb:1', 'orb:2', '光玉 01', '光玉 14', 'orb:0', '光玉 x']), 2)
+assert.ok(isFreshSave(zeroReport))
+for (const values of [[], [99], [0]]) {
+  const report = describeSave(parseSaveBuffer(syntheticGlobal(values)))
+  assert.equal(isFreshSave(report), false)
+  assert.deepEqual(report.facts.map(fact => fact.value), [values[0] === 0 ? '0' : '—', '—', '—'])
+  const before = [...existing, 'clear:13']
+  const sync = summarizeSaveSync(before, applySaveImport(before, report.import), report.import)
+  assert.equal(sync.orbsAfter, values[0] === 0 ? 0 : undefined)
+  assert.equal(sync.schoolClearsCount, undefined)
+  assert.equal(sync.clearedTotal, undefined)
+  assert.equal(sync.clearsChanged, false)
+}
 const blankSync = summarizeSaveSync([], applySaveImport([], zeroReport.import), zeroReport.import)
 assert.equal(blankSync.anyChange, false, 'blank global.sav onto empty progress reports no changes')
 assert.equal(blankSync.clearedTotal, 0, 'blank global.sav has zero cleared flags')

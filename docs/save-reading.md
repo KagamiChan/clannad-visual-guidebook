@@ -85,8 +85,16 @@ same localized unsupported-format message as any other unsupported save.
 - Mapped 0/1 planner flags replace their existing values. Unavailable flag values leave the corresponding marks alone.
 - A malformed, unsupported or non-`.sav` file shows a concise localized error
   and makes no progress change.
-- There is no new storage key, background worker, upload or dependency. The
-  existing `clannad:progress` list is the only persistence.
+- When the held count matches the checked sources minus the Fuko spend
+  (bounded to 0–13), editing those marks updates the count. Otherwise the
+  browser keeps the manual or imported count and offers a one-click sync.
+
+The browser stores marks and the held count in `clannad:progress`. The
+`clannad:lastSaveSync` entry contains only the filename, sync time, orb count
+and School Life clear count. The planner stores the target, overlay preference,
+run history and checked steps in `clannad:plannerTarget`, `clannad:plannerOverlay`,
+`clannad:plannerHistory` and `clannad:plannerChecklist`. These entries stay in
+local storage. The guide never persists or uploads raw save bytes.
 
 ## Format evidence
 

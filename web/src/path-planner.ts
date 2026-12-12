@@ -16,6 +16,7 @@ export type ChoiceStep = {
   date?: string
   kind: 'critical' | 'recommended' | 'free'
   free: string[]
+  unresolvedAlternatives: boolean
   traps: string[]
 }
 
@@ -81,15 +82,27 @@ export function createPathPlanner(data: PlannerData) {
     status, missing, path: [], choices: [], conditions: [],
   })
 
-  function plan(targetId: string, progress: readonly string[], history: RunHistory = {}): Plan {
+  function plan(targetId: string, progress: readonly string[], history: RunHistory = {}, replay = false): Plan {
     const target = targets.get(targetId)
     if (!target) return blank('unavailable')
     const orbs = countOrbs(progress)
     const keys = new Set(progress)
-    if (target.eventKey && keys.has(target.eventKey)) return blank('collected')
+    if (replay) {
+      // Some first endings can only be entered through their award card.
+      // Simulate just that first award, retaining repeat-route flags such as 43.
+      const parents = reverse.get(targetId)
+      const node = nodes.get(targetId)
+      const awardNode = node?.award ? node : parents?.length === 1 ? nodes.get(parents[0]) : undefined
+      const flag = awardNode?.award?.flag
+      if (flag !== undefined && awardNode?.gates?.some(gate =>
+        gate.kind === 'clear' && gate.flag === flag && !gate.matches)) {
+        keys.delete(plannerClearKey(flag))
+      }
+    }
+    if (!replay && target.eventKey && keys.has(target.eventKey)) return blank('collected')
     const clears = Object.keys(data.clears).reduce((bits, flag) =>
       keys.has(plannerClearKey(Number(flag))) ? bits | flagBit(Number(flag)) : bits, 0n)
-    if (target.kind === 'orb' && target.flag !== undefined && (clears & flagBit(target.flag))) {
+    if (!replay && target.kind === 'orb' && target.flag !== undefined && (clears & flagBit(target.flag))) {
       return blank('collected')
     }
     const after = sectionOf(targetId) === sectionOf(data.roots.after)
@@ -356,7 +369,7 @@ export function createPathPlanner(data: PlannerData) {
       }
       if (edge?.basis) conditions.push({ node: node.id, branch: edge.to, basis: edge.basis, modeled: edge.modeled, date })
       const eventKey = targets.get(node.id)?.eventKey
-      if (eventKey && !keys.has(eventKey)) {
+      if (eventKey && (!keys.has(eventKey) || replay && node.id === targetId)) {
         conditions.push({ node: node.id, branch: node.id, basis: 'eventOutcome', date })
       }
       if (!next?.node.pick || !edge) continue
@@ -374,11 +387,18 @@ export function createPathPlanner(data: PlannerData) {
         continuation.set(follow.node.id, follow.state)
         if (follow.edge?.basis && !follow.edge.modeled) break
       }
+      let unresolvedAlternatives = false
       for (const option of options) {
-        if (option.unresolved) continue
+        if (option.unresolved) {
+          unresolvedAlternatives = true
+          continue
+        }
         const afterGate = permits(option.gates, item.state, [], 'strict')
-        const attempt = afterGate && solve(option.to, afterGate, 800)
-        if (attempt?.limited) continue
+        const attempt = afterGate && solve(option.to, afterGate, 3200)
+        if (attempt?.limited) {
+          unresolvedAlternatives = true
+          continue
+        }
         const alternative = attempt?.result
         if (!alternative) {
           traps.push(option.to)
@@ -402,7 +422,7 @@ export function createPathPlanner(data: PlannerData) {
         overlay.critical.add(node.id)
         overlay.critical.add(next.node.id)
       }
-      choices.push({ menu: node.id, choice: next.node.id, date, kind, free, traps })
+      choices.push({ menu: node.id, choice: next.node.id, date, kind, free, traps, unresolvedAlternatives })
     }
     return { status: conditions.some(check => !check.modeled) ? 'conditional' : 'reachable', missing: [], path, choices, conditions, overlay }
   }

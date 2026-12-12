@@ -91,8 +91,8 @@ function string(value: string): Uint8Array {
 }
 
 /** Two opaque fields can vary without changing the reported slot metadata. */
-export function syntheticSlot(slotWord = 0, streamWord = 0): Uint8Array {
-  const stream = concat([string('seen2424'), i32(streamWord)])
+export function syntheticSlot(slotWord = 0, streamWord = 0, scene = 'seen2424'): Uint8Array {
+  const stream = concat([string(scene), i32(streamWord)])
   const payload = concat([
     new Uint8Array(14),
     string(''),

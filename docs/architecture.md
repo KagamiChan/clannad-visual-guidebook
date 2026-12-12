@@ -25,8 +25,10 @@ Overview of the active components in `clannad-visual-guidebook`. For coding conv
 
 ### Player path planner
 
-The Guide loads the planner only when opened. The Vite plugin derives its graph
-from the canonical sections and menu bindings. Localized labels come from the
+The Guide loads the companion and planner chunk on demand when the player
+opens the Companion drawer or when the Guide mounts with a persisted active
+target. The Vite plugin derives the graph from the canonical sections and
+menu bindings. Localized labels come from the
 same node index as the Guide. The planner follows section transitions and
 stops at endings. Retry jumps, menu references, and wires that reconnect
 terminated April 20 side stories do not advance the active run.

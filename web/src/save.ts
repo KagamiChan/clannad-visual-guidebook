@@ -140,9 +140,10 @@ class Reader {
     this.pos += size
   }
 
-  str(): string {
+  str(end = this.length): string {
+    if (this.pos + 4 > end) throw new SaveFormatError('Truncated save string.')
     const length = this.i32()
-    if (length < 0 || length > 0x100000) throw new SaveFormatError('Invalid save string.')
+    if (length < 0 || length > 0x100000 || this.pos + length * 2 > end) throw new SaveFormatError('Invalid save string.')
     this.require(length * 2)
     const value = this.decoder.decode(this.bytes.subarray(this.pos, this.pos + length * 2))
     this.pos += length * 2
@@ -167,11 +168,11 @@ class Reader {
     const start = this.pos
     const jump = this.i32()
     const count = this.i32()
-    if (jump < start + 8 || jump > this.length || count < 0 || count > 0x200000) {
+    if (jump < start + 8 || jump > this.length || count < 0 || count > 0x200000 || start + 8 + count * 4 > jump) {
       throw new SaveFormatError('Invalid save string array.')
     }
     const values = new Array<string>(count)
-    for (let i = 0; i < count; i++) values[i] = this.str()
+    for (let i = 0; i < count; i++) values[i] = this.str(jump)
     this.pos = jump
     return values
   }
@@ -412,8 +413,10 @@ export function describeSave(save: ParsedSave): SaveReport {
 
   const orbValue = save.G[0]
   const orbs = Number.isInteger(orbValue) && orbValue >= 0 && orbValue <= 13 ? orbValue : undefined
-  const master = save.G[22] === 1 || save.G[117] === 1
-  const hit64 = save.G[118] === 1
+  const achievement = (...values: number[]) =>
+    values.includes(1) ? true : values.every(value => value === 0) ? false : undefined
+  const master = achievement(save.G[22], save.G[117])
+  const hit64 = achievement(save.G[118])
   const events: string[] = []
   if (master) events.push('Master')
   if (hit64) events.push('64HIT')
@@ -425,8 +428,8 @@ export function describeSave(save: ParsedSave): SaveReport {
     kind: 'global',
     facts: [
       { key: 'orbs', value: orbs === undefined ? '—' : String(orbs) },
-      { key: 'master', value: String(master) },
-      { key: 'hit64', value: String(hit64) },
+      { key: 'master', value: master === undefined ? '—' : String(master) },
+      { key: 'hit64', value: hit64 === undefined ? '—' : String(hit64) },
     ],
     import: { inspectOnly: false, orbs, events, clears },
   }
@@ -438,14 +441,33 @@ export function describeSave(save: ParsedSave): SaveReport {
  * as light < 11 at seen6800.ss:10667 and light == 13 at seen6801.ss:5055.
  */
 export function countOrbs(progress: readonly string[]): number {
-  return progress.filter((key) => key.startsWith(ORB_PROGRESS_PREFIX)).length
+  const slots = new Set<string>()
+  for (const key of progress) {
+    const match = /^(?:光玉 |orb:)([1-9]|1[0-3])$/.exec(key)
+    if (match) slots.add(match[1])
+  }
+  return slots.size
 }
 
 export function setOrbCount(progress: readonly string[], count: number): string[] {
-  const next = progress.filter((key) => !key.startsWith(ORB_PROGRESS_PREFIX))
+  const next = progress.filter((key) => !key.startsWith(ORB_PROGRESS_PREFIX) && !key.startsWith('orb:'))
   const target = Number.isFinite(count) ? Math.max(0, Math.min(MAX_ORBS, Math.trunc(count))) : 0
   for (let i = 1; i <= target; i++) next.push(ORB_PROGRESS_PREFIX + i)
   return next
+}
+
+export function derivedOrbCount(progress: readonly string[], sources: ReadonlySet<string>): number {
+  let count = progress.includes(plannerClearKey(32)) ? -1 : 0
+  for (const key of sources) if (progress.includes(key)) count++
+  return Math.max(0, Math.min(MAX_ORBS, count))
+}
+
+export function toggleProgressMark(old: string[], key: string, sources: ReadonlySet<string>): string[] {
+  const next = old.includes(key) ? old.filter(item => item !== key) : [...old, key]
+  if (!sources.has(key) && key !== plannerClearKey(32)) return next
+  // A different held count may come from a save or a manual adjustment.
+  if (countOrbs(old) !== derivedOrbCount(old, sources)) return next
+  return setOrbCount(next, derivedOrbCount(next, sources))
 }
 
 export function isSaveFileName(name: string): boolean {
@@ -454,10 +476,10 @@ export function isSaveFileName(name: string): boolean {
 
 export type SaveSyncSummary = {
   orbsBefore: number
-  orbsAfter: number
+  orbsAfter?: number
   orbsChanged: boolean
-  clearedTotal: number
-  schoolClearsCount: number
+  clearedTotal?: number
+  schoolClearsCount?: number
   clearsChanged: boolean
   addedEvents: string[]
   anyChange: boolean
@@ -469,15 +491,18 @@ export function summarizeSaveSync(
   imported: SaveReport['import'],
 ): SaveSyncSummary {
   const orbsBefore = countOrbs(before)
-  const orbsAfter = countOrbs(after)
+  const orbsAfter = imported.orbs
   const orbsChanged = imported.orbs !== undefined && orbsBefore !== orbsAfter
   const beforeClears = new Set(PLANNER_CLEAR_FLAGS.filter((flag) => before.includes(plannerClearKey(flag))))
   const afterClears = new Set(PLANNER_CLEAR_FLAGS.filter((flag) => after.includes(plannerClearKey(flag))))
   const clearsChanged =
     beforeClears.size !== afterClears.size ||
     [...beforeClears].some((flag) => !afterClears.has(flag))
-  const clearedTotal = afterClears.size
-  const schoolClearsCount = AFTER_STORY_CLEAR_FLAGS.filter((flag) => afterClears.has(flag)).length
+  const verified = new Map(imported.clears?.map(({ flag, cleared }) => [flag, cleared]))
+  const total = (flags: number[]) => flags.every(flag => verified.has(flag))
+    ? flags.filter(flag => verified.get(flag)).length : undefined
+  const clearedTotal = total(PLANNER_CLEAR_FLAGS)
+  const schoolClearsCount = total(AFTER_STORY_CLEAR_FLAGS)
   const addedEvents = imported.events.filter((event) => !before.includes(event))
   return {
     orbsBefore,
@@ -489,6 +514,13 @@ export function summarizeSaveSync(
     addedEvents,
     anyChange: orbsChanged || clearsChanged || addedEvents.length > 0,
   }
+}
+
+export function isFreshSave(report: SaveReport): boolean {
+  return report.kind === 'global' && report.import.orbs === 0 &&
+    report.import.clears?.length === PLANNER_CLEAR_FLAGS.length &&
+    report.import.clears.every(entry => !entry.cleared) &&
+    ['master', 'hit64'].every(key => report.facts.some(fact => fact.key === key && fact.value === 'false'))
 }
 
 export function applySaveImport(

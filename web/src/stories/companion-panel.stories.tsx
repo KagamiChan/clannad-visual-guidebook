@@ -1,12 +1,13 @@
+import { useAtomValue } from 'jotai'
 import { useMemo, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { SideSheet } from '@/components/ui/sheet'
-import { CompanionPanel, pathPlanner, type LoadedSaveReport } from '@/companion-panel'
+import { CompanionPanel, buildActivePlan, toggleProgress, type LoadedSaveReport } from '@/companion-panel'
 import type { Lang } from '@/i18n'
 import { manifest } from '@/manifest'
 import type { RunHistory } from '@/path-planner'
-import { setOrbCount } from '@/save'
-import type { CompanionTab } from '@/state'
+import { countOrbs, PLANNER_CLEAR_FLAGS, setOrbCount } from '@/save'
+import { plannerReplayAtom, type CompanionTab } from '@/state'
 import { storyLocale } from './story-locale'
 
 const marks = manifest.assets?.eventMarks ?? []
@@ -48,7 +49,7 @@ const BLANK_GLOBAL_REPORT: LoadedSaveReport = {
     inspectOnly: false,
     orbs: 0,
     events: [],
-    clears: [],
+    clears: PLANNER_CLEAR_FLAGS.map(flag => ({ flag, cleared: false })),
   },
   sync: {
     orbsBefore: 0,
@@ -105,11 +106,12 @@ function CompanionSheetDemo({
   const [history, setHistory] = useState<RunHistory>({})
   const [overlay, setOverlay] = useState(true)
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set())
+  const replay = useAtomValue(plannerReplayAtom) === target
   const plan = useMemo(
-    () => (target ? pathPlanner.plan(target, progress, history) : undefined),
-    [target, progress, history],
+    () => (target ? buildActivePlan(target, progress, history, replay) : undefined),
+    [target, progress, history, replay],
   )
-  const orbCount = progress.filter((k) => k.startsWith('光玉 ')).length
+  const orbCount = countOrbs(progress)
 
   return (
     <div style={{ position: 'relative', minHeight, background: 'var(--bg-canvas)' }}>
@@ -127,11 +129,7 @@ function CompanionSheetDemo({
           orbCount={orbCount}
           onOrbCountChange={(next) => setProgress((old) => setOrbCount(old, next))}
           marks={marks}
-          onToggle={(key) =>
-            setProgress((old) =>
-              old.includes(key) ? old.filter((k) => k !== key) : [...old, key],
-            )
-          }
+          onToggle={(key) => setProgress(old => toggleProgress(old, key))}
           onResetProgress={() => setProgress([])}
           history={history}
           onHistory={setHistory}
