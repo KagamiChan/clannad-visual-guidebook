@@ -4,14 +4,14 @@
     "misae": ["みさえ", "さがらみさえ"],
     "tomoyo": ["ともよ", "さかがみともよ"],
     "yukine": ["ゆきね", "みやざわゆきね"],
-    "fujibayashi": ["きょう", "りょう", "ふじばやしきょう", "ふじばやしりょう", "Kyou", "Ryou", "Kyo"],
+    "fujibayashi": ["きょう", "りょう", "ふじばやしきょう", "ふじばやしりょう", "Kyou", "Ryou", "Kyo", "Ryo"],
     "kappei": ["かっぺい", "ひいらぎかっぺい"],
     "sunohara": ["すのはら", "Mei", "Youhei", "ようへい", "めい", "すのはらようへい", "すのはらめい"],
     "kotomi": ["ことみ", "いちのせことみ"],
-    "fuuko": ["ふうこ", "いぶきふうこ", "Fuuko"],
+    "fuuko": ["ふうこ", "いぶきふうこ", "Fuuko", "Fuko"],
     "nagisa": ["なぎさ", "ふるかわなぎさ", "こうむら", "こうむらとしお"],
     "gunfight": ["くさやきゅう"],
-    "after-story": ["あふたーすとーりー"]
+    "after-story": ["あふたーすとーりー", "AFTERSTORY"]
   },
   "readings": {
     "美佐枝": "みさえ",
@@ -37,6 +37,11 @@
     "草野球": "くさやきゅう"
   },
   "cards": [
+    {
+      "sectionId": "fuuko",
+      "nodeId": "fuuko_0850",
+      "aliases": ["Master", "Fuko Master"]
+    },
     {
       "sectionId": "public/apr-20",
       "nodeId": "apr20_0360",

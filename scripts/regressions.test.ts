@@ -711,3 +711,20 @@ test('localized route notes retain the correct choices, actors and historical da
   const menus = readLocale<{ values: Record<string, string> }>('zh', 'menus.json').values
   assert.match(menus['node.apr23_0240.scriptNote'], /若逃跑，或遇到杏/)
 })
+
+test('released indexes rank route spellings and the Master achievement in every locale', () => {
+  for (const lang of searchLocales) {
+    const find = createSearcher(JSON.parse(serializeSearchIndex(searchIndexes[lang])))
+    for (const [query, section] of [['AFTERSTORY', 'after-story'], ['Fūko', 'fuuko'], ['Ryo', 'fujibayashi']]) {
+      assert.equal(find(query)[0]?.sectionId, section, lang + ': ' + query)
+    }
+    assert.equal(find('Master')[0]?.nodeId, 'fuuko_0850')
+    const orb = find({ zh: '光玉', ja: '光の玉', en: 'light orb' }[lang])
+    assert.equal(orb.slice(0, 60).find(hit => hit.nodeId === 'after_story_1810')?.sourceNodeId, 'after_story_1830')
+    assert.equal(find('光玉').find(hit => hit.nodeId === 'after_story_1810')?.sourceNodeId, 'after_story_1830')
+    const badge = find(lang === 'en' ? 'Ushio' : '汐').find(hit => hit.nodeId === 'after_story_0800')
+    assert.equal(badge?.sourceBadgeKey, 'ushio')
+    assert.ok(find('AFTERSTORY').some(hit => hit.parent && hit.parentNodeId))
+    assert.ok(find('4/20').some(hit => hit.date && hit.dateNodeId))
+  }
+})

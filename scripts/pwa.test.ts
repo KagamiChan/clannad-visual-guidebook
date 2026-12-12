@@ -100,3 +100,35 @@ test('only HTML with the current client entry and known assets can be cached', a
   assert.equal(await isCurrentHtml(html(entry, '/assets/guide-deleted.css')), false)
   assert.equal(await isCurrentHtml(html(entry, stylesheet, 'text/plain')), false)
 })
+
+test('offline chapter lookup normalizes bookmarks and ignores evicted packs', async () => {
+  const origin = 'https://guide.test'
+  const chapter = '/en/guide/misae'
+  const packName = 'clannad-offline:new:guide:en:0'
+  let saved = true
+  const context = vm.createContext({
+    config: { ...config, guides: { en: { pages: [chapter] } } },
+    URL, Response,
+    self: { location: { origin }, addEventListener() {} },
+    fetch: async () => { throw new Error('Offline') },
+    caches: {
+      has: (name: string) => saved && name === packName,
+      match(url: string, { cacheName }: { cacheName: string }) {
+        if (url === origin + '/_offline/en') return Response.json({ version: 'new', slot: 0, savedAt: 42 })
+        if (saved && cacheName === packName && url === origin + chapter) return new Response('<head></head>chapter')
+      },
+    },
+  })
+  vm.runInContext(source, context)
+  const navigate = vm.runInContext("url => networkFirst({ url, mode: 'navigate' }, 'en', 'document')", context)
+  for (const suffix of ['/', '?utm_source=bookmark', '/?utm_source=link&node=misae_0140']) {
+    const response = await navigate(origin + chapter + suffix)
+    assert.equal(response.status, 200)
+    assert.match(await response.text(), /clannadCachedChapter.*chapter/)
+  }
+  assert.equal((await navigate(origin + chapter + '-other/')).status, 503)
+  assert.equal((await vm.runInContext('startOffline()', context)).headers.get('location'), origin + chapter)
+  saved = false
+  assert.equal(await vm.runInContext("availablePack('en')", context), null)
+  assert.equal((await vm.runInContext('startOffline()', context)).status, 503)
+})

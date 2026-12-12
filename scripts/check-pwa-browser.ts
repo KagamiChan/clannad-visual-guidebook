@@ -169,6 +169,16 @@ async function checkOfflineLocale(browser: Browser, url: string, entry: {
       const statuses = await page.evaluate(urls => Promise.all(urls.map(async url => (await fetch(url)).status)), fonts)
       assert.deepEqual(statuses, [200, 503], lang + ' cached font loads and the missing font returns a clean offline response')
     }
+    for (const suffix of ['/', '?utm_source=bookmark', '/?utm_source=link&node=misae_0140']) {
+      const snapshot = await page.goto(url + path + 'misae' + suffix)
+      assert.equal(snapshot?.status(), 200)
+      assert.equal(snapshot?.fromServiceWorker(), true)
+      await page.locator('.node').first().waitFor()
+      if (suffix.includes('node=')) {
+        await page.locator('.drawer').waitFor()
+        assert.equal(new URL(page.url()).searchParams.get('node'), 'misae_0140')
+      }
+    }
     // These document requests were never made by a browser page before the download.
     const first = await page.goto(url + path + 'public/apr-20')
     assert.equal(first?.status(), 200)

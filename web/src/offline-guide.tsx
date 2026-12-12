@@ -11,6 +11,10 @@ type State = {
 }
 
 export function OfflineGuide({ lang }: { lang: Lang }) {
+  return <OfflineStatus key={lang} lang={lang} />
+}
+
+function OfflineStatus({ lang }: { lang: Lang }) {
   const [state, setState] = useState<State>({ status: 'loading', savedAt: null })
   const worker = useRef<ServiceWorker>(null)
   const disconnect = useRef<() => void>(() => {})
@@ -28,11 +32,15 @@ export function OfflineGuide({ lang }: { lang: Lang }) {
   }
 
   useEffect(() => {
-    let mounted = true
+    let generation = 0
     const connect = async () => {
+      const current = ++generation
+      disconnect.current()
+      worker.current = null
+      setState({ status: 'loading', savedAt: null })
       try {
         const target = await activeOfflineWorker()
-        if (!mounted) return
+        if (current !== generation) return
         if (!target) {
           setState({ status: 'unavailable', savedAt: null })
           return
@@ -40,13 +48,15 @@ export function OfflineGuide({ lang }: { lang: Lang }) {
         worker.current = target
         request(target, 'status', lang)
       } catch {
-        if (mounted) setState({ status: 'unavailable', savedAt: null })
+        if (current === generation) setState({ status: 'unavailable', savedAt: null })
       }
     }
     void connect()
+    window.addEventListener('online', connect)
     navigator.serviceWorker?.addEventListener('controllerchange', connect)
     return () => {
-      mounted = false
+      generation++
+      window.removeEventListener('online', connect)
       disconnect.current()
       navigator.serviceWorker?.removeEventListener('controllerchange', connect)
     }
