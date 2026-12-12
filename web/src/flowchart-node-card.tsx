@@ -46,6 +46,7 @@ export type FlowchartNodeCardProps = {
   title: string
   kind: string
   lang: Lang
+  positiveEnding?: boolean
   conditionBranch?: boolean
   replay?: boolean
   dateExit?: boolean
@@ -188,6 +189,41 @@ function NodeKindIcon({ kind, positiveEnding }: { kind: string; positiveEnding?:
   }
 }
 
+export function ProgressMark({ lang, dark }: { lang: Lang; dark?: boolean }) {
+  return (
+    <span
+      className={cn(
+        'node-met-mark inline-flex h-[17px] w-[17px] items-center justify-center rounded-full border',
+        dark
+          ? 'border-[#f2cc7b]/55 bg-[#f2cc7b]/22 text-[#fff7e2]'
+          : 'border-[#dfb155] bg-[#fdf0cc] text-[#8a580e]',
+      )}
+      title={m.ui_progress_met({}, { locale: lang })}
+      aria-label={m.ui_progress_met({}, { locale: lang })}
+    >
+      <BadgeCheck size={13} strokeWidth={2.3} aria-hidden="true" />
+    </span>
+  )
+}
+
+export function EventBadge({ lang, mark, dark }: { lang: Lang; mark: string; dark?: boolean }) {
+  const label = coreValue(lang, 'event.' + mark + '.label', mark)
+  return (
+    <span
+      className={cn(
+        'node-event inline-flex items-center gap-1 rounded-md border px-[7px] py-px text-[11px] font-medium leading-[1.35]',
+        dark
+          ? 'border-[#f2cc7b]/40 bg-[#f2cc7b]/18 text-[#fff6e0]'
+          : 'border-[#e7d4a2] bg-[#fff9e8] text-[#634712]',
+      )}
+      title={label}
+    >
+      <EventIcon mark={mark} active size={13} className="shrink-0" />
+      <span>{label.split(' / ')[0]}</span>
+    </span>
+  )
+}
+
 /**
  * The visual card for one flowchart node. Chart layout, zoom and navigation
  * decisions stay in `chart.tsx`; this component only renders the supplied
@@ -197,6 +233,7 @@ export function FlowchartNodeCard({
   title,
   kind,
   lang,
+  positiveEnding,
   conditionBranch = false,
   dateExit = false,
   includesSkipped = false,
@@ -222,9 +259,9 @@ export function FlowchartNodeCard({
   const hasActions = Boolean(commentNumber) || Boolean(sourceLink) || (!dateExit && jumps.length > 0)
   const isDarkSurface = kind === 'date' || kind === 'quit'
   const isPositiveEnding =
-    kind === 'quit' &&
-    !/\bbad\b|バッド/i.test(title) &&
-    /\b(good|true|ending)\b|グッドエンド|トゥルーエンド|エンド$|隠しエンド|隐藏结局/i.test(title)
+    kind === 'quit' && (positiveEnding ?? (
+      !/\bbad\b|バッド/i.test(title) &&
+      /\b(good|true|ending)\b|グッドエンド|トゥルーエンド|エンド$|隠しエンド|隐藏结局/i.test(title)))
   const effectiveKind = conditionBranch ? 'condition_branch' : kind
   const cardKind: NodeCardKind = KNOWN_KINDS.has(effectiveKind)
     ? (effectiveKind as NodeCardKind)
@@ -293,20 +330,7 @@ export function FlowchartNodeCard({
           )}
           {(met || visited) && (
             <span className="ml-auto mt-px inline-flex shrink-0 items-center gap-1 self-start">
-              {met && (
-                <span
-                  className={cn(
-                    'node-met-mark inline-flex h-[17px] w-[17px] items-center justify-center rounded-full border',
-                    isDarkSurface
-                      ? 'border-[#f2cc7b]/55 bg-[#f2cc7b]/22 text-[#fff7e2]'
-                      : 'border-[#dfb155] bg-[#fdf0cc] text-[#8a580e]',
-                  )}
-                  title={m.ui_progress_met({}, { locale: lang })}
-                  aria-label={m.ui_progress_met({}, { locale: lang })}
-                >
-                  <BadgeCheck size={13} strokeWidth={2.3} aria-hidden="true" />
-                </span>
-              )}
+              {met && <ProgressMark lang={lang} dark={isDarkSurface} />}
               {visited && (
                 <span
                   className={cn(
@@ -368,24 +392,9 @@ export function FlowchartNodeCard({
                 </Badge>
               )
             })}
-            {events.slice(0, 2).map((mark) => {
-              const label = coreValue(lang, 'event.' + mark + '.label', mark)
-              return (
-                <span
-                  key={mark}
-                  className={cn(
-                    'node-event inline-flex items-center gap-1 rounded-md border px-[7px] py-px text-[11px] font-medium leading-[1.35]',
-                    isDarkSurface
-                      ? 'border-[#f2cc7b]/40 bg-[#f2cc7b]/18 text-[#fff6e0]'
-                      : 'border-[#e7d4a2] bg-[#fff9e8] text-[#634712]',
-                  )}
-                  title={label}
-                >
-                  <EventIcon mark={mark} active size={13} className="shrink-0" />
-                  <span>{label.split(' / ')[0]}</span>
-                </span>
-              )
-            })}
+            {events.slice(0, 2).map(mark => (
+              <EventBadge key={mark} mark={mark} lang={lang} dark={isDarkSurface} />
+            ))}
             {events.length > 2 && (
               <span className="event-count rounded-md border border-[#e7d4a2] bg-[#fff9e8] px-1.5 py-px text-[11px] font-medium leading-[1.35] text-[#634712]">
                 {m.ui_event_count({ count: events.length - 2 }, { locale: lang })}

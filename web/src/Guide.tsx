@@ -1252,7 +1252,7 @@ export function Guide({
             lang={lang}
             overlay={overlay ? plan?.overlay : undefined}
           />
-        </> : <GuideIntro lang={lang} />}
+        </> : <GuideIntro lang={lang} onNavigate={() => switchPanel(null)} />}
       </main>
 
       {/* Mobile Slim Bottom Bar when Companion collapsed after clicking a step */}

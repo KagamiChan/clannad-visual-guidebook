@@ -514,11 +514,24 @@ try {
   await page.locator('.guide-dialog').waitFor({ state: 'visible' })
   const dialog = page.locator('.guide-dialog')
   const tabs = dialog.getByRole('tab')
-  assert.equal(await tabs.count(), 3)
-  for (const name of ['选项', '剧情事件', '光玉']) await dialog.getByText(name, { exact: true }).waitFor()
-  assert.equal(await dialog.locator('details').count(), 0)
+  assert.deepEqual(await tabs.allInnerTexts(), ['卡片示例', '卡片类型', '角标与标记'])
+  assert.equal(await dialog.locator('details, .node.visited').count(), 0)
+  assert.equal(await dialog.locator('ol li').count(), 3)
+  assert.equal(await dialog.locator('.node.selection .node-event').count(), 1)
+  assert.equal(await dialog.locator('.node.option').count(), 2)
+  const dialogHeight = await dialog.evaluate(el => el.clientHeight)
   await tabs.first().press('ArrowRight')
   assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true')
+  assert.deepEqual(await dialog.locator('.node').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-card-kind'))),
+    ['date', 'selection', 'option', 'event', 'orb', 'condition', 'condition_branch', 'jump', 'quit', 'quit'])
+  assert.equal(await dialog.locator('.quit .lucide-award, .quit .lucide-flag').count(), 2)
+  for (const name of ['选项', '剧情事件', '光玉']) await dialog.locator('.node').getByText(name, { exact: true }).waitFor()
+  assert.equal(await dialog.evaluate(el => el.clientHeight), dialogHeight)
+  await page.keyboard.press('End')
+  await dialog.getByText('✓ 关键选项').waitFor()
+  assert.equal(await dialog.locator('.event-legend li').count(), 8)
+  assert.doesNotMatch(await dialog.innerText(), /已走过/)
+  assert.equal(await dialog.evaluate(el => el.clientHeight), dialogHeight)
   const legend = dialog.getByRole('tabpanel')
   const keyBadge = legend.getByText('✓ 关键选项', { exact: true })
   assert.equal(await keyBadge.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(29, 106, 73)')
@@ -526,9 +539,6 @@ try {
   const trapCue = legend.getByText('避免', { exact: true })
   assert.equal(await trapCue.evaluate(el => getComputedStyle(el).outlineStyle), 'dashed')
   assert.equal(await trapCue.evaluate(el => getComputedStyle(el).outlineColor), 'rgb(175, 81, 99)')
-  await page.keyboard.press('End')
-  assert.equal(await dialog.locator('.node.visited').count(), 1)
-  assert.equal(await dialog.locator('ol li').count(), 3)
   await page.keyboard.press('Home')
   assert.equal(await tabs.first().getAttribute('aria-selected'), 'true')
   await dialog.getByRole('link').click()
@@ -538,8 +548,12 @@ try {
   assert.equal(await page.locator('.event-legend svg').count(), 8)
   await setLang('en')
   await page.waitForURL(url + '/en/guide/intro')
+  await page.locator('.companion-btn').click()
+  await page.locator('.drawer .companion-panel').waitFor()
   await page.locator('.guide-intro a').click()
   await page.waitForURL(url + '/en/guide/public/apr-14')
+
+  await page.locator('.drawer').waitFor({ state: 'detached' })
 
   // About page: credits and authentic historical logos.
   await page.goto(url + '/zh/about')
@@ -777,10 +791,14 @@ try {
   await page.locator('.guide-dialog').waitFor()
   for (const tab of await tabs.all()) {
     await tab.click()
-    assert.ok(await dialog.getByRole('tabpanel').evaluate(el =>
-      el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight))
+    assert.ok(await dialog.getByRole('tabpanel').evaluate(el => {
+      el.scrollTop = el.scrollHeight
+      return el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + el.scrollTop + 1 &&
+        [...el.querySelectorAll('.node, dt, dd, li')].every(item =>
+          item.scrollWidth <= item.clientWidth + 1 && item.scrollHeight <= item.clientHeight + 1)
+    }), 'Every mobile legend row fits and the last one is reachable')
   }
-  assert.equal(await dialog.locator('ol li').count(), 3)
+  assert.equal(await dialog.locator('.event-legend li').count(), 8)
   await page.keyboard.press('Escape')
   await page.locator('.guide-help-btn:focus').waitFor()
   await page.setViewportSize({ width: 1440, height: 900 })
